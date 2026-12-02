@@ -18,7 +18,9 @@ export const useStudyQuery = (deckId: string) => {
     session === undefined && remoteLoading
       ? { status: "preparing" as const }
       : resolveStudySession(session, cards, hasCards);
-  const controls = {
+  const query = {
+    cards,
+    sessionState,
     swipeActions: preferences.controls,
     showViewMode: preferences.controls.showViewMode,
     showHelp: preferences.controls.showHelp,
@@ -30,12 +32,6 @@ export const useStudyQuery = (deckId: string) => {
     showBackTextSwipeOverlays: preferences.controls.showBackTextSwipeOverlays,
     showSkip: preferences.controls.showSkip,
     helpRows: buildCardPlayerHelpRows(preferences),
-  };
-  const query = {
-    cards,
-    preferences,
-    sessionState,
-    ...controls,
   };
   if (deck == null || sessionState.status !== "studying")
     return {

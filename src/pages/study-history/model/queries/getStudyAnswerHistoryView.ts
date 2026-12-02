@@ -21,9 +21,5 @@ export function getStudyAnswerHistoryView(state: ReturnType<typeof useStudyAnswe
   else if (summary.truncated) status = "truncated";
   else if (!summary.complete) status = "incomplete";
   else if (summary.ratedAnswerCount === 0) status = "empty";
-  return {
-    status,
-    summary,
-    error: result?.error,
-  };
+  return { status, summary };
 }

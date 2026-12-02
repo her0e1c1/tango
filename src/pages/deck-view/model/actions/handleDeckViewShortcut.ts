@@ -31,10 +31,7 @@ export function handleDeckViewShortcut(event: KeyboardEvent, cards: readonly Car
   switch (event.key) {
     case "ArrowLeft":
     case "ArrowRight":
-      if (moveCard(cards, event.key === "ArrowLeft" ? -1 : 1) === "boundary") {
-        return "boundary";
-      }
-      return;
+      return moveCard(cards, event.key === "ArrowLeft" ? -1 : 1);
     case "Enter":
       flipCard(cards);
       return;

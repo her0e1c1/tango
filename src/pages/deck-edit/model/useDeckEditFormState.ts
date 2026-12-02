@@ -5,13 +5,11 @@ import { type Deck, deckFormSchema } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
 
 export function useDeckEditFormState(deck: Deck) {
-  const form = useForm<DeckFormFields>({
+  return useForm<DeckFormFields>({
     defaultValues: {
       name: deck.name,
       category: deck.category,
     },
     resolver: zodResolver(deckFormSchema),
   });
-
-  return { form };
 }

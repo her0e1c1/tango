@@ -8,7 +8,7 @@ export function requestDeletion(deckId: Deck["id"]): void {
   const state = deckEditPageStore.getState();
   if (state.submission !== undefined) return;
   requestDeckDeletion(deckId, {
-    pending: deckEditPageStore.getState().deletionId !== undefined,
+    pending: state.deletionId !== undefined,
     decks: getDecks(),
     cards: getCards(),
     setTarget: (deletionTarget) => deckEditPageStore.setState({ deletionTarget }),

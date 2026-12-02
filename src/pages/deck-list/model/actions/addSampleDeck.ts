@@ -34,15 +34,13 @@ export async function addSampleDeck() {
   const uid = getAuthUid();
   const sample = prepareSampleDeck(uid);
   await createDeck(uid, sample.destination);
-  if (sample.mutations.length > 0) {
-    const results = await Promise.allSettled(
-      sample.mutations.map((mutation) =>
-        mutation.kind === "create" ? createCard(uid, mutation.card) : editCard(uid, mutation.card)
-      )
-    );
-    const failure = results.find((result) => result.status === "rejected");
-    if (failure?.status === "rejected") throw failure.reason;
-  }
+  const results = await Promise.allSettled(
+    sample.mutations.map((mutation) =>
+      mutation.kind === "create" ? createCard(uid, mutation.card) : editCard(uid, mutation.card)
+    )
+  );
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure?.status === "rejected") throw failure.reason;
   updatePreferences({ loadSample: false });
 
   return {

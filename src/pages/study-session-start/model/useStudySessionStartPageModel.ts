@@ -39,31 +39,26 @@ export function useStudySessionStartPageModel(deck: Deck) {
   const filter = getDeckFilterState(filterDraft.state);
   // Build the session from the latest selection, even while its autosave is still pending.
   const state = useStudySessionStartState(deck.id, filterDraft.state.draft);
-  const start = async () => {
-    if (filter.saving || pendingSessionId !== undefined) return;
-    const sessionId = await startStudySession(deck.id, filterDraft.state.draft);
-    if (sessionId !== undefined && isMounted()) setPendingSessionId(sessionId);
+  const saving = filter.saving || pendingSessionId !== undefined;
+  const start = () => {
+    if (saving) return;
+    void startStudySession(deck.id, filterDraft.state.draft).then((sessionId) => {
+      if (sessionId !== undefined && isMounted()) setPendingSessionId(sessionId);
+    });
   };
   useEffect(() => {
     if (pendingSessionId === undefined || session?.sessionId !== pendingSessionId) return;
     void navigate(routes.deckStudy.to(deck.id), { replace: true });
   }, [deck.id, navigate, pendingSessionId, session?.sessionId]);
-  useStudyStartShortcut(
-    () => {
-      void start();
-    },
-    { saving: filter.saving || pendingSessionId !== undefined, cardCount: state.cardsLength }
-  );
+  useStudyStartShortcut(start, { saving, cardCount: state.cardsLength });
 
   return {
     deckName: deck.name,
     maxNumberOfCardsToLearn: state.maxNumberOfCardsToLearn,
     cardsLength: state.cardsLength,
     tags: state.tags,
-    filter: { ...filter, saving: filter.saving || pendingSessionId !== undefined },
-    start: () => {
-      void start();
-    },
+    filter: { ...filter, saving },
+    start,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, filterUpdate),
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate),
   };

@@ -9,19 +9,14 @@ export async function abandonStudyPageSession(deckId: string, direction?: SwipeD
   const uid = getAuthUid();
   const { owner, isSaving } = studySessionPageStore.getState();
   if (isSaving || owner?.uid !== uid || owner.deckId !== deckId) return false;
-  const session = getStudySession(deckId);
-  if (session === undefined) return false;
+  if (getStudySession(deckId) === undefined) return false;
   studySessionPageStore.setState({ isSaving: true });
   try {
     await abandonStudySession(deckId);
-    if (
-      studySessionPageStore.getState().owner === owner &&
-      getAuthUid() === uid &&
-      direction !== undefined &&
-      getPreferences().appearance.showSwipeFeedback
-    )
+    const current = studySessionPageStore.getState().owner === owner && getAuthUid() === uid;
+    if (current && direction !== undefined && getPreferences().appearance.showSwipeFeedback)
       showSwipeFeedback(direction);
-    return studySessionPageStore.getState().owner === owner && getAuthUid() === uid;
+    return current;
   } catch {
     if (studySessionPageStore.getState().owner === owner && getAuthUid() === uid)
       showToast({ messageKey: "toast.saveFailure", tone: "error" });

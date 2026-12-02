@@ -2,18 +2,10 @@ import type { SwipeAction } from "@/entities/preference";
 import type { StudyRating } from "@/entities/study-answer";
 import { resolveStudySession, type StudySession } from "@/entities/study-session";
 
-type StudySessionSwipeEffect = "none" | "exit" | "next";
 type StudySessionSwipePlan =
   | { effect: "none" }
   | { effect: "exit" }
   | { effect: "next"; rating: StudyRating | undefined };
-
-// Collapses control actions into the movement, exit, or no-op effects understood by a study session.
-const resolveStudySessionSwipeEffect = (swipeAction: SwipeAction): StudySessionSwipeEffect => {
-  if (swipeAction === "DoNothing") return "none";
-  if (swipeAction === "GoBack") return "exit";
-  return "next";
-};
 
 const ratings: Partial<Record<SwipeAction, StudyRating>> = {
   RateAgain: "again",
@@ -28,16 +20,8 @@ export const planStudySessionSwipe = (
   cards: readonly { id: string }[],
   swipeAction: SwipeAction
 ): StudySessionSwipePlan => {
-  if (session == null) return { effect: "none" };
-
-  const effect = resolveStudySessionSwipeEffect(swipeAction);
-  if (effect === "none" || effect === "exit") return { effect };
-
-  const resolvedSession = resolveStudySession(session, cards);
-  if (resolvedSession.status !== "studying") return { effect: "none" };
-
-  return {
-    effect,
-    rating: ratings[swipeAction],
-  };
+  if (session == null || swipeAction === "DoNothing") return { effect: "none" };
+  if (swipeAction === "GoBack") return { effect: "exit" };
+  if (resolveStudySession(session, cards).status !== "studying") return { effect: "none" };
+  return { effect: "next", rating: ratings[swipeAction] };
 };

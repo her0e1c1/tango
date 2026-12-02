@@ -25,7 +25,7 @@ import { updateStudyIndex } from "./actions/updateStudyIndex";
 import { useAutoPlay } from "./actions/useAutoPlay";
 import { useStudyQuery } from "./queries/useStudyQuery";
 import { useStudySessionPageState } from "./queries/useStudySessionPageState";
-import { skipCard } from "./actions/skipCard";
+import { submitStudyAction } from "./actions/submitStudyAction";
 
 export function useStudySessionPageModel(deckId: DeckId) {
   const navigate = useNavigate();
@@ -62,7 +62,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
     openHelp,
     closeHelp,
     changeIndex: (index: number) => void updateStudyIndex(deckId, index),
-    skip: () => void skipCard(deckId),
+    skip: () => void submitStudyAction(deckId, "GoToNextCard"),
     swipeUp: () => void swipe("cardSwipeUp"),
     swipeDown: () => void swipe("cardSwipeDown"),
     swipeLeft: () => void swipe("cardSwipeLeft"),
