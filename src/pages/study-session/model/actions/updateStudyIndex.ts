@@ -7,8 +7,7 @@ import { hideBackText } from "./hideBackText";
 export async function updateStudyIndex(deckId: string, targetIndex: number): Promise<void> {
   const { owner, isSaving } = store.getState();
   if (owner?.deckId !== deckId || owner.uid !== getAuthUid() || isSaving) return;
-  const session = getStudySession(deckId);
-  if (session === undefined) return;
+  if (getStudySession(deckId) === undefined) return;
   store.setState({ isSaving: true });
   try {
     const accepted = await setStudySessionIndex(deckId, targetIndex);

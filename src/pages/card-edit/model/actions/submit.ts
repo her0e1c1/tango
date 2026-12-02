@@ -46,7 +46,7 @@ export async function submit({ cardId, values }: SubmitCardEditInput): Promise<b
       return false;
     }
 
-    if (signal.aborted || !(await waitForCardContent(uid, cardId, input, signal))) return false;
+    if (!(await waitForCardContent(uid, cardId, input, signal))) return false;
     return notifyCardResult(uid, cardId, completion, {
       messageKey: "cardForm.toast.updated",
       messageParams: { name: input.frontText },

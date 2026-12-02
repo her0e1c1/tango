@@ -23,7 +23,7 @@ export function useDeckEditRouteModel(deckId: string | undefined) {
 
 export function useDeckEditPageModel(deck: Deck) {
   const navigate = useNavigate();
-  const { form } = useDeckEditFormState(deck);
+  const form = useDeckEditFormState(deck);
   const { isDirty, isSubmitting } = form.formState;
   const isMounted = useMountedGuard();
   const deletionTarget = useStore(deckEditPageStore, (state) => state.deletionTarget);

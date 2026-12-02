@@ -3,8 +3,7 @@ import { useDeck } from "@/entities/deck";
 
 export function useDeckViewRouteModel(deckId: string | undefined) {
   if (deckId == null) throw new Error("invalid deck id");
-  const id = deckId;
-  const deck = useDeck(id);
+  const deck = useDeck(deckId);
   const { uid } = useAuth();
-  return { deck, ownerKey: JSON.stringify([uid, id]) };
+  return { deck, ownerKey: JSON.stringify([uid, deckId]) };
 }

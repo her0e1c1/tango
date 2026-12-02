@@ -14,9 +14,6 @@ export async function submitDeckCreation(
   const mutationId = Symbol();
   store.setState({ mutationId });
   const uid = getAuthUid();
-  const notifyFailure = () => {
-    if (getAuthUid() === uid) showToast({ messageKey: "deckForm.toast.createFailure", tone: "error" });
-  };
   try {
     const deckId = generateId();
     await createDeck(uid, {
@@ -34,8 +31,8 @@ export async function submitDeckCreation(
   } catch {
     if (store.getState().mutationId === mutationId) {
       store.setState({ mutationId: undefined });
-      notifyFailure();
+      if (getAuthUid() === uid) showToast({ messageKey: "deckForm.toast.createFailure", tone: "error" });
     }
-    return undefined;
+    return;
   }
 }

@@ -124,8 +124,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
     );
 
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.rawCount).toBe(0);
-    expect(result.current.visibleCount).toBe(0);
+    expect(result.current.cards).toHaveLength(0);
     expect(result.current.emptyReason).toBe("no-cards");
   });
 
@@ -154,8 +153,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
     );
 
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.rawCount).toBe(1);
-    expect(result.current.visibleCount).toBe(0);
+    expect(result.current.cards).toHaveLength(0);
     expect(result.current.emptyReason).toBe("filter-zero");
   });
 
@@ -186,8 +184,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
     );
 
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.rawCount).toBe(1);
-    expect(result.current.visibleCount).toBe(1);
+    expect(result.current.cards).toHaveLength(1);
     expect(result.current.emptyReason).toBeUndefined();
   });
 });

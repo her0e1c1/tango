@@ -6,8 +6,8 @@ import { showToast } from "@/shared/ui/toast";
 import { deckEditPageStore as store } from "../store";
 
 export async function submitDeckEdit(deckId: DeckId, values: DeckFormFields): Promise<boolean> {
-  if (store.getState().deletionTarget !== undefined || store.getState().deletionId !== undefined) return false;
-  const pending = store.getState().submission;
+  const { deletionTarget, deletionId, submission: pending } = store.getState();
+  if (deletionTarget !== undefined || deletionId !== undefined) return false;
   if (pending !== undefined) {
     // Keep concurrent submissions pending, but let only the original caller navigate.
     await pending;

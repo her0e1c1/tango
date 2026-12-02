@@ -12,10 +12,6 @@ export async function executeStudyOperation(operation: StudyOperation): Promise<
     return;
   const session = getStudySession(operation.deckId);
   if (session?.sessionId !== operation.sessionId) return;
-  const onError = () => {
-    if (studySessionPageStore.getState().owner === owner && getAuthUid() === operation.uid)
-      showToast({ messageKey: "studySession.answerSaveFailure", tone: "error" });
-  };
   studySessionPageStore.setState({ isSaving: true });
   try {
     const result = await saveStudyOperation(operation, session);
@@ -24,7 +20,8 @@ export async function executeStudyOperation(operation: StudyOperation): Promise<
     if (latest !== undefined && latest.sessionId !== operation.sessionId) return;
     showStudyResult(result.endReason === "completed", operation.cardCount, operation.direction);
   } catch {
-    onError();
+    if (studySessionPageStore.getState().owner === owner && getAuthUid() === operation.uid)
+      showToast({ messageKey: "studySession.answerSaveFailure", tone: "error" });
   } finally {
     studySessionPageStore.setState({ isSaving: false });
   }

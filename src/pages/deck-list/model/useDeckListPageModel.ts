@@ -53,8 +53,6 @@ export function useDeckListPageModel() {
 
   return {
     sections: { studying, other, reviewNow, totals },
-    rawCount: deckListState.rawCount,
-    visibleCount: deckListState.visibleCount,
     empty,
     continuingDeckId: deckListState.continuingDeckId,
     deletionTarget,
@@ -72,6 +70,6 @@ export function useDeckListPageModel() {
     },
     startStudy: (id: string) => void navigate(routes.deckStudyStart.to(id)),
     openHistory: (id: string) => void navigate(routes.studyHistory.to(id)),
-    downloadDeck: (id: string) => exportDeck(id),
+    downloadDeck: exportDeck,
   };
 }

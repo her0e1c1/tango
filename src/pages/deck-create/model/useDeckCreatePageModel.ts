@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
 import { CATEGORY, type DeckId, useDeck } from "@/entities/deck";
-import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
 import { routes, useNavigationGuard } from "@/shared/router";
 import { showToast } from "@/shared/ui/toast";
@@ -14,17 +13,16 @@ import { useDeckCreateFormState } from "./useDeckCreateFormState";
 
 export function useDeckCreatePageModel() {
   const navigate = useNavigate();
-  const { form } = useDeckCreateFormState();
+  const form = useDeckCreateFormState();
   const pending = useStore(deckCreatePageStore, (state) => state.mutationId !== undefined);
   const [target, setTarget] = useState<{ deckId: DeckId; name: string; mutationId: symbol } | undefined>(undefined);
   const createdDeck = useDeck(target?.deckId);
-  const isMounted = useMountedGuard();
   const guard = useNavigationGuard(form.formState.isDirty || pending);
   useResetStoreOnMount(deckCreatePageStore);
 
   const onSubmit = form.handleSubmit(async (values) => {
     const submitted = await submitDeckCreation(values);
-    if (submitted !== undefined && isMounted()) setTarget(submitted);
+    if (submitted !== undefined) setTarget(submitted);
   });
   useEffect(() => {
     if (target === undefined || createdDeck === undefined) return;
