@@ -19,7 +19,5 @@ export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValu
     maxNumberOfCardsToLearn: preferences.study.maxNumberOfCardsToLearn,
     cardsLength: cards.length,
     tags,
-    cards,
-    studyPreferences: preferences.study,
   };
 };
