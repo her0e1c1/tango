@@ -53,8 +53,6 @@ export function useDeckListPageModel() {
 
   return {
     sections: { studying, other, reviewNow, totals },
-    rawCount: deckListState.rawCount,
-    visibleCount: deckListState.visibleCount,
     empty,
     continuingDeckId: deckListState.continuingDeckId,
     deletionTarget,

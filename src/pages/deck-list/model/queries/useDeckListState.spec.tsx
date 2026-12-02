@@ -81,8 +81,6 @@ describe("PLAYWRIGHT-DECK-LIST-27 STUDY-SESSION-03 useDeckListState PLAYWRIGHT-D
     });
     expect(sections.other.map((item) => item.deck.id)).toEqual(["other-a", "other-z"]);
     expect(sections.other.map((item) => item.cardCount)).toEqual([1, 2]);
-    expect(sections.rawCount).toBe(4);
-    expect(sections.visibleCount).toBe(4);
     expect(sections.emptyReason).toBeUndefined();
   });
 

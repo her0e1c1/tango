@@ -108,10 +108,8 @@ export const useDeckListState = () => {
     { decks, cards, sessionsByDeckId, enabled: preferences.study.useCardInterval },
   ]);
 
-  const rawCount = decks.length;
-  const visibleCount = sections.studying.length + sections.reviewNow.length + sections.other.length;
   const emptyReason = deriveDeckListEmptyReason({
-    rawCount,
+    rawCount: decks.length,
     loadSample: preferences.loadSample,
     bootstrapStatus,
   });
@@ -119,8 +117,6 @@ export const useDeckListState = () => {
   return {
     ...sections,
     continuingDeckId: pendingContinue?.uid === uid ? pendingContinue.deckId : undefined,
-    rawCount,
-    visibleCount,
     emptyReason,
   };
 };
