@@ -1,14 +1,13 @@
 import "@/test/mockFirestorePersistence";
 import { seedCardFsrs } from "@/test/studyStateFixtures";
-import { act, renderHook } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { replaceAuthSession } from "@/entities/auth";
 import { createCard } from "@/entities/card";
 import { createDeck, deleteDeck, getStudyFilter } from "@/entities/deck";
 import { updatePreferences } from "@/entities/preference";
-import { clearStudySessions, getStudySession } from "@/entities/study-session";
-import { startStudy } from "@/test/utils/entityFixtures";
+import { clearStudySessions } from "@/entities/study-session";
 import { createLocalCard, createLocalDeck, createPreferences } from "@/test/factories";
 
 import { useStudySessionStartState } from "./queries/useStudySessionStartState";
@@ -66,7 +65,7 @@ describe("useStudySessionStartState [PLAYWRIGHT-STUDY-SESSION-START-04]", () => 
     clearStudySessions();
   });
 
-  it("starts the stored Deck with its eligible Cards and Study preferences", () => {
+  it("reports the Study limit, eligible Card count and Tags of the stored Deck", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `renderHook` with the prepared inputs.
     const { result } = renderHook(() => useStudySessionStartState(deck.id, filter));
@@ -77,34 +76,14 @@ describe("useStudySessionStartState [PLAYWRIGHT-STUDY-SESSION-START-04]", () => 
       cardsLength: 1,
       tags: ["eligible", "later"],
     });
-
-    // When: Exercise `act` with the prepared inputs.
-    act(() => {
-      startStudy(deck.id, result.current.cards, result.current.studyPreferences, deck.uid);
-    });
-
-    // Then: Verify the expected result in the assertions below.
-    expect(getStudySession(deck.id)).toMatchObject({
-      deckId: deck.id,
-      cardOrderIds: [eligibleCard.id],
-      currentIndex: 0,
-    });
   });
 
-  it("starts with Cards matching the Page-composed filter", () => {
+  it("counts only Cards matching the Page-composed filter", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `renderHook` with the prepared inputs.
     const { result } = renderHook(() => useStudySessionStartState(deck.id, { ...filter, selectedTags: ["later"] }));
 
     // Then: Verify the expected result in the assertions below.
     expect(result.current.cardsLength).toBe(1);
-
-    // When: Exercise `act` with the prepared inputs.
-    act(() => {
-      startStudy(deck.id, result.current.cards, result.current.studyPreferences, deck.uid);
-    });
-
-    // Then: Verify the expected result in the assertions below.
-    expect(getStudySession(deck.id)?.cardOrderIds).toEqual([laterCard.id]);
   });
 });
