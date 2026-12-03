@@ -17,7 +17,7 @@ import {
   type RemoteCard,
   type PreferencesFixture,
 } from "@/test/utils/entityFixtures";
-import { pendingFilters } from "@/features/deck-filter/model/store";
+import { deckFilterStore } from "@/features/deck-filter/model/store";
 import { accountPageStore } from "@/pages/account/model/store";
 import { cardListStore } from "@/pages/card-list/model/store";
 import { deckCreatePageStore } from "@/pages/deck-create/model/store";
@@ -127,7 +127,7 @@ export function prepareApp(parameters: AppParameters = {}) {
   deckListStore.setState(deckListStore.getInitialState(), true);
   deckViewStore.setState(deckViewStore.getInitialState(), true);
   studySessionPageStore.setState(studySessionPageStore.getInitialState(), true);
-  pendingFilters.clear();
+  deckFilterStore.setState(deckFilterStore.getInitialState(), true);
   dismissToast();
   clearStudySessions();
   replaceAuthSession(parameters.auth ?? { status: "authenticated", uid, isAnonymous: true, displayName: null });

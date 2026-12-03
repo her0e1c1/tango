@@ -16,8 +16,6 @@ import { createDeck as buildRemoteDeck } from "@/test/factories";
 
 import { DeckFilterForm } from "../ui/DeckFilterForm";
 import { useDeckFilterDraft } from "./useDeckFilterDraft";
-import { getDeckFilterState } from "./queries/getDeckFilterState";
-import { useDeckFilterSaveLifecycle } from "./useDeckFilterSaveLifecycle";
 import type { DeckFilterScope } from "./types";
 import { updateDeckFilterDraft } from "./actions/updateDeckFilterDraft";
 
@@ -54,19 +52,11 @@ const DeckFilterHarness: React.FC<{ deck: Deck; tags?: string[]; scope?: DeckFil
   scope = "study",
 }) => {
   const uid = getAuthUid();
-  const filterDraft = useDeckFilterDraft(uid, deck, scope);
-  useDeckFilterSaveLifecycle(filterDraft.state.pending, filterDraft.setState);
-  const filterUpdate = {
-    scope,
-    uid,
-    deckId: deck.id,
-    draft: filterDraft.state.draft,
-    setState: filterDraft.setState,
-  };
-  const filter = getDeckFilterState(filterDraft.state);
+  const filter = useDeckFilterDraft(uid, deck, scope);
+  const filterUpdate = { scope, uid, deckId: deck.id, draft: filter.values };
   return (
     <DeckFilterForm
-      {...filter}
+      {...filter.values}
       setSelectedTags={(selectedTags) => updateDeckFilterDraft({ selectedTags }, filterUpdate)}
       setTagAndFilter={(tagAndFilter) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate)}
       tags={tags}

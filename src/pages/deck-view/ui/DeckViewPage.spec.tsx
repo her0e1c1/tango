@@ -42,9 +42,8 @@ vi.mock("@/entities/preference", () => ({
   toggleShowSwipeButtonList: vi.fn(),
 }));
 vi.mock("@/features/deck-filter", () => ({
-  useDeckFilterSaveLifecycle: vi.fn(),
   useDeckFilterDraft: (_uid: string, deck: Deck) => ({
-    state: { draft: data.pendingFilter ?? deck.cardFilter ?? { selectedTags: [], tagAndFilter: false } },
+    values: data.pendingFilter ?? deck.cardFilter ?? { selectedTags: [], tagAndFilter: false },
   }),
 }));
 

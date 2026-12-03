@@ -6,12 +6,7 @@ import { routes } from "@/shared/router";
 import { useAuth } from "@/entities/auth";
 import { type Deck, useDeck } from "@/entities/deck";
 import { useStudySession } from "@/entities/study-session";
-import {
-  useDeckFilterDraft,
-  getDeckFilterState,
-  useDeckFilterSaveLifecycle,
-  updateDeckFilterDraft,
-} from "@/features/deck-filter";
+import { useDeckFilterDraft, updateDeckFilterDraft } from "@/features/deck-filter";
 
 import { startStudySession } from "./actions/startStudySession";
 import { useStudyStartShortcut } from "./actions/useStudyStartShortcut";
@@ -28,21 +23,14 @@ export function useStudySessionStartPageModel(deck: Deck) {
   const [pendingSessionId, setPendingSessionId] = useState<string | undefined>(undefined);
   const session = useStudySession(deck.id);
   const { uid } = useAuth();
-  const filterDraft = useDeckFilterDraft(uid, deck);
-  useDeckFilterSaveLifecycle(filterDraft.state.pending, filterDraft.setState);
-  const filterUpdate = {
-    uid,
-    deckId: deck.id,
-    draft: filterDraft.state.draft,
-    setState: filterDraft.setState,
-  };
-  const filter = getDeckFilterState(filterDraft.state);
+  const filter = useDeckFilterDraft(uid, deck);
+  const filterUpdate = { uid, deckId: deck.id, draft: filter.values };
   // Build the session from the latest selection, even while its autosave is still pending.
-  const state = useStudySessionStartState(deck.id, filterDraft.state.draft);
+  const state = useStudySessionStartState(deck.id, filter.values);
   const saving = filter.saving || pendingSessionId !== undefined;
   const start = () => {
     if (saving) return;
-    void startStudySession(deck.id, filterDraft.state.draft).then((sessionId) => {
+    void startStudySession(deck.id, filter.values).then((sessionId) => {
       if (sessionId !== undefined && isMounted()) setPendingSessionId(sessionId);
     });
   };
@@ -57,7 +45,7 @@ export function useStudySessionStartPageModel(deck: Deck) {
     maxNumberOfCardsToLearn: state.maxNumberOfCardsToLearn,
     cardsLength: state.cardsLength,
     tags: state.tags,
-    filter: { ...filter, saving },
+    filter: { ...filter.values, saving },
     start,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, filterUpdate),
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate),

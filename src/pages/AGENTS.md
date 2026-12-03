@@ -15,13 +15,13 @@
 ## Page and UI
 
 - A Page and its private composition helpers may only:
-  - call its Page model,
+  - call the Page model hooks for the UI they compose,
   - compose UI,
   - pass prepared values and callbacks to components through props.
-- When a Page needs route parameters, import and call `useParams()` in the Page component under `ui/`, and pass the required parameters to its Page model.
+- When a Page needs route parameters, import and call `useParams()` in the Page component under `ui/`, and pass the required parameters to its Page model hooks.
 - Keep other route inputs, screen shortcuts and `useKey` registration, application-state connections, form submission wiring, and page-specific navigation in `model/`.
 - Reuse Shared guard primitives for navigation guards.
-- Read application and domain data, constants, and behavior through the Page model. UI must not access stores, queries, actions, APIs, or application/domain hooks directly.
+- Read application and domain data, constants, and behavior through Page model hooks. UI must not access stores, queries, actions, APIs, or application/domain hooks directly.
 - Keep rendering concerns in UI. This includes JSX, display conditions, translations, locale-dependent formatting, `Link` / `NavLink`, and guard UI.
 - UI may import reusable components, types, and presentation helpers from lower layers through their public APIs. Do not create a Feature only to avoid such imports.
 - Do not create separate `*Container.tsx` files. Keep a single Page as the composition boundary for each route.
@@ -31,9 +31,16 @@
 
 ## Page model
 
-- Use the Page model only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
-- Do not put business rules, validation, derived-data calculations, state transitions, or async workflow sequencing in the Page model.
-- Put derived-data calculations in `model/queries/`.
+- Split Page model hooks when different UI consumes disjoint results, one file per hook. A screen with a single consumer keeps one hook.
+- Call each hook in the lowest composition helper that needs its result. Call hooks that hold mount-scoped state once, in a component whose lifetime matches that state.
+- Keep screen-wide concerns, such as store reset, entry effects, shortcuts, and layout flags, in the Page-level hook. Do not use it to forward other hooks' results.
+- Child hooks must not write the Page store on mount. A child's layout effects run before the Page-level hook's layout effects, such as a store reset, and its effects before the Page-level hook's effects.
+- When sibling UI shares store state, let each hook select what it needs. When consumers share hook-local state or results, call the owning hook once in their common parent and pass only the needed values, to UI or to another model hook.
+- When several hooks need the same operation, put it in a trigger hook under `model/actions/` that each of them calls.
+- Use Page model hooks only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
+- Do not put business rules, validation, state transitions, or async workflow sequencing in Page model hooks.
+- A single expression, such as a comparison, a boolean combination, or a one-step filter, may be written inline in a Page model hook or its store selector. Do not create a query file only to name one.
+- Put all other derived-data calculations in `model/queries/`.
 - Put state-changing operations and workflows in `model/actions/`.
 - Compose Entity API operations in Page actions through `@/entities/<entity>`, never deep imports into an Entity's `api/`. Keep Page-specific workflow sequencing, state, navigation, and notifications out of Entity API modules.
 - Keep Page-owned action interfaces simple. Do not define unnecessary parameters or make arguments complex merely because the implementation needs data or dependencies.
