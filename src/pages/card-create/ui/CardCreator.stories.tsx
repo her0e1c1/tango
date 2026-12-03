@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields, useCardPreviewContent, type CardFormFields } from "@/features/card-form";
 import { BackText } from "@/entities/card";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
@@ -7,7 +7,6 @@ import { useForm } from "react-hook-form";
 import { fn } from "storybook/test";
 
 import { CATEGORY } from "@/entities/deck";
-import { useCardPreviewContent, type CardFormFields } from "@/features/card-form";
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 
 import { CardCreator } from "./CardCreator";
@@ -30,7 +29,7 @@ const CardCreatorStory = ({ initialValues, isSaving, onCancel, onSubmit }: CardC
 
   return (
     <CardCreator
-      {...useCardTagForm(form)}
+      {...useCardTagFields(form, [])}
       availableTags={CATEGORY}
       preview={<BackText {...preview} />}
       deckName="Spanish vocabulary"

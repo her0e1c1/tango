@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { BackText, cardContentInputSchema, getCards, useCard, type Card } from "@/entities/card";
 import { CATEGORY, getDecks } from "@/entities/deck";
 import { updatePreferences } from "@/entities/preference";
-import { useCardPreviewContent, type CardFormFields } from "@/features/card-form";
+import { useCardPreviewContent, type CardFormFields, useCardTagFields } from "@/features/card-form";
 import { useCardEditPageModel } from "@/pages/card-edit/model/useCardEditPageModel";
 import { CardEditor } from "@/pages/card-edit/ui/CardEditor";
 import { CardCreator } from "@/pages/card-create/ui/CardCreator";
@@ -12,7 +12,6 @@ import { submit } from "@/pages/card-create/model/actions/submit";
 import { AppLayout } from "@/widgets/app-layout";
 import { createCard, createDeck } from "@/test/factories";
 import { replaceRemoteCards } from "@/test/utils/entityFixtures";
-import { useCardTagForm } from "@/test/useCardTagForm";
 import { io, now, prepareApp, renderRoutes, uid } from "../support";
 
 const deck = createDeck({
@@ -92,7 +91,7 @@ function ControlledCreator() {
   const preview = useCardPreviewContent(form.control, "raw", false);
   return (
     <CardCreator
-      {...useCardTagForm(form)}
+      {...useCardTagFields(form, [])}
       availableTags={CATEGORY}
       preview={<BackText {...preview} />}
       deckName={deck.name}

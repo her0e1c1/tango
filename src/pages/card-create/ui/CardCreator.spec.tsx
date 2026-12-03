@@ -1,5 +1,5 @@
 import "@/test/mockFirestorePersistence";
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields, useCardPreviewContent } from "@/features/card-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -8,7 +8,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { BackText, type CardContentInput, cardContentInputSchema } from "@/entities/card";
-import { useCardPreviewContent } from "@/features/card-form";
 import { CATEGORY, createDeck } from "@/entities/deck";
 import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
@@ -48,7 +47,7 @@ const CardCreatorHarness = () => {
   return (
     <>
       <CardCreator
-        {...useCardTagForm(form)}
+        {...useCardTagFields(form, [])}
         availableTags={CATEGORY}
         preview={<BackText {...preview} />}
         deckName={deck.name}

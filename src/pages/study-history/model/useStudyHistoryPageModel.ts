@@ -5,7 +5,6 @@ import { changeStudyHistoryFilters } from "./actions/changeStudyHistoryFilters";
 import { retryStudyHistory } from "./actions/retryStudyHistory";
 import { getStudyHistoryRange } from "./queries/getStudyHistoryRange";
 import { getStudyHistoryView } from "./queries/getStudyHistoryView";
-import { useStudyHistoryFormState } from "./useStudyHistoryFormState";
 import { useStudyHistoryState } from "./useStudyHistoryState";
 import { useStudyHistoryClock } from "./useStudyHistoryClock";
 import { useStudyAnswerHistoryState } from "./useStudyAnswerHistoryState";
@@ -19,7 +18,6 @@ export function useStudyHistoryPageModel() {
   const decks = useDecks();
   const { today, setToday } = useStudyHistoryClock(uid, params.toString());
   const range = getStudyHistoryRange(params, today);
-  const form = useStudyHistoryFormState(range.fields, range.maxDate);
   const history = useStudyHistoryState(uid || null, deckId, range.period);
   const answers = useStudyAnswerHistoryState(uid || null, deckId, range.period, isAnonymous);
   useLoadStudyAnswers({ request: answers.request, setResult: answers.setResult });
@@ -32,10 +30,7 @@ export function useStudyHistoryPageModel() {
     deckId,
     period: history.period,
     range,
-    form,
     retry: () => retryStudyHistory(setToday, history.setRetryVersion, answers.setRetryVersion),
     selectDeck: (id: string) => setParams(changeStudyHistoryFilters(params, { deckId: id })),
-    selectPeriod: (days: 7 | 30 | 90) => setParams(changeStudyHistoryFilters(params, { days })),
-    submitRange: form.handleSubmit((values) => setParams(changeStudyHistoryFilters(params, values))),
   };
 }

@@ -1,7 +1,6 @@
 import { flushSync } from "react-dom";
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields, useCardPreviewContent } from "@/features/card-form";
 import { BackText } from "@/entities/card";
-import { useCardPreviewContent } from "@/features/card-form";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -45,7 +44,7 @@ const CardEditorStory = ({ card, isSaving, validationError, onCancel }: CardEdit
 
   return (
     <CardEditor
-      {...useCardTagForm(form)}
+      {...useCardTagFields(form, [])}
       cardInfo={{
         id: card.id,
         uniqueKey: card.uniqueKey,

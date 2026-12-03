@@ -1,4 +1,4 @@
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields } from "../model/useCardTagFields";
 import { useCardPreviewContent } from "../model/queries/useCardPreviewContent";
 import { actAsync } from "@/test/act";
 import { getI18n } from "react-i18next";
@@ -39,7 +39,7 @@ const FormHarness = ({
   return (
     <form onSubmit={form.handleSubmit((validatedValues) => onSubmit(validatedValues))}>
       <CardFields
-        {...useCardTagForm(form)}
+        {...useCardTagFields(form, [])}
         availableTags={["language", "math", "python", "typescript", "md", "raw"]}
         preview={<BackText {...preview} />}
         form={form}

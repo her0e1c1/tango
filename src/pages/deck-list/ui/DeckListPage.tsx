@@ -3,43 +3,58 @@ import type * as React from "react";
 import { DeckDeletionDialog } from "@/features/deck-deletion";
 import { AppLayout } from "@/widgets/app-layout";
 
+import { useDeckListDeletionModel } from "../model/useDeckListDeletionModel";
+import { useDeckListModel } from "../model/useDeckListModel";
 import { useDeckListPageModel } from "../model/useDeckListPageModel";
 import { DeckList } from "./DeckList";
 
+const DeckListSection: React.FC<{ isDeleting: (id: string) => boolean; onDelete: (id: string) => void }> = ({
+  isDeleting,
+  onDelete,
+}) => {
+  const list = useDeckListModel();
+
+  return (
+    <DeckList
+      sections={list.sections}
+      empty={list.empty}
+      onCreateDeck={list.createDeck}
+      onImportDeck={list.importDeck}
+      deckCard={{
+        continuingDeckId: list.continuingDeckId,
+        isPending: isDeleting,
+        onClickEdit: list.editDeck,
+        onClickName: list.openDeck,
+        onClickView: list.viewDeck,
+        onClickContinue: (id) => {
+          void list.continueStudy(id);
+        },
+        onClickRestart: list.startStudy,
+        onClickStudy: list.startStudy,
+        onClickHistory: list.openHistory,
+        onClickDownload: list.downloadDeck,
+        onClickDelete: onDelete,
+      }}
+    />
+  );
+};
+
 export const DeckListPage: React.FC = () => {
-  const model = useDeckListPageModel();
+  useDeckListPageModel();
+  // The dialog and the list share one deletion, so it is owned above both.
+  const deletion = useDeckListDeletionModel();
 
   return (
     <AppLayout showHeader contentSurface="canvas">
-      {model.deletionTarget != null && (
+      {deletion.target != null && (
         <DeckDeletionDialog
-          target={model.deletionTarget}
-          pending={model.deletionPending}
-          onCancel={model.cancelDeletion}
-          onConfirm={model.confirmDeletion}
+          target={deletion.target}
+          pending={deletion.pending}
+          onCancel={deletion.cancel}
+          onConfirm={deletion.confirm}
         />
       )}
-      <DeckList
-        sections={model.sections}
-        empty={model.empty}
-        onCreateDeck={model.createDeck}
-        onImportDeck={model.importDeck}
-        deckCard={{
-          continuingDeckId: model.continuingDeckId,
-          isPending: (id) => model.deletionPending && model.deletionTarget?.deckId === id,
-          onClickEdit: model.editDeck,
-          onClickName: model.openDeck,
-          onClickView: model.viewDeck,
-          onClickContinue: (id) => {
-            void model.continueStudy(id);
-          },
-          onClickRestart: model.startStudy,
-          onClickStudy: model.startStudy,
-          onClickHistory: model.openHistory,
-          onClickDownload: model.downloadDeck,
-          onClickDelete: model.requestDeletion,
-        }}
-      />
+      <DeckListSection isDeleting={deletion.isDeleting} onDelete={deletion.request} />
     </AppLayout>
   );
 };

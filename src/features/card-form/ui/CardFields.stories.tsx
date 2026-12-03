@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields } from "../model/useCardTagFields";
 import { useCardPreviewContent } from "../model/queries/useCardPreviewContent";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useForm } from "react-hook-form";
@@ -50,7 +50,12 @@ const CardFieldsStory = ({
       className={`${dark ? "dark" : "light"} bg-surface text-ink`}
       onSubmit={form.handleSubmit((values) => onSubmit(values))}
     >
-      <CardFields {...useCardTagForm(form)} availableTags={CATEGORY} preview={<BackText {...preview} />} form={form} />
+      <CardFields
+        {...useCardTagFields(form, [])}
+        availableTags={CATEGORY}
+        preview={<BackText {...preview} />}
+        form={form}
+      />
       <button type="submit">Save</button>
     </form>
   );

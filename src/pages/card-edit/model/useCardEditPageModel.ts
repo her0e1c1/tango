@@ -1,18 +1,10 @@
-import { useFormState, useWatch } from "react-hook-form";
+import { useFormState } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
 import { useDeck } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
-import {
-  addCardTag,
-  renameCardTag,
-  removeCardTag,
-  selectCardTag,
-  useCardTagState,
-  getCardTagOptions,
-  useCardPreviewContent,
-} from "@/features/card-form";
+import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { routes, useNavigationGuard } from "@/shared/router";
 
@@ -44,9 +36,8 @@ export function useCardEditPageModel(card: Card) {
       navigate(cardListPath, { replace: true })
     );
   });
-  const tagValues = useWatch({ control: form.control, name: "tags" });
-  const { tagRowIds, setTagRowIds } = useCardTagState(form.getValues("tags"));
   const { tags: availableTags } = useCardsByDeckId(snapshot.deckId);
+  const tagFields = useCardTagFields(form, availableTags);
   const preview = useCardPreviewContent(form.control, deck?.category ?? "", preferences.appearance.darkMode);
 
   return {
@@ -54,14 +45,7 @@ export function useCardEditPageModel(card: Card) {
     preview,
     cardInfo: getCardEditInfo(snapshot),
     availableTags,
-    tagRowIds,
-    tagOptions: getCardTagOptions(availableTags, tagValues),
-    onAddTag: () => addCardTag("", form.getValues, form.setValue, setTagRowIds),
-    onRenameTag: (index: number, name: string, trim = false) =>
-      renameCardTag({ index, name, trim }, form.getValues, form.setValue),
-    onRemoveTag: (index: number) => removeCardTag(index, form.getValues, form.setValue, setTagRowIds),
-    onSelectTag: (tag: string, selected: boolean) =>
-      selectCardTag({ name: tag, selected }, form.getValues, form.setValue, setTagRowIds),
+    ...tagFields,
     navigationGuard: guard.element,
     onCancel: () => void navigate(-1),
     pending: isSubmitting,

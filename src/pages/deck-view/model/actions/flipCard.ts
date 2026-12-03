@@ -4,15 +4,11 @@ import { getDeckViewPosition } from "../queries/getDeckViewPosition";
 import { deckViewStore } from "../store";
 
 export function flipCard(cards: readonly Card[]): void {
-  const state = deckViewStore.getState();
-  const { card } = getDeckViewPosition(cards, state.cardId);
+  const { card, showBackText } = getDeckViewPosition(cards, deckViewStore.getState());
   if (card === undefined) return;
-  if (!(card.id === state.cardId && state.showBackText) && getPreferences().controls.viewMode) {
+  if (!showBackText && getPreferences().controls.viewMode) {
     toggleViewMode();
     return;
   }
-  deckViewStore.setState({
-    cardId: card.id,
-    showBackText: card.id !== state.cardId || !state.showBackText,
-  });
+  deckViewStore.setState({ cardId: card.id, showBackText: !showBackText });
 }
