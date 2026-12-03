@@ -25,6 +25,8 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
 - **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
 - **Finish.** Click `Swipe right: Good` once per remaining card, waiting for the slider value each time. Heading `Study complete` shows.
 - **History.** `await page.goto("/study-history");` Heading `Study history` shows and region `Recent sessions` lists `Sample Deck` as `Completed`.
+- **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first row of the table has cells `1` and `1` (one start, one completion on a fresh run).
+- **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Study history", exact: true }).click();` Heading `Study history` shows.
 
 ## Gotchas
 

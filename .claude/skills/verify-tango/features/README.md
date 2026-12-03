@@ -7,12 +7,10 @@ feature file as the recipe. Behavior contracts and their case IDs live in `docs/
 
 - An instance launched by `control.sh launch` for which `control.sh doctor` prints `OK`.
 - A fresh run: anonymous, English, and one bootstrapped `Sample Deck` with the cards from `sample/build/output.json`.
-- Never drive an instance this verification run did not start.
 
 ## Driving conventions
 
-- Snippets are bodies for the `drive.mjs` scenario shown in `../SKILL.md`; wrap each user action in `step`.
-- Prefer roles and accessible names over CSS selectors or DOM position.
+- Snippets are bodies for the scenario shown in [Drive](../SKILL.md#drive); wrap each user action in `step`.
 - Give every created item a unique name.
 
 ## Proof and skip reporting

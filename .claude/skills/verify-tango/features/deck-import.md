@@ -9,7 +9,7 @@ Users import a CSV file or a bundled example, review it, then add it as a deck.
 
 ## How to get to it (user POV)
 
-- `Import decks` in the header, or `Add` on the deck list, or open `/import`.
+- `Import decks` in the header, `Add` then `Import decks` on the deck list, or open `/import`.
 
 ## Driving it with Playwright
 
@@ -19,6 +19,10 @@ Preconditions: baseline. Define ``const file = `verify-${Date.now()}.csv`;``.
 - **Confirm.** `await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();` A status reads `Imported 2 cards.` and the URL is `/`.
 - **Persist.** `` await page.reload(); await page.getByRole("button", { name: `Open cards in ${file}` }).click(); `` `front one` and `front two` are listed.
 - **Sample.** `await page.goto("/import"); await page.getByRole("button", { name: "Sample deck", exact: true }).click(); await page.getByRole("button", { name: "Try this example", exact: true }).click();` Heading `Review import` shows with a valid count.
+- **Confirm sample.** `await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();` A status starting `Imported` shows.
+- **Persist sample.** `await page.reload();` `Open cards in deck-sample.csv` shows.
+- **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Import decks" }).first().click();` The URL is `/import`.
+- **Menu entry.** `await page.goto("/"); await page.getByRole("button", { name: "Add", exact: true }).click(); await page.getByRole("menuitem", { name: "Import decks" }).click();` The URL is `/import`.
 
 ## Gotchas
 

@@ -19,6 +19,7 @@ Needs Docker running, and `mise`.
 .claude/skills/verify-tango/scripts/control.sh launch
 ```
 
+It starts from empty data: no migrations or manual seeding, and the app bootstraps its own `Sample Deck`.
 It prints `RUN_ID=...`, installs dependencies, builds `sample/build/output.json`, starts Firestore and Auth emulators
 in a compose project of this run's own, starts `vite dev` on the host, and finishes by running `doctor`. Ready means the
 three `OK` lines. The first launch builds Docker images and takes several minutes.
@@ -27,6 +28,19 @@ Each run gets its own ports, containers, volumes, and browser profile, so runs c
 instance you did not launch, including one from `mise run dev` on port 5173.
 
 Run state and evidence live in `~/.cache/tango-verify/<run-id>/` (override the parent with `TANGO_VERIFY_HOME`).
+
+Tear down with [Cleanup](#cleanup).
+
+## Helpers
+
+```bash
+.claude/skills/verify-tango/scripts/control.sh launch
+.claude/skills/verify-tango/scripts/control.sh doctor <run-id>
+.claude/skills/verify-tango/scripts/control.sh drive <run-id> /absolute/path/to/scenario.mjs
+.claude/skills/verify-tango/scripts/control.sh cleanup <run-id>
+```
+
+`scripts/drive.mjs` is the Playwright runner behind `drive`; do not run it directly.
 
 ## Doctor
 
@@ -53,7 +67,7 @@ export default async ({ page, expect, step, listDocuments }) => {
 ```
 
 ```bash
-MISE_DISABLE_TOOLS=gcloud mise x -- node .claude/skills/verify-tango/scripts/drive.mjs <run-id> /path/to/scenario.mjs
+.claude/skills/verify-tango/scripts/control.sh drive <run-id> /absolute/path/to/scenario.mjs
 ```
 
 - `page` is a normal Playwright page with the run's `baseURL`, locale `en-US`, viewport 1280x800.
@@ -63,7 +77,7 @@ MISE_DISABLE_TOOLS=gcloud mise x -- node .claude/skills/verify-tango/scripts/dri
   cache (the list would look empty and nothing would persist).
 - The browser profile persists across drives in one run, so anonymous data carries over. Use unique names such as
   `` `Verify ${Date.now()}` ``; emulator data also accumulates until cleanup.
-- `HEADED=1` shows the window. `CHROMIUM_PATH=<executable>` uses another installed Chromium.
+- `HEADED=1` shows the window. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=<executable>` uses another installed Chromium.
 
 Use roles and accessible names. `test/e2e/*.spec.ts` is the best source for handles not listed in the feature map.
 
@@ -78,6 +92,7 @@ const [popup] = await Promise.all([
   page.waitForEvent("popup"),
   page.getByRole("button", { name: "Sign in with Google", exact: true }).click(),
 ]);
+await popup.waitForFunction(() => typeof Reflect.get(window, "validateForm") === "function");
 await popup.getByRole("button", { name: "Add new account" }).click();
 await popup.locator("#email-input").fill(`verify-${Date.now()}@example.test`);
 await popup.locator("#display-name-input").fill("Verify User");
@@ -116,5 +131,5 @@ development files and stay.
 
 - `mise` commands may try to install `gcloud` and fail on macOS. The scripts set `MISE_DISABLE_TOOLS=gcloud`.
 - If Chromium is reported missing, install it once with `npx playwright install chromium` (a download; get approval),
-  or point `CHROMIUM_PATH` at an installed build.
+  or point `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` at an installed build.
 - The `tango-dev` image tag is shared by all checkouts; each launch rebuilds it from this one.

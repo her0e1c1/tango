@@ -21,6 +21,8 @@ Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with i
 - **Edit.** `` await page.getByRole("button", { name: `Open actions for ${front}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front + " edited"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated card “${front} edited”.``.
 - **Persist.** `await page.reload();` `View ${front} edited` is still listed.
 - **Delete.** `` await page.getByRole("button", { name: `Open actions for ${front} edited` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete card?" }).getByRole("button", { name: "Delete card" }).click(); `` A status reads ``Deleted card “${front} edited”.`` and `No cards yet` shows.
+- **Persist delete.** `await page.reload();` `No cards yet` still shows.
+- **Side effect.** `(await listDocuments("card")).filter((d) => d.fields.frontText?.stringValue.startsWith(front));` The result is empty while anonymous.
 
 ## Gotchas
 

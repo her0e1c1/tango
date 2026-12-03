@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launches, checks, and removes one isolated Tango instance for verification.
-# Usage: control.sh launch | doctor <run-id> | cleanup <run-id>
+# Usage: control.sh launch | doctor <run-id> | drive <run-id> <scenario.mjs> | cleanup <run-id>
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/../../../.." && pwd -P)
@@ -12,7 +12,7 @@ export MISE_DISABLE_TOOLS=gcloud
 die() { echo "FAIL: $*" >&2; exit 1; }
 
 compose() {
-  VITE_DB_PORT=$db_port VITE_AUTH_PORT=$auth_port docker compose -p "$project" --env-file .env.dev \
+  docker compose -p "$project" --env-file .env.dev \
     -f .devcontainer/compose.yaml -f .devcontainer/compose.local.yaml "$@"
 }
 
@@ -29,6 +29,7 @@ load() {
   # shellcheck disable=SC1091
   source "$run_dir/run.env"
   [[ $run_repo == "$repo" ]] || die "run $1 belongs to $run_repo, not $repo"
+  export VITE_DB_PORT=$db_port VITE_AUTH_PORT=$auth_port
 }
 
 app_pid_is_ours() {
@@ -41,9 +42,15 @@ launch() {
   run_id=$(date +%Y%m%d-%H%M%S)-$$
   run_dir=$home/$run_id
   project=tango-verify-$run_id
+
+  mise run init
+  mise run //sample:build
+  # Build before choosing ports so a slow image build does not widen the window for another launch to take them.
+  db_port=0 auth_port=0 compose build auth
   app_port=$(free_port 4300)
   db_port=$(free_port 8300)
   auth_port=$(free_port 9300)
+  export VITE_DB_PORT=$db_port VITE_AUTH_PORT=$auth_port
   mkdir -p "$run_dir/evidence"
   {
     echo "run_repo='$repo'"
@@ -53,15 +60,13 @@ launch() {
     echo "auth_port=$auth_port"
   } >"$run_dir/run.env"
   echo "RUN_ID=$run_id"
-  trap 'echo "launch failed; run: $0 cleanup '"$run_id"'" >&2' ERR
-
-  mise run init
-  mise run //sample:build
+  trap '[[ $? == 0 ]] || echo "launch failed; run: $0 cleanup '"$run_id"'" >&2' EXIT
   compose up --wait --wait-timeout 180 -d db auth
 
   local node
   node=$(mise which node)
-  VITE_DB_PORT=$db_port VITE_AUTH_PORT=$auth_port nohup "$node" node_modules/vite/bin/vite.js dev \
+  # Start Vite without an npm wrapper so $! is the server itself; vite.config.ts still expects npm's version variable.
+  npm_package_version=$("$node" -p 'require("./package.json").version') nohup "$node" node_modules/vite/bin/vite.js dev \
     --mode dev --host 127.0.0.1 --port "$app_port" --strictPort >"$run_dir/vite.log" 2>&1 </dev/null &
   app_pid=$!
   echo "app_pid=$app_pid" >>"$run_dir/run.env"
@@ -93,9 +98,21 @@ doctor() {
   echo "OK evidence=$run_dir/evidence"
 }
 
+drive() {
+  # Doctor first: a stale run id must never drive whatever now listens on its old port.
+  doctor "$1"
+  local scenario=$2
+  [[ $scenario == /* ]] || die "scenario path must be absolute"
+  RUN_DIR=$run_dir APP_PORT=$app_port DB_PORT=$db_port mise x -- node "$repo/.claude/skills/verify-tango/scripts/drive.mjs" "$scenario"
+}
+
 cleanup() {
   load "$1"
-  if app_pid_is_ours; then kill "$app_pid"; fi
+  if app_pid_is_ours; then
+    kill "$app_pid"
+  elif [[ ${app_pid:-} ]] && kill -0 "$app_pid" 2>/dev/null; then
+    die "pid $app_pid is alive but not recognised as this run's Vite; inspect it before cleanup"
+  fi
   [[ -f $run_dir/vite.log ]] && cp "$run_dir/vite.log" "$run_dir/evidence/vite.log"
   compose down --volumes --remove-orphans
   rm -rf "$run_dir/profile" "$run_dir/run.env" "$run_dir/vite.log"
@@ -105,6 +122,7 @@ cleanup() {
 case ${1:-} in
   launch) launch ;;
   doctor) doctor "${2:-}" ;;
+  drive) drive "${2:-}" "${3:-}" ;;
   cleanup) cleanup "${2:-}" ;;
-  *) die "usage: control.sh launch | doctor <run-id> | cleanup <run-id>" ;;
+  *) die "usage: control.sh launch | doctor <run-id> | drive <run-id> <scenario.mjs> | cleanup <run-id>" ;;
 esac
