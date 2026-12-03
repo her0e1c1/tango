@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useStore } from "zustand";
 import { usePreferences } from "@/entities/preference";
-import { canMoveStudySession } from "@/entities/study-session";
+import { canMoveStudySession, getStudySession } from "@/entities/study-session";
 import { studySessionPageStore } from "../store";
 import type { StudySessionState } from "../queries/useStudyQuery";
-import { advanceStudySession } from "./advanceStudySession";
+import { updateStudyIndex } from "./updateStudyIndex";
 
 export function useAutoPlay(sessionState: StudySessionState): void {
   const {
@@ -33,7 +33,10 @@ export function useAutoPlay(sessionState: StudySessionState): void {
       // A departed visit must not advance a matching session in a later visit.
       const current = studySessionPageStore.getState();
       if (current.owner !== owner || !current.pageState.autoPlay || current.pageState.helpOpen) return;
-      advanceStudySession(session);
+      // Nor may it advance a session that has been restarted or moved since scheduling.
+      const latest = getStudySession(session.deckId);
+      if (latest?.sessionId !== session.sessionId || latest.currentIndex !== session.currentIndex) return;
+      void updateStudyIndex(session.deckId, session.currentIndex + 1);
     }, cardInterval * 1000);
     return () => window.clearTimeout(timeout);
   }, [session, owner, cardInterval]);

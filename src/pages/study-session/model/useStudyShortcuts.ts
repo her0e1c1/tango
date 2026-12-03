@@ -4,17 +4,17 @@ import { shouldIgnoreCardShortcut } from "@/features/card-player";
 import { toggleBackText } from "./actions/toggleBackText";
 import { toggleAutoPlay } from "./actions/toggleAutoPlay";
 
-type StudyShortcutAction =
-  | "swipeUp"
-  | "swipeDown"
-  | "swipeLeft"
-  | "swipeRight"
-  | "toggleBackText"
-  | "toggleSwipeButtonList"
-  | "toggleAutoPlay";
-
-const isDirectionalStudyAction = (action: StudyShortcutAction): boolean =>
-  action === "swipeUp" || action === "swipeDown" || action === "swipeLeft" || action === "swipeRight";
+const swipeKeys: Partial<Record<string, SwipeDirection>> = {
+  ArrowUp: "cardSwipeUp",
+  ArrowDown: "cardSwipeDown",
+  ArrowLeft: "cardSwipeLeft",
+  ArrowRight: "cardSwipeRight",
+};
+const commandKeys: Partial<Record<string, () => void>> = {
+  Enter: toggleBackText,
+  b: toggleShowSwipeButtonList,
+  " ": toggleAutoPlay,
+};
 
 export function useStudyShortcuts({
   onSwipe,
@@ -27,47 +27,26 @@ export function useStudyShortcuts({
   helpOpen: boolean;
   showBackText: boolean;
 }): void {
-  const latestShortcuts = useLatest({
-    status,
-    helpOpen,
-    showBackText,
-    actions: {
-      swipeUp: () => onSwipe("cardSwipeUp"),
-      swipeDown: () => onSwipe("cardSwipeDown"),
-      swipeLeft: () => onSwipe("cardSwipeLeft"),
-      swipeRight: () => onSwipe("cardSwipeRight"),
-      toggleBackText,
-      toggleAutoPlay,
-      toggleSwipeButtonList: toggleShowSwipeButtonList,
-    },
-  });
-  const shortcuts: Record<string, StudyShortcutAction> = {
-    ArrowUp: "swipeUp",
-    ArrowDown: "swipeDown",
-    ArrowLeft: "swipeLeft",
-    ArrowRight: "swipeRight",
-    Enter: "toggleBackText",
-    b: "toggleSwipeButtonList",
-    " ": "toggleAutoPlay",
-  };
+  const latest = useLatest({ onSwipe, status, helpOpen, showBackText });
   const runWhileStudying = (event: KeyboardEvent) => {
-    const action = shortcuts[event.key];
-    if (action === undefined) return;
     // Native editing and activation keys take precedence, while unrelated Study shortcuts remain
     // available after a user moves focus into the card or floating controls.
     // Study actions are single presses; leave held keys and browser shortcuts to their native targets.
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    const currentStudy = latestShortcuts.current;
+    const current = latest.current;
     // A modal Help surface owns every key while open, including keys without native dialog behavior.
-    if (currentStudy.status !== "studying" || currentStudy.helpOpen || shouldIgnoreCardShortcut(event)) return;
-    const directional = isDirectionalStudyAction(action);
-    const reading = !currentStudy.showBackText && getPreferences().controls.viewMode;
-    const blockedByReading = reading && (directional || action === "toggleAutoPlay");
+    if (current.status !== "studying" || current.helpOpen || shouldIgnoreCardShortcut(event)) return;
+    const direction = swipeKeys[event.key];
+    const command = commandKeys[event.key];
+    const reading = !current.showBackText && getPreferences().controls.viewMode;
+    if (reading && (direction !== undefined || command === toggleAutoPlay)) return;
+    if (direction === undefined) {
+      command?.();
+      return;
+    }
     // Directional keys are an input gesture, so the answer keeps them inert even though edge overlays can act.
-    const blockedByAnswer = currentStudy.showBackText && directional;
-    if (blockedByReading || blockedByAnswer) return;
-    currentStudy.actions[action]();
+    if (!current.showBackText) current.onSwipe(direction);
   };
 
-  useKey((event) => Object.hasOwn(shortcuts, event.key), runWhileStudying);
+  useKey((event) => Object.hasOwn(swipeKeys, event.key) || Object.hasOwn(commandKeys, event.key), runWhileStudying);
 }
