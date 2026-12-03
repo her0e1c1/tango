@@ -15,13 +15,13 @@
 ## Page and UI
 
 - A Page and its private composition helpers may only:
-  - call its Page model,
+  - call the Page model hooks for the UI they compose,
   - compose UI,
   - pass prepared values and callbacks to components through props.
-- When a Page needs route parameters, import and call `useParams()` in the Page component under `ui/`, and pass the required parameters to its Page model.
+- When a Page needs route parameters, import and call `useParams()` in the Page component under `ui/`, and pass the required parameters to its Page model hooks.
 - Keep other route inputs, screen shortcuts and `useKey` registration, application-state connections, form submission wiring, and page-specific navigation in `model/`.
 - Reuse Shared guard primitives for navigation guards.
-- Read application and domain data, constants, and behavior through the Page model. UI must not access stores, queries, actions, APIs, or application/domain hooks directly.
+- Read application and domain data, constants, and behavior through Page model hooks. UI must not access stores, queries, actions, APIs, or application/domain hooks directly.
 - Keep rendering concerns in UI. This includes JSX, display conditions, translations, locale-dependent formatting, `Link` / `NavLink`, and guard UI.
 - UI may import reusable components, types, and presentation helpers from lower layers through their public APIs. Do not create a Feature only to avoid such imports.
 - Do not create separate `*Container.tsx` files. Keep a single Page as the composition boundary for each route.
@@ -31,6 +31,9 @@
 
 ## Page model
 
+- Split Page model hooks by consumer, one file per hook. Call each hook in the lowest composition helper that needs its result, so other UI never receives it.
+- Keep screen-wide concerns, such as store reset, shortcuts, and layout flags, in the Page-level hook. It must not collect or forward other hooks' results.
+- When sibling UI shares store state, let each hook select what it needs from the store. When it shares hook-local state, call the owning hook once in the common parent and pass only the needed values.
 - Use the Page model only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
 - Do not put business rules, validation, derived-data calculations, state transitions, or async workflow sequencing in the Page model.
 - Put derived-data calculations in `model/queries/`.

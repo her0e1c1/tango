@@ -9,69 +9,85 @@ import { DestructiveActionDialog } from "@/shared/ui/destructive-action-dialog";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
 
+import { useCardAnswerModel } from "../model/useCardAnswerModel";
+import { useCardDeletionModel } from "../model/useCardDeletionModel";
+import { useCardListFilterModel } from "../model/useCardListFilterModel";
+import { useCardListModel } from "../model/useCardListModel";
 import { useCardListPageModel, useCardListRouteModel } from "../model/useCardListPageModel";
 import { CardList } from "./CardList";
 
-const CardListContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
+const CardDeletionDialog: React.FC = () => {
   const { t } = useTranslation();
-  const model = useCardListPageModel(deck);
+  const { target, pending, cancel, confirm } = useCardDeletionModel();
+  if (target == null) return null;
 
   return (
-    <AppLayout showHeader={model.answer == null}>
-      {model.deletionTarget != null ? (
-        <DestructiveActionDialog
-          title={t("cardList.deletion.title")}
-          targetLabel={t("cardList.deletion.targetLabel")}
-          targetName={model.deletionTarget.frontText}
-          description={
-            <>
-              <p>{t("cardList.deletion.description")}</p>
-              <p>{t("cardList.deletion.irreversible")}</p>
-            </>
-          }
-          confirmLabel={t("cardList.deletion.confirm")}
-          pending={model.mutationPending}
-          onCancel={model.cancelDeletion}
-          onConfirm={model.confirmDeletion}
+    <DestructiveActionDialog
+      title={t("cardList.deletion.title")}
+      targetLabel={t("cardList.deletion.targetLabel")}
+      targetName={target.frontText}
+      description={
+        <>
+          <p>{t("cardList.deletion.description")}</p>
+          <p>{t("cardList.deletion.irreversible")}</p>
+        </>
+      }
+      confirmLabel={t("cardList.deletion.confirm")}
+      pending={pending}
+      onCancel={cancel}
+      onConfirm={confirm}
+    />
+  );
+};
+
+const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
+  const filter = useCardListFilterModel(deck);
+  const list = useCardListModel(deck, filter.values, filter.clear);
+  const { answer, show, close } = useCardAnswerModel(deck);
+  const busy = list.mutationPending || filter.form.saving;
+
+  return (
+    <CardList
+      cards={list.cards}
+      empty={list.empty}
+      sortOrder={list.sortOrder}
+      onSortOrderChange={list.changeSortOrder}
+      sortDisabled={list.mutationPending}
+      filterDisabled={list.mutationPending}
+      disabled={busy}
+      onAddCard={list.goToCardCreate}
+      filter={filter.values}
+      filterSlot={
+        <DeckFilterForm
+          {...filter.form}
+          setSelectedTags={filter.setSelectedTags}
+          setTagAndFilter={filter.setTagAndFilter}
+          disabled={list.mutationPending}
+          tags={list.tags}
         />
-      ) : null}
-      <div className="contents" inert={model.dialogOpen}>
-        <CardList
-          cards={model.cards}
-          empty={model.empty}
-          sortOrder={model.sortOrder}
-          onSortOrderChange={model.changeSortOrder}
-          sortDisabled={model.mutationPending}
-          filterDisabled={model.mutationPending}
-          disabled={model.busy}
-          onAddCard={model.goToCardCreate}
-          filter={model.filterSummary}
-          filterSlot={
-            <DeckFilterForm
-              {...model.deckFilter}
-              setSelectedTags={model.setSelectedTags}
-              setTagAndFilter={model.setTagAndFilter}
-              disabled={model.mutationPending}
-              tags={model.tags}
-            />
-          }
-          onRemoveTag={model.removeTag}
-          card={{
-            disabled: model.busy,
-            goToEdit: model.goToCardEdit,
-            onDelete: model.requestDeletion,
-          }}
-          {...(model.answer != null
-            ? {
-                preview: {
-                  title: model.answer.frontText,
-                  content: <BackText {...model.answer} />,
-                  onClose: model.closeAnswer,
-                },
-              }
-            : {})}
-          onShowCard={model.showAnswer}
-        />
+      }
+      onRemoveTag={filter.removeTag}
+      card={{
+        disabled: busy,
+        goToEdit: list.goToCardEdit,
+        onDelete: list.requestDeletion,
+      }}
+      {...(answer != null
+        ? { preview: { title: answer.frontText, content: <BackText {...answer} />, onClose: close } }
+        : {})}
+      onShowCard={show}
+    />
+  );
+};
+
+const CardListContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
+  const { dialogOpen, answerOpen } = useCardListPageModel();
+
+  return (
+    <AppLayout showHeader={!answerOpen}>
+      <CardDeletionDialog />
+      <div className="contents" inert={dialogOpen}>
+        <CardListSection deck={deck} />
       </div>
     </AppLayout>
   );

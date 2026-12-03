@@ -43,7 +43,6 @@ describe("mounted deadline consumers [PLAYWRIGHT-STUDY-SESSION-START-07 PLAYWRIG
         const list = useCardListQuery({
           deck,
           filter: getCardFilter(deck),
-          shownCard: undefined,
           sortOrder: "standard",
         });
         const view = useDeckViewQuery(deck, getCardFilter(deck), "card", false);

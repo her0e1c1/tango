@@ -52,7 +52,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         useCardListQuery({
           deck,
           filter: emptyFilter,
-          shownCard: undefined,
           sortOrder: "standard",
         })
       ).result.current.emptyReason
@@ -64,7 +63,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         useCardListQuery({
           deck,
           filter: emptyFilter,
-          shownCard: undefined,
           sortOrder: "standard",
         })
       ).result.current.emptyReason
@@ -76,7 +74,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         useCardListQuery({
           deck,
           filter: { ...emptyFilter, selectedTags: ["missing"] },
-          shownCard: undefined,
           sortOrder: "standard",
         })
       ).result.current.emptyReason
@@ -97,7 +94,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         useCardListQuery({
           deck,
           filter: emptyFilter,
-          shownCard: undefined,
           sortOrder: "standard",
         })
       ).result.current.emptyReason
@@ -118,7 +114,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
       useCardListQuery({
         deck,
         filter,
-        shownCard: undefined,
         sortOrder: "standard",
       })
     );
@@ -147,7 +142,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
       useCardListQuery({
         deck,
         filter,
-        shownCard: undefined,
         sortOrder: "standard",
       })
     );
@@ -178,7 +172,6 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
       useCardListQuery({
         deck,
         filter,
-        shownCard: undefined,
         sortOrder: "standard",
       })
     );
