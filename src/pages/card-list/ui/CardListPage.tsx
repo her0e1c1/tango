@@ -43,7 +43,7 @@ const CardDeletionDialog: React.FC = () => {
 
 const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
   const filter = useCardListFilterModel(deck);
-  const list = useCardListModel(deck, filter);
+  const list = useCardListModel(deck, { values: filter.values, saving: filter.saving, clear: filter.clear });
   const { answer, show, close } = useCardAnswerModel(deck);
 
   return (

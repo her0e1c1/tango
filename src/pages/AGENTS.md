@@ -34,7 +34,7 @@
 - Split Page model hooks when different UI consumes disjoint results, one file per hook. A screen with a single consumer keeps one hook.
 - Call each hook in the lowest composition helper that needs its result. Call hooks that hold mount-scoped state once, in a component whose lifetime matches that state.
 - Keep screen-wide concerns, such as store reset, entry effects, shortcuts, and layout flags, in the Page-level hook. Do not use it to forward other hooks' results.
-- Child components run their effects before the Page-level hook's effects, so child hooks must not write the Page store on mount.
+- Child hooks must not write the Page store on mount. A child's layout effects run before the Page-level hook's layout effects, such as a store reset, and its effects before the Page-level hook's effects.
 - When sibling UI shares store state, let each hook select what it needs. When consumers share hook-local state or results, call the owning hook once in their common parent and pass only the needed values, to UI or to another model hook.
 - When several hooks need the same operation, put it in a trigger hook under `model/actions/` that each of them calls.
 - Use Page model hooks only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
