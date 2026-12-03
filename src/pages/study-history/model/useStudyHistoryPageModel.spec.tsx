@@ -7,6 +7,7 @@ import { subscribeStudyAnswerHistory, type StudyAnswerHistory } from "@/entities
 import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { createDeck } from "@/test/factories";
 import { useStudyHistoryPageModel } from "./useStudyHistoryPageModel";
+import { useStudyHistoryPeriodModel } from "./useStudyHistoryPeriodModel";
 
 vi.mock("@/shared/firebase", () => ({ db: {}, auth: {} }));
 vi.mock("@/entities/study-answer", () => ({ subscribeStudyAnswerHistory: vi.fn() }));
@@ -32,6 +33,10 @@ const empty: StudyAnswerHistory = {
 function wrapper({ children }: { children: ReactNode }) {
   return <MemoryRouter initialEntries={["/study-history"]}>{children}</MemoryRouter>;
 }
+function useStudyHistoryModels() {
+  const page = useStudyHistoryPageModel();
+  return { ...page, ...useStudyHistoryPeriodModel(page.range) };
+}
 
 describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STUDY-HISTORY-14 answer history lifecycle", () => {
   beforeEach(() => {
@@ -48,7 +53,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STU
   it("rejects stale Deck, period, UID and retry responses while retaining Session summaries", async () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `renderHook` with the prepared inputs.
-    const { result } = renderHook(useStudyHistoryPageModel, { wrapper });
+    const { result } = renderHook(useStudyHistoryModels, { wrapper });
     // Then: Verify the expected result in the assertions below.
     expect(result.current.answerHistory.status).toBe("loading");
     // When: Exercise `act` with the prepared inputs.
@@ -101,7 +106,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STU
     ["empty", {}],
   ])("distinguishes %s without resubscribing unchanged criteria", async (status, metadata) => {
     // Given: Use this case's inputs and any shared test setup.
-    const { result, rerender } = renderHook(useStudyHistoryPageModel, { wrapper });
+    const { result, rerender } = renderHook(useStudyHistoryModels, { wrapper });
     // When: Exercise `act` with the prepared inputs.
     act(() => subscriptions[0]?.resolve({ ...empty, ...metadata }));
     // Then: Verify the expected result in the assertions below.
@@ -114,7 +119,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STU
   });
   it("updates the visible summary from successive snapshots and ignores notifications after unmount", () => {
     // Given: Prepare `subscription`, `history` and any shared test state below.
-    const { result, unmount } = renderHook(useStudyHistoryPageModel, { wrapper });
+    const { result, unmount } = renderHook(useStudyHistoryModels, { wrapper });
     const subscription = subscriptions[0];
     if (!subscription) throw new Error("Missing subscription");
     const history = {
@@ -156,7 +161,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STU
       throw new Error("Owner changed");
     });
     // When: Exercise `renderHook` with the prepared inputs.
-    const { result } = renderHook(useStudyHistoryPageModel, { wrapper });
+    const { result } = renderHook(useStudyHistoryModels, { wrapper });
     // Then: Verify the expected result in the assertions below.
     expect(result.current.answerHistory.status).toBe("error");
     expect(result.current.status).toBe("ready");

@@ -3,10 +3,36 @@ import { AppLayout } from "@/widgets/app-layout";
 import { Button } from "@/shared/ui/button";
 import { Select } from "@/shared/ui/forms";
 import { useStudyHistoryPageModel } from "../model/useStudyHistoryPageModel";
+import { useStudyHistoryPeriodModel } from "../model/useStudyHistoryPeriodModel";
 import { RecentStudySessions } from "./RecentStudySessions";
 import { StudyHistorySummary } from "./StudyHistorySummary";
 import { StudyHistoryPeriodPicker } from "./StudyHistoryPeriodPicker";
 import { StudyHistoryTable } from "./StudyHistoryTable";
+
+function StudyHistoryPeriodSection({
+  preset,
+  fields,
+  maxDate,
+}: {
+  preset: 7 | 30 | 90 | "custom";
+  fields: { startDate: string; endDate: string };
+  maxDate: string;
+}) {
+  const { form, selectPeriod, submitRange } = useStudyHistoryPeriodModel({ fields, maxDate });
+
+  return (
+    <StudyHistoryPeriodPicker
+      preset={preset}
+      maxDate={maxDate}
+      startDateInput={form.register("startDate")}
+      endDateInput={form.register("endDate")}
+      startDateError={form.formState.errors.startDate?.message}
+      endDateError={form.formState.errors.endDate?.message}
+      onSelectPeriod={selectPeriod}
+      onSubmit={submitRange}
+    />
+  );
+}
 
 export function StudyHistoryPage() {
   const model = useStudyHistoryPageModel();
@@ -48,15 +74,10 @@ export function StudyHistoryPage() {
             />
           </label>
         </div>
-        <StudyHistoryPeriodPicker
+        <StudyHistoryPeriodSection
           preset={model.range.preset}
+          fields={model.range.fields}
           maxDate={model.range.maxDate}
-          startDateInput={model.form.register("startDate")}
-          endDateInput={model.form.register("endDate")}
-          startDateError={model.form.formState.errors.startDate?.message}
-          endDateError={model.form.formState.errors.endDate?.message}
-          onSelectPeriod={model.selectPeriod}
-          onSubmit={model.submitRange}
         />
         {model.isAnonymous ? (
           <p className="text-caption text-ink-muted">{t("account.profile.anonymousDataHelp")}</p>

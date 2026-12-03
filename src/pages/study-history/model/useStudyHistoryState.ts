@@ -1,27 +1,18 @@
 import { useEffect, useState } from "react";
+import { useStudyHistoryRequest } from "./useStudyHistoryRequest";
 import { subscribeStudyHistory, type StudyHistoryPeriod, type StudyHistoryRecord } from "@/entities/study-session";
 
 type HistoryRead = { records: StudyHistoryRecord[]; fromCache: boolean };
 
 export function useStudyHistoryState(uid: string | null, deckId: string | null, period: StudyHistoryPeriod | null) {
   const [retryVersion, setRetryVersion] = useState(0);
-  const [request, setRequest] = useState(() => ({ uid, deckId, period, retryVersion }));
+  const request = useStudyHistoryRequest({ uid, deckId, period, retryVersion });
   const [result, setResult] = useState<{
     request: typeof request;
     started?: HistoryRead;
     completed?: HistoryRead;
     error?: Error;
   }>(() => ({ request }));
-
-  if (
-    request.uid !== uid ||
-    request.deckId !== deckId ||
-    request.period?.start !== period?.start ||
-    request.period?.end !== period?.end ||
-    request.retryVersion !== retryVersion
-  ) {
-    setRequest({ uid, deckId, period, retryVersion });
-  }
 
   useEffect(() => {
     if (request.uid === null || request.period === null) return;
