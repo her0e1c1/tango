@@ -1,0 +1,35 @@
+# Study session
+
+Users study a deck's cards, rate each one, can leave and continue, and review their history.
+
+## Sub-features
+
+- `study-start` starts a session from the study settings.
+- `study-rate` rates the current card and advances.
+- `study-continue` leaves and resumes at the same card.
+- `study-history` shows starts and completions.
+
+## How to get to it (user POV)
+
+- Start: `Study <deck>` on the deck list.
+- Continue: `Continue <deck>` on the deck list.
+- History: `Study history` in the header.
+
+## Driving it with Playwright
+
+Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. The default maximum is 10 cards.
+
+- **Start.** `await page.goto("/"); await page.getByRole("button", { name: "Study Sample Deck" }).click(); await page.getByRole("button", { name: /^Start \d+ cards?$/ }).click();` The slider `Study progress` has value `0`.
+- **Rate.** `await page.getByRole("button", { name: "Swipe right: Good" }).click();` The slider value becomes `1`.
+- **Leave.** `await page.getByRole("button", { name: "Open card actions" }).click(); await page.getByRole("button", { name: "Back to deck list" }).click();` `Continue Sample Deck` shows.
+- **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
+- **Finish.** Click `Swipe right: Good` once per remaining card, waiting for the slider value each time. Heading `Study complete` shows.
+- **History.** `await page.goto("/study-history");` Heading `Study history` shows and region `Recent sessions` lists `Sample Deck` as `Completed`.
+- **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first row of the table has cells `1` and `1` (one start, one completion on a fresh run).
+- **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Study history", exact: true }).click();` Heading `Study history` shows.
+
+## Gotchas
+
+- Wait for the slider value between ratings; rapid clicks race the save.
+- Card order and count follow saved study preferences, which persist across drives in a run.
+- `Study complete` ends the session; a second drive must start a new one.
