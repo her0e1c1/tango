@@ -249,6 +249,35 @@ test("DECK-MANAGEMENT-02 deletes one Deck and preserves unrelated Deck data", as
   });
 });
 
+test("DECK-MANAGEMENT-08 keeps an anonymous Deck deleted across an immediate reload", async ({
+  fixture,
+  page,
+  namespace,
+}) => {
+  const { name } = await test.step("Given: An anonymous account with a deck created in this browser", async () => {
+    const name = `${namespace.caseId} deleted deck`;
+    await fixture.apply(page);
+    await page.goto("/deck/new");
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("button", { name: "Create deck" }).click();
+    await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: `Open cards in ${name}`, exact: true })).toBeVisible();
+    return { name };
+  });
+  await test.step("When: Delete the deck and reload as soon as success is reported", async () => {
+    await page.getByRole("button", { name: `Open actions for ${name}` }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page.getByRole("alertdialog", { name: "Delete deck?" }).getByRole("button", { name: "Delete deck" }).click();
+    await expect(page.getByRole("status").filter({ hasText: `Deleted deck “${name}”.` })).toBeVisible();
+    await page.reload();
+  });
+  await test.step("Then: The deck stays deleted", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Decks" })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Open cards in ${name}`, exact: true })).toHaveCount(0);
+  });
+});
+
 test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the form", async ({
   fixture,
   page,

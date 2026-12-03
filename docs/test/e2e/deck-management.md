@@ -12,6 +12,7 @@ Deck の作成・編集・削除を再読み込み後も確認し、保存拒否
 | DECK-MANAGEMENT-07 | write | 正常系 | [匿名で空の Deck を作成して再読み込み後も確認できる](#deck-management-07) |
 | DECK-MANAGEMENT-01 | write | 正常系 | [Deck 編集内容を保存して再読み込み後も確認できる](#deck-management-01) |
 | DECK-MANAGEMENT-02 | batch | 正常系 | [Deck と関連データをまとめて削除できる](#deck-management-02) |
+| DECK-MANAGEMENT-08 | batch | 正常系 | [匿名で削除した Deck が直後の再読み込み後も表示されない](#deck-management-08) |
 | DECK-MANAGEMENT-06 | write | 異常系 | [ログイン中の Deck 作成拒否を反映できる](#deck-management-06) |
 | DECK-MANAGEMENT-04 | batch | 異常系 | [Deck の削除失敗後に再試行できる](#deck-management-04) |
 
@@ -114,6 +115,28 @@ Then:
 - 対象 Deck のすべての Card を表示・操作できなくなる。削除前にこのブラウザーで開いたことがない Card も対象となる。
 - 対象 Deck の学習 session を再開できない。
 - 別の Deck と Card は変わらず、学習 session も再開できる。
+
+<a id="deck-management-08"></a>
+
+### DECK-MANAGEMENT-08 匿名で削除した Deck が直後の再読み込み後も表示されない
+
+カテゴリ: `batch`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`empty`](./fixture/empty.yaml)
+- 匿名で利用している。
+- このブラウザーで作成した Deck がある。
+
+When:
+
+- Deck 一覧から対象 Deck の削除を確定し、削除成功の通知が表示されたら直ちに画面を再読み込みする。
+
+Then:
+
+- 再読み込み後も Deck 一覧に対象 Deck が表示されない。
 
 <a id="deck-management-06"></a>
 

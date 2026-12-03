@@ -9,6 +9,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
+import { waitForLocalWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { applyStudySessionSnapshot } from "../model/store";
 import { getStudyHistory } from "../model/rules";
@@ -36,7 +37,7 @@ async function createStudySession(session: StudySession, previous: StudySession 
     batch.update(previousReference, { endReason: "abandoned", endedAt: now, updatedAt: serverTimestamp() });
   }
   const write = batch.commit();
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -50,7 +51,7 @@ async function updateStudySession(session: StudySession, endReason: StudySession
     lastStudiedAt: Date.now(),
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -91,7 +92,7 @@ export async function writeStudySessionPosition(session: StudySession, targetInd
     lastStudiedAt: session.lastStudiedAt,
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
   return { session: { ...session, currentIndex }, endReason };
 }
@@ -175,10 +176,11 @@ export async function touchStudySession(deckId: string): Promise<void> {
   const session = getStudySession(deckId);
   if (!session) return;
   requireOwner(session);
-  const write = updateDoc(doc(db, "studySession", session.sessionId), {
+  const reference = doc(db, "studySession", session.sessionId);
+  const write = updateDoc(reference, {
     lastStudiedAt: Date.now(),
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }

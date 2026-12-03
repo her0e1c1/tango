@@ -14,6 +14,7 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
+import { waitForLocalWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
 import { mapCardDocument, parseCardDocument, parseLocalCardDocuments } from "./document";
@@ -168,7 +169,7 @@ export async function createCard(uid: string, card: CardCreateCommand): Promise<
   const createdAt = Date.now();
   const document = omitUndefined({ ...input.card, fsrs: null, createdAt, updatedAt: serverTimestamp() });
   const write = setDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -185,7 +186,7 @@ export async function editCard(uid: string, card: CardEditInput): Promise<void> 
   });
   const reference = doc(db, CARD_COLLECTION, input.card.id);
   const write = updateDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -195,7 +196,7 @@ export async function deleteCard(uid: string, id: CardId): Promise<void> {
   const deletedAt = Date.now();
   const reference = doc(db, CARD_COLLECTION, input.card.id);
   const write = updateDoc(reference, { updatedAt: serverTimestamp(), deletedAt });
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
