@@ -1,5 +1,5 @@
 import "@/test/mockFirestorePersistence";
-import { useCardTagForm } from "@/test/useCardTagForm";
+import { useCardTagFields, useCardPreviewContent } from "@/features/card-form";
 import { BackText } from "@/entities/card";
 import type { Card, CardId } from "@/entities/card";
 
@@ -16,7 +16,6 @@ import { createLocalCard, createLocalDeck } from "@/test/factories";
 
 import { useCardEditFormState } from "../model/useCardEditFormState";
 import { submit } from "../model/actions/submit";
-import { useCardPreviewContent } from "@/features/card-form";
 import { CardEditor } from "./CardEditor";
 
 const writeControls = vi.hoisted(() => ({
@@ -55,7 +54,7 @@ const AvailableCardEditorHarness = (props: { card: Card; onCancel: () => void; o
   const preview = useCardPreviewContent(form.control, "raw", false);
   return (
     <CardEditor
-      {...useCardTagForm(form)}
+      {...useCardTagFields(form, [])}
       cardInfo={{
         id: props.card.id,
         uniqueKey: props.card.uniqueKey,

@@ -54,10 +54,7 @@ export const DeckListPage: React.FC = () => {
           onConfirm={deletion.confirm}
         />
       )}
-      <DeckListSection
-        isDeleting={deletion.isDeleting}
-        onDelete={deletion.request}
-      />
+      <DeckListSection isDeleting={deletion.isDeleting} onDelete={deletion.request} />
     </AppLayout>
   );
 };
