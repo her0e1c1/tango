@@ -110,6 +110,8 @@ test("CARD-TAG-MANAGEMENT-05 keeps offline Card tag edits across reload and reco
       const card = fixture.card("card-target-first");
       const other = fixture.card("card-target-second");
       await page.goto(`/card/${card.id}/edit`);
+      // Reloading before sign-in is persisted starts a second sign-in as a different user.
+      await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toBeVisible();
       const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
       await page.reload();
       await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toBeVisible();
