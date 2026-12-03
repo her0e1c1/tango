@@ -21,7 +21,7 @@ import {
   replacePreferences,
 } from "@/test/utils/entityFixtures";
 
-import { pendingFilters } from "@/features/deck-filter/model/store";
+import { deckFilterStore } from "@/features/deck-filter/model/store";
 import { dismissToast } from "@/test/utils/toast";
 
 import { accountPageStore } from "@/pages/account/model/store";
@@ -100,7 +100,7 @@ export const prepareAppStory = async ({
   deckListStore.setState(deckListStore.getInitialState(), true);
   deckViewStore.setState(deckViewStore.getInitialState(), true);
   studySessionPageStore.setState(studySessionPageStore.getInitialState(), true);
-  pendingFilters.clear();
+  deckFilterStore.setState({}, true);
   dismissToast();
   clearStudySessions();
 

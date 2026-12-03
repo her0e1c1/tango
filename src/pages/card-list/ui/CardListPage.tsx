@@ -59,7 +59,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       filter={filter.values}
       filterSlot={
         <DeckFilterForm
-          {...filter.form}
+          {...filter.values}
           setSelectedTags={filter.setSelectedTags}
           setTagAndFilter={filter.setTagAndFilter}
           disabled={list.mutationPending}

@@ -11,17 +11,15 @@ vi.mock("./updateDeckFilterDraft", () => ({
 
 describe("clearDeckFilters [CARD-LIST-ACTIONS-01]", () => {
   it("clears selected tags", () => {
-    // Given: Prepare `draft`, `setState`, `options` and any shared test state below.
+    // Given: Prepare `draft`, `options` and any shared test state below.
     const draft: DeckFilterValues = {
       selectedTags: ["tag1", "tag2"],
       tagAndFilter: true,
     };
-    const setState = vi.fn();
     const options: UpdateDeckFilterOptions = {
       uid: "user-1",
       deckId: "deck-1",
       draft,
-      setState,
     };
 
     // When: Exercise `clearDeckFilters` with the prepared inputs.

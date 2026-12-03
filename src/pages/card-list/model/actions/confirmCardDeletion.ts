@@ -9,25 +9,23 @@ export async function confirmCardDeletion(): Promise<void> {
   const mutationId = Symbol();
   cardListStore.setState({ mutationId });
   const uid = getAuthUid();
+  let failed = false;
   try {
     await deleteCard(uid, deletionTarget.id);
-    if (cardListStore.getState().mutationId !== mutationId || getAuthUid() !== uid) return;
-    showToast({
-      messageKey: "cardList.toast.deleted",
-      messageParams: { name: deletionTarget.frontText },
-      tone: "success",
-    });
   } catch {
-    if (cardListStore.getState().mutationId !== mutationId || getAuthUid() !== uid) return;
-    showToast({ messageKey: "cardList.toast.deleteFailure", tone: "error" });
-  } finally {
-    // A reset detaches pending writes; their completion must not unlock a newer mutation.
-    if (cardListStore.getState().mutationId === mutationId) {
-      // Both outcomes close the dialog; retry requires selecting the Card again.
-      cardListStore.setState({
-        ...(getAuthUid() === uid ? { deletionTarget: undefined } : {}),
-        mutationId: undefined,
-      });
-    }
+    failed = true;
   }
+  // A reset detaches pending writes; their completion must not unlock a newer mutation.
+  if (cardListStore.getState().mutationId !== mutationId) return;
+  if (getAuthUid() !== uid) {
+    cardListStore.setState({ mutationId: undefined });
+    return;
+  }
+  // Both outcomes close the dialog; retry requires selecting the Card again.
+  cardListStore.setState({ deletionTarget: undefined, mutationId: undefined });
+  showToast(
+    failed
+      ? { messageKey: "cardList.toast.deleteFailure", tone: "error" }
+      : { messageKey: "cardList.toast.deleted", messageParams: { name: deletionTarget.frontText }, tone: "success" }
+  );
 }

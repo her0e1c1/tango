@@ -11,7 +11,7 @@ import {
   toggleShowPlaybackControls,
   toggleShowSwipeButtonList,
 } from "@/entities/preference";
-import { useDeckFilterDraft, useDeckFilterSaveLifecycle } from "@/features/deck-filter";
+import { useDeckFilterDraft } from "@/features/deck-filter";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
 import { routes } from "@/shared/router";
 import { flipCard } from "./actions/flipCard";
@@ -29,10 +29,9 @@ export function useDeckViewPageModel(deck: Deck) {
   const navigate = useNavigate();
   const { uid } = useAuth();
   const filter = useDeckFilterDraft(uid, deck, "card");
-  useDeckFilterSaveLifecycle(filter.state.pending, filter.setState);
   const state = useStore(deckViewStore);
   useResetStoreOnMount(deckViewStore);
-  const query = useDeckViewQuery(deck, filter.state.draft, state.cardId, state.showBackText);
+  const query = useDeckViewQuery(deck, filter.values, state.cardId, state.showBackText);
   useDeckViewAutoPlay(query.cards);
   useDeckViewShortcuts(query.cards);
   const move = (direction: -1 | 1) => {
