@@ -14,11 +14,13 @@ export function useCardListFilterModel(deck: Deck) {
   // Include selections whose autosaves are still pending from another Page.
   const { state, setState } = useDeckFilterDraft(uid, deck, "card");
   useDeckFilterSaveLifecycle(state.pending, setState);
+  const form = getDeckFilterState(state);
   const update = { scope: "card" as const, uid, deckId: deck.id, draft: state.draft, setState };
 
   return {
     values: state.draft,
-    form: getDeckFilterState(state),
+    saving: form.saving,
+    form,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, update),
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, update),
     removeTag: (tag: string) =>

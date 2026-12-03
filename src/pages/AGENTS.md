@@ -31,11 +31,14 @@
 
 ## Page model
 
-- Split Page model hooks by consumer, one file per hook. Call each hook in the lowest composition helper that needs its result, so other UI never receives it.
-- Keep screen-wide concerns, such as store reset, shortcuts, and layout flags, in the Page-level hook. It must not collect or forward other hooks' results.
-- When sibling UI shares store state, let each hook select what it needs from the store. When it shares hook-local state, call the owning hook once in the common parent and pass only the needed values.
-- Use the Page model only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
-- Do not put business rules, validation, derived-data calculations, state transitions, or async workflow sequencing in the Page model.
+- Split Page model hooks when different UI consumes disjoint results, one file per hook. A screen with a single consumer keeps one hook.
+- Call each hook in the lowest composition helper that needs its result. Call hooks that hold mount-scoped state once, in a component whose lifetime matches that state.
+- Keep screen-wide concerns, such as store reset, entry effects, shortcuts, and layout flags, in the Page-level hook. Do not use it to forward other hooks' results.
+- Child components run their effects before the Page-level hook's effects, so child hooks must not write the Page store on mount.
+- When sibling UI shares store state, let each hook select what it needs. When consumers share hook-local state or results, call the owning hook once in their common parent and pass only the needed values, to UI or to another model hook.
+- When several hooks need the same operation, put it in a trigger hook under `model/actions/` that each of them calls.
+- Use Page model hooks only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
+- Do not put business rules, validation, derived-data calculations, state transitions, or async workflow sequencing in Page model hooks.
 - Put derived-data calculations in `model/queries/`.
 - Put state-changing operations and workflows in `model/actions/`.
 - Compose Entity API operations in Page actions through `@/entities/<entity>`, never deep imports into an Entity's `api/`. Keep Page-specific workflow sequencing, state, navigation, and notifications out of Entity API modules.

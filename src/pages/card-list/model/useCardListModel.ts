@@ -7,23 +7,31 @@ import { routes } from "@/shared/router";
 import { changeCardSortOrder } from "./actions/changeCardSortOrder";
 import { requestCardDeletion } from "./actions/requestCardDeletion";
 import { getCardListEmptyState } from "./queries/getCardListEmptyState";
+import { isCardListBusy } from "./queries/isCardListBusy";
 import { isCardMutationPending } from "./queries/isCardMutationPending";
 import { useCardListQuery } from "./queries/useCardListQuery";
 import { cardListStore } from "./store";
 
-export function useCardListModel(deck: Deck, filter: DeckFilterValues, onClearFilters: () => void) {
+interface CardListFilter {
+  values: DeckFilterValues;
+  saving: boolean;
+  clear: () => void;
+}
+
+export function useCardListModel(deck: Deck, filter: CardListFilter) {
   const navigate = useNavigate();
   const sortOrder = useStore(cardListStore, (state) => state.sortOrder);
   const mutationPending = useStore(cardListStore, isCardMutationPending);
-  const { cards, tags, emptyReason } = useCardListQuery({ deck, filter, sortOrder });
+  const { cards, tags, emptyReason } = useCardListQuery({ deck, filter: filter.values, sortOrder });
   const goToCardCreate = () => void navigate(routes.cardCreate.to(deck.id));
 
   return {
     cards,
     tags,
-    empty: getCardListEmptyState(emptyReason, goToCardCreate, onClearFilters),
+    empty: getCardListEmptyState(emptyReason, goToCardCreate, filter.clear),
     sortOrder,
     mutationPending,
+    busy: isCardListBusy(mutationPending, filter.saving),
     changeSortOrder: changeCardSortOrder,
     requestDeletion: requestCardDeletion,
     goToCardCreate,

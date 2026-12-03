@@ -13,7 +13,8 @@ import { useCardAnswerModel } from "../model/useCardAnswerModel";
 import { useCardDeletionModel } from "../model/useCardDeletionModel";
 import { useCardListFilterModel } from "../model/useCardListFilterModel";
 import { useCardListModel } from "../model/useCardListModel";
-import { useCardListPageModel, useCardListRouteModel } from "../model/useCardListPageModel";
+import { useCardListPageModel } from "../model/useCardListPageModel";
+import { useCardListRouteModel } from "../model/useCardListRouteModel";
 import { CardList } from "./CardList";
 
 const CardDeletionDialog: React.FC = () => {
@@ -42,9 +43,8 @@ const CardDeletionDialog: React.FC = () => {
 
 const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
   const filter = useCardListFilterModel(deck);
-  const list = useCardListModel(deck, filter.values, filter.clear);
+  const list = useCardListModel(deck, filter);
   const { answer, show, close } = useCardAnswerModel(deck);
-  const busy = list.mutationPending || filter.form.saving;
 
   return (
     <CardList
@@ -54,7 +54,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       onSortOrderChange={list.changeSortOrder}
       sortDisabled={list.mutationPending}
       filterDisabled={list.mutationPending}
-      disabled={busy}
+      disabled={list.busy}
       onAddCard={list.goToCardCreate}
       filter={filter.values}
       filterSlot={
@@ -68,7 +68,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       }
       onRemoveTag={filter.removeTag}
       card={{
-        disabled: busy,
+        disabled: list.busy,
         goToEdit: list.goToCardEdit,
         onDelete: list.requestDeletion,
       }}
