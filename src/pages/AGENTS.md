@@ -38,8 +38,9 @@
 - When sibling UI shares store state, let each hook select what it needs. When consumers share hook-local state or results, call the owning hook once in their common parent and pass only the needed values, to UI or to another model hook.
 - When several hooks need the same operation, put it in a trigger hook under `model/actions/` that each of them calls.
 - Use Page model hooks only for wiring route inputs, shortcuts, stores, state hooks, queries, actions, forms, and navigation.
-- Do not put business rules, validation, derived-data calculations beyond such expressions, state transitions, or async workflow sequencing in Page model hooks.
-- A single expression, such as a comparison, a boolean combination, or a one-step filter, may be written inline in a Page model hook or store selector. Put other derived-data calculations, domain rules, and non-trivial logic used in several places in `model/queries/`. Do not create a query file only to name such an expression.
+- Do not put business rules, validation, state transitions, or async workflow sequencing in Page model hooks.
+- A single expression, such as a comparison, a boolean combination, or a one-step filter, may be written inline in a Page model hook or its store selector. Do not create a query file only to name one.
+- Put all other derived-data calculations in `model/queries/`.
 - Put state-changing operations and workflows in `model/actions/`.
 - Compose Entity API operations in Page actions through `@/entities/<entity>`, never deep imports into an Entity's `api/`. Keep Page-specific workflow sequencing, state, navigation, and notifications out of Entity API modules.
 - Keep Page-owned action interfaces simple. Do not define unnecessary parameters or make arguments complex merely because the implementation needs data or dependencies.
