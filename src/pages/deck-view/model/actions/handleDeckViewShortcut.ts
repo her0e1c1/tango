@@ -21,9 +21,7 @@ function shouldIgnoreDeckViewShortcut(event: KeyboardEvent, cards: readonly Card
 
 export function handleDeckViewShortcut(event: KeyboardEvent, cards: readonly Card[]): "boundary" | undefined {
   if (shouldIgnoreDeckViewShortcut(event, cards)) return;
-  const state = deckViewStore.getState();
-  const card = getDeckViewPosition(cards, state.cardId).card;
-  const showBackText = card !== undefined && card.id === state.cardId && state.showBackText;
+  const { showBackText } = getDeckViewPosition(cards, deckViewStore.getState());
   const reading = !showBackText && getPreferences().controls.viewMode;
   const movesCard = event.key.startsWith("Arrow") || event.key === " ";
   if (reading && movesCard) return;

@@ -13,8 +13,9 @@ export function useDeckViewAutoPlay(cards: readonly Card[]): void {
   const {
     study: { cardInterval: interval },
   } = usePreferences();
-  const { autoPlay, helpOpen, positionRevision, cardId } = useStore(deckViewStore);
-  const currentCardId = getDeckViewPosition(cards, cardId).card?.id;
+  const state = useStore(deckViewStore);
+  const { autoPlay, helpOpen, positionRevision } = state;
+  const currentCardId = getDeckViewPosition(cards, state).card?.id;
   // Read the current filtered collection without restarting playback for unrelated rerenders.
   const advance = useEffectEvent(() => {
     if (moveCard(cards, 1) === "boundary") void navigate(routes.deckList.to());

@@ -14,7 +14,8 @@ export function useDeckViewQuery(
   const { cards: deckCards } = useCardsByDeckId(deck.id);
   const preferences = usePreferences();
   const cards = filterCardsByTags(deckCards, filter);
-  const { index, card } = getDeckViewPosition(cards, cardId);
+  const position = getDeckViewPosition(cards, { cardId, showBackText });
+  const { index, card } = position;
   const category = getCategory(deck.category, card?.tags ?? []);
   return {
     cards,
@@ -35,7 +36,7 @@ export function useDeckViewQuery(
       false
     ),
     total: cards.length,
-    showBackText: card !== undefined && card.id === cardId && showBackText,
+    showBackText: position.showBackText,
     category,
     code: isHighlightLanguage(category),
     dark: preferences.appearance.darkMode,
