@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type { Deck, DeckId, RemoteDeckCreateInput } from "../model/types";
 import { onSnapshot, collection, doc, serverTimestamp, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { waitForLocalWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
 import {
@@ -42,7 +43,7 @@ export async function createDeck(uid: string, deck: RemoteDeckCreateInput): Prom
   const document = toDeckDocument(input.uid, input.deck, createdAt);
   const reference = doc(db, DECK_COLLECTION, input.deck.id);
   const write = setDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -59,7 +60,7 @@ export async function editDeck(uid: string, deck: z.input<typeof deckEditSchema>
   });
   const reference = doc(db, DECK_COLLECTION, input.deck.id);
   const write = updateDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }
 
@@ -71,6 +72,6 @@ export async function deleteDeck(uid: string, deckId: DeckId): Promise<void> {
   const reference = doc(db, DECK_COLLECTION, id);
   const deletedAt = Date.now();
   const write = updateDoc(reference, { deletedAt, updatedAt: serverTimestamp() });
-  if (auth.currentUser?.isAnonymous) void write.catch(globalThis.reportError);
+  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
   else await write;
 }

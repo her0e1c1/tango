@@ -27,8 +27,8 @@ Preconditions: baseline. Define ``const name = `Verify ${Date.now()}`;`` and `co
 
 ## Gotchas
 
-- Known failure on `vite dev`: reloading immediately after the `Deleted deck` status while anonymous can bring the deck
-  back. Keep the immediate reload and report the failure; do not add a wait to make it pass.
+- Reload immediately after the `Deleted deck` status; this guards anonymous deletes against being reported before they
+  are stored. Do not add a wait.
 - Toasts dismiss themselves. Assert them right after the action.
 - `Sample Deck` appears on a fresh profile, so the list is never empty at baseline.
 - Signing in syncs the anonymous profile's data, so emulator counts include `Sample Deck`. Filter by name.
