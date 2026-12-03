@@ -127,7 +127,7 @@ export function prepareApp(parameters: AppParameters = {}) {
   deckListStore.setState(deckListStore.getInitialState(), true);
   deckViewStore.setState(deckViewStore.getInitialState(), true);
   studySessionPageStore.setState(studySessionPageStore.getInitialState(), true);
-  deckFilterStore.setState({}, true);
+  deckFilterStore.setState(deckFilterStore.getInitialState(), true);
   dismissToast();
   clearStudySessions();
   replaceAuthSession(parameters.auth ?? { status: "authenticated", uid, isAnonymous: true, displayName: null });

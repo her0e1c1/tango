@@ -100,7 +100,7 @@ export const prepareAppStory = async ({
   deckListStore.setState(deckListStore.getInitialState(), true);
   deckViewStore.setState(deckViewStore.getInitialState(), true);
   studySessionPageStore.setState(studySessionPageStore.getInitialState(), true);
-  deckFilterStore.setState({}, true);
+  deckFilterStore.setState(deckFilterStore.getInitialState(), true);
   dismissToast();
   clearStudySessions();
 

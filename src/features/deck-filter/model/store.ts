@@ -1,7 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import type { DeckFilterValues } from "./types";
 
-interface DeckFilterEdit {
+export interface DeckFilterEdit {
   draft: DeckFilterValues;
   // Absent after a failed write, whose draft stays available for retry.
   saving?: Promise<void>;
