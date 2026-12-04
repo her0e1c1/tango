@@ -7,6 +7,7 @@ Preferences such as dark mode, language, and study limits, saved in this browser
 - `settings-open` shows the current preferences.
 - `settings-dark-mode` toggles the theme and keeps it after reload.
 - `settings-language` switches the interface language.
+- `settings-study-limit` changes the maximum number of cards in a new study session.
 
 ## How to get to it (user POV)
 
@@ -18,13 +19,17 @@ Preferences such as dark mode, language, and study limits, saved in this browser
 Preconditions: baseline with default preferences.
 
 - **Open.** `await page.goto("/"); await page.getByRole("button", { name: "Open settings" }).click();` Heading `Settings` shows.
+- **Study limit.** Use `ArrowRight` on the `Maximum cards` slider. The value changes from `10` to `11`.
 - **Dark mode.** `await page.getByRole("checkbox", { name: "Dark mode" }).locator("xpath=parent::label").click();` The checkbox is checked and `html` has class `dark`.
-- **Persist.** `await page.reload();` Both remain.
+- **Persist.** Reload the page. The checkbox remains checked, `html` still has class `dark`, and the slider stays at `11`.
 - **Toggle back.** `await page.getByRole("checkbox", { name: "Dark mode" }).locator("xpath=parent::label").click();` `html` no longer has class `dark`.
 - **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Switch to dark mode" }).click();` `html` has class `dark`.
-- **Language.** `await page.goto("/settings"); await page.getByRole("combobox", { name: "Language" }).selectOption("ja");` The heading reads `設定`.
-- **Persist language.** `await page.reload();` The heading still reads `設定`.
-- **Restore.** `await page.getByRole("combobox", { name: "言語" }).selectOption("system"); await page.getByRole("checkbox", { name: "Dark mode" }).locator("xpath=parent::label").click();` The heading reads `Settings` and `html` no longer has class `dark`.
+- **Language.** `await page.goto("/settings"); await page.getByRole("combobox", { name: "Language" }).selectOption("ja");` Check the page heading with
+  `page.getByRole("heading", { level: 1, name: "設定", exact: true })`.
+- **Persist language.** Reload and verify the same page heading.
+- **Restore.** Select `system` in the `言語` combobox and wait for the `Settings` page heading. Press `ArrowLeft` on
+  the `Maximum cards` slider and verify `10`. Click the `Dark mode` checkbox's parent label and verify that `html`
+  has no `dark` class.
 
 ## Gotchas
 
