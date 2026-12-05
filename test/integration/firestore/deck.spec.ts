@@ -100,8 +100,9 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     expect(data).not.toHaveProperty("cardOrderIds");
   });
 
-  it.sequential.each([false, true])(
+  it.each([false, true])(
     "[FIRESTORE-DECK-03] preserves legacy convertToBr=%s through partial edits and subscriptions",
+    { concurrent: false },
     async (convertToBr) => {
       // Given: Prepare `deck`, `reference`, `before` and any shared test state below.
       clearRemoteDecks();
