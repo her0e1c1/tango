@@ -23,9 +23,13 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
 - **Rate.** `await page.getByRole("button", { name: "Swipe right: Good" }).click();` The slider value becomes `1`.
 - **Leave.** `await page.getByRole("button", { name: "Open card actions" }).click(); await page.getByRole("button", { name: "Back to deck list" }).click();` `Continue Sample Deck` shows.
 - **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
-- **Finish.** Click `Swipe right: Good` once per remaining card, waiting for the slider value each time. Heading `Study complete` shows.
+- **Finish.** Click `Swipe right: Good` once per remaining card. Wait for the slider to advance after each rating until
+  the last card. After rating the last card, wait for the `Study complete` heading.
 - **History.** `await page.goto("/study-history");` Heading `Study history` shows and region `Recent sessions` lists `Sample Deck` as `Completed`.
-- **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first row of the table has cells `1` and `1` (one start, one completion on a fresh run).
+- **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first body row has cells `1` and `1` for one start and one completion on a fresh run.
+  The header is row 0, so use `page.getByRole("row").nth(1)` for the first body row.
+- **Side effect.** In a fresh anonymous run, `listDocuments("studySession")` and `listDocuments("studyAnswer")` both
+  return empty arrays after completion.
 - **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Study history", exact: true }).click();` Heading `Study history` shows.
 
 ## Gotchas

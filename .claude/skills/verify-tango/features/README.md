@@ -28,5 +28,5 @@ feature file as the recipe. Behavior contracts and their case IDs live in `docs/
 - [Deck import](./deck-import.md): CSV and sample import with preview.
 - [Settings](./settings.md): appearance and study preferences kept in the browser.
 
-Not yet mapped: account (only sign-in is in `../SKILL.md`), card view and memory state, card list search, sort and
+Not yet mapped: account (only sign-in is in `../SKILL.md`), standalone card view and memory state, card list sorting and
 filters, card tags, offline persistence, deck download.

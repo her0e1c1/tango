@@ -6,11 +6,13 @@ Cards hold front text, back text, and tags inside a deck.
 
 - `card-create` adds a card.
 - `card-edit` changes front or back text.
+- `card-answer-preview` shows the answer in a dialog on the deck page.
 - `card-delete` removes a card after confirmation.
 
 ## How to get to it (user POV)
 
 - Create: open a deck, `Actions`, then `Add card`.
+- Preview: `View <front text>` in the deck's card list.
 - Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`.
 
 ## Driving it with Playwright
@@ -18,11 +20,14 @@ Cards hold front text, back text, and tags inside a deck.
 Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with its page open. Define unique `front`.
 
 - **Create.** `await page.getByRole("button", { name: "Actions", exact: true }).click(); await page.getByRole("menuitem", { name: "Add card" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front); await page.getByRole("tab", { name: "Back", exact: true }).click(); await page.getByRole("textbox", { name: "Back text" }).fill("answer"); await page.getByRole("button", { name: "Create card" }).click();` A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
+- **Preview.** Click `View ${front}`. Verify that the dialog is named for the card’s front text and that its
+  `Answer` region shows `answer`.
+  Click `Close card` to return to the list.
 - **Edit.** `` await page.getByRole("button", { name: `Open actions for ${front}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front + " edited"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated card “${front} edited”.``.
 - **Persist.** `await page.reload();` `View ${front} edited` is still listed.
-- **Delete.** `` await page.getByRole("button", { name: `Open actions for ${front} edited` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete card?" }).getByRole("button", { name: "Delete card" }).click(); `` A status reads ``Deleted card “${front} edited”.`` and `No cards yet` shows.
-- **Persist delete.** `await page.reload();` `No cards yet` still shows.
-- **Side effect.** `(await listDocuments("card")).filter((d) => d.fields.frontText?.stringValue.startsWith(front));` The result is empty while anonymous.
+- **Side effect.** `(await listDocuments("card")).filter((d) => d.fields.frontText?.stringValue.startsWith(front));` Check while the card exists. The result is empty while anonymous.
+- **Delete.** `` await page.getByRole("button", { name: `Open actions for ${front} edited` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete card?" }).getByRole("button", { name: "Delete card" }).click(); `` A status reads ``Deleted card “${front} edited”.``.
+- **Persist delete.** Reload immediately after the deletion status and verify that `No cards yet` still shows.
 
 ## Gotchas
 
