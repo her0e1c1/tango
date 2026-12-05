@@ -118,7 +118,7 @@
     "steiger": "^0.10.0",
     "storybook": "^10.5.10",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "uuid": "^14.0.2",
+    "uuid": "^14.0.3",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "4.1.12",
     "yaml": "^2.9.1"
