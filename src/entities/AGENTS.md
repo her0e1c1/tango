@@ -42,7 +42,7 @@
 - Define store default values in `store.ts`.
 - Keep store operations as ordinary named functions outside Zustand state; do not bundle them in an action object or factory.
 - Apply validation and preserve state invariants at the store operation boundary.
-- Do not perform subscriptions or asynchronous workflows.
+- Do not perform external access, subscriptions, or asynchronous workflows.
 - Treat persistence middleware as an explicit exception for storage access, state hydration, and persistence subscriptions.
 
 ## `model/hooks.ts`

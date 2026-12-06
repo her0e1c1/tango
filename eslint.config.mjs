@@ -50,7 +50,7 @@ const policy = {
 };
 // no-restricted-imports uses gitignore patterns: a directory also matches its descendants.
 const apiImports = {
-  group: ["../**/api", "@/**/api"],
+  group: ["../**/api", "@/**/api", "firebase/*"],
   allowTypeImports: true,
   message: "Presentational UI must receive persistence operations through props.",
 };
@@ -209,7 +209,8 @@ export default defineConfig(
         patterns: [
           apiImports,
           routerImports,
-          { group: ["../**/model/store", "../**/model/hooks", "zustand"], allowTypeImports: true,
+          { group: ["../**/model/store", "../**/model/store.*", "../**/model/hooks", "../**/model/hooks.*", "zustand"],
+            allowTypeImports: true,
             message: "Entity UI receives state through props; connect stores and hooks in a Page." },
         ],
       }],
@@ -220,15 +221,14 @@ export default defineConfig(
     rules: {
       "no-restricted-imports": ["error", {
         paths: pageRouteImports,
-        patterns: [{ ...apiImports, group: [...apiImports.group, "firebase/*"],
-          message: "Entity stores hold synchronous local state; perform external access in api/." }],
+        patterns: [{ ...apiImports, message: "Entity stores hold synchronous local state; perform external access in api/." }],
       }],
     },
   },
   {
     files: ["src/{entities,features,pages,widgets}/*/index.ts"],
     rules: {
-      "no-restricted-syntax": ["error", {
+      "policy/slice-index": ["error", {
         selector: "Program > :not(ExportNamedDeclaration[source], ExportAllDeclaration)",
         message: "A slice index.ts only re-exports its public API.",
       }],
@@ -263,13 +263,13 @@ export default defineConfig(
       "no-restricted-imports": ["error", {
         paths: pageRouteImports,
         patterns: [
-          firestoreImports,
+          { ...apiImports, message: "Schemas, rules, and defaults stay pure; perform external access in api/." },
           { group: ["react", "react-dom", "zustand", "**/store", "**/store.*"],
             allowTypeImports: true, message: "Schemas, rules, and defaults must stay independent of React and stores." },
         ],
       }],
       "no-restricted-globals": ["error",
-        ...["window", "document", "navigator", "location", "localStorage", "sessionStorage", "indexedDB", "fetch"]
+        ...["window", "document", "navigator", "location", "localStorage", "sessionStorage", "indexedDB", "fetch", "crypto"]
           .map((name) => ({ name, message: "Schemas, rules, and defaults stay pure; pass browser values in as arguments." })),
       ],
     },
