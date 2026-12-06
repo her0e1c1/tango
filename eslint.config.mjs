@@ -129,6 +129,41 @@ export default defineConfig(
       "boundaries/no-unknown-files": "error",
     },
   }),
+  // Reject files whose location alone breaks the repository's placement policy.
+  ...[
+    {
+      files: ["src/pages/*/api/**"],
+      message: "Pages have no api/ segment. Put domain data access in entities/<entity>/api/ and import it from @/entities/<entity>.",
+    },
+    {
+      files: ["src/pages/**/types.ts"],
+      message: "Pages have no types.ts. Define each type in the module that owns it.",
+    },
+    {
+      files: ["src/pages/*/ui/**/*Container.{ts,tsx}"],
+      message: "Pages have no *Container files. Compose in the *Page.tsx file with non-exported helpers.",
+    },
+    {
+      files: ["src/pages/*/ui/{component,components,container,containers}/**"],
+      message: "Organize Page ui/ by UI meaning, such as toolbar/, not by technical category.",
+    },
+    {
+      files: ["src/entities/*/model/{actions,queries}/**", "src/entities/*/model/{helpers,utils,service}.ts"],
+      message: "Entities have no actions/, queries/, or generic buckets. Name model files after the domain concept.",
+    },
+    {
+      files: ["src/entities/*/api/**"],
+      ignores: [
+        "src/entities/*/api/{document,firestore}.ts",
+        "src/entities/auth/api/{signInWithGoogle,signOutCurrentUser}.ts",
+        "src/entities/card/api/replica.ts",
+      ],
+      message: "Entity api/ holds only document.ts and firestore.ts. Integration tests under test/integration/firestore cover it.",
+    },
+  ].map(({ message, ...block }) => ({
+    ...block,
+    rules: { "no-restricted-syntax": ["error", { selector: "Program", message }] },
+  })),
   // Apply type-dependent correctness rules only to shipped code.
   // Tests and stories keep the shared checks without this stricter preset.
   {
@@ -165,17 +200,17 @@ export default defineConfig(
     files: ["src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [firestoreImports] }] },
   },
-  // Only Page and Container components connect state; other Page/Feature UI receives props.
+  // Only Page components connect state; other Page/Feature UI receives props.
   {
     files: ["src/{pages,features}/*/ui/**/*.{ts,tsx}"],
-    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*{Page,Container}.{ts,tsx}"],
+    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: presentationImports }],
     },
   },
   {
     files: ["src/pages/*/ui/**/*.{ts,tsx}"],
-    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*{Page,Container}.{ts,tsx}"],
+    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {
         paths: pageRouteImports,

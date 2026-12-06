@@ -27,7 +27,6 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 
 ### API placement
 
-- Do not create `api/` directories anywhere under `src/pages`. FSD permits Page API segments; this prohibition is a repository-specific placement policy.
 - Keep domain-specific request functions, Firestore reads, writes, and subscriptions, and persistence parsing and mapping in the owning `entities/<entity>/api/`, regardless of HTTP method or the number of consuming Pages.
 - Keep domain-agnostic HTTP/SDK clients and generic transport or storage helpers in Shared, such as `shared/api`.
 - Page model code consumes Entity operations through the slice public API (`@/entities/<entity>`). Do not hide domain data access in Page `model/`, `lib/`, or `ui/`.

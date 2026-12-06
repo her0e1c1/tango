@@ -3,13 +3,12 @@
 ## Placement
 
 - Follow FSD v2.1 page-first for screen-specific code. Entity-owned API access follows the repository API placement policy even when only one Page uses it.
-- Do not create `api/` directories under `src/pages`, or put domain HTTP, Firestore, or persistence implementations in other Page segments. Consume the owning Entity through its public API instead.
+- Do not put domain HTTP, Firestore, or persistence implementations in Page segments. Consume the owning Entity through its public API instead.
 - Move a workflow to Features only when multiple Pages actually reuse it.
 - Move reusable domain concepts, rules, and visual representations to Entities.
 - Keep routes and exported Pages one-to-one: one route renders one dedicated Page, and one Page serves one route.
 - Name the route entry component `*Page.tsx`.
-- Organize `ui/` by UI meaning, such as `toolbar`, not by technical categories such as `component` or `container`.
-- Do not create `types.ts` under `src/pages`. Define each type in the module that owns it, and export it only when another module needs it.
+- Organize `ui/` by UI meaning, such as `toolbar`.
 
 ## Page and UI
 
@@ -22,7 +21,7 @@
 - Read application and domain data, constants, and behavior through Page model hooks. UI must not access stores, queries, actions, APIs, or application/domain hooks directly.
 - Keep rendering concerns in UI. This includes JSX, display conditions, translations, locale-dependent formatting, `Link` / `NavLink`, and guard UI.
 - UI may import reusable components, types, and presentation helpers from lower layers through their public APIs. Do not create a Feature only to avoid such imports.
-- Do not create separate `*Container.tsx` files. Keep a single Page as the composition boundary for each route.
+- Keep a single Page as the composition boundary for each route.
 - If composition helpers are needed, define them as non-exported components at module scope in the same `*Page.tsx` file. Preserve keyed component boundaries when they control Page model state lifetimes.
 - Other components under `ui/` are presentational by default. They receive prepared data through props and report user intent through callbacks.
 - UI-only local state and React or library hooks used only for presentation are allowed.
