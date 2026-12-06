@@ -8,7 +8,7 @@ const problems: string[] = [];
 // Presentational component modules use PascalCase file names; lowercase modules such as style helpers are not targets.
 // Pages connect state and are covered by integration stories instead.
 const presentational = /^src\/(?:(?:entities|features|pages)\/[^/]+\/ui|shared\/ui)\/(?:.+\/)?[A-Z]\w*\.tsx$/u;
-const connected = /Page\.tsx$/u;
+const connected = /^src\/pages\/.*Page\.tsx$/u;
 
 const sources = readdirSync(path.join(root, "src"), { encoding: "utf8", recursive: true })
   .map((file) => path.posix.join("src", file.split(path.sep).join("/")))
