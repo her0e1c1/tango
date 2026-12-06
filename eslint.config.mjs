@@ -200,10 +200,10 @@ export default defineConfig(
     files: ["src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [firestoreImports] }] },
   },
-  // Only Page components connect state; other Page/Feature UI receives props.
+  // Only Page and Container components connect state; other Page/Feature UI receives props.
   {
     files: ["src/{pages,features}/*/ui/**/*.{ts,tsx}"],
-    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*Page.{ts,tsx}"],
+    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*{Page,Container}.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: presentationImports }],
     },
