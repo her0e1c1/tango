@@ -132,7 +132,7 @@ export default defineConfig(
   // Reject files whose location alone breaks the repository's placement policy.
   ...[
     {
-      files: ["src/pages/*/api/**"],
+      files: ["src/pages/**/api/**"],
       message: "Pages have no api/ segment. Put domain data access in entities/<entity>/api/ and import it from @/entities/<entity>.",
     },
     {
@@ -144,11 +144,11 @@ export default defineConfig(
       message: "Pages have no *Container files. Compose in the *Page.tsx file with non-exported helpers.",
     },
     {
-      files: ["src/pages/*/ui/{component,components,container,containers}/**"],
+      files: ["src/pages/*/ui/**/{component,components,container,containers}/**"],
       message: "Organize Page ui/ by UI meaning, such as toolbar/, not by technical category.",
     },
     {
-      files: ["src/entities/*/model/{actions,queries}/**", "src/entities/*/model/{helpers,utils,service}.ts"],
+      files: ["src/entities/*/model/**/{actions,queries,helpers,utils,service}/**", "src/entities/*/model/**/{helpers,utils,service}.{ts,tsx}"],
       message: "Entities have no actions/, queries/, or generic buckets. Name model files after the domain concept.",
     },
     {
@@ -162,7 +162,7 @@ export default defineConfig(
     },
   ].map(({ message, ...block }) => ({
     ...block,
-    rules: { "no-restricted-syntax": ["error", { selector: "Program", message }] },
+    rules: { "policy/placement": ["error", { selector: "Program", message }] },
   })),
   // Apply type-dependent correctness rules only to shipped code.
   // Tests and stories keep the shared checks without this stricter preset.
