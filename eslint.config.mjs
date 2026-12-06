@@ -236,6 +236,20 @@ export default defineConfig(
     },
   },
   {
+    files: ["src/{pages,features}/*/model/actions/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: {
+      "policy/action-shape": ["error",
+        { selector: "Program > ExportNamedDeclaration > VariableDeclaration",
+          message: "Write each action as an ordinary named function declaration." },
+        { selector: "Program > ExportNamedDeclaration[declaration=null][source=null][exportKind='value']",
+          message: "Export the action at its function declaration." },
+        { selector: "Program > ExportNamedDeclaration[exportKind='value'] ~ ExportNamedDeclaration[exportKind='value']",
+          message: "Give each action its own file." },
+      ],
+    },
+  },
+  {
     files: ["src/shared/router/navigationGuard.tsx"],
     rules: {
       // BeforeUnloadEvent.returnValue is required alongside preventDefault for legacy browsers.

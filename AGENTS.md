@@ -37,7 +37,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 ### Model organization
 
 - Across Pages and Features, put state-changing operations and workflows in `model/actions/`, and read-only getters, selectors, and derived data in `model/queries/`. Queries must not update state or initiate persistence.
-- Give each action its own file and ordinary named function. Keep implementations out of actions objects, action factories, and hooks.
+- Keep action implementations out of actions objects, action factories, and hooks.
 - Provide Page model hooks in `model/` split by the UI that consumes them, each supplying only that consumer's values and bound action callbacks as named properties, not an actions object. Do not hand one consumer the results only another needs. Limit each hook to wiring stores, state hooks, queries, actions, and simple effects; no business rules, validation, derived-data calculations beyond single expressions (see `src/pages/AGENTS.md`), state transitions, or async workflow sequencing. Awaiting an action result solely to perform guarded navigation is allowed.
 - State hooks may own state, refs, forms, and resource cleanup, but must not return business-action callbacks. Page models connect them to actions.
 - Keep purpose-named operation trigger hooks in `model/actions/`. Page models may connect entry, cleanup, and existing actions through simple effects without a dedicated lifecycle hook.
