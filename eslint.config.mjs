@@ -67,6 +67,10 @@ const firestoreImports = {
   allowTypeImports: true,
   message: "Use Entity public APIs for domain persistence.",
 };
+const routerImports = {
+  group: ["react-router", "react-router-dom"],
+  message: "Presentational UI has no routing; report intent through callbacks.",
+};
 const pageRouteImports = ["react-router", "react-router-dom"].map((name) => ({
   name,
   importNames: ["useParams"],
@@ -200,6 +204,43 @@ export default defineConfig(
     },
   },
   {
+    files: ["src/features/*/ui/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: { "no-restricted-imports": ["error", { patterns: [...presentationImports, routerImports] }] },
+  },
+  {
+    files: ["src/entities/*/ui/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          apiImports,
+          routerImports,
+          { group: ["../**/model/store", "../**/model/hooks", "zustand"], allowTypeImports: true,
+            message: "Entity UI receives state through props; connect stores and hooks in a Page." },
+        ],
+      }],
+    },
+  },
+  {
+    files: ["src/entities/*/model/store.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ ...apiImports, group: [...apiImports.group, "firebase/*"],
+          message: "Entity stores hold synchronous local state; perform external access in api/." }],
+      }],
+    },
+  },
+  {
+    files: ["src/{entities,features,pages,widgets}/*/index.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", {
+        selector: "Program > :not(ExportNamedDeclaration[source], ExportAllDeclaration)",
+        message: "A slice index.ts only re-exports its public API.",
+      }],
+    },
+  },
+  {
     files: ["src/entities/*/model/types.ts"],
     rules: {
       "no-restricted-imports": ["error", {
@@ -233,6 +274,10 @@ export default defineConfig(
             allowTypeImports: true, message: "Schemas, rules, and defaults must stay independent of React and stores." },
         ],
       }],
+      "no-restricted-globals": ["error",
+        ...["window", "document", "navigator", "location", "localStorage", "sessionStorage", "indexedDB", "fetch"]
+          .map((name) => ({ name, message: "Schemas, rules, and defaults stay pure; pass browser values in as arguments." })),
+      ],
     },
   },
   {

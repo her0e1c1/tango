@@ -35,7 +35,6 @@
 
 - Keep only necessary pure rules, calculations, relationships, selections, and transformations.
 - Accept the values a rule needs instead of an entire Entity object.
-- Do not access stores, React, browser APIs, or external systems.
 
 ## `model/store.ts`
 
@@ -43,7 +42,7 @@
 - Define store default values in `store.ts`.
 - Keep store operations as ordinary named functions outside Zustand state; do not bundle them in an action object or factory.
 - Apply validation and preserve state invariants at the store operation boundary.
-- Do not perform external access, subscriptions, or asynchronous workflows.
+- Do not perform subscriptions or asynchronous workflows.
 - Treat persistence middleware as an explicit exception for storage access, state hydration, and persistence subscriptions.
 
 ## `model/hooks.ts`
@@ -72,17 +71,12 @@
 
 - Define reusable visual representations of this Entity.
 - Keep Entity UI presentational: accept prepared data through props and report user intent through callbacks or slots.
-- Do not access stores, Entity hooks, APIs, routing, or cross-Entity workflows from `ui/`.
 - Keep locale-dependent presentation formatting in UI rather than model code.
 
 ## `@x/`
 
 - Use `@x/` only for explicit cross-slice contracts.
 - Prefer type-only re-exports and keep the exposed surface minimal.
-
-## `index.ts`
-
-- Define the slice Public API using re-exports only.
 
 ## Restrictions
 
