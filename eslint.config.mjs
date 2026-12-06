@@ -221,7 +221,7 @@ export default defineConfig(
             group: ["@/features", "@/features/*"],
             importNamePattern: "^use[A-Z]",
             allowTypeImports: true,
-            message: "Only a Page or Container may connect to a Feature hook.",
+            message: "Only a Page may connect to a Feature hook.",
           },
         ],
       }],
