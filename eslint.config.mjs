@@ -202,6 +202,8 @@ export default defineConfig(
       // Concise callbacks often forward void-returning setters.
       // Allow that form without allowing void in value-producing expressions.
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      // The strict preset omits this rule. Adding a union member must fail every switch that does not handle it.
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
     },
   },
   {

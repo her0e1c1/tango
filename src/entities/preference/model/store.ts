@@ -1,6 +1,7 @@
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
+import * as z from "zod";
 
 import { persistedPreferencesSchema, preferencesSchema } from "./schema";
 import type { PartialPreferences, Preferences } from "./types";
@@ -8,6 +9,8 @@ import type { PartialPreferences, Preferences } from "./types";
 const PREFERENCES_STORAGE_KEY = "tango-config";
 // Keep this stable for safely defaultable additions; a dedicated task must justify invalidating existing preferences.
 const PREFERENCES_STORAGE_VERSION = 1;
+
+const persistedStateSchema = z.object({ preferences: persistedPreferencesSchema });
 
 const defaultPreferences: Preferences = preferencesSchema.parse({});
 // Store creation and recovery share these defaults, so freeze every mutable branch to prevent cross-reset mutation.
@@ -30,10 +33,8 @@ export const preferencesStore = createStore<PreferencesStoreState>()(
       version: PREFERENCES_STORAGE_VERSION,
       merge: (persistedState, currentState) => {
         // Version-mismatched state is rejected before merge; validate only current-version state before replacing defaults.
-        const result = persistedPreferencesSchema.safeParse(
-          (persistedState as Partial<PreferencesStoreState> | undefined)?.preferences
-        );
-        return result.success ? { ...currentState, preferences: result.data } : currentState;
+        const result = persistedStateSchema.safeParse(persistedState);
+        return result.success ? { ...currentState, preferences: result.data.preferences } : currentState;
       },
       partialize: ({ preferences }) => ({ preferences }),
     }
