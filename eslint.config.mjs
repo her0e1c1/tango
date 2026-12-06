@@ -86,17 +86,18 @@ export default defineConfig(
       complexity: "error",
       "max-depth": "error",
       // Knip skips exports tagged this way; remove unused code or configure real entry points instead.
-      "no-warning-comments": ["error", { terms: ["@public", "@ignore"], location: "anywhere" }],
+      "no-warning-comments": ["error", { terms: ["@public", "@beta", "@alias", "@ignore"], location: "anywhere" }],
     },
   },
   {
     files: ["knip.ts"],
     languageOptions: { parser: tsParser },
     rules: {
-      "no-restricted-syntax": ["error",
-        { selector: "Property[key.name=/^ignore/]",
+      // Allow only entry-point and plugin settings, so new suppression options fail closed.
+      "policy/knip-config": ["error",
+        { selector: "Property:not([key.name=/^(entry|project|vitest|config)$/])",
           message: "Do not suppress Knip findings; remove unused code or configure real entry points." },
-        { selector: "Literal[value=/^!/]",
+        { selector: "Literal[value=/^!/], TemplateElement[value.raw=/^!/]",
           message: "Do not exclude files from Knip; remove unused code or configure real entry points." },
       ],
     },
