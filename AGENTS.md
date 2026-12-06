@@ -31,7 +31,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 - Keep domain-agnostic HTTP/SDK clients and generic transport or storage helpers in Shared, such as `shared/api`.
 - Page model code consumes Entity operations through the slice public API (`@/entities/<entity>`). Do not hide domain data access in Page `model/`, `lib/`, or `ui/`.
 - Keep Page-specific workflow sequencing in `model/actions/`, and Page-specific state, navigation, and notifications in the Page model layer. Move workflows to Features only for actual cross-Page reuse; do not move these concerns into Entities merely to remove a Page API segment.
-- Preserve Entity slice isolation and dependency direction. Do not import Pages or Features from Entities, orchestrate unrelated Entity slices there, or create Page-named Entity slices or a generic `entities/api` bucket.
+- Preserve Entity slice isolation. Do not orchestrate unrelated Entity slices there, or create Page-named Entity slices or a generic `entities/api` bucket.
 
 ### Model organization
 
