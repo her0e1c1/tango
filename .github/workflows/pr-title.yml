@@ -1,0 +1,22 @@
+name: Pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  issue-reference:
+    name: Reference an issue
+    # Dependabot titles cannot be edited before its pull requests open.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! grep -Eq '#[0-9]+|No issue' <<<"$TITLE"; then
+            echo "::error::Include the related issue number (#123) in the title, or \"No issue\" when none exists."
+            exit 1
+          fi
