@@ -50,7 +50,7 @@ const policy = {
 };
 // no-restricted-imports uses gitignore patterns: a directory also matches its descendants.
 const apiImports = {
-  group: ["../**/api", "@/**/api"],
+  group: ["../**/api", "@/**/api", "firebase/*"],
   allowTypeImports: true,
   message: "Presentational UI must receive persistence operations through props.",
 };
@@ -66,6 +66,10 @@ const firestoreImports = {
   group: ["firebase/firestore"],
   allowTypeImports: true,
   message: "Use Entity public APIs for domain persistence.",
+};
+const routerImports = {
+  group: ["react-router", "react-router-dom"],
+  message: "Presentational UI has no routing; report intent through callbacks.",
 };
 const pageRouteImports = ["react-router", "react-router-dom"].map((name) => ({
   name,
@@ -183,13 +187,11 @@ export default defineConfig(
     files: ["src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [firestoreImports] }] },
   },
-  // Only Page and Container components connect state; other Page/Feature UI receives props.
+  // Feature UI receives state, workflows, and navigation through props.
   {
-    files: ["src/{pages,features}/*/ui/**/*.{ts,tsx}"],
-    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*{Page,Container}.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: presentationImports }],
-    },
+    files: ["src/features/*/ui/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: { "no-restricted-imports": ["error", { patterns: [...presentationImports, routerImports] }] },
   },
   {
     files: ["src/pages/*/ui/**/*.{ts,tsx}"],
@@ -211,10 +213,43 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/{entities,widgets}/*/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
+    files: ["src/widgets/*/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
     ignores: [...nonProductionFiles, "src/widgets/*/ui/**/*Container.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: [apiImports] }],
+    },
+  },
+  {
+    files: ["src/entities/*/ui/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [
+          apiImports,
+          routerImports,
+          { group: ["../**/model/store", "../**/model/store.*", "../**/model/hooks", "../**/model/hooks.*", "zustand"],
+            allowTypeImports: true,
+            message: "Entity UI receives state through props; connect stores and hooks in a Page." },
+        ],
+      }],
+    },
+  },
+  {
+    files: ["src/entities/*/model/store.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        paths: pageRouteImports,
+        patterns: [{ ...apiImports, message: "Entity stores hold synchronous local state; perform external access in api/." }],
+      }],
+    },
+  },
+  {
+    files: ["src/{entities,features,pages,widgets}/*/index.ts"],
+    rules: {
+      "policy/slice-index": ["error", {
+        selector: "Program > :not(ExportNamedDeclaration[source], ExportAllDeclaration)",
+        message: "A slice index.ts only re-exports its public API.",
+      }],
     },
   },
   {
@@ -246,11 +281,15 @@ export default defineConfig(
       "no-restricted-imports": ["error", {
         paths: pageRouteImports,
         patterns: [
-          firestoreImports,
+          { ...apiImports, message: "Schemas, rules, and defaults stay pure; perform external access in api/." },
           { group: ["react", "react-dom", "zustand", "**/store", "**/store.*"],
             allowTypeImports: true, message: "Schemas, rules, and defaults must stay independent of React and stores." },
         ],
       }],
+      "no-restricted-globals": ["error",
+        ...["window", "document", "navigator", "location", "localStorage", "sessionStorage", "indexedDB", "fetch", "crypto"]
+          .map((name) => ({ name, message: "Schemas, rules, and defaults stay pure; pass browser values in as arguments." })),
+      ],
     },
   },
   {

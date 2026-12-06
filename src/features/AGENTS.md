@@ -19,7 +19,6 @@
 ## `ui/`
 
 - Keep Feature UI presentational: accept prepared data and state through props, and report user intent through callbacks.
-- Do not read Entity or Feature stores, invoke Entity or Feature state/workflow hooks, call mutations or APIs, or own routing/navigation directly from `ui/`.
 - Keep reusable Feature state, workflows, and orchestration in `model/`. Route-level Pages may connect lower-layer state/actions to Feature UI.
 - UI-only local state is allowed when it represents transient presentation behavior such as open/closed, focus, selection display, or animation state and does not encode domain or workflow state.
 - React and library hooks that only support presentation behavior are allowed.
