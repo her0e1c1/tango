@@ -55,17 +55,15 @@
 ## Other `model/` files
 
 - Add a separate model file only for a cohesive domain concept that does not belong in `schema.ts`, `types.ts`, `rules.ts`, `store.ts`, or `hooks.ts`.
-- Name such files after the domain concept, such as `fsrs.ts`; do not create generic responsibility buckets such as `actions/`, `queries/`, `helpers.ts`, `utils.ts`, or `service.ts`.
+- Name such files after the domain concept, such as `fsrs.ts`.
 - Keep pure calculations independent of React, stores, browser APIs, persistence, and external systems.
 
 ## `api/`
 
-- Only `document.ts` and `firestore.ts` may be created under `api/`.
 - `document.ts` defines persistence document types and conversions.
 - `firestore.ts` defines Entity-specific Firestore access.
 - `entities/auth/api/` may additionally contain external sign-in/sign-out calls.
 - `entities/card/api/replica.ts` owns the confirmed Card IndexedDB replica and checkpoint; keep it separate from Firestore transport.
-- Do not create any other implementation files or tests under `api/`; Entity APIs are covered by integration tests.
 
 ## `ui/`
 
@@ -81,4 +79,3 @@
 ## Restrictions
 
 - Outside `api/`, colocate tests as `*.spec.ts` or `*.spec.tsx` next to the file they cover.
-- Do not create `model/actions/` or `model/queries/` under Entities.
