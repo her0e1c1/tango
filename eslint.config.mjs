@@ -169,13 +169,11 @@ export default defineConfig(
     files: ["src/pages/*/ui/**/*Page.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: [firestoreImports] }] },
   },
-  // Only Page and Container components connect state; other Page/Feature UI receives props.
+  // Feature UI receives state, workflows, and navigation through props.
   {
-    files: ["src/{pages,features}/*/ui/**/*.{ts,tsx}"],
-    ignores: [...nonProductionFiles, "src/pages/*/ui/**/*{Page,Container}.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: presentationImports }],
-    },
+    files: ["src/features/*/ui/**/*.{ts,tsx}"],
+    ignores: nonProductionFiles,
+    rules: { "no-restricted-imports": ["error", { patterns: [...presentationImports, routerImports] }] },
   },
   {
     files: ["src/pages/*/ui/**/*.{ts,tsx}"],
@@ -197,16 +195,11 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/{entities,widgets}/*/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
+    files: ["src/widgets/*/ui/**/*.{ts,tsx}", "src/shared/ui/**/*.{ts,tsx}"],
     ignores: [...nonProductionFiles, "src/widgets/*/ui/**/*Container.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", { paths: pageRouteImports, patterns: [apiImports] }],
     },
-  },
-  {
-    files: ["src/features/*/ui/**/*.{ts,tsx}"],
-    ignores: nonProductionFiles,
-    rules: { "no-restricted-imports": ["error", { patterns: [...presentationImports, routerImports] }] },
   },
   {
     files: ["src/entities/*/ui/**/*.{ts,tsx}"],
@@ -226,6 +219,7 @@ export default defineConfig(
     files: ["src/entities/*/model/store.ts"],
     rules: {
       "no-restricted-imports": ["error", {
+        paths: pageRouteImports,
         patterns: [{ ...apiImports, group: [...apiImports.group, "firebase/*"],
           message: "Entity stores hold synchronous local state; perform external access in api/." }],
       }],
