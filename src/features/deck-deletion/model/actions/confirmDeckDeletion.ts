@@ -4,7 +4,7 @@ import { abandonStudySession } from "@/entities/study-session";
 import { showToast } from "@/shared/ui/toast";
 import type { DeckDeletionTarget } from "../types";
 
-export const confirmDeckDeletion = async ({
+export async function confirmDeckDeletion({
   target,
   pending,
   setTarget,
@@ -18,7 +18,7 @@ export const confirmDeckDeletion = async ({
   setPending: (pending: boolean) => void;
   isMounted: () => boolean;
   onDeleted?: () => void;
-}): Promise<void> => {
+}): Promise<void> {
   if (target == null || pending) return;
   const { deck } = target;
 
@@ -51,4 +51,4 @@ export const confirmDeckDeletion = async ({
   } finally {
     if (isMounted()) setPending(false);
   }
-};
+}

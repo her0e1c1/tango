@@ -1,9 +1,9 @@
-export const cancelDeckDeletion = ({
+export function cancelDeckDeletion({
   pending,
   setTarget,
 }: {
   pending: boolean;
   setTarget: (target: undefined) => void;
-}): void => {
+}): void {
   if (!pending) setTarget(undefined);
-};
+}
