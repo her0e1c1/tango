@@ -27,6 +27,27 @@ const playwrightFiles = [
   "playwright.config.ts",
   "playwright.integration.config.ts",
 ];
+// A later flat-config block replaces a rule's options for the files it matches, so policies sharing
+// no-restricted-syntax would switch each other off. Each policy gets its own alias of this selector rule instead.
+const restrictedSyntax = {
+  meta: { schema: { type: "array", items: { type: "object", required: ["selector", "message"] } } },
+  create: (context) => {
+    const visitors = {};
+    for (const { selector, message } of context.options) {
+      const previous = visitors[selector];
+      visitors[selector] = (node) => {
+        previous?.(node);
+        context.report({ node, message });
+      };
+    }
+    return visitors;
+  },
+};
+const policy = {
+  rules: Object.fromEntries(
+    ["react-compiler", "placement", "slice-index", "action-shape", "knip-config"].map((name) => [name, restrictedSyntax])
+  ),
+};
 // no-restricted-imports uses gitignore patterns: a directory also matches its descendants.
 const apiImports = {
   group: ["../**/api", "@/**/api"],
@@ -54,7 +75,7 @@ const pageRouteImports = ["react-router", "react-router-dom"].map((name) => ({
 
 // Flat config composes every matching block. Shared React and parsing checks come first, followed by narrower policies.
 export default defineConfig(
-  { linterOptions: { noInlineConfig: true } },
+  { linterOptions: { noInlineConfig: true }, plugins: { policy } },
   {
     files: [...sourceFiles, ...vitestFiles, ...playwrightFiles],
     languageOptions: {
@@ -72,7 +93,7 @@ export default defineConfig(
       // React Compiler owns routine memoization, so manual caches would duplicate its work and add dependency lists
       // that can become stale.
       // Match identifiers rather than imports alone so qualified calls such as React.useMemo cannot bypass the policy.
-      "no-restricted-syntax": [
+      "policy/react-compiler": [
         "error",
         {
           selector: "Identifier[name='useCallback']",
