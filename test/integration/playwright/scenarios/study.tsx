@@ -45,7 +45,16 @@ export function dismissNotification() {
 }
 
 function applyControlFixture(props: CardPlayerProps, variant: string) {
-  if (["swipe-hidden", "controls-hidden", "playback-only", "unavailable-explanation", "front-swipe"].includes(variant))
+  if (
+    [
+      "swipe-hidden",
+      "controls-hidden",
+      "playback-only",
+      "unavailable-explanation",
+      "front-swipe",
+      "answer-overlays",
+    ].includes(variant)
+  )
     props.showSwipeControls = false;
   if (["playback-hidden", "controls-hidden", "swipe-only", "unavailable-explanation"].includes(variant))
     props.showPlaybackControls = false;
