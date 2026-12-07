@@ -20,7 +20,10 @@ Users study a deck's cards, rate each one, can leave and continue, and review th
 Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. The default maximum is 10 cards.
 
 - **Start.** `await page.goto("/"); await page.getByRole("button", { name: "Study Sample Deck" }).click(); await page.getByRole("button", { name: /^Start \d+ cards?$/ }).click();` The slider `Study progress` has value `0`.
-- **Rate.** `await page.getByRole("button", { name: "Swipe right: Good" }).click();` The slider value becomes `1`.
+- **Reveal.** Click `page.locator("#frontText")`. The `Study answer` region opens. With the default controls, the
+  exact `Swipe right: Good` and `Play` buttons remain visible below the answer. The slider stays at `0`.
+- **Rate.** Click the exact `Swipe right: Good` button while the answer is open. The slider advances to `1` and the
+  next card front appears.
 - **Leave.** `await page.getByRole("button", { name: "Open card actions" }).click(); await page.getByRole("button", { name: "Back to deck list" }).click();` `Continue Sample Deck` shows.
 - **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
 - **Finish.** Click `Swipe right: Good` once per remaining card. Wait for the slider to advance after each rating until
