@@ -14,7 +14,7 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 | PLAYWRIGHT-CARD-VIEW-04 | interaction | 正常系 | [Card 閲覧画面を直接開ける](#playwright-card-view-04) |
 | PLAYWRIGHT-CARD-VIEW-05 | interaction | 正常系 | [Card の閲覧 URL の変更に表示が追従する](#playwright-card-view-05) |
 | PLAYWRIGHT-CARD-VIEW-06 | render | 正常系 | [未評価の Card に推定した記憶状態を表示しない](#playwright-card-view-06) |
-| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Card の切り替え・再表示で記憶状態を更新する](#playwright-card-view-07) |
+| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Card の切り替え・再表示・UTC の日付変更で記憶状態を更新する](#playwright-card-view-07) |
 | PLAYWRIGHT-CARD-VIEW-08 | interaction | 正常系 | [評価済み Card の記憶状態を現在の基準時刻で表示する](#playwright-card-view-08) |
 | PLAYWRIGHT-CARD-VIEW-09 | interaction | 異常系 | [利用できない Card のリンクから警告を保って戻る](#playwright-card-view-09) |
 | PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [存在しない Card から復帰できる](#playwright-card-view-10) |
@@ -142,7 +142,7 @@ Then:
 
 <a id="playwright-card-view-07"></a>
 
-### PLAYWRIGHT-CARD-VIEW-07 [TODO] Card の切り替え・再表示で記憶状態を更新する
+### PLAYWRIGHT-CARD-VIEW-07 [TODO] Card の切り替え・再表示・UTC の日付変更で記憶状態を更新する
 
 カテゴリ: `interaction`
 
@@ -154,7 +154,7 @@ Given:
 
 When:
 
-- 別 Card を開くか、閲覧画面を離れて戻る。
+- 別 Card を開くか、閲覧画面を離れて戻るか、表示したまま 00:00 UTC を迎える。
 
 Then:
 

@@ -1,9 +1,10 @@
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
 import { cardStore } from "./store";
-import type { Card, CardId } from "./types";
+import type { Card, CardId, FsrsState } from "./types";
 
 export const useInvalidCardIds = (): readonly CardId[] => useStore(cardStore, (state) => state.invalidCardIds);
 
@@ -48,3 +49,31 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
     ),
   };
 };
+
+const day = 86_400_000;
+
+// Holds the reference time for schedule-dependent displays so they do not change on every render.
+export function useSnapshotTime(cardId: string | undefined, schedule: FsrsState | null): number {
+  // Firestore snapshots can replace schedule objects without changing their values.
+  const scheduleKey = JSON.stringify(schedule);
+  const [at, setAt] = useState(() => Date.now());
+  useLayoutEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") setAt(Date.now());
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [cardId, scheduleKey]);
+  // The scheduler counts elapsed days by UTC date, so a time from before UTC midnight would preview a different
+  // interval than a rating saved after it.
+  useEffect(() => {
+    const timer = setTimeout(() => setAt(Date.now()), day - (at % day));
+    return () => clearTimeout(timer);
+  }, [at]);
+  return at;
+}

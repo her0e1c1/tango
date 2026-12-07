@@ -751,7 +751,7 @@ test.describe("study-controls conditions", () => {
           for (const [index, button] of buttons.entries()) {
             await expect(button).toBeVisible();
             await expect(button).toHaveText(actions[index]!);
-            await expect(button).toHaveAttribute("aria-description", actions[index]!);
+            await expect(button).toHaveAccessibleDescription(actions[index]!);
           }
         });
         await test.step("When: Move keyboard focus to the next enabled direction action", async () => {

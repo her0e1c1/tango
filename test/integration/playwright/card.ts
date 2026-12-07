@@ -6,6 +6,7 @@ export {
   useCardsByDeckId,
   useHasCards,
   useInvalidCardIds,
+  useSnapshotTime,
   subscribeCards,
   waitForCardContent,
   cardContentInputSchema,

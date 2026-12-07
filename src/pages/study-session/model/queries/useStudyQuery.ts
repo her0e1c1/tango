@@ -26,6 +26,7 @@ export const useStudyQuery = (deckId: string) => {
     showHelp: preferences.controls.showHelp,
     viewMode: preferences.controls.viewMode,
     playbackControlsAvailable: preferences.study.cardInterval > 0,
+    useCardInterval: preferences.study.useCardInterval,
     showCardDetails: preferences.controls.showCardDetails,
     showPlaybackControls: preferences.controls.showPlaybackControls,
     showSwipeButtonList: preferences.controls.showSwipeButtonList,

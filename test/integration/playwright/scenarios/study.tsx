@@ -12,6 +12,7 @@ import { Layout } from "@/shared/ui/layout";
 import { showToast } from "@/shared/ui/toast";
 import { dismissToast } from "@/shared/ui/toast/model";
 import * as fixture from "@/storybook/fixture";
+import { replaceRemoteCards } from "@/test/utils/entityFixtures";
 import { prepareApp, renderRoutes, io, events, deck, cards, now, state, session, renderFixture } from "../support";
 
 const record =
@@ -23,6 +24,11 @@ const longAnswer = "Long answer text to read.\n".repeat(300);
 
 export function snapshot() {
   return { cards: getCards(), session: getStudySession(deck.id), preferences: getPreferences(), events };
+}
+export function reviewShownCardOnNextUtcDay() {
+  // Another device rated the shown card after 00:00 UTC on the day after the fixed study time.
+  const fsrs = calculateFsrsState(null, "good", Date.UTC(2026, 6, 2, 0, 30));
+  replaceRemoteCards(getCards().map((card) => (card.id === cards[0]!.id ? { ...card, fsrs } : card)));
 }
 export function remapDirections() {
   updatePreferences({
@@ -276,13 +282,21 @@ function createSessionCards(variant: string) {
       ? cards.slice(0, 2)
       : variant === "pilot"
         ? cards.slice(0, 3)
-        : cards;
+        : variant === "intervals"
+          ? [cards[0]!, { ...cards[1]!, fsrs: createDueReviewSchedule() }]
+          : cards;
+}
+
+// Rated Good while new, then Good when due two days before the fixed study time, so the card is a review card due then.
+function createDueReviewSchedule() {
+  const learning = calculateFsrsState(null, "good", now - 2 * 86_400_000 - 10 * 60_000);
+  return calculateFsrsState(learning, "good", learning.dueAt);
 }
 
 function createSessionPreferences(variant: string, params: URLSearchParams) {
   return {
     ...state.preferences,
-    study: { ...state.preferences.study, defaultAutoPlay: false },
+    study: { ...state.preferences.study, defaultAutoPlay: false, useCardInterval: variant === "intervals" },
     controls: {
       ...state.preferences.controls,
       viewMode: false,
@@ -292,6 +306,14 @@ function createSessionPreferences(variant: string, params: URLSearchParams) {
       ...(variant === "disabled" ? { cardSwipeLeft: "DoNothing" as const } : {}),
       ...(variant === "direction" ? { cardSwipeLeft: "GoToNextCard" as const } : {}),
       ...(variant === "help" ? { cardSwipeUp: "RateGood" as const } : {}),
+      ...(params.get("directions") === "mixed"
+        ? {
+            cardSwipeLeft: "GoToNextCard" as const,
+            cardSwipeUp: "GoBack" as const,
+            cardSwipeDown: "DoNothing" as const,
+            cardSwipeRight: "RateGood" as const,
+          }
+        : {}),
     },
   };
 }
@@ -305,7 +327,7 @@ export default function study(params: URLSearchParams) {
   prepareApp({
     ...state,
     auth: { status: "authenticated", uid: deck.uid, isAnonymous: false, displayName: "Playwright user" },
-    cards: ["playback", "answer", "pilot"].includes(variant) ? pageCards : state.cards,
+    cards: ["playback", "answer", "pilot", "intervals"].includes(variant) ? pageCards : state.cards,
     preferences,
     ...(variant === "no-matches"
       ? { decks: [{ ...deck, studyFilter: { selectedTags: ["missing"], tagAndFilter: false } }] }
