@@ -209,8 +209,11 @@ describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04
 });
 
 describe("PLAYWRIGHT-CARD-VIEW-07 memory reference time", () => {
-  afterEach(() => vi.restoreAllMocks());
-  it("holds a snapshot until the card, schedule, or foreground changes", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  it("holds a snapshot within a UTC day until the card, schedule, or foreground changes", () => {
     // Given: Prepare `at`, `clock`, `schedule` and any shared test state below.
     const at = Date.UTC(2026, 8, 21);
     const clock = vi.spyOn(Date, "now").mockReturnValue(at);
@@ -248,5 +251,22 @@ describe("PLAYWRIGHT-CARD-VIEW-07 memory reference time", () => {
     act(() => document.dispatchEvent(new Event("visibilitychange")));
     // Then: Verify the expected result in the assertions below.
     expect(result.current).toBe(at + 180_000);
+  });
+  it("PLAYWRIGHT-STUDY-SESSION-51 refreshes the snapshot at each UTC midnight", () => {
+    // Given: The wall clock is one minute before 00:00 UTC while a Card is shown.
+    vi.useFakeTimers({ now: Date.UTC(2026, 6, 1, 23, 59) });
+    const { result } = renderHook(() => useSnapshotTime("first", null));
+    // When: Advance to one millisecond before UTC midnight.
+    act(() => vi.advanceTimersByTime(59_999));
+    // Then: Keep the snapshot from the same UTC day.
+    expect(result.current).toBe(Date.UTC(2026, 6, 1, 23, 59));
+    // When: Reach UTC midnight.
+    act(() => vi.advanceTimersByTime(1));
+    // Then: Refresh the snapshot on the new UTC day.
+    expect(result.current).toBe(Date.UTC(2026, 6, 2));
+    // When: Keep the Card on screen for another day.
+    act(() => vi.advanceTimersByTime(86_400_000));
+    // Then: Refresh the snapshot again at the following UTC midnight.
+    expect(result.current).toBe(Date.UTC(2026, 6, 3));
   });
 });

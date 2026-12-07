@@ -74,6 +74,7 @@
 | PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [間隔を表示言語に合わせて分から年までの単位で表示する](#playwright-study-session-48) |
 | PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [狭い画面でも間隔付きの評価ボタンと解答を表示する](#playwright-study-session-49) |
 | PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける](#playwright-study-session-50) |
+| PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Card を表示したまま UTC の日付が変わると間隔を新しい日付で計算し直す](#playwright-study-session-51) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1439,3 +1440,24 @@ Then:
 
 - 学習画面はエラー表示に替わらず同じ Card を表示し続ける。
 - 間隔は更新された最終復習時刻から計算し、Again に 1 min、Hard に 6 min、Good に 2 days、Easy に 4 days を表示する。
+
+<a id="playwright-study-session-51"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-51 [TODO] Card を表示したまま UTC の日付が変わると間隔を新しい日付で計算し直す
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Respect review schedule が ON の学習画面で、評価ボタンに間隔を表示した Card を 00:00 UTC の直前から表示している。
+
+When:
+
+- Card を切り替えず、画面を離れずに 00:00 UTC を迎える。
+
+Then:
+
+- スケジューラーは経過日数を UTC の日付で数えるため、00:00 UTC に判定時刻を更新し、その時刻に評価した場合に保存する間隔を表示する。
+- 以後も 00:00 UTC ごとに判定時刻を更新する。
