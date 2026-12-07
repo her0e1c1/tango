@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect, open, readEvents, callScenario } from "./fixtures";
 
 test("PLAYWRIGHT-STUDY-CONTROLS-01 PLAYWRIGHT-STUDY-CONTROLS-03 plays the fourth card and supports Enter playback", async ({
@@ -436,5 +437,148 @@ test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the
     await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Start 2 cards", exact: true }).click();
     await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+  });
+});
+
+const ratings = [
+  { name: "Swipe left: Again", caption: "Again" },
+  { name: "Swipe down: Hard", caption: "Hard" },
+  { name: "Swipe right: Good", caption: "Good" },
+  { name: "Swipe up: Easy", caption: "Easy" },
+] as const;
+
+async function expectIntervals(page: Page, intervals: readonly string[]) {
+  for (const [index, { name, caption }] of ratings.entries()) {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button.getByText(intervals[index]!, { exact: true })).toBeVisible();
+    await expect(button).toHaveAccessibleDescription(`${caption} ${intervals[index]!}`);
+  }
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-45 shows each rating's interval and saves the previewed review interval", async ({
+  page,
+}) => {
+  await test.step("Given: a new first card and a review card due at the fixed study time, with the schedule on", async () => {
+    await open(page, "study", "intervals");
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+  });
+  await test.step("Then: the new card shows the scheduler's intervals under each rating", async () => {
+    await expectIntervals(page, ["1 min", "6 min", "10 min", "8 days"]);
+  });
+  await test.step("When: rate the first card Good", async () => {
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  });
+  await test.step("Then: the review card shows its own intervals", async () => {
+    await expect(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+    await expectIntervals(page, ["10 min", "8 days", "11 days", "19 days"]);
+  });
+  await test.step("When: rate the review card Good", async () => {
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  });
+  await test.step("Then: the saved review interval is the 11 days its Good button showed", async () => {
+    await expect
+      .poll(async () => {
+        const { cards } = await callScenario<{
+          cards: { id: string; fsrs: { dueAt: number; lastReviewedAt: number } | null }[];
+        }>(page, "study", "snapshot");
+        const saved = cards.find(({ id }) => id === "contract-card-1")?.fsrs;
+        return saved && saved.dueAt - saved.lastReviewedAt;
+      })
+      .toBe(11 * 86_400_000);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-46 shows no interval for directions that do not rate", async ({ page }) => {
+  await test.step("Given: the schedule is on and only right rates a card", async () => {
+    await open(page, "study", "intervals", { directions: "mixed" });
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+  });
+  await test.step("Then: only Good shows an interval and the other descriptions keep their captions", async () => {
+    const good = page.getByRole("button", { name: "Swipe right: Good", exact: true });
+    await expect(good.getByText("10 min", { exact: true })).toBeVisible();
+    await expect(good).toHaveAccessibleDescription("Good 10 min");
+    for (const [name, caption] of [
+      ["Swipe left: Skip", "Skip"],
+      ["Swipe up: End session", "End session"],
+      ["Swipe down: No action", "No action"],
+    ] as const) {
+      const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toHaveText(caption);
+      await expect(button).toHaveAccessibleDescription(caption);
+    }
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-47 shows no interval when the session ignores the review schedule", async ({ page }) => {
+  await test.step("Given: the schedule is off with the default rating directions", async () => {
+    await open(page, "study", "session");
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+  });
+  await test.step("Then: every rating keeps its name and shows only its caption", async () => {
+    for (const { name, caption } of ratings) {
+      const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toHaveText(caption);
+      await expect(button).toHaveAccessibleDescription(caption);
+    }
+  });
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 812, height: 375 },
+]) {
+  test(`PLAYWRIGHT-STUDY-SESSION-49 fits the rating intervals beside a visible answer at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await test.step("Given: a narrow or short viewport with the schedule on", async () => {
+      await page.setViewportSize(viewport);
+      await open(page, "study", "intervals");
+    });
+    await test.step("When: reveal the first answer", async () => {
+      await page.getByRole("button", { name: "Hello", exact: true }).click();
+    });
+    await test.step("Then: the four intervals fit inside separate buttons and the answer stays above the dock", async () => {
+      const boxes = [];
+      for (const [name, interval] of [
+        ["Swipe left: Again", "1 min"],
+        ["Swipe up: Easy", "8 days"],
+        ["Swipe down: Hard", "6 min"],
+        ["Swipe right: Good", "10 min"],
+      ] as const) {
+        const button = page.getByRole("button", { name, exact: true });
+        const hint = button.getByText(interval, { exact: true });
+        await expect(hint).toBeInViewport({ ratio: 1 });
+        const outer = (await button.boundingBox())!;
+        const inner = (await hint.boundingBox())!;
+        expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+        expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+        expect(inner.y + inner.height).toBeLessThanOrEqual(outer.y + outer.height);
+        boxes.push(outer);
+      }
+      for (const [index, box] of boxes.slice(1).entries())
+        expect(box.x).toBeGreaterThanOrEqual(boxes[index]!.x + boxes[index]!.width);
+      const answer = page.getByRole("region", { name: "Study answer" });
+      await expect(answer).toContainText("Hola");
+      await expect(answer).toBeInViewport();
+      const dock = (await page.getByRole("group", { name: "Swipe actions" }).boundingBox())!;
+      expect((await answer.boundingBox())!.y).toBeLessThan(dock.y);
+      await expect(page.getByText("Hola", { exact: true })).toBeInViewport({ ratio: 1 });
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals when the shown card was rated on a later UTC day", async ({
+  page,
+}) => {
+  await test.step("Given: the new first card is shown with the schedule on", async () => {
+    await open(page, "study", "intervals");
+    await expectIntervals(page, ["1 min", "6 min", "10 min", "8 days"]);
+  });
+  await test.step("When: another device rates the shown card Good at 00:30 UTC on the next day", async () => {
+    await callScenario(page, "study", "reviewShownCardOnNextUtcDay");
+  });
+  await test.step("Then: the card stays and its intervals are measured from that later review", async () => {
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expectIntervals(page, ["1 min", "6 min", "2 days", "4 days"]);
   });
 });

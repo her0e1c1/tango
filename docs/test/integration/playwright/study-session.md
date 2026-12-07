@@ -68,6 +68,12 @@
 | PLAYWRIGHT-STUDY-SESSION-42 | interaction | 正常系 | [Good の右方向通知を表示して自動で消す](#playwright-study-session-42) |
 | PLAYWRIGHT-STUDY-SESSION-43 | interaction | 正常系 | [解答を表示したまま Good で評価し次の表面へ進む](#playwright-study-session-43) |
 | PLAYWRIGHT-STUDY-SESSION-44 | interaction | 異常系 | [解答の下の操作の余白を押しても裏面操作領域を実行しない](#playwright-study-session-44) |
+| PLAYWRIGHT-STUDY-SESSION-45 | interaction | 正常系 | [各評価の下に次に出題されるまでの間隔を表示し評価すると表示した間隔で保存する](#playwright-study-session-45) |
+| PLAYWRIGHT-STUDY-SESSION-46 | render | 正常系 | [評価しない方向には間隔を表示しない](#playwright-study-session-46) |
+| PLAYWRIGHT-STUDY-SESSION-47 | render | 正常系 | [復習スケジュールに従わない学習では間隔を表示しない](#playwright-study-session-47) |
+| PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [間隔を表示言語に合わせて分から年までの単位で表示する](#playwright-study-session-48) |
+| PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [狭い画面でも間隔付きの評価ボタンと解答を表示する](#playwright-study-session-49) |
+| PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける](#playwright-study-session-50) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1295,3 +1301,141 @@ When:
 Then:
 
 - 解答と1枚目の進捗を表示したまま、回答を保存境界へ渡さない。
+
+<a id="playwright-study-session-45"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-45 各評価の下に次に出題されるまでの間隔を表示し評価すると表示した間隔で保存する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントの学習画面で2枚の Card の先頭を表示し、Respect review schedule は ON、方向は既定の左 Again・下 Hard・右 Good・上 Easy、判定時刻は固定である。
+- 先頭の Card は未学習である。2枚目の Card は判定時刻の2日と10分前に未学習の状態から Good で評価し、10分後の期限に再び Good で評価した復習中の Card で、判定時刻に期限を迎える。保存先は成功を返す。
+
+When:
+
+- 先頭の Card を表示し、右方向の Good ボタンで評価する。
+- 続いて表示した2枚目の Card を右方向の Good ボタンで評価する。
+
+Then:
+
+- 先頭の Card では Again に 1 min、Hard に 6 min、Good に 10 min、Easy に 8 days を評価名の下に表示する。
+- 読み上げ名は Swipe left: Again などのまま変えず、読み上げの説明は Again 1 min のように評価名と間隔を含む。
+- 2枚目の Card ではその予定に合わせて Again に 10 min、Hard に 8 days、Good に 11 days、Easy に 19 days を表示する。
+- 保存した2枚目の Card の次回期限は最終復習時刻の11日後で、評価前に Good に表示した間隔と一致する。
+
+<a id="playwright-study-session-46"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-46 評価しない方向には間隔を表示しない
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は ON、方向は左 Skip・上 End session・下 No action・右 Good、判定時刻は固定である。
+
+When:
+
+- 学習画面を表示する。
+
+Then:
+
+- 右方向の Good だけに 10 min を表示し、読み上げの説明は Good 10 min である。
+- 左・上・下の方向は間隔を表示せず、読み上げの説明はそれぞれ Skip、End session、No action のままである。
+
+<a id="playwright-study-session-47"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-47 復習スケジュールに従わない学習では間隔を表示しない
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は OFF、方向は既定である。この学習は期限を考慮しないため、間隔は次に出題される時期を表さない。
+
+When:
+
+- 学習画面を表示する。
+
+Then:
+
+- どの方向にも間隔を表示せず、読み上げ名は Swipe left: Again などのまま、読み上げの説明は評価名だけである。
+
+<a id="playwright-study-session-48"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-48 [TODO] 間隔を表示言語に合わせて分から年までの単位で表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- Respect review schedule が ON の学習画面で、評価ボタンに次に出題されるまでの間隔を表示する。表示言語は English または日本語である。
+
+When:
+
+- 間隔が分から年までのいずれかの長さになる Card を表示する。
+
+Then:
+
+- 次の表の上から順に、丸めた値が上限未満になる最初の単位で、表示言語の短い単位表記を使って表示する。
+
+| 単位 | 1単位の長さ | 上限 | 小数 |
+| --- | --- | --- | --- |
+| 分 | 1分 | 60 | なし。1未満は1とする |
+| 時間 | 60分 | 24 | なし |
+| 日 | 24時間 | 30 | なし |
+| 月 | 30.4375日 | 12 | 1桁まで |
+| 年 | 365.25日 | なし | 1桁まで |
+
+- 例えば English では 1 min、3 hr、8 days、1.5 mths、2 yrs、日本語では 1 分、3 時間、8 日、1.5 か月、2 年と表示する。
+
+<a id="playwright-study-session-49"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-49 狭い画面でも間隔付きの評価ボタンと解答を表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントの学習画面を幅 320・高さ 568、または幅 812・高さ 375 で表示する。Respect review schedule は ON、方向ボタンは ON、方向は既定である。
+
+When:
+
+- 先頭の未学習の Card の解答を表示する。
+
+Then:
+
+- 4つの評価ボタンに評価名と間隔を表示し、間隔の文字はボタンからはみ出さず、ボタン同士は重ならない。
+- 解答は方向ボタンを含む操作領域より上で画面内に表示する。
+
+<a id="playwright-study-session-50"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-50 表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は ON、方向は既定、判定時刻は 2026-07-01 12:00 UTC に固定である。
+
+When:
+
+- 別端末がこの Card を翌日 00:30 UTC に Good で評価し、準備した store の Card の予定が更新される。
+
+Then:
+
+- 学習画面はエラー表示に替わらず同じ Card を表示し続ける。
+- 間隔は更新された最終復習時刻から計算し、Again に 1 min、Hard に 6 min、Good に 2 days、Easy に 4 days を表示する。
