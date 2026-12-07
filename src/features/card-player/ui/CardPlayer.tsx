@@ -714,9 +714,6 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     onMouseDown: startPrimaryMouseSwipe,
   };
 
-  // The answer owns the top of the screen, so the toolbar stays unmounted until the front returns.
-  const showStudyChrome = !props.showBackText;
-
   return (
     <div
       className={cx(
@@ -725,7 +722,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
       )}
       style={studyLayoutStyles}
     >
-      {showStudyChrome ? (
+      {!props.showBackText ? (
         <StudyToolbar
           {...props}
           ref={helpTriggerRef}
