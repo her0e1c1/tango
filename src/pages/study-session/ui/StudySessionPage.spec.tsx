@@ -464,8 +464,8 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Swipe controls" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Playback controls" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Swipe left/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Swipe left/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Play" })).toBeVisible();
   });
 
   it("ignores directional shortcuts while showing the answer", async () => {

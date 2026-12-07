@@ -136,7 +136,7 @@ const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
         cardOverlaySlot={<CardOverlay fsrs={query.card.fsrs} />}
         backTextSlot={<CardView {...query.card.back} onClick={toggleBackText} variant="bare" />}
         actionSlot={
-          (!pageState.showBackText || blocked) && (pageState.swipePending || query.showSkip) ? (
+          pageState.swipePending || query.showSkip ? (
             <StudySaveControls pending={pageState.swipePending} showSkip={query.showSkip} onSkip={skip} />
           ) : undefined
         }
