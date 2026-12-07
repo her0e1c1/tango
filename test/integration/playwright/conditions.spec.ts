@@ -1165,8 +1165,8 @@ test.describe("study-back-text conditions", () => {
 
         await goto(page, `/deck/${deck.id}/study`);
         await revealAnswer(page, currentCard.frontText);
-        await expect(page.getByRole("button", { name: "Swipe left" })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Swipe right" })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Swipe left", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Swipe right", exact: true })).toHaveCount(0);
         return { deck, session, currentCard };
       });
     await test.step("When: Click the answer text", async () => {
@@ -1235,7 +1235,7 @@ test.describe("study-back-text conditions", () => {
         return { deck, session, currentCard, nextCard };
       });
     await test.step("When: Activate the left answer overlay", async () => {
-      await page.getByRole("button", { name: "Swipe left" }).click();
+      await page.getByRole("button", { name: "Swipe left", exact: true }).click();
     });
     await test.step("Then: The action saves once and shows the next card front", async () => {
       await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
@@ -1265,7 +1265,7 @@ test.describe("study-back-text conditions", () => {
         return { deck, session, currentCard, nextCard };
       });
     await test.step("When: Activate the right answer overlay", async () => {
-      await page.getByRole("button", { name: "Swipe right" }).click();
+      await page.getByRole("button", { name: "Swipe right", exact: true }).click();
     });
     await test.step("Then: The action saves once and shows the next card front", async () => {
       await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
@@ -1299,8 +1299,8 @@ test.describe("study-back-text conditions", () => {
     await test.step("Then: The answer fills the region beneath both overlays without advancing", async () => {
       const answerContent = page.locator("[data-study-answer-content]");
       const backTextSurface = answerContent.locator(":scope > *").first();
-      const leftOverlayButton = page.getByRole("button", { name: "Swipe left" });
-      const rightOverlayButton = page.getByRole("button", { name: "Swipe right" });
+      const leftOverlayButton = page.getByRole("button", { name: "Swipe left", exact: true });
+      const rightOverlayButton = page.getByRole("button", { name: "Swipe right", exact: true });
       const answerText = page.getByText(currentCard.backText, { exact: true });
       const answerRegionBounds = await answerRegion.boundingBox();
       const backTextSurfaceBounds = await backTextSurface.boundingBox();
@@ -1353,8 +1353,8 @@ test.describe("study-back-text conditions", () => {
         expect(initialScroll.scrollHeight).toBeGreaterThan(initialScroll.clientHeight);
         expect(initialScroll.scrollTop).toBe(0);
 
-        const leftOverlay = page.getByRole("button", { name: "Swipe left" });
-        const rightOverlay = page.getByRole("button", { name: "Swipe right" });
+        const leftOverlay = page.getByRole("button", { name: "Swipe left", exact: true });
+        const rightOverlay = page.getByRole("button", { name: "Swipe right", exact: true });
         await expect(leftOverlay).toBeVisible();
         await expect(rightOverlay).toBeVisible();
         const rightOverlayBounds = await rightOverlay.boundingBox();
@@ -1384,9 +1384,12 @@ test.describe("study-back-text conditions", () => {
       });
 
       const touchSession = await page.context().newCDPSession(page);
+      // The study dock sits over the overlay's lower end, so touch within the answer region above it.
+      const answerBounds = await answerRegion.boundingBox();
+      if (answerBounds == null) throw new Error("Expected a visible answer region");
       const touchX = rightOverlayBounds.x + rightOverlayBounds.width / 2;
-      const touchStartY = rightOverlayBounds.y + rightOverlayBounds.height * 0.75;
-      const touchEndY = rightOverlayBounds.y + rightOverlayBounds.height * 0.25;
+      const touchStartY = answerBounds.y + answerBounds.height * 0.75;
+      const touchEndY = answerBounds.y + answerBounds.height * 0.25;
       await touchSession.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
       await touchSession.send("Input.dispatchTouchEvent", {
         type: "touchStart",
@@ -2151,9 +2154,9 @@ test.describe("navigation conditions", () => {
     await test.step("When: Reveal the card answer", async () => {
       await page.getByRole("button", { name: "Card front", exact: true }).click();
     });
-    await test.step("Then: Answer reading hides the progress and back controls", async () => {
+    await test.step("Then: Answer reading keeps the progress and hides the back control", async () => {
       await expect(page.getByRole("region", { name: "Card answer" })).toBeVisible();
-      await expect(slider).toHaveCount(0);
+      await expect(slider).toHaveAttribute("aria-valuetext", "1 of 2");
       await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toHaveCount(0);
     });
     await test.step("When: Navigate right from the answer", async () => {

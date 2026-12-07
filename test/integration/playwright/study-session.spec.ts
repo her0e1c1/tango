@@ -350,6 +350,60 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   });
 });
 
+test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the next card front", async ({ page }) => {
+  await test.step("Given: first of three unrated cards with direction buttons, Skip, and no answer overlays", async () => {
+    await open(page, "study", "pilot", { controls: "on", skip: "on" });
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  });
+  await test.step("When: reveal the answer", async () => {
+    await page.getByRole("button", { name: "Hello", exact: true }).click();
+  });
+  await test.step("Then: the answer keeps the study dock and Skip without the toolbar or answer overlays", async () => {
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("button", { name: "Swipe right: Good", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open card actions", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Swipe right", exact: true })).toHaveCount(0);
+  });
+  await test.step("When: rate Good from the answer without returning to the front", async () => {
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  });
+  await test.step("Then: the next card front is shown and one Good answer is saved", async () => {
+    await expect(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+    await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Study answer" })).toHaveCount(0);
+    const answers = (await readEvents(page)).filter((event) => event.name === "writeStudyAnswer");
+    expect(answers).toHaveLength(1);
+    expect(answers[0]?.args[0]).toMatchObject({ cardId: "contract-card-0", rating: "good" });
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-44 ignores taps beside the answer dock instead of running answer overlays", async ({
+  page,
+}) => {
+  await test.step("Given: the first answer of two cards at 375px with direction buttons and answer overlays", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, "study", "answer");
+    await page.getByRole("button", { name: "Hello", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("button", { name: "Swipe left: Again", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Swipe left", exact: true })).toBeVisible();
+  });
+  await test.step("When: tap the margins left of and below the dock", async () => {
+    const play = (await page.getByRole("button", { name: "Play", exact: true }).boundingBox())!;
+    await page.mouse.click(4, play.y + play.height / 2);
+    await page.mouse.click(40, 812 - 4);
+  });
+  await test.step("Then: the first answer stays and nothing is rated", async () => {
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveAttribute("aria-valuetext", "1 of 2");
+    expect((await readEvents(page)).filter((event) => event.name === "writeStudyAnswer")).toHaveLength(0);
+  });
+});
+
 test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the public review minute", async ({
   page,
 }) => {

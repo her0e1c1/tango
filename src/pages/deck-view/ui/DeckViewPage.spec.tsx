@@ -304,7 +304,7 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     expect(screen.getByRole("dialog")).toHaveTextContent("Autoplay is unavailable while the card interval is 0");
   });
 
-  it("moves both ways with the slider, reserves its keys, and hides controls on the answer", () => {
+  it("moves both ways with the slider, reserves its keys, and keeps it without the toolbar on the answer", () => {
     // Given: Prepare `slider` and any shared test state below.
     renderPage();
     const slider = screen.getByRole("slider", { name: "Viewing progress" });
@@ -324,7 +324,7 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     fireEvent.keyDown(window, { key: "Enter" });
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("region", { name: "Card answer" })).toBeVisible();
-    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Viewing progress" })).toHaveValue("0");
     expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(window, { key: "ArrowRight" });

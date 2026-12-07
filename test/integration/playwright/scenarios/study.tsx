@@ -45,7 +45,16 @@ export function dismissNotification() {
 }
 
 function applyControlFixture(props: CardPlayerProps, variant: string) {
-  if (["swipe-hidden", "controls-hidden", "playback-only", "unavailable-explanation", "front-swipe"].includes(variant))
+  if (
+    [
+      "swipe-hidden",
+      "controls-hidden",
+      "playback-only",
+      "unavailable-explanation",
+      "front-swipe",
+      "answer-overlays",
+    ].includes(variant)
+  )
     props.showSwipeControls = false;
   if (["playback-hidden", "controls-hidden", "swipe-only", "unavailable-explanation"].includes(variant))
     props.showPlaybackControls = false;
@@ -278,7 +287,7 @@ function createSessionPreferences(variant: string, params: URLSearchParams) {
       ...state.preferences.controls,
       viewMode: false,
       ...(variant === "pilot" ? { showSwipeButtonList: params.get("controls") === "on" } : {}),
-      showSkip: variant === "skip",
+      showSkip: variant === "skip" || params.get("skip") === "on",
       showBackTextSwipeOverlays: variant === "answer" || variant === "failure",
       ...(variant === "disabled" ? { cardSwipeLeft: "DoNothing" as const } : {}),
       ...(variant === "direction" ? { cardSwipeLeft: "GoToNextCard" as const } : {}),

@@ -581,18 +581,19 @@ const Controls: React.FC<{
   actionSlot,
 }) => {
   const showController = showPlaybackControls && playbackControlsAvailable;
-  if (showBackText ? !actionSlot : !(showSwipeControls || showController || actionSlot)) return null;
+  if (!(showSwipeControls || showController || actionSlot)) return null;
   return (
-    // Normal prompts stay centered; reading mode reserves space so the dock cannot cover the text.
+    // Normal prompts stay centered, and taps beside the floating dock reach the card. Reading surfaces reserve
+    // space instead, so the dock cannot cover the text or pass taps to the answer's edge overlays.
     <div
       className={cx(
-        "pointer-events-none z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-2",
-        viewMode ? "relative shrink-0" : "absolute inset-x-0 bottom-0"
+        "z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-2",
+        viewMode || showBackText ? "relative shrink-0" : "pointer-events-none absolute inset-x-0 bottom-0"
       )}
     >
       <div className="pointer-events-auto mx-auto w-full max-w-content space-y-2 rounded-surface border border-border bg-surface-elevated/90 p-2 shadow-elevated backdrop-blur-md">
-        {!showBackText && showSwipeControls ? <SwipeButtonList {...swipeButtonList} /> : null}
-        {!showBackText && showController ? <Controller {...controller} /> : null}
+        {showSwipeControls ? <SwipeButtonList {...swipeButtonList} /> : null}
+        {showController ? <Controller {...controller} /> : null}
         {actionSlot}
       </div>
     </div>
@@ -714,9 +715,6 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     onMouseDown: startPrimaryMouseSwipe,
   };
 
-  // The answer owns the reading surface, so session chrome stays unmounted until the front returns.
-  const showStudyChrome = !props.showBackText;
-
   return (
     <div
       className={cx(
@@ -725,7 +723,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
       )}
       style={studyLayoutStyles}
     >
-      {showStudyChrome ? (
+      {!props.showBackText ? (
         <StudyToolbar
           {...props}
           ref={helpTriggerRef}

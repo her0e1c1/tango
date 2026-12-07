@@ -133,21 +133,13 @@ for (const width of [1280, 375]) {
     await test.step("When: focus the answer", async () => {
       await page.getByRole("region", { name: "Study answer" }).focus();
     });
-    await test.step("Then: the answer is focusable without front chrome", async () => {
+    await test.step("Then: the answer is focusable with the dock and without front chrome", async () => {
       await expect(page.getByRole("region", { name: "Study answer" })).toBeFocused();
       await expect(page.getByRole("link", { name: "Edit card" })).toHaveCount(0);
-      for (const name of [
-        "Back to deck list",
-        "Open card actions",
-        "Close card actions",
-        "Play",
-        "Pause",
-        "Swipe left",
-        "Swipe right",
-        "Swipe up",
-        "Swipe down",
-      ])
+      for (const name of ["Back to deck list", "Open card actions", "Close card actions"])
         await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+      for (const name of ["Play", "Swipe left", "Swipe right", "Swipe up", "Swipe down"])
+        await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
       await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
       await expect(page.getByText("front text", { exact: true })).toHaveCount(0);
     });
@@ -163,16 +155,18 @@ for (const variant of ["long-answer", "long-answer-mobile", "deck-view-answer"])
     await test.step("When: inspect answer layout", async () => {
       await expect(page.getByRole("region")).toBeVisible();
     });
-    await test.step("Then: answer scrolls without controls", async () => {
+    await test.step("Then: answer scrolls above the dock without the toolbar", async () => {
       expect(await page.getByRole("region").evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
         true
       );
       await expect(page.locator("pre")).toBeVisible();
       await expect(page.getByRole("group", { name: "Card actions" })).toHaveCount(0);
-      await expect(page.getByRole("slider")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Back to deck list" })).toHaveCount(0);
-      for (const side of ["left", "right", "up", "down"])
-        await expect(page.getByRole("button", { name: `Swipe ${side}`, exact: true })).toHaveCount(0);
+      await expect(page.getByRole("slider")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+      const answer = (await page.getByRole("region").boundingBox())!;
+      const dock = (await page.getByRole("group", { name: "Swipe actions" }).boundingBox())!;
+      expect(answer.y + answer.height).toBeLessThanOrEqual(dock.y);
     });
   });
 }

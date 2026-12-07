@@ -44,7 +44,7 @@ export function useStudyShortcuts({
       command?.();
       return;
     }
-    // Directional keys are an input gesture, so the answer keeps them inert even though edge overlays can act.
+    // Directional keys are an input gesture, so the answer keeps them inert even though its dock and edge overlays can act.
     if (!current.showBackText) current.onSwipe(direction);
   };
 

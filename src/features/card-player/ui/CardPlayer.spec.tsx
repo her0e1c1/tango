@@ -223,9 +223,10 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     expect(screen.queryByRole("button", { name: "Edit link" })).not.toBeInTheDocument();
   });
 
-  it("shows only the answer on the back", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
+  it("shows the answer with the study dock but without the toolbar on the back", () => {
+    // Given: Prepare `onClickLeft` for the dock's swipe buttons.
+    const onClickLeft = vi.fn();
+    // When: Render the answer side with swipe buttons, the controller, and an action slot configured.
     render(
       <CardPlayer
         {...toolbarProps()}
@@ -234,11 +235,12 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
         cardOverlaySlot={<div>Card metadata</div>}
         frontTextSlot={<div>Front</div>}
         controller={{ autoPlay: false, index: 0, numberOfCards: 2 }}
-        swipeButtonList={{ onClickLeft: vi.fn() }}
+        swipeButtonList={{ onClickLeft }}
+        actionSlot={<button type="button">Skip</button>}
       />
     );
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Show the answer and the dock, and keep the front and toolbar hidden.
     expect(screen.getByText("Back")).toBeVisible();
     const answerSurface = screen.getByRole("region", { name: "Study answer" });
     expect(answerSurface).toBeVisible();
@@ -251,8 +253,15 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Swipe controls" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Playback controls" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Swipe left" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Swipe left" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Play" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeVisible();
+
+    // When: Choose a direction from the dock while the answer is shown.
+    fireEvent.click(screen.getByRole("button", { name: "Swipe left" }));
+
+    // Then: Report the chosen direction.
+    expect(onClickLeft).toHaveBeenCalledOnce();
   });
 
   it("runs configured back-text edge actions without clicking the answer", () => {
@@ -263,6 +272,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     const { rerender } = render(
       <CardPlayer
         {...toolbarProps()}
+        showSwipeControls={false}
         showBackText
         backTextSlot={
           <button type="button" onClick={onBackClick}>
@@ -305,6 +315,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     render(
       <CardPlayer
         {...toolbarProps()}
+        showSwipeControls={false}
         showBackText
         backTextSlot={<div>Long back text</div>}
         backTextOverlay={{ onClickLeft }}
