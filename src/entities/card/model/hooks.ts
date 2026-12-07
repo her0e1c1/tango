@@ -1,9 +1,10 @@
+import { useLayoutEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
 import { cardStore } from "./store";
-import type { Card, CardId } from "./types";
+import type { Card, CardId, FsrsState } from "./types";
 
 export const useInvalidCardIds = (): readonly CardId[] => useStore(cardStore, (state) => state.invalidCardIds);
 
@@ -48,3 +49,23 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
     ),
   };
 };
+
+// Holds the reference time for schedule-dependent displays so they do not change on every render.
+export function useSnapshotTime(cardId: string | undefined, schedule: FsrsState | null): number {
+  // Firestore snapshots can replace schedule objects without changing their values.
+  const scheduleKey = JSON.stringify(schedule);
+  const [at, setAt] = useState(() => Date.now());
+  useLayoutEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") setAt(Date.now());
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [cardId, scheduleKey]);
+  return at;
+}

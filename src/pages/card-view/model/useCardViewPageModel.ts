@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { useSnapshotTime } from "@/entities/card";
 import { toggleCardSide } from "./actions/toggleCardSide";
 import { useCardViewState } from "./queries/useCardViewState";
 import { getMemoryState } from "./queries/getMemoryState";
-import { useSnapshotTime } from "./useSnapshotTime";
 
 export function useCardViewPageModel(cardId: string) {
   const [showBackText, setShowBackText] = useState(true);
