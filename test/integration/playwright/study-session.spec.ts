@@ -69,7 +69,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-06 runs the configured direction once with Enter
   await test.step("Given: left is Skip and focused", async () => {
     await open(page, "study", "direction");
     const left = page.getByRole("button", { name: "Swipe left: Skip", exact: true });
-    await expect(left).toHaveAttribute("aria-description", "Skip");
+    await expect(left).toHaveAccessibleDescription("Skip");
     await left.focus();
   });
   await test.step("When: press Enter", async () => {

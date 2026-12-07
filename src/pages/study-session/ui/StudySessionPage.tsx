@@ -11,9 +11,10 @@ import { CardPlayer, CardOverlay } from "@/features/card-player";
 import { useStudySessionRouteModel } from "../model/useStudySessionRouteModel";
 import { StudySaveControls } from "./StudySaveControls";
 import { StudyCompletion } from "./StudyCompletion";
+import { formatReviewInterval } from "./formatReviewInterval";
 
 const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     goBack,
     finish,
@@ -25,6 +26,7 @@ const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
     toggleShowSkip,
     toggleShowSwipeButtonList,
     query,
+    ratingIntervals,
     pageState,
     toggleBackText,
     toggleAutoPlay,
@@ -74,6 +76,12 @@ const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
       cardSwipeRight: query.swipeActions.cardSwipeRight === "DoNothing",
     },
     captions,
+    hints: Object.fromEntries(
+      Object.entries(ratingIntervals).map(([direction, interval]) => [
+        direction,
+        formatReviewInterval(interval, i18n.language),
+      ])
+    ),
     labels: {
       cardSwipeUp: `${t("studySession.swipeActions.up")}: ${captions.cardSwipeUp}`,
       cardSwipeDown: `${t("studySession.swipeActions.down")}: ${captions.cardSwipeDown}`,

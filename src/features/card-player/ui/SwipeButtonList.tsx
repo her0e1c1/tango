@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useId } from "react";
 import { AiOutlineArrowUp, AiOutlineArrowDown, AiOutlineArrowLeft, AiOutlineArrowRight } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import type { SwipeDirection } from "@/entities/preference";
@@ -20,6 +21,7 @@ const labelKeys = {
 export interface SwipeButtonListProps {
   disabled?: boolean;
   captions?: Partial<Record<SwipeDirection, string>>;
+  hints?: Partial<Record<SwipeDirection, string>>;
   labels?: Partial<Record<SwipeDirection, string>>;
   disabledDirections?: Partial<Record<SwipeDirection, boolean>>;
   onClickUp?: () => void;
@@ -30,6 +32,7 @@ export interface SwipeButtonListProps {
 
 export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
   const { t } = useTranslation();
+  const id = useId();
 
   return (
     <fieldset className="mx-auto grid w-full max-w-content grid-cols-4 gap-2 border-0 p-0">
@@ -38,7 +41,11 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
         <button
           type="button"
           aria-label={props.labels?.[d] ?? t(labelKeys[d])}
-          aria-description={props.captions?.[d]}
+          aria-describedby={
+            [props.captions?.[d] && `${id}-${d}-caption`, props.hints?.[d] && `${id}-${d}-hint`]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           key={d}
           className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-transparent text-ink-muted transition-colors duration-fast ease-calm hover:border-border hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
           disabled={props.disabled || props.disabledDirections?.[d]}
@@ -61,7 +68,16 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
                 return <Icon aria-hidden="true" />;
               })()}
             </span>
-            {props.captions?.[d] ? <span className="text-caption">{props.captions[d]}</span> : null}
+            {props.captions?.[d] ? (
+              <span id={`${id}-${d}-caption`} className="text-caption">
+                {props.captions[d]}
+              </span>
+            ) : null}
+            {props.hints?.[d] ? (
+              <span id={`${id}-${d}-hint`} className="text-caption leading-tight text-ink-muted">
+                {props.hints[d]}
+              </span>
+            ) : null}
           </span>
         </button>
       ))}
