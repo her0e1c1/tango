@@ -67,6 +67,7 @@
 | PLAYWRIGHT-STUDY-CONTROLS-16 | interaction | 正常系 | [保存操作部品から Skip を一度だけ要求する](#playwright-study-controls-16) |
 | PLAYWRIGHT-STUDY-SESSION-42 | interaction | 正常系 | [Good の右方向通知を表示して自動で消す](#playwright-study-session-42) |
 | PLAYWRIGHT-STUDY-SESSION-43 | interaction | 正常系 | [解答を表示したまま Good で評価し次の表面へ進む](#playwright-study-session-43) |
+| PLAYWRIGHT-STUDY-SESSION-44 | interaction | 異常系 | [解答の下の操作の余白を押しても裏面操作領域を実行しない](#playwright-study-session-44) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1274,3 +1275,23 @@ Then:
 
 - 解答の表示中も方向ボタン・再生操作・Skip を表示し、戻る操作・操作一覧の起点・裏面操作領域は表示しない。
 - 評価後は次の Card の表面と「2 / 3」を表示し、先頭の Card の Good の回答を一度だけ保存境界へ渡す。
+
+<a id="playwright-study-session-44"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-44 解答の下の操作の余白を押しても裏面操作領域を実行しない
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- 通常アカウントの学習画面を幅 375 で表示し、2枚の Card の先頭の解答を開いている。方向ボタンと裏面操作領域は ON、左方向は Again である。保存先は成功を返す。
+
+When:
+
+- 解答の下に並ぶ方向ボタンと再生操作の左の余白と、その下の余白を押す。
+
+Then:
+
+- 解答と1枚目の進捗を表示したまま、回答を保存境界へ渡さない。

@@ -381,6 +381,29 @@ test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the
   });
 });
 
+test("PLAYWRIGHT-STUDY-SESSION-44 ignores taps beside the answer dock instead of running answer overlays", async ({
+  page,
+}) => {
+  await test.step("Given: the first answer of two cards at 375px with direction buttons and answer overlays", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, "study", "answer");
+    await page.getByRole("button", { name: "Hello", exact: true }).click();
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("button", { name: "Swipe left: Again", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Swipe left", exact: true })).toBeVisible();
+  });
+  await test.step("When: tap the margins left of and below the dock", async () => {
+    const play = (await page.getByRole("button", { name: "Play", exact: true }).boundingBox())!;
+    await page.mouse.click(4, play.y + play.height / 2);
+    await page.mouse.click(40, 812 - 4);
+  });
+  await test.step("Then: the first answer stays and nothing is rated", async () => {
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveAttribute("aria-valuetext", "1 of 2");
+    expect((await readEvents(page)).filter((event) => event.name === "writeStudyAnswer")).toHaveLength(0);
+  });
+});
+
 test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the public review minute", async ({
   page,
 }) => {
