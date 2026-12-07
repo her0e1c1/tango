@@ -13,6 +13,7 @@ import {
 import { routes } from "@/shared/router";
 import { useStudyShortcuts } from "./useStudyShortcuts";
 import { useAuth } from "@/entities/auth";
+import { useSnapshotTime } from "@/entities/card";
 import type { DeckId } from "@/entities/deck";
 import { closeHelp } from "./actions/closeHelp";
 import { enterStudySessionPage } from "./actions/enterStudySessionPage";
@@ -23,6 +24,7 @@ import { toggleAutoPlay } from "./actions/toggleAutoPlay";
 import { toggleBackText } from "./actions/toggleBackText";
 import { updateStudyIndex } from "./actions/updateStudyIndex";
 import { useAutoPlay } from "./actions/useAutoPlay";
+import { getRatingIntervals } from "./queries/getRatingIntervals";
 import { useStudyQuery } from "./queries/useStudyQuery";
 import { useStudySessionPageState } from "./queries/useStudySessionPageState";
 import { submitStudyAction } from "./actions/submitStudyAction";
@@ -31,6 +33,8 @@ export function useStudySessionPageModel(deckId: DeckId) {
   const navigate = useNavigate();
   const { uid } = useAuth();
   const query = useStudyQuery(deckId);
+  const studyingCard = query.status === "studying" ? query.card : undefined;
+  const at = useSnapshotTime(studyingCard?.id, studyingCard?.fsrs ?? null);
   const pageState = useStudySessionPageState(uid, deckId);
   useEffect(() => enterStudySessionPage(uid, deckId), [uid, deckId]);
   useEffect(() => maintainStudySession(deckId), [deckId, query.sessionState.status]);
@@ -56,6 +60,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
     toggleShowSkip,
     toggleShowSwipeButtonList,
     query,
+    ratingIntervals: getRatingIntervals(query, at),
     pageState,
     toggleBackText,
     toggleAutoPlay,

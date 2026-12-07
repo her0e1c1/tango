@@ -7,7 +7,7 @@ type StudySessionSwipePlan =
   | { effect: "exit" }
   | { effect: "next"; rating: StudyRating | undefined };
 
-const ratings: Partial<Record<SwipeAction, StudyRating>> = {
+export const swipeActionRatings: Partial<Record<SwipeAction, StudyRating>> = {
   RateAgain: "again",
   RateHard: "hard",
   RateGood: "good",
@@ -23,5 +23,5 @@ export const planStudySessionSwipe = (
   if (session == null || swipeAction === "DoNothing") return { effect: "none" };
   if (swipeAction === "GoBack") return { effect: "exit" };
   if (resolveStudySession(session, cards).status !== "studying") return { effect: "none" };
-  return { effect: "next", rating: ratings[swipeAction] };
+  return { effect: "next", rating: swipeActionRatings[swipeAction] };
 };
