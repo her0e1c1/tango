@@ -350,6 +350,35 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   });
 });
 
+test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the next card front", async ({ page }) => {
+  await test.step("Given: first of three unrated cards with direction buttons and no answer overlays", async () => {
+    await open(page, "study", "pilot", { controls: "on" });
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
+  });
+  await test.step("When: reveal the answer", async () => {
+    await page.getByRole("button", { name: "Hello", exact: true }).click();
+  });
+  await test.step("Then: the answer keeps the study dock without the toolbar", async () => {
+    await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
+    await expect(page.getByRole("button", { name: "Swipe right: Good", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open card actions", exact: true })).toHaveCount(0);
+  });
+  await test.step("When: rate Good from the answer without returning to the front", async () => {
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  });
+  await test.step("Then: the next card front is shown and one Good answer is saved", async () => {
+    await expect(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+    await expect(page.getByText("2 / 3", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Study answer" })).toHaveCount(0);
+    const answers = (await readEvents(page)).filter((event) => event.name === "writeStudyAnswer");
+    expect(answers).toHaveLength(1);
+    expect(answers[0]?.args[0]).toMatchObject({ cardId: "contract-card-0", rating: "good" });
+  });
+});
+
 test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the public review minute", async ({
   page,
 }) => {

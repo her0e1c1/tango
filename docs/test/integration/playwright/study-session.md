@@ -66,6 +66,7 @@
 | PLAYWRIGHT-STUDY-CONTROLS-15 | interaction | 正常系 | [方向部品の無効な操作を Tab から除く](#playwright-study-controls-15) |
 | PLAYWRIGHT-STUDY-CONTROLS-16 | interaction | 正常系 | [保存操作部品から Skip を一度だけ要求する](#playwright-study-controls-16) |
 | PLAYWRIGHT-STUDY-SESSION-42 | interaction | 正常系 | [Good の右方向通知を表示して自動で消す](#playwright-study-session-42) |
+| PLAYWRIGHT-STUDY-SESSION-43 | interaction | 正常系 | [解答を表示したまま Good で評価し次の表面へ進む](#playwright-study-session-43) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1252,3 +1253,24 @@ Then:
 - 評価後は次の Card を表示し、Good の回答を一度だけ保存境界へ渡し、現在の Card の実際の記憶状態の復習回数は1になる。
 - 通知は Swiped right と読み上げられ、表示中の方向アイコンは cardSwipeRight を示す。閉じる操作は表示しない。
 - 2秒以内に通知と方向アイコンが消える。
+
+<a id="playwright-study-session-43"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-43 解答を表示したまま Good で評価し次の表面へ進む
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントの学習画面で評価していない3枚の Card の先頭を表示し、方向ボタンは ON、右方向は Good、裏面操作領域は OFF である。保存先は成功を返す。
+
+When:
+
+- 先頭の Card の解答を表示し、表面へ戻らずに解答の下にある右方向の Good ボタンで評価する。
+
+Then:
+
+- 解答の表示中も方向ボタンと再生操作を表示し、戻る操作と操作一覧の起点は表示しない。
+- 評価後は次の Card の表面と「2 / 3」を表示し、先頭の Card の Good の回答を一度だけ保存境界へ渡す。
