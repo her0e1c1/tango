@@ -351,20 +351,22 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
 });
 
 test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the next card front", async ({ page }) => {
-  await test.step("Given: first of three unrated cards with direction buttons and no answer overlays", async () => {
-    await open(page, "study", "pilot", { controls: "on" });
+  await test.step("Given: first of three unrated cards with direction buttons, Skip, and no answer overlays", async () => {
+    await open(page, "study", "pilot", { controls: "on", skip: "on" });
     await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
     await expect(page.getByText("1 / 3", { exact: true })).toBeVisible();
   });
   await test.step("When: reveal the answer", async () => {
     await page.getByRole("button", { name: "Hello", exact: true }).click();
   });
-  await test.step("Then: the answer keeps the study dock without the toolbar", async () => {
+  await test.step("Then: the answer keeps the study dock and Skip without the toolbar or answer overlays", async () => {
     await expect(page.getByRole("region", { name: "Study answer" })).toContainText("Hola");
     await expect(page.getByRole("button", { name: "Swipe right: Good", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Open card actions", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Swipe right", exact: true })).toHaveCount(0);
   });
   await test.step("When: rate Good from the answer without returning to the front", async () => {
     await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
