@@ -439,6 +439,8 @@
     "matchingCards_one": "{{count}} card matches your filters.",
     "matchingCards_other": "{{count}} cards match your filters.",
     "noMatchingCards": "No cards match your filters.",
+    "noCards": "No cards held on this device.",
+    "nextReview": "Next review: {{date}}.",
     "limitedCards": "Maximum cards: {{max}} of {{matching}}.",
     "options": {
       "title": "Study options",

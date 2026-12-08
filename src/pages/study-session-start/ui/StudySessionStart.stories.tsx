@@ -63,6 +63,8 @@ const meta = {
     deckName: fixture.deck.default.name,
     maxNumberOfCardsToLearn: 24,
     cardsLength: 123,
+    hasHeldCards: true,
+    nextDueAt: undefined,
     filterSlot: filters(),
     optionsSlot: <Options maxNumberOfCardsToLearn={24} />,
     onClickStart: fn(),
@@ -86,6 +88,12 @@ export const ManyCardsAndCombinedFilters: Story = {
 };
 export const DisabledStart: Story = {
   args: { cardsLength: 0, filterSlot: filters(["tag 1", "tag 3"], true) },
+};
+export const WaitingForReview: Story = {
+  args: { cardsLength: 0, nextDueAt: new Date(2026, 6, 2, 9, 30).getTime() },
+};
+export const NoCards: Story = {
+  args: { cardsLength: 0, hasHeldCards: false },
 };
 export const Dark: Story = { ...ManyCardsAndCombinedFilters, globals: { theme: "dark" } };
 export const Mobile320LongDeck: Story = {

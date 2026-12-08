@@ -14,6 +14,8 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
       deckName="Japanese vocabulary"
       maxNumberOfCardsToLearn={24}
       cardsLength={123}
+      hasHeldCards
+      nextDueAt={undefined}
       onClickStart={onClickStart}
       filterSlot={<div>Filter controls</div>}
       {...overrides}
@@ -69,6 +71,27 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("No cards match your filters.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Start 0 cards" })).toBeDisabled();
+  });
+
+  // A local wall-clock time formats the same in every host time zone.
+  const nextDueAt = new Date(2026, 6, 2, 9, 30).getTime();
+
+  it.each([
+    ["no tag match", { hasHeldCards: true, nextDueAt: undefined }, "en", "No cards match your filters."],
+    ["no held Card", { hasHeldCards: false, nextDueAt: undefined }, "en", "No cards held on this device."],
+    ["no held Card", { hasHeldCards: false, nextDueAt: undefined }, "ja", "この端末に保持中のカードはありません。"],
+    ["the review schedule", { hasHeldCards: true, nextDueAt }, "en", "Next review: Jul 2, 2026, 9:30 AM."],
+    ["the review schedule", { hasHeldCards: true, nextDueAt }, "ja", "次回の復習は2026/07/02 9:30です。"],
+  ])("explains an empty session caused by %s in %s", (_reason, cards, language, message) => {
+    // Given: No Card is eligible for the given reason, in the given language.
+    act(() => {
+      void getI18n().changeLanguage(language);
+    });
+    // When: Render the summary.
+    renderView({ cardsLength: 0, ...cards });
+    // Then: The summary names that reason and Start stays disabled.
+    expect(screen.getByText(message, { exact: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: language === "en" ? "Start 0 cards" : "0枚で開始" })).toBeDisabled();
   });
 
   it("places filter controls before the start action in keyboard order", async () => {
