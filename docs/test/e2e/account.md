@@ -17,6 +17,7 @@
 | ACCOUNT-11 | batch | 正常系 | [Google sign-in をキャンセルしても匿名データを利用できる](#account-11) |
 | ACCOUNT-14 | batch | 正常系 | [sign-out 後に以前のアカウントのデータを利用できない](#account-14) |
 | ACCOUNT-16 | batch | 正常系 | [アカウント切り替え中もデータを混在させない](#account-16) |
+| ACCOUNT-18 | write | 正常系 | [Google sign-in の popup を閉じても通知せず再試行できる](#account-18) |
 | ACCOUNT-04 | read | 異常系 | [認証初期化失敗から Reload で復帰できる](#account-04) |
 | ACCOUNT-02 | write | 異常系 | [Google sign-in のエラー表示から再試行できる](#account-02) |
 | ACCOUNT-12 | batch | 異常系 | [Google sign-in に失敗しても匿名データを利用できる](#account-12) |
@@ -178,6 +179,7 @@ When:
 
 Then:
 
+- エラーを通知せず、Google sign-in を再び選択できる。
 - 匿名データを失わず、引き続き利用できる。
 
 <a id="account-14"></a>
@@ -222,6 +224,30 @@ When:
 Then:
 
 - 切り替え中も、元のデータを新しいアカウントのデータとして表示しない。
+
+<a id="account-18"></a>
+
+### ACCOUNT-18 Google sign-in の popup を閉じても通知せず再試行できる
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`empty`](./fixture/empty.yaml)
+- 匿名アカウントで Account 画面を開いている。
+- 再試行では Google アカウントへ新規連携できる。
+
+When:
+
+- Google sign-in の popup を sign-in せずに閉じる。
+- `Sign in with Google` を再び選択できるようになったら、Google sign-in を再試行する。
+
+Then:
+
+- popup を閉じた後はエラーを通知せず、`Sign in with Google` を再び選択できる。
+- 再試行すると sign-in 成功が通知され、Account 画面に Google アカウントとの連携状態が表示される。
 
 <a id="account-04"></a>
 
