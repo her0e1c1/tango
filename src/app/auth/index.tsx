@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuthSession } from "@/entities/auth";
+import { isPersistentCacheUnavailable } from "@/shared/firebase";
 import { RouteFeedback } from "@/shared/ui/route-feedback";
 
 import { AppErrorFallback } from "../error-boundary";
@@ -37,6 +38,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         description={t("auth.failure.description")}
         error={authState.error}
         allowLocalDataReset={authState.source === "firestore"}
+      />
+    );
+  }
+
+  // Anonymous data lives only in the persistent cache, so without it every save here would be lost on reload.
+  // Sessions start after the lifecycle's first Firestore operation, so the cache state is already final.
+  if (authState.isAnonymous && isPersistentCacheUnavailable()) {
+    return (
+      <RouteFeedback
+        title={t("auth.persistentCacheUnavailable.title")}
+        description={t("auth.persistentCacheUnavailable.description")}
+        tone="error"
+        primaryAction={{ label: t("errorBoundary.reload"), onClick: () => window.location.reload() }}
       />
     );
   }

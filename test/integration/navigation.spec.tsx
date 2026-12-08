@@ -13,7 +13,7 @@ import { createDeck, deleteDeck, getDecks } from "@/entities/deck";
 import { updatePreferences } from "@/entities/preference";
 import { createLocalCard, createLocalDeck, createPreferences } from "@/test/factories";
 
-vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {}, isPersistentCacheUnavailable: () => false }));
 vi.mock("@/app/auth", () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
 }));

@@ -47,6 +47,10 @@
     "starting": {
       "title": "Starting Tango…",
       "description": "Preparing your decks and study progress."
+    },
+    "persistentCacheUnavailable": {
+      "title": "Can't save in this tab",
+      "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."
     }
   },
   "button": {

@@ -16,7 +16,7 @@ import { clearStudySessions, getStudySession } from "@/entities/study-session";
 import { startStudy } from "@/test/utils/entityFixtures";
 import { createLocalCard, createLocalDeck, createPreferences } from "@/test/factories";
 
-vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {}, isPersistentCacheUnavailable: () => false }));
 vi.mock("@/app/auth", () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
