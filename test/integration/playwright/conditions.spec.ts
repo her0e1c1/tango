@@ -97,6 +97,49 @@ const readHeldData = async (page: Page, _fixture: ReturnType<typeof createFixtur
     cards: state.cards,
   };
 };
+const bottomOf = (box: { y: number; height: number }) => box.y + box.height;
+
+const boundingBoxIfPresent = async (locator: Locator) =>
+  (await locator.count()) > 0 ? locator.first().boundingBox() : null;
+
+const dockOf = (page: Page) => page.getByRole("group", { name: "Swipe actions" }).locator("..");
+
+const visibleCardArea = async (page: Page, surface: Locator) => {
+  const box = await surface.boundingBox();
+  if (box === null) throw new Error("Expected a visible touch surface");
+  const caption = await boundingBoxIfPresent(page.locator("[data-study-card-overlay]"));
+  const dock = await boundingBoxIfPresent(dockOf(page));
+  const top = Math.max(box.y, caption === null ? 0 : bottomOf(caption));
+  const bottom = Math.min(bottomOf(box), dock?.y ?? Infinity, page.viewportSize()?.height ?? Infinity);
+  return { x: box.x, width: box.width, y: top, height: bottom - top };
+};
+
+const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "right" | "up") => {
+  const bounds = await visibleCardArea(page, surface);
+  const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.7 };
+  const dx = direction === "left" ? -bounds.width * 0.35 : direction === "right" ? bounds.width * 0.35 : 0;
+  const dy = direction === "up" ? -bounds.height * 0.45 : 0;
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ id: 0, ...start }] });
+  if (direction !== undefined) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ id: 0, x: start.x + dx, y: start.y + dy }],
+    });
+  }
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await session.detach();
+};
+
+const frontLines = (page: Page) =>
+  page.locator("#frontText").evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = [...range.getClientRects()].filter((rect) => rect.height > 0);
+    return { firstTop: lines[0]?.top ?? Number.NaN, lastBottom: lines.at(-1)?.bottom ?? Number.NaN };
+  });
+
 test.describe("study-controls conditions", () => {
   const swipeFrontUp = async (page: Page, frontText: string, button: "left" | "middle" | "right" = "left") => {
     const box = await page.getByRole("button", { name: frontText, exact: true }).boundingBox();
@@ -441,6 +484,130 @@ test.describe("study-controls conditions", () => {
         if (scenario.route === "study") await verifyStudyViewModeControls(page, fixture.user().uid, deck.id);
       });
     });
+  });
+
+  test.describe("Front outside view mode", () => {
+    const longFrontViewports = [
+      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
+    ];
+    for (const route of ["view", "study"] as const) {
+      const id = route === "view" ? "PLAYWRIGHT-DECK-VIEW-26" : "PLAYWRIGHT-STUDY-SESSION-56";
+      for (const viewport of longFrontViewports) {
+        test(`${id} reads a long front from its first line to its last at ${viewport.width}x${viewport.height}`, async ({
+          page,
+        }) => {
+          const fixture = createFixture("study-back-text-long", false);
+          const deck = fixture.deck();
+          const card = fixture.card("card-1");
+          const backButton = page.getByRole("button", { name: "Back to deck list" });
+
+          await test.step("Given: A card front taller than the screen, with view mode off and card details and controls on", async () => {
+            await page.setViewportSize(viewport);
+            await fixture.apply(page);
+          });
+          await test.step("When: Open the front", async () => {
+            await goto(page, `/deck/${deck.id}/${route}`);
+          });
+          await test.step("Then: The front opens outside view mode with its first line below the toolbar and card details", async () => {
+            await expect(page.locator("#frontText")).toHaveText(card.frontText);
+            await expect(page.getByRole("button", { name: "View mode", exact: true })).toHaveAttribute(
+              "aria-pressed",
+              "false"
+            );
+            await expect(page.locator("[data-study-card-overlay]")).toBeVisible();
+            await expect(dockOf(page)).toBeVisible();
+            const ceiling = Math.max(
+              bottomOf((await backButton.boundingBox())!),
+              bottomOf((await page.locator("[data-study-card-overlay]").boundingBox())!)
+            );
+            expect((await frontLines(page)).firstTop).toBeGreaterThanOrEqual(ceiling);
+          });
+          await test.step("When: Scroll the front to its end with the wheel", async () => {
+            await page.mouse.move(viewport.width / 2, viewport.height / 2);
+            await page.mouse.wheel(0, 100_000);
+          });
+          await test.step("Then: The last line shows above the controls", async () => {
+            const dockTop = (await dockOf(page).boundingBox())!.y;
+            await expect.poll(async () => (await frontLines(page)).lastBottom).toBeLessThanOrEqual(dockTop);
+            expect((await frontLines(page)).lastBottom).toBeGreaterThan(bottomOf((await backButton.boundingBox())!));
+          });
+        });
+      }
+
+      test(`PLAYWRIGHT-CARD-PLAYER-51 flips a short front from the blank card area in ${route}`, async ({ page }) => {
+        const fixture = createFixture("study-session-start", false);
+        const deck = fixture.deck();
+        const card = fixture.card("card-1");
+        const answer = page.getByRole("region", { name: route === "view" ? "Card answer" : "Study answer" });
+        const openFront = async () => {
+          await goto(page, `/deck/${deck.id}/${route}`);
+          await expect(page.locator("#frontText")).toHaveText(card.frontText);
+          await expect(page.locator("[data-study-card-overlay]")).toBeVisible();
+          await expect(dockOf(page)).toBeVisible();
+        };
+        const blankPoints = async () => {
+          const lines = await frontLines(page);
+          const area = await visibleCardArea(page, page.locator("#root"));
+          const x = area.x + area.width / 2;
+          return {
+            above: { x, y: (area.y + lines.firstTop) / 2 },
+            below: { x, y: (lines.lastBottom + bottomOf(area)) / 2 },
+          };
+        };
+
+        await test.step("Given: A deck whose first card front is short, at 390x844", async () => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await fixture.apply(page);
+        });
+        for (const side of ["above", "below"] as const) {
+          const point = await test.step("Given: The front is open outside view mode", async () => {
+            await openFront();
+            await expect(answer).toHaveCount(0);
+            return (await blankPoints())[side];
+          });
+          await test.step(`When: Tap the blank card area ${side} the front`, async () => {
+            await page.mouse.click(point.x, point.y);
+          });
+          await test.step("Then: The card flips to its answer", async () => {
+            await expect(answer).toBeVisible();
+          });
+        }
+      });
+    }
+
+    for (const viewport of longFrontViewports) {
+      test(`PLAYWRIGHT-STUDY-SESSION-56 scrolls a long front with touch without rating it at ${viewport.width}x${viewport.height}`, async ({
+        page,
+      }) => {
+        const fixture = createFixture("study-back-text-long", false);
+        const deck = fixture.deck();
+        const card = fixture.card("card-1");
+
+        const before = await test.step("Given: The long front is open outside view mode", async () => {
+          await page.setViewportSize(viewport);
+          await fixture.apply(page);
+          await goto(page, `/deck/${deck.id}/study`);
+          await expect(page.locator("#frontText")).toHaveText(card.frontText);
+          await expect(page.getByRole("button", { name: "View mode", exact: true })).toHaveAttribute(
+            "aria-pressed",
+            "false"
+          );
+          await expect.poll(async () => (await frontLines(page)).firstTop).toBeGreaterThan(0);
+          return readProgress(page, card.id);
+        });
+        await test.step("When: Drag the front upward with touch", async () => {
+          await touchGesture(page, page.locator("#frontText"), "up");
+        });
+        await test.step("Then: The front scrolls without rating, moving, or flipping the card", async () => {
+          await expect.poll(async () => (await frontLines(page)).firstTop).toBeLessThan(0);
+          await expect(page.locator("#frontText")).toHaveText(card.frontText);
+          await expect(page.getByRole("region", { name: "Study answer" })).toHaveCount(0);
+          expect((await readSession(page, fixture.user().uid, deck.id))?.currentIndex).toBe(0);
+          expect(await readProgress(page, card.id)).toEqual(before);
+        });
+      });
+    }
   });
 
   test.describe("View mode", () => {
@@ -1440,25 +1607,6 @@ test.describe("navigation conditions", () => {
     await page.mouse.down({ button });
     await page.mouse.move(center.x + dx, center.y + dy, { steps: 5 });
     await page.mouse.up({ button });
-  };
-
-  const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "right" | "up") => {
-    const bounds = await surface.boundingBox();
-    if (bounds === null) throw new Error("Expected a visible touch surface");
-    const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.7 };
-    const dx = direction === "left" ? -bounds.width * 0.35 : direction === "right" ? bounds.width * 0.35 : 0;
-    const dy = direction === "up" ? -bounds.height * 0.45 : 0;
-    const session = await page.context().newCDPSession(page);
-    await session.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
-    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ id: 0, ...start }] });
-    if (direction !== undefined) {
-      await session.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ id: 0, x: start.x + dx, y: start.y + dy }],
-      });
-    }
-    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await session.detach();
   };
 
   test("PLAYWRIGHT-DECK-VIEW-09 browses remote Cards without changing learning data or preferences", async ({
