@@ -9,7 +9,7 @@ import { useStudySessionOptionsModel } from "../model/useStudySessionOptionsMode
 import { useStudySessionStartPageModel, useStudySessionStartRouteModel } from "../model/useStudySessionStartPageModel";
 import { StudySessionOptions, StudySessionStart } from "./StudySessionStart";
 
-const StudySessionOptionsSection: React.FC = () => {
+const StudySessionOptionsSection: React.FC<{ disabled: boolean }> = ({ disabled }) => {
   const model = useStudySessionOptionsModel();
   return (
     <StudySessionOptions
@@ -17,6 +17,7 @@ const StudySessionOptionsSection: React.FC = () => {
       maxNumberOfCardsToLearn={model.maxNumberOfCardsToLearn}
       maxNumberOfCardsToLearnLimits={model.maxNumberOfCardsToLearnLimits}
       useCardInterval={model.useCardInterval}
+      disabled={disabled}
       onShuffledChange={model.setShuffled}
       onMaxNumberOfCardsToLearnChange={model.setMaxNumberOfCardsToLearn}
       onUseCardIntervalChange={model.setUseCardInterval}
@@ -32,17 +33,18 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
         deckName={model.deckName}
         maxNumberOfCardsToLearn={model.maxNumberOfCardsToLearn}
         cardsLength={model.cardsLength}
-        disabled={model.filter.saving}
+        disabled={model.saving}
         onClickStart={model.start}
         filterSlot={
           <DeckFilterForm
             {...model.filter}
+            disabled={model.startPending}
             setSelectedTags={model.setSelectedTags}
             setTagAndFilter={model.setTagAndFilter}
             tags={model.tags}
           />
         }
-        optionsSlot={<StudySessionOptionsSection />}
+        optionsSlot={<StudySessionOptionsSection disabled={model.startPending} />}
       />
     </AppLayout>
   );

@@ -1,6 +1,6 @@
 # StudySessionStart
 
-学習開始前の名前・件数・条件入力・学習オプションと開始操作。`StudySessionOptions` はシャッフル・最大カード数・復習スケジュールの値と変更callbackをpropsで受け取る。対象件数はpropsで渡し、条件変更による再計算や設定の保存、セッション作成は扱わない。
+学習開始前の名前・件数・条件入力・学習オプションと開始操作。`StudySessionOptions` はシャッフル・最大カード数・復習スケジュールの値と変更callback、操作可否をpropsで受け取る。対象件数はpropsで渡し、条件変更による再計算や設定の保存、セッション作成は扱わない。
 
 Storybook: `Pages/Study Session Start/StudySessionStart`。
 

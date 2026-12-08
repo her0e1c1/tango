@@ -7,7 +7,7 @@ import type { Preferences } from "@/entities/preference";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { clearStudySessions, useStudySession } from "@/entities/study-session";
@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   tags: [] as string[],
   setDarkMode: vi.fn(),
   editDeck: vi.fn(() => Promise.resolve()),
+  heldStart: null as Promise<string> | null,
 }));
 
 vi.mock("@/entities/card", async (importOriginal) => ({
@@ -46,6 +47,13 @@ vi.mock("@/entities/preference", async (importOriginal) => ({
   getPreferences: () => mocks.preferences,
   setDarkMode: mocks.setDarkMode,
 }));
+vi.mock("@/entities/study-session", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/study-session")>();
+  return {
+    ...actual,
+    startStudy: (...args: Parameters<typeof actual.startStudy>) => mocks.heldStart ?? actual.startStudy(...args),
+  };
+});
 vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 import { StudySessionStartPage } from "./StudySessionStartPage";
@@ -83,6 +91,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     mocks.deck = createDeck({ id: deckId, name: "Japanese vocabulary" });
     mocks.cards = [createCard({ id: cardId, deckId })];
     mocks.tags = ["tag"];
+    mocks.heldStart = null;
     vi.clearAllMocks();
   });
 
@@ -169,6 +178,26 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Study session" })).toBeVisible();
     expect(screen.getByText(`Studying ${cardId}`)).toBeVisible();
+  });
+
+  it("keeps the study tags, options and Start unchangeable while a start is pending", async () => {
+    // Given: The start write stays pending until the test ends.
+    let finishStart: (sessionId: string) => void = () => undefined;
+    mocks.heldStart = new Promise((resolve) => {
+      finishStart = resolve;
+    });
+    onTestFinished(() => finishStart("pending-session"));
+    renderPage();
+
+    // When: Start the session.
+    await userEvent.click(screen.getByRole("button", { name: "Start 1 card" }));
+
+    // Then: The tags, the three study options and Start are disabled while waiting.
+    expect(screen.getByRole("checkbox", { name: "tag" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Shuffle cards" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: "Maximum cards" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Respect review schedule" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Start 1 card" })).toBeDisabled();
   });
 
   it("uses current Cards and preferences when starting from the displayed filter draft", async () => {

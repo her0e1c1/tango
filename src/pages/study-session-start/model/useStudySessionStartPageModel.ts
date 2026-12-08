@@ -17,27 +17,33 @@ export function useStudySessionStartRouteModel(deckId: string) {
   return { deckId, deck };
 }
 
+// A start stays pending from the click until navigation, so its conditions cannot change after they were read.
+type StartState = { status: "idle" } | { status: "starting" } | { status: "started"; sessionId: string };
+
 export function useStudySessionStartPageModel(deck: Deck) {
   const navigate = useNavigate();
   const isMounted = useMountedGuard();
-  const [pendingSessionId, setPendingSessionId] = useState<string | undefined>(undefined);
+  const [startState, setStartState] = useState<StartState>({ status: "idle" });
   const session = useStudySession(deck.id);
   const { uid } = useAuth();
   const filter = useDeckFilterDraft(uid, deck);
   const filterUpdate = { uid, deckId: deck.id, draft: filter.values };
   // Build the session from the latest selection, even while its autosave is still pending.
   const state = useStudySessionStartState(deck.id, filter.values);
-  const saving = filter.saving || pendingSessionId !== undefined;
+  const startPending = startState.status !== "idle";
+  const saving = filter.saving || startPending;
   const start = () => {
     if (saving) return;
+    setStartState({ status: "starting" });
     void startStudySession(deck.id, filter.values).then((sessionId) => {
-      if (sessionId !== undefined && isMounted()) setPendingSessionId(sessionId);
+      if (isMounted()) setStartState(sessionId === undefined ? { status: "idle" } : { status: "started", sessionId });
     });
   };
+  const startedSessionId = startState.status === "started" ? startState.sessionId : undefined;
   useEffect(() => {
-    if (pendingSessionId === undefined || session?.sessionId !== pendingSessionId) return;
+    if (startedSessionId === undefined || session?.sessionId !== startedSessionId) return;
     void navigate(routes.deckStudy.to(deck.id), { replace: true });
-  }, [deck.id, navigate, pendingSessionId, session?.sessionId]);
+  }, [deck.id, navigate, startedSessionId, session?.sessionId]);
   useStudyStartShortcut(start, { saving, cardCount: state.cardsLength });
 
   return {
@@ -45,7 +51,9 @@ export function useStudySessionStartPageModel(deck: Deck) {
     maxNumberOfCardsToLearn: state.maxNumberOfCardsToLearn,
     cardsLength: state.cardsLength,
     tags: state.tags,
-    filter: { ...filter.values, saving },
+    filter: filter.values,
+    saving,
+    startPending,
     start,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, filterUpdate),
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate),

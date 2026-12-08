@@ -21,6 +21,7 @@ export interface StudySessionOptionsProps {
   maxNumberOfCardsToLearn: number;
   maxNumberOfCardsToLearnLimits: { min: number; max: number };
   useCardInterval: boolean;
+  disabled?: boolean;
   onShuffledChange: (shuffled: boolean) => void;
   onMaxNumberOfCardsToLearnChange: (maxNumberOfCardsToLearn: number) => void;
   onUseCardIntervalChange: (useCardInterval: boolean) => void;
@@ -36,6 +37,7 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
     useCardInterval: `${idPrefix}-use-card-interval`,
   };
   const allMatchingCards = props.maxNumberOfCardsToLearn === 0;
+  const disabled = Boolean(props.disabled);
 
   return (
     <SettingsSection
@@ -52,6 +54,7 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
           id={inputIds.shuffled}
           aria-describedby={`${inputIds.shuffled}-description`}
           checked={props.shuffled}
+          disabled={disabled}
           onChange={(event) => props.onShuffledChange(event.target.checked)}
         />
       </SettingsRow>
@@ -73,6 +76,7 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
             min={props.maxNumberOfCardsToLearnLimits.min}
             max={props.maxNumberOfCardsToLearnLimits.max}
             value={String(props.maxNumberOfCardsToLearn)}
+            disabled={disabled}
             onChange={(event) => props.onMaxNumberOfCardsToLearnChange(event.target.valueAsNumber)}
           />
           <span className="min-w-10 shrink-0 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
@@ -89,6 +93,7 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
           id={inputIds.useCardInterval}
           aria-describedby={`${inputIds.useCardInterval}-description`}
           checked={props.useCardInterval}
+          disabled={disabled}
           onChange={(event) => props.onUseCardIntervalChange(event.target.checked)}
         />
       </SettingsRow>
