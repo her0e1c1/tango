@@ -1545,3 +1545,119 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     expect(await requests(page)).toMatchObject([{ kind: "create", input: { frontText, backText, tags: [] } }]);
   });
 });
+
+// Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
+const imeCommitKeydowns = [
+  { label: "while IME composition is active", init: { isComposing: true } },
+  { label: "as Safari's IME commit with keyCode 229", init: { isComposing: false, keyCode: 229 } },
+] as const;
+
+const saveShortcutKeydown = (element: HTMLElement, init: KeyboardEventInit) =>
+  element.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true, ...init })
+  );
+
+for (const modifier of ["Control", "Meta"] as const) {
+  test(`PLAYWRIGHT-CARD-CREATE-13 creates once with a held ${modifier}+Enter from Back`, async ({ page }) => {
+    const back = page.getByRole("textbox", { name: "Back text", exact: true });
+    await test.step("Given: Front entered and Back focused with one line", async () => {
+      await open(page, domain, "create");
+      await page.getByRole("textbox", { name: "Front text", exact: true }).fill("Hello");
+      await page.getByRole("tab", { name: "Back", exact: true }).click();
+      await back.fill("Hola");
+      await expect(back).toBeFocused();
+    });
+    await test.step("When: press plain Enter and type a second line", async () => {
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("Adiós");
+    });
+    await test.step("Then: Back gains a line without creating the card", async () => {
+      await expect(back).toHaveValue("Hola\nAdiós");
+      await expect(page.getByRole("heading", { name: "Create card", exact: true })).toBeVisible();
+      const create = page.getByRole("button", { name: "Create card", exact: true });
+      await expect(create).toBeEnabled();
+      await expect(create).toHaveAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
+      await expect(create).toHaveAccessibleDescription("Shortcut: Ctrl+Enter or ⌘+Enter");
+    });
+    await test.step(`When: hold ${modifier}+Enter so Enter repeats`, async () => {
+      await page.keyboard.down(modifier);
+      for (let press = 0; press < 3; press += 1) await page.keyboard.down("Enter");
+      await page.keyboard.up("Enter");
+      await page.keyboard.up(modifier);
+    });
+    await test.step("Then: create the card once and announce it", async () => {
+      await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+      await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Created card “Hello”.");
+      const saved = await requests(page);
+      expect(saved).toMatchObject([
+        { kind: "create", input: { frontText: "Hello", backText: "Hola\nAdiós", tags: [], deckId: "form-deck" } },
+      ]);
+      expect(saved).toHaveLength(1);
+    });
+  });
+}
+
+test("PLAYWRIGHT-CARD-EDIT-20 shows the same errors and focus as Save changes for Control+Enter", async ({ page }) => {
+  await test.step("Given: both sides cleared while Back is active and focused", async () => {
+    await open(page, domain, "edit");
+    await page.getByRole("textbox", { name: "Front text" }).fill("");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("textbox", { name: "Back text" }).fill("");
+    await expect(page.getByRole("textbox", { name: "Back text" })).toBeFocused();
+  });
+  await test.step("When: press Control+Enter", () => page.keyboard.press("Control+Enter"));
+  await test.step("Then: focus Front and expose both required errors without persistence", async () => {
+    await expect(page.getByRole("textbox", { name: "Front text" })).toBeFocused();
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveAccessibleDescription(
+      "Front text is required."
+    );
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "Back text" })).toHaveAccessibleDescription(
+      "Back text is required."
+    );
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
+test("PLAYWRIGHT-CARD-EDIT-21 ignores the save shortcut during composition, in a dialog, and while saving", async ({
+  page,
+}) => {
+  const front = page.getByRole("textbox", { name: "Front text", exact: true });
+  const save = page.getByRole("button", { name: "Save changes", exact: true });
+  await test.step("Given: a changed Front and an external write held pending", async () => {
+    await open(page, domain, "edit-pending");
+    await front.fill("Front changed");
+  });
+  for (const { label, init } of imeCommitKeydowns) {
+    await test.step(`When: press Control+Enter in Front ${label}`, () => front.evaluate(saveShortcutKeydown, init));
+    await test.step("Then: saving does not start", async () => {
+      await expect(save).toBeEnabled();
+      await expect(front).toHaveValue("Front changed");
+    });
+  }
+  await test.step("When: press Control+Enter in the expanded Front editor", async () => {
+    await page.getByRole("button", { name: "Expand Front", exact: true }).click();
+    await page.getByRole("dialog").getByRole("textbox", { name: "Front text" }).focus();
+    await page.keyboard.press("Control+Enter");
+  });
+  await test.step("Then: the dialog stays open and saving does not start", async () => {
+    await expect(page.getByRole("dialog", { name: "Front text" })).toBeVisible();
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(save).toBeEnabled();
+  });
+  await test.step("When: press Control+Enter twice from Front", async () => {
+    await front.focus();
+    await page.keyboard.press("Control+Enter");
+    await page.keyboard.press("Control+Enter");
+  });
+  await test.step("Then: saving starts and locks the form", async () => {
+    await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+    await expect(front).toBeDisabled();
+  });
+  await test.step("When: finish persistence", () => command(page, "finish"));
+  await test.step("Then: list the saved content after one write", async () => {
+    await expect(page.getByRole("button", { name: "View Front changed", exact: true })).toBeVisible();
+    expect(await requests(page)).toMatchObject([{ kind: "edit", input: { frontText: "Front changed" } }]);
+    expect(await requests(page)).toHaveLength(1);
+  });
+});

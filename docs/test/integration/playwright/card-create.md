@@ -24,6 +24,7 @@ Card 作成画面を入口とした Playwright テストで、対象 Deck への
 | PLAYWRIGHT-CARD-CREATE-10 | interaction | 異常系 | [作成失敗の応答後も離脱確認と入力を保持する](#playwright-card-create-10) |
 | PLAYWRIGHT-CARD-CREATE-11 | interaction | 異常系 | [作成画面の離脱後に失敗の応答を通知する](#playwright-card-create-11) |
 | PLAYWRIGHT-CARD-CREATE-12 | interaction | 正常系 | [Card 作成で所属 Deck のタグを選択し新規タグを追加できる](#playwright-card-create-12) |
+| PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Ctrl+Enter または Cmd+Enter で Card を一度だけ作成する](#playwright-card-create-13) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -370,3 +371,25 @@ Then:
 
 - タグ候補は所属 Deck の Card から集約したタグであり、固定カテゴリや別 Deck のタグは追加されない。Card のタグがなければ候補は空で、タグを新規入力するかタグなしで作成できる。
 - 新規入力したタグ名の前後空白を除き、内部の空白は保持する。選択した既存候補の値は保持し、新規タグを末尾へ追加する。
+
+<a id="playwright-card-create-13"></a>
+
+### PLAYWRIGHT-CARD-CREATE-13 Ctrl+Enter または Cmd+Enter で Card を一度だけ作成する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Card 作成画面で表面に Hello、裏面に Hola を入力し、裏面の入力欄にフォーカスがある。
+- Control と Meta を修飾キーの独立した入力例とする。
+
+When:
+
+- 修飾キーなしで Enter を押して2行目を入力し、続けて修飾キーと Enter を押し続けて Enter を繰り返し送る。
+
+Then:
+
+- 修飾キーなしの Enter は裏面に改行を加え、Card を作成しない。Create card はショートカットを `aria-keyshortcuts` と説明の Shortcut: Ctrl+Enter or ⌘+Enter で示す。
+- 修飾キーと Enter で、Create card と同じく両面と2行の裏面で Card を作成し、作成を通知して一覧を表示する。Enter を繰り返しても保存先は1回だけ呼ばれる。

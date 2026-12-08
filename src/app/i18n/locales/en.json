@@ -51,7 +51,8 @@
   },
   "button": {
     "loading": "Loading",
-    "loadingWithLabel": "Loading {{label}}"
+    "loadingWithLabel": "Loading {{label}}",
+    "submitShortcut": "Shortcut: Ctrl+Enter or ⌘+Enter"
   },
   "toast": {
     "saveFailure": "Unable to save changes. Try again.",

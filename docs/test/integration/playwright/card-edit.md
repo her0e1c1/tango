@@ -48,6 +48,8 @@ Card 編集画面を入口とした Playwright テストで、既存 Card の両
 | PLAYWRIGHT-CARD-EDIT-17 | interaction | 正常系 | [未保存のタグ変更を破棄する](#playwright-card-edit-17) |
 | PLAYWRIGHT-CARD-EDIT-18 | interaction | 異常系 | [System の言語変更後も検証エラーと未保存の入力を保つ](#playwright-card-edit-18) |
 | PLAYWRIGHT-CARD-EDIT-19 | interaction | 異常系 | [読めない Card の編集リンクから警告を維持して戻る](#playwright-card-edit-19) |
+| PLAYWRIGHT-CARD-EDIT-20 | interaction | 異常系 | [Ctrl+Enter でも保存ボタンと同じ入力エラーとフォーカスを示す](#playwright-card-edit-20) |
+| PLAYWRIGHT-CARD-EDIT-21 | interaction | 正常系 | [変換中・ダイアログ内・保存中は保存ショートカットで重ねて保存しない](#playwright-card-edit-21) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -888,3 +890,49 @@ Then:
 
 - 対象 Card が利用できない旨、読み込めない件数、保存データを変更していない警告を表示する。
 - 編集フォームを代わりの Card で表示せず、Deck 一覧へ戻っても警告を維持する。
+
+<a id="playwright-card-edit-20"></a>
+
+### PLAYWRIGHT-CARD-EDIT-20 Ctrl+Enter でも保存ボタンと同じ入力エラーとフォーカスを示す
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- Card 編集画面で表面と裏面を空にし、裏面のタブと入力欄にフォーカスがある。
+
+When:
+
+- Control+Enter を押す。
+
+Then:
+
+- Save changes を選んだ場合と同じく表面の入力欄へフォーカスし、表面と裏面の必須エラーを各入力欄に関連付ける。
+- 保存先を呼ばない。
+
+<a id="playwright-card-edit-21"></a>
+
+### PLAYWRIGHT-CARD-EDIT-21 変換中・ダイアログ内・保存中は保存ショートカットで重ねて保存しない
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Card 編集画面で表面を Front changed に変更し、保存先の応答を待機させている。
+- 変換を確定するキー入力が変換中として届く場合と、Safari のように変換終了後に届く場合を独立した入力例とする。
+
+When:
+
+- 表面で IME 変換中に Control+Enter を押して変換を確定する。
+- 表面の拡大編集ダイアログ内で Control+Enter を押し、Done で閉じる。
+- 表面の入力欄で Control+Enter を2回押し、保存先の応答を完了させる。
+
+Then:
+
+- 変換を確定する操作とダイアログ内の操作では保存を開始せず、ダイアログは開いたまま、Save changes は有効なままになる。
+- 入力欄からの Control+Enter で保存を開始し、保存中は Saving… と入力欄を無効にする。
+- 完了後に変更した Card を一覧に表示し、保存先は1回だけ呼ばれる。

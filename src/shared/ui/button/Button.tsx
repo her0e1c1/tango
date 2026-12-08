@@ -13,6 +13,8 @@ type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = {
   label?: string;
+  title?: string;
+  keyShortcuts?: string;
   type?: "button" | "submit";
   className?: string;
   disabled?: boolean;
@@ -60,6 +62,8 @@ export const Button: React.FC<ButtonProps> = (props) => {
     <>
       <button
         type={props.type ?? "button"}
+        title={props.title}
+        aria-keyshortcuts={props.keyShortcuts}
         hidden={props.hidden}
         className={cx(
           "inline-flex items-center justify-center gap-2 rounded-control transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50",

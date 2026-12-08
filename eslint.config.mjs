@@ -351,6 +351,13 @@ export default defineConfig(
     },
   },
   {
+    files: ["src/shared/lib/submitOnShortcut.ts"],
+    rules: {
+      // keyCode 229 is the only signal for Safari's IME commit keydown, which arrives after compositionend.
+      "@typescript-eslint/no-deprecated": ["error", { allow: [{ from: "lib", name: "keyCode" }] }],
+    },
+  },
+  {
     files: storyFiles,
     extends: [storybook.configs["flat/recommended"]],
     plugins: { "@typescript-eslint": tseslint },
