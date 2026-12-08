@@ -38,6 +38,27 @@ export function selectStudyCardsWithDeadline<TCard extends StudyCardSelectionCar
   return { cards: selected, nextDueAt };
 }
 
+// Counts what a review-schedule session would select now; nextDueAt is when the counts next change.
+export function countReviewCards(
+  cards: readonly StudyCardSelectionCard[],
+  deck: StudyCardSelectionDeck,
+  now: number
+): { due: number; new: number; earliestDueAt: number | undefined; nextDueAt: number | undefined } {
+  const selected = selectStudyCardsWithDeadline(cards, deck, true, now);
+  let due = 0;
+  let newCount = 0;
+  let earliestDueAt: number | undefined;
+  for (const card of selected.cards) {
+    const timing = classifyFsrsState(card.fsrs, now);
+    if (timing.status === "new") newCount += 1;
+    else if (timing.status === "due") {
+      due += 1;
+      earliestDueAt = Math.min(earliestDueAt ?? timing.dueAt, timing.dueAt);
+    }
+  }
+  return { due, new: newCount, earliestDueAt, nextDueAt: selected.nextDueAt };
+}
+
 export function selectStudyCards<TCard extends StudyCardSelectionCard>(
   cards: readonly TCard[],
   deck: StudyCardSelectionDeck,
