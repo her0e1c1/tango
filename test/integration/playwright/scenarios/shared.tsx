@@ -4,7 +4,7 @@ import { AiOutlineEye } from "react-icons/ai";
 import { MemoryRouter } from "react-router-dom";
 import { studyPreferencesLimits } from "@/entities/preference";
 import { SettingsForm } from "@/pages/settings/ui/SettingsForm";
-import { SettingsRow, SettingsSection } from "@/pages/settings/ui/SettingsSection";
+import { SettingsRow, SettingsSection } from "@/shared/ui/forms";
 import { getSettingsFormValues, type SettingsFormValues } from "@/pages/settings/model/queries/getSettingsFormValues";
 import { StudyHistoryPeriodPicker } from "@/pages/study-history/ui/StudyHistoryPeriodPicker";
 import { RecentStudySessions } from "@/pages/study-history/ui/RecentStudySessions";

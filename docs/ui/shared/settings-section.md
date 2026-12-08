@@ -2,9 +2,9 @@
 
 設定の区分と設定行。同じファイルで公開するSettingsRowも、このStory仕様に含める。
 
-Storybook: `Pages/Settings/SettingsSection`。
+Storybook: `Shared/Forms/SettingsSection`。
 
-[コンポーネント](../../../src/pages/settings/ui/SettingsSection.tsx) / [Story](../../../src/pages/settings/ui/SettingsSection.stories.tsx) / [一覧・共通前提](../README.md)
+[コンポーネント](../../../src/shared/ui/forms/SettingsSection.tsx) / [Story](../../../src/shared/ui/forms/SettingsSection.stories.tsx) / [一覧・共通前提](../README.md)
 
 ## Story仕様
 

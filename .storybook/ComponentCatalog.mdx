@@ -20,6 +20,7 @@ import * as SwitchStories from "../src/shared/ui/forms/Switch.stories.tsx";
 import * as TagStories from "../src/shared/ui/forms/Tag.stories.tsx";
 import * as TextareaStories from "../src/shared/ui/forms/Textarea.stories.tsx";
 import * as UploadStories from "../src/shared/ui/forms/Upload.stories.tsx";
+import * as SettingsSectionStories from "../src/shared/ui/forms/SettingsSection.stories.tsx";
 import * as FullScreenStories from "../src/shared/ui/full-screen/FullScreen.stories.tsx";
 import * as HeaderStories from "../src/shared/ui/header/Header.stories.tsx";
 import * as LayoutStories from "../src/shared/ui/layout/Layout.stories.tsx";
@@ -52,7 +53,6 @@ import * as DeckActionsMenuStories from "../src/pages/deck-list/ui/DeckActionsMe
 import * as DeckListStories from "../src/pages/deck-list/ui/DeckList.stories.tsx";
 import * as DeckListCardStories from "../src/pages/deck-list/ui/DeckListCard.stories.tsx";
 import * as SettingsFormStories from "../src/pages/settings/ui/SettingsForm.stories.tsx";
-import * as SettingsSectionStories from "../src/pages/settings/ui/SettingsSection.stories.tsx";
 import * as StudyHistoryTableStories from "../src/pages/study-history/ui/StudyHistoryTable.stories.tsx";
 import * as StudyHistoryPeriodPickerStories from "../src/pages/study-history/ui/StudyHistoryPeriodPicker.stories.tsx";
 import * as RecentStudySessionsStories from "../src/pages/study-history/ui/RecentStudySessions.stories.tsx";
@@ -151,6 +151,14 @@ A file selection control that displays the selected file name.
 [View all states and props](?path=/docs/shared-forms-upload--docs)
 
 <Canvas of={UploadStories.Default} meta={UploadStories} sourceState="none" story={{ inline: false, height: "400px" }} />
+
+#### SettingsSection / SettingsRow
+
+A settings section and its labeled control rows with supporting descriptions.
+
+[View all states and props](?path=/docs/shared-forms-settingssection--docs)
+
+<Canvas of={SettingsSectionStories.Default} meta={SettingsSectionStories} sourceState="none" story={{ inline: false, height: "640px" }} />
 
 ### Content
 
@@ -537,14 +545,6 @@ Application settings, supporting descriptions, version information, and save gui
 [View all states and props](?path=/docs/pages-settings-settingsform--docs)
 
 <Canvas of={SettingsFormStories.Default} meta={SettingsFormStories} sourceState="none" story={{ inline: false, height: "640px" }} />
-
-#### SettingsSection / SettingsRow
-
-A settings section and its labeled control rows with supporting descriptions.
-
-[View all states and props](?path=/docs/pages-settings-settingssection--docs)
-
-<Canvas of={SettingsSectionStories.Default} meta={SettingsSectionStories} sourceState="none" story={{ inline: false, height: "640px" }} />
 
 ### Study History
 
