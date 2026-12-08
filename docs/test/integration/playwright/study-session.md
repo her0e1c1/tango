@@ -75,6 +75,10 @@
 | PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [狭い画面でも間隔付きの評価ボタンと解答を表示する](#playwright-study-session-49) |
 | PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける](#playwright-study-session-50) |
 | PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Card を表示したまま UTC の日付が変わると間隔を新しい日付で計算し直す](#playwright-study-session-51) |
+| PLAYWRIGHT-STUDY-SESSION-52 | interaction | 正常系 | [完了画面で残りの復習・新規件数を示し同じ Deck の学習開始を開く](#playwright-study-session-52) |
+| PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [完了画面を表示したまま Card の復習期限が来ると残り件数を更新する](#playwright-study-session-53) |
+| PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す](#playwright-study-session-54) |
+| PLAYWRIGHT-STUDY-SESSION-55 | interaction | 正常系 | [復習スケジュールに従わない完了画面では件数を示さず学習開始を開く](#playwright-study-session-55) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1461,3 +1465,87 @@ Then:
 
 - スケジューラーは経過日数を UTC の日付で数えるため、00:00 UTC に判定時刻を更新し、その時刻に評価した場合に保存する間隔を表示する。
 - 以後も 00:00 UTC ごとに判定時刻を更新する。
+
+<a id="playwright-study-session-52"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-52 完了画面で残りの復習・新規件数を示し同じ Deck の学習開始を開く
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Respect review schedule が ON で、Deck の5枚のうち未学習の2枚を学習している。残りは期限が来た復習 Card 1枚、未学習 Card 1枚、30秒後に期限が来る Card 1枚で、回答の保存先は成功を返す。
+
+When:
+
+- 2枚とも評価して完了画面を表示し、キーボードで「Keep studying」へ移動して Enter を押す。
+
+Then:
+
+- 完了画面は完了見出しにフォーカスを置き、Deck 一覧と同じ数え方で「Still to study: 1 due · 1 new」と表示する。
+- Tab で「Back to deck list」、次に「Keep studying」へ移動できる。
+- Enter で学習を自動開始せず、同じ Deck の学習開始画面を開き、残りの2枚を開始できる。
+
+<a id="playwright-study-session-53"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-53 完了画面を表示したまま Card の復習期限が来ると残り件数を更新する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- [PLAYWRIGHT-STUDY-SESSION-52](#playwright-study-session-52) と同じ Deck で学習を終え、完了画面に「Still to study: 1 due · 1 new」を表示している。
+
+When:
+
+- 画面を離れずに、30秒後に期限が来る Card の期限を過ぎる。
+
+Then:
+
+- 残り件数を「Still to study: 2 due · 1 new」に更新する。
+
+<a id="playwright-study-session-54"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-54 学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Respect review schedule が ON で、Deck の未学習 Card 2枚をすべて学習している。回答の保存先は成功を返す。
+
+When:
+
+- 2枚とも評価して完了画面を表示し、キーボードで「Back to deck list」へ移動して Enter を押す。
+
+Then:
+
+- 完了画面は「No cards left to study right now.」と表示し、学習開始を開く操作を示さない。
+- Enter で Deck 一覧へ戻る。
+
+<a id="playwright-study-session-55"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-55 復習スケジュールに従わない完了画面では件数を示さず学習開始を開く
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Respect review schedule が OFF で、Deck の Card 2枚をすべて学習している。回答の保存先は成功を返す。
+
+When:
+
+- 2枚とも評価して完了画面を表示し、「Keep studying」を選ぶ。
+
+Then:
+
+- 完了画面は残りの復習・新規件数も、Card が残っていない案内も表示しない。
+- 同じ Deck の学習開始画面を開き、評価済みの2枚を再び開始できる。

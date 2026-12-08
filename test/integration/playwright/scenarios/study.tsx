@@ -278,13 +278,24 @@ function createSessionCards(variant: string) {
         id: `study-${index}`,
         frontText: `Prompt ${index + 1}`,
       }))
-    : variant === "answer"
+    : variant === "answer" || variant.startsWith("next-")
       ? cards.slice(0, 2)
       : variant === "pilot"
         ? cards.slice(0, 3)
         : variant === "intervals"
           ? [cards[0]!, { ...cards[1]!, fsrs: createDueReviewSchedule() }]
           : cards;
+}
+
+// After the two-card session, one review is due, one card is new, and one becomes due 30 seconds later.
+function createDeckCards(variant: string, pageCards: typeof cards) {
+  if (variant !== "next-review") return pageCards;
+  return [
+    ...pageCards,
+    { ...cards[2]!, fsrs: createDueReviewSchedule() },
+    cards[3]!,
+    { ...cards[4]!, fsrs: calculateFsrsState(null, "again", now - 30_000) },
+  ];
 }
 
 // Rated Good while new, then Good when due two days before the fixed study time, so the card is a review card due then.
@@ -296,7 +307,11 @@ function createDueReviewSchedule() {
 function createSessionPreferences(variant: string, params: URLSearchParams) {
   return {
     ...state.preferences,
-    study: { ...state.preferences.study, defaultAutoPlay: false, useCardInterval: variant === "intervals" },
+    study: {
+      ...state.preferences.study,
+      defaultAutoPlay: false,
+      useCardInterval: ["intervals", "next-review", "next-done"].includes(variant),
+    },
     controls: {
       ...state.preferences.controls,
       viewMode: false,
@@ -327,7 +342,10 @@ export default function study(params: URLSearchParams) {
   prepareApp({
     ...state,
     auth: { status: "authenticated", uid: deck.uid, isAnonymous: false, displayName: "Playwright user" },
-    cards: ["playback", "answer", "pilot", "intervals"].includes(variant) ? pageCards : state.cards,
+    cards:
+      ["playback", "answer", "pilot", "intervals"].includes(variant) || variant.startsWith("next-")
+        ? createDeckCards(variant, pageCards)
+        : state.cards,
     preferences,
     ...(variant === "no-matches"
       ? { decks: [{ ...deck, studyFilter: { selectedTags: ["missing"], tagAndFilter: false } }] }
