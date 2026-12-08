@@ -849,6 +849,30 @@ for (const viewport of [
     });
   }
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+])
+  test(`PLAYWRIGHT-SETTINGS-18 only the application shell scrolls at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    const shell = page.getByRole("region", { name: "Application shell" });
+    await test.step("Given: Settings at the chosen viewport with content taller than the viewport", async () => {
+      await page.setViewportSize(viewport);
+      await open(page, "app", "settings");
+      await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+      expect(await shell.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+    });
+    await test.step("When: the application shell scrolls to its end", () =>
+      shell.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      }));
+    await test.step("Then: the window has no blank scroll range and the last setting is visible", async () => {
+      expect(await page.evaluate(() => document.scrollingElement!.scrollHeight)).toBe(viewport.height);
+      await expect(page.getByRole("heading", { level: 2, name: "Advanced" })).toBeInViewport();
+    });
+  });
+
 test.describe("Japanese browser language", () => {
   test.use({ locale: "ja-JP" });
   for (const selected of ["ja", "system"]) {
