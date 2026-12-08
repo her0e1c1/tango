@@ -28,6 +28,12 @@ Preconditions: baseline. Define ``const name = `Verify ${Date.now()}`;`` and `co
 - **Persist edit.** `` await page.goto("/"); await page.reload(); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); `` The `Deck name` textbox holds `renamed` and the `Display format` combobox holds `typescript`.
 - **Delete.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete deck?" }).getByRole("button", { name: "Delete deck" }).click(); `` A status reads ``Deleted deck “${renamed}”.``; after reload the deck is gone.
 
+## Save with the keyboard
+
+Press Ctrl+Enter or Cmd+Enter from a focused field to submit either form. For example,
+`await page.getByRole("textbox", { name: "Deck name", exact: true }).press("ControlOrMeta+Enter");`
+Verify the same status and persistence as with the save button.
+
 ## Gotchas
 
 - Reload immediately after the `Deleted deck` status; this guards anonymous deletes against being reported before they

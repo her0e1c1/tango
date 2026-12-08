@@ -29,6 +29,12 @@ Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with i
 - **Delete.** `` await page.getByRole("button", { name: `Open actions for ${front} edited` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete card?" }).getByRole("button", { name: "Delete card" }).click(); `` A status reads ``Deleted card “${front} edited”.``.
 - **Persist delete.** Reload immediately after the deletion status and verify that `No cards yet` still shows.
 
+## Save with the keyboard
+
+Press Ctrl+Enter or Cmd+Enter from a focused field. In the Create recipe, call
+`await page.getByRole("textbox", { name: "Back text", exact: true }).press("ControlOrMeta+Enter");`
+In the Edit recipe, press the shortcut from `Front text`. Verify the same status and persistence as with the save button.
+
 ## Gotchas
 
 - Front and back editors are separate tabs; select `Back` before filling `Back text`.
