@@ -4,7 +4,6 @@
  * and interaction rules.
  */
 
-import cx from "classnames";
 import type * as React from "react";
 
 /**
@@ -12,23 +11,8 @@ import type * as React from "react";
  * Constrains primary page content to the shared reading width and applies consistent horizontal
  * and vertical spacing.
  */
-export const Main: React.FC<{ children?: React.ReactNode; surface?: "panel" | "canvas" }> = (props) => (
-  <div
-    className={cx(
-      "mx-auto",
-      props.surface !== "canvas" && "mt-section-gap",
-      "flex",
-      "w-full",
-      "max-w-content",
-      "flex-1",
-      "flex-col",
-      "gap-section-gap",
-      props.surface === "canvas" ? "bg-canvas" : "rounded-surface bg-surface shadow-surface",
-      "px-shell-gutter",
-      "py-section-gap",
-      "text-ink"
-    )}
-  >
+export const Main: React.FC<{ children?: React.ReactNode }> = (props) => (
+  <div className="mx-auto flex w-full max-w-content flex-1 flex-col gap-section-gap bg-canvas px-shell-gutter py-section-gap text-ink">
     {props.children}
   </div>
 );
