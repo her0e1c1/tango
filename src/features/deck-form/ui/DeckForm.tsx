@@ -1,16 +1,12 @@
 import type { TFunction } from "i18next";
 import type * as React from "react";
-import { useId } from "react";
 import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { type UseFormReturn, useFormState } from "react-hook-form";
 
 import { Button } from "@/shared/ui/button";
 
-export interface DeckFormFields {
-  name: string;
-  category: string;
-}
+import { DeckBasicFields, type DeckFormFields } from "./DeckBasicFields";
 
 interface CommonDeckFormProps {
   categories: readonly string[];
@@ -49,66 +45,6 @@ const getDeckFormPresentation = (
   title: props.mode === "create" ? t("deckForm.create.title") : props.deckName,
 });
 
-const BasicInformationSection = ({
-  categories,
-  error,
-  form,
-  idPrefix,
-}: {
-  categories: readonly string[];
-  error: string | undefined;
-  form: UseFormReturn<DeckFormFields>;
-  idPrefix: string;
-}) => {
-  const { t } = useTranslation();
-  const nameInputId = `${idPrefix}-name`;
-  const nameErrorId = `${nameInputId}-error`;
-
-  return (
-    <div className="space-y-7">
-      <div>
-        <div className="mb-2 flex items-baseline gap-2">
-          <label htmlFor={nameInputId} className="text-caption font-medium text-ink">
-            {t("deckForm.basic.name")}
-          </label>
-          <span className="text-xs text-ink-muted">{t("deckForm.basic.required")}</span>
-        </div>
-        <input
-          {...form.register("name")}
-          id={nameInputId}
-          aria-required="true"
-          aria-invalid={error !== undefined || undefined}
-          aria-describedby={error === undefined ? undefined : nameErrorId}
-          className="min-h-14 w-full min-w-0 rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-2xl text-ink placeholder:text-ink-muted disabled:cursor-not-allowed disabled:text-ink-muted"
-        />
-        {error !== undefined && (
-          <p id={nameErrorId} className="mt-2 text-caption text-danger">
-            {error}
-          </p>
-        )}
-      </div>
-      <label className="grid min-h-14 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 border-b border-border text-caption text-ink">
-        <span className="font-medium">{t("deckForm.basic.category")}</span>
-        <select
-          {...form.register("category")}
-          className="min-h-touch w-full min-w-0 rounded-control border-0 bg-surface py-2 text-base text-ink disabled:cursor-not-allowed disabled:text-ink-muted"
-        >
-          <option value="">{t("deckForm.basic.defaultFormat")}</option>
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category === "math"
-                ? t("deckForm.basic.mathFormat")
-                : category === "raw"
-                  ? t("deckForm.basic.rawFormat")
-                  : category}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
-  );
-};
-
 const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -139,7 +75,6 @@ const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
 export const DeckForm: React.FC<DeckFormProps> = (props) => {
   const { t } = useTranslation();
   const formState = useFormState({ control: props.form.control });
-  const idPrefix = useId();
   const presentation = getDeckFormPresentation(props, formState.isSubmitting, t);
 
   return (
@@ -158,16 +93,7 @@ export const DeckForm: React.FC<DeckFormProps> = (props) => {
       </header>
       <form noValidate onSubmit={(event) => void props.onSubmit(event)}>
         <fieldset className="min-w-0 space-y-7 p-5 md:p-6" disabled={presentation.isSaving}>
-          <BasicInformationSection
-            categories={props.categories}
-            error={
-              formState.errors.name === undefined
-                ? undefined
-                : t(formState.errors.name.type === "too_small" ? "validation.required.deckName" : "validation.invalid")
-            }
-            form={props.form}
-            idPrefix={idPrefix}
-          />
+          <DeckBasicFields categories={props.categories} form={props.form} />
           {props.mode === "edit" ? <DeckInformation deckInfo={props.deckInfo} /> : null}
         </fieldset>
         <div className="border-t border-border p-4 md:px-6">
