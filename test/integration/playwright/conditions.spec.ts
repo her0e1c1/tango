@@ -2728,6 +2728,45 @@ test.describe("study-session conditions", () => {
       expect(await readSession(page, fixture.user().uid, deck.id)).toBeUndefined();
     });
   });
+
+  test.describe("empty reasons", () => {
+    // The next review time is formatted in the browser's time zone, so pin it for exact text.
+    test.use({ timezoneId: "UTC" });
+
+    for (const [reason, language, message, start] of [
+      ["no cards", "en", "No cards held on this device.", "Start 0 cards"],
+      ["review schedule", "en", "Next review: Jul 2, 2026, 9:30 AM.", "Start 0 cards"],
+      ["review schedule", "ja", "次回の復習は2026/07/02 9:30です。", "0枚で開始"],
+    ] as const) {
+      test(`PLAYWRIGHT-STUDY-SESSION-START-02 explains ${reason} in ${language}`, async ({ page }) => {
+        const fixture = createFixture("study-review-schedule");
+
+        await test.step(`Given: No study filter and ${reason} leaves no card to study`, async () => {
+          const future = fixture.state.remote.cards.find((card) => card.id === fixture.card("card-future").id);
+          if (future?.fsrs == null) throw new Error("Expected a scheduled future card");
+          // The fixed clock is 2026-07-01 12:00 UTC, so this card is due the next morning.
+          future.fsrs.dueAt = Date.UTC(2026, 6, 2, 9, 30);
+          fixture.state.remote.cards = reason === "no cards" ? [] : [future];
+          await fixture.apply(page, { preferences: { language, study: { useCardInterval: true } } });
+          // The narrowest supported width clamps the summary to two lines, so the reason must fit there.
+          await page.setViewportSize({ width: 320, height: 568 });
+        });
+        await test.step("When: Open Study Start", async () => {
+          await goto(page, `/deck/${fixture.deck().id}/start`);
+        });
+        await test.step("Then: The summary names the whole reason and Start stays disabled", async () => {
+          const reasonText = page.getByText(message, { exact: true });
+          await expect(reasonText).toBeVisible();
+          expect(await reasonText.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+          await expect(
+            page.getByText(/No cards match your filters\.|フィルターに一致するカードはありません。/u)
+          ).toHaveCount(0);
+          await expect(page.getByRole("button", { name: start, exact: true })).toBeDisabled();
+          expect(await readSession(page, fixture.user().uid, fixture.deck().id)).toBeUndefined();
+        });
+      });
+    }
+  });
 });
 
 const recoveryWarning = (count: number) =>
