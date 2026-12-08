@@ -4,7 +4,7 @@ import { AiOutlineEye } from "react-icons/ai";
 import { MemoryRouter } from "react-router-dom";
 import { studyPreferencesLimits } from "@/entities/preference";
 import { SettingsForm } from "@/pages/settings/ui/SettingsForm";
-import { SettingsRow, SettingsSection } from "@/shared/ui/forms";
+import { Input, Select, SettingsRow, SettingsSection, Textarea } from "@/shared/ui/forms";
 import { getSettingsFormValues, type SettingsFormValues } from "@/pages/settings/model/queries/getSettingsFormValues";
 import { StudyHistoryPeriodPicker } from "@/pages/study-history/ui/StudyHistoryPeriodPicker";
 import { RecentStudySessions } from "@/pages/study-history/ui/RecentStudySessions";
@@ -168,6 +168,18 @@ function contents(params: URLSearchParams): ReactNode {
       return <Range />;
     case "switch":
       return <Switch aria-label="Interactive switch" onChange={() => events.push({ name: "switch", args: [] })} />;
+    case "text-controls":
+      return (
+        <div>
+          <Input aria-label="Taller input" className="min-h-12" />
+          <Textarea aria-label="Relaxed textarea" className="min-h-48 leading-relaxed" />
+          <Select
+            aria-label="Fixed-width select"
+            className="w-40"
+            options={[{ label: "Standard", value: "standard" }]}
+          />
+        </div>
+      );
     case "settings-section":
       return <SettingsSectionExample />;
     case "settings-form":

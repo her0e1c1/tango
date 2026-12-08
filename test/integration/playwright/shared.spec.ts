@@ -95,6 +95,20 @@ test("PLAYWRIGHT-SHARED-21 disabling the fixed header keeps normal flow", async 
   });
 });
 
+test("PLAYWRIGHT-SHARED-22 caller classes override text control defaults", async ({ page }) => {
+  await test.step("Given: an input, a textarea, and a select whose callers set height, line height, and width", () =>
+    open(page, "shared", "text-controls"));
+  await test.step("Then: each control uses the caller's value instead of its default", async () => {
+    await expect(page.getByRole("textbox", { name: "Taller input" })).toHaveCSS("min-height", "48px");
+    const textarea = page.getByRole("textbox", { name: "Relaxed textarea" });
+    await expect(textarea).toHaveCSS("min-height", "192px");
+    await expect(textarea).toHaveCSS("line-height", "26px");
+    const select = page.getByRole("combobox", { name: "Fixed-width select" });
+    await expect(select).toHaveCSS("width", "160px");
+    await expect(select).toHaveCSS("background-image", /^url\("data:image\/svg\+xml/);
+  });
+});
+
 test("PLAYWRIGHT-SHARED-07 setting row changes its switch and reports once", async ({ page }) => {
   await test.step("Given: a checked setting and an independent unchecked setting", () =>
     open(page, "shared", "settings-section"));
