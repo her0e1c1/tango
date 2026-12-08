@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ImportFailure } from "../lib/importFailure";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { CATEGORY } from "@/entities/deck";
+import { DeckBasicFields, type DeckFormFields } from "@/features/deck-form";
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 import { getDeckImportExamples } from "../model/queries/getDeckImportExamples";
 import { DeckImportView, type DeckImportViewProps } from "./DeckImportView";
@@ -11,7 +14,7 @@ import { DeckImportView, type DeckImportViewProps } from "./DeckImportView";
 type DeckImportPreview = NonNullable<DeckImportViewProps["preview"]>;
 
 const preview = {
-  deckName: "spanish-basics.csv",
+  fileName: "spanish-basics.csv",
   analysis: {
     rows: [
       {
@@ -47,8 +50,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+function DeckSettings({ values }: { values: DeckFormFields }) {
+  const form = useForm<DeckFormFields>({ defaultValues: values });
+  return <DeckBasicFields categories={CATEGORY} form={form} />;
+}
+
 export const Preview: Story = {
-  args: { preview },
+  args: { preview, deckSettings: <DeckSettings values={{ name: "spanish-basics", category: "" }} /> },
 };
 
 export const Invalid: Story = {
@@ -79,6 +87,7 @@ export const Pending: Story = {
   args: {
     pending: true,
     preview,
+    deckSettings: <DeckSettings values={{ name: "Spanish basics", category: "raw" }} />,
   },
 };
 
@@ -111,7 +120,7 @@ export const ExampleRequests: Story = {
 };
 
 const singlePreview: DeckImportPreview = {
-  deckName: "deck.csv",
+  fileName: "deck.csv",
   analysis: {
     rows: [{ rowNumber: 1, card: { frontText: "front", backText: "back", uniqueKey: "key-1", tags: [] } }],
     skippedRows: [2],
@@ -205,7 +214,7 @@ export const ReselectFile: Story = {
 
 const longPreview: DeckImportPreview = {
   ...preview,
-  deckName: "a-long-file-name-describing-the-entire-study-collection.csv",
+  fileName: "a-long-file-name-describing-the-entire-study-collection.csv",
   analysis: {
     ...preview.analysis,
     rows: preview.analysis.rows.map((row) => ({

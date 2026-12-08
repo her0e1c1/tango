@@ -239,14 +239,14 @@ test.describe("import", () => {
       await expect.poll(async () => (await documentsForUid("card", uid)).length).toBe(2);
       const [remoteDeck] = await documentsForUid("deck", uid);
       if (remoteDeck == null) throw new Error("Imported remote Deck was not found");
-      expect(remoteDeck.fields.name?.stringValue).toBe(file.name);
+      expect(remoteDeck.fields.name?.stringValue).toBe(csvNamespace);
       const deckId = documentId(remoteDeck);
       if (deckId === "") throw new Error("Imported remote Deck id was not found");
       return { deckId };
     });
     await test.step("When: Reload and open the imported deck", async () => {
       await page.reload();
-      await page.getByRole("button", { name: `Open cards in ${file.name}` }).click();
+      await page.getByRole("button", { name: `Open cards in ${csvNamespace}` }).click();
     });
     await test.step("Then: Both cards remain associated with the imported deck", async () => {
       await expect(page.getByText(`front ${csvNamespace} one`, { exact: true })).toBeVisible();
@@ -293,9 +293,9 @@ test.describe("import", () => {
       await page.reload();
     });
     await test.step("Then: One local deck retains every imported field without remote writes", async () => {
-      await expect(page.getByRole("button", { name: `Open cards in ${file.name}` })).toBeVisible();
-      await expect(page.getByRole("button", { name: `Open cards in ${file.name}`, exact: true })).toHaveCount(1);
-      const contents = await downloadDeckCards(page, file.name);
+      await expect(page.getByRole("button", { name: `Open cards in ${csvNamespace}` })).toBeVisible();
+      await expect(page.getByRole("button", { name: `Open cards in ${csvNamespace}`, exact: true })).toHaveCount(1);
+      const contents = await downloadDeckCards(page, csvNamespace);
       expect(contents).toHaveLength(2);
       expect(contents).toContainEqual({
         frontText: "日本語�",
@@ -307,7 +307,7 @@ test.describe("import", () => {
       expect(await documentsForUid("card", uid)).toEqual([]);
     });
     await test.step("When: Start studying the imported deck", async () => {
-      await page.getByRole("button", { name: `Study ${file.name}` }).click();
+      await page.getByRole("button", { name: `Study ${csvNamespace}` }).click();
       await page.getByRole("button", { name: "Start 2 cards" }).click();
     });
     await test.step("Then: An imported card is available for study", async () => {

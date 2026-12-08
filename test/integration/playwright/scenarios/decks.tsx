@@ -279,7 +279,7 @@ function prepareExternalIO(variant: string, params: URLSearchParams) {
         kind: "selected",
         preparedImport: undefined,
         preview: {
-          deckName: "ユーザー入力.csv",
+          fileName: "ユーザー入力.csv",
           analysis: {
             rows: [],
             skippedRows: [],
@@ -297,7 +297,7 @@ function prepareExternalIO(variant: string, params: URLSearchParams) {
     });
   pending = undefined;
   if (variant === "checking") io.createDeck = () => new Promise(() => undefined);
-  if (variant === "bootstrap-failure") {
+  if (variant === "bootstrap-failure" || variant === "import-save-failure-once") {
     const save = io.createDeck;
     let first = true;
     io.createDeck = (...args) => {
@@ -361,7 +361,7 @@ function prepareExternalIO(variant: string, params: URLSearchParams) {
       source: {
         kind: "selected",
         preview: {
-          deckName: "ユーザー入力.csv",
+          fileName: "ユーザー入力.csv",
           analysis: {
             rows: [],
             skippedRows: [],

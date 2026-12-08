@@ -41,7 +41,7 @@ test("PLAYWRIGHT-DECK-LIST-01 PLAYWRIGHT-DECK-LIST-02 PLAYWRIGHT-DECK-LIST-11 PL
   });
   await test.step("Then: the creation route has a name input", async () => {
     await expect(page.getByRole("heading", { name: "Create deck", exact: true })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toBeVisible();
   });
   await test.step("When: returning and choosing import", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
@@ -284,7 +284,7 @@ for (const operation of ["View", "Edit", "Study history", "Open cards", "Continu
           "1 of 5"
         );
       } else if (operation === "Edit") {
-        await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(selected);
+        await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(selected);
         await expect(page.getByRole("combobox", { name: "Display format" })).toHaveValue("math");
       } else if (operation === "Study history") {
         await expect(page.getByRole("heading", { name: "Study history", exact: true })).toBeVisible();
@@ -331,7 +331,7 @@ test("PLAYWRIGHT-DECK-LIST-04 PLAYWRIGHT-DECK-LIST-19 Browse and edit the other 
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
   });
   await test.step("Then: its saved values are shown", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(otherName);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(otherName);
     await expect(page.getByRole("combobox", { name: "Display format" })).toHaveValue("python");
   });
 });
@@ -422,7 +422,7 @@ for (const item of ["Download", "Edit", "Delete"] as const) {
           downloads: [{ fileName: `${otherName}.csv`, content: expect.stringContaining("Other prompt") }],
         });
       else if (item === "Edit")
-        await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(otherName);
+        await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(otherName);
       else await expect(page.getByRole("alertdialog")).toContainText(otherName);
     });
   });
@@ -541,11 +541,11 @@ test("PLAYWRIGHT-DECK-FORM-01 PLAYWRIGHT-DECK-FORM-02 Create form accepts fields
     await launch(page, "create");
   });
   await test.step("When: name and display format are entered", async () => {
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("New deck");
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("New deck");
     await page.getByRole("combobox", { name: "Display format" }).selectOption("math");
   });
   await test.step("Then: entered values remain and unused settings are absent", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("New deck");
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("New deck");
     await expect(page.getByRole("combobox", { name: "Display format" })).toHaveValue("math");
     await expect(page.getByRole("checkbox", { name: "Convert line breaks", includeHidden: true })).toHaveCount(0);
     await expect(page.getByText("More settings", { exact: true })).toHaveCount(0);
@@ -572,7 +572,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
     });
     await test.step("When: valid values are saved", async () => {
       await page
-        .getByRole("textbox", { name: "Name", exact: true })
+        .getByRole("textbox", { name: "Deck name", exact: true })
         .fill(mode === "create" ? "New deck" : "Renamed deck");
       await page.getByRole("combobox", { name: "Display format" }).selectOption("math");
       await page.getByRole("button", { name: submit, exact: true }).click();
@@ -598,7 +598,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
     });
     await test.step("When: a valid draft is submitted", async () => {
       await page
-        .getByRole("textbox", { name: "Name", exact: true })
+        .getByRole("textbox", { name: "Deck name", exact: true })
         .fill(mode === "create" ? "New deck" : "Renamed deck");
       await page.getByRole("combobox", { name: "Display format" }).selectOption("math");
       await page.getByRole("button", { name: submit, exact: true }).click();
@@ -607,7 +607,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
       await expect(page.getByRole("alert")).toContainText(
         mode === "create" ? "Unable to create" : "Unable to save changes. Try again."
       );
-      await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(
+      await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(
         mode === "create" ? "New deck" : "Renamed deck"
       );
       await expect(page.getByRole("combobox", { name: "Display format" })).toHaveValue("math");
@@ -622,7 +622,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
       }) => {
         await test.step("Given: the localized form has an invalid name and valid display format", async () => {
           await launch(page, mode, { language: japanese ? "ja" : "en" });
-          await page.getByRole("textbox", { name: japanese ? "デッキ名" : "Name", exact: true }).fill(value);
+          await page.getByRole("textbox", { name: japanese ? "デッキ名" : "Deck name", exact: true }).fill(value);
           await page.getByRole("combobox", { name: japanese ? "表示形式" : "Display format" }).selectOption("math");
         });
         await test.step("When: saving is requested", async () => {
@@ -635,7 +635,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
         });
         await test.step("Then: the name error is accessible and saving has not started", async () => {
           const message = japanese ? "デッキ名は必須です。" : "Deck name is required.";
-          const name = page.getByRole("textbox", { name: japanese ? "デッキ名" : "Name", exact: true });
+          const name = page.getByRole("textbox", { name: japanese ? "デッキ名" : "Deck name", exact: true });
           await expect(page.getByText(message, { exact: true })).toBeVisible();
           await expect(name).toHaveAttribute("aria-invalid", "true");
           await expect(name).toHaveAccessibleDescription(message);
@@ -650,7 +650,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
   test(`${languageId} System language changes retain the draft, error relation and focus`, async ({ page }) => {
     await test.step("Given: the System language form has a visible required-name error", async () => {
       await launch(page, mode, { language: "system" });
-      await page.getByRole("textbox", { name: "Name", exact: true }).fill("   ");
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("   ");
       await page.getByRole("combobox").selectOption("math");
       await page.getByRole("button", { name: submit, exact: true }).click();
       await expect(page.getByText("Deck name is required.", { exact: true })).toBeVisible();
@@ -661,7 +661,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
     await name.evaluate((element) => element.setAttribute("data-original-input", "true"));
     for (const [language, label, message] of [
       ["ja-JP", "デッキ名", "デッキ名は必須です。"],
-      ["en-US", "Name", "Deck name is required."],
+      ["en-US", "Deck name", "Deck name is required."],
     ] as const) {
       await test.step("When: the browser language changes without resubmitting", async () => {
         await callScenario(page, "decks", "setBrowserLanguage", language);
@@ -689,7 +689,7 @@ test("PLAYWRIGHT-DECK-EDIT-01 Saved inputs belong only to the selected deck", as
     await launch(page, variant);
   });
   await test.step("Then: its name and format are shown without the other name", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(deckName);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deckName);
     await expect(page.getByRole("combobox", { name: "Display format" })).toHaveValue("math");
     await expect(page.locator(`input[value="${otherName}"]`)).toHaveCount(0);
   });
@@ -733,7 +733,7 @@ for (const escape of [false, true]) {
     });
     await test.step("Then: the unchanged editor remains without a deletion notification", async () => {
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
-      await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(deckName);
+      await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deckName);
       await expect(page.getByText(/Deleted deck/)).toHaveCount(0);
       expect((await inspect(page)) as unknown).toMatchObject({ deletedDecks: [] });
     });
@@ -837,7 +837,7 @@ test("PLAYWRIGHT-IMPORT-10 Preview, choose again and confirmed import are separa
   });
   await test.step("Then: imported deck and completion notification appear", async () => {
     await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Study deck.csv", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Study deck", exact: true })).toBeVisible();
     await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Imported 1 card");
   });
 });
@@ -854,7 +854,8 @@ test("PLAYWRIGHT-IMPORT-09 A replacement file does not mix with the old preview"
   await test.step("Then: only replacement values are shown", async () => {
     const preview = page.getByRole("region", { name: "Review import" });
     await expect(preview).toContainText("uniqueKey: key-2");
-    await expect(preview).toContainText("different.csv");
+    await expect(page.getByText("different.csv", { exact: true })).toBeVisible();
+    await expect(preview.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("different");
     await expect(preview).not.toContainText("uniqueKey: key-1");
     await expect(preview.getByText("answer", { exact: true })).toBeVisible();
   });
@@ -1071,6 +1072,151 @@ test("PLAYWRIGHT-IMPORT-10 Explicit confirmation holds selection until import co
   });
   await test.step("Then: the real route returns to the deck list", async () => {
     await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  });
+});
+
+test("PLAYWRIGHT-DECK-IMPORT-18 Review import suggests the file name and saves the edited name and format", async ({
+  page,
+}) => {
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+  const format = page.getByLabel("Display format");
+  await test.step("Given: the import page and a valid order.csv", async () => {
+    await launch(page, "import");
+  });
+  await test.step("When: order.csv is selected", async () => {
+    await page.getByLabel("Upload a csv file").setInputFiles(csvFile("front,back,,key-1", "order.csv"));
+  });
+  await test.step("Then: the name drops the final .csv and the format starts at Default", async () => {
+    await expect(name).toHaveValue("order");
+    await expect(format).toHaveValue("");
+    await expect(format.locator("option:checked")).toHaveText("Default");
+    expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
+  });
+  await test.step("When: the t and s shortcut letters are typed in the name and pressed in Display format", async () => {
+    await name.fill("");
+    await name.pressSequentially("Python tests");
+    await format.press("t");
+    await format.press("s");
+  });
+  await test.step("Then: typing stays on the import page", async () => {
+    await expect(page).toHaveURL(/\/import$/);
+    await expect(name).toHaveValue("Python tests");
+  });
+  await test.step("When: a code format is chosen and the cards are added", async () => {
+    await format.selectOption("python");
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+  });
+  await test.step("Then: the saved Deck uses the entered name and format", async () => {
+    await expect(page.getByRole("button", { name: "Study Python tests", exact: true })).toBeVisible();
+    const result = (await inspect(page)) as {
+      deckWrites: { args: [string, { id: string; name: string; category: string }] }[];
+      decks: { id: string; name: string; category: string }[];
+    };
+    expect(result.deckWrites).toHaveLength(1);
+    expect(result.deckWrites[0]!.args[1]).toMatchObject({ name: "Python tests", category: "python" });
+    expect(result.decks).toContainEqual(
+      expect.objectContaining({ id: result.deckWrites[0]!.args[1].id, name: "Python tests", category: "python" })
+    );
+  });
+});
+
+for (const [language, upload, label, add, message] of [
+  ["en", "Upload a csv file", "Deck name", "Add 1 card", "Deck name is required."],
+  ["ja", "CSVファイルをアップロード", "デッキ名", "1枚のカードを追加", "デッキ名は必須です。"],
+] as const) {
+  test(`PLAYWRIGHT-DECK-IMPORT-19 A blank name is rejected with the Deck form message: ${language}`, async ({
+    page,
+  }) => {
+    const name = page.getByRole("textbox", { name: label, exact: true });
+    await test.step("Given: a valid CSV preview whose name is only spaces", async () => {
+      await launch(page, "import", { language });
+      await page.getByLabel(upload).setInputFiles(csvFile("front,back,,key-1", "order.csv"));
+      await expect(name).toHaveValue("order");
+      await name.fill("   ");
+    });
+    await test.step("When: the cards are added", async () => {
+      await page.getByRole("button", { name: add, exact: true }).click();
+    });
+    await test.step("Then: the Deck form message explains the field and nothing is saved", async () => {
+      await expect(page.getByText(message, { exact: true })).toBeVisible();
+      await expect(name).toHaveAttribute("aria-invalid", "true");
+      await expect(name).toHaveAccessibleDescription(message);
+      await expect(name).toBeFocused();
+      await expect(page).toHaveURL(/\/import$/);
+      expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
+    });
+  });
+}
+
+test("PLAYWRIGHT-DECK-IMPORT-20 A retry after a failed save keeps the entered name and format", async ({ page }) => {
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+  const format = page.getByLabel("Display format");
+  await test.step("Given: the first Deck save fails and the preview has an edited name and format", async () => {
+    await launch(page, "import-save-failure-once");
+    await page.getByLabel("Upload a csv file").setInputFiles(csvFile("front,back,,key-1", "order.csv"));
+    await name.fill("Orders 2026");
+    await format.selectOption("math");
+  });
+  await test.step("When: the cards are added and the save fails", async () => {
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+  });
+  await test.step("Then: the failure is shown and the entered values stay", async () => {
+    await expect(page.getByRole("alert")).toContainText("Import failed.");
+    await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
+    await expect(name).toHaveValue("Orders 2026");
+    await expect(format).toHaveValue("math");
+    await expect(page).toHaveURL(/\/import$/);
+  });
+  await test.step("When: the page is left and opened again", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Import decks", exact: true }).click();
+  });
+  await test.step("Then: the submitted name and format are shown again", async () => {
+    await expect(name).toHaveValue("Orders 2026");
+    await expect(format).toHaveValue("math");
+    await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
+  });
+  await test.step("When: the import is retried without changes", async () => {
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+  });
+  await test.step("Then: the retry saves the entered values to the same single Deck", async () => {
+    await expect(page.getByRole("button", { name: "Study Orders 2026", exact: true })).toBeVisible();
+    const result = (await inspect(page)) as {
+      deckWrites: { args: [string, { id: string; name: string; category: string }] }[];
+      decks: { id: string; name: string; category: string }[];
+    };
+    const [failed, retried] = result.deckWrites.map((write) => write.args[1]);
+    expect(result.deckWrites).toHaveLength(2);
+    expect(retried).toEqual(failed);
+    expect(retried).toMatchObject({ name: "Orders 2026", category: "math" });
+    expect(result.decks.filter((deck) => deck.name === "Orders 2026")).toEqual([
+      expect.objectContaining({ id: retried!.id, category: "math" }),
+    ]);
+  });
+});
+
+test("PLAYWRIGHT-DECK-IMPORT-22 The card preview follows the chosen display format", async ({ page }) => {
+  const preview = page.getByRole("region", { name: "Review import" });
+  const format = page.getByLabel("Display format");
+  const code = preview.locator("code[data-language]");
+  await test.step("Given: a Python back side previewed with the Default format", async () => {
+    await launch(page, "import");
+    await page
+      .getByLabel("Upload a csv file")
+      .setInputFiles(csvFile('front,"def draft():\n    return 42",,key-1', "order.csv"));
+    await expect(preview.getByText("uniqueKey: key-1", { exact: true })).toBeVisible();
+    await expect(format).toHaveValue("");
+    await expect(code).toHaveCount(0);
+  });
+  await test.step("When: python is chosen as the display format", async () => {
+    await format.selectOption("python");
+  });
+  await test.step("Then: the back side is highlighted as Python and nothing is saved", async () => {
+    await expect(code).toHaveAttribute("data-language", "python");
+    await expect(preview.locator(".hljs-title")).toHaveText("draft");
+    expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
   });
 });
 
@@ -1322,7 +1468,7 @@ test("PLAYWRIGHT-DECK-EDIT-07 Keep editing preserves a draft and a later discard
 }) => {
   await test.step("Given: an unsaved deck name", async () => {
     await launch(page, "edit");
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Unsaved deck");
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Unsaved deck");
   });
   await test.step("When: leaving is requested and cancelled", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
@@ -1332,7 +1478,7 @@ test("PLAYWRIGHT-DECK-EDIT-07 Keep editing preserves a draft and a later discard
       .click();
   });
   await test.step("Then: the draft stays in the same editor", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Unsaved deck");
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Unsaved deck");
   });
   await test.step("When: a second leave attempt discards the changes", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
@@ -1560,7 +1706,7 @@ for (const example of [
   },
 ]) {
   for (const account of ["anonymous", "linked"]) {
-    test(`PLAYWRIGHT-DECK-IMPORT-03 PLAYWRIGHT-DECK-IMPORT-05 Full example selection and import: ${example.label}, ${account}`, async ({
+    test(`PLAYWRIGHT-DECK-IMPORT-03 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-21 Full example selection and import: ${example.label}, ${account}`, async ({
       page,
     }) => {
       await test.step("Given: the selected account can preview built-in examples", async () => {
@@ -1589,6 +1735,7 @@ for (const example of [
       });
       await test.step("Then: all previewed rows retain both sides and keys before saving", async () => {
         await expect(page.getByRole("heading", { name: "Review import", exact: true })).toBeVisible();
+        await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(example.file);
         await expect(page.getByText(`${example.count} valid`, { exact: true })).toBeVisible();
         for (const row of parsed.data.slice(0, 3))
           await expect(page.getByText(`uniqueKey: ${row[3]}`, { exact: true })).toBeVisible();
@@ -1701,7 +1848,7 @@ test("PLAYWRIGHT-DECK-LIST-24 Arrow navigation can execute Edit without transien
     await page.keyboard.press("Enter");
   });
   await test.step("Then: the selected deck editor opens", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(otherName);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(otherName);
   });
 });
 

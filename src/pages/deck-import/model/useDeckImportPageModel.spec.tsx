@@ -26,9 +26,10 @@ vi.mock("@/entities/card", async (original) => ({
   createCard: vi.fn(),
 }));
 
+const settings = { name: "Imported deck", category: "" };
 const csv = (name = "deck.csv") => new File(["front,back,tag,key"], name, { type: "text/csv" });
 
-describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 DECK-IMPORT-03 DECK-IMPORT-04 DECK-IMPORT-05 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04]", () => {
+describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 DECK-IMPORT-03 DECK-IMPORT-04 DECK-IMPORT-05 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-18 PLAYWRIGHT-DECK-IMPORT-20]", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     vi.clearAllMocks();
@@ -83,7 +84,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
       });
       // Then: Verify the expected result in the assertions below.
       await waitFor(() => expect(controls.navigate).toHaveBeenCalled());
-      expect(createDeck).toHaveBeenCalledWith(uid, expect.objectContaining({ name: "deck.csv" }));
+      expect(createDeck).toHaveBeenCalledWith(uid, expect.objectContaining({ name: "deck", category: "" }));
       expect(createCard).toHaveBeenCalledWith(uid, expect.objectContaining({ frontText: "front" }));
     }
   );
@@ -107,7 +108,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     // Then: Verify the expected result in the assertions below.
     expect(decks).toHaveLength(2);
     expect(new Set(decks.map((deck) => deck.id)).size).toBe(2);
-    expect(decks.every((deck) => deck.name === "same.csv")).toBe(true);
+    expect(decks.every((deck) => deck.name === "same")).toBe(true);
     expect(cards).toHaveLength(2);
     expect(new Set(cards.map((card) => card.id)).size).toBe(2);
     for (const deck of decks) {
@@ -182,7 +183,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     // When: Exercise `selectDeckImportFile` with the prepared inputs.
     await selectDeckImportFile(new File(["front,back"], "invalid.csv"));
     // Then: Verify the expected result in the assertions below.
-    expect(await importDeckPreview()).toBe(false);
+    expect(await importDeckPreview(settings)).toBe(false);
     expect(createDeck).not.toHaveBeenCalled();
   });
 
@@ -192,12 +193,39 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     await selectDeckImportFile(csv());
     vi.mocked(createCard).mockRejectedValueOnce(new Error("local save failed"));
     // Then: Verify the expected result in the assertions below.
-    expect(await importDeckPreview()).toBe(false);
+    expect(await importDeckPreview(settings)).toBe(false);
     const firstDeck = vi.mocked(createDeck).mock.calls[0]?.slice(0, 2);
     const firstCards = vi.mocked(createCard).mock.calls[0]?.slice(0, 2);
-    expect(await importDeckPreview()).toBe(true);
+    expect(await importDeckPreview(settings)).toBe(true);
     expect(vi.mocked(createDeck).mock.calls[1]?.slice(0, 2)).toEqual(firstDeck);
     expect(vi.mocked(createCard).mock.calls[1]?.slice(0, 2)).toEqual(firstCards);
+  });
+
+  it("keeps submitted settings for a retry after leaving and re-entering the page", async () => {
+    // Given: order.csv is previewed with edited settings, and its first Card save fails.
+    vi.mocked(createCard).mockRejectedValueOnce(new Error("local save failed"));
+    const view = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(csv("order.csv")));
+    expect(view.result.current.form.getValues()).toEqual({ name: "order", category: "" });
+    act(() => {
+      view.result.current.form.setValue("name", "Orders");
+      view.result.current.form.setValue("category", "python");
+    });
+    // When: the import fails and the page is left and re-entered.
+    await actAsync(() => view.result.current.importPreview());
+    await waitFor(() => expect(view.result.current.view.pending).toBe(false));
+    view.unmount();
+    const { result } = renderHook(useDeckImportPageModel);
+    // Then: the re-entered form shows the submitted settings.
+    expect(result.current.form.getValues()).toEqual({ name: "Orders", category: "python" });
+    // When: the import is retried.
+    await actAsync(() => result.current.importPreview());
+    // Then: both attempts save the same Deck with the submitted settings.
+    await waitFor(() => expect(controls.navigate).toHaveBeenCalledOnce());
+    const [failed, retried] = vi.mocked(createDeck).mock.calls.map(([, deck]) => deck);
+    expect(retried).toEqual(failed);
+    expect(retried).toMatchObject({ name: "Orders", category: "python" });
+    expect(getDecks()).toEqual([expect.objectContaining({ id: retried!.id, name: "Orders" })]);
   });
 
   it("does not import a selection prepared by another account", async () => {
@@ -206,7 +234,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     await selectDeckImportFile(csv());
     controls.uid = "another-uid";
     // Then: Verify the expected result in the assertions below.
-    expect(await importDeckPreview()).toBe(false);
+    expect(await importDeckPreview(settings)).toBe(false);
     expect(createDeck).not.toHaveBeenCalled();
   });
 
@@ -224,7 +252,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
       await selectDeckImportFile(csv());
     });
     // When: Exercise `act` with the prepared inputs.
-    act(() => view.result.current.importPreview());
+    await actAsync(() => view.result.current.importPreview());
     // Then: Verify the expected result in the assertions below.
     await waitFor(() => expect(createCard).toHaveBeenCalledOnce());
     // When: Exercise `view.unmount` with the prepared inputs.

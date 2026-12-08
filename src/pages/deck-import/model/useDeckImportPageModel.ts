@@ -1,10 +1,11 @@
+import type * as React from "react";
 import { useEffect, useRef } from "react";
+import { useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
-import { useKey } from "react-use";
 
 import { useCards } from "@/entities/card";
-import { useDecks } from "@/entities/deck";
+import { CATEGORY, useDecks } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { routes } from "@/shared/router";
@@ -18,12 +19,15 @@ import { useDeckImportState } from "./queries/useDeckImportState";
 import { getDeckImportExamples } from "./queries/getDeckImportExamples";
 import { resetDeckImportSelection } from "./actions/resetDeckImportSelection";
 import { completeDeckImport } from "./actions/completeDeckImport";
+import { useDeckImportShortcuts } from "./actions/useDeckImportShortcuts";
 import { deckImportStore } from "./store";
+import { useDeckImportFormState } from "./useDeckImportFormState";
 
 const examples = getDeckImportExamples();
 
 export function useDeckImportPageModel() {
-  const view = useDeckImportState();
+  const form = useDeckImportFormState();
+  const view = useDeckImportState(useWatch({ control: form.control, name: "category" }));
   const preferences = usePreferences();
   const navigate = useNavigate();
   const isMounted = useMountedGuard();
@@ -33,14 +37,15 @@ export function useDeckImportPageModel() {
   const pendingImport = useStore(deckImportStore, (state) =>
     state.status === "importing" && state.source.kind === "selected" ? state.source.preparedImport : undefined
   );
-  useKey("t", () => void navigate(routes.deckList.to()));
-  useKey("s", () => void navigate(routes.settings.to()));
+  useDeckImportShortcuts();
 
-  const importPreview = (): void => {
-    if (view.pending) return;
-    initiatedHere.current = true;
-    void importDeckPreviewAction();
-  };
+  // react-hooks/refs rejects passing the ref-writing callback to handleSubmit during render, so bind it per event.
+  const importPreview = (event?: React.BaseSyntheticEvent) =>
+    form.handleSubmit((settings) => {
+      if (view.pending) return;
+      initiatedHere.current = true;
+      void importDeckPreviewAction(settings);
+    })(event);
   useEffect(() => {
     if (!completeDeckImport()) return;
     if (initiatedHere.current && isMounted()) void navigate(routes.deckList.to());
@@ -51,6 +56,8 @@ export function useDeckImportPageModel() {
     dark: preferences.appearance.darkMode,
     selectFile: (file: File) => void selectDeckImportFile(file),
     chooseAgain: resetDeckImportSelection,
+    form,
+    categories: CATEGORY,
     importPreview,
     examples,
     selectExample: (id: DeckImportExampleId) => void selectDeckImportExample(id),

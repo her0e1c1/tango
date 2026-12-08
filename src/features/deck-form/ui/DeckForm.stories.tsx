@@ -8,7 +8,8 @@ import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 import * as fixture from "@/storybook/fixture";
 import { Button } from "@/shared/ui/button";
 
-import { DeckForm, type DeckFormFields } from "./DeckForm";
+import type { DeckFormFields } from "./DeckBasicFields";
+import { DeckForm } from "./DeckForm";
 
 interface DeckFormStoryProps {
   deck: Deck;

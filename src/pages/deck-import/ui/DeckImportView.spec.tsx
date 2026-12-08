@@ -10,7 +10,7 @@ import { deckImportExamples } from "../lib/examples";
 import { DeckImportView, type DeckImportViewProps } from "./DeckImportView";
 
 const preview = {
-  deckName: "deck.csv",
+  fileName: "deck.csv",
   analysis: {
     rows: [{ rowNumber: 1, card: { frontText: "front", backText: "back", tags: ["tag"], uniqueKey: "key-1" } }],
     skippedRows: [2],

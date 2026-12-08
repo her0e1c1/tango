@@ -19,13 +19,13 @@ A deck groups flashcards. From the deck list, users can manage decks and browse 
 
 Preconditions: baseline. Define ``const name = `Verify ${Date.now()}`;`` and `const renamed = name + " renamed";`.
 
-- **Create.** `await page.goto("/"); await page.getByRole("button", { name: "Add", exact: true }).click(); await page.getByRole("menuitem", { name: "Create deck" }).click(); await page.getByRole("textbox", { name: "Name", exact: true }).fill(name); await page.getByRole("button", { name: "Create deck", exact: true }).click();` A status reads ``Created deck “${name}”.``, the URL is `/deck/<id>`, and `0 cards` shows.
+- **Create.** `await page.goto("/"); await page.getByRole("button", { name: "Add", exact: true }).click(); await page.getByRole("menuitem", { name: "Create deck" }).click(); await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(name); await page.getByRole("button", { name: "Create deck", exact: true }).click();` A status reads ``Created deck “${name}”.``, the URL is `/deck/<id>`, and `0 cards` shows.
 - **Persist.** `await page.goto("/"); await page.reload();` Exactly one button `Open cards in ${name}` exists.
 - **Side effect.** After the reload, check `(await listDocuments("deck")).filter((d) => d.fields.name?.stringValue === name)`.
   The result is empty while anonymous and has one item when signed in.
-- **Direct entry.** `await page.goto("/deck/new");` The `Name` textbox is shown.
-- **Edit.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${name}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Name", exact: true }).fill(renamed); await page.getByRole("combobox", { name: "Display format" }).selectOption("typescript"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated deck “${renamed}”.``.
-- **Persist edit.** `` await page.goto("/"); await page.reload(); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); `` The `Name` textbox holds `renamed` and the `Display format` combobox holds `typescript`.
+- **Direct entry.** `await page.goto("/deck/new");` The `Deck name` textbox is shown.
+- **Edit.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${name}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(renamed); await page.getByRole("combobox", { name: "Display format" }).selectOption("typescript"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated deck “${renamed}”.``.
+- **Persist edit.** `` await page.goto("/"); await page.reload(); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); `` The `Deck name` textbox holds `renamed` and the `Display format` combobox holds `typescript`.
 - **Delete.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete deck?" }).getByRole("button", { name: "Delete deck" }).click(); `` A status reads ``Deleted deck “${renamed}”.``; after reload the deck is gone.
 
 ## Gotchas

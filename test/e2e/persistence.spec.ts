@@ -241,7 +241,7 @@ test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async
   await test.step("When: Edit and save the local deck name", async () => {
     await page.getByRole("button", { name: `Open actions for ${deck.name}` }).click();
     await page.getByRole("menuitem", { name: "Edit" }).click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(updatedName);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(updatedName);
     await page.getByRole("button", { name: "Save changes" }).click();
   });
   await test.step("Then: Local saving returns to the deck list", async () => {

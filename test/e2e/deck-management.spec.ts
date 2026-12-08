@@ -35,7 +35,7 @@ test("DECK-MANAGEMENT-05 creates one empty remote Deck without a local duplicate
   await test.step("When: Enter a new deck name and category", async () => {
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await page.getByRole("menuitem", { name: "Create deck" }).click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(name);
     await page.getByRole("combobox").selectOption(category);
   });
   await test.step("Then: Legacy settings are not offered", async () => {
@@ -89,7 +89,7 @@ test("DECK-MANAGEMENT-05 creates one empty remote Deck without a local duplicate
     await page.getByRole("menuitem", { name: "Edit" }).click();
   });
   await test.step("Then: Its saved name and category are restored", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(name);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(name);
     await expect(page.getByRole("combobox")).toHaveValue(category);
     await expect(page.getByRole("checkbox", { name: "Convert line breaks", includeHidden: true })).toHaveCount(0);
   });
@@ -111,7 +111,7 @@ test("DECK-MANAGEMENT-07 creates one empty local-only Deck without a remote dupl
   await test.step("When: Enter a new deck name and category", async () => {
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await page.getByRole("menuitem", { name: "Create deck" }).click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(name);
     await page.getByRole("combobox").selectOption(category);
   });
   await test.step("Then: No per-deck storage mode is offered", async () => {
@@ -174,7 +174,7 @@ test("DECK-MANAGEMENT-01 persists edited fields across reload without changing l
   await test.step("When: Edit its name and category", async () => {
     await page.getByRole("button", { name: `Open actions for ${deck.name}` }).click();
     await page.getByRole("menuitem", { name: "Edit" }).click();
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(updatedName);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(updatedName);
     await page.getByRole("combobox").selectOption("typescript");
   });
   await test.step("Then: Legacy settings are not offered for editing", async () => {
@@ -194,7 +194,7 @@ test("DECK-MANAGEMENT-01 persists edited fields across reload without changing l
     await page.getByRole("menuitem", { name: "Edit" }).click();
   });
   await test.step("Then: Edited fields persist while legacy settings and cards stay intact", async () => {
-    await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(updatedName);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(updatedName);
     await expect(page.getByRole("combobox")).toHaveValue("typescript");
     await expect(page.getByRole("checkbox", { name: "Convert line breaks", includeHidden: true })).toHaveCount(0);
 
@@ -258,7 +258,7 @@ test("DECK-MANAGEMENT-08 keeps an anonymous Deck deleted across an immediate rel
     const name = `${namespace.caseId} deleted deck`;
     await fixture.apply(page);
     await page.goto("/deck/new");
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(name);
     await page.getByRole("button", { name: "Create deck" }).click();
     await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
     await page.goto("/");
@@ -298,7 +298,7 @@ test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the
     await page.getByRole("menuitem", { name: "Create deck" }).click();
     const fault = await failNextFirestoreWrite(page, { collection: "deck" });
     allowExpectedFirestoreWriteFailure(browserErrors);
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(name);
     await page.getByRole("combobox").selectOption(category);
     return { fault };
   });

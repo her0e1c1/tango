@@ -8,7 +8,7 @@ export async function createAnonymousDeck(page: Page) {
   const second = { id: "", frontText: "local second", backText: "local second answer" };
   const cards = [first, second];
   await page.goto("/deck/new");
-  await page.getByRole("textbox", { name: "Name" }).fill(deck.name);
+  await page.getByRole("textbox", { name: "Deck name" }).fill(deck.name);
   await page.getByRole("button", { name: "Create deck", exact: true }).click();
   await expect(page).toHaveURL(/\/deck\/(?!new$)[^/]+$/);
   deck.id = decodeURIComponent(new URL(page.url()).pathname.split("/").at(-1) ?? "");

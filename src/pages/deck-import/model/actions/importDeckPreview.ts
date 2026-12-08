@@ -1,17 +1,22 @@
 import { getAuthUid } from "@/entities/auth";
+import type { DeckFormFields } from "@/features/deck-form";
 import { showToast } from "@/shared/ui/toast";
 import { importFailureKey } from "../../lib/importFailure";
 import { executePreparedDeckImport } from "./executePreparedDeckImport";
 import { deckImportStore } from "../store";
 
-export async function importDeckPreview(): Promise<boolean> {
-  const { status, source } = deckImportStore.getState();
-  if (status !== "idle" || source.kind !== "selected" || source.preparedImport === undefined) return false;
+export async function importDeckPreview(settings: DeckFormFields): Promise<boolean> {
+  const { status, source: selection } = deckImportStore.getState();
+  if (status !== "idle" || selection.kind !== "selected" || selection.preparedImport === undefined) return false;
 
   const uid = getAuthUid();
-  deckImportStore.setState({ status: "importing" });
+  // The destination ID stays fixed, so a retry with edited settings overwrites the same Deck.
+  const { destination } = selection.preparedImport;
+  const preparedImport = { ...selection.preparedImport, destination: { ...destination, ...settings } };
+  const source = { ...selection, preparedImport };
+  deckImportStore.setState({ status: "importing", source });
   try {
-    await executePreparedDeckImport(source.preparedImport);
+    await executePreparedDeckImport(preparedImport);
     if (getAuthUid() !== uid) {
       if (deckImportStore.getState().source === source)
         deckImportStore.setState({ status: "idle", source: { kind: "empty" } });

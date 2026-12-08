@@ -24,6 +24,7 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
   const rows = [row];
 
   const file = (name: string) => new File(["front,back,tag,key-1"], name, { type: "text/csv" });
+  const settings = { name: "Imported deck", category: "" };
 
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
@@ -47,13 +48,13 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
       // Then: Verify the expected result in the assertions below.
       expect(parseCsv).not.toHaveBeenCalled();
       expect(deckImportStore.getState()).toMatchObject({ status: "idle", source: { kind: "error" } });
-      expect(await importDeckPreview()).toBe(false);
+      expect(await importDeckPreview(settings)).toBe(false);
       expect(createDeck).not.toHaveBeenCalled();
       expect(createCard).not.toHaveBeenCalled();
       // When: Exercise `selectDeckImportFile` with the prepared inputs.
       await selectDeckImportFile(file("recovered.csv"));
       // Then: Verify the expected result in the assertions below.
-      expect(await importDeckPreview()).toBe(true);
+      expect(await importDeckPreview(settings)).toBe(true);
     }
   );
 
@@ -73,9 +74,9 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     // Then: Verify the expected result in the assertions below.
     expect(createDeck).not.toHaveBeenCalled();
     expect(createCard).not.toHaveBeenCalled();
-    await expect(importDeckPreview()).resolves.toBe(true);
+    await expect(importDeckPreview(settings)).resolves.toBe(true);
 
-    expect(createDeck).toHaveBeenCalledWith("uid", { id: "deck", name: "deck.csv" });
+    expect(createDeck).toHaveBeenCalledWith("uid", { id: "deck", ...settings });
     expect(createCard).toHaveBeenCalledWith("uid", { ...row.card, id: "card", deckId: "deck" });
   });
 
@@ -86,7 +87,7 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     vi.mocked(createDeck).mockReturnValueOnce(pending.promise);
     vi.mocked(showToast).mockClear();
     // When: Exercise `importDeckPreview` with the prepared inputs.
-    const result = importDeckPreview();
+    const result = importDeckPreview(settings);
     vi.mocked(getAuthUid).mockReturnValue("next-user");
     if (outcome === "failure") pending.reject(new Error("denied"));
     else pending.resolve();
@@ -97,7 +98,7 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     // When: Exercise `selectDeckImportFile` with the prepared inputs.
     await selectDeckImportFile(file("new-account.csv"));
     // Then: Verify the expected result in the assertions below.
-    await expect(importDeckPreview()).resolves.toBe(true);
+    await expect(importDeckPreview(settings)).resolves.toBe(true);
   });
 
   it.each(["success", "failure"])(
@@ -121,7 +122,7 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
 
       // Then: Verify the expected result in the assertions below.
       expect(deckImportStore.getState()).toMatchObject({ status: "idle", source: { kind: "empty" } });
-      await expect(importDeckPreview()).resolves.toBe(false);
+      await expect(importDeckPreview(settings)).resolves.toBe(false);
       expect(createDeck).not.toHaveBeenCalled();
       expect(createCard).not.toHaveBeenCalled();
 
@@ -130,10 +131,10 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
       // Then: Verify the expected result in the assertions below.
       expect(deckImportStore.getState()).toMatchObject({
         status: "idle",
-        source: { kind: "selected", preview: { deckName: "new-account.csv" } },
+        source: { kind: "selected", preview: { fileName: "new-account.csv" } },
       });
-      await expect(importDeckPreview()).resolves.toBe(true);
-      expect(createDeck).toHaveBeenCalledWith("next-user", expect.objectContaining({ name: "new-account.csv" }));
+      await expect(importDeckPreview(settings)).resolves.toBe(true);
+      expect(createDeck).toHaveBeenCalledWith("next-user", expect.objectContaining(settings));
       expect(createCard).toHaveBeenCalledWith("next-user", expect.objectContaining({ frontText: "front" }));
     }
   );
@@ -146,9 +147,9 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     // When: Exercise `selectDeckImportFile` with the prepared inputs.
     await selectDeckImportFile(file("local.csv"));
     // Then: Verify the expected result in the assertions below.
-    await expect(importDeckPreview()).resolves.toBe(true);
+    await expect(importDeckPreview(settings)).resolves.toBe(true);
 
-    expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "local-deck", name: "local.csv" });
+    expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "local-deck", ...settings });
     expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "local-card", deckId: "local-deck" });
   });
 
@@ -158,9 +159,9 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     // When: Exercise `selectDeckImportFile` with the prepared inputs.
     await selectDeckImportFile(file("guest.csv"));
     // Then: Verify the expected result in the assertions below.
-    await expect(importDeckPreview()).resolves.toBe(true);
+    await expect(importDeckPreview(settings)).resolves.toBe(true);
 
-    expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "deck", name: "guest.csv" });
+    expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "deck", ...settings });
     expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "card", deckId: "deck" });
   });
 });

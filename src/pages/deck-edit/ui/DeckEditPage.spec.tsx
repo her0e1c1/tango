@@ -91,7 +91,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Deck name" })).toBeVisible();
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Deck name");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
     expect(screen.getByRole("button", { name: "tango" })).toBeVisible();
   });
 
@@ -109,7 +109,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     });
 
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Delayed deck");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Delayed deck");
   });
 
   it("resets page-owned state when navigating to a different Deck", async () => {
@@ -133,14 +133,14 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     render(<RouterProvider router={router} />);
 
     // When: Exercise `userEvent.clear` with the prepared inputs.
-    await userEvent.clear(screen.getByRole("textbox", { name: "Name" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Unsaved name");
+    await userEvent.clear(screen.getByRole("textbox", { name: "Deck name" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Unsaved name");
 
     await userEvent.click(screen.getByRole("link", { name: "Next deck" }));
     await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
 
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Next deck");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Next deck");
     expect(screen.queryByRole("alertdialog", { name: "Discard unsaved changes?" })).not.toBeInTheDocument();
   });
 
@@ -152,8 +152,8 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     expect(screen.queryByText("More settings")).not.toBeInTheDocument();
 
     // When: Exercise `userEvent.clear` with the prepared inputs.
-    await userEvent.clear(screen.getByRole("textbox", { name: "Name" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Saved deck");
+    await userEvent.clear(screen.getByRole("textbox", { name: "Deck name" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Saved deck");
     await userEvent.selectOptions(screen.getByRole("combobox"), "math");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -181,7 +181,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
   it("blocks cancellation while the Deck form is dirty", async () => {
     // Given: Prepare `name` and any shared test state below.
     renderPage();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, "Unsaved deck");
@@ -206,7 +206,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     mocks.skipDeckWrite = true;
     mocks.remoteDeck = createRemoteDeck({ id: deckId, name: "Deck name" });
     const view = renderPage();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, "Submitted deck");
@@ -256,7 +256,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
   it("shows navigation confirmation above an open deletion dialog", async () => {
     // Given: Prepare `view`, `name` and any shared test state below.
     const view = renderPage();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, "Unsaved deck");
@@ -296,8 +296,8 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     expect(screen.getByRole("heading", { level: 1, name: "Deck name" })).toBeVisible();
 
     // When: Exercise `userEvent.clear` with the prepared inputs.
-    await userEvent.clear(screen.getByRole("textbox", { name: "Name" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Unsaved before deletion");
+    await userEvent.clear(screen.getByRole("textbox", { name: "Deck name" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Unsaved before deletion");
     await userEvent.click(screen.getByRole("button", { name: "Delete deck" }));
     await userEvent.click(
       within(screen.getByRole("alertdialog", { name: "Delete deck?" })).getByRole("button", { name: "Delete deck" })

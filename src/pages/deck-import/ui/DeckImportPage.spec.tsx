@@ -222,10 +222,10 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
 
   it("saves a reviewed local CSV before navigating to the Deck list", async () => {
     // Given: Prepare `name` and any shared test state below.
-    const name = "page-behavior-import.csv";
+    const name = "page-behavior-import";
     renderPage();
 
-    await selectLocalFile(name, "saved back");
+    await selectLocalFile(`${name}.csv`, "saved back");
 
     expect(screen.getByText("1 valid")).toBeVisible();
     expect(screen.queryByRole("heading", { level: 1, name: "Deck list destination" })).not.toBeInTheDocument();
@@ -241,9 +241,9 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
 
   it("shows a failed save in place and retries the same import", async () => {
     // Given: Prepare `name` and any shared test state below.
-    const name = "page-behavior-retry.csv";
+    const name = "page-behavior-retry";
     renderPage();
-    await selectLocalFile(name, "retry back");
+    await selectLocalFile(`${name}.csv`, "retry back");
     controls.nextMutationError = new Error("card mutation failed");
 
     // When: Exercise `userEvent.click` with the prepared inputs.

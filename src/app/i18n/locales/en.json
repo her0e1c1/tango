@@ -235,7 +235,7 @@
       "title": "Create deck"
     },
     "basic": {
-      "name": "Name",
+      "name": "Deck name",
       "category": "Display format",
       "required": "Required",
       "defaultFormat": "Default",
@@ -623,13 +623,11 @@
     },
     "file": {
       "title": "Choose what to import",
-      "nameHelp": "The file name becomes the deck name.",
       "replace": "Choose another CSV",
       "chooseAgain": "Choose file or example"
     },
     "preview": {
       "title": "Review import",
-      "deck": "Deck:",
       "validation": "Validation",
       "valid_one": "{{count}} valid",
       "valid_other": "{{count}} valid",
