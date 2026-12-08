@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FirebaseError } from "firebase/app";
 import type { User } from "firebase/auth";
 import { appI18n } from "@/app/i18n/instance";
 import { replaceAuthSession } from "@/entities/auth";
@@ -72,9 +73,10 @@ export function prepareRetry() {
   io.signInWithGoogle = async () => user;
   io.signOutCurrentUser = async () => undefined;
 }
-export function finishAuth(value: { operation: "in" | "out"; failure?: boolean }) {
+export function finishAuth(value: { operation: "in" | "out"; failure?: boolean; code?: string }) {
   const pending = value.operation === "in" ? signIn : signOut;
-  if (value.failure) pending.reject(new Error("Authentication failed"));
+  if (value.code !== undefined) pending.reject(new FirebaseError(value.code, "Authentication failed"));
+  else if (value.failure) pending.reject(new Error("Authentication failed"));
   else if (value.operation === "in") signIn.resolve(user);
   else signOut.resolve();
 }
@@ -111,8 +113,10 @@ function scenarioLanguage(params: URLSearchParams, variant: string): LanguagePre
 
 function prepareAuthResponses(params: URLSearchParams): void {
   const mode = params.get("mode");
+  const code = params.get("code");
   let attempts = 0;
   io.signInWithGoogle = async () => {
+    if (code !== null) throw new FirebaseError(code, "Google sign-in failed");
     if (mode === "retry" && attempts++ === 0) throw new Error("Authentication failed");
     if (mode === "failure") throw new Error("Authentication failed");
     if (mode === "pending") return signIn.promise;

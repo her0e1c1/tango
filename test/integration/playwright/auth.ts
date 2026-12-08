@@ -7,6 +7,8 @@ export {
   getAuthSession,
   getAuthUid,
   replaceAuthSession,
+  getGoogleSignInFailure,
+  type GoogleSignInFailure,
 } from "../../../src/entities/auth";
 
 export const signInWithGoogle: typeof io.signInWithGoogle = (...args) => {

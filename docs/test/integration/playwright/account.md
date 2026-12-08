@@ -402,7 +402,7 @@ Then:
 
 <a id="playwright-account-19"></a>
 
-### PLAYWRIGHT-ACCOUNT-19 [TODO] ログインをキャンセルしても匿名のデータを表示する
+### PLAYWRIGHT-ACCOUNT-19 ログインをキャンセルしても匿名のデータを表示する
 
 カテゴリ: `interaction`
 
@@ -528,7 +528,7 @@ Then:
 
 <a id="playwright-account-26"></a>
 
-### PLAYWRIGHT-ACCOUNT-26 [TODO] ログイン失敗後も匿名のデータを表示する
+### PLAYWRIGHT-ACCOUNT-26 ログイン失敗後も匿名のデータを表示する
 
 カテゴリ: `interaction`
 
@@ -559,7 +559,8 @@ Given:
 - 匿名アカウントの Account 画面を表示している。認証先は次のいずれかの失敗を返し、同じ匿名認証状態を保持する。
   - ブラウザーがポップアップをブロックした `auth/popup-blocked`
   - 通信に失敗した `auth/network-request-failed`
-- すべての失敗を英語で表示する。日本語では、ポップアップのブロックと通信の失敗を独立した例とする。
+  - ブラウザーがオフラインのときのその他の失敗 `auth/internal-error`。オフラインでは Google のログイン用スクリプトを読み込めず、Firebase はこのコードを返す。
+- すべての失敗を英語で表示する。日本語では、ポップアップのブロックと通信の失敗を独立した例とする。オフライン時の失敗は通信の失敗と同じ通知を使う。
 - その他の失敗の通知は PLAYWRIGHT-ACCOUNT-26 で検証する。
 
 When:
@@ -570,5 +571,5 @@ Then:
 
 - 待機を解除し、原因に対応するエラー通知を表示する。
   - ポップアップのブロック: 英語は「Unable to sign in. Allow popups for Tango in your browser and try again.」、日本語は「ログインできません。ブラウザーで Tango のポップアップを許可してください。」
-  - 通信の失敗: 英語は「Unable to sign in. Check your connection and try again.」、日本語は「ログインできません。接続を確認して再試行してください。」
+  - 通信の失敗とオフライン時の失敗: 英語は「Unable to sign in. Check your connection and try again.」、日本語は「ログインできません。接続を確認して再試行してください。」
 - 匿名状態の表示を保ち、ログインを再試行できる。
