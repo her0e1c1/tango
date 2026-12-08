@@ -1,7 +1,10 @@
 import type React from "react";
+import { useId } from "react";
+import { AiOutlinePlayCircle } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
+import { SettingsRow, SettingsSection, Slider, Switch } from "@/shared/ui/forms";
 
 export interface StudySessionStartProps {
   deckName: string;
@@ -9,17 +12,100 @@ export interface StudySessionStartProps {
   cardsLength: number;
   disabled?: boolean;
   filterSlot?: React.ReactNode;
+  optionsSlot?: React.ReactNode;
   onClickStart?: () => void;
 }
+
+export interface StudySessionOptionsProps {
+  shuffled: boolean;
+  maxNumberOfCardsToLearn: number;
+  maxNumberOfCardsToLearnLimits: { min: number; max: number };
+  useCardInterval: boolean;
+  onShuffledChange: (shuffled: boolean) => void;
+  onMaxNumberOfCardsToLearnChange: (maxNumberOfCardsToLearn: number) => void;
+  onUseCardIntervalChange: (useCardInterval: boolean) => void;
+}
+
+// Labels, help and icon reuse the Settings Study section so both screens name the same shared preferences.
+export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) => {
+  const { t } = useTranslation();
+  const idPrefix = useId();
+  const inputIds = {
+    shuffled: `${idPrefix}-shuffle-cards`,
+    maxNumberOfCardsToLearn: `${idPrefix}-maximum-cards`,
+    useCardInterval: `${idPrefix}-use-card-interval`,
+  };
+  const allMatchingCards = props.maxNumberOfCardsToLearn === 0;
+
+  return (
+    <SettingsSection
+      title={t("studyStart.options.title")}
+      description={t("studyStart.options.sharedNote")}
+      icon={<AiOutlinePlayCircle />}
+    >
+      <SettingsRow
+        inputId={inputIds.shuffled}
+        label={t("settings.study.shuffleCards.label")}
+        description={t("settings.study.shuffleCards.help")}
+      >
+        <Switch
+          id={inputIds.shuffled}
+          aria-describedby={`${inputIds.shuffled}-description`}
+          checked={props.shuffled}
+          onChange={(event) => props.onShuffledChange(event.target.checked)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.maxNumberOfCardsToLearn}
+        label={t("settings.study.maximumCards.label")}
+        description={t("settings.study.maximumCards.help")}
+        controlPosition="second-row"
+      >
+        <div className="flex w-full items-center gap-2">
+          <Slider
+            id={inputIds.maxNumberOfCardsToLearn}
+            aria-describedby={`${inputIds.maxNumberOfCardsToLearn}-description`}
+            aria-valuetext={
+              allMatchingCards
+                ? t("settings.study.maximumCards.allMatching")
+                : t("settings.study.maximumCards.value", { count: props.maxNumberOfCardsToLearn })
+            }
+            min={props.maxNumberOfCardsToLearnLimits.min}
+            max={props.maxNumberOfCardsToLearnLimits.max}
+            value={String(props.maxNumberOfCardsToLearn)}
+            onChange={(event) => props.onMaxNumberOfCardsToLearnChange(event.target.valueAsNumber)}
+          />
+          <span className="min-w-10 shrink-0 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
+            {allMatchingCards ? t("settings.study.maximumCards.allMatching") : props.maxNumberOfCardsToLearn}
+          </span>
+        </div>
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.useCardInterval}
+        label={t("settings.study.respectReviewSchedule.label")}
+        description={t("settings.study.respectReviewSchedule.help")}
+      >
+        <Switch
+          id={inputIds.useCardInterval}
+          aria-describedby={`${inputIds.useCardInterval}-description`}
+          checked={props.useCardInterval}
+          onChange={(event) => props.onUseCardIntervalChange(event.target.checked)}
+        />
+      </SettingsRow>
+    </SettingsSection>
+  );
+};
 
 export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
   const { t } = useTranslation();
   const sessionCardsLength =
     props.maxNumberOfCardsToLearn <= 0 ? props.cardsLength : Math.min(props.cardsLength, props.maxNumberOfCardsToLearn);
   const hasCards = props.cardsLength > 0;
-  const matchingCopy = hasCards
-    ? t("studyStart.matchingCards", { count: props.cardsLength })
-    : t("studyStart.noMatchingCards");
+  const matchingCopy = !hasCards
+    ? t("studyStart.noMatchingCards")
+    : sessionCardsLength < props.cardsLength
+      ? t("studyStart.limitedCards", { max: sessionCardsLength, matching: props.cardsLength })
+      : t("studyStart.matchingCards", { count: props.cardsLength });
   const sessionCardCount = t("studyStart.cardCount", { count: sessionCardsLength });
 
   return (
@@ -30,9 +116,12 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
         <p className="mt-2 text-body text-ink-muted">{t("studyStart.description")}</p>
       </header>
       <div className="grid items-start gap-section-gap lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
-        <section aria-label={t("studyStart.filtersAria")} className="min-w-0 lg:col-start-1 lg:row-start-1">
-          {props.filterSlot}
-        </section>
+        <div className="min-w-0 space-y-section-gap lg:col-start-1 lg:row-start-1">
+          <section aria-label={t("studyStart.filtersAria")} className="min-w-0">
+            {props.filterSlot}
+          </section>
+          {props.optionsSlot}
+        </div>
         {/* One responsive summary keeps live updates and keyboard focus attached to a single CTA. */}
         <section
           aria-labelledby="study-session-summary"

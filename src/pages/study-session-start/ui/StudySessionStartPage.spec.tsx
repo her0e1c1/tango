@@ -39,7 +39,9 @@ vi.mock("@/entities/deck", async (importOriginal) => ({
   useDeck: () => mocks.deck ?? undefined,
   getDecks: () => (mocks.deck === null ? [] : [mocks.deck]),
 }));
-vi.mock("@/entities/preference", () => ({
+vi.mock("@/entities/preference", async (importOriginal) => ({
+  studyPreferencesLimits: (await importOriginal<typeof import("@/entities/preference")>()).studyPreferencesLimits,
+  updatePreferences: vi.fn(),
   usePreferences: () => mocks.preferences,
   getPreferences: () => mocks.preferences,
   setDarkMode: mocks.setDarkMode,

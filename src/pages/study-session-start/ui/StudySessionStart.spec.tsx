@@ -23,13 +23,14 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
 };
 
 describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 StudySessionStart", () => {
-  it("shows deck context, capped session size, matching count, and filters", async () => {
+  it("shows deck context, capped session size, the limit, and filters", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderView();
 
     expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "24 cards in this session" })).toBeVisible();
-    expect(screen.getByText("123 cards match your filters.")).toBeVisible();
+    expect(screen.getByText("Maximum cards: 24 of 123.")).toBeVisible();
+    expect(screen.queryByText("123 cards match your filters.")).not.toBeInTheDocument();
     expect(screen.getByText("Filter controls")).toBeVisible();
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
 

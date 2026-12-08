@@ -5,8 +5,24 @@ import type { Deck } from "@/entities/deck";
 import { DeckFilterForm } from "@/features/deck-filter";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
+import { useStudySessionOptionsModel } from "../model/useStudySessionOptionsModel";
 import { useStudySessionStartPageModel, useStudySessionStartRouteModel } from "../model/useStudySessionStartPageModel";
-import { StudySessionStart } from "./StudySessionStart";
+import { StudySessionOptions, StudySessionStart } from "./StudySessionStart";
+
+const StudySessionOptionsSection: React.FC = () => {
+  const model = useStudySessionOptionsModel();
+  return (
+    <StudySessionOptions
+      shuffled={model.shuffled}
+      maxNumberOfCardsToLearn={model.maxNumberOfCardsToLearn}
+      maxNumberOfCardsToLearnLimits={model.maxNumberOfCardsToLearnLimits}
+      useCardInterval={model.useCardInterval}
+      onShuffledChange={model.setShuffled}
+      onMaxNumberOfCardsToLearnChange={model.setMaxNumberOfCardsToLearn}
+      onUseCardIntervalChange={model.setUseCardInterval}
+    />
+  );
+};
 
 const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
   const model = useStudySessionStartPageModel(deck);
@@ -26,6 +42,7 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
             tags={model.tags}
           />
         }
+        optionsSlot={<StudySessionOptionsSection />}
       />
     </AppLayout>
   );

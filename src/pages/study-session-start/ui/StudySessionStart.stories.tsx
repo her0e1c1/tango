@@ -4,9 +4,10 @@ import { fn } from "storybook/test";
 
 import * as fixture from "@/storybook/fixture";
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
+import { studyPreferencesLimits } from "@/entities/preference";
 import { DeckFilterForm } from "@/features/deck-filter";
 
-import { StudySessionStart } from "./StudySessionStart";
+import { StudySessionOptions, StudySessionStart } from "./StudySessionStart";
 
 const Filters: React.FC<{
   initialSelectedTags: string[];
@@ -31,6 +32,24 @@ const filters = (selectedTags: string[] = [], tagAndFilter = false, tags: readon
   <Filters initialSelectedTags={selectedTags} initialTagAndFilter={tagAndFilter} tags={tags} />
 );
 
+const Options: React.FC<{ maxNumberOfCardsToLearn: number }> = (props) => {
+  const [shuffled, setShuffled] = React.useState(false);
+  const [maxNumberOfCardsToLearn, setMaxNumberOfCardsToLearn] = React.useState(props.maxNumberOfCardsToLearn);
+  const [useCardInterval, setUseCardInterval] = React.useState(false);
+
+  return (
+    <StudySessionOptions
+      shuffled={shuffled}
+      maxNumberOfCardsToLearn={maxNumberOfCardsToLearn}
+      maxNumberOfCardsToLearnLimits={studyPreferencesLimits.maxNumberOfCardsToLearn}
+      useCardInterval={useCardInterval}
+      onShuffledChange={setShuffled}
+      onMaxNumberOfCardsToLearnChange={setMaxNumberOfCardsToLearn}
+      onUseCardIntervalChange={setUseCardInterval}
+    />
+  );
+};
+
 // Given: Story args and parameters define the render scenarios below.
 // When: Storybook renders each exported variant and runs its play when present.
 // Then: Assertions are in the relevant plays; rendering alone adds no behavioral checks.
@@ -45,6 +64,7 @@ const meta = {
     maxNumberOfCardsToLearn: 24,
     cardsLength: 123,
     filterSlot: filters(),
+    optionsSlot: <Options maxNumberOfCardsToLearn={24} />,
     onClickStart: fn(),
   },
 } satisfies Meta<typeof StudySessionStart>;
@@ -61,6 +81,7 @@ export const ManyCardsAndCombinedFilters: Story = {
     cardsLength: 1247,
     maxNumberOfCardsToLearn: 0,
     filterSlot: filters([...fixture.tags.toolong.slice(0, 12)], true, fixture.tags.toolong),
+    optionsSlot: <Options maxNumberOfCardsToLearn={0} />,
   },
 };
 export const DisabledStart: Story = {

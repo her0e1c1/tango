@@ -248,7 +248,7 @@ for (const [id, variant] of [
       if (variant === "start-retry") {
         await expect(page.getByRole("alert")).toHaveText(/Unable to save/);
         await expect(page.getByRole("button", { name: "Start 5 cards", exact: true })).toBeEnabled();
-        await expect(page.getByRole("slider")).toHaveCount(0);
+        await expect(page.getByRole("slider", { name: "Study progress" })).toHaveCount(0);
         await page.getByRole("button", { name: "Start 5 cards", exact: true }).click();
       }
       await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
