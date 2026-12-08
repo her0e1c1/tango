@@ -89,6 +89,8 @@
     "toast": {
       "signInSuccess": "ログインしました。",
       "signInFailure": "ログインできません。",
+      "signInPopupBlocked": "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+      "signInNetworkFailure": "ログインできません。接続を確認して再試行してください。",
       "signOutSuccess": "ログアウトしました。",
       "signOutFailure": "ログアウトできません。未同期の変更がある場合は、再接続して同期後にもう一度お試しください。"
     }

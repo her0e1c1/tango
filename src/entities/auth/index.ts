@@ -1,4 +1,4 @@
 export { useAuthSession, useAuth } from "./model/hooks";
-export { signInWithGoogle } from "./api/signInWithGoogle";
+export { getGoogleSignInFailure, signInWithGoogle, type GoogleSignInFailure } from "./api/signInWithGoogle";
 export { signOutCurrentUser } from "./api/signOutCurrentUser";
 export { authSessionStore, getAuthSession, getAuthUid, replaceAuthSession } from "./model/store";

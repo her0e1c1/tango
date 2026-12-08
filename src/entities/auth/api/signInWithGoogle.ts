@@ -3,6 +3,22 @@ import { GoogleAuthProvider, linkWithPopup, signInWithCredential, type User, typ
 
 import { auth } from "@/shared/firebase";
 
+/** Why a Google sign-in attempt ended without a signed-in user. */
+export type GoogleSignInFailure = "cancelled" | "popupBlocked" | "network" | "unknown";
+
+const failuresByCode: Readonly<Partial<Record<string, GoogleSignInFailure>>> = {
+  // The user closed the popup, declined Google's consent screen, or a newer popup request replaced this one.
+  "auth/popup-closed-by-user": "cancelled",
+  "auth/user-cancelled": "cancelled",
+  "auth/cancelled-popup-request": "cancelled",
+  "auth/popup-blocked": "popupBlocked",
+  "auth/network-request-failed": "network",
+};
+
+/** Classifies an error thrown by `signInWithGoogle`. */
+export const getGoogleSignInFailure = (error: unknown): GoogleSignInFailure =>
+  (error instanceof FirebaseError ? failuresByCode[error.code] : undefined) ?? "unknown";
+
 export const signInWithGoogle = async (): Promise<User> => {
   const { currentUser } = auth;
   if (!currentUser?.isAnonymous) throw new Error("Anonymous user is required before Google sign-in");

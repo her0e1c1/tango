@@ -70,14 +70,55 @@ test("ACCOUNT-01 Google linking retains the anonymous UID and announces the link
   });
 });
 
-test("ACCOUNT-02 A closed Google popup can be retried successfully", async ({ fixture, page, namespace }) => {
-  await test.step("Given: A failed Google sign-in leaves sign-in available", async () => {
+test("ACCOUNT-18 Closing the Google popup ends sign-in silently and a retry succeeds", async ({
+  fixture,
+  page,
+  namespace,
+}) => {
+  await test.step("Given: An anonymous account opens the Account page", async () => {
     await fixture.apply(page, { auth: false });
     await page.goto("/account");
+    await expect(page.getByText("Anonymous account")).toBeVisible();
+  });
+
+  await test.step("When: Close the Google popup without signing in", async () => {
     await closeGooglePopup(page);
+  });
+
+  await test.step("Then: End sign-in without an error", async () => {
     // Firebase polls for user-closed popups with a randomized delay of up to ten seconds.
-    await expect(page.getByRole("alert")).toContainText("Unable to sign in.", { timeout: 12_000 });
-    await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeEnabled({ timeout: 12_000 });
+    // Toasts close after 4 s, before the default 5 s timeout, so the absence check must give up sooner to catch one.
+    await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1_000 });
+  });
+
+  await test.step("When: Retry Google sign-in successfully", async () => {
+    await completeGooglePopup(page, namespace.uid);
+  });
+
+  await test.step("Then: Announce success and the linked account", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Signed in." })).toBeVisible();
+    await expect(page.getByText("Signed in with Google")).toBeVisible();
+  });
+});
+
+test("ACCOUNT-02 A failed Google sign-in can be retried successfully", async ({
+  browserErrors,
+  context,
+  fixture,
+  page,
+  namespace,
+}) => {
+  await test.step("Given: A failed Google sign-in leaves sign-in available", async () => {
+    browserErrors.allow(/console error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED/u);
+    await fixture.apply(page, { auth: false });
+    await page.goto("/account");
+    await expect(page.getByText("Anonymous account")).toBeVisible();
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Sign in with Google", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Unable to sign in.");
+    await context.setOffline(false);
+    await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeEnabled();
   });
 
   await test.step("When: Retry Google sign-in successfully", async () => {
