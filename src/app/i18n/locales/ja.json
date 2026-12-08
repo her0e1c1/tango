@@ -437,6 +437,8 @@
     "matchingCards_one": "フィルターに一致するカードは{{count}}枚です。",
     "matchingCards_other": "フィルターに一致するカードは{{count}}枚です。",
     "noMatchingCards": "フィルターに一致するカードはありません。",
+    "noCards": "この端末に保持中のカードはありません。",
+    "nextReview": "次回の復習は{{date}}です。",
     "limitedCards": "最大カード数により、{{matching}}枚中{{max}}枚です。",
     "options": {
       "title": "学習オプション",

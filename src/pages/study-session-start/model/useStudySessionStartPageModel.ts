@@ -50,6 +50,8 @@ export function useStudySessionStartPageModel(deck: Deck) {
     deckName: deck.name,
     maxNumberOfCardsToLearn: state.maxNumberOfCardsToLearn,
     cardsLength: state.cardsLength,
+    hasHeldCards: state.hasHeldCards,
+    nextDueAt: state.nextDueAt,
     tags: state.tags,
     filter: filter.values,
     saving,

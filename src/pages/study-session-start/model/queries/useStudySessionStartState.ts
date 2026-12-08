@@ -9,7 +9,7 @@ export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValu
   const preferences = usePreferences();
   const { cards: deckCards, tags } = useCardsByDeckId(deckId);
 
-  const { cards } = useDeadlineQuery(selectStudyCardsWithDeadline, [
+  const { cards, nextDueAt } = useDeadlineQuery(selectStudyCardsWithDeadline, [
     deckCards,
     filter,
     preferences.study.useCardInterval,
@@ -18,6 +18,8 @@ export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValu
   return {
     maxNumberOfCardsToLearn: preferences.study.maxNumberOfCardsToLearn,
     cardsLength: cards.length,
+    hasHeldCards: deckCards.length > 0,
+    nextDueAt,
     tags,
   };
 };

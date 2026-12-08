@@ -33,6 +33,8 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
         deckName={model.deckName}
         maxNumberOfCardsToLearn={model.maxNumberOfCardsToLearn}
         cardsLength={model.cardsLength}
+        hasHeldCards={model.hasHeldCards}
+        nextDueAt={model.nextDueAt}
         disabled={model.saving}
         onClickStart={model.start}
         filterSlot={
