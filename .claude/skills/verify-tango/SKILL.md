@@ -105,8 +105,10 @@ Linking keeps the anonymous UID, and the profile stays signed in for later drive
 ## Evidence
 
 Each drive writes `~/.cache/tango-verify/<run-id>/evidence/<scenario>-<timestamp>/` with `NN-<step>.png`,
-`NN-<step>.aria.yml` (includes the URL), `log.txt`, a copy of the scenario, and `trace.zip`.
-Report that path, and look at the screenshots before claiming success.
+`NN-<step>.aria.yml` (includes the URL), `log.txt`, a copy of the scenario, `trace.zip`, and `report.html`.
+`report.html` is the human-facing result: one self-contained page with the verdict, commit, failure and browser errors,
+the scenario, and each step's URL and screenshot. Look at it before claiming success, and hand it to the user. Name each
+step after what it proves (`card saved after reload`), not the action (`click save`), so the report reads as claims.
 
 Proof standards:
 

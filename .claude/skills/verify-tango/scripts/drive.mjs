@@ -1,6 +1,7 @@
 // Runs one scenario file against a launched instance and records evidence. Invoked by `control.sh drive`.
 // The scenario default-exports `async ({ page, expect, step, listDocuments }) => {}`.
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { basename, join } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -44,16 +45,20 @@ context.on("weberror", (webError) => {
 const page = context.pages()[0] ?? (await context.newPage());
 await context.tracing.start({ screenshots: true, snapshots: true });
 
-let count = 0;
+const steps = [];
+let currentStep;
 const capture = async (label) => {
-  const stem = join(evidence, `${String(++count).padStart(2, "0")}-${label.replace(/[^a-z0-9]+/gi, "-")}`);
+  const stem = join(evidence, `${String(steps.length + 1).padStart(2, "0")}-${label.replace(/[^a-z0-9]+/gi, "-")}`);
   await page.screenshot({ path: `${stem}.png` });
   writeFileSync(`${stem}.aria.yml`, `url: ${page.url()}\n${await page.locator("body").ariaSnapshot()}\n`);
+  steps.push({ label, url: page.url(), png: `${stem}.png` });
 };
 const step = async (label, action) => {
   log(`STEP ${label}`);
+  currentStep = label;
   const result = await action();
   await capture(label);
+  currentStep = undefined;
   return result;
 };
 // Read-only view of the emulator; the owner token bypasses Rules so absent documents are really absent.
@@ -94,5 +99,33 @@ for (const error of errors) log(error);
 // Checked after shutdown so late write rejections still fail the run.
 if (errors.length > 0) failure ??= new Error("unexpected browser errors");
 log(failure ? `FAIL ${failure.message}` : "PASS");
+writeReport();
+log(`REPORT ${join(evidence, "report.html")}`);
 log(`EVIDENCE ${evidence}`);
 process.exitCode = failure ? 1 : 0;
+
+// One self-contained page, screenshots inlined, so a reviewer can open or attach a single file.
+function writeReport() {
+  const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const head = execFileSync("git", ["log", "-1", "--format=%h %s"], { encoding: "utf8" }).trim();
+  const dirty = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim() !== "";
+  const verdict = failure ? "FAIL" : "PASS";
+  const problems = [
+    ...(failure ? [`${currentStep ? `Step "${currentStep}" failed: ` : ""}${failure.message}`] : []),
+    ...errors,
+  ];
+  const figures = steps.map(({ label, url, png }, index) => `<section>
+<h2>${index + 1}. ${escape(label)}</h2><p><code>${escape(url)}</code></p>
+<img alt="${escape(label)}" src="data:image/png;base64,${readFileSync(png).toString("base64")}">
+</section>`);
+  writeFileSync(join(evidence, "report.html"), `<!doctype html><meta charset="utf-8">
+<title>${verdict} ${escape(name)}</title>
+<style>body{font:15px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem}
+.PASS{color:#0a7a2f}.FAIL{color:#b3261e}img{width:100%;border:1px solid #ccc}pre{white-space:pre-wrap}</style>
+<h1 class="${verdict}">${verdict}: ${escape(name)}</h1>
+<p>Commit <code>${escape(head)}</code>${dirty ? " with uncommitted changes" : ""} · ${new Date().toISOString()} · ${steps.length} steps</p>
+${problems.length ? `<pre class="FAIL">${problems.map(escape).join("\n")}</pre>` : ""}
+<details><summary>Scenario</summary><pre>${escape(readFileSync(scenarioPath, "utf8"))}</pre></details>
+${figures.join("\n")}
+`);
+}
