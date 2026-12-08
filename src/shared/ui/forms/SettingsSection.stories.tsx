@@ -4,9 +4,8 @@ import { useState } from "react";
 import { AiOutlineEye } from "react-icons/ai";
 
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
-import { Switch } from "@/shared/ui/forms";
-
 import { SettingsRow, SettingsSection, type SettingsSectionProps } from "./SettingsSection";
+import { Switch } from "./Switch";
 
 const inputId = "storybook-show-swipe-controls";
 
@@ -37,7 +36,7 @@ const SettingsSectionStory = (args: SettingsSectionProps) => {
 };
 
 const meta = {
-  title: "Pages/Settings/SettingsSection",
+  title: "Shared/Forms/SettingsSection",
   component: SettingsSection,
   tags: ["autodocs"],
   parameters: { layout: "fullscreen" },

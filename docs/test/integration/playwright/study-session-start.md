@@ -24,6 +24,11 @@
 | PLAYWRIGHT-STUDY-SESSION-START-14 | interaction | 正常系 | [折りたたまれた学習タグを選ぶと自動保存する](#playwright-study-session-start-14) |
 | PLAYWRIGHT-STUDY-SESSION-START-15 | interaction | 正常系 | [対象0件では開始操作を無効にする](#playwright-study-session-start-15) |
 | PLAYWRIGHT-STUDY-SESSION-START-16 | interaction | 正常系 | [開いた開始画面で復習期限を越えると件数を更新する](#playwright-study-session-start-16) |
+| PLAYWRIGHT-STUDY-SESSION-START-17 | render | 正常系 | [現在の学習オプションを表示する](#playwright-study-session-start-17) |
+| PLAYWRIGHT-STUDY-SESSION-START-18 | interaction | 正常系 | [学習オプションの変更で開始前に件数を更新する](#playwright-study-session-start-18) |
+| PLAYWRIGHT-STUDY-SESSION-START-19 | interaction | 正常系 | [変更した学習オプションで開始し設定画面にも反映する](#playwright-study-session-start-19) |
+| PLAYWRIGHT-STUDY-SESSION-START-20 | render | 正常系 | [最大カード数で対象を絞ると上限を示す](#playwright-study-session-start-20) |
+| PLAYWRIGHT-STUDY-SESSION-START-21 | interaction | 正常系 | [320幅で学習オプションに到達でき開始操作を表示し続ける](#playwright-study-session-start-21) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -228,7 +233,7 @@ When:
 
 Then:
 
-- 待機中は学習画面へ進まず、重ねた操作で別の学習を作り始めない。成功後に対象学習の先頭へ進む。
+- 待機中は学習画面へ進まず、重ねた操作で別の学習を作り始めない。待機中は学習タグ・学習オプション・開始操作を変更できない。成功後に対象学習の先頭へ進む。
 
 <a id="playwright-study-session-start-11"></a>
 
@@ -350,3 +355,105 @@ Then:
 
 - 期限前は Start 1 card のままとなる。
 - 期限の分全体を越えると Start 2 cards を利用でき、開始すると期限を迎えた評価済み Card を先頭に表示する。
+
+<a id="playwright-study-session-start-17"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-17 現在の学習オプションを表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 設定はシャッフル ON、最大カード数2、復習スケジュールに従う OFF である。
+
+When:
+
+- 学習開始画面を開く。
+
+Then:
+
+- 学習オプションにシャッフル・最大カード数・復習スケジュールの現在値を表示し、すべての Deck に適用される設定であることを示す。
+
+<a id="playwright-study-session-start-18"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-18 学習オプションの変更で開始前に件数を更新する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習開始画面の Deck に、期限が過去の Card、期限が未来の Card、未評価 Card が1枚ずつある。最大カード数10、復習スケジュールに従う OFF で、3枚を対象として表示している。
+
+When:
+
+- 学習オプションで復習スケジュールに従うを ON にし、続けて最大カード数を1にする。
+
+Then:
+
+- 復習スケジュールに従う ON の後は未来期限の Card を除いた2枚を、最大カード数1の後は1枚を対象件数と開始操作に表示する。学習はまだ開始しない。
+
+<a id="playwright-study-session-start-19"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-19 変更した学習オプションで開始し設定画面にも反映する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- PLAYWRIGHT-STUDY-SESSION-START-18 と同じ Deck と設定で学習開始画面を開いており、開始の保存先は成功を返す。
+
+When:
+
+- 学習オプションでシャッフルと復習スケジュールに従うを ON、最大カード数を1にして開始し、その後に設定画面を開く。
+
+Then:
+
+- 始まった学習は期限が過去の Card 1枚だけを含む。設定画面はシャッフル ON、最大カード数1、復習スケジュールに従う ON を表示する。
+
+<a id="playwright-study-session-start-20"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-20 最大カード数で対象を絞ると上限を示す
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 学習タグに一致する Card が3枚あり、最大カード数は2である。
+
+When:
+
+- 学習開始画面を開く。
+
+Then:
+
+- 最大カード数で3枚中2枚に絞ったことを表示し、一致件数だけの案内は表示しない。
+
+<a id="playwright-study-session-start-21"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-21 320幅で学習オプションに到達でき開始操作を表示し続ける
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 320×568の画面で、学習タグに一致する3枚を最大カード数2で絞った学習開始画面を開く。操作は英語で確認し、文言が長く省略されやすい上限の案内は日本語でも確認する。
+- 学習開始画面の入力はチェックボックス・ラジオ・スイッチ・スライダーだけでテキスト入力がないため、ソフトウェアキーボード表示時の確認ケースは設けない。
+
+When:
+
+- 画面の末尾までスクロールし、学習オプションで復習スケジュールに従うを ON にする。
+
+Then:
+
+- 開始操作は常に画面内に表示し、上限の案内は省略されずに表示する。
+- 末尾までスクロールすると、3つの学習オプションはすべて固定表示のセッション概要より上にあり、操作した値が反映される。

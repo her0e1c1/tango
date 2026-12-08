@@ -153,7 +153,7 @@ describe("PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-STUDY-SESSION
       allMatching: "条件に一致するすべてのカード",
       single: "1枚",
       plural: "2枚",
-      help: "難易度・タグ・有効な復習スケジュール",
+      help: "タグと有効な復習スケジュール",
     },
   ])(
     "explains zero and preserves positive counts in $locale",

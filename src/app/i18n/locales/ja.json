@@ -437,6 +437,11 @@
     "matchingCards_one": "フィルターに一致するカードは{{count}}枚です。",
     "matchingCards_other": "フィルターに一致するカードは{{count}}枚です。",
     "noMatchingCards": "フィルターに一致するカードはありません。",
+    "limitedCards": "最大カード数により、{{matching}}枚中{{max}}枚です。",
+    "options": {
+      "title": "学習オプション",
+      "sharedNote": "設定画面と同じく、すべてのデッキに適用されます。"
+    },
     "start_one": "{{count}}枚で開始",
     "start_other": "{{count}}枚で開始",
     "deckNotFound": {
@@ -749,7 +754,7 @@
       },
       "maximumCards": {
         "label": "最大カード数",
-        "help": "新しい学習セッションのカード数を制限します。0 は、難易度・タグ・有効な復習スケジュールの条件に一致するすべてのカードを対象にします。",
+        "help": "新しい学習セッションのカード数を制限します。0 は、タグと有効な復習スケジュールの条件に一致するすべてのカードを対象にします。",
         "allMatching": "条件に一致するすべてのカード",
         "value_one": "{{count}}枚",
         "value_other": "{{count}}枚"

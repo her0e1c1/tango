@@ -5,8 +5,7 @@ import { type UseFormReturn, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import type { SettingsFormValues } from "../model/queries/getSettingsFormValues";
-import { SettingsRow, SettingsSection } from "./SettingsSection";
-import { Select, Slider, Switch } from "@/shared/ui/forms";
+import { Select, SettingsRow, SettingsSection, Slider, Switch } from "@/shared/ui/forms";
 
 const repositoryUrl = "https://github.com/her0e1c1/tango";
 

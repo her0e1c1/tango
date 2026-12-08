@@ -3047,6 +3047,171 @@ test.describe("settings study conditions", () => {
   });
 });
 
+test.describe("study start options", () => {
+  const options = (page: Page) => page.getByRole("region", { name: "Study options", exact: true });
+  const toggle = (checkbox: Locator) => checkbox.locator("xpath=parent::label").click();
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-17 shows the current shared study options", async ({ page }) => {
+    const fixture = createFixture("study-review-schedule");
+    await test.step("Given: Shuffle is on, Maximum cards is 2 and the review schedule is off", async () => {
+      await fixture.apply(page, {
+        preferences: { study: { shuffled: true, maxNumberOfCardsToLearn: 2, useCardInterval: false } },
+      });
+    });
+    await test.step("When: Open Study Start", async () => {
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+    });
+    await test.step("Then: Study options show each current value and that they apply to every deck", async () => {
+      const section = options(page);
+      await expect(section.getByText("These options apply to every deck, as in Settings.")).toBeVisible();
+      await expect(section.getByRole("checkbox", { name: "Shuffle cards" })).toBeChecked();
+      await expect(section.getByRole("slider", { name: "Maximum cards" })).toHaveValue("2");
+      await expect(section.getByRole("slider", { name: "Maximum cards" })).toHaveAttribute("aria-valuetext", "2 cards");
+      await expect(section.getByRole("checkbox", { name: "Respect review schedule" })).not.toBeChecked();
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-18 updates the counts when an option changes before Start", async ({ page }) => {
+    const fixture = createFixture("study-review-schedule");
+    await test.step("Given: Three cards match, one of them is scheduled for the future, and Maximum cards is 10", async () => {
+      await fixture.apply(page);
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+      await expect(page.getByRole("heading", { level: 2, name: "3 cards in this session" })).toBeVisible();
+    });
+    await test.step("When: Turn on Respect review schedule", async () => {
+      await toggle(options(page).getByRole("checkbox", { name: "Respect review schedule" }));
+    });
+    await test.step("Then: The future card leaves the counts", async () => {
+      await expect(page.getByRole("heading", { level: 2, name: "2 cards in this session" })).toBeVisible();
+      await expect(page.getByText("2 cards match your filters.", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start 2 cards" })).toBeEnabled();
+    });
+    await test.step("When: Lower Maximum cards to 1", async () => {
+      const slider = options(page).getByRole("slider", { name: "Maximum cards" });
+      await slider.press("Home");
+      await slider.press("ArrowRight");
+    });
+    await test.step("Then: The session count follows the maximum and no session has started", async () => {
+      await expect(page.getByRole("heading", { level: 2, name: "1 card in this session" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start 1 card" })).toBeEnabled();
+      expect(await readSession(page, fixture.user().uid, fixture.deck().id)).toBeUndefined();
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-19 starts with the changed options and shows them in Settings", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-review-schedule");
+    await test.step("Given: Study Start with every option at its fixture default", async () => {
+      await fixture.apply(page);
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+      await expect(page.getByRole("button", { name: "Start 3 cards" })).toBeEnabled();
+    });
+    await test.step("When: Turn on Shuffle and Respect review schedule, set Maximum cards to 1, and Start", async () => {
+      await toggle(options(page).getByRole("checkbox", { name: "Shuffle cards" }));
+      await toggle(options(page).getByRole("checkbox", { name: "Respect review schedule" }));
+      const slider = options(page).getByRole("slider", { name: "Maximum cards" });
+      await slider.press("Home");
+      await slider.press("ArrowRight");
+      await page.getByRole("button", { name: "Start 1 card" }).click();
+    });
+    await test.step("Then: The session holds only the oldest due card", async () => {
+      await expect(page.getByText(fixture.card("card-due").frontText, { exact: true })).toBeVisible();
+      expect((await readSession(page, fixture.user().uid, fixture.deck().id))?.cardOrderIds).toEqual([
+        fixture.card("card-due").id,
+      ]);
+    });
+    await test.step("When: Open Settings", async () => {
+      await goto(page, "/settings");
+    });
+    await test.step("Then: Settings shows the same option values", async () => {
+      await expect(page.getByRole("checkbox", { name: "Shuffle cards" })).toBeChecked();
+      await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("1");
+      await expect(page.getByRole("checkbox", { name: "Respect review schedule" })).toBeChecked();
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-20 explains the limit when Maximum cards limits the matching cards", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-filter");
+    await test.step("Given: Three cards match the filter and Maximum cards is 2", async () => {
+      await fixture.apply(page, { preferences: { study: { maxNumberOfCardsToLearn: 2 } } });
+    });
+    await test.step("When: Open Study Start", async () => {
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+    });
+    await test.step("Then: The summary names the limit instead of only the matching count", async () => {
+      await expect(page.getByText("Maximum cards: 2 of 3.", { exact: true })).toBeVisible();
+      await expect(page.getByText("3 cards match your filters.", { exact: true })).toHaveCount(0);
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-21 keeps the options reachable and Start visible at 320 pixels", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-filter");
+    const start = page.getByRole("button", { name: "Start 2 cards", exact: true });
+    const section = options(page);
+    const respectSwitch = section.getByRole("checkbox", { name: "Respect review schedule" });
+    const respectControl = respectSwitch.locator("xpath=parent::label");
+    await test.step("Given: A 320 by 568 viewport and a session limited to 2 of 3 matching cards", async () => {
+      await fixture.apply(page);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+      await expect(start).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("When: Scroll the page to its end with the mouse wheel", async () => {
+      await page.mouse.move(160, 190);
+      await page.mouse.wheel(0, 5000);
+    });
+    await test.step("Then: Every option is on screen above the fixed session summary and Start stays visible", async () => {
+      const summary = page.getByRole("region", { name: "2 cards in this session", exact: true });
+      // The summary is fixed over the viewport, so being in the viewport does not prove an option is uncovered.
+      await expect
+        .poll(async () => {
+          const [control, summaryBounds] = await Promise.all([respectControl.boundingBox(), summary.boundingBox()]);
+          return control !== null && summaryBounds !== null && control.y + control.height <= summaryBounds.y;
+        })
+        .toBe(true);
+      await expect(
+        section.getByRole("checkbox", { name: "Shuffle cards" }).locator("xpath=parent::label")
+      ).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(section.getByRole("slider", { name: "Maximum cards" })).toBeInViewport({ ratio: 1 });
+      await expect(respectControl).toBeInViewport({ ratio: 1 });
+      await expect(start).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("When: Turn on Respect review schedule", async () => {
+      await toggle(respectSwitch);
+    });
+    await test.step("Then: The option changes and Start stays visible", async () => {
+      await expect(respectSwitch).toBeChecked();
+      await expect(start).toBeInViewport({ ratio: 1 });
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-21 shows the whole Japanese limit message and Start at 320 pixels", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-filter");
+    await test.step("Given: A 320 by 568 viewport in Japanese and a session limited to 2 of 3 matching cards", async () => {
+      await fixture.apply(page, { preferences: { language: "ja" } });
+      await page.setViewportSize({ width: 320, height: 568 });
+    });
+    await test.step("When: Open Study Start", async () => {
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+    });
+    await test.step("Then: The long limit message is not clipped and Start is visible", async () => {
+      const limit = page.getByText("最大カード数により、3枚中2枚です。", { exact: true });
+      await expect(limit).toBeVisible();
+      expect(await limit.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+      await expect(page.getByRole("button", { name: "2枚で開始", exact: true })).toBeInViewport({ ratio: 1 });
+    });
+  });
+});
+
 test.describe("Native global error handling", () => {
   test.use({ fixedTime: false });
 

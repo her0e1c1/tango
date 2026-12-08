@@ -36,6 +36,7 @@
 | [Slider](./shared/slider.md) | `Shared/Forms/Slider` |
 | [Tag](./shared/tag.md) | `Shared/Forms/Tag` |
 | [Upload](./shared/upload.md) | `Shared/Forms/Upload` |
+| [SettingsSection / SettingsRow](./shared/settings-section.md) | `Shared/Forms/SettingsSection` |
 | [Code](./shared/code.md) | `Shared/Content/Code` |
 | [MathContent](./shared/math.md) | `Shared/Content/Math` |
 | [Style](./shared/style.md) | `Shared/Content/Style` |
@@ -92,7 +93,6 @@
 | [CardCreator](./pages/card-creator.md) | `Pages/Card Create/CardCreator` |
 | [CardEditor](./pages/card-editor.md) | `Pages/Card Edit/CardEditor` |
 | [SettingsForm](./pages/settings-form.md) | `Pages/Settings/SettingsForm` |
-| [SettingsSection / SettingsRow](./pages/settings-section.md) | `Pages/Settings/SettingsSection` |
 | [DeckImportView](./pages/deck-import-view.md) | `Pages/Deck Import/DeckImportView` |
 | [AccountView](./pages/account-view.md) | `Pages/Account/AccountView` |
 | [MemoryState](./pages/memory-state.md) | `Pages/CardView/MemoryState` |

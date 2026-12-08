@@ -437,6 +437,11 @@
     "matchingCards_one": "{{count}} card matches your filters.",
     "matchingCards_other": "{{count}} cards match your filters.",
     "noMatchingCards": "No cards match your filters.",
+    "limitedCards": "Maximum cards: {{max}} of {{matching}}.",
+    "options": {
+      "title": "Study options",
+      "sharedNote": "These options apply to every deck, as in Settings."
+    },
     "start_one": "Start {{count}} card",
     "start_other": "Start {{count}} cards",
     "deckNotFound": {

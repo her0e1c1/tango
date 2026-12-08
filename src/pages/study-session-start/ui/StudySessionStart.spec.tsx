@@ -22,14 +22,15 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
   return { ...view, onClickStart };
 };
 
-describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 StudySessionStart", () => {
-  it("shows deck context, capped session size, matching count, and filters", async () => {
+describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 StudySessionStart", () => {
+  it("shows deck context, capped session size, the limit, and filters", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderView();
 
     expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
     expect(screen.getByRole("heading", { level: 2, name: "24 cards in this session" })).toBeVisible();
-    expect(screen.getByText("123 cards match your filters.")).toBeVisible();
+    expect(screen.getByText("Maximum cards: 24 of 123.")).toBeVisible();
+    expect(screen.queryByText("123 cards match your filters.")).not.toBeInTheDocument();
     expect(screen.getByText("Filter controls")).toBeVisible();
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
 
@@ -48,13 +49,18 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     expect(screen.getByRole("button", { name: "Start 1 card" })).toBeVisible();
   });
 
-  it.each([0, -1])("uses all matching cards when the maximum is %i", (maxNumberOfCardsToLearn) => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `renderView` with the prepared inputs.
-    renderView({ maxNumberOfCardsToLearn, cardsLength: 123 });
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("button", { name: "Start 123 cards" })).toBeVisible();
-  });
+  it.each([0, -1, 123, 124])(
+    "uses all matching cards without a limit message when the maximum is %i",
+    (maxNumberOfCardsToLearn) => {
+      // Given: Use this case's inputs and any shared test setup.
+      // When: Exercise `renderView` with the prepared inputs.
+      renderView({ maxNumberOfCardsToLearn, cardsLength: 123 });
+      // Then: Verify the expected result in the assertions below.
+      expect(screen.getByRole("button", { name: "Start 123 cards" })).toBeVisible();
+      expect(screen.getByText("123 cards match your filters.")).toBeVisible();
+      expect(screen.queryByText(/^Maximum cards:/u)).not.toBeInTheDocument();
+    }
+  );
 
   it("explains and disables an empty session", () => {
     // Given: Use this case's inputs and any shared test setup.
