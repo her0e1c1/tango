@@ -6,5 +6,6 @@
 
 @import "tailwindcss";
 @import "./calm-focus.css";
+@import "../../shared/ui/forms/textControl.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -236,7 +236,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
         <Select
           ref={sortRef}
           id={sortId}
-          className="max-w-fit"
+          className="w-auto"
           value={props.sortOrder ?? "standard"}
           disabled={props.sortDisabled}
           onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
