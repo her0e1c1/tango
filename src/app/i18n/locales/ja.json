@@ -493,7 +493,10 @@
       "title": "学習完了",
       "summary_one": "対象カード: {{count}}枚",
       "summary_other": "対象カード: {{count}}枚",
-      "back": "デッキ一覧へ戻る"
+      "back": "デッキ一覧へ戻る",
+      "remaining": "残り: 復習 {{due}} 件 · 新規 {{new}} 件",
+      "nothingLeft": "今学習できるカードはありません。",
+      "studyNext": "続けて学習する"
     },
     "frontAria": "カードの表面テキスト",
     "toolbar": {
