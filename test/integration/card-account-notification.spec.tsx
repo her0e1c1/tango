@@ -14,7 +14,7 @@ import { submit } from "@/pages/card-edit/model/actions/submit";
 import { dismissToast } from "@/test/utils/toast";
 import { createCard, createDeck } from "@/test/factories";
 
-vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {}, isPersistentCacheUnavailable: () => false }));
 vi.mock("@/app/auth/lifecycle", () => ({ startAuthSession: () => () => undefined }));
 vi.mock("@/entities/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/auth")>()),

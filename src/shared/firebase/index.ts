@@ -4,9 +4,24 @@
  * instance.
  */
 
-import { initializeApp } from "firebase/app";
+import { initializeApp, onLog } from "firebase/app";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache } from "firebase/firestore";
+
+let persistentCacheUnavailable = false;
+// When the persistent cache cannot open, for example because another tab holds it, Firestore only logs this
+// warning and keeps going on a memory cache, so nothing written in this tab survives a reload.
+onLog(
+  ({ type, message }) => {
+    if (type === "@firebase/firestore" && message.includes("Falling back to memory cache")) {
+      persistentCacheUnavailable = true;
+    }
+  },
+  { level: "warn" }
+);
+
+/** Final once the first Firestore operation settles, because Firestore opens its cache for that operation. */
+export const isPersistentCacheUnavailable = () => persistentCacheUnavailable;
 
 const projectId = import.meta.env.VITE_PROJECT_ID;
 const apiKey = import.meta.env.VITE_WEB_API_KEY;
