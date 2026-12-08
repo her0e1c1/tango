@@ -3,21 +3,27 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
 import { CardView, FrontText } from "@/entities/card";
+import type { Deck } from "@/entities/deck";
 import { RouteFeedback } from "@/shared/ui/route-feedback";
 import { AppLayout } from "@/widgets/app-layout";
 
 import { useStudySessionPageModel } from "../model/useStudySessionPageModel";
 import { CardPlayer, CardOverlay } from "@/features/card-player";
 import { useStudySessionRouteModel } from "../model/useStudySessionRouteModel";
+import { useStudyCompletionModel } from "../model/useStudyCompletionModel";
 import { StudySaveControls } from "./StudySaveControls";
 import { StudyCompletion } from "./StudyCompletion";
 import { formatReviewInterval } from "./formatReviewInterval";
 
-const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
+const StudyCompletionContainer: React.FC<{ deck: Deck; cardCount: number }> = ({ deck, cardCount }) => {
+  const { next, back, studyNext } = useStudyCompletionModel(deck);
+  return <StudyCompletion cardCount={cardCount} next={next} onClickBack={back} onClickStudyNext={studyNext} />;
+};
+
+const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   const { t, i18n } = useTranslation();
   const {
     goBack,
-    finish,
     toggleViewMode,
     toggleShowViewMode,
     toggleShowHelp,
@@ -38,12 +44,12 @@ const StudySessionContainer: React.FC<{ deckId: string }> = ({ deckId }) => {
     swipeDown,
     swipeLeft,
     swipeRight,
-  } = useStudySessionPageModel(deckId);
+  } = useStudySessionPageModel(deck.id);
 
   if (pageState.completion != null) {
     return (
       <AppLayout showHeader>
-        <StudyCompletion cardCount={pageState.completion.cardCount} onClickBack={finish} />
+        <StudyCompletionContainer deck={deck} cardCount={pageState.completion.cardCount} />
       </AppLayout>
     );
   }
@@ -174,5 +180,5 @@ export const StudySessionPage: React.FC = () => {
   if (deck == null) return <RouteFeedback title={t("studySession.unavailable")} tone="not-found" />;
 
   // Study state belongs to one route Deck, so id changes start a fresh Page lifecycle.
-  return <StudySessionContainer key={deckId} deckId={deckId} />;
+  return <StudySessionContainer key={deckId} deck={deck} />;
 };

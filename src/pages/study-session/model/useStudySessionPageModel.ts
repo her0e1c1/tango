@@ -51,7 +51,6 @@ export function useStudySessionPageModel(deckId: DeckId) {
 
   return {
     goBack: () => void navigate(routes.deckList.to()),
-    finish: () => void navigate(routes.deckList.to(), { replace: true }),
     toggleViewMode,
     toggleShowViewMode,
     toggleShowHelp,

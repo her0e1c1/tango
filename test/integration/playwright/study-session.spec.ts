@@ -582,3 +582,88 @@ test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals when the shown card was ra
     await expectIntervals(page, ["1 min", "6 min", "2 days", "4 days"]);
   });
 });
+
+async function completeTwoCardSession(page: Page, variant: string) {
+  await open(page, "study", variant);
+  for (const front of ["Hello", "Second"]) {
+    await expect(page.getByRole("button", { name: front, exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  }
+  await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeFocused();
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-52 shows what remains and opens Study Start for the same deck by keyboard", async ({
+  page,
+}) => {
+  await test.step("Given: the schedule is on and the deck keeps one due, one new, and one soon-due card", async () => {
+    await completeTwoCardSession(page, "next-review");
+  });
+  await test.step("Then: the remaining due and new counts follow the deck list's counts", async () => {
+    await expect(page.getByText("Still to study: 1 due · 1 new", { exact: true })).toBeVisible();
+  });
+  await test.step("When: Tab past Back to deck list to Keep studying and press Enter", async () => {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Keep studying", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: Study Start for the same deck opens without starting a session", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck\/start$/u);
+    await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-53 updates the remaining counts when a card becomes due on the open screen", async ({
+  page,
+}) => {
+  await test.step("Given: the completion screen shows one due and one new card", async () => {
+    await completeTwoCardSession(page, "next-review");
+    await expect(page.getByText("Still to study: 1 due · 1 new", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the soon-due card's due time passes", async () => {
+    await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+    await page.clock.runFor(60_000);
+  });
+  await test.step("Then: the due count includes it", async () => {
+    await expect(page.getByText("Still to study: 2 due · 1 new", { exact: true })).toBeVisible();
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-54 says nothing remains and offers only the way back", async ({ page }) => {
+  await test.step("Given: the schedule is on and the session studied every card in the deck", async () => {
+    await completeTwoCardSession(page, "next-done");
+  });
+  await test.step("Then: the screen says nothing remains and hides Keep studying", async () => {
+    await expect(page.getByText("No cards left to study right now.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep studying", exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Still to study/u)).toHaveCount(0);
+  });
+  await test.step("When: Tab to Back to deck list and press Enter", async () => {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the deck list opens", async () => {
+    await expect(page).toHaveURL(/\/$/u);
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-55 offers Study Start without counts when the schedule is off", async ({ page }) => {
+  await test.step("Given: the schedule is off and the session studied both cards", async () => {
+    await completeTwoCardSession(page, "next-unscheduled");
+  });
+  await test.step("Then: neither remaining counts nor the nothing-left note appear", async () => {
+    await expect(page.getByText(/^Still to study/u)).toHaveCount(0);
+    await expect(page.getByText("No cards left to study right now.", { exact: true })).toHaveCount(0);
+  });
+  await test.step("When: select Keep studying", async () => {
+    await page.getByRole("button", { name: "Keep studying", exact: true }).click();
+  });
+  await test.step("Then: Study Start for the same deck can start both cards again", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck\/start$/u);
+    await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
+  });
+});

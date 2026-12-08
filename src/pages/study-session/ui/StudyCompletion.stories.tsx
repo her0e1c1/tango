@@ -14,7 +14,9 @@ const meta = {
   decorators: [withPageLayout],
   args: {
     cardCount: 12,
+    next: { status: "review", due: 3, new: 16 },
     onClickBack: () => undefined,
+    onClickStudyNext: () => undefined,
   },
 } satisfies Meta<typeof StudyCompletion>;
 
@@ -25,6 +27,14 @@ export const Default: Story = {};
 
 export const SingleCard: Story = {
   args: { cardCount: 1 },
+};
+
+export const WithoutReviewSchedule: Story = {
+  args: { next: { status: "study" } },
+};
+
+export const NothingLeft: Story = {
+  args: { next: { status: "done" } },
 };
 
 export const Mobile: Story = {

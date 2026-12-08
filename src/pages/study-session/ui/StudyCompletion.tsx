@@ -5,10 +5,13 @@ import { Button } from "@/shared/ui/button";
 
 export interface StudyCompletionProps {
   cardCount: number;
+  /** Review counts with the schedule on, eligible Cards with it off, or nothing left to study. */
+  next: { status: "review"; due: number; new: number } | { status: "study" } | { status: "done" };
   onClickBack: () => void;
+  onClickStudyNext: () => void;
 }
 
-export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, onClickBack }) => {
+export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, next, onClickBack, onClickStudyNext }) => {
   const { t } = useTranslation();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -29,9 +32,21 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, onClickBa
         {t("studySession.completion.title")}
       </h1>
       <p className="mt-3 text-body text-ink-muted">{t("studySession.completion.summary", { count: cardCount })}</p>
-      <Button className="mt-6" variant="primary" size="lg" onClick={onClickBack}>
-        {t("studySession.completion.back")}
-      </Button>
+      {/* Stays mounted so screen readers announce counts that change while the screen is open. */}
+      <p role="status" className="mt-1 text-body text-ink-muted">
+        {next.status === "review" ? t("studySession.completion.remaining", { due: next.due, new: next.new }) : null}
+        {next.status === "done" ? t("studySession.completion.nothingLeft") : null}
+      </p>
+      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <Button variant="primary" size="lg" onClick={onClickBack}>
+          {t("studySession.completion.back")}
+        </Button>
+        {next.status === "done" ? null : (
+          <Button variant="quiet" size="lg" onClick={onClickStudyNext}>
+            {t("studySession.completion.studyNext")}
+          </Button>
+        )}
+      </div>
     </section>
   );
 };

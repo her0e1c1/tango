@@ -1,5 +1,5 @@
 import { useAuth } from "@/entities/auth";
-import { useCards, classifyFsrsState } from "@/entities/card";
+import { useCards } from "@/entities/card";
 import { compareActiveDecks } from "./compareActiveDecks";
 import { groupDecksByStudyStatus } from "./groupDecksByStudyStatus";
 import { useStore } from "zustand";
@@ -7,28 +7,12 @@ import { useStore } from "zustand";
 import type { Card } from "@/entities/card";
 import { getStudyFilter, type Deck, type DeckId, useDecks } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
-import { selectStudyCardsWithDeadline, type StudySession, useStudySessions } from "@/entities/study-session";
+import { countReviewCards, type StudySession, useStudySessions } from "@/entities/study-session";
 import { useDeadlineQuery } from "@/shared/lib/useDeadlineQuery";
 
 import { deckListStore, type DeckListBootstrapStatus } from "../store";
 
 const compareDeckNames = (left: Deck, right: Deck): number => left.name.localeCompare(right.name);
-
-function summarizeDeck(cards: Card[], deck: Deck, now: number) {
-  const selected = selectStudyCardsWithDeadline(cards, getStudyFilter(deck), true, now);
-  let due = 0;
-  let newCount = 0;
-  let earliestDueAt: number | undefined;
-  for (const card of selected.cards) {
-    const timing = classifyFsrsState(card.fsrs, now);
-    if (timing.status === "new") newCount += 1;
-    else if (timing.status === "due") {
-      due += 1;
-      earliestDueAt = Math.min(earliestDueAt ?? timing.dueAt, timing.dueAt);
-    }
-  }
-  return { due, new: newCount, earliestDueAt, nextDueAt: selected.nextDueAt };
-}
 
 export type DeckListEmptyReason = "checking" | "error" | "confirmed-empty";
 
@@ -73,7 +57,7 @@ function buildDeckListSections(
   const totals = { due: 0, new: 0 };
   const buildItem = (deck: Deck) => {
     const deckCards = cardsByDeck.get(deck.id) ?? [];
-    const review = enabled ? summarizeDeck(deckCards, deck, now) : undefined;
+    const review = enabled ? countReviewCards(deckCards, getStudyFilter(deck), now) : undefined;
     if (review) {
       totals.due += review.due;
       totals.new += review.new;
