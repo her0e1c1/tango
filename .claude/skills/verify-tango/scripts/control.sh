@@ -103,7 +103,9 @@ drive() {
   doctor "$1"
   local scenario=$2
   [[ $scenario == /* ]] || die "scenario path must be absolute"
-  RUN_DIR=$run_dir APP_PORT=$app_port DB_PORT=$db_port mise x -- node "$repo/.claude/skills/verify-tango/scripts/drive.mjs" "$scenario"
+  # Provenance is read now because HEAD and the worktree may change before anyone reads the report.
+  RUN_DIR=$run_dir APP_PORT=$app_port DB_PORT=$db_port GIT_HEAD=$(git rev-parse HEAD) GIT_STATUS=$(git status --porcelain) \
+    mise x -- node "$repo/.claude/skills/verify-tango/scripts/drive.mjs" "$scenario"
 }
 
 cleanup() {

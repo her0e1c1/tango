@@ -105,8 +105,14 @@ Linking keeps the anonymous UID, and the profile stays signed in for later drive
 ## Evidence
 
 Each drive writes `~/.cache/tango-verify/<run-id>/evidence/<scenario>-<timestamp>/` with `NN-<step>.png`,
-`NN-<step>.aria.yml` (includes the URL), `log.txt`, a copy of the scenario, and `trace.zip`.
-Report that path, and look at the screenshots before claiming success.
+`NN-<step>.aria.yml` (includes the URL), `log.txt`, a copy of the scenario, `trace.zip`, and, pass or fail:
+
+- `report.html`: one self-contained page with the result, the HEAD SHA and uncommitted files at drive time, and every
+  step's URL, screenshot, and ARIA snapshot. Attach or publish it for PR reviewers.
+- `summary.md`: one line to paste into the PR's Verification section.
+
+Report that path, and look at the screenshots before claiming success. A report that lists uncommitted files proves no
+commit; commit first and drive again before citing it for a PR.
 
 Proof standards:
 
