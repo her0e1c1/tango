@@ -16,8 +16,11 @@ const failuresByCode: Readonly<Partial<Record<string, GoogleSignInFailure>>> = {
 };
 
 /** Classifies an error thrown by `signInWithGoogle`. */
-export const getGoogleSignInFailure = (error: unknown): GoogleSignInFailure =>
-  (error instanceof FirebaseError ? failuresByCode[error.code] : undefined) ?? "unknown";
+export const getGoogleSignInFailure = (error: unknown): GoogleSignInFailure => {
+  const failure = error instanceof FirebaseError ? failuresByCode[error.code] : undefined;
+  // Offline, Firebase cannot load Google's sign-in script and reports `auth/internal-error` instead of a network error.
+  return failure ?? (navigator.onLine ? "unknown" : "network");
+};
 
 export const signInWithGoogle = async (): Promise<User> => {
   const { currentUser } = auth;
