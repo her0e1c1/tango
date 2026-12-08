@@ -22,7 +22,7 @@ feature file as the recipe. Behavior contracts and their case IDs live in `docs/
 
 ## Features
 
-- [Decks](./decks.md): create, edit, and delete from the deck list.
+- [Decks](./decks.md): create, edit, delete, and browse cards from the deck list.
 - [Cards](./cards.md): add, edit, and delete cards in a deck.
 - [Study session](./study-session.md): start, rate, leave, continue, and review history.
 - [Deck import](./deck-import.md): CSV and sample import with preview.
