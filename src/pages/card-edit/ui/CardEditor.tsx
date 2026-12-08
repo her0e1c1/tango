@@ -1,23 +1,14 @@
 import type * as React from "react";
 import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
-import { type UseFormReturn, useFormState } from "react-hook-form";
+import { useFormState } from "react-hook-form";
 
 import type { CardId } from "@/entities/card";
-import { CardFields, type CardFormFields } from "@/features/card-form";
+import { CardFields, type CardFieldsProps } from "@/features/card-form";
 import { Button } from "@/shared/ui/button";
 
-export interface CardEditorProps {
+export interface CardEditorProps extends CardFieldsProps {
   cardInfo: { uniqueKey: string; id: CardId; createdAt?: number };
-  availableTags: readonly string[];
-  tagRowIds: readonly string[];
-  tagOptions: readonly string[];
-  onAddTag: () => void;
-  onRenameTag: (index: number, name: string, trim?: boolean) => void;
-  onRemoveTag: (index: number) => void;
-  onSelectTag: (tag: string, selected: boolean) => void;
-  preview: React.ReactNode;
-  form: UseFormReturn<CardFormFields>;
   pending?: boolean;
   onCancel: () => void;
   onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
@@ -27,20 +18,12 @@ const formatDate = (timestamp: number, locale: string): string => new Date(times
 
 export const CardEditor: React.FC<CardEditorProps> = ({
   cardInfo,
-  availableTags,
-  tagRowIds,
-  tagOptions,
-  onAddTag,
-  onRenameTag,
-  onRemoveTag,
-  onSelectTag,
-  preview,
-  form,
   pending = false,
   onCancel,
   onSubmit,
+  ...fieldProps
 }) => {
-  const { isSubmitting } = useFormState({ control: form.control });
+  const { isSubmitting } = useFormState({ control: fieldProps.form.control });
   const isSaving = isSubmitting || pending;
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -61,17 +44,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
       </header>
       <form className="w-full space-y-4" onSubmit={(event) => void onSubmit(event)}>
         <fieldset className="contents" disabled={isSaving}>
-          <CardFields
-            tagRowIds={tagRowIds}
-            tagOptions={tagOptions}
-            onAddTag={onAddTag}
-            onRenameTag={onRenameTag}
-            onRemoveTag={onRemoveTag}
-            onSelectTag={onSelectTag}
-            availableTags={availableTags}
-            preview={preview}
-            form={form}
-          />
+          <CardFields {...fieldProps} />
           <details className="border-t border-border text-caption">
             <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-ink">
               {t("cardForm.information.title")}

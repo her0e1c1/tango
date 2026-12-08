@@ -1,0 +1,8 @@
+{
+  "path": ["src", "scripts", ".storybook"],
+  "format": ["typescript", "tsx"],
+  "ignore": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx"],
+  "minTokens": 70,
+  "threshold": 0,
+  "gitignore": true
+}

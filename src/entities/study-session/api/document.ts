@@ -1,16 +1,14 @@
 import { Timestamp } from "firebase/firestore";
 import { z } from "zod";
 import { firestoreMetadataSchema, firestoreTimestampSchema } from "@/shared/api";
+import { cardOrderIdsSchema } from "../model/schema";
 import type { StudySession, StudySessionSnapshot } from "../model/types";
 
 const studySessionDocumentSchema = firestoreMetadataSchema
   .extend({
     uid: z.string().min(1),
     deckId: z.string().min(1),
-    cardOrderIds: z
-      .array(z.string().min(1))
-      .min(1)
-      .refine((ids) => new Set(ids).size === ids.length),
+    cardOrderIds: cardOrderIdsSchema,
     currentIndex: z.number().int().nonnegative(),
     startedAt: firestoreTimestampSchema,
     lastStudiedAt: z.number(),

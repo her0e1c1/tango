@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { type FieldError, type UseFormReturn, useController, useFormState } from "react-hook-form";
 import { AiOutlineExpandAlt, AiOutlineRight } from "react-icons/ai";
 
-import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
+import { useModalKeyboard } from "@/shared/lib/useModalKeyboard";
 import { Input, Tag, Textarea } from "@/shared/ui/forms";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
@@ -54,31 +54,10 @@ const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, childr
     };
   }, []);
 
-  const handleKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-    } else if (event.key === "Tab") {
-      const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []);
-      const [first] = focusable;
-      const last = focusable.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    }
+  useModalKeyboard(dialogRef, (event) => {
+    event.stopPropagation();
+    onClose();
   });
-
-  React.useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    dialog.addEventListener("keydown", handleKeyDown);
-    return () => dialog.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   return (
     <div
