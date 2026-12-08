@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { FirebaseError } from "firebase/app";
 import { linkWithPopup, signOut } from "firebase/auth";
 import { getI18n } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { replaceAuthSession } from "@/entities/auth";
@@ -274,6 +275,22 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 SETTINGS-04 AccountPage", () => {
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("alert")).toHaveTextContent("Unable to sign in.");
+  });
+
+  it("PLAYWRIGHT-ACCOUNT-27 explains an offline sign-in as a connection failure", async () => {
+    // Given: The browser is offline, so Firebase cannot load the Google sign-in script.
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    onTestFinished(() => onLine.mockRestore());
+    vi.mocked(linkWithPopup).mockRejectedValueOnce(new FirebaseError("auth/internal-error", "Script load failed"));
+    renderPage();
+
+    // When: The user selects Google sign-in.
+    await userEvent.click(screen.getByRole("button", { name: "Sign in with Google" }));
+
+    // Then: The notification asks the user to check the connection.
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to sign in. Check your connection and try again."
+    );
   });
 
   it("shows a sign-out failure that arrives after leaving the Account page", async () => {
