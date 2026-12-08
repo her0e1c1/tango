@@ -2,7 +2,7 @@ import type { StudyRating } from "@/entities/study-answer";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
+import { useModalKeyboard } from "@/shared/lib/useModalKeyboard";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
 type StudyHelpDialogControl =
@@ -119,38 +119,7 @@ export const StudyHelpDialog: React.FC<StudyHelpDialogProps> = (props) => {
     };
   }, [restoreTriggerFocus]);
 
-  const trapFocus = (event: KeyboardEvent) => {
-    const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []);
-    const [first] = focusable;
-    const last = focusable.at(-1);
-    if (first == null || last == null) {
-      event.preventDefault();
-      return;
-    }
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const handleKeyDownEvent = React.useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      props.onClose();
-    } else if (event.key === "Tab") {
-      trapFocus(event);
-    }
-  });
-
-  React.useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    dialog.addEventListener("keydown", handleKeyDownEvent);
-    return () => dialog.removeEventListener("keydown", handleKeyDownEvent);
-  }, []);
+  useModalKeyboard(dialogRef, props.onClose);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-canvas/75 px-shell-gutter py-6 backdrop-blur-sm">

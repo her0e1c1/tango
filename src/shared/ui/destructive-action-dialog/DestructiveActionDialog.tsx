@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { focusableElementSelector } from "../../lib/focusableElementSelector";
+import { useModalKeyboard } from "../../lib/useModalKeyboard";
 import { Button } from "../button";
 import { useToastModalFocusTarget } from "../toast";
 
@@ -45,48 +45,13 @@ export const DestructiveActionDialog: React.FC<DestructiveActionDialogProps> = (
     targetNameRef.current?.focus();
   }, [props.pending]);
 
-  const handleDialogTabKey = (event: KeyboardEvent) => {
-    const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []);
-    if (focusable.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    const [first] = focusable;
-    const last = focusable.at(-1);
-    if (first == null || last == null) return;
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   const handleCancel = () => {
     // A started deletion cannot be cancelled, even before its pending prop reaches this render.
     if (props.pending || confirmingRef.current) return;
     props.onCancel();
   };
 
-  const handleKeyDownEvent = React.useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      handleCancel();
-      return;
-    }
-    if (event.key === "Tab") {
-      handleDialogTabKey(event);
-    }
-  });
-
-  React.useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    dialog.addEventListener("keydown", handleKeyDownEvent);
-    return () => dialog.removeEventListener("keydown", handleKeyDownEvent);
-  }, []);
+  useModalKeyboard(dialogRef, handleCancel);
 
   const describedBy = `${targetId} ${descriptionId}`;
 

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { focusableElementSelector } from "../../lib/focusableElementSelector";
+import { useModalKeyboard } from "../../lib/useModalKeyboard";
 import { Button } from "../button";
 import { useToastModalFocusTarget } from "../toast";
 
@@ -37,35 +37,10 @@ export const NavigationGuardDialog: React.FC<NavigationGuardDialogProps> = ({
     };
   }, []);
 
-  const handleTabKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []);
-    const [first] = focusable;
-    const last = focusable.at(-1);
-    if (first == null || last == null) {
-      event.preventDefault();
-      return;
-    }
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onKeepEditing();
-    } else if (event.key === "Tab") {
-      handleTabKey(event);
-    }
-  };
+  useModalKeyboard(dialogRef, onKeepEditing);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-canvas/70 px-shell-gutter py-6">
-      {/* The alertdialog owns Escape and focus-trap keyboard handling. */}
       <div
         ref={dialogRef}
         role="alertdialog"
@@ -73,7 +48,6 @@ export const NavigationGuardDialog: React.FC<NavigationGuardDialogProps> = ({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         className="w-full max-w-reading rounded-surface border border-border bg-surface-elevated p-4 text-ink shadow-elevated sm:p-6"
-        onKeyDown={handleKeyDown}
       >
         <h2 id={titleId} className="text-title font-bold">
           {t("navigationGuard.title")}

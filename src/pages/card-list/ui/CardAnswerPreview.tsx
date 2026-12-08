@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
+import { trapTabFocus } from "@/shared/lib/trapTabFocus";
 import { Button } from "@/shared/ui/button";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
@@ -66,16 +67,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         (element.scrollHeight > element.clientHeight && /^(auto|scroll)$/u.test(style.overflowY))
       );
     });
-    const first = focusable[0];
-    const last = focusable.at(-1);
-    if (first === undefined || last === undefined) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTabFocus(event, focusable);
   };
 
   return (

@@ -1,44 +1,27 @@
 import type * as React from "react";
 import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
-import { type UseFormReturn, useFormState } from "react-hook-form";
+import { useFormState } from "react-hook-form";
 
-import { CardFields, type CardFormFields } from "@/features/card-form";
+import { CardFields, type CardFieldsProps } from "@/features/card-form";
 import { Button } from "@/shared/ui/button";
 
-export interface CardCreatorProps {
-  availableTags: readonly string[];
-  tagRowIds: readonly string[];
-  tagOptions: readonly string[];
-  onAddTag: () => void;
-  onRenameTag: (index: number, name: string, trim?: boolean) => void;
-  onRemoveTag: (index: number) => void;
-  onSelectTag: (tag: string, selected: boolean) => void;
-  preview: React.ReactNode;
+export interface CardCreatorProps extends CardFieldsProps {
   deckName: string;
-  form: UseFormReturn<CardFormFields>;
   pending?: boolean;
   onCancel: () => void;
   onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
 }
 
 export const CardCreator: React.FC<CardCreatorProps> = ({
-  availableTags,
-  tagRowIds,
-  tagOptions,
-  onAddTag,
-  onRenameTag,
-  onRemoveTag,
-  onSelectTag,
-  preview,
   deckName,
-  form,
   pending = false,
   onCancel,
   onSubmit,
+  ...fieldProps
 }) => {
   const { t } = useTranslation();
-  const formState = useFormState({ control: form.control });
+  const formState = useFormState({ control: fieldProps.form.control });
   const isSaving = formState.isSubmitting || pending;
 
   return (
@@ -60,17 +43,7 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
       {/* Keep the DOM callback void for no-misused-promises; RHF still awaits the validated save callback. */}
       <form className="flex w-full flex-col gap-4" onSubmit={(event) => void onSubmit(event)}>
         <fieldset className="contents" disabled={isSaving}>
-          <CardFields
-            tagRowIds={tagRowIds}
-            tagOptions={tagOptions}
-            onAddTag={onAddTag}
-            onRenameTag={onRenameTag}
-            onRemoveTag={onRemoveTag}
-            onSelectTag={onSelectTag}
-            availableTags={availableTags}
-            preview={preview}
-            form={form}
-          />
+          <CardFields {...fieldProps} />
         </fieldset>
         <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
           <Button variant="quiet" type="button" onClick={onCancel}>
