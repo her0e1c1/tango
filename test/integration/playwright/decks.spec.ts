@@ -764,6 +764,72 @@ test("PLAYWRIGHT-DECK-FORM-06 Pending deletion locks confirmation, cancellation 
   });
 });
 
+for (const modifier of ["Control", "Meta"] as const) {
+  test(`PLAYWRIGHT-DECK-CREATE-07 ${modifier}+Enter creates the deck after IME composition ends`, async ({ page }) => {
+    const name = page.getByRole("textbox", { name: "Name", exact: true });
+    await test.step("Given: a named deck draft with focus in Name", async () => {
+      await launch(page, "create");
+      await name.fill("New deck");
+      await expect(page.getByRole("button", { name: "Create deck", exact: true })).toHaveAttribute(
+        "aria-keyshortcuts",
+        "Control+Enter Meta+Enter"
+      );
+    });
+    // Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
+    for (const { label, init } of [
+      { label: "while IME composition is active", init: { isComposing: true } },
+      { label: "as Safari's IME commit with keyCode 229", init: { isComposing: false, keyCode: 229 } },
+    ]) {
+      await test.step(`When: press ${modifier}+Enter ${label}`, async () => {
+        await name.evaluate(
+          (element, { key, keydown }) =>
+            element.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Enter",
+                ctrlKey: key === "Control",
+                metaKey: key === "Meta",
+                bubbles: true,
+                cancelable: true,
+                ...keydown,
+              })
+            ),
+          { key: modifier, keydown: init }
+        );
+      });
+      await test.step("Then: the draft stays unsaved", async () => {
+        await expect(name).toHaveValue("New deck");
+        await expect(page.getByRole("button", { name: "Create deck", exact: true })).toBeEnabled();
+        expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [] });
+      });
+    }
+    await test.step(`When: press ${modifier}+Enter after composition`, () => name.press(`${modifier}+Enter`));
+    await test.step("Then: the deck is created once and opened", async () => {
+      await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+      const { deckWrites } = (await inspect(page)) as { deckWrites: { name: string; args: unknown[] }[] };
+      expect(deckWrites).toMatchObject([{ name: "createDeck", args: [expect.anything(), { name: "New deck" }] }]);
+      expect(deckWrites).toHaveLength(1);
+    });
+  });
+}
+
+test("PLAYWRIGHT-DECK-EDIT-09 Control+Enter from Display format shows the name error like Save changes", async ({
+  page,
+}) => {
+  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  await test.step("Given: a blank name and focus in Display format", async () => {
+    await launch(page, "edit");
+    await name.fill("   ");
+    await page.getByRole("combobox", { name: "Display format" }).focus();
+  });
+  await test.step("When: press Control+Enter", () => page.keyboard.press("Control+Enter"));
+  await test.step("Then: Name is focused with its required error and nothing is saved", async () => {
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAccessibleDescription("Deck name is required.");
+    expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [] });
+  });
+});
+
 test("PLAYWRIGHT-IMPORT-01 PLAYWRIGHT-IMPORT-06 Initial import and on-demand CSV guidance", async ({ page }) => {
   const variant = await test.step("Given: no file is selected", async () => "import");
   const guidance = page.getByText(

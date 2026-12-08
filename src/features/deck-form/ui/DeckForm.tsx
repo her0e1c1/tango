@@ -5,6 +5,7 @@ import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { type UseFormReturn, useFormState } from "react-hook-form";
 
+import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
 export interface DeckFormFields {
@@ -156,7 +157,7 @@ export const DeckForm: React.FC<DeckFormProps> = (props) => {
         </button>
         <h1 className="line-clamp-2 min-w-0 break-words text-base font-medium text-ink">{presentation.title}</h1>
       </header>
-      <form noValidate onSubmit={(event) => void props.onSubmit(event)}>
+      <form noValidate onSubmit={(event) => void props.onSubmit(event)} onKeyDown={submitOnShortcut}>
         <fieldset className="min-w-0 space-y-7 p-5 md:p-6" disabled={presentation.isSaving}>
           <BasicInformationSection
             categories={props.categories}
@@ -177,6 +178,8 @@ export const DeckForm: React.FC<DeckFormProps> = (props) => {
             type="submit"
             disabled={Boolean(props.saveDisabled)}
             loading={presentation.isSaving}
+            keyShortcuts={submitShortcutKeys}
+            title={t("button.submitShortcut")}
           >
             {t(
               props.mode === "create"
