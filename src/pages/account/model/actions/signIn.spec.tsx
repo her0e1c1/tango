@@ -13,7 +13,12 @@ const mocks = vi.hoisted(() => ({
   signInWithGoogle: vi.fn<() => Promise<unknown>>(),
 }));
 
-vi.mock("@/entities/auth", () => ({ signInWithGoogle: mocks.signInWithGoogle }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+
+vi.mock("@/entities/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/auth")>()),
+  signInWithGoogle: mocks.signInWithGoogle,
+}));
 
 describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
   beforeEach(() => {

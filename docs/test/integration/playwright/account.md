@@ -33,6 +33,7 @@
 | PLAYWRIGHT-ACCOUNT-24 | interaction | 正常系 | [Account の切り替え中に以前のデータを新しい本人へ表示しない](#playwright-account-24) |
 | PLAYWRIGHT-ACCOUNT-25 | interaction | 異常系 | [アカウント切り替え中断後に現在の本人だけを利用する](#playwright-account-25) |
 | PLAYWRIGHT-ACCOUNT-26 | interaction | 異常系 | [ログイン失敗後も匿名のデータを表示する](#playwright-account-26) |
+| PLAYWRIGHT-ACCOUNT-27 | interaction | 異常系 | [ログイン失敗の原因に応じて案内する](#playwright-account-27) |
 
 <a id="playwright-account-01"></a>
 
@@ -401,7 +402,7 @@ Then:
 
 <a id="playwright-account-19"></a>
 
-### PLAYWRIGHT-ACCOUNT-19 [TODO] ログインをキャンセルしても匿名のデータを表示する
+### PLAYWRIGHT-ACCOUNT-19 ログインをキャンセルしても匿名のデータを表示する
 
 カテゴリ: `interaction`
 
@@ -410,6 +411,7 @@ Then:
 Given:
 
 - 匿名アカウントで Deck と Card を利用できる。認証先はキャンセルを返し、同じ匿名認証状態を保持する。
+- キャンセルは、利用者がポップアップを閉じた応答 `auth/popup-closed-by-user`、Google の同意画面で拒否した応答 `auth/user-cancelled`、新しいポップアップ要求に置き換えられた応答 `auth/cancelled-popup-request` を独立した入力例とする。
 
 When:
 
@@ -417,7 +419,8 @@ When:
 
 Then:
 
-- 匿名状態を保って元の Deck と Card の表示・操作を利用でき、別アカウントへ遷移しない。認証操作の待機が解除される。
+- 認証操作の待機が解除され、エラーも成功も通知しない。
+- 匿名状態を保って元の Deck と Card の表示・操作を利用でき、別アカウントへ遷移しない。
 
 <a id="playwright-account-20"></a>
 
@@ -525,7 +528,7 @@ Then:
 
 <a id="playwright-account-26"></a>
 
-### PLAYWRIGHT-ACCOUNT-26 [TODO] ログイン失敗後も匿名のデータを表示する
+### PLAYWRIGHT-ACCOUNT-26 ログイン失敗後も匿名のデータを表示する
 
 カテゴリ: `interaction`
 
@@ -542,3 +545,31 @@ When:
 Then:
 
 - 元の匿名状態と Deck・Card の表示・操作を保持し、別アカウントへ遷移しない。認証操作の待機を解除し、失敗を案内して再試行できる。
+
+<a id="playwright-account-27"></a>
+
+### PLAYWRIGHT-ACCOUNT-27 ログイン失敗の原因に応じて案内する
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- 匿名アカウントの Account 画面を表示している。認証先は次のいずれかの失敗を返し、同じ匿名認証状態を保持する。
+  - ブラウザーがポップアップをブロックした `auth/popup-blocked`
+  - 通信に失敗した `auth/network-request-failed`
+  - ブラウザーがオフラインのときのその他の失敗 `auth/internal-error`。オフラインでは Google のログイン用スクリプトを読み込めず、Firebase はこのコードを返す。
+- すべての失敗を英語で表示する。日本語では、ポップアップのブロックと通信の失敗を独立した例とする。オフライン時の失敗は通信の失敗と同じ通知を使う。
+- その他の失敗の通知は PLAYWRIGHT-ACCOUNT-26 で検証する。
+
+When:
+
+- Google でのログインを選ぶ。
+
+Then:
+
+- 待機を解除し、原因に対応するエラー通知を表示する。
+  - ポップアップのブロック: 英語は「Unable to sign in. Allow popups for Tango in your browser and try again.」、日本語は「ログインできません。ブラウザーで Tango のポップアップを許可してください。」
+  - 通信の失敗とオフライン時の失敗: 英語は「Unable to sign in. Check your connection and try again.」、日本語は「ログインできません。接続を確認して再試行してください。」
+- 匿名状態の表示を保ち、ログインを再試行できる。

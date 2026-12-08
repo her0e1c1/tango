@@ -178,6 +178,89 @@ test("PLAYWRIGHT-ACCOUNT-13 Japanese authentication result", async ({ page }) =>
     await expect(page.getByRole("status", { name: "トースト通知" })).toContainText("ログインしました。");
   });
 });
+for (const outcome of [
+  { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/popup-closed-by-user", failure: null },
+  { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/user-cancelled", failure: null },
+  { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/cancelled-popup-request", failure: null },
+  { id: "PLAYWRIGHT-ACCOUNT-26", code: "auth/internal-error", failure: "Unable to sign in." },
+]) {
+  test(`${outcome.id} anonymous data stays usable after ${outcome.code}`, async ({ page }) => {
+    const button = page.getByRole("button", { name: "Sign in with Google" });
+    await test.step("Given: an anonymous account with a Deck and Card awaits the Google response", async () => {
+      await account(page, { mode: "pending" });
+      await button.click();
+      await expect(button).toBeDisabled();
+    });
+    await test.step(`When: Google sign-in ends with ${outcome.code}`, () =>
+      callScenario(page, "app", "finishAuth", { operation: "in", code: outcome.code }));
+    await test.step("Then: the button releases, the anonymous identity stays, and only a failure is announced", async () => {
+      await expect(button).toBeEnabled();
+      await expect(page.getByText("anonymous-user", { exact: true })).toBeVisible();
+      await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+      if (outcome.failure === null) {
+        // Toasts close after 4 s, before the default 5 s timeout, so the absence check must give up sooner to catch one.
+        await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1_000 });
+        await expect(notify(page)).toBeEmpty({ timeout: 1_000 });
+      } else await expect(page.getByRole("alert")).toContainText(outcome.failure);
+    });
+    await test.step("When: the original Deck and Card are opened from Home", async () => {
+      await page.keyboard.press("t");
+      await page.getByRole("button", { name: "Open cards in Japanese verbs" }).click();
+      await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    });
+    await test.step("Then: the Card is displayed", async () => {
+      await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
+    });
+    if (outcome.failure !== null) {
+      await test.step("When: Account is reopened and sign-in is retried", async () => {
+        await callScenario(page, "app", "prepareRetry");
+        await page
+          .getByRole("dialog", { name: "Hello", exact: true })
+          .getByRole("button", { name: "Close card" })
+          .click();
+        await page.keyboard.press("t");
+        await page.getByRole("button", { name: "Open account" }).click();
+        await button.click();
+      });
+      await test.step("Then: the retry succeeds", async () => {
+        await expect(notify(page)).toContainText("Signed in.");
+      });
+    }
+  });
+}
+const blockedPopup = {
+  en: "Unable to sign in. Allow popups for Tango in your browser and try again.",
+  ja: "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+};
+const connectionFailure = {
+  en: "Unable to sign in. Check your connection and try again.",
+  ja: "ログインできません。接続を確認して再試行してください。",
+};
+// The offline row shares the network copy, so Japanese runs only for the two distinct messages.
+const signInFailures = [
+  { code: "auth/popup-blocked", offline: false, locale: "en", message: blockedPopup.en },
+  { code: "auth/popup-blocked", offline: false, locale: "ja", message: blockedPopup.ja },
+  { code: "auth/network-request-failed", offline: false, locale: "en", message: connectionFailure.en },
+  { code: "auth/network-request-failed", offline: false, locale: "ja", message: connectionFailure.ja },
+  { code: "auth/internal-error", offline: true, locale: "en", message: connectionFailure.en },
+] as const;
+for (const failure of signInFailures) {
+  const { locale } = failure;
+  const network = failure.offline ? "offline" : "online";
+  test(`PLAYWRIGHT-ACCOUNT-27 ${locale} ${network} sign-in failure ${failure.code} is explained`, async ({ page }) => {
+    const button = page.getByRole("button", { name: locale === "ja" ? "Googleでログイン" : "Sign in with Google" });
+    await test.step(`Given: anonymous ${locale} ${network} Account and Google sign-in failing with ${failure.code}`, async () => {
+      await account(page, { locale, code: failure.code });
+      await page.context().setOffline(failure.offline);
+    });
+    await test.step("When: Google sign-in is selected", () => button.click());
+    await test.step("Then: the cause is explained and sign-in can be retried", async () => {
+      await expect(page.getByRole("alert")).toContainText(failure.message);
+      await expect(button).toBeEnabled();
+      await expect(page.getByText("anonymous-user", { exact: true })).toBeVisible();
+    });
+  });
+}
 for (const leave of [false, true])
   for (const failSave of [false, true]) {
     test(`PLAYWRIGHT-ACCOUNT-15 card ${failSave ? "failure" : "success"} and sign-out refusal ${leave ? "on Home" : "inline"}`, async ({

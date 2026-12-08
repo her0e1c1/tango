@@ -1,7 +1,15 @@
-import { signInWithGoogle } from "@/entities/auth";
+import { getGoogleSignInFailure, signInWithGoogle, type GoogleSignInFailure } from "@/entities/auth";
 import { showToast } from "@/shared/ui/toast";
 
 import { accountPageStore as store } from "../store";
+
+// A cancelled attempt was the user's choice, so it ends without a notification.
+const failureMessageKeys: Readonly<Record<GoogleSignInFailure, string | null>> = {
+  cancelled: null,
+  popupBlocked: "account.toast.signInPopupBlocked",
+  network: "account.toast.signInNetworkFailure",
+  unknown: "account.toast.signInFailure",
+};
 
 export async function signIn(): Promise<void> {
   // Acquire the synchronous store state before awaiting so duplicate actions cannot outrun React rendering.
@@ -12,9 +20,10 @@ export async function signIn(): Promise<void> {
     await signInWithGoogle();
     // Auth transitions can temporarily unmount the Account route, but a completed user action still owns its result.
     showToast({ messageKey: "account.toast.signInSuccess", tone: "success" });
-  } catch {
+  } catch (error) {
     // Auth transitions can temporarily unmount the Account route, but a failed user action still owns its result notification.
-    showToast({ messageKey: "account.toast.signInFailure", tone: "error" });
+    const messageKey = failureMessageKeys[getGoogleSignInFailure(error)];
+    if (messageKey !== null) showToast({ messageKey, tone: "error" });
   } finally {
     store.setState({ signIn: { pending: false } });
   }
