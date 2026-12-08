@@ -19,6 +19,7 @@ Deck 編集画面を入口とした Playwright テストで、既存 Deck の表
 | PLAYWRIGHT-DECK-EDIT-06 | interaction | 正常系 | [通知が変わっても未保存の Deck 編集を続ける](#playwright-deck-edit-06) |
 | PLAYWRIGHT-DECK-EDIT-07 | interaction | 正常系 | [編集を続けた後の再離脱で変更を破棄する](#playwright-deck-edit-07) |
 | PLAYWRIGHT-DECK-EDIT-08 | interaction | 正常系 | [表示形式と名前の変更を反映し非編集の内容を保つ](#playwright-deck-edit-08) |
+| PLAYWRIGHT-DECK-EDIT-09 | interaction | 異常系 | [表示形式から Ctrl+Enter を押しても保存ボタンと同じ名前エラーを示す](#playwright-deck-edit-09) |
 
 <a id="playwright-deck-form-04"></a>
 
@@ -243,3 +244,24 @@ Then:
 
 - 成功を通知し、変更した名前と表示形式を表示する。改行変換の操作・説明と空の詳細設定欄は表示しない。
 - 旧改行変換値と Card 本文を変更しない。
+
+<a id="playwright-deck-edit-09"></a>
+
+### PLAYWRIGHT-DECK-EDIT-09 表示形式から Ctrl+Enter を押しても保存ボタンと同じ名前エラーを示す
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- Deck 編集画面で名前を空白だけにし、表示形式の選択欄にフォーカスがある。
+
+When:
+
+- Control+Enter を押す。
+
+Then:
+
+- Save changes を選んだ場合と同じく名前の入力欄へフォーカスし、Deck name is required. を関連付けて不正な入力として示す。
+- 保存先を呼ばない。

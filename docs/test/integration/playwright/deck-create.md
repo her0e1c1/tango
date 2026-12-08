@@ -16,6 +16,7 @@ Deck 作成画面を入口とした Playwright テストで、新しい Deck の
 | PLAYWRIGHT-DECK-CREATE-04 | interaction | 異常系 | [表示中の名前エラーを言語変更に追従させる](#playwright-deck-create-04) |
 | PLAYWRIGHT-DECK-CREATE-05 | interaction | 正常系 | [各認証状態で空の Deck の作成結果を表示する](#playwright-deck-create-05) |
 | PLAYWRIGHT-DECK-CREATE-06 | interaction | 異常系 | [作成結果を待ってから失敗を通知する](#playwright-deck-create-06) |
+| PLAYWRIGHT-DECK-CREATE-07 | interaction | 正常系 | [IME 変換の確定後に Ctrl+Enter または Cmd+Enter で Deck を作成する](#playwright-deck-create-07) |
 
 <a id="playwright-deck-form-01"></a>
 
@@ -180,3 +181,28 @@ When:
 Then:
 
 - 保留中は成功扱いにせず、失敗時は入力を保持して失敗を通知する。拒否された Deck を利用可能な一覧へ残さず、利用者の操作なしに繰り返し作成しない。
+
+<a id="playwright-deck-create-07"></a>
+
+### PLAYWRIGHT-DECK-CREATE-07 IME 変換の確定後に Ctrl+Enter または Cmd+Enter で Deck を作成する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck 作成画面で名前に New deck を入力し、名前の入力欄にフォーカスがある。
+- Control と Meta を修飾キーの独立した入力例とする。
+- 変換を確定するキー入力が変換中として届く場合と、Safari のように変換終了後に届く場合を独立した入力例とする。
+
+When:
+
+- IME 変換中に修飾キーと Enter を押して変換を確定する。
+- 変換していない状態で修飾キーと Enter を押す。
+
+Then:
+
+- Create deck はショートカットを `aria-keyshortcuts` で示す。
+- 変換を確定する操作では入力を保ち、保存先を呼ばない。
+- 変換していない状態の操作で、Create deck と同じく New deck を1回だけ作成し、作成した Deck の Card 一覧を表示する。

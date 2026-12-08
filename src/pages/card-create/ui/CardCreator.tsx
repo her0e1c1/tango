@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useFormState } from "react-hook-form";
 
 import { CardFields, type CardFieldsProps } from "@/features/card-form";
+import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
 export interface CardCreatorProps extends CardFieldsProps {
@@ -41,7 +42,11 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
       </header>
       {/* Fixed dialogs from CardFields must not receive the sibling margins added by space-y utilities. */}
       {/* Keep the DOM callback void for no-misused-promises; RHF still awaits the validated save callback. */}
-      <form className="flex w-full flex-col gap-4" onSubmit={(event) => void onSubmit(event)}>
+      <form
+        className="flex w-full flex-col gap-4"
+        onSubmit={(event) => void onSubmit(event)}
+        onKeyDown={submitOnShortcut}
+      >
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
         </fieldset>
@@ -49,7 +54,13 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
           <Button variant="quiet" type="button" onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>
-          <Button variant="primary" type="submit" disabled={isSaving}>
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={isSaving}
+            keyShortcuts={submitShortcutKeys}
+            title={t("button.submitShortcut")}
+          >
             <span>{t(isSaving ? "cardForm.actions.creating" : "cardForm.actions.create")}</span>
           </Button>
         </div>

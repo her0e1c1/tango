@@ -5,6 +5,7 @@ import { useFormState } from "react-hook-form";
 
 import type { CardId } from "@/entities/card";
 import { CardFields, type CardFieldsProps } from "@/features/card-form";
+import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
 export interface CardEditorProps extends CardFieldsProps {
@@ -42,7 +43,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
         </button>
         <h1 className="mt-1 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
       </header>
-      <form className="w-full space-y-4" onSubmit={(event) => void onSubmit(event)}>
+      <form className="w-full space-y-4" onSubmit={(event) => void onSubmit(event)} onKeyDown={submitOnShortcut}>
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
           <details className="border-t border-border text-caption">
@@ -71,7 +72,13 @@ export const CardEditor: React.FC<CardEditorProps> = ({
           <Button variant="quiet" type="button" disabled={isSaving} onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>
-          <Button variant="primary" type="submit" disabled={isSaving}>
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={isSaving}
+            keyShortcuts={submitShortcutKeys}
+            title={t("button.submitShortcut")}
+          >
             <span>{t(isSaving ? "cardForm.actions.saving" : "cardForm.actions.save")}</span>
           </Button>
         </div>
