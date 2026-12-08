@@ -22,6 +22,7 @@
 | PERSISTENCE-06 | batch | 正常系 | [オフラインで進めた学習を同期後に別ブラウザーで再開できる](#persistence-06) |
 | PERSISTENCE-09 | batch | 正常系 | [画面を閉じた間の編集と削除を再開後に反映できる](#persistence-09) |
 | PERSISTENCE-12 | batch | 正常系 | [匿名でオフライン削除した Card は再読み込み後も表示しない](#persistence-12) |
+| PERSISTENCE-18 | read | 異常系 | [匿名で同じブラウザーの別のタブを開くと保存できないことを案内する](#persistence-18) |
 | PERSISTENCE-07 | batch | 異常系 | [端末内のデータが失われてもサーバーから再取得できる](#persistence-07) |
 | PERSISTENCE-10 | batch | 異常系 | [一部の Card を読めなくても起動して修復後に再表示できる](#persistence-10) |
 | PERSISTENCE-17 | batch | 異常系 | [すべての Card を読めない状態から修復した1枚を再表示できる](#persistence-17) |
@@ -255,6 +256,30 @@ When:
 Then:
 
 - 操作直後・再読み込み後とも、削除した Card だけを非表示にし、他の Card は変わらない。
+
+<a id="persistence-18"></a>
+
+### PERSISTENCE-18 匿名で同じブラウザーの別のタブを開くと保存できないことを案内する
+
+カテゴリ: `read`
+
+区分: 異常系
+
+Given:
+
+- Fixture: [`empty`](./fixture/empty.yaml)
+- 匿名ユーザーが、このブラウザーの1つのタブで Deck 一覧を開いている。
+
+When:
+
+- 同じブラウザーの別のタブで Tango を開く。
+
+Then:
+
+- 別のタブは、このタブでは保存できないことと、Tango を開いている別のタブを使うか、それを閉じてからこのタブを再読み込みするよう案内し、再読み込みの操作を表示する。
+- 繰り返し表示される場合は、ブラウザーのサイト設定から Tango のサイトデータを削除するよう案内し、匿名データが完全に削除されることを示す。
+- 別のタブは Deck 一覧と作成の操作を表示しない。
+- 最初のタブは引き続き Deck 一覧と作成の操作を表示する。
 
 <a id="persistence-07"></a>
 

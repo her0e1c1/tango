@@ -3,10 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { replaceAuthSession } from "@/entities/auth";
 import { AuthProvider } from "./index";
-vi.mock("@/shared/firebase", () => ({ auth: {} }));
+const persistentCache = vi.hoisted(() => ({ unavailable: false }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, isPersistentCacheUnavailable: () => persistentCache.unavailable }));
 vi.mock("./lifecycle", () => ({ startAuthSession: () => () => undefined }));
 describe("Authentication feedback [ACCOUNT-04 SETTINGS-04]", () => {
-  beforeEach(() => replaceAuthSession({ status: "initializing" }));
+  beforeEach(() => {
+    replaceAuthSession({ status: "initializing" });
+    persistentCache.unavailable = false;
+  });
   it("withholds editable content until identity is known", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
@@ -22,6 +26,37 @@ describe("Authentication feedback [ACCOUNT-04 SETTINGS-04]", () => {
     act(() => replaceAuthSession({ status: "authenticated", uid: "anonymous", isAnonymous: true, displayName: null }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("Ready")).toBeVisible();
+  });
+  it("PERSISTENCE-18 blocks an anonymous tab whose device cache is held elsewhere", () => {
+    // Given: Firestore fell back to memory because another tab holds the device cache.
+    persistentCache.unavailable = true;
+    replaceAuthSession({ status: "authenticated", uid: "anonymous", isAnonymous: true, displayName: null });
+    // When: The anonymous session reaches the authentication gate.
+    render(
+      <AuthProvider>
+        <p>Ready</p>
+      </AuthProvider>
+    );
+    // Then: The tab explains that it cannot save and offers only a reload.
+    expect(screen.getByRole("heading", { level: 1, name: "Can't save in this tab" })).toBeVisible();
+    expect(screen.getByText(/Use that one, or close it and reload this tab\./)).toBeVisible();
+    expect(screen.getByText(/If this keeps happening, delete Tango's site data/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+    expect(screen.queryByText("Ready")).not.toBeInTheDocument();
+  });
+  it("PERSISTENCE-18 keeps a linked account usable in a tab without the device cache", () => {
+    // Given: Firestore fell back to memory, and the session belongs to a linked account.
+    persistentCache.unavailable = true;
+    replaceAuthSession({ status: "authenticated", uid: "linked", isAnonymous: false, displayName: "Linked" });
+    // When: The linked session reaches the authentication gate.
+    render(
+      <AuthProvider>
+        <p>Ready</p>
+      </AuthProvider>
+    );
+    // Then: The tab shows the app instead of the cannot-save notice.
+    expect(screen.getByText("Ready")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Can't save in this tab" })).not.toBeInTheDocument();
   });
   it("NAVIGATION-22 offers local data recovery on Firestore initialization failure", () => {
     // Given: Use this case's inputs and any shared test setup.

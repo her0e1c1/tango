@@ -273,6 +273,30 @@ test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async
   });
 });
 
+test("PERSISTENCE-18 tells an anonymous second tab that it cannot save", async ({ fixture, page, context }) => {
+  const secondTab = await test.step("Given: An anonymous tab shows the deck list", async () => {
+    await fixture.apply(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Decks" })).toBeVisible();
+    const secondTab = await context.newPage();
+    await fixture.seedPage(secondTab);
+    return secondTab;
+  });
+  await test.step("When: Open Tango in a second tab of the same browser", async () => {
+    await secondTab.goto("/");
+  });
+  await test.step("Then: Only the second tab is blocked with a reload hint", async () => {
+    await expect(secondTab.getByRole("heading", { level: 1, name: "Can't save in this tab" })).toBeVisible();
+    await expect(secondTab.getByText("Use that one, or close it and reload this tab.")).toBeVisible();
+    await expect(secondTab.getByText("If this keeps happening, delete Tango's site data")).toBeVisible();
+    await expect(secondTab.getByText("This permanently deletes your anonymous data.")).toBeVisible();
+    await expect(secondTab.getByRole("button", { name: "Reload" })).toBeEnabled();
+    await expect(secondTab.getByRole("heading", { level: 1, name: "Decks" })).toHaveCount(0);
+    await expect(secondTab.getByRole("button", { name: "Add", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
+  });
+});
+
 async function openStorageMaintenance(page: import("@playwright/test").Page) {
   // Unload the SDK before evicting its cache, leaving the signed-in account intact.
   await page.route("**/storage-maintenance", (route) =>
