@@ -17,7 +17,8 @@ function prepareDeckImport(name: string, rows: DeckImportRow[], uid: string): Pr
   };
 }
 
-export async function selectDeckImportFile(file: File): Promise<void> {
+// Users edit the suggested Deck name before importing; uploaded files drop their extension from it.
+export async function selectDeckImportFile(file: File, deckName = file.name.replace(/\.csv$/iu, "")): Promise<void> {
   const uid = getAuthUid();
   if (deckImportStore.getState().status !== "idle") return;
 
@@ -39,11 +40,11 @@ export async function selectDeckImportFile(file: File): Promise<void> {
     }
     const preparedImport =
       analysis.invalidCount === 0 && analysis.rows.length > 0
-        ? prepareDeckImport(file.name, analysis.rows, uid)
+        ? prepareDeckImport(deckName, analysis.rows, uid)
         : undefined;
     deckImportStore.setState({
       status: "idle",
-      source: { kind: "selected", preview: { deckName: file.name, analysis }, preparedImport },
+      source: { kind: "selected", preview: { fileName: file.name, analysis }, preparedImport },
     });
   } catch (error: unknown) {
     if (getAuthUid() !== uid) {

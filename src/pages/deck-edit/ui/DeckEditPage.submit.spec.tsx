@@ -98,7 +98,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
         <ToastViewport />
       </>
     );
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -181,7 +181,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
 
     // Then: Verify the expected result in the assertions below.
     expect(mocks.editCalls).toBe(0);
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Deck name");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     // Then: Verify the expected result in the assertions below.

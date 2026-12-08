@@ -18,7 +18,7 @@ interface PreviewCard {
   contentCategory?: string;
 }
 interface DeckImportPreview {
-  deckName: string;
+  fileName: string;
   analysis: {
     rows: readonly { rowNumber: number; card: PreviewCard }[];
     skippedRows: readonly unknown[];
@@ -32,7 +32,9 @@ export interface DeckImportViewProps {
   onChooseAgain?: () => void;
   onSelectExample?: (id: DeckImportExampleId) => void;
   onDownloadExample?: (id: DeckImportExampleId) => void;
-  onImport?: () => void;
+  onImport?: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
+  /** Deck settings shown with an importable preview; the import form submits them. */
+  deckSettings?: React.ReactNode;
   examples: readonly { id: DeckImportExampleId; fileName: string; cards: readonly PreviewCard[]; csv: string }[];
   initialExampleId?: DeckImportExampleId;
   dark?: boolean;
@@ -116,17 +118,17 @@ const ImportPreview = ({
   busy,
   pending,
   dark,
-  onImport,
+  deckSettings,
 }: {
   preview: DeckImportPreview;
   busy: boolean;
   pending: boolean;
   dark: boolean;
-  onImport: (() => void) | undefined;
+  deckSettings: React.ReactNode;
 }) => {
   const { t } = useTranslation();
   const { analysis } = preview;
-  const canImport = analysis.rows.length > 0 && analysis.invalidCount === 0 && !busy;
+  const importable = analysis.rows.length > 0 && analysis.invalidCount === 0;
   return (
     <section aria-labelledby="import-preview-heading" className={panelClass}>
       <h2 id="import-preview-heading" className="flex items-center gap-3 text-title font-semibold">
@@ -135,15 +137,17 @@ const ImportPreview = ({
         </span>
         {t("deckImport.preview.title")}
       </h2>
-      <p className="break-words text-caption text-ink-muted">
-        {t("deckImport.preview.deck")} <strong className="text-ink">{preview.deckName}</strong>
-      </p>
-      {analysis.invalidCount === 0 && analysis.rows.length > 0 && (
+      {importable && deckSettings !== undefined && (
+        <fieldset disabled={busy} className="min-w-0">
+          {deckSettings}
+        </fieldset>
+      )}
+      {importable ? (
         <p className="flex items-center gap-2 font-semibold">
           <AiOutlineCheckCircle aria-hidden="true" className="shrink-0 text-success" />
           {t("deckImport.preview.ready", { count: analysis.rows.length })}
         </p>
-      )}
+      ) : null}
       <ul
         aria-label={t("deckImport.preview.validation")}
         className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted"
@@ -179,12 +183,7 @@ const ImportPreview = ({
         <div>
           <p className="text-caption text-ink-muted">{t("deckImport.preview.newDeck")}</p>
         </div>
-        <Button
-          variant="primary"
-          disabled={!canImport}
-          loading={pending}
-          {...(onImport === undefined ? {} : { onClick: onImport })}
-        >
+        <Button variant="primary" type="submit" disabled={!importable || busy} loading={pending}>
           {t("deckImport.preview.import", { count: analysis.rows.length })}
         </Button>
       </div>
@@ -211,8 +210,7 @@ const ImportFileSelection = (
         <div className="flex flex-wrap items-center gap-3 rounded-control border border-border p-3">
           <AiOutlineFileText aria-hidden="true" className="shrink-0 text-accent-primary" />
           <div className="min-w-0 flex-1">
-            <strong className="break-words">{props.preview.deckName}</strong>
-            <p className="text-caption text-ink-muted">{t("deckImport.file.nameHelp")}</p>
+            <strong className="break-words">{props.preview.fileName}</strong>
           </div>
           <Button variant="quiet" disabled={busy} onClick={() => props.onChooseAgain?.()}>
             {t("deckImport.file.chooseAgain")}
@@ -274,13 +272,21 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
       <PreviewError error={props.previewError} />
       <ImportFileSelection {...props} busy={busy} />
       {props.preview !== undefined && (
-        <ImportPreview
-          preview={props.preview}
-          busy={busy}
-          pending={props.pending ?? false}
-          dark={props.dark ?? false}
-          onImport={props.onImport}
-        />
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void props.onImport?.(event);
+          }}
+        >
+          <ImportPreview
+            preview={props.preview}
+            busy={busy}
+            pending={props.pending ?? false}
+            dark={props.dark ?? false}
+            deckSettings={props.deckSettings}
+          />
+        </form>
       )}
       {!props.preview && example && (
         <section aria-labelledby="import-examples-heading" className="min-w-0 space-y-4">

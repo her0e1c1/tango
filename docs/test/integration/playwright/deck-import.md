@@ -37,6 +37,11 @@ Deck インポート画面を入口とした Playwright テストで、CSV と�
 | PLAYWRIGHT-DECK-IMPORT-15 | interaction | 正常系 | [System 言語変更でも有効な CSV の選択を保つ](#playwright-deck-import-15) |
 | PLAYWRIGHT-DECK-IMPORT-16 | interaction | 異常系 | [System 言語変更でも再試行内容と通知期限を保つ](#playwright-deck-import-16) |
 | PLAYWRIGHT-DECK-IMPORT-17 | interaction | 正常系 | [取り込み中の離脱と再入場でも競合操作と古い遷移を防ぐ](#playwright-deck-import-17) |
+| PLAYWRIGHT-DECK-IMPORT-18 | interaction | 正常系 | [ファイル名から Deck 名を提案し、編集した名前と表示形式で追加する](#playwright-deck-import-18) |
+| PLAYWRIGHT-DECK-IMPORT-19 | interaction | 異常系 | [空白だけの Deck 名を Deck フォームと同じ文言で拒否する](#playwright-deck-import-19) |
+| PLAYWRIGHT-DECK-IMPORT-20 | interaction | 異常系 | [保存失敗後の再試行で入力した名前と表示形式を保つ](#playwright-deck-import-20) |
+| PLAYWRIGHT-DECK-IMPORT-21 | interaction | 正常系 | [例は従来の Deck 名を提案して追加する](#playwright-deck-import-21) |
+| PLAYWRIGHT-DECK-IMPORT-22 | interaction | 正常系 | [選んだ表示形式でカードのプレビューを表示し直す](#playwright-deck-import-22) |
 
 <a id="playwright-import-01"></a>
 
@@ -217,7 +222,7 @@ When:
 
 Then:
 
-- different.csv、裏面 answer、キー key-2 がプレビューへ反映され、以前の key-1 は表示しない。
+- ファイル名 different.csv、Deck 名の初期値 different、裏面 answer、キー key-2 が反映され、以前の key-1 は表示しない。
 
 <a id="playwright-import-10"></a>
 
@@ -634,3 +639,109 @@ Then:
 
 - CSV 検証・取り込み・例の選択は同時に一つだけ進み、待機中は競合する選択や追加を受け付けない。
 - 再入場しても処理中表示を保ち、全結果がそろうと操作可能になり成功を通知する。古い操作の完了で現在の画面から Deck 一覧へ自動遷移しない。
+
+<a id="playwright-deck-import-18"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-18 ファイル名から Deck 名を提案し、編集した名前と表示形式で追加する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck インポート画面で、有効な1件を含む order.csv を選べる。対応する Deck・Card はまだない。
+
+When:
+
+- order.csv を選び、Deck 名を t と s を含む Python tests に打ち直し、表示形式の選択欄で t・s を押してから python を選んで追加を確定する。
+
+Then:
+
+- 選択直後の Deck 名は末尾の .csv を除いた order、表示形式は Default である。確定前は Deck・Card を追加しない。
+- 入力欄・選択欄にフォーカスがある間は、t・s のショートカットで画面を移動しない。
+- 保存先へ渡す Deck と Deck 一覧の Deck は、名前 Python tests、表示形式 python である。
+
+<a id="playwright-deck-import-19"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-19 空白だけの Deck 名を Deck フォームと同じ文言で拒否する
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- 英語・日本語を独立した表示言語とし、Deck インポート画面で有効な CSV をプレビューして Deck 名を空白だけにしている。
+
+When:
+
+- 追加を確定する。
+
+Then:
+
+- Deck フォームと同じ `Deck name is required.`／`デッキ名は必須です。` を表示し、名前の入力欄は不正な値としてこのエラーを説明に持ち、フォーカスを受ける。
+- インポート画面に留まり、Deck・Card を追加しない。
+
+<a id="playwright-deck-import-20"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-20 保存失敗後の再試行で入力した名前と表示形式を保つ
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- Deck インポート画面で有効な order.csv をプレビューし、Deck 名を Orders 2026、表示形式を math に変更している。最初の Deck 保存は失敗し、再試行では成功する。
+
+When:
+
+- 追加を確定し、失敗の通知後に入力を変えずに画面を離れて戻り、再試行する。
+
+Then:
+
+- 失敗を通知し、インポート画面で Deck 名 Orders 2026・表示形式 math と有効な追加操作を保つ。
+- 画面を離れて戻っても、送信した Deck 名 Orders 2026・表示形式 math を表示し、再試行はその名前・表示形式を使う。
+- 再試行は最初と同じ Deck ID・名前・表示形式を保存先へ渡し、名前 Orders 2026・表示形式 math の Deck が一つだけ追加される。
+
+<a id="playwright-deck-import-21"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-21 例は従来の Deck 名を提案して追加する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 通常アカウントと匿名利用、Basic・Math・Markdown・Sample deck を独立した条件とする。
+
+When:
+
+- 例を選んで Try this example を実行し、Deck 名を変えずに追加を確定する。
+
+Then:
+
+- Deck 名の初期値は basic-sample.csv・math-sample.csv・markdown-sample.csv・deck-sample.csv のように例のファイル名のままであり、その名前の Deck が一つ追加される。
+
+<a id="playwright-deck-import-22"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-22 選んだ表示形式でカードのプレビューを表示し直す
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck インポート画面で、裏面が Python の関数 `def draft():` で始まる有効な1件の CSV をプレビューしている。表示形式は Default で、裏面はコードとして表示していない。
+
+When:
+
+- 表示形式に python を選ぶ。
+
+Then:
+
+- 確定前のプレビューは裏面を python のコードとして強調表示し直す。
+- Deck・Card は追加しない。

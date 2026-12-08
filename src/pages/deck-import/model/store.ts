@@ -4,7 +4,7 @@ import type { PreparedDeckImport } from "./actions/executePreparedDeckImport";
 
 type DeckImportStatus = "idle" | "validating" | "importing";
 interface DeckImportPreview {
-  deckName: string;
+  fileName: string;
   analysis: DeckImportAnalysis;
 }
 

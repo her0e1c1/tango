@@ -97,7 +97,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
   it("restores successfully saved form values from the Deck Entity", async () => {
     // Given: Prepare `view`, `name` and any shared test state below.
     const view = renderForm();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, " Updated deck ");
@@ -111,7 +111,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
     renderForm();
 
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Updated deck");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Updated deck");
     expect(screen.getByRole("combobox")).toHaveValue("science");
   });
 
@@ -142,7 +142,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
-    expect(screen.getByRole("textbox", { name: "Name" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Back to decks" })).toBeDisabled();
     // When: Exercise `finishSave` with the prepared inputs.
     finishSave();
@@ -154,7 +154,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
     // Given: Prepare `view`, `name` and any shared test state below.
     writeControls.nextError = new Error("write failed");
     const view = renderForm();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, "Retry deck");
@@ -172,13 +172,13 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
     view.unmount();
     renderForm();
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Retry deck");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Retry deck");
   });
 
   it("keeps the opening form values when the Deck Entity refreshes", async () => {
     // Given: Prepare `name` and any shared test state below.
     renderForm();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.clear` with the prepared inputs.
     await userEvent.clear(name);
     await userEvent.type(name, "Unsaved deck");
@@ -194,12 +194,12 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
     // Given: Prepare `view` and any shared test state below.
     const view = renderForm();
     // When: Exercise `userEvent.clear` with the prepared inputs.
-    await userEvent.clear(screen.getByRole("textbox", { name: "Name" }));
+    await userEvent.clear(screen.getByRole("textbox", { name: "Deck name" }));
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Deck name is required.")).toBeVisible();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.type` with the prepared inputs.
     await userEvent.type(name, "Corrected name");
     // Then: Verify the expected result in the assertions below.
@@ -209,6 +209,6 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
     view.unmount();
     renderForm();
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Deck name");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
   });
 });

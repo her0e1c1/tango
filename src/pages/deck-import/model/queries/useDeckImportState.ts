@@ -11,14 +11,18 @@ const selectDeckImportView = (state: DeckImportState) => ({
   pending: state.status === "importing",
 });
 
-export function useDeckImportState() {
+// The card preview follows the Display format currently chosen for the new Deck.
+export function useDeckImportState(deckCategory: string) {
   const view = useStore(deckImportStore, useShallow(selectDeckImportView));
   const preview = view.preview
     ? {
         ...view.preview,
         analysis: {
           ...view.preview.analysis,
-          rows: view.preview.analysis.rows.map((row) => ({ ...row, card: getDeckImportCardPreview(row.card) })),
+          rows: view.preview.analysis.rows.map((row) => ({
+            ...row,
+            card: getDeckImportCardPreview(row.card, deckCategory),
+          })),
         },
       }
     : undefined;

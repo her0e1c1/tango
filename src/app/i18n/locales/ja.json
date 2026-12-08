@@ -623,13 +623,11 @@
     },
     "file": {
       "title": "取り込む内容を選ぶ",
-      "nameHelp": "デッキ名にはファイル名を使います。",
       "replace": "CSVを選び直す",
       "chooseAgain": "ファイル・例を選び直す"
     },
     "preview": {
       "title": "内容を確認して追加",
-      "deck": "デッキ:",
       "validation": "検証結果",
       "valid_one": "有効: {{count}}件",
       "valid_other": "有効: {{count}}件",

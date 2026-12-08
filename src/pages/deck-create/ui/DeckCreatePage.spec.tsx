@@ -100,7 +100,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     expect(screen.queryByText("More settings")).not.toBeInTheDocument();
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "New deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "New deck");
     await userEvent.selectOptions(screen.getByRole("combobox"), "math");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
 
@@ -121,7 +121,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     renderPage();
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Local deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Local deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
 
     // Then: Verify the expected result in the assertions below.
@@ -137,7 +137,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Signed-out deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Signed-out deck");
     mocks.uid = "anonymous";
 
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
@@ -156,7 +156,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     renderPage();
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Default deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Default deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
 
     // Then: Verify the expected result in the assertions below.
@@ -172,7 +172,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     // Given: Prepare `name`, `category` and any shared test state below.
     mocks.createDeck.mockRejectedValueOnce(new Error("write failed"));
     renderPage();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     const category = screen.getByRole("combobox");
 
     // When: Exercise `userEvent.type` with the prepared inputs.
@@ -205,7 +205,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     renderPage();
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Retried deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Retried deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Unable to create this deck.")).toBeVisible();
@@ -236,7 +236,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
       const { router } = renderPage();
 
       // When: Exercise `userEvent.type` with the prepared inputs.
-      await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Cancelled deck");
+      await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Cancelled deck");
       await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
       // Then: Verify the expected result in the assertions below.
       expect(await screen.findByText("Unable to create this deck.")).toBeVisible();
@@ -276,7 +276,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     renderPage();
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Pending deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Pending deck");
     const createButton = screen.getByRole("button", { name: "Create deck" });
     await userEvent.click(createButton);
     // Then: Verify the expected result in the assertions below.
@@ -306,7 +306,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     renderPage(true);
 
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Slow deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Slow deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
     await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
@@ -341,12 +341,12 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
       });
     const { unmount } = renderPage(true);
     // When: Exercise `userEvent.type` with the prepared inputs.
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Old deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Old deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
     unmount();
 
     renderPage(true);
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Current deck");
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Current deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
     await actAsync(async () => {
       if (outcome === "success") oldWrite.resolve();
@@ -357,7 +357,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByText("Created deck “Old deck”.")).not.toBeInTheDocument();
     expect(screen.queryByText("Unable to create this deck.")).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Current deck");
+    expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Current deck");
     expect(screen.getByRole("button", { name: "Create deck" })).toBeDisabled();
 
     // When: Exercise `actAsync` with the prepared inputs.
@@ -385,7 +385,7 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
   it("keeps dirty input or discards it before cancellation", async () => {
     // Given: Prepare `name` and any shared test state below.
     renderPage();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = screen.getByRole("textbox", { name: "Deck name" });
     // When: Exercise `userEvent.type` with the prepared inputs.
     await userEvent.type(name, "Unsaved deck");
 
