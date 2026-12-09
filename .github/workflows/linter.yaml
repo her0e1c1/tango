@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       lightweight:
-        description: Run only Markdown and test-specification checks
+        description: Run only syntax, Markdown, and test-specification checks
         type: boolean
         default: false
   workflow_dispatch:
@@ -29,9 +29,9 @@ jobs:
 
       - run: npm ci
 
-      - name: Check Markdown and test specifications
+      - name: Check syntax, Markdown, and test specifications
         if: ${{ inputs.lightweight }}
-        run: npm run lint:markdown && npm run lint:test-specs
+        run: npm run lint:syntax && npm run lint:markdown && npm run lint:test-specs
 
       - name: Build sample data
         if: ${{ !inputs.lightweight }}
