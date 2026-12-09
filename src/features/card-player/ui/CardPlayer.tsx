@@ -606,14 +606,16 @@ const Controls: React.FC<{
     <div
       ref={ref}
       className={cx(
-        "z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-2",
+        "z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-2 short-screen:pb-[calc(0.5rem+env(safe-area-inset-bottom))] short-screen:pt-1",
         viewMode || showBackText ? "relative shrink-0" : "pointer-events-none absolute inset-x-0 bottom-0"
       )}
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-content space-y-2 rounded-surface border border-border bg-surface-elevated/90 p-2 shadow-elevated backdrop-blur-md">
+      {/* Short screens put every control in one row, so a one-line front fits without scrolling and
+          vertical swipes still rate it. */}
+      <div className="pointer-events-auto mx-auto w-full max-w-content space-y-2 rounded-surface border border-border bg-surface-elevated/90 p-2 shadow-elevated backdrop-blur-md short-screen:flex short-screen:items-center short-screen:justify-center short-screen:gap-2 short-screen:py-1 short-screen:*:m-0">
         {showSwipeControls ? <SwipeButtonList {...swipeButtonList} /> : null}
         {showController ? <Controller {...controller} /> : null}
-        {actionSlot}
+        {actionSlot ? <div className="short-screen:flex-none">{actionSlot}</div> : null}
       </div>
     </div>
   );
@@ -639,7 +641,7 @@ function getReadingSurface(
       "data-study-front-scroll": "",
       "aria-label": frontLabel,
       className:
-        "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain [@media(max-height:450px)]:min-h-[50svh] [@media(max-height:450px)]:flex-none [@media(max-height:450px)]:h-[50svh]",
+        "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain short-screen:min-h-[50svh] short-screen:flex-none short-screen:h-[50svh]",
     };
   return {
     // Scroll padding keeps PageDown from moving lines under the toolbar or the controls. The toolbar has no
@@ -759,7 +761,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     <div
       className={cx(
         "relative flex h-full min-h-0 flex-1 flex-col bg-canvas text-ink",
-        viewMode && "[@media(max-height:450px)]:overflow-y-auto"
+        viewMode && "short-screen:overflow-y-auto"
       )}
       style={studyLayoutStyles}
     >

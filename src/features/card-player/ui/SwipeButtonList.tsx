@@ -35,7 +35,7 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
   const id = useId();
 
   return (
-    <fieldset className="mx-auto grid w-full max-w-content grid-cols-4 gap-2 border-0 p-0">
+    <fieldset className="mx-auto grid w-full max-w-content grid-cols-4 gap-2 border-0 p-0 short-screen:w-auto short-screen:flex-initial short-screen:grid-cols-[repeat(4,minmax(var(--spacing-touch),auto))]">
       <legend className="sr-only">{t("studySession.swipeActions.legend")}</legend>
       {directions.map((d) => (
         <button
@@ -61,20 +61,26 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
             }
           }}
         >
-          <span className="flex flex-col items-center justify-center gap-1">
-            <span className="text-2xl sm:text-3xl">
+          <span className="flex flex-col items-center justify-center gap-1 short-screen:min-w-0 short-screen:gap-0">
+            <span className="text-2xl sm:text-3xl short-screen:text-xl/5">
               {(() => {
                 const Icon = icons[d];
                 return <Icon aria-hidden="true" />;
               })()}
             </span>
             {props.captions?.[d] ? (
-              <span id={`${id}-${d}-caption`} className="text-caption">
+              <span
+                id={`${id}-${d}-caption`}
+                className="text-caption short-screen:max-w-full short-screen:truncate short-screen:leading-4"
+              >
                 {props.captions[d]}
               </span>
             ) : null}
             {props.hints?.[d] ? (
-              <span id={`${id}-${d}-hint`} className="text-caption leading-tight text-ink-muted">
+              <span
+                id={`${id}-${d}-hint`}
+                className="text-caption leading-tight text-ink-muted short-screen:max-w-full short-screen:truncate short-screen:leading-4"
+              >
                 {props.hints[d]}
               </span>
             ) : null}
