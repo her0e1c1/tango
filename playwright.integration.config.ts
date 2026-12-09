@@ -12,6 +12,8 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL,
+    // Match CI so dates the browser formats in its own time zone read the same on every machine.
+    timezoneId: "UTC",
     serviceWorkers: "block",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
