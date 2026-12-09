@@ -15,3 +15,14 @@ Fixes #
 ## Summary
 
 ...
+
+## Verification
+<!--
+One row per claim a reviewer would check: the spec case ID or behavior, how it was checked
+(command, test, or real-app scenario), and the observed result. Say what was not verified and why.
+-->
+| Claim | How | Result |
+| --- | --- | --- |
+| | | |
+
+Not verified:
