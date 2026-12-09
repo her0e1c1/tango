@@ -117,6 +117,40 @@ Proof standards:
 - Emulator results do not prove behavior against production Firebase, real Google sign-in, or a production build
   (PWA service worker and offline app shell). Use `mise run e2e` for the production bundle.
 
+### Post the proof on the pull request
+
+When a pull request claims a result from a drive, post that drive's proof on it as one comment.
+
+1. Push, then drive with no local changes. Post only a drive that printed `PASS` and `changed_files=0`. Its `head` must
+   be the start of the SHA that `gh pr view <pr> --json headRefOid --jq .headRefOid` prints.
+2. Write `pr-comment.md` in the `EVIDENCE` directory that `drive` printed. Follow each claim with the screenshot that
+   proves it:
+
+   ````markdown
+   Verified at <head from doctor> with verify-tango.
+
+   <claim>
+
+   ![<what the screenshot shows>](NN-<step>.png)
+
+   <details><summary>Scenario</summary>
+
+   ```js
+   <contents of scenario.mjs>
+   ```
+
+   </details>
+   ````
+
+3. Post the file with one `--attach` for each screenshot that it references, then read the posted body back:
+
+   ```bash
+   url=$(gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png)
+   gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body
+   ```
+
+4. Check that each image link in the body starts with `https://github.com/user-attachments/assets/`.
+
 ## Cleanup
 
 ```bash
