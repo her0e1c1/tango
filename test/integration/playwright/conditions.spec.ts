@@ -102,7 +102,7 @@ const bottomOf = (box: { y: number; height: number }) => box.y + box.height;
 const boundingBoxIfPresent = async (locator: Locator) =>
   (await locator.count()) > 0 ? locator.first().boundingBox() : null;
 
-const dockOf = (page: Page) => page.getByRole("group", { name: "Swipe actions" }).locator("..");
+const dockOf = (page: Page) => page.getByRole("group", { name: /^(Swipe actions|スワイプ操作)$/ }).locator("..");
 
 const visibleCardArea = async (page: Page, surface: Locator) => {
   const box = await surface.boundingBox();
@@ -114,11 +114,11 @@ const visibleCardArea = async (page: Page, surface: Locator) => {
   return { x: box.x, width: box.width, y: top, height: bottom - top };
 };
 
-const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "right" | "up") => {
+const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "right" | "up" | "down") => {
   const bounds = await visibleCardArea(page, surface);
-  const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.7 };
+  const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * (direction === "down" ? 0.3 : 0.7) };
   const dx = direction === "left" ? -bounds.width * 0.35 : direction === "right" ? bounds.width * 0.35 : 0;
-  const dy = direction === "up" ? -bounds.height * 0.45 : 0;
+  const dy = direction === "up" ? -bounds.height * 0.45 : direction === "down" ? bounds.height * 0.45 : 0;
   const session = await page.context().newCDPSession(page);
   await session.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ id: 0, ...start }] });
@@ -130,6 +130,20 @@ const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "
   }
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await session.detach();
+};
+
+// Holds every study answer write until the returned release runs, so the dock shows its saving state.
+const holdStudyAnswers = async (page: Page) => {
+  await page.evaluate(async () => {
+    const path = "/io.ts";
+    const { io } = (await import(path)) as { io: { writeStudyAnswer: (...args: unknown[]) => Promise<void> } };
+    const write = io.writeStudyAnswer;
+    io.writeStudyAnswer = (...args) =>
+      new Promise((resolve, reject) => {
+        Reflect.set(window, "releaseStudyAnswers", () => write(...args).then(resolve, reject));
+      });
+  });
+  return () => page.evaluate(() => (Reflect.get(window, "releaseStudyAnswers") as () => void)());
 };
 
 const frontLines = (page: Page) =>
@@ -608,6 +622,108 @@ test.describe("study-controls conditions", () => {
         });
       });
     }
+
+    test("PLAYWRIGHT-STUDY-SESSION-57 rates a one-line front with up and down touch swipes at 844x390", async ({
+      page,
+    }) => {
+      const fixture = createFixture("study-session-start", false);
+      const deck = fixture.deck();
+      const sessionId = fixture.session().sessionId;
+      const front = page.locator("#frontText");
+      const rated = async () =>
+        (await readAnswers(page, sessionId)).map((answer) => ({ cardId: answer.cardId, rating: answer.rating }));
+
+      await test.step("Given: A one-line front in Study at 844x390 with the default controls", async () => {
+        await page.setViewportSize({ width: 844, height: 390 });
+        await fixture.apply(page);
+        await goto(page, `/deck/${deck.id}/study`);
+        await expect(front).toHaveText(fixture.card("card-1").frontText);
+        await expect(page.getByRole("button", { name: "View mode", exact: true })).toHaveAttribute(
+          "aria-pressed",
+          "false"
+        );
+        await expect(page.locator("[data-study-card-overlay]")).toBeVisible();
+        await expect(page.getByRole("button", { name: "Swipe up: Easy", exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+      });
+      await test.step("When: Swipe the front up with touch", async () => {
+        await touchGesture(page, front, "up");
+      });
+      await test.step("Then: The card is rated Easy and the next front appears", async () => {
+        await expect(front).toHaveText(fixture.card("card-2").frontText);
+        await expect.poll(rated).toEqual([{ cardId: fixture.card("card-1").id, rating: "easy" }]);
+      });
+      await test.step("When: Swipe the next front down with touch", async () => {
+        await touchGesture(page, front, "down");
+      });
+      await test.step("Then: That card is rated Hard and the third front appears", async () => {
+        await expect(front).toHaveText(fixture.card("card-3").frontText);
+        await expect.poll(rated).toEqual([
+          { cardId: fixture.card("card-1").id, rating: "easy" },
+          { cardId: fixture.card("card-2").id, rating: "hard" },
+        ]);
+      });
+    });
+
+    test("PLAYWRIGHT-STUDY-SESSION-58 keeps long Japanese captions, saving, and every control in one row at 568x320", async ({
+      page,
+    }) => {
+      const fixture = createFixture("study-session-start", false);
+      const deck = fixture.deck();
+      const sessionId = fixture.session().sessionId;
+      const front = page.locator("#frontText");
+      const dock = dockOf(page);
+      const swipeNames = [
+        "左へスワイプ: スキップ",
+        "上へスワイプ: Easy",
+        "下へスワイプ: 何もしない",
+        "右へスワイプ: 学習を終了",
+      ];
+
+      const release =
+        await test.step("Given: Study in Japanese at 568x320 with three long swipe captions and answer saving on hold", async () => {
+          await page.setViewportSize({ width: 568, height: 320 });
+          await fixture.apply(page, {
+            preferences: {
+              language: "ja",
+              controls: { cardSwipeLeft: "GoToNextCard", cardSwipeRight: "GoBack", cardSwipeDown: "DoNothing" },
+            },
+          });
+          await goto(page, `/deck/${deck.id}/study`);
+          await expect(front).toHaveText(fixture.card("card-1").frontText);
+          return holdStudyAnswers(page);
+        });
+      await test.step("When: Swipe the front up with touch", async () => {
+        await touchGesture(page, front, "up");
+      });
+      await test.step("Then: While the answer saves, every control stays in the row with its full name", async () => {
+        await expect(dock.getByRole("status")).toHaveText("保存中…");
+        for (const name of swipeNames) await expect(dock.getByRole("button", { name, exact: true })).toBeVisible();
+        const viewport = page.viewportSize()!;
+        const dockBox = (await dock.boundingBox())!;
+        const controls = [...(await dock.getByRole("button").all()), dock.getByRole("slider")];
+        expect(controls).toHaveLength(7);
+        for (const control of controls) {
+          const box = (await control.boundingBox())!;
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(Math.max(0, dockBox.x));
+          expect(box.x + box.width).toBeLessThanOrEqual(Math.min(viewport.width, dockBox.x + dockBox.width));
+          expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+        }
+        expect((await dock.getByRole("slider").boundingBox())!.width).toBeGreaterThanOrEqual(64);
+      });
+      await test.step("When: The held answer finishes saving", async () => {
+        await release();
+      });
+      await test.step("Then: The card is rated Easy and the next front appears", async () => {
+        await expect(front).toHaveText(fixture.card("card-2").frontText);
+        await expect
+          .poll(async () => (await readAnswers(page, sessionId)).map(({ cardId, rating }) => ({ cardId, rating })))
+          .toEqual([{ cardId: fixture.card("card-1").id, rating: "easy" }]);
+      });
+    });
   });
 
   test.describe("View mode", () => {

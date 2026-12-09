@@ -80,6 +80,8 @@
 | PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す](#playwright-study-session-54) |
 | PLAYWRIGHT-STUDY-SESSION-55 | interaction | 正常系 | [復習スケジュールに従わない完了画面では件数を示さず学習開始を開く](#playwright-study-session-55) |
 | PLAYWRIGHT-STUDY-SESSION-56 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない](#playwright-study-session-56) |
+| PLAYWRIGHT-STUDY-SESSION-57 | interaction | 正常系 | [低い横向き画面でも1行の表面を上下のスワイプで評価する](#playwright-study-session-57) |
+| PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める](#playwright-study-session-58) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1572,3 +1574,48 @@ Then:
 
 - 表面は閲覧モード外で開き、1行目はツールバーと Card 情報より下に表示される。末尾までスクロールすると最終行は評価を含む操作部より上に表示される。
 - タッチのドラッグは表面をスクロールし、評価・Card 移動・表裏切替を起こさず、学習位置と記憶状態を維持する。
+
+<a id="playwright-study-session-57"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-57 低い横向き画面でも1行の表面を上下のスワイプで評価する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 844×390 の学習画面で、1行の表面を閲覧モード外で表示している。Card 情報・評価・再生・Skip を表示し、上は Easy、下は Hard に割り当てている。
+
+When:
+
+- 表面を上方向へタッチでスワイプする。
+- 次の Card の表面を下方向へタッチでスワイプする。
+
+Then:
+
+- 上のスワイプで1枚目を Easy として記録し、2枚目の表面を表示する。
+- 下のスワイプで2枚目を Hard として記録し、3枚目の表面を表示する。
+
+<a id="playwright-study-session-58"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-58 最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 568×320 の学習画面を日本語で表示している。左はスキップ、右は学習を終了、下は何もしない、上は Easy に割り当て、方向ボタン・再生・Skip を表示している。
+- 回答の保存は完了を保留している。
+
+When:
+
+- 1行の表面を上方向へタッチでスワイプする。
+- 保留していた回答の保存を完了する。
+
+Then:
+
+- 保存中は「保存中…」を表示し、方向ボタン・再生・進捗スライダー・Skip がすべて操作部と画面の内側に収まり、それぞれ44×44以上で、スライダーは幅64以上を保つ。方向ボタンの読み上げ名は割り当てた操作の全文を保つ。
+- 保存が完了すると1枚目を Easy として記録し、2枚目の表面を表示する。
