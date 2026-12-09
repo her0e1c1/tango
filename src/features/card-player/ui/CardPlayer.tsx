@@ -27,6 +27,7 @@ type StudyLayoutStyles = React.CSSProperties & {
   "--study-safe-area-bottom": string;
   "--study-toolbar-top": string;
   "--study-card-top": string;
+  "--study-front-top": string;
 };
 
 const studyLayoutStyles: StudyLayoutStyles = {
@@ -34,6 +35,20 @@ const studyLayoutStyles: StudyLayoutStyles = {
   "--study-safe-area-bottom": "env(safe-area-inset-bottom)",
   "--study-toolbar-top": "calc(0.75rem + var(--study-safe-area-top))",
   "--study-card-top": "calc(var(--study-toolbar-top) + var(--spacing-touch) + 0.75rem)",
+  "--study-front-top": "calc(var(--study-card-top) + var(--spacing-touch))",
+};
+
+const exposeControlsHeight = (controls: HTMLDivElement) => {
+  const player = controls.parentElement;
+  if (player === null) return;
+  const observer = new ResizeObserver(() =>
+    player.style.setProperty("--study-controls-height", `${String(controls.offsetHeight)}px`)
+  );
+  observer.observe(controls, { box: "border-box" });
+  return () => {
+    observer.disconnect();
+    player.style.removeProperty("--study-controls-height");
+  };
 };
 
 // The marker reserves Space for answer scrolling, while the named region makes the focus target discoverable.
@@ -84,6 +99,7 @@ export interface CardPlayerProps {
   onSwipeRight?: () => void;
   onSwipeDown?: () => void;
   onBack: () => void;
+  onFrontClick?: () => void;
   onAnswerClick?: () => void;
   onToggleCardDetails: () => void;
   onToggleHelp: () => void;
@@ -538,9 +554,8 @@ const CardContent: React.FC<{
   if (viewMode) return <div data-study-front-content="">{frontTextSlot}</div>;
   if (frontTextSlot != null) {
     return (
-      <div className="relative h-full min-h-0">
+      <div className="relative flex min-h-full flex-col">
         {cardOverlaySlot != null ? (
-          // Metadata stays below the toolbar without reserving space in the centered prompt surface.
           <div
             data-study-card-overlay=""
             className={cx(
@@ -551,10 +566,11 @@ const CardContent: React.FC<{
             {cardOverlaySlot}
           </div>
         ) : null}
-        {/* Reversed vertical insets optically center the prompt when iPhone safe areas are asymmetric. */}
-        <div className="h-full min-h-0 pb-[var(--study-safe-area-top)] pt-[var(--study-safe-area-bottom)]">
-          {frontTextSlot}
-        </div>
+        {/* Equal growth from reversed safe-area bases centers a short front optically on asymmetric iPhone
+            insets; the min-heights keep a long front clear of the toolbar, card details, and controls. */}
+        <div className="min-h-[var(--study-front-top)] flex-[1_1_var(--study-safe-area-bottom)]" />
+        {frontTextSlot}
+        <div className="min-h-[var(--study-controls-height,0px)] flex-[1_1_var(--study-safe-area-top)]" />
       </div>
     );
   }
@@ -562,6 +578,7 @@ const CardContent: React.FC<{
 };
 
 const Controls: React.FC<{
+  ref: React.RefCallback<HTMLDivElement>;
   viewMode: boolean;
   showBackText: boolean | undefined;
   showSwipeControls: boolean;
@@ -571,6 +588,7 @@ const Controls: React.FC<{
   controller: ControllerProps | undefined;
   actionSlot: React.ReactNode;
 }> = ({
+  ref,
   viewMode,
   showBackText,
   showSwipeControls,
@@ -586,6 +604,7 @@ const Controls: React.FC<{
     // Normal prompts stay centered, and taps beside the floating dock reach the card. Reading surfaces reserve
     // space instead, so the dock cannot cover the text or pass taps to the answer's edge overlays.
     <div
+      ref={ref}
       className={cx(
         "z-40 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-2",
         viewMode || showBackText ? "relative shrink-0" : "pointer-events-none absolute inset-x-0 bottom-0"
@@ -621,19 +640,24 @@ function getReadingSurface(
       className:
         "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain [@media(max-height:450px)]:min-h-[50svh] [@media(max-height:450px)]:flex-none [@media(max-height:450px)]:h-[50svh]",
     };
-  return { className: "relative min-h-0 flex-1 overflow-hidden" };
+  return {
+    // Scroll padding keeps PageDown from moving lines under the toolbar or the controls.
+    className:
+      "relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-[var(--study-controls-height,0px)] scroll-pt-[var(--study-front-top)]",
+  };
 }
 
 function clickCardSurface(
   event: React.MouseEvent<HTMLDivElement>,
   viewMode: boolean,
-  props: Pick<CardPlayerProps, "showBackText" | "onAnswerClick" | "onToggleViewMode">
+  props: Pick<CardPlayerProps, "showBackText" | "onFrontClick" | "onAnswerClick" | "onToggleViewMode">
 ): void {
   if (event.button !== 0) return;
   if (event.target instanceof Element && event.target.closest("a, button, [role='button'], input, select, textarea"))
     return;
   if (!viewMode) {
     if (props.showBackText) props.onAnswerClick?.();
+    else props.onFrontClick?.();
     return;
   }
   const selection = window.getSelection();
@@ -685,11 +709,17 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   };
 
   const allowVerticalSwipe = !viewMode && !props.showBackText;
+  const whenPromptFits = (action: (() => void) | undefined) => () => {
+    const surface = surfaceRef.current;
+    if (surface === null || surface.scrollHeight <= surface.clientHeight) action?.();
+  };
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({
     onSwiped: suppressTrailingCardClick,
     ...(allowHorizontalSwipe ? { onSwipedLeft: props.onSwipeLeft, onSwipedRight: props.onSwipeRight } : {}),
-    ...(allowVerticalSwipe ? { onSwipedUp: props.onSwipeUp, onSwipedDown: props.onSwipeDown } : {}),
+    ...(allowVerticalSwipe
+      ? { onSwipedUp: whenPromptFits(props.onSwipeUp), onSwipedDown: whenPromptFits(props.onSwipeDown) }
+      : {}),
     trackMouse: true,
   });
 
@@ -772,6 +802,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
         />
       </div>
       <Controls
+        ref={exposeControlsHeight}
         viewMode={viewMode}
         showBackText={props.showBackText}
         showSwipeControls={props.showSwipeControls}

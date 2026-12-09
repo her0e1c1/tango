@@ -93,6 +93,10 @@ export const LongAnswer: Story = {
   },
 };
 
+export const LongFront: Story = {
+  args: { frontTextSlot: <FrontText text={fixture.card.toolong.frontText.repeat(30)} /> },
+};
+
 export const AnswerSwipeOverlays: Story = {
   args: {
     showBackText: true,
@@ -138,6 +142,8 @@ export const MobileSafeArea: Story = {
   },
   globals: { viewport: { value: "iphonex", isRotated: false } },
 };
+
+export const MobileSafeAreaLongFront: Story = { ...MobileSafeArea, ...LongFront };
 
 export const MobileLongAnswer: Story = {
   ...LongAnswer,

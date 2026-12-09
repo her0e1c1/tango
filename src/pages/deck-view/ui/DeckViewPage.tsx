@@ -32,6 +32,7 @@ function DeckViewContainer({ deck }: { deck: Deck }) {
         cardKey={model.card.id}
         allowBackHorizontalSwipe
         answerLabel={t("deckView.answerAria")}
+        onFrontClick={model.flip}
         onAnswerClick={model.flip}
         showBackText={model.showBackText}
         editLink={{

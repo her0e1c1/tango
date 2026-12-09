@@ -79,6 +79,7 @@
 | PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [完了画面を表示したまま Card の復習期限が来ると残り件数を更新する](#playwright-study-session-53) |
 | PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す](#playwright-study-session-54) |
 | PLAYWRIGHT-STUDY-SESSION-55 | interaction | 正常系 | [復習スケジュールに従わない完了画面では件数を示さず学習開始を開く](#playwright-study-session-55) |
+| PLAYWRIGHT-STUDY-SESSION-56 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない](#playwright-study-session-56) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1549,3 +1550,25 @@ Then:
 
 - 完了画面は残りの復習・新規件数も、Card が残っていない案内も表示しない。
 - 同じ Deck の学習開始画面を開き、評価済みの2枚を再び開始できる。
+
+<a id="playwright-study-session-56"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-56 閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習画面の Card の表面が画面より長い。閲覧モードは OFF で、Card 情報・評価・再生を表示する。viewport は390×844と1280×800を独立して確認する。
+
+When:
+
+- 表面を開き、ホイールで末尾までスクロールする。
+- 別の確認では、閲覧モード外で開いた表面を上方向へタッチでドラッグする。
+
+Then:
+
+- 表面は閲覧モード外で開き、1行目はツールバーと Card 情報より下に表示される。末尾までスクロールすると最終行は評価を含む操作部より上に表示される。
+- タッチのドラッグは表面をスクロールし、評価・Card 移動・表裏切替を起こさず、学習位置と記憶状態を維持する。

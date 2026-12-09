@@ -127,6 +127,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
           onOpen: openHelp,
           onClose: closeHelp,
         }}
+        onFrontClick={toggleBackText}
         onSwipeUp={swipeActions.onClickUp}
         onSwipeDown={swipeActions.onClickDown}
         onSwipeLeft={swipeActions.onClickLeft}

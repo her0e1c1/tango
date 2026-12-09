@@ -58,6 +58,7 @@ Deck 閲覧画面を入口とした Playwright テストで、閲覧条件に一
 | PLAYWRIGHT-CARD-PLAYER-48 | render | 正常系 | [未評価と FSRS 難易度を区別する](#playwright-card-player-48) |
 | PLAYWRIGHT-CARD-PLAYER-49 | interaction | 正常系 | [Card player のヘルプでフォーカスを閉じ込める](#playwright-card-player-49) |
 | PLAYWRIGHT-CARD-PLAYER-50 | interaction | 正常系 | [Card player のモーダルと背景通知の操作を分ける](#playwright-card-player-50) |
+| PLAYWRIGHT-CARD-PLAYER-51 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-player-51) |
 | PLAYWRIGHT-DECK-VIEW-01 | interaction | 正常系 | [閲覧条件に一致する Card を順番に読む](#playwright-deck-view-01) |
 | PLAYWRIGHT-DECK-VIEW-02 | render | 正常系 | [Card がない場合に戻る操作を表示する](#playwright-deck-view-02) |
 | PLAYWRIGHT-DECK-VIEW-03 | render | 正常系 | [閲覧条件による0件を未作成と区別する](#playwright-deck-view-03) |
@@ -83,6 +84,7 @@ Deck 閲覧画面を入口とした Playwright テストで、閲覧条件に一
 | PLAYWRIGHT-DECK-VIEW-23 | interaction | 正常系 | [閲覧モードで長い表面を読み Card 移動を防ぐ](#playwright-deck-view-23) |
 | PLAYWRIGHT-DECK-VIEW-24 | interaction | 正常系 | [閲覧モードを終了して通常の表裏操作へ戻る](#playwright-deck-view-24) |
 | PLAYWRIGHT-DECK-VIEW-25 | interaction | 正常系 | [閲覧のショートカットとフォーカス対象の標準操作を分ける](#playwright-deck-view-25) |
+| PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読む](#playwright-deck-view-26) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -1094,6 +1096,27 @@ Then:
 - ヘルプの表示中は通知の閉じる操作が対象外となり、通知が消えても閉じる操作へのフォーカスを維持する。
 - ヘルプを閉じると通知を閉じる操作を利用でき、閉じた通知は表示しない。
 
+<a id="playwright-card-player-51"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-51 短い表面の上下の余白をタップして裏面を表示する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 390×844 の Deck view または Study で、閲覧モード外の短い表面を Card の詳細と下部操作つきで表示している。
+
+When:
+
+- ツールバーと Card の詳細の下から表面の上端までの余白をタップする。
+- 表面の下端から下部操作の上までの余白をタップする。
+
+Then:
+
+- どちらのタップでも Card が裏返り、解答を表示する。
+
 <a id="playwright-deck-view-01"></a>
 
 ### PLAYWRIGHT-DECK-VIEW-01 閲覧条件に一致する Card を順番に読む
@@ -1611,3 +1634,24 @@ Then:
 
 - 本文では Enter は反転、Space は再生切替、b は方向ボタンの表示切替として動く。
 - 入力欄とボタンの標準操作を妨げず、裏面のスクロール領域の Space はスクロールを優先する。明示的に切り替えた表示設定以外と学習データは変えない。
+
+<a id="playwright-deck-view-26"></a>
+
+### PLAYWRIGHT-DECK-VIEW-26 閲覧モード外でも長い表面を先頭から末尾まで読む
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck 閲覧画面の Card の表面が画面より長い。閲覧モードは OFF で、Card 情報と方向ボタンを表示する。viewport は390×844と1280×800を独立して確認する。
+
+When:
+
+- 表面を開き、ホイールで末尾までスクロールする。
+
+Then:
+
+- 表面は閲覧モード外で開き、1行目はツールバーと Card 情報より下に表示される。
+- 末尾までスクロールすると最終行は方向ボタンを含む操作部より上に表示される。
