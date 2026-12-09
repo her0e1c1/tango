@@ -121,13 +121,14 @@ Proof standards:
 
 When a pull request claims a result from a drive, post that drive's proof on it as one comment.
 
-1. Push, then drive with no local changes. Post only a drive that printed `PASS` and `changed_files=0`. Its `head` must
-   be the start of the SHA that `gh pr view <pr> --json headRefOid --jq .headRefOid` prints.
+1. Push, then drive with no local changes. Post only a drive whose `log.txt` shows `PASS` and a `SOURCE` line with
+   `changed_files=0`. Its `head` must be the start of the SHA that `gh pr view <pr> --json headRefOid --jq .headRefOid`
+   prints.
 2. Write `pr-comment.md` in the `EVIDENCE` directory that `drive` printed. Follow each claim with the screenshot that
    proves it:
 
    ````markdown
-   Verified at <head from doctor> with verify-tango.
+   Verified at <head from log.txt> with verify-tango.
 
    <claim>
 
@@ -149,7 +150,7 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body
    ```
 
-4. Check that each image link in the body starts with `https://github.com/user-attachments/assets/`.
+   Each image link in the body must start with `https://github.com/user-attachments/assets/`.
 
 ## Cleanup
 

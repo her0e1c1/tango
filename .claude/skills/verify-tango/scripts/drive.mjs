@@ -1,5 +1,6 @@
 // Runs one scenario file against a launched instance and records evidence. Invoked by `control.sh drive`.
 // The scenario default-exports `async ({ page, expect, step, listDocuments }) => {}`.
+import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
@@ -93,6 +94,9 @@ try {
 for (const error of errors) log(error);
 // Checked after shutdown so late write rejections still fail the run.
 if (errors.length > 0) failure ??= new Error("unexpected browser errors");
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const changedFilesAfterDrive = git("status", "--porcelain").split("\n").filter(Boolean).length;
+log(`SOURCE head=${git("rev-parse", "--short", "HEAD")} changed_files=${changedFilesAfterDrive}`);
 log(failure ? `FAIL ${failure.message}` : "PASS");
 log(`EVIDENCE ${evidence}`);
 process.exitCode = failure ? 1 : 0;
