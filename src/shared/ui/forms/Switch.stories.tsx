@@ -73,8 +73,8 @@ function ResponsiveSwitch(args: ComponentProps<typeof Switch>) {
 export const Tablet: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      {[{ small: true }, {}, { large: true }].map((size, index) => (
-        <div key={index} className="flex gap-4">
+      {[{ name: "small", small: true }, { name: "medium" }, { name: "large", large: true }].map(({ name, ...size }) => (
+        <div key={name} className="flex gap-4">
           <ResponsiveSwitch {...args} {...size} />
           <ResponsiveSwitch {...args} {...size} checked />
         </div>

@@ -56,6 +56,11 @@ const validateCard = (columns: string[], rowNumber: number, uniqueKeys: Set<stri
   return { card, issues };
 };
 
+// Papa Parse can repeat an identical error for one record; each distinct problem is reported once.
+const distinctParseErrors = (errors: Papa.ParseError[]) => [
+  ...new Map(errors.map((error) => [JSON.stringify([error.row, error.type, error.code]), error])).values(),
+];
+
 export const parseCsv = async (content: string): Promise<DeckImportAnalysis> => {
   if (typeof content !== "string") throw new TypeError("CSV content must be a string");
 
@@ -68,7 +73,7 @@ export const parseCsv = async (content: string): Promise<DeckImportAnalysis> => 
   const invalidRows = new Set<number>();
   const uniqueKeys = new Set<string>();
 
-  parsed.errors.forEach((error) => {
+  distinctParseErrors(parsed.errors).forEach((error) => {
     if (error.row == null) {
       issues.push({ diagnostic: { kind: "parser", type: error.type, code: error.code } });
       return;

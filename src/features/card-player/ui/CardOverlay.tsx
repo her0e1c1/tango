@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 import { Description } from "@/shared/ui/content";
 import { Overlay } from "@/shared/ui/feedback";
 
@@ -17,8 +18,8 @@ export const CardOverlay: React.FC<CardOverlayProps> = ({ fsrs }) => {
           {fsrs === null
             ? t("cardList.card.notStudied")
             : t("studySession.cardDetails.fsrs", {
-                difficulty: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(fsrs.difficulty),
-                date: new Intl.DateTimeFormat(locale).format(new Date(fsrs.lastReviewedAt)),
+                difficulty: getNumberFormat(locale, { maximumFractionDigits: 2 }).format(fsrs.difficulty),
+                date: getDateTimeFormat(locale).format(new Date(fsrs.lastReviewedAt)),
               })}
         </Description>
       </div>

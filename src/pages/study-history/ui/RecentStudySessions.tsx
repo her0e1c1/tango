@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 import { useId, useState } from "react";
 import { FiCheckCircle, FiClock, FiMinusCircle } from "react-icons/fi";
 
@@ -15,8 +16,8 @@ interface RecentStudySessionsProps {
 
 export function RecentStudySessions({ sessions }: RecentStudySessionsProps) {
   const { t, i18n } = useTranslation();
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
-  const numbers = new Intl.NumberFormat(i18n.language);
+  const dates = getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const numbers = getNumberFormat(i18n.language);
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   return (

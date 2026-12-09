@@ -1,4 +1,4 @@
-import * as lodash from "lodash";
+import shuffle from "lodash/shuffle";
 import { classifyFsrsState, type FsrsState } from "@/entities/card";
 
 interface StudyOrderCard {
@@ -28,11 +28,11 @@ export const buildStudyCardOrder = (
       })
       .map(({ card }) => card.id);
     const limited = options.maxNumberOfCardsToLearn > 0 ? selected.slice(0, options.maxNumberOfCardsToLearn) : selected;
-    return options.shuffled ? lodash.shuffle(limited) : limited;
+    return options.shuffled ? shuffle(limited) : limited;
   }
   let cardOrderIds = cards.map((card) => card.id);
   // The maximum follows shuffling so a limited randomized session can draw from the complete card set.
-  if (options.shuffled) cardOrderIds = lodash.shuffle(cardOrderIds);
+  if (options.shuffled) cardOrderIds = shuffle(cardOrderIds);
   if (options.maxNumberOfCardsToLearn > 0) cardOrderIds = cardOrderIds.slice(0, options.maxNumberOfCardsToLearn);
   return cardOrderIds;
 };

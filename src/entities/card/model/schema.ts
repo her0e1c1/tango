@@ -5,7 +5,7 @@ import { isNonBlank } from "@/shared/lib/isNonBlank";
 // FSRS-6.0 state from pinned ts-fsrs 5.4.2; all instants are Unix milliseconds.
 export const instantSchema = z.number().int().nonnegative().max(253_402_300_799_999);
 export const fsrsStateSchema = z
-  .object({
+  .strictObject({
     /** Current scheduling phase after a review. */
     state: z.enum(["learning", "review", "relearning"]),
     /** Next review time in Unix milliseconds. */
@@ -25,7 +25,6 @@ export const fsrsStateSchema = z
     /** Non-negative integer index of the learning step. */
     learningSteps: z.number().int().nonnegative(),
   })
-  .strict()
   .refine((schedule) => schedule.lapses <= schedule.reps, "Lapses cannot exceed reviews");
 
 const authenticatedUidSchema = z.string().min(1, "A confirmed user is required for remote Card writes");

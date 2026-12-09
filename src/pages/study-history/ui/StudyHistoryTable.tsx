@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 import { Button } from "@/shared/ui/button";
 
 interface StudyHistoryTableProps {
@@ -13,8 +14,8 @@ export function StudyHistoryTable({ days }: StudyHistoryTableProps) {
   const currentPage = Math.min(page, lastPage);
   const offset = currentPage * 30;
   const visible = days.toReversed().slice(offset, offset + 30);
-  const dates = new Intl.DateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" });
-  const numbers = new Intl.NumberFormat(i18n.language);
+  const dates = getDateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" });
+  const numbers = getNumberFormat(i18n.language);
   return (
     <details className="border-t border-border pt-3 text-ink">
       <summary className="min-h-touch cursor-pointer py-2 text-caption text-ink-muted">

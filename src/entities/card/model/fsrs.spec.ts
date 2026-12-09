@@ -113,7 +113,7 @@ describe("Card FSRS scheduling", () => {
     for (const priorRating of history) {
       previous = library.next(previous, previous.due.getTime() + day, grades[priorRating]).card;
     }
-    const input: FsrsState | null = history.length === 0 ? null : JSON.parse(JSON.stringify(referenceState(previous)));
+    const input: FsrsState | null = history.length === 0 ? null : structuredClone(referenceState(previous));
     const unchanged = structuredClone(input);
     const answeredAt = previous.due.getTime() + day;
     const expected = library.next(previous, answeredAt, grades[rating]).card;

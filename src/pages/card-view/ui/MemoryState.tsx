@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 
 interface MemoryStateProps {
   memory:
@@ -32,15 +33,15 @@ export function MemoryState({ memory }: MemoryStateProps) {
       </section>
     );
   }
-  const percent = new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 });
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+  const percent = getNumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 1 });
+  const date = getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   const { at, start, end, lastReviewedAt, dueAt, retrievability, dueRetrievability, isDue, target, points } = memory;
   const x = (time: number) => 44 + (296 * (time - start)) / (end - start);
   const y = (probability: number) => 204 - 140 * probability;
   const span = end - start;
   const unit = span < 3_600_000 ? "minute" : span < 172_800_000 ? "hour" : "day";
   const divisor = unit === "minute" ? 60_000 : unit === "hour" ? 3_600_000 : 86_400_000;
-  const elapsed = new Intl.NumberFormat(i18n.language, {
+  const elapsed = getNumberFormat(i18n.language, {
     style: "unit",
     unit,
     unitDisplay: "short",

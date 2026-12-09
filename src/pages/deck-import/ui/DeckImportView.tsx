@@ -160,8 +160,8 @@ const ImportPreview = ({
         <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
           <h3 className="font-semibold">{t("deckImport.preview.issuesTitle")}</h3>
           <ul className="mt-2 space-y-2">
-            {analysis.issues.map((issue, index) => (
-              <li key={`${String(issue.rowNumber ?? "file")}-${String(index)}`}>
+            {analysis.issues.map((issue) => (
+              <li key={JSON.stringify([issue.rowNumber, issue.diagnostic])}>
                 <strong>
                   {issue.rowNumber == null
                     ? t("deckImport.preview.file")

@@ -58,8 +58,9 @@ export const isDeckTagSelectionMatching = (
   tagAndFilter: boolean
 ): boolean => {
   if (selectedTags.length === 0) return true;
-  if (tagAndFilter) return selectedTags.every((tag) => candidateTags.includes(tag));
-  return selectedTags.some((tag) => candidateTags.includes(tag));
+  const candidates = new Set(candidateTags);
+  if (tagAndFilter) return selectedTags.every((tag) => candidates.has(tag));
+  return selectedTags.some((tag) => candidates.has(tag));
 };
 
 // Returns the requested Deck or throws when a caller's Deck reference no longer resolves.

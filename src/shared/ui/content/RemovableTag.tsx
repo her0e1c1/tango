@@ -7,7 +7,8 @@
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { TagMarker, tagClassName } from "./tagStyles";
+import { tagClassName } from "./tagClassName";
+import { TagMarker } from "./tagStyles";
 
 export interface RemovableTagProps {
   className?: string;

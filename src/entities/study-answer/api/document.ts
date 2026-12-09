@@ -4,23 +4,20 @@ import { z } from "zod";
 import { studyRatingSchema } from "../model/schema";
 import { firestoreMetadataSchema, firestoreTimestampSchema } from "@/shared/api";
 
-const ratingAnswerSchema = z
-  .object({
-    type: z.literal("rating"),
-    rating: studyRatingSchema,
-  })
-  .strict();
+const ratingAnswerSchema = z.strictObject({
+  type: z.literal("rating"),
+  rating: studyRatingSchema,
+});
 
-const studyAnswerDocumentSchema = firestoreMetadataSchema
-  .extend({
-    uid: z.string().min(1),
-    sessionId: z.string().min(1),
-    deckId: z.string().min(1),
-    cardId: z.string().min(1),
-    answer: ratingAnswerSchema,
-    answeredAt: firestoreTimestampSchema,
-  })
-  .strict();
+const studyAnswerDocumentSchema = z.strictObject({
+  ...firestoreMetadataSchema.shape,
+  uid: z.string().min(1),
+  sessionId: z.string().min(1),
+  deckId: z.string().min(1),
+  cardId: z.string().min(1),
+  answer: ratingAnswerSchema,
+  answeredAt: firestoreTimestampSchema,
+});
 
 export function createStudyAnswerDocument(input: StudyAnswerInput) {
   const answeredAt = Timestamp.fromMillis(input.answeredAt);

@@ -83,8 +83,8 @@ export const NarrowViewport: Story = {
 export const Tablet: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      {[{ small: true }, {}, { large: true }].map((size, index) => (
-        <Tag {...args} {...LongLabel.args} {...size} key={index} />
+      {[{ name: "small", small: true }, { name: "medium" }, { name: "large", large: true }].map(({ name, ...size }) => (
+        <Tag {...args} {...LongLabel.args} {...size} key={name} />
       ))}
     </div>
   ),
