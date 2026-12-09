@@ -21,7 +21,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
   const autoPlay = props.autoPlay ?? false;
 
   return (
-    <div className="mx-auto flex w-full max-w-content items-center gap-2">
+    <div className="mx-auto flex w-full max-w-content items-center gap-2 short-screen:flex-1">
       <button
         type="button"
         disabled={props.disabled}
@@ -39,7 +39,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
           <AiOutlineCaretRight aria-hidden="true" className="text-xl" />
         )}
       </button>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 short-screen:min-w-16">
         <Slider
           min={0}
           max={Math.max(numberOfCards - 1, 0)}
@@ -56,7 +56,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         />
       </div>
       {index < numberOfCards ? (
-        <span className="min-w-16 text-right text-caption font-bold tabular-nums text-ink-muted">
+        <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink-muted">
           {`${String(index + 1)} / ${String(numberOfCards)}`}
         </span>
       ) : null}
