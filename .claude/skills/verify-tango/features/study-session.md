@@ -7,6 +7,7 @@ Users study a deck's cards, rate each one, can leave and continue, and review th
 - `study-start` starts a session from the study settings.
 - `study-rate` rates the current card and advances.
 - `study-continue` leaves and resumes at the same card.
+- `study-complete` offers the next action for the deck.
 - `study-history` shows starts and completions.
 
 ## How to get to it (user POV)
@@ -28,12 +29,30 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
 - **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
 - **Finish.** Click `Swipe right: Good` once per remaining card. Wait for the slider to advance after each rating until
   the last card. After rating the last card, wait for the `Study complete` heading.
+- **Keep studying.** With the review schedule off, click `Keep studying` on `Study complete`. Verify that Study Start opens for the same deck.
 - **History.** `await page.goto("/study-history");` Heading `Study history` shows and region `Recent sessions` lists `Sample Deck` as `Completed`.
 - **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first body row has cells `1` and `1` for one start and one completion on a fresh run.
   The header is row 0, so use `page.getByRole("row").nth(1)` for the first body row.
 - **Side effect.** In a fresh anonymous run, `listDocuments("studySession")` and `listDocuments("studyAnswer")` both
   return empty arrays after completion.
 - **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Study history", exact: true }).click();` Heading `Study history` shows.
+
+## Verify shared options and scheduled reviews
+
+Run these steps after the history checks with the review schedule off.
+
+1. From the deck list, open `Study Sample Deck`. In the `Study options` region, focus the `Maximum cards` slider. Press Home to show
+   `All matching cards`, then Right Arrow. Verify `Maximum cards: 1 of 11.` and `Start 1 card`.
+2. Enable `Shuffle cards` and `Respect review schedule` in `Study options`. In Playwright, click each checkbox
+   via its parent label. Open Settings and reload. Verify that both checkboxes remain checked and `Maximum cards` is `1`.
+3. Create a deck with one new card. Open `Study new cards in <deck>` from the deck list and click `Start 1 card`.
+   Reveal the answer. With the default ratings, verify that `Swipe right: Good` shows `10 min` and
+   `Swipe up: Easy` shows `8 days`.
+4. Rate the card Easy. Verify that `Study complete` receives focus and shows `No cards left to study right now.`
+   and `Back to deck list`.
+5. Return to the deck list and open `Study <deck>`. Verify that `Start 0 cards` is disabled and the summary
+   shows a date after `Next review:`. Turn off `Respect review schedule` and check that `Start 1 card` is enabled.
+6. Before repeating a recipe that assumes defaults, restore `Shuffle cards` to off and `Maximum cards` to `10` in Settings.
 
 ## Gotchas
 

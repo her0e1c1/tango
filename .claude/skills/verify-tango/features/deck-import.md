@@ -13,11 +13,13 @@ Users import a CSV file or a bundled example, review it, then add it as a deck.
 
 ## Driving it with Playwright
 
-Preconditions: baseline. Define ``const deck = `verify-${Date.now()}`; const file = `${deck}.csv`;``. Run the sample example once per fresh profile.
+Preconditions: baseline. Define ``const stem = `verify-${Date.now()}`; const file = `${stem}.csv`; const deck = `${stem}-edited`;``. Run the sample example once per fresh profile.
 
-- **Select CSV.** `await page.goto("/import"); await page.getByLabel("Upload a csv file").setInputFiles({ name: file, mimeType: "text/csv", buffer: Buffer.from('"front one","back one","","key-1"\n"front two","back two","","key-2"') });` Heading `Review import` and `2 valid` show. The `Deck name` field suggests the value of `deck` (the file name without `.csv`), and `Display format` starts at `Default`; both are editable before adding.
+- **Select CSV.** `await page.goto("/import"); await page.getByLabel("Upload a csv file").setInputFiles({ name: file, mimeType: "text/csv", buffer: Buffer.from('"front one","back one","","key-1"\n"front two","back two","","key-2"') });` Heading `Review import` and `2 valid` show. The `Deck name` field suggests `stem` and `Display format` starts at `Default`.
+- **Edit import settings.** Fill the `Deck name` textbox with `deck`. Select `typescript` in the `Display format` combobox.
 - **Confirm.** `await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();` A status reads `Imported 2 cards.` and the URL is `/`.
 - **Persist.** `` await page.reload(); await page.getByRole("button", { name: `Open cards in ${deck}` }).click(); `` `front one` and `front two` are listed.
+  Return to the deck list. Open `Open actions for <deck>`, then `Edit`. Verify that `Display format` still holds `typescript`.
 - **Sample.** `await page.goto("/import"); await page.getByRole("button", { name: "Sample deck", exact: true }).click(); await page.getByRole("button", { name: "Try this example", exact: true }).click();` Heading `Review import` shows with a valid count, and `Deck name` suggests `deck-sample.csv`.
 - **Confirm sample.** `await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();` A status starting `Imported` shows.
 - **Persist sample.** `await page.reload();` `Open cards in deck-sample.csv` shows.
