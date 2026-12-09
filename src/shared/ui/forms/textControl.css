@@ -1,0 +1,19 @@
+/*
+ * Tailwind orders utilities by its own rules, not by class attribute order, so these defaults
+ * sit in the components layer, which every utility outranks, to let a caller's className win.
+ */
+
+@layer components {
+  .form-control {
+    @apply min-h-touch w-full appearance-none rounded-control border border-border bg-surface py-2 leading-tight text-ink shadow-surface transition-colors duration-fast ease-calm hover:border-ink-muted focus-visible:border-focus invalid:border-danger disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-muted;
+  }
+
+  /* pr-10 keeps the text clear of the arrow, so a caller's px-* also removes that room. */
+  .form-control-select {
+    @apply block bg-(image:--calm-select-indicator) bg-size-[0.875rem] bg-position-[right_0.875rem_center] bg-no-repeat px-4 pr-10;
+  }
+
+  .form-control-text {
+    @apply px-3 placeholder:text-ink-muted read-only:bg-surface-muted;
+  }
+}

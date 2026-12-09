@@ -29,6 +29,7 @@
 | PLAYWRIGHT-SHARED-17 | interaction | 正常系 | [設定フォームの入力と渡されたビルド情報を表示する](#playwright-shared-17) |
 | PLAYWRIGHT-SHARED-18 | interaction | 正常系 | [設定フォームで最大カード数の境界を説明する](#playwright-shared-18) |
 | PLAYWRIGHT-SHARED-19 | interaction | 正常系 | [設定フォームで間隔の境界を独立に説明する](#playwright-shared-19) |
+| PLAYWRIGHT-SHARED-22 | render | 正常系 | [テキスト入力部品で利用側のクラスを既定の表示より優先する](#playwright-shared-22) |
 
 <a id="playwright-shared-01"></a>
 
@@ -455,3 +456,25 @@ Then:
 
 - 0〜60の範囲を持ち、0では自動送りと再生操作・進捗スライダーを使わない説明を持つ。
 - 表示値と読み上げ値は選択した言語の単位で一致する。自動再生と再生操作表示の選択は変えない。
+
+<a id="playwright-shared-22"></a>
+
+### PLAYWRIGHT-SHARED-22 テキスト入力部品で利用側のクラスを既定の表示より優先する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 利用側が `className` で最小の高さを48pxにした Input、最小の高さを192pxにして行間を広げた Textarea、幅を160pxにした Select がある。いずれも部品の既定が同じ表示属性を持つ。
+
+When:
+
+- 3つの入力部品を表示する。
+
+Then:
+
+- Input の最小の高さは48px、Textarea の最小の高さは192pxで行の高さは26pxになる。
+- Select の幅は160pxになる。
+- Select は既定の下向き矢印を SVG の背景画像として表示し続ける。
