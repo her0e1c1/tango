@@ -1,4 +1,3 @@
-import "@/test/mockNativeDialog";
 import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import type { Preferences } from "@/entities/preference";

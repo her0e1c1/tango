@@ -125,24 +125,35 @@ interface StudyModeActionsProps {
   onToggleSkipControls?: () => void;
 }
 
+const getStudyModeActionTitles = (
+  t: TFunction,
+  state: Pick<
+    StudyModeActionsProps,
+    "showCardDetails" | "showSwipeControls" | "showPlaybackControls" | "playbackControlsAvailable"
+  > & { showSkipControls: boolean }
+) => ({
+  swipe: state.showSwipeControls
+    ? t("studySession.toolbar.swipeControls.hide")
+    : t("studySession.toolbar.swipeControls.show"),
+  playback: !state.playbackControlsAvailable
+    ? t("studySession.toolbar.playbackUnavailable")
+    : t(
+        state.showPlaybackControls
+          ? "studySession.toolbar.playbackControls.hide"
+          : "studySession.toolbar.playbackControls.show"
+      ),
+  cardDetails: state.showCardDetails
+    ? t("studySession.toolbar.cardDetails.hide")
+    : t("studySession.toolbar.cardDetails.show"),
+  skip: state.showSkipControls
+    ? t("studySession.toolbar.skipControls.hide")
+    : t("studySession.toolbar.skipControls.show"),
+});
+
 const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
   const { t } = useTranslation();
-  const swipeTitle = props.showSwipeControls
-    ? t("studySession.toolbar.swipeControls.hide")
-    : t("studySession.toolbar.swipeControls.show");
-  let playbackTitle = t(
-    props.showPlaybackControls
-      ? "studySession.toolbar.playbackControls.hide"
-      : "studySession.toolbar.playbackControls.show"
-  );
-  if (!props.playbackControlsAvailable) playbackTitle = t("studySession.toolbar.playbackUnavailable");
-  const cardDetailsTitle = props.showCardDetails
-    ? t("studySession.toolbar.cardDetails.hide")
-    : t("studySession.toolbar.cardDetails.show");
   const showSkipControls = props.showSkipControls ?? false;
-  const skipTitle = showSkipControls
-    ? t("studySession.toolbar.skipControls.hide")
-    : t("studySession.toolbar.skipControls.show");
+  const titles = getStudyModeActionTitles(t, { ...props, showSkipControls });
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
@@ -150,7 +161,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         type="button"
         aria-label={t("studySession.toolbar.swipeControls.label")}
         aria-pressed={props.showSwipeControls}
-        title={swipeTitle}
+        title={titles.swipe}
         className={cx(toolbarButtonClass, props.showSwipeControls && "bg-surface-muted text-accent-primary")}
         onClick={props.onToggleSwipeControls}
         onKeyDown={props.onEscape}
@@ -163,7 +174,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         aria-pressed={props.showPlaybackControls}
         aria-disabled={!props.playbackControlsAvailable}
         aria-describedby={!props.playbackControlsAvailable ? props.playbackDescriptionId : undefined}
-        title={playbackTitle}
+        title={titles.playback}
         className={cx(
           toolbarButtonClass,
           props.showPlaybackControls && "bg-surface-muted text-accent-primary",
@@ -179,7 +190,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
           type="button"
           aria-label={t("studySession.toolbar.skipControls.label")}
           aria-pressed={showSkipControls}
-          title={skipTitle}
+          title={titles.skip}
           className={cx(toolbarButtonClass, showSkipControls && "bg-surface-muted text-accent-primary")}
           onClick={props.onToggleSkipControls}
           onKeyDown={props.onEscape}
@@ -191,7 +202,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         type="button"
         aria-label={t("studySession.toolbar.cardDetails.label")}
         aria-pressed={props.showCardDetails}
-        title={cardDetailsTitle}
+        title={titles.cardDetails}
         className={cx(toolbarButtonClass, props.showCardDetails && "bg-surface-muted text-accent-primary")}
         onClick={props.onToggleCardDetails}
         onKeyDown={props.onEscape}
@@ -677,29 +688,22 @@ function clickCardSurface(
   if (event.target instanceof Element && event.target.closest("[data-study-front-content]")) props.onToggleViewMode();
 }
 
-export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
-  const { t } = useTranslation();
-  const viewMode = props.viewMode && !props.showBackText;
-  const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
-  const readingSurface = getReadingSurface(
-    viewMode,
-    props.showBackText,
-    props.answerLabel ?? t("studySession.answerAria"),
-    t("studySession.frontAria"),
-    { actionsOpen: studyActionsOpen, hasEditLink: props.editLink !== undefined }
-  );
-  // Safari does not focus pointer-activated buttons by default, so Help must restore this explicit trigger.
-  const helpTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const restoreHelpTriggerFocus = () => {
-    if (helpTriggerRef.current?.isConnected) helpTriggerRef.current.focus();
-  };
-  const surfaceRef = React.useRef<HTMLDivElement | null>(null);
-  React.useEffect(() => {
-    if (surfaceRef.current !== null) surfaceRef.current.scrollTop = 0;
-  }, [props.cardKey, props.showBackText, viewMode]);
-  React.useEffect(() => {
-    if (viewMode) surfaceRef.current?.focus({ preventScroll: true });
-  }, [viewMode]);
+const useCardSurfaceGestures = (
+  surfaceRef: React.RefObject<HTMLDivElement | null>,
+  viewMode: boolean,
+  props: Pick<
+    CardPlayerProps,
+    | "showBackText"
+    | "allowBackHorizontalSwipe"
+    | "onSwipeLeft"
+    | "onSwipeRight"
+    | "onSwipeUp"
+    | "onSwipeDown"
+    | "onFrontClick"
+    | "onAnswerClick"
+    | "onToggleViewMode"
+  >
+) => {
   const suppressCardClick = React.useRef(false);
   const suppressCardClickTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -750,12 +754,38 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     event.stopPropagation();
   };
 
-  const cardGestureHandlers = {
+  return {
     ...swipeHandlers,
     onClickCapture: stopTrailingCardClick,
     onClick: (event: React.MouseEvent<HTMLDivElement>) => clickCardSurface(event, viewMode, props),
     onMouseDown: startPrimaryMouseSwipe,
   };
+};
+
+export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
+  const { t } = useTranslation();
+  const viewMode = props.viewMode && !props.showBackText;
+  const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
+  const readingSurface = getReadingSurface(
+    viewMode,
+    props.showBackText,
+    props.answerLabel ?? t("studySession.answerAria"),
+    t("studySession.frontAria"),
+    { actionsOpen: studyActionsOpen, hasEditLink: props.editLink !== undefined }
+  );
+  // Safari does not focus pointer-activated buttons by default, so Help must restore this explicit trigger.
+  const helpTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const restoreHelpTriggerFocus = () => {
+    if (helpTriggerRef.current?.isConnected) helpTriggerRef.current.focus();
+  };
+  const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    if (surfaceRef.current !== null) surfaceRef.current.scrollTop = 0;
+  }, [props.cardKey, props.showBackText, viewMode]);
+  React.useEffect(() => {
+    if (viewMode) surfaceRef.current?.focus({ preventScroll: true });
+  }, [viewMode]);
+  const cardGestureHandlers = useCardSurfaceGestures(surfaceRef, viewMode, props);
 
   return (
     <div
@@ -799,7 +829,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
         {...cardGestureHandlers}
         ref={(element) => {
           surfaceRef.current = element;
-          swipeHandlers.ref(element);
+          cardGestureHandlers.ref(element);
         }}
       >
         <CardContent

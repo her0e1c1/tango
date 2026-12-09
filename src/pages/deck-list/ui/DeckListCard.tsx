@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Deck, DeckId } from "@/entities/deck";
 import type { StudySession } from "@/entities/study-session";
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 
 import { DeckActionsMenu } from "./DeckActionsMenu";
 
@@ -54,7 +55,7 @@ const DeckReviewStatus: React.FC<{
       : nextDueAt === undefined
         ? t("deckList.noFilterMatches")
         : t("deckList.nextReview", {
-            date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(nextDueAt),
+            date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(nextDueAt),
           });
 
   return (
@@ -79,18 +80,51 @@ function getStudyAction(active: boolean, review: DeckListCardProps["review"]) {
   return "study";
 }
 
+const DeckStudyAction: React.FC<{
+  deckName: string;
+  active: boolean;
+  review: DeckListCardProps["review"];
+  continuing: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}> = ({ deckName, active, review, continuing, disabled, onClick }) => {
+  const { t } = useTranslation();
+  const studyAction = getStudyAction(active, review);
+  const pendingId = React.useId();
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={t(`deckList.${studyAction}Deck`, { deckName })}
+        className={cx(
+          "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-control px-3 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50",
+          active ? "bg-accent-primary text-ink-inverse" : "bg-surface-muted text-accent-primary"
+        )}
+        onClick={onClick}
+        aria-busy={continuing}
+        aria-describedby={continuing ? pendingId : undefined}
+        disabled={disabled}
+      >
+        {active ? <AiFillCaretRight aria-hidden="true" /> : null}
+        {t(`deckList.${studyAction}`)}
+      </button>
+      <p id={pendingId} role="status" className={cx("text-caption text-ink-muted", { "sr-only": !continuing })}>
+        {continuing ? t("deckList.continuing") : ""}
+      </p>
+    </>
+  );
+};
+
 export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
   const { t } = useTranslation();
   const { deck, studySession, review } = props;
   const active = studySession != null;
-  const studyAction = getStudyAction(active, review);
   const pending = props.isPending?.(deck.id) ?? false;
   const continuing = props.continuingDeckId === deck.id;
   const controlsDisabled = pending || continuing;
   const withId = (action?: (id: DeckId) => void) => () => action?.(deck.id);
   const statusId = React.useId();
   const progressId = React.useId();
-  const pendingId = React.useId();
 
   return (
     <article
@@ -160,24 +194,14 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
         </div>
       )}
 
-      <button
-        type="button"
-        aria-label={t(`deckList.${studyAction}Deck`, { deckName: deck.name })}
-        className={cx(
-          "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-control px-3 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50",
-          active ? "bg-accent-primary text-ink-inverse" : "bg-surface-muted text-accent-primary"
-        )}
-        onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
-        aria-busy={continuing}
-        aria-describedby={continuing ? pendingId : undefined}
+      <DeckStudyAction
+        deckName={deck.name}
+        active={active}
+        review={review}
+        continuing={continuing}
         disabled={controlsDisabled || (active && props.continuingDeckId !== undefined)}
-      >
-        {active && <AiFillCaretRight aria-hidden="true" />}
-        {t(`deckList.${studyAction}`)}
-      </button>
-      <p id={pendingId} role="status" className={cx("text-caption text-ink-muted", { "sr-only": !continuing })}>
-        {continuing ? t("deckList.continuing") : ""}
-      </p>
+        onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
+      />
     </article>
   );
 };

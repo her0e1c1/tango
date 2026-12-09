@@ -51,7 +51,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-10 PLAYWRIGHT-STU
     expect(dialog).toHaveAccessibleDescription(
       "Review the controls available for this study session and their current actions."
     );
-    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog).toHaveProperty("open", true);
     expect(screen.getByText("Arrow Up / Swipe Up")).toBeVisible();
     expect(screen.getByRole("button", { name: "Close help" })).toHaveFocus();
   });

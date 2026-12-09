@@ -72,9 +72,7 @@ export const Tablet: Story = {
       canvasElement.querySelector<HTMLButtonElement>('[role="tab"][id$="-backText-tab"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });

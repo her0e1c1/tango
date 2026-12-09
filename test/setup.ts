@@ -1,3 +1,4 @@
+import "./mockNativeDialog";
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { beforeEach } from "vitest";

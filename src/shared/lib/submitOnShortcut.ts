@@ -14,7 +14,7 @@ export const submitOnShortcut = (event: React.KeyboardEvent<HTMLFormElement>): v
   const target = event.target;
   if (!(target instanceof Element) || !target.matches("input, textarea, select")) return;
   // A dialog rendered inside the form owns its own keys.
-  if (target.closest('[role="dialog"], [role="alertdialog"]') !== null) return;
+  if (target.closest("dialog") !== null) return;
   event.preventDefault();
   // click() does nothing on a disabled button, so the shortcut keeps the button's validation and saving guard.
   event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
