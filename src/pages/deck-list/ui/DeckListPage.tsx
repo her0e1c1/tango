@@ -45,7 +45,7 @@ export const DeckListPage: React.FC = () => {
   const deletion = useDeckListDeletionModel();
 
   return (
-    <AppLayout showHeader contentSurface="canvas">
+    <AppLayout showHeader>
       {deletion.target != null && (
         <DeckDeletionDialog
           target={deletion.target}

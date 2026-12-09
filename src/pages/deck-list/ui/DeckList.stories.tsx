@@ -37,7 +37,7 @@ const meta = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <Layout contentSurface="canvas">
+      <Layout>
         <Story />
       </Layout>
     ),
