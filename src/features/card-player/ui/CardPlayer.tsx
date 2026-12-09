@@ -623,7 +623,8 @@ function getReadingSurface(
   viewMode: boolean,
   showBackText: boolean | undefined,
   answerLabel: string,
-  frontLabel: string
+  frontLabel: string,
+  toolbar: { actionsOpen: boolean; hasEditLink: boolean }
 ) {
   if (showBackText)
     return {
@@ -641,9 +642,17 @@ function getReadingSurface(
         "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain [@media(max-height:450px)]:min-h-[50svh] [@media(max-height:450px)]:flex-none [@media(max-height:450px)]:h-[50svh]",
     };
   return {
-    // Scroll padding keeps PageDown from moving lines under the toolbar or the controls.
-    className:
-      "relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-[var(--study-controls-height,0px)] scroll-pt-[var(--study-front-top)]",
+    // Scroll padding keeps PageDown from moving lines under the toolbar or the controls. The toolbar has no
+    // background, so the mask fades scrolled lines out before they reach its icons, across the gap under the
+    // toolbar and the bottom quarter of the icon row.
+    className: cx(
+      "relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-[var(--study-controls-height,0px)] scroll-pt-[var(--study-front-top)] [--study-chrome-bottom:var(--study-card-top)] [mask-image:linear-gradient(to_bottom,transparent_calc(var(--study-chrome-bottom)-0.75rem-var(--spacing-touch)*0.25),black_var(--study-chrome-bottom))]",
+      // Open actions wrap into a second row at the toolbar's own widths, so the fade moves below that row.
+      toolbar.actionsOpen &&
+        (toolbar.hasEditLink
+          ? "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]"
+          : "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]")
+    ),
   };
 }
 
@@ -669,13 +678,14 @@ function clickCardSurface(
 export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   const { t } = useTranslation();
   const viewMode = props.viewMode && !props.showBackText;
+  const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
   const readingSurface = getReadingSurface(
     viewMode,
     props.showBackText,
     props.answerLabel ?? t("studySession.answerAria"),
-    t("studySession.frontAria")
+    t("studySession.frontAria"),
+    { actionsOpen: studyActionsOpen, hasEditLink: props.editLink !== undefined }
   );
-  const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
   // Safari does not focus pointer-activated buttons by default, so Help must restore this explicit trigger.
   const helpTriggerRef = React.useRef<HTMLButtonElement>(null);
   const restoreHelpTriggerFocus = () => {
