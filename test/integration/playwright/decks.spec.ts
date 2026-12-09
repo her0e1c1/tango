@@ -766,8 +766,8 @@ test("PLAYWRIGHT-DECK-FORM-06 Pending deletion locks confirmation, cancellation 
 
 for (const modifier of ["Control", "Meta"] as const) {
   test(`PLAYWRIGHT-DECK-CREATE-07 ${modifier}+Enter creates the deck after IME composition ends`, async ({ page }) => {
-    const name = page.getByRole("textbox", { name: "Name", exact: true });
-    await test.step("Given: a named deck draft with focus in Name", async () => {
+    const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+    await test.step("Given: a named deck draft with focus in Deck name", async () => {
       await launch(page, "create");
       await name.fill("New deck");
       await expect(page.getByRole("button", { name: "Create deck", exact: true })).toHaveAttribute(
@@ -815,14 +815,14 @@ for (const modifier of ["Control", "Meta"] as const) {
 test("PLAYWRIGHT-DECK-EDIT-09 Control+Enter from Display format shows the name error like Save changes", async ({
   page,
 }) => {
-  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
   await test.step("Given: a blank name and focus in Display format", async () => {
     await launch(page, "edit");
     await name.fill("   ");
     await page.getByRole("combobox", { name: "Display format" }).focus();
   });
   await test.step("When: press Control+Enter", () => page.keyboard.press("Control+Enter"));
-  await test.step("Then: Name is focused with its required error and nothing is saved", async () => {
+  await test.step("Then: Deck name is focused with its required error and nothing is saved", async () => {
     await expect(name).toBeFocused();
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expect(name).toHaveAccessibleDescription("Deck name is required.");
