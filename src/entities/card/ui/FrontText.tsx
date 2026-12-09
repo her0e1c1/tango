@@ -36,8 +36,7 @@ export const FrontText: React.FC<FrontTextProps> = (props) => {
     <div
       id="frontText"
       className={cx(
-        "mx-auto flex w-full min-w-0 max-w-content justify-center break-words py-section-gap pl-[calc(var(--spacing-study-inline)+env(safe-area-inset-left))] pr-[calc(var(--spacing-study-inline)+env(safe-area-inset-right))] text-ink",
-        props.viewMode ? "h-auto items-start" : "h-full items-center"
+        "mx-auto flex w-full min-w-0 max-w-content items-start justify-center break-words py-section-gap pl-[calc(var(--spacing-study-inline)+env(safe-area-inset-left))] pr-[calc(var(--spacing-study-inline)+env(safe-area-inset-right))] text-ink"
       )}
       {...clickInteraction}
     >
