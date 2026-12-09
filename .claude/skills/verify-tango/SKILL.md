@@ -121,16 +121,17 @@ Proof standards:
 
 When a pull request claims a result from a drive, post that drive's proof on it as one comment.
 
-1. Drive the pull request's head with no local changes, so `doctor` prints `changed_files=0`.
+1. Push, then drive with no local changes. Post only a drive that printed `PASS` and `changed_files=0`. Its `head` must
+   be the start of the SHA that `gh pr view <pr> --json headRefOid --jq .headRefOid` prints.
 2. Write `pr-comment.md` in the `EVIDENCE` directory that `drive` printed. Follow each claim with the screenshot that
    proves it:
 
    ````markdown
-   Verified at `<head from doctor>` with verify-tango.
+   Verified at <head from doctor> with verify-tango.
 
    <claim>
 
-   ![<what the screenshot shows>](<NN-step>.png)
+   ![<what the screenshot shows>](NN-<step>.png)
 
    <details><summary>Scenario</summary>
 
@@ -141,14 +142,14 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    </details>
    ````
 
-3. Post the file. Pass one `--attach` for each screenshot that the file references:
+3. Post the file with one `--attach` for each screenshot that it references, then read the posted body back:
 
    ```bash
-   gh pr comment <pr> --body-file <evidence>/pr-comment.md --attach <evidence>/<NN-step>.png
+   url=$(gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png)
+   gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body
    ```
 
-4. Read the posted body back with `gh pr view <pr> --json comments --jq '.comments[-1].body'`. Each image must point
-   at an uploaded URL, not at a file name.
+4. Check that each image link in the body starts with `https://github.com/user-attachments/assets/`.
 
 ## Cleanup
 
