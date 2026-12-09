@@ -129,9 +129,7 @@ export const Preview: Story = {
       canvasElement.querySelector<HTMLButtonElement>('[role="tab"][id$="-backText-tab"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });
@@ -153,9 +151,7 @@ export const ExpandedPreview: Story = {
       canvasElement.querySelector<HTMLButtonElement>('button[aria-label="Expand Back"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });
@@ -196,9 +192,7 @@ export const Tablet: Story = {
       canvasElement.querySelector<HTMLButtonElement>('[role="tab"][id$="-backText-tab"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });
@@ -216,9 +210,7 @@ export const Desktop: Story = {
       canvasElement.querySelector<HTMLButtonElement>('button[aria-label="Expand Back"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });
@@ -238,9 +230,7 @@ export const MobileDark: Story = {
       canvasElement.querySelector<HTMLButtonElement>('[role="tab"][id$="-backText-tab"]')?.click();
     });
     flushSync(() => {
-      Array.from(
-        (canvasElement.querySelector('[role="dialog"]') ?? canvasElement).querySelectorAll<HTMLButtonElement>("button")
-      )
+      Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
         ?.click();
     });

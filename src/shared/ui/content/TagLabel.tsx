@@ -6,7 +6,8 @@
 
 import type * as React from "react";
 
-import { TagMarker, tagClassName } from "./tagStyles";
+import { tagClassName } from "./tagClassName";
+import { TagMarker } from "./tagStyles";
 
 export interface TagLabelProps {
   className?: string;

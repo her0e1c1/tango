@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import * as lodash from "lodash";
+import isEqual from "lodash/isEqual";
 
 /** Each mounted consumer owns one clock and wake-up for its next relevant boundary. */
 export function useDeadlineQuery<Inputs extends unknown[], T extends { nextDueAt: number | undefined }>(
@@ -8,7 +8,7 @@ export function useDeadlineQuery<Inputs extends unknown[], T extends { nextDueAt
 ): T {
   const [clock, setClock] = useState(() => ({ now: Date.now(), inputs }));
   // Equivalent arrays from a caller are not new data and must not cause render retries.
-  if (!lodash.isEqual(inputs, clock.inputs)) {
+  if (!isEqual(inputs, clock.inputs)) {
     // React retries this render before committing children, so input changes never expose an old-clock result.
     setClock(() => ({ now: Date.now(), inputs }));
   }

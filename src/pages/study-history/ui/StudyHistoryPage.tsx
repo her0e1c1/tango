@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { AppLayout } from "@/widgets/app-layout";
 import { Button } from "@/shared/ui/button";
 import { Select } from "@/shared/ui/forms";
@@ -37,7 +38,7 @@ function StudyHistoryPeriodSection({
 export function StudyHistoryPage() {
   const model = useStudyHistoryPageModel();
   const { t, i18n } = useTranslation();
-  const formatDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const formatDate = getDateTimeFormat(i18n.language, { dateStyle: "medium" });
   return (
     <AppLayout showHeader>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">

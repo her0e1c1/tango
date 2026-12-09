@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 
 interface StudyHistorySummaryProps {
   started: number;
@@ -13,8 +14,8 @@ interface StudyHistorySummaryProps {
 
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
   const { t, i18n } = useTranslation();
-  const dates = new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric" });
-  const numbers = new Intl.NumberFormat(i18n.language);
+  const dates = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
+  const numbers = getNumberFormat(i18n.language);
   return (
     <>
       <dl className="grid grid-cols-2 divide-x divide-border rounded-surface border border-border bg-surface p-4 text-ink">

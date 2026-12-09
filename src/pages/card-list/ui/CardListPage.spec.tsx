@@ -1,4 +1,3 @@
-import "@/test/mockNativeDialog";
 import "@/test/mockFirestorePersistence";
 import type { Preferences } from "@/entities/preference";
 

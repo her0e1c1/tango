@@ -27,7 +27,7 @@
     "fmt:fix": "biome format --write ./src ./test ./.storybook ./scripts",
     "fmt:sample": "docker compose -f sample/docker-compose.yml run --rm --remove-orphans --entrypoint 'ruff format --check' base",
     "fmt:sample:fix": "docker compose -f sample/docker-compose.yml run --rm --remove-orphans --entrypoint 'ruff format' base",
-    "lint": "npm run lint:syntax && npm run lint:tsc && npm run lint:eslint && npm run lint:biome && npm run lint:fsd && npm run lint:knip && npm run lint:jscpd && npm run lint:test-specs && npm run lint:stories && npm run lint:markdown",
+    "lint": "npm run lint:syntax && npm run lint:tsc && npm run lint:eslint && npm run lint:biome && npm run lint:fsd && npm run lint:knip && npm run lint:jscpd && npm run lint:test-specs && npm run lint:stories && npm run lint:markdown && npm run lint:react-doctor",
     "lint:syntax": "node --check .claude/skills/verify-tango/scripts/drive.mjs",
     "lint:biome": "biome lint --error-on-warnings .",
     "lint:stories": "node scripts/lint-stories.ts",
@@ -40,6 +40,7 @@
     "lint:markdown": "markdownlint-cli2",
     "lint:markdown:fix": "markdownlint-cli2 --fix",
     "lint:tsc": "node node_modules/@typescript/native/bin/tsc",
+    "lint:react-doctor": "react-doctor --no-telemetry --no-supply-chain --blocking warning -y",
     "storybook": "storybook dev"
   },
   "dependencies": {
@@ -119,6 +120,7 @@
     "knip": "^6.48.0",
     "markdownlint-cli2": "^0.24.2",
     "postcss": "^8.5.33",
+    "react-doctor": "0.9.23",
     "steiger": "^0.10.0",
     "storybook": "^10.5.10",
     "typescript": "npm:@typescript/typescript6@^6.0.2",

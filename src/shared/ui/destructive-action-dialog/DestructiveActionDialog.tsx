@@ -1,9 +1,8 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { useModalKeyboard } from "../../lib/useModalKeyboard";
 import { Button } from "../button";
-import { useToastModalFocusTarget } from "../toast";
+import { ModalDialog } from "../modal-dialog";
 
 export interface DestructiveActionDialogProps {
   title: string;
@@ -18,26 +17,12 @@ export interface DestructiveActionDialogProps {
 
 export const DestructiveActionDialog: React.FC<DestructiveActionDialogProps> = (props) => {
   const { t } = useTranslation();
-  const dialogRef = React.useRef<HTMLDivElement>(null);
   const cancelRef = React.useRef<HTMLButtonElement>(null);
   const targetNameRef = React.useRef<HTMLSpanElement>(null);
   const confirmingRef = React.useRef(false);
   const titleId = React.useId();
   const targetId = React.useId();
   const descriptionId = React.useId();
-  useToastModalFocusTarget(dialogRef, targetNameRef);
-
-  React.useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    cancelRef.current?.focus();
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      if (previouslyFocused?.isConnected) previouslyFocused.focus();
-    };
-  }, []);
 
   React.useLayoutEffect(() => {
     if (!props.pending) return;
@@ -50,8 +35,6 @@ export const DestructiveActionDialog: React.FC<DestructiveActionDialogProps> = (
     if (props.pending || confirmingRef.current) return;
     props.onCancel();
   };
-
-  useModalKeyboard(dialogRef, handleCancel);
 
   const describedBy = `${targetId} ${descriptionId}`;
 
@@ -73,50 +56,47 @@ export const DestructiveActionDialog: React.FC<DestructiveActionDialogProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-canvas/70 px-shell-gutter py-6">
-      <div
-        ref={dialogRef}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={describedBy}
-        aria-busy={props.pending || undefined}
-        className="my-auto w-full max-w-reading rounded-surface border border-border bg-surface-elevated p-4 text-ink shadow-elevated sm:p-6"
-      >
-        <h2 id={titleId} className="text-title font-bold">
-          {props.title}
-        </h2>
-        <div id={targetId} className="mt-4 rounded-control bg-surface-muted p-3">
-          <span className="block text-caption font-bold uppercase tracking-wide text-ink-muted">
-            {props.targetLabel}
-          </span>
-          <span
-            ref={targetNameRef}
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach a long scrolling target name.
-            tabIndex={0}
-            className="mt-1 block max-h-24 overflow-y-auto break-words font-semibold"
-          >
-            {props.targetName}
-          </span>
-        </div>
-        <div id={descriptionId} className="mt-4 space-y-2 text-body text-ink-muted">
-          {props.description}
-        </div>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button
-            ref={cancelRef}
-            type="button"
-            disabled={props.pending}
-            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-border bg-transparent px-4 py-2 font-bold text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            onClick={handleCancel}
-          >
-            {t("destructiveDialog.cancel")}
-          </button>
-          <Button variant="destructive" loading={Boolean(props.pending)} onClick={handleConfirm}>
-            {props.confirmLabel}
-          </Button>
-        </div>
+    <ModalDialog
+      role="alertdialog"
+      aria-labelledby={titleId}
+      aria-describedby={describedBy}
+      aria-busy={props.pending || undefined}
+      initialFocusRef={cancelRef}
+      toastFocusFallbackRef={targetNameRef}
+      onCancel={handleCancel}
+      className="max-h-[calc(100%_-_3rem)] w-[calc(100%_-_2*var(--spacing-shell-gutter))] max-w-reading overflow-y-auto rounded-surface border border-border bg-surface-elevated p-4 text-ink shadow-elevated backdrop:bg-canvas/70 sm:p-6"
+    >
+      <h2 id={titleId} className="text-title font-bold">
+        {props.title}
+      </h2>
+      <div id={targetId} className="mt-4 rounded-control bg-surface-muted p-3">
+        <span className="block text-caption font-bold uppercase tracking-wide text-ink-muted">{props.targetLabel}</span>
+        <span
+          ref={targetNameRef}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach a long scrolling target name.
+          tabIndex={0}
+          className="mt-1 block max-h-24 overflow-y-auto break-words font-semibold"
+        >
+          {props.targetName}
+        </span>
       </div>
-    </div>
+      <div id={descriptionId} className="mt-4 space-y-2 text-body text-ink-muted">
+        {props.description}
+      </div>
+      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          ref={cancelRef}
+          type="button"
+          disabled={props.pending}
+          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-border bg-transparent px-4 py-2 font-bold text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          onClick={handleCancel}
+        >
+          {t("destructiveDialog.cancel")}
+        </button>
+        <Button variant="destructive" loading={Boolean(props.pending)} onClick={handleConfirm}>
+          {props.confirmLabel}
+        </Button>
+      </div>
+    </ModalDialog>
   );
 };

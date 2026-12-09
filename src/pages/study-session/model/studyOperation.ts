@@ -3,7 +3,7 @@ import { z } from "zod";
 import { studyRatingSchema } from "@/entities/study-answer";
 
 export const studyOperationSchema = z
-  .object({
+  .strictObject({
     id: z.string().min(1),
     uid: z.string(),
     sessionId: z.string().min(1),
@@ -16,7 +16,6 @@ export const studyOperationSchema = z
     fsrs: fsrsStateSchema.optional(),
     direction: z.enum(["cardSwipeUp", "cardSwipeDown", "cardSwipeLeft", "cardSwipeRight"]).optional(),
   })
-  .strict()
   .refine((operation) => operation.currentIndex < operation.cardCount)
   .refine((operation) => (operation.rating === undefined) === (operation.fsrs === undefined));
 

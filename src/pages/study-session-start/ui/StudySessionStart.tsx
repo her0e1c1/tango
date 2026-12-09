@@ -2,6 +2,7 @@ import type React from "react";
 import { useId } from "react";
 import { AiOutlinePlayCircle } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 
 import { Button } from "@/shared/ui/button";
 import { SettingsRow, SettingsSection, Slider, Switch } from "@/shared/ui/forms";
@@ -111,9 +112,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
     : props.nextDueAt === undefined
       ? t("studyStart.noMatchingCards")
       : t("studyStart.nextReview", {
-          date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
-            props.nextDueAt
-          ),
+          date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(props.nextDueAt),
         });
   const sessionCardsLength =
     props.maxNumberOfCardsToLearn <= 0 ? props.cardsLength : Math.min(props.cardsLength, props.maxNumberOfCardsToLearn);

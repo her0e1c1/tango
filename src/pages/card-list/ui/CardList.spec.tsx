@@ -1,4 +1,3 @@
-import "@/test/mockNativeDialog";
 /**
  * @file Verifies the "CardList" contract with automated examples.
  * The examples make the expected behavior concrete with cases such as "renders the heading, zero

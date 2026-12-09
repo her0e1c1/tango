@@ -99,7 +99,7 @@ for (const [variant, modalId, notificationId] of [
     });
     await test.step("Then: named and described modal traps focus and restores its trigger", async () => {
       const dialog = page.getByRole("dialog", { name: "Study controls", exact: true });
-      await expect(dialog).toHaveAttribute("aria-modal", "true");
+      expect(await dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
       await expect(dialog).toHaveAccessibleDescription(
         "Review the controls available for this study session and their current actions."
       );

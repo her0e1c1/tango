@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Card } from "@/entities/card";
 import { callScenario, expect, open, readEvents, test } from "./fixtures";
 
@@ -13,6 +13,18 @@ const requests = async (page: Page) =>
       input: event.args[1],
     }));
 const command = <T = unknown>(page: Page, name: string, value?: unknown) => callScenario<T>(page, domain, name, value);
+// A modal dialog's ::backdrop has no locator, so read the box the browser renders for it.
+const backdropBounds = (dialog: Locator) =>
+  dialog.evaluate((element) => {
+    const style = getComputedStyle(element, "::backdrop");
+    return {
+      modal: element.matches(":modal"),
+      x: Number.parseFloat(style.left),
+      y: Number.parseFloat(style.top),
+      width: Number.parseFloat(style.width),
+      height: Number.parseFloat(style.height),
+    };
+  });
 async function fill(page: Page, front = "Hello", back = "Hola") {
   await page.getByRole("textbox", { name: "Front text", exact: true }).fill(front);
   await page.getByRole("tab", { name: "Back", exact: true }).click();
@@ -1394,7 +1406,7 @@ test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors an
       await expect(editor.getByRole("heading", { name: `${side} text`, exact: true })).toBeVisible();
       await expect(editor.getByRole("button", { name: "Done", exact: true })).toBeVisible();
       expect(await editor.boundingBox()).toEqual(viewportBounds);
-      expect(await page.getByTestId("card-fields-backdrop").boundingBox()).toEqual(viewportBounds);
+      expect(await backdropBounds(editor)).toEqual({ modal: true, ...viewportBounds });
     });
     await test.step(`When: enter ${side} and finish expanded editing`, async () => {
       const editor = page.getByRole("dialog", { name: `${side} text`, exact: true });
@@ -1409,7 +1421,7 @@ test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors an
     page.getByRole("button", { name: "Edit tags", exact: true }).click());
   await test.step("Then: align tag selection with the viewport bottom and exclude the other deck's tag", async () => {
     await expect(tags).toBeVisible();
-    expect(await page.getByTestId("card-fields-backdrop").boundingBox()).toEqual(viewportBounds);
+    expect(await backdropBounds(tags)).toEqual({ modal: true, ...viewportBounds });
     const bounds = await tags.boundingBox();
     if (bounds === null) throw new Error("Tag selection dialog has no rendered bounds");
     expect(bounds.y + bounds.height).toBe(viewport.height);

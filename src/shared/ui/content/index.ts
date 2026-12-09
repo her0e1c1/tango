@@ -4,5 +4,5 @@ export { MathContent } from "./Math";
 export { RemovableTag } from "./RemovableTag";
 export { Style } from "./Style";
 export { TagLabel } from "./TagLabel";
-export { tagClassName } from "./tagStyles";
+export { tagClassName } from "./tagClassName";
 export { Title } from "./Title";

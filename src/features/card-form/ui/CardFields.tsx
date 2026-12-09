@@ -4,9 +4,8 @@ import { useTranslation } from "react-i18next";
 import { type FieldError, type UseFormReturn, useController, useFormState } from "react-hook-form";
 import { AiOutlineExpandAlt, AiOutlineRight } from "react-icons/ai";
 
-import { useModalKeyboard } from "@/shared/lib/useModalKeyboard";
 import { Input, Tag, Textarea } from "@/shared/ui/forms";
-import { useToastModalFocusTarget } from "@/shared/ui/toast";
+import { ModalDialog } from "@/shared/ui/modal-dialog";
 
 export interface CardFormFields {
   frontText: string;
@@ -39,65 +38,44 @@ interface CardFieldsDialogProps {
 const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, children }: CardFieldsDialogProps) => {
   const { t } = useTranslation();
   const titleId = React.useId();
-  const dialogRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
-  useToastModalFocusTarget(dialogRef, closeRef);
-
-  React.useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      if (previousFocus?.isConnected) previousFocus.focus();
-    };
-  }, []);
-
-  useModalKeyboard(dialogRef, (event) => {
-    event.stopPropagation();
-    onClose();
-  });
 
   return (
-    <div
-      data-testid="card-fields-backdrop"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/70 sm:items-center sm:p-6"
+    <ModalDialog
+      aria-labelledby={titleId}
+      initialFocusRef={closeRef}
+      onCancel={(event) => {
+        event.stopPropagation();
+        onClose();
+      }}
+      className={cx(
+        "mx-auto mt-auto mb-0 w-full max-w-reading flex-col border border-border bg-surface-elevated p-0 text-ink shadow-elevated backdrop:bg-canvas/70 open:flex sm:m-auto sm:w-[calc(100%_-_3rem)] sm:rounded-surface",
+        expanded ? "h-dvh max-h-none sm:h-[85dvh]" : "max-h-[85dvh] rounded-t-surface"
+      )}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
+      {/* The page uses viewport-fit=cover, so edge-aligned dialogs must clear device cutouts and the home indicator. */}
+      <header
         className={cx(
-          "flex w-full max-w-reading flex-col border border-border bg-surface-elevated text-ink shadow-elevated sm:rounded-surface",
-          expanded ? "h-dvh sm:h-[85dvh]" : "max-h-[85dvh] rounded-t-surface"
+          "flex shrink-0 items-center justify-between gap-4 border-b border-border pb-3 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]",
+          expanded ? "pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-3" : "pt-3"
         )}
       >
-        {/* The page uses viewport-fit=cover, so edge-aligned dialogs must clear device cutouts and the home indicator. */}
-        <header
-          className={cx(
-            "flex shrink-0 items-center justify-between gap-4 border-b border-border pb-3 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]",
-            expanded ? "pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-3" : "pt-3"
-          )}
+        <h2 id={titleId} className="min-w-0 break-words text-body font-semibold">
+          {title}
+        </h2>
+        <button
+          ref={closeRef}
+          type="button"
+          className="min-h-touch shrink-0 rounded-control px-4 font-semibold text-accent-primary hover:bg-surface-muted"
+          onClick={onClose}
         >
-          <h2 id={titleId} className="min-w-0 break-words text-body font-semibold">
-            {title}
-          </h2>
-          <button
-            ref={closeRef}
-            type="button"
-            className="min-h-touch shrink-0 rounded-control px-4 font-semibold text-accent-primary hover:bg-surface-muted"
-            onClick={onClose}
-          >
-            {closeLabel ?? t("cardForm.done")}
-          </button>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]">
-          {children}
-        </div>
+          {closeLabel ?? t("cardForm.done")}
+        </button>
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]">
+        {children}
       </div>
-    </div>
+    </ModalDialog>
   );
 };
 
@@ -140,25 +118,18 @@ const CardSideError = ({ error, side, id }: { error: FieldError | undefined; sid
   );
 };
 
-export const CardFields = ({
-  availableTags,
-  tagRowIds,
-  tagOptions,
-  onAddTag,
-  onRenameTag,
-  onRemoveTag,
-  onSelectTag,
-  preview,
-  form,
-}: CardFieldsProps) => {
+interface CardSideFieldsProps {
+  preview: React.ReactNode;
+  form: UseFormReturn<CardFormFields>;
+}
+
+const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
   const { t } = useTranslation();
   const formState = useFormState({ control: form.control });
   const { field: frontField } = useController({ name: "frontText", control: form.control });
   const { field: backField } = useController({ name: "backText", control: form.control });
-  const { field: tagsField } = useController({ name: "tags", control: form.control });
   const [activeSide, setActiveSide] = React.useState<CardSide>("frontText");
   const [expanded, setExpanded] = React.useState(false);
-  const [openTagOptions, setOpenTagOptions] = React.useState<readonly string[] | null>(null);
   const [validation, setValidation] = React.useState<{ count: number; side: CardSide | null }>({
     count: formState.submitCount,
     side: null,
@@ -166,8 +137,6 @@ export const CardFields = ({
   const id = React.useId();
   const frontTabRef = React.useRef<HTMLButtonElement>(null);
   const backTabRef = React.useRef<HTMLButtonElement>(null);
-  const focusedTagValue = React.useRef("");
-  const pendingTagEdit = React.useRef<{ index: number; name: string } | null>(null);
 
   const invalidSide = (["frontText", "backText"] as const).find((side) => formState.errors[side]) ?? null;
 
@@ -197,22 +166,6 @@ export const CardFields = ({
   const active = activeSide === "frontText" ? sides[0] : sides[1];
   const activeError = formState.errors[activeSide];
   const expandedErrorId = `${id}-expanded-error`;
-  const tags = tagsField.value;
-  const tagsSummaryId = `${id}-tags-summary`;
-
-  const finishTagEdit = () => {
-    const edit = pendingTagEdit.current;
-    pendingTagEdit.current = null;
-    if (edit !== null) onRenameTag(edit.index, edit.name, true);
-  };
-
-  const handleTagBlur = (event: React.FocusEvent<HTMLInputElement>) => {
-    // Renaming a candidate during focus transfer would remove the target before its click completes.
-    if (!(event.relatedTarget instanceof HTMLInputElement && event.relatedTarget.type === "checkbox")) {
-      finishTagEdit();
-    }
-    tagsField.onBlur();
-  };
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     let nextSide: CardSide;
@@ -304,6 +257,66 @@ export const CardFields = ({
           );
         })}
       </section>
+      {expanded ? (
+        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
+          <div className="flex h-full min-h-0 flex-col gap-2">
+            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
+            <Textarea
+              value={active.field.value}
+              onChange={active.field.onChange}
+              onBlur={active.field.onBlur}
+              aria-label={active.label}
+              aria-invalid={activeError != null || undefined}
+              aria-describedby={activeError ? expandedErrorId : undefined}
+              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
+            />
+            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
+            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
+          </div>
+        </CardFieldsDialog>
+      ) : null}
+    </>
+  );
+};
+
+type CardTagFieldsProps = Omit<CardFieldsProps, "preview">;
+
+const CardTagFields = ({
+  availableTags,
+  tagRowIds,
+  tagOptions,
+  onAddTag,
+  onRenameTag,
+  onRemoveTag,
+  onSelectTag,
+  form,
+}: CardTagFieldsProps) => {
+  const { t } = useTranslation();
+  const formState = useFormState({ control: form.control });
+  const { field: tagsField } = useController({ name: "tags", control: form.control });
+  const [openTagOptions, setOpenTagOptions] = React.useState<readonly string[] | null>(null);
+  const id = React.useId();
+  const focusedTagValue = React.useRef("");
+  const pendingTagEdit = React.useRef<{ index: number; name: string } | null>(null);
+  const tags = tagsField.value;
+  const tagsSummaryId = `${id}-tags-summary`;
+
+  const finishTagEdit = () => {
+    const edit = pendingTagEdit.current;
+    pendingTagEdit.current = null;
+    if (edit !== null) onRenameTag(edit.index, edit.name, true);
+  };
+
+  const handleTagBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+    // Renaming a candidate during focus transfer would remove the target before its click completes.
+    if (!(event.relatedTarget instanceof HTMLInputElement && event.relatedTarget.type === "checkbox")) {
+      finishTagEdit();
+    }
+    tagsField.onBlur();
+  };
+
+  return (
+    <>
       <button
         type="button"
         aria-label={t("cardForm.tags.edit")}
@@ -388,7 +401,7 @@ export const CardFields = ({
                       className="min-h-touch shrink-0 rounded-control px-3 text-danger hover:bg-surface-muted"
                       aria-label={t("cardForm.tags.remove", { count: index + 1 })}
                       onClick={(event) => {
-                        const container = event.currentTarget.closest('[role="dialog"]');
+                        const container = event.currentTarget.closest("dialog");
                         const inputs = container?.querySelectorAll<HTMLInputElement>('input[type="text"]');
                         const next = inputs?.[index + 1] ?? inputs?.[index - 1];
                         if (next) next.focus();
@@ -453,24 +466,13 @@ export const CardFields = ({
           </fieldset>
         </CardFieldsDialog>
       )}
-      {expanded ? (
-        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
-          <div className="flex h-full min-h-0 flex-col gap-2">
-            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
-            <Textarea
-              value={active.field.value}
-              onChange={active.field.onChange}
-              onBlur={active.field.onBlur}
-              aria-label={active.label}
-              aria-invalid={activeError != null || undefined}
-              aria-describedby={activeError ? expandedErrorId : undefined}
-              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
-            />
-            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
-            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
-          </div>
-        </CardFieldsDialog>
-      ) : null}
     </>
   );
 };
+
+export const CardFields = ({ preview, ...tagFieldProps }: CardFieldsProps) => (
+  <>
+    <CardSideFields preview={preview} form={tagFieldProps.form} />
+    <CardTagFields {...tagFieldProps} />
+  </>
+);
