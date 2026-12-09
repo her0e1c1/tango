@@ -22,6 +22,8 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The application shell owns viewport scrolling and must be keyboard reachable.
       tabIndex={0}
       className={cx(
+        // Anchor absolutely positioned descendants, such as sr-only inputs, to scroll in the shell, not the document.
+        "relative",
         "bg-canvas",
         "text-ink",
         "cursor-default",

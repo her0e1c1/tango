@@ -25,6 +25,7 @@
 | PLAYWRIGHT-SETTINGS-15 | interaction | 正常系 | [学習条件の変更を次の開始へ渡す](#playwright-settings-15) |
 | PLAYWRIGHT-SETTINGS-16 | interaction | 正常系 | [間隔スライダーの両端をキーボードで選んでも他の設定を保つ](#playwright-settings-16) |
 | PLAYWRIGHT-SETTINGS-17 | interaction | 正常系 | [旧既定の方向操作だけを現在の4評価へ移行できる](#playwright-settings-17) |
+| PLAYWRIGHT-SETTINGS-18 | interaction | 正常系 | [アプリケーションシェルだけをスクロールする](#playwright-settings-18) |
 
 <a id="playwright-settings-01"></a>
 
@@ -373,3 +374,26 @@ Then:
 
 - 旧既定の方向操作が残っている場合は、現在の4評価（左＝again、下＝hard、右＝good、上＝easy）へまとめて切り替わる。
 - 読み込める他の設定と、利用者が独自に変更した方向の割り当ては維持される。
+
+<a id="playwright-settings-18"></a>
+
+### PLAYWRIGHT-SETTINGS-18 アプリケーションシェルだけをスクロールする
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 匿名で認証済みのユーザーで、Deck 1件と Card 5件がある。表示言語は英語である。
+- 設定は、ダークモードとシャッフルが無効、最大カード数が24、再生間隔が7秒、復習予定の尊重が有効、自動再生で開始が無効である。サンプル Deck は読み込まない。
+- 設定画面の内容は画面より高い。狭い画面（390×844）と広い画面（1280×800）を独立した表示例とする。
+
+When:
+
+- アプリケーションシェルを末尾までスクロールする。
+
+Then:
+
+- ウィンドウ自体のスクロール範囲は画面の高さと一致し、内容の後に空白へスクロールできない。
+- 最後のセクションである「Advanced」の見出しが画面内に表示される。
