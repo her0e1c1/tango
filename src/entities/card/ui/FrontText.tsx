@@ -37,17 +37,18 @@ export const FrontText: React.FC<FrontTextProps> = (props) => {
       id="frontText"
       className={cx(
         "mx-auto flex w-full min-w-0 max-w-content justify-center break-words py-section-gap pl-[calc(var(--spacing-study-inline)+env(safe-area-inset-left))] pr-[calc(var(--spacing-study-inline)+env(safe-area-inset-right))] text-ink",
-        props.viewMode ? "h-auto items-start" : "h-full items-center"
+        // Outside view mode the whole box stays a tap target in callers that give it height.
+        !props.viewMode && "h-full"
       )}
       {...clickInteraction}
     >
-      {props.ariaLabel === undefined ? (
-        content
-      ) : (
-        <div id={contentId} className="min-w-0">
-          {content}
-        </div>
-      )}
+      {/* Auto margins center a short front and collapse to zero for an overflowing one, so its first line stays
+          reachable. Without a description, flex keeps the content a flex item: in a block wrapper, MathContent's
+          span would add two blank line boxes (about 43px) and plain text 1.6px. The described path keeps the
+          block layout its screens already use. */}
+      <div id={contentId} className={cx("my-auto min-w-0", props.ariaLabel === undefined && "flex")}>
+        {content}
+      </div>
     </div>
   );
 };

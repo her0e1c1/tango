@@ -19,6 +19,7 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 | PLAYWRIGHT-CARD-VIEW-09 | interaction | 異常系 | [利用できない Card のリンクから警告を保って戻る](#playwright-card-view-09) |
 | PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [存在しない Card から復帰できる](#playwright-card-view-10) |
 | PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [読み込めない記憶状態を未評価として表示しない](#playwright-card-view-11) |
+| PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-view-12) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -243,3 +244,24 @@ When:
 Then:
 
 - 読み込み不能や取得失敗を未評価として表示しない。
+
+<a id="playwright-card-view-12"></a>
+
+### PLAYWRIGHT-CARD-VIEW-12 短い表面の上下の余白をタップして裏面を表示する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 390×844 の Card 閲覧画面で、短い表面を表示している。
+
+When:
+
+- 表裏の切り替え操作の下から表面の上端までの余白をタップする。
+- 表面の下端から記憶状態の上までの余白をタップする。
+
+Then:
+
+- どちらのタップでも Card が裏返り、解答を表示する。

@@ -874,6 +874,43 @@ test("PLAYWRIGHT-CARD-VIEW-03 PLAYWRIGHT-CARD-VIEW-10 explains a missing card an
     expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
 });
 
+test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or below it", async ({ page }) => {
+  const front = page.getByRole("button", { name: "Card front", exact: true });
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const blankPoints = async () => {
+    const toggle = (await page.getByRole("button", { name: "Back", exact: true }).boundingBox())!;
+    const memory = (await page.getByRole("region", { name: "Memory state" }).boundingBox())!;
+    const box = (await front.boundingBox())!;
+    const lines = await page.locator("#frontText").evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const rects = [...range.getClientRects()].filter((rect) => rect.height > 0);
+      return { firstTop: rects[0]!.top, lastBottom: rects.at(-1)!.bottom };
+    });
+    const x = box.x + box.width / 2;
+    return {
+      above: { x, y: (toggle.y + toggle.height + lines.firstTop) / 2 },
+      below: { x, y: (lines.lastBottom + memory.y) / 2 },
+    };
+  };
+
+  await test.step("Given: a card with a short front, at 390x844", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, "list", { page: "card" });
+    await expect(answer).toContainText("Hola");
+  });
+  for (const side of ["above", "below"] as const) {
+    const point = await test.step("Given: the front is shown", async () => {
+      await page.getByRole("button", { name: "Front", exact: true }).click();
+      await expect(front).toContainText("Hello");
+      await expect(answer).toHaveCount(0);
+      return (await blankPoints())[side];
+    });
+    await test.step(`When: tap the blank area ${side} the front`, () => page.mouse.click(point.x, point.y));
+    await test.step("Then: the card flips to its answer", () => expect(answer).toContainText("Hola"));
+  }
+});
+
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
     start(page, "order", { page: "deck" }));
