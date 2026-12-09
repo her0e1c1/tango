@@ -2730,9 +2730,6 @@ test.describe("study-session conditions", () => {
   });
 
   test.describe("empty reasons", () => {
-    // The next review time is formatted in the browser's time zone, so pin it for exact text.
-    test.use({ timezoneId: "UTC" });
-
     for (const [reason, language, message, start] of [
       ["no cards", "en", "No cards held on this device.", "Start 0 cards"],
       ["review schedule", "en", "Next review: Jul 2, 2026, 9:30 AM.", "Start 0 cards"],

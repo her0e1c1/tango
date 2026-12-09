@@ -417,7 +417,8 @@ test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the
       .locator("..")
       .locator("dd")
       .textContent();
-    dueMinute = Date.parse(nextReview ?? "");
+    // Parse in the browser so the text is read in the time zone that formatted it.
+    dueMinute = await page.evaluate((text) => Date.parse(text), nextReview ?? "");
     expect(Number.isFinite(dueMinute)).toBe(true);
     await page.getByRole("button", { name: "tango", exact: true }).click();
     await page.getByRole("button", { name: "Study new cards in Japanese verbs", exact: true }).click();
