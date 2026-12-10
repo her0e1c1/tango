@@ -444,7 +444,28 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
   });
 });
 
-test("PLAYWRIGHT-DECK-FILTER-02 PLAYWRIGHT-DECK-FILTER-07 PLAYWRIGHT-DECK-FILTER-15 reveals extra tags with keyboard and preserves state on translation", async ({
+test.describe("on a touch phone", () => {
+  // Touch input makes `(pointer: coarse)` match, as it does on a real phone.
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("PLAYWRIGHT-DECK-FILTER-16 gives the enabled Clear button the touch size", async ({ page }) => {
+    await test.step("Given: the Card List with tagged cards on a 390x844 touch screen", () => start(page, "tags"));
+    await test.step("When: the filters open and A is selected", async () => {
+      await filters(page).click();
+      await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+    });
+    await test.step("Then: Clear is enabled and at least 44px in both directions", async () => {
+      const clear = page.getByRole("button", { name: "Clear", exact: true });
+      await expect(clear).toBeEnabled();
+      const box = await clear.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+  });
+});
+
+test("PLAYWRIGHT-DECK-FILTER-02PLAYWRIGHT-DECK-FILTER-07 PLAYWRIGHT-DECK-FILTER-15 reveals extra tags with keyboard and preserves state on translation", async ({
   page,
 }) => {
   await test.step("Given: twelve candidate tags are collapsed", async () => {
