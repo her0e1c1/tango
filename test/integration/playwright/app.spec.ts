@@ -674,6 +674,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the w
     ).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("img", { name: /Starts and completions/ })).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/saved only in this browser/)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Cloud history may be incomplete/)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Keep it with an account", exact: true })).toHaveAttribute(
       "href",
       "/account"
