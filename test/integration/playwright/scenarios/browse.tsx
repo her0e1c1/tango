@@ -61,6 +61,7 @@ const longAnswer = Array.from(
   (_, i) => `Paragraph ${i + 1}: Read this long answer without changing the card.`
 ).join("\n\n");
 const previewAnswer = `Selectable answer text.\n\n[Reference](#user-content-fn-1) and a note[^1].\n\n\`\`\`text\n${"wide-code-".repeat(100)}\n\`\`\`\n\n$$\n\\underbrace{${"x+".repeat(95)}x}_{wide}\n$$\n\n${Array.from({ length: 30 }, (_, i) => `Reading paragraph ${i + 1}.`).join("\n\n")}\n\n[^1]: Footnote answer.`;
+const wideMathAnswer = `Inline $\\underbrace{${"y+".repeat(40)}y}_{inline}$ ends here.\n\n$$\n\\overbrace{${"x+".repeat(60)}x}^{display}\n$$\n\n\`\`\`text\n${"wide-code-".repeat(30)}\n\`\`\``;
 const observations: { name: string; value?: unknown }[] = [];
 const record = (name: string, value?: unknown) => observations.push({ name, value });
 let deletion = Promise.withResolvers<void>();
@@ -325,6 +326,8 @@ function cardValues(variant: string) {
       return cards.map((card, i) => (i === 0 ? { ...card, backText: "Original answer\n\n".repeat(90) } : card));
     case "lists":
       return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second" }];
+    case "wide-math":
+      return [{ ...cards[0]!, backText: wideMathAnswer }];
     case "preview-rich":
       return [{ ...cards[0]!, frontText: "Reading card", backText: previewAnswer, tags: ["reading"] }];
     case "orphan":
