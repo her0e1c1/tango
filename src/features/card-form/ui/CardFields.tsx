@@ -201,10 +201,10 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
               onClick={() => setActiveSide(side.name)}
               onKeyDown={handleTabKeyDown}
               className={cx(
-                "min-h-touch min-w-0 flex-1 rounded-control px-3 py-2 text-body font-semibold",
+                "min-h-touch min-w-0 flex-1 rounded-control border px-3 py-2 text-body font-semibold",
                 activeSide === side.name
-                  ? "bg-surface text-accent-primary shadow-surface"
-                  : "text-ink-muted hover:bg-surface"
+                  ? "border-accent-primary bg-surface text-accent-primary shadow-surface"
+                  : "border-transparent text-ink-muted hover:bg-surface"
               )}
             >
               {side.title}

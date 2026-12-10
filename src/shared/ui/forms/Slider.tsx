@@ -43,7 +43,7 @@ export const Slider: React.FC<{
   <div className="relative min-h-touch w-full">
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 h-2 w-full -translate-y-1/2 rounded-pill bg-surface-muted"
+      className="pointer-events-none absolute top-1/2 h-2 w-full -translate-y-1/2 rounded-pill border border-control-edge bg-surface-muted"
     />
     <input
       id={id}
