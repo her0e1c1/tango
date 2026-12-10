@@ -68,7 +68,7 @@ apply_ruleset main <<'JSON'
       "require_extra_approval_for_unattributed_changes": true,
       "require_last_push_approval": false,
       "required_approving_review_count": 0,
-      "required_review_thread_resolution": false,
+      "required_review_thread_resolution": true,
       "required_reviewers": []
     } },
     { "type": "copilot_code_review", "parameters": {
