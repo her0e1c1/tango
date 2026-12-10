@@ -114,7 +114,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
         </div>
         <button
           type="button"
-          className="min-h-8 shrink-0 rounded-control text-sm text-accent-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-ink-muted disabled:no-underline pointer-coarse:min-h-touch"
+          className="min-h-8 shrink-0 rounded-control text-sm text-accent-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-ink-muted disabled:no-underline pointer-coarse:min-h-touch pointer-coarse:min-w-touch pointer-coarse:text-right"
           disabled={selectedTags.length === 0}
           onClick={() => {
             // Clearing disables this button, so focus a control that remains operable first.
