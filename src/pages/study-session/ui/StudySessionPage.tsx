@@ -69,7 +69,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   const blocked = pageState.swipePending;
   // View mode has its own exit, and revealing from it would only leave view mode. While an answer saves, the
   // saving status takes the slot so the one-row dock on short screens still fits.
-  const offerShowAnswer = !pageState.showBackText && !query.viewMode && !blocked;
+  const offerShowAnswer = query.hasDockControls && !pageState.showBackText && !query.viewMode && !blocked;
   const captions = {
     cardSwipeUp: t(`studySession.actionLabels.${query.swipeActions.cardSwipeUp}`),
     cardSwipeDown: t(`studySession.actionLabels.${query.swipeActions.cardSwipeDown}`),

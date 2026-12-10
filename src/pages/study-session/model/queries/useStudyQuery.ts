@@ -18,6 +18,7 @@ export const useStudyQuery = (deckId: string) => {
     session === undefined && remoteLoading
       ? { status: "preparing" as const }
       : resolveStudySession(session, cards, hasCards);
+  const playbackControlsAvailable = preferences.study.cardInterval > 0;
   const query = {
     cards,
     sessionState,
@@ -25,13 +26,18 @@ export const useStudyQuery = (deckId: string) => {
     showViewMode: preferences.controls.showViewMode,
     showHelp: preferences.controls.showHelp,
     viewMode: preferences.controls.viewMode,
-    playbackControlsAvailable: preferences.study.cardInterval > 0,
+    playbackControlsAvailable,
     useCardInterval: preferences.study.useCardInterval,
     showCardDetails: preferences.controls.showCardDetails,
     showPlaybackControls: preferences.controls.showPlaybackControls,
     showSwipeButtonList: preferences.controls.showSwipeButtonList,
     showBackTextSwipeOverlays: preferences.controls.showBackTextSwipeOverlays,
     showSkip: preferences.controls.showSkip,
+    // Show answer joins the dock only beside another control, so turning every control off still removes the dock.
+    hasDockControls:
+      preferences.controls.showSwipeButtonList ||
+      preferences.controls.showSkip ||
+      (preferences.controls.showPlaybackControls && playbackControlsAvailable),
     helpRows: buildCardPlayerHelpRows(preferences),
   };
   if (deck == null || sessionState.status !== "studying")

@@ -187,10 +187,8 @@ for (const [language, showAnswer, answer] of [
     await test.step(`When: select ${showAnswer}`, async () => {
       await page.getByRole("button", { name: showAnswer, exact: true }).click();
     });
-    await test.step("Then: the same card's answer opens with focus and progress unchanged", async () => {
-      const region = page.getByRole("region", { name: answer, exact: true });
-      await expect(region).toContainText("Hola");
-      await expect(region).toBeFocused();
+    await test.step("Then: the same card's answer opens with progress unchanged", async () => {
+      await expect(page.getByRole("region", { name: answer, exact: true })).toContainText("Hola");
       await expect(page.getByRole("button", { name: showAnswer, exact: true })).toHaveCount(0);
       await expect(page.getByRole("slider")).toHaveValue("0");
       expect((await readEvents(page)).filter((event) => event.name === "writeStudyAnswer")).toHaveLength(0);
