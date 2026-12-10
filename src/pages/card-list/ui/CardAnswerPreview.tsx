@@ -67,6 +67,12 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         (element.scrollHeight > element.clientHeight && /^(auto|scroll)$/u.test(style.overflowY))
       );
     });
+    if (document.activeElement === titleRef.current) {
+      const target = event.shiftKey ? focusable.at(-1) : focusable[0];
+      event.preventDefault();
+      target?.focus();
+      return;
+    }
     trapTabFocus(event, focusable);
   };
 
@@ -81,26 +87,26 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         onClose();
       }}
     >
-      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-study-inline py-3">
-        <h2
-          ref={titleRef}
-          id={titleId}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: Long Card titles need keyboard scrolling as well as initial focus.
-          tabIndex={0}
-          className="max-h-32 min-w-0 overflow-auto overscroll-contain break-words text-title font-bold"
-        >
-          {title}
-        </h2>
-        <Button variant="quiet" className="shrink-0" onClick={onClose}>
+      <div className="flex shrink-0 justify-end border-b border-border px-study-inline py-2">
+        <Button variant="quiet" onClick={onClose}>
           {t("cardList.closeCard")}
         </Button>
       </div>
       <section
         aria-label={t("cardList.answer")}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: The answer owns keyboard scrolling independently of Close.
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: The card owns keyboard scrolling independently of Close.
         tabIndex={0}
         className="min-h-0 flex-1 select-text overflow-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px]"
       >
+        {/* The front sits in the scrolling card, not a height-capped header, so a phone shows it at reading size. */}
+        <h2
+          ref={titleRef}
+          id={titleId}
+          tabIndex={-1}
+          className="whitespace-pre-wrap break-words px-study-inline pt-section-gap text-display font-bold focus-visible:outline-none"
+        >
+          {title}
+        </h2>
         {children}
       </section>
     </dialog>
