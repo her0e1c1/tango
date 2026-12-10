@@ -12,6 +12,10 @@ interface StudyHistorySummaryProps {
   };
 }
 
+// Each Started stripe is full-strength accent, so it keeps 3:1 against the page (WCAG 1.4.11), and the bar differs from
+// solid Completed bars by pattern, not color alone (WCAG 1.4.1). Horizontal stripes still read as dashed at 2px wide.
+const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)]";
+
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
   const { t, i18n } = useTranslation();
   const dates = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
@@ -38,11 +42,11 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
           </figcaption>
           <div className="flex flex-wrap gap-4 text-caption text-ink-muted">
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2 rounded-sm bg-accent-primary opacity-35" />
+              <span aria-hidden className={`mr-2 inline-block size-2.5 rounded-sm ${startedMark}`} />
               {t("studyHistory.startedShort")}
             </span>
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2 rounded-sm bg-accent-primary" />
+              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-primary" />
               {t("studyHistory.completedShort")}
             </span>
           </div>
@@ -65,7 +69,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
                 title={`${dates.format(bucket.date)}${bucket.date === bucket.endDate ? "" : ` – ${dates.format(bucket.endDate)}`}: ${t("studyHistory.startedShort")} ${numbers.format(bucket.started)} / ${t("studyHistory.completedShort")} ${numbers.format(bucket.completed)}`}
               >
                 <span
-                  className="max-w-3 flex-1 rounded-t-sm bg-accent-primary opacity-35"
+                  className={`max-w-3 flex-1 rounded-t-sm ${startedMark}`}
                   style={{ height: `${String((bucket.started / chart.maximum) * 100)}%` }}
                 />
                 <span

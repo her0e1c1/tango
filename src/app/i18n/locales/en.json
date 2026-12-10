@@ -119,6 +119,8 @@
     "loading": "Loading study history…",
     "error": "Unable to load study history.",
     "retry": "Retry",
+    "anonymousHelp": "Saved only in this browser. Clearing browser data can erase it.",
+    "anonymousLink": "Keep it with an account",
     "cacheHelp": "Showing records available on this device. Cloud history may be incomplete while offline.",
     "started": "Sessions started",
     "completed": "Sessions completed",

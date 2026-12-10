@@ -1,6 +1,50 @@
 import type { Locator } from "@playwright/test";
 
 /**
+ * Measures the highest WCAG contrast ratio between any rendered pixel of a mark, such as a chart bar, and the first
+ * opaque background behind it. Reading pixels keeps opacity, tints and patterns in the result.
+ * Only whole pixels inside the mark count: an edge pixel can belong to a neighbour, such as the chart's axis line.
+ */
+export const markContrast = async (mark: Locator) => {
+  await mark.scrollIntoViewIfNeeded();
+  const box = await mark.boundingBox();
+  if (box === null) throw new Error("The mark is not rendered");
+  const x = Math.ceil(box.x);
+  const y = Math.ceil(box.y);
+  const clip = { x, y, width: Math.floor(box.x + box.width) - x, height: Math.floor(box.y + box.height) - y };
+  if (clip.width < 1 || clip.height < 1) throw new Error("The mark covers no whole pixel");
+  const png = (await mark.page().screenshot({ clip })).toString("base64");
+  return mark.evaluate(async (element, data) => {
+    const luminance = (rgb: ArrayLike<number>) =>
+      [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+        const value = (rgb[index] ?? 0) / 255;
+        return sum + weight * (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      }, 0);
+    const channels = (color: string) => (color.match(/[\d.]+/g) ?? []).map(Number);
+    let background: number[] | undefined;
+    for (let node = element.parentElement; node !== null && background === undefined; node = node.parentElement) {
+      const color = channels(getComputedStyle(node).backgroundColor);
+      if ((color[3] ?? 1) === 1) background = color;
+    }
+    if (background === undefined) throw new Error("No opaque background behind the mark");
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    if (context === null) throw new Error("No 2D canvas to read the mark's pixels");
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    const behind = luminance(background);
+    let best = 1;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const lit = luminance(pixels.subarray(index, index + 3));
+      best = Math.max(best, (Math.max(lit, behind) + 0.05) / (Math.min(lit, behind) + 0.05));
+    }
+    return best;
+  }, png);
+};
+
+/**
  * Measures WCAG contrast ratios for a control's bottom edge against the first opaque background behind it,
  * and for its `::after` thumb, when it draws one, against the control's own fill.
  */

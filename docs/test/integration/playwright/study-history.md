@@ -17,9 +17,11 @@
 | PLAYWRIGHT-STUDY-HISTORY-07 | interaction | 正常系 | [最近のセッションをすべて展開する](#playwright-study-history-07) |
 | PLAYWRIGHT-STUDY-HISTORY-08 | render | 正常系 | [30日分の集計グラフを表示する](#playwright-study-history-08) |
 | PLAYWRIGHT-STUDY-HISTORY-09 | render | 正常系 | [90日分のグラフに集約単位を示す](#playwright-study-history-09) |
+| PLAYWRIGHT-STUDY-HISTORY-23 | render | 正常系 | [グラフの開始と完了をどちらも背景から判別できる](#playwright-study-history-23) |
 | PLAYWRIGHT-STUDY-HISTORY-10 | interaction | 正常系 | [Deck 選択と URL を履歴移動で一致させる](#playwright-study-history-10) |
 | PLAYWRIGHT-STUDY-HISTORY-11 | interaction | 正常系 | [記録がなくても期間と日別表を連動させる](#playwright-study-history-11) |
 | PLAYWRIGHT-STUDY-HISTORY-12 | render | 正常系 | [cache の記録を全履歴と区別して案内する](#playwright-study-history-12) |
+| PLAYWRIGHT-STUDY-HISTORY-22 | render | 正常系 | [匿名のスマートフォンで数値と保存先の注意を最初の画面に表示する](#playwright-study-history-22) |
 | PLAYWRIGHT-STUDY-HISTORY-13 | interaction | 正常系 | [暦日の両端を含めて期間と Deck を表示する](#playwright-study-history-13) |
 | PLAYWRIGHT-STUDY-HISTORY-14 | interaction | 正常系 | [条件切替後に古い取得結果を表示しない](#playwright-study-history-14) |
 | PLAYWRIGHT-STUDY-HISTORY-15 | interaction | 正常系 | [日付変更で相対期間だけを更新する](#playwright-study-history-15) |
@@ -210,6 +212,26 @@ Then:
 
 - 集約されたグラフに集約単位が表示され、1日分の値と誤認しない。
 
+<a id="playwright-study-history-23"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-23 グラフの開始と完了をどちらも背景から判別できる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 学習履歴画面の今日に開始1件・完了1件がある。明るいテーマと暗いテーマのそれぞれで確認する。
+
+When:
+
+- グラフの今日の開始と完了の棒を確認する。
+
+Then:
+
+- 開始の縞と完了の塗りは、どちらもグラフの背景に対して 3:1 以上のコントラストの色で描かれる。
+
 <a id="playwright-study-history-10"></a>
 
 ### PLAYWRIGHT-STUDY-HISTORY-10 Deck 選択と URL を履歴移動で一致させる
@@ -270,6 +292,28 @@ When:
 Then:
 
 - 読み込み済みの記録を表示し、クラウドの全履歴とは断定しない。匿名ではこのブラウザーの未同期データである旨を表示する。
+
+<a id="playwright-study-history-22"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-22 匿名のスマートフォンで数値と保存先の注意を最初の画面に表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 匿名ユーザーの学習記録がこのブラウザーの cache から届き、画面は 390×844 である。
+
+When:
+
+- 学習履歴画面を開く。
+
+Then:
+
+- スクロールせずに、完了数の合計、グラフ全体、このブラウザーだけに保存されている旨の注意が表示される。
+- cache の記録でも、クラウドの履歴が欠けている可能性の案内は表示しない。
+- 注意にアカウント画面へのリンクがある。
 
 <a id="playwright-study-history-13"></a>
 

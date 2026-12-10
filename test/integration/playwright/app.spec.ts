@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import type { Preferences } from "@/entities/preference";
 import { expect, test } from "./fixtures";
 import { open, callScenario } from "./fixtures";
-import { controlContrast } from "./contrast";
+import { controlContrast, markContrast } from "./contrast";
 
 const account = (page: Page, params: Record<string, string> = {}) => open(page, "app", "account", params);
 const operation = (linked: boolean) => (linked ? "Sign out" : "Sign in with Google");
@@ -644,6 +644,40 @@ test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async
     await expect(page.getByRole("button", { name: "90 days", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Sessions started", { exact: true }).locator("..").getByRole("definition")).toHaveText(
       "11"
+    );
+  });
+});
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark}`, async ({ page }) => {
+    const today = page.getByRole("img", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
+    await test.step("Given: today's start and completion in the chosen palette", async () => {
+      await open(page, "app", "history", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await expect(today).toHaveAttribute("title", "Jul 1: Started 1 / Completed 1");
+    });
+    const [started, completed] = await test.step("When: today's Started and Completed bars are measured", () =>
+      Promise.all([markContrast(today.locator("span").first()), markContrast(today.locator("span").last())]));
+    await test.step("Then: each series reaches 3:1 against the chart background", () => {
+      expect(started).toBeGreaterThanOrEqual(3);
+      expect(completed).toBeGreaterThanOrEqual(3);
+    });
+  });
+test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the warning first", async ({ page }) => {
+  await test.step("Given: an anonymous history read from this browser on a 390x844 screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "app", "history", { cache: "true" });
+  });
+  await test.step("Then: the totals, the chart and the storage warning are all on the first screen", async () => {
+    await expect(
+      page.getByText("Sessions completed", { exact: true }).locator("..").getByRole("definition")
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("img", { name: /Starts and completions/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Saved only in this browser/)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Cloud history may be incomplete/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Keep it with an account", exact: true })).toHaveAttribute(
+      "href",
+      "/account"
     );
   });
 });
