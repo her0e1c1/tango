@@ -9,8 +9,10 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
 | PLAYWRIGHT-CARD-LIST-01 | interaction | 正常系 | [Deck 名を確かめて一度の操作で Card 作成画面を開く](#playwright-card-list-01) |
+| PLAYWRIGHT-CARD-LIST-54 | render | 正常系 | [文字を200%にしても Deck 名と Card の追加操作を読める](#playwright-card-list-54) |
 | PLAYWRIGHT-CARD-LIST-02 | render | 正常系 | [Card 未作成の空状態を表示する](#playwright-card-list-02) |
 | PLAYWRIGHT-CARD-LIST-03 | render | 正常系 | [フィルターによる0件状態を表示する](#playwright-card-list-03) |
+| PLAYWRIGHT-CARD-LIST-55 | render | 正常系 | [保存済みフィルターで表示中の Card 件数を並び順の横に表示する](#playwright-card-list-55) |
 | PLAYWRIGHT-CARD-LIST-04 | render | 正常系 | [学習の復習期限で閲覧を0件にしない](#playwright-card-list-04) |
 | PLAYWRIGHT-CARD-LIST-05 | interaction | 正常系 | [選んだ Card を閲覧する](#playwright-card-list-05) |
 | PLAYWRIGHT-CARD-LIST-06 | interaction | 正常系 | [選択タグを解除して一覧を更新する](#playwright-card-list-06) |
@@ -87,15 +89,15 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 
 Given:
 
-- Card 一覧画面に Card のある対象 Deck を表示している。
+- Card が5件ある対象 Deck の Deck View を表示している。
 
 When:
 
-- 一覧を表示する。
+- Card 一覧画面を開く。
 
 Then:
 
-- 対象 Deck の名前がページ見出しとして表示される。
+- 対象 Deck の名前がページ見出しとして表示され、Card 件数「5 cards」が表示される。
 - メニューを開かずに選べる「Add card」ボタンが表示され、高さは 44px 以上である。
 
 When:
@@ -105,6 +107,27 @@ When:
 Then:
 
 - 同じ Deck の Card 作成画面が表示される。
+
+<a id="playwright-card-list-54"></a>
+
+### PLAYWRIGHT-CARD-LIST-54 文字を200%にしても Deck 名と Card の追加操作を読める
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 390x844 の画面で、Card のある対象 Deck「Japanese verbs」の Card 一覧画面を表示している。
+
+When:
+
+- ページの基準文字サイズを200%にする。
+
+Then:
+
+- Deck 名の見出しは省略されず全文を表示し、単語の途中で改行しない。
+- 「Add card」ボタンは画面内に収まって表示され、高さは 44px 以上である。
 
 <a id="playwright-card-list-02"></a>
 
@@ -145,6 +168,27 @@ When:
 Then:
 
 - 絞り込み結果が0件であることが表示され、Card 未作成の案内とは区別される。
+
+<a id="playwright-card-list-55"></a>
+
+### PLAYWRIGHT-CARD-LIST-55 保存済みフィルターで表示中の Card 件数を並び順の横に表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 対象 Deck に Card が3件あり、保存済みの閲覧フィルター `shared` は2件に一致する。Deck View を表示している。
+
+When:
+
+- Card 一覧画面を開く。
+
+Then:
+
+- 一覧には2件の Card が表示され、件数は「2 cards」と表示される。
+- 件数は並び順の選択欄と同じ行に表示される。
 
 <a id="playwright-card-list-04"></a>
 

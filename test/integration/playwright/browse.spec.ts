@@ -43,10 +43,11 @@ async function drag(target: Locator, dx: number, dy = 0, button = 0) {
 
 test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", async ({ page }) => {
   const addCard = page.getByRole("button", { name: "Add card", exact: true });
-  await test.step("Given: the real Card List contains cards", () => start(page));
-  await test.step("When: the list is rendered", async () => {});
-  await test.step("Then: the Deck name is the page heading and Add card is a direct touch-sized button", async () => {
+  await test.step("Given: Deck View of a Deck with five cards is open", () => start(page, "list", { page: "deck" }));
+  await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: the Deck name heads the page with its count and a direct touch-sized Add card", async () => {
     await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByText("5 cards", { exact: true })).toBeVisible();
     await expect(addCard).toBeVisible();
     expect((await addCard.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
@@ -54,6 +55,36 @@ test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", asy
   await test.step("Then: the same Deck's create form opens", async () => {
     await expect(page.getByRole("heading", { name: "Create card" })).toBeVisible();
     await expect(page.getByText("Add a card to Japanese verbs.")).toBeVisible();
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-54 keeps the Deck name whole and Add card reachable at 200% text", async ({ page }) => {
+  const heading = page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true });
+  const addCard = page.getByRole("button", { name: "Add card", exact: true });
+  await test.step("Given: the real Card List with cards is open on a 390x844 screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page);
+    await expect(heading).toBeVisible();
+  });
+  await test.step("When: the text size is raised to 200%", () =>
+    page.addStyleTag({ content: "html { font-size: 200%; }" }));
+  await test.step("Then: the whole name shows with no word split and Add card stays touch-sized on screen", async () => {
+    const name = await heading.evaluate((element) => {
+      const text = element.firstChild as Text;
+      const range = document.createRange();
+      const tops = Array.from(text.data, (_, i) => {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        return Math.round(range.getBoundingClientRect().top);
+      });
+      const splitWords = tops.filter(
+        (top, i) => i > 0 && text.data[i] !== " " && text.data[i - 1] !== " " && top !== tops[i - 1]
+      ).length;
+      return { clipped: element.scrollHeight > element.clientHeight, splitWords };
+    });
+    expect(name).toEqual({ clipped: false, splitWords: 0 });
+    await expect(addCard).toBeInViewport({ ratio: 1 });
+    expect((await addCard.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 });
 
@@ -86,6 +117,23 @@ test("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-CARD-LIST-18 distinguishes and clears z
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(5);
     await expect(page.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards beside Sort order under a saved filter", async ({ page }) => {
+  const count = page.getByText("2 cards", { exact: true });
+  const sort = page.getByRole("combobox", { name: "Sort order" });
+  await test.step("Given: a saved shared filter matches two of the Deck's three cards and Deck View is open", () =>
+    start(page, "sort-filtered", { page: "deck" }));
+  await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: the count equals the shown cards and sits on the Sort order row", async () => {
+    await expect(page.getByRole("article")).toHaveCount(2);
+    await expect(count).toBeVisible();
+    const countBox = (await count.boundingBox())!;
+    const sortBox = (await sort.boundingBox())!;
+    const countMiddle = countBox.y + countBox.height / 2;
+    expect(countMiddle).toBeGreaterThan(sortBox.y);
+    expect(countMiddle).toBeLessThan(sortBox.y + sortBox.height);
   });
 });
 
