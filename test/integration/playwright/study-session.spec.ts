@@ -174,6 +174,30 @@ test("PLAYWRIGHT-STUDY-SESSION-01 PLAYWRIGHT-STUDY-SESSION-02 reveals and rates 
   });
 });
 
+for (const [language, showAnswer, answer] of [
+  ["en", "Show answer", "Study answer"],
+  ["ja", "答えを表示", "学習カードの回答"],
+] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-59 reveals the answer from a visible control in ${language}`, async ({ page }) => {
+    await test.step("Given: the first card front of a two-card session", async () => {
+      await open(page, "study", "answer");
+      await callScenario(page, "study", "changeLanguage", language);
+      await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    });
+    await test.step(`When: select ${showAnswer}`, async () => {
+      await page.getByRole("button", { name: showAnswer, exact: true }).click();
+    });
+    await test.step("Then: the same card's answer opens with focus and progress unchanged", async () => {
+      const region = page.getByRole("region", { name: answer, exact: true });
+      await expect(region).toContainText("Hola");
+      await expect(region).toBeFocused();
+      await expect(page.getByRole("button", { name: showAnswer, exact: true })).toHaveCount(0);
+      await expect(page.getByRole("slider")).toHaveValue("0");
+      expect((await readEvents(page)).filter((event) => event.name === "writeStudyAnswer")).toHaveLength(0);
+    });
+  });
+}
+
 test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without completing", async ({ page }) => {
   await test.step("Given: answer saving fails", async () => {
     await open(page, "study", "failure");
