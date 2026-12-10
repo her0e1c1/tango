@@ -85,7 +85,7 @@ export function StudyHistoryPage() {
         {model.isAnonymous ? (
           <p className="text-caption text-ink-muted">
             {t("studyHistory.anonymousHelp")}{" "}
-            <Link to={routes.account.to()} className="text-accent-primary underline">
+            <Link to={routes.account.to()} className="whitespace-nowrap text-accent-primary underline">
               {t("studyHistory.anonymousLink")}
             </Link>
           </p>

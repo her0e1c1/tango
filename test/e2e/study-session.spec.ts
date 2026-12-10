@@ -108,7 +108,7 @@ test("STUDY-SESSION-12 restores anonymous study history from the device cache", 
   });
   await test.step("Then: History and local-only storage guidance are restored", async () => {
     await expectCompletedHistory(page, deck, cards);
-    await expect(page.getByText(/saved only in this browser/)).toBeVisible();
+    await expect(page.getByText(/Saved only in this browser/)).toBeVisible();
     await expect(page.getByText(/Cloud history may be incomplete/)).toHaveCount(0);
   });
 });

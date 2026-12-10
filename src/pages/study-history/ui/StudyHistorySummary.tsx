@@ -12,7 +12,7 @@ interface StudyHistorySummaryProps {
   };
 }
 
-// Started bars are full-strength accent stripes, so they keep 3:1 against the page (WCAG 1.4.11) and differ from the
+// Each Started stripe is full-strength accent, so it keeps 3:1 against the page (WCAG 1.4.11), and the bar differs from
 // solid Completed bars by pattern, not color alone (WCAG 1.4.1). Horizontal stripes still read as dashed at 2px wide.
 const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)]";
 
@@ -42,11 +42,11 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
           </figcaption>
           <div className="flex flex-wrap gap-4 text-caption text-ink-muted">
             <span>
-              <span aria-hidden className={`mr-2 inline-block size-2 rounded-sm ${startedMark}`} />
+              <span aria-hidden className={`mr-2 inline-block size-2.5 rounded-sm ${startedMark}`} />
               {t("studyHistory.startedShort")}
             </span>
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2 rounded-sm bg-accent-primary" />
+              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-primary" />
               {t("studyHistory.completedShort")}
             </span>
           </div>
