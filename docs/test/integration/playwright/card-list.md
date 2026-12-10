@@ -75,6 +75,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-50 | render | 正常系 | [同じ Deck のタグだけを重複なく候補にする](#playwright-card-list-50) |
 | PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [割り当てがなくなった選択済みタグだけを解除して閲覧する](#playwright-card-list-51) |
 | PLAYWRIGHT-CARD-LIST-52 | render | 正常系 | [表示境界で復習対象0件の理由を区別する](#playwright-card-list-52) |
+| PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [削除の確認モーダルを画面の中央に表示する](#playwright-card-list-53) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -1446,3 +1447,23 @@ When:
 Then:
 
 - 復習対象が0件である案内を表示し、フィルターを解除する操作は表示しない。
+
+<a id="playwright-card-list-53"></a>
+
+### PLAYWRIGHT-CARD-LIST-53 削除の確認モーダルを画面の中央に表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- Card 一覧画面を 390x844 と 1280x800 の各 viewport で表示している。
+
+When:
+
+- 一つの Card のメニューから削除を選び、確認モーダルを開く。
+
+Then:
+
+- 確認モーダルの左右の余白と上下の余白がそれぞれ 1px 以内で等しく、画面の中央に表示される。
