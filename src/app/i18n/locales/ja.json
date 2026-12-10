@@ -464,6 +464,7 @@
     "answerSaveFailure": "学習結果を保存できませんでした。接続を確認して再試行してください。",
     "savingAnswer": "保存中…",
     "skip": "スキップ",
+    "showAnswer": "答えを表示",
     "actionLabels": {
       "RateAgain": "Again",
       "RateHard": "Hard",

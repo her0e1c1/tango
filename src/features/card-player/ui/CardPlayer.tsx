@@ -785,6 +785,11 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   React.useEffect(() => {
     if (viewMode) surfaceRef.current?.focus({ preventScroll: true });
   }, [viewMode]);
+  React.useEffect(() => {
+    // Revealing removes the focused front or Show answer control, so focus moves to the answer, not the page.
+    if (props.showBackText && document.activeElement === document.body)
+      surfaceRef.current?.focus({ preventScroll: true });
+  }, [props.showBackText]);
   const cardGestureHandlers = useCardSurfaceGestures(surfaceRef, viewMode, props);
 
   return (
