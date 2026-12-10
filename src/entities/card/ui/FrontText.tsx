@@ -43,10 +43,8 @@ export const FrontText: React.FC<FrontTextProps> = (props) => {
       {...clickInteraction}
     >
       {/* Auto margins center a short front and collapse to zero for an overflowing one, so its first line stays
-          reachable. Without a description, flex keeps the content a flex item: in a block wrapper, MathContent's
-          span would add two blank line boxes (about 43px) and plain text 1.6px. The described path keeps the
-          block layout its screens already use. */}
-      <div id={contentId} className={cx("my-auto min-w-0", props.ariaLabel === undefined && "flex")}>
+          reachable. Flex keeps the inline-block Title off a text baseline, which would add 1.6px below it. */}
+      <div id={contentId} className="my-auto flex min-w-0">
         {content}
       </div>
     </div>

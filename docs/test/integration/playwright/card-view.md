@@ -21,6 +21,8 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 | PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [読み込めない記憶状態を未評価として表示しない](#playwright-card-view-11) |
 | PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-view-12) |
 | PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [解答の Markdown リストに記号と番号を表示する](#playwright-card-view-13) |
+| PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする](#playwright-card-view-14) |
+| PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [最後の行に分数がある長い math の解答をホイール 1 回で縦にスクロールする](#playwright-card-view-15) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -286,3 +288,47 @@ When:
 Then:
 
 - 箇条書きの項目は黒丸（disc）、番号付きリストの項目は数字（decimal）の記号を表示する。
+
+<a id="playwright-card-view-14"></a>
+
+### PLAYWRIGHT-CARD-VIEW-14 math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 390×844 の Card 閲覧画面で、math の Deck の Card の解答を表示している。
+- 解答は画面より幅の広い行内数式を含む段落で始まる。
+
+When:
+
+- 行内数式の上で横方向にホイール操作する。
+
+Then:
+
+- 行内数式が左へ移動し、隠れていた続きが見える。
+- 画面全体は横にスクロールしない。
+- 解答の最初の行の上に空行を表示しない。最初の行と Card の上端の間隔は、左端との間隔とほぼ同じである。
+
+<a id="playwright-card-view-15"></a>
+
+### PLAYWRIGHT-CARD-VIEW-15 最後の行に分数がある長い math の解答をホイール 1 回で縦にスクロールする
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 390×844 の Card 閲覧画面で、math の Deck の Card の解答を表示している。
+- 解答は画面に収まらない長さで、最後の行に行内の分数（`$\frac{a}{b}$`）を含む。
+
+When:
+
+- 解答の中央で下方向にホイールを 1 回操作する。
+
+Then:
+
+- 解答がホイール 1 回分ほど上へ移動する。数式の領域だけが動いて解答が止まったままにならない。

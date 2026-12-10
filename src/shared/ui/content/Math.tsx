@@ -38,10 +38,11 @@ const markdownComponents = {
 /**
  * Renders the Math Content user interface.
  * Converts the supplied Markdown text, including mathematical notation, into styled readable
- * content.
+ * content. A wide formula scrolls sideways in this box; overflow-y stays hidden because a last line with tall
+ * math would otherwise give the box a pixel of vertical range that swallows the answer's swipes and wheel ticks.
  */
 export const MathContent: React.FC<{ text: string }> = (props) => (
-  <Style className="markdown-body max-w-full overflow-x-auto rounded-control bg-surface p-1 text-ink">
+  <Style div className="markdown-body max-w-full overflow-x-auto overflow-y-hidden p-1 text-ink">
     <Markdown components={markdownComponents} remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
       {props.text}
     </Markdown>
