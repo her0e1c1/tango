@@ -956,7 +956,7 @@ test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number
   });
 });
 
-test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and scrolls a wide formula inside the card", async ({
+test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and wheels a wide formula sideways inside the card", async ({
   page,
 }) => {
   const answer = page.getByRole("region", { name: "Card answer" });

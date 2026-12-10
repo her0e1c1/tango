@@ -21,7 +21,7 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 | PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [読み込めない記憶状態を未評価として表示しない](#playwright-card-view-11) |
 | PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-view-12) |
 | PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [解答の Markdown リストに記号と番号を表示する](#playwright-card-view-13) |
-| PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [math の解答を余白なしで表示し、幅の広い数式を Card の中で横にスクロールする](#playwright-card-view-14) |
+| PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする](#playwright-card-view-14) |
 | PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [最後の行に分数がある長い math の解答をホイール 1 回で縦にスクロールする](#playwright-card-view-15) |
 
 <a id="playwright-card-view-01"></a>
@@ -291,7 +291,7 @@ Then:
 
 <a id="playwright-card-view-14"></a>
 
-### PLAYWRIGHT-CARD-VIEW-14 math の解答を余白なしで表示し、幅の広い数式を Card の中で横にスクロールする
+### PLAYWRIGHT-CARD-VIEW-14 math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする
 
 カテゴリ: `interaction`
 
