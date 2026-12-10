@@ -58,7 +58,7 @@ export const Switch: React.FC<{
     />
     <span
       className={cx(
-        "flex shrink-0 items-center rounded-pill border border-border bg-surface-muted p-1",
+        "flex shrink-0 items-center rounded-pill border border-control-edge bg-control-edge p-1",
         "transition-colors duration-normal ease-calm",
         "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
         "peer-checked:border-accent-secondary peer-checked:bg-accent-secondary",

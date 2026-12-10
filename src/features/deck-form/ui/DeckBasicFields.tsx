@@ -38,7 +38,7 @@ export const DeckBasicFields: React.FC<DeckBasicFieldsProps> = ({ categories, fo
           aria-required="true"
           aria-invalid={error !== undefined || undefined}
           aria-describedby={error === undefined ? undefined : nameErrorId}
-          className="min-h-14 w-full min-w-0 rounded-none border-0 border-b border-border bg-transparent px-0 py-3 text-2xl text-ink placeholder:text-ink-muted disabled:cursor-not-allowed disabled:text-ink-muted"
+          className="min-h-14 w-full min-w-0 rounded-none border-0 border-b border-control-edge bg-transparent px-0 py-3 text-2xl text-ink placeholder:text-ink-muted disabled:cursor-not-allowed disabled:text-ink-muted"
         />
         {error !== undefined && (
           <p id={nameErrorId} className="mt-2 text-caption text-danger">
@@ -46,7 +46,7 @@ export const DeckBasicFields: React.FC<DeckBasicFieldsProps> = ({ categories, fo
           </p>
         )}
       </div>
-      <label className="grid min-h-14 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 border-b border-border text-caption text-ink">
+      <label className="grid min-h-14 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 border-b border-control-edge text-caption text-ink">
         <span className="font-medium">{t("deckForm.basic.category")}</span>
         <select
           {...form.register("category")}
