@@ -456,18 +456,25 @@ for (const dark of [false, true])
       await filters(page).click();
       await expect(any).toBeChecked();
     });
-    const anySelected = await test.step("When: the selected Any segment is measured", () =>
-      controlContrast(any.locator("xpath=following-sibling::span")));
-    await test.step("Then: its edge reaches 3:1 against the unselected segment's background", () => {
+    const segments = () =>
+      Promise.all([
+        controlContrast(any.locator("xpath=following-sibling::span")),
+        controlContrast(all.locator("xpath=following-sibling::span")),
+      ]);
+    const [anySelected, allUnselected] = await test.step("When: the Any and All segments are measured", segments);
+    await test.step("Then: only the selected Any edge stands out from the unselected segment's background", () => {
       expect(anySelected.edge).toBeGreaterThanOrEqual(3);
+      expect(allUnselected.edge).toBe(1);
     });
-    const allSelected = await test.step("When: All is selected and measured", async () => {
-      await all.locator("..").click();
-      await expect(all).toBeChecked();
-      return controlContrast(all.locator("xpath=following-sibling::span"));
-    });
-    await test.step("Then: its edge reaches 3:1 against the unselected segment's background", () => {
+    const [anyUnselected, allSelected] =
+      await test.step("When: All is selected and both segments are measured", async () => {
+        await all.locator("..").click();
+        await expect(all).toBeChecked();
+        return segments();
+      });
+    await test.step("Then: only the selected All edge stands out from the unselected segment's background", () => {
       expect(allSelected.edge).toBeGreaterThanOrEqual(3);
+      expect(anyUnselected.edge).toBe(1);
     });
   });
 

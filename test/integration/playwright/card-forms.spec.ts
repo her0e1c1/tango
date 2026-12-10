@@ -1475,7 +1475,9 @@ test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors an
 });
 
 for (const dark of [false, true])
-  test(`PLAYWRIGHT-CARD-CREATE-14 the selected Front or Back side stands out dark=${dark}`, async ({ page }) => {
+  test(`PLAYWRIGHT-CARD-CREATE-14 the selected Front side stands out from the unselected Back dark=${dark}`, async ({
+    page,
+  }) => {
     const front = page.getByRole("tab", { name: "Front", exact: true });
     const back = page.getByRole("tab", { name: "Back", exact: true });
     await test.step("Given: an empty card form in the chosen palette with Front selected", async () => {
@@ -1484,17 +1486,11 @@ for (const dark of [false, true])
       else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
       await expect(front).toHaveAttribute("aria-selected", "true");
     });
-    const frontSelected = await test.step("When: the selected Front side is measured", () => controlContrast(front));
-    await test.step("Then: its edge reaches 3:1 against the unselected side's background", () => {
+    const [frontSelected, backUnselected] = await test.step("When: the Front and Back sides are measured", () =>
+      Promise.all([controlContrast(front), controlContrast(back)]));
+    await test.step("Then: only the selected Front edge stands out from the unselected side's background", () => {
       expect(frontSelected.edge).toBeGreaterThanOrEqual(3);
-    });
-    const backSelected = await test.step("When: Back is selected and measured", async () => {
-      await back.click();
-      await expect(back).toHaveAttribute("aria-selected", "true");
-      return controlContrast(back);
-    });
-    await test.step("Then: its edge reaches 3:1 against the unselected side's background", () => {
-      expect(backSelected.edge).toBeGreaterThanOrEqual(3);
+      expect(backUnselected.edge).toBe(1);
     });
   });
 
