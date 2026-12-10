@@ -48,6 +48,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
 
   return (
     <CardList
+      deckName={deck.name}
       cards={list.cards}
       empty={list.empty}
       sortOrder={list.sortOrder}

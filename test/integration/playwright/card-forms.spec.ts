@@ -50,7 +50,7 @@ test("PLAYWRIGHT-CARD-FORM-05 creates both sides and a trimmed custom tag", asyn
     await page.getByRole("button", { name: "Create card", exact: true }).click();
   });
   await test.step("Then: save once, announce success, and read the card in the target deck", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Created card “Hello”.");
     await expect(page.getByRole("article").getByText("new tag", { exact: true })).toBeVisible();
     const saved = await requests(page);
@@ -98,7 +98,7 @@ test("PLAYWRIGHT-CARD-FORM-18 retains both creation inputs after failure and ret
   await test.step("When: explicitly retry", () =>
     page.getByRole("button", { name: "Create card", exact: true }).click());
   await test.step("Then: show one created card and success", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Created card “Hello”.");
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toHaveCount(1);
     const writes = await requests(page);
@@ -155,11 +155,10 @@ test("PLAYWRIGHT-CARD-FORM-19 creates one card after a pending Page submission",
     expect(page.getByRole("button", { name: "Creating…", exact: true })).toBeDisabled());
   await test.step("When: persistence completes", () => command(page, "finish"));
   await test.step("Then: one card is listed and a new creation is enabled", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     await expect(page.getByText("Hello", { exact: true })).toHaveCount(1);
     expect(await requests(page)).toHaveLength(1);
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card", exact: true }).click();
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
     await expect(page.getByRole("button", { name: "Create card", exact: true })).toBeEnabled();
   });
 });
@@ -303,7 +302,7 @@ test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, a
   });
   await test.step("When: save", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
   await test.step("Then: submit both sides and selected tags and show them on the saved card", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     const row = page
       .getByRole("article")
       .filter({ has: page.getByRole("button", { name: "View Front", exact: true }) });
@@ -581,7 +580,7 @@ test("PLAYWRIGHT-CARD-FORM-20 disables editing and departure during a pending sa
   });
   await test.step("When: finish persistence", () => command(page, "finish"));
   await test.step("Then: list the saved content once", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "View Front changed", exact: true })).toBeEnabled();
     expect(await requests(page)).toHaveLength(1);
   });
@@ -684,7 +683,7 @@ test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", a
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
   });
   await test.step("Then: submit the edited tag order and original sides", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     expect(await requests(page)).toMatchObject([
       { input: { frontText: "Front", backText: "Back", tags: ["renamed", "new"] } },
     ]);
@@ -729,7 +728,7 @@ for (const corrected of ["new", " new tag "]) {
       await page.getByRole("button", { name: "Save changes", exact: true }).click();
     });
     await test.step("Then: trim only edge spaces and save the corrected tags", async () => {
-      await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
       const row = page
         .getByRole("article")
         .filter({ has: page.getByRole("button", { name: "View Front", exact: true }) });
@@ -1598,7 +1597,7 @@ for (const modifier of ["Control", "Meta"] as const) {
       await page.keyboard.up(modifier);
     });
     await test.step("Then: create the card once and announce it", async () => {
-      await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
       await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Created card “Hello”.");
       const saved = await requests(page);
       expect(saved).toMatchObject([

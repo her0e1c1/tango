@@ -42,8 +42,7 @@ test("CARD-MANAGEMENT-05 creates one remote Card and keeps it across reload", as
     return { deck, frontText, backText };
   });
   await test.step("When: Open card creation and enter both sides and tags", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
     await page.getByRole("textbox", { name: "Front text" }).fill(frontText);
     await page.getByRole("tab", { name: "Back", exact: true }).click();
     await page.getByRole("textbox", { name: "Back text" }).fill(backText);
@@ -108,8 +107,7 @@ test("CARD-MANAGEMENT-06 creates one local Card and keeps it across reload", asy
       return { frontText, backText, deck };
     });
   await test.step("When: Open card creation and enter both sides", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
     await page.getByRole("textbox", { name: "Front text" }).fill(frontText);
     await page.getByRole("tab", { name: "Back", exact: true }).click();
     await page.getByRole("textbox", { name: "Back text" }).fill(backText);
@@ -235,7 +233,7 @@ test("CARD-MANAGEMENT-02 deletes a Card and does not reload it as active", async
     await page.reload();
   });
   await test.step("Then: The card is absent and its deletion remains saved", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: `View ${card.frontText}` })).toHaveCount(0);
   });
@@ -257,8 +255,7 @@ test("CARD-MANAGEMENT-07 retries a rejected remote Card create without duplicate
       return { deck, frontText, backText };
     });
   await test.step("When: Open card creation", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
   });
   await test.step("Then: The deck-specific creation form is active", async () => {
     await expect(page).toHaveURL(new RegExp(`/deck/${deck.id}/card/new$`));
@@ -432,7 +429,7 @@ test("CARD-MANAGEMENT-08 retries the same Card deletion after Firestore rollback
     await page.reload();
   });
   await test.step("Then: The card remains deleted", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: `View ${card.frontText}` })).toHaveCount(0);
   });

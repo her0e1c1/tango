@@ -25,6 +25,7 @@ const RemovableSelectedTagsExample: React.FC<{
   const [selectedTags, setSelectedTags] = React.useState(["TypeScript", "Accessibility"]);
   return (
     <CardList
+      deckName="Japanese verbs"
       cards={fixture.cards.default}
       filter={{ selectedTags }}
       onRemoveTag={(tag) => {
@@ -66,6 +67,7 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
+    deckName: "Japanese verbs",
     sortOrder: "standard",
     onSortOrderChange: fn(),
     cards: fixture.cards.default,
@@ -129,6 +131,14 @@ export const Long: Story = {
     filterSlot: <div>Many filter controls</div>,
     cards: fixture.cards.long,
   },
+};
+
+export const LongDeckName: Story = {
+  args: {
+    deckName: "JLPT N3 vocabulary from the textbook chapters 1 to 12, including verbs, adjectives and set phrases",
+    onAddCard: fn(),
+  },
+  globals: { viewport: { value: "iphonex", isRotated: false } },
 };
 
 export const CardView: Story = {

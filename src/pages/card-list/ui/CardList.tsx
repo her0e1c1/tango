@@ -9,7 +9,6 @@ import { AiOutlineDown, AiOutlinePlus } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
-import { ActionsMenu } from "@/shared/ui/actions-menu";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
 import { Select } from "@/shared/ui/forms";
@@ -42,6 +41,7 @@ interface CardListEmptyProps {
 }
 
 export interface CardListProps {
+  deckName: string;
   cards: CardListItem[];
   empty?: CardListEmptyProps | undefined;
   sortOrder?: "standard" | "newest";
@@ -150,7 +150,6 @@ const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
 export const CardList: React.FC<CardListProps> = (props) => {
   const { t } = useTranslation();
   const filter = props.filter ?? emptyFilter;
-  const [actionsOpen, setActionsOpen] = React.useState(false);
   const sortId = React.useId();
   const summaryRef = React.useRef<HTMLElement>(null);
   const tagRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -197,38 +196,25 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </CardAnswerPreview>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="break-words text-title font-bold text-ink">{t("cardList.title")}</h1>
-        <div className="flex items-center gap-3">
-          <span className="shrink-0 text-caption text-ink-muted">
-            {t("cardList.count", { count: props.cards.length })}
-          </span>
-          {props.onAddCard !== undefined && (
-            <ActionsMenu
-              groupLabel={t("cardList.listActions")}
-              triggerLabel={t("cardList.listActions")}
-              menuLabel={t("cardList.listActions")}
-              triggerContent={
-                <>
-                  {t("cardList.listActions")}
-                  <AiOutlineDown aria-hidden="true" />
-                </>
-              }
-              open={actionsOpen}
-              disabled={Boolean(props.disabled)}
-              onToggle={() => setActionsOpen((open) => !open)}
-              onClose={() => setActionsOpen(false)}
-              items={[
-                {
-                  key: "add",
-                  label: t("cardList.add"),
-                  icon: <AiOutlinePlus aria-hidden="true" />,
-                  onSelect: () => props.onAddCard?.(),
-                },
-              ]}
-            />
-          )}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          {/* Two lines keep a long name from pushing the list down; the title attribute holds the rest. */}
+          <h1 title={props.deckName} className="line-clamp-2 break-words text-title font-bold text-ink">
+            {props.deckName}
+          </h1>
+          <p className="text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
         </div>
+        {props.onAddCard !== undefined && (
+          <button
+            type="button"
+            className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-body font-semibold text-accent-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={props.onAddCard}
+            disabled={Boolean(props.disabled)}
+          >
+            <AiOutlinePlus aria-hidden="true" />
+            {t("cardList.add")}
+          </button>
+        )}
       </div>
 
       <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">

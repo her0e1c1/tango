@@ -362,8 +362,6 @@
       "deleted": "カード「{{name}}」を削除しました。",
       "deleteFailure": "カードを削除できませんでした。接続を確認して再試行してください。"
     },
-    "listActions": "アクション",
-    "title": "カード",
     "count_one": "{{count}}枚",
     "count_other": "{{count}}枚",
     "add": "カードを追加",
