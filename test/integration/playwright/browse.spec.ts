@@ -1530,9 +1530,10 @@ for (const input of ["Enter", "Space", "pointer"]) {
     await test.step("Then: the title still owns focus", () => expect(title).toBeFocused());
     for (const [key, target] of [
       ["Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Shift+Tab", title],
       ["Shift+Tab", preview.getByRole("region", { name: "Answer", exact: true })],
-      ["Tab", title],
+      ["Shift+Tab", preview.getByRole("button", { name: "Close card" })],
+      ["Tab", preview.getByRole("region", { name: "Answer", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Close card" })],
     ] as const) {
       await test.step(`When: ${key} traverses the modal`, () => page.keyboard.press(key));
       await test.step("Then: focus stays on the next modal control", () => expect(target).toBeFocused());

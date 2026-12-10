@@ -67,6 +67,12 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         (element.scrollHeight > element.clientHeight && /^(auto|scroll)$/u.test(style.overflowY))
       );
     });
+    if (document.activeElement === titleRef.current) {
+      const target = event.shiftKey ? focusable.at(-1) : focusable[0];
+      event.preventDefault();
+      target?.focus();
+      return;
+    }
     trapTabFocus(event, focusable);
   };
 
