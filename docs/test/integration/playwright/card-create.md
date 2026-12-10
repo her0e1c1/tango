@@ -18,6 +18,7 @@ Card 作成画面を入口とした Playwright テストで、対象 Deck への
 | PLAYWRIGHT-CARD-CREATE-04 | interaction | 正常系 | [未変更の Card 作成画面は確認なしで取り消せる](#playwright-card-create-04) |
 | PLAYWRIGHT-CARD-CREATE-05 | interaction | 正常系 | [作成中の未保存の解答をプレビューできる](#playwright-card-create-05) |
 | PLAYWRIGHT-CARD-CREATE-06 | interaction | 正常系 | [狭い画面で両面とタグを入力して作成する](#playwright-card-create-06) |
+| PLAYWRIGHT-CARD-CREATE-14 | interaction | 正常系 | [選んだ面を選んでいない面から見分けられる](#playwright-card-create-14) |
 | PLAYWRIGHT-CARD-CREATE-07 | interaction | 正常系 | [長い Card 本文の作成通知を狭い画面で閉じる](#playwright-card-create-07) |
 | PLAYWRIGHT-CARD-CREATE-08 | interaction | 正常系 | [作成成功の応答で未回答の離脱確認を閉じる](#playwright-card-create-08) |
 | PLAYWRIGHT-CARD-CREATE-09 | interaction | 正常系 | [作成中の離脱後に遅い成功で画面を戻さない](#playwright-card-create-09) |
@@ -240,6 +241,28 @@ Then:
 
 - Front / Back の拡大編集と背景の描画範囲は viewport 全体に一致し、見出しと Done を表示する。タグ選択の背景も viewport 全体に一致し、選択画面の下端は viewport の下端に接する。別 Deck の python タグは候補に含めない。
 - 検証中・保存中は作成を無効にし、成功応答後に対象 Deck の一覧へ移動して入力した両面とタグの Card を1件だけ表示し、成功を通知する。
+
+<a id="playwright-card-create-14"></a>
+
+### PLAYWRIGHT-CARD-CREATE-14 選んだ面を選んでいない面から見分けられる
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 空の Card 作成画面で Front が選ばれている。
+- ライトとダークの配色を独立した表示例とする。
+
+When:
+
+- Front が選ばれた状態を表示し、次に Back を選ぶ。
+
+Then:
+
+- 選ばれた Front の縁は、選ばれていない面が見せる背景に対して 3:1 以上のコントラストを持つ。
+- Back を選んだ後は、選ばれた Back の縁が同じ背景に対して 3:1 以上のコントラストを持つ。
 
 <a id="playwright-card-create-07"></a>
 

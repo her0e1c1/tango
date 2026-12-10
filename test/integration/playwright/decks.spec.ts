@@ -1368,6 +1368,22 @@ for (const [language, upload, chooseAgain] of [
   }
 }
 
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-DECK-IMPORT-25 the file drop zone border stands out dark=${dark}`, async ({ page }) => {
+    const upload = page.getByLabel("Upload a csv file");
+    await test.step("Given: the import screen in the chosen palette before a file is chosen", async () => {
+      await launch(page, "import", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await expect(upload).toBeEnabled();
+    });
+    const { edge } = await test.step("When: the drop zone border is measured", () =>
+      controlContrast(upload.locator("xpath=ancestor::label")));
+    await test.step("Then: it reaches 3:1 against the import background", () => {
+      expect(edge).toBeGreaterThanOrEqual(3);
+    });
+  });
+
 test("PLAYWRIGHT-DECK-IMPORT-14 Cached CSV diagnostics follow System language without rereading", async ({ page }) => {
   let context: string[];
   await test.step("Given: a CSV preview with cached English diagnostics and user context", async () => {

@@ -44,6 +44,7 @@ Deck インポート画面を入口とした Playwright テストで、CSV と�
 | PLAYWRIGHT-DECK-IMPORT-22 | interaction | 正常系 | [選んだ表示形式でカードのプレビューを表示し直す](#playwright-deck-import-22) |
 | PLAYWRIGHT-DECK-IMPORT-23 | interaction | 正常系 | [最後の改行を空行として数えず、0件の件数を表示しない](#playwright-deck-import-23) |
 | PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [選んだファイル名を読める幅で示し、選び直す操作を1つにする](#playwright-deck-import-24) |
+| PLAYWRIGHT-DECK-IMPORT-25 | render | 正常系 | [ファイルの選択欄の枠線を背景から見分けられる](#playwright-deck-import-25) |
 
 <a id="playwright-import-01"></a>
 
@@ -768,6 +769,27 @@ Then:
 
 - 最後の改行で終わる CSV の検証結果は `1 valid` だけで、空行のスキップと無効の件数を表示しない。
 - 間に空行がある CSV の検証結果は `2 valid` と `1 blank row skipped` で、無効0件は表示しない。
+
+<a id="playwright-deck-import-25"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-25 ファイルの選択欄の枠線を背景から見分けられる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- ファイルを選ぶ前の取り込み画面で、表示言語は英語である。
+- ライトとダークの配色を独立した表示例とする。
+
+When:
+
+- 「Upload a csv file」の選択欄を表示する。
+
+Then:
+
+- 選択欄の破線の枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
 
 <a id="playwright-deck-import-24"></a>
 

@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test, open, callScenario } from "./fixtures";
+import { controlContrast } from "./contrast";
 
 const cardNames = ["Hello", "Second", "Third", "Fourth", "Fifth"];
 const start = (page: Page, variant = "list", params: Record<string, string> = {}) =>
@@ -443,6 +444,32 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
     await expect(page.getByRole("button", { name: /Show .* more tags/ })).toHaveCount(0);
   });
 });
+
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-DECK-FILTER-17 the selected Any or All match stands out dark=${dark}`, async ({ page }) => {
+    const any = page.getByRole("radio", { name: "Any", exact: true });
+    const all = page.getByRole("radio", { name: "All", exact: true });
+    await test.step("Given: open tag filters in the chosen palette with Any selected", async () => {
+      await start(page, "tags", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await filters(page).click();
+      await expect(any).toBeChecked();
+    });
+    const anySelected = await test.step("When: the selected Any segment is measured", () =>
+      controlContrast(any.locator("xpath=following-sibling::span")));
+    await test.step("Then: its edge reaches 3:1 against the unselected segment's background", () => {
+      expect(anySelected.edge).toBeGreaterThanOrEqual(3);
+    });
+    const allSelected = await test.step("When: All is selected and measured", async () => {
+      await all.locator("..").click();
+      await expect(all).toBeChecked();
+      return controlContrast(all.locator("xpath=following-sibling::span"));
+    });
+    await test.step("Then: its edge reaches 3:1 against the unselected segment's background", () => {
+      expect(allSelected.edge).toBeGreaterThanOrEqual(3);
+    });
+  });
 
 test("PLAYWRIGHT-DECK-FILTER-02 PLAYWRIGHT-DECK-FILTER-07 PLAYWRIGHT-DECK-FILTER-15 reveals extra tags with keyboard and preserves state on translation", async ({
   page,
