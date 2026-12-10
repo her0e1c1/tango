@@ -1,20 +1,34 @@
 import { useTranslation } from "react-i18next";
+import { MdFlip } from "react-icons/md";
 
 export interface StudySaveControlsProps {
   pending: boolean;
   showSkip?: boolean;
+  onShowAnswer?: () => void;
   onSkip: () => void;
 }
 
-export function StudySaveControls({ pending, showSkip = true, onSkip }: StudySaveControlsProps) {
+export function StudySaveControls({ pending, showSkip = true, onShowAnswer, onSkip }: StudySaveControlsProps) {
   const { t } = useTranslation();
-  if (!pending && !showSkip) return null;
+  if (!pending && !showSkip && onShowAnswer === undefined) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 px-2">
       {pending ? (
         <p role="status" className="text-caption text-ink-muted">
           {t("studySession.savingAnswer")}
         </p>
+      ) : null}
+      {onShowAnswer !== undefined ? (
+        <button
+          type="button"
+          onClick={onShowAnswer}
+          className="inline-flex min-h-touch min-w-touch items-center justify-center gap-1.5 rounded-control border border-control-edge px-4 text-caption font-bold text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus short-screen:max-[699px]:px-0"
+        >
+          <MdFlip aria-hidden="true" className="text-lg" />
+          {/* Short screens keep every control in one row. Below 700px wide the label no longer fits that row, so it
+              stays only as the accessible name. */}
+          <span className="short-screen:max-[699px]:sr-only">{t("studySession.showAnswer")}</span>
+        </button>
       ) : null}
       {showSkip ? (
         <button

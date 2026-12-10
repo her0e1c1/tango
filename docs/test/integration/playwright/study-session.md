@@ -82,6 +82,8 @@
 | PLAYWRIGHT-STUDY-SESSION-56 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない](#playwright-study-session-56) |
 | PLAYWRIGHT-STUDY-SESSION-57 | interaction | 正常系 | [低い横向き画面でも1行の表面を上下のスワイプで評価する](#playwright-study-session-57) |
 | PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める](#playwright-study-session-58) |
+| PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
+| PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1619,3 +1621,49 @@ Then:
 
 - 保存中は「保存中…」を表示し、方向ボタン・再生・進捗スライダー・Skip がすべて操作部と画面の内側に収まり、それぞれ44×44以上で、スライダーは幅64以上を保つ。方向ボタンの読み上げ名は割り当てた操作の全文を保つ。
 - 保存が完了すると1枚目を Easy として記録し、2枚目の表面を表示する。
+
+<a id="playwright-study-session-59"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-59 表面の見える操作で解答を表示する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習画面に評価していない Card が2枚あり、1枚目の表面を表示している。方向ボタンと再生操作を表示し、Skip は表示しない。表示言語は英語と日本語のそれぞれで確認する。
+
+When:
+
+- 操作パネルの「Show answer」（日本語では「答えを表示」）を選択する。
+- 英語の表面で、閲覧モードを ON にする。続けて閲覧モードを OFF にし、方向ボタンと再生操作を非表示にしてから、方向ボタンを再び表示する。
+
+Then:
+
+- 同じ Card の解答の領域が表示される。
+- 「Show answer」は解答の表示中に表示されない。学習位置は変わらず、回答を保存しない。
+- 閲覧モード中は表面でも「Show answer」を表示しない。
+- 方向ボタン・再生操作・Skip をすべて表示しないと、操作パネルも「Show answer」も表示しない。方向ボタンを再び表示すると「Show answer」もその操作パネルに戻る。
+- 回答の保存中は「Show answer」を表示しない。この状態の表示は PLAYWRIGHT-STUDY-SESSION-58 で確認する。
+
+<a id="playwright-study-session-60"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-60 Enter またはタップで解答を表示した後も Space で自動再生を切り替える
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習画面は閲覧モード OFF、自動再生停止、再生操作表示である。操作中に自動で Card が移らない再生間隔を使う。
+- 1枚目の表面で Enter を押すか表面をタップして、解答を表示している。Enter とタップを独立して確認する。
+
+When:
+
+- Space を押す。
+
+Then:
+
+- 自動再生が始まり、一時停止の操作を押された状態で表示する。回答を記録しない。

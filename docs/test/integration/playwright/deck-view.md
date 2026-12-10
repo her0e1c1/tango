@@ -86,6 +86,7 @@ Deck 閲覧画面を入口とした Playwright テストで、閲覧条件に一
 | PLAYWRIGHT-DECK-VIEW-24 | interaction | 正常系 | [閲覧モードを終了して通常の表裏操作へ戻る](#playwright-deck-view-24) |
 | PLAYWRIGHT-DECK-VIEW-25 | interaction | 正常系 | [閲覧のショートカットとフォーカス対象の標準操作を分ける](#playwright-deck-view-25) |
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読む](#playwright-deck-view-26) |
+| PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Enter またはタップで裏面を表示した後も Space で自動再生を切り替える](#playwright-deck-view-27) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -1677,3 +1678,24 @@ Then:
 
 - 表面は閲覧モード外で開き、1行目はツールバーと Card 情報より下に表示される。
 - 末尾までスクロールすると最終行は方向ボタンを含む操作部より上に表示される。
+
+<a id="playwright-deck-view-27"></a>
+
+### PLAYWRIGHT-DECK-VIEW-27 Enter またはタップで裏面を表示した後も Space で自動再生を切り替える
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck 閲覧画面は閲覧モード OFF、自動再生停止、再生操作表示である。操作中に自動で Card が移らない再生間隔を使う。
+- 1枚目の表面で Enter を押すか表面をタップして、裏面を表示している。Enter とタップを独立して確認する。
+
+When:
+
+- Space を押す。
+
+Then:
+
+- 自動再生が始まり、一時停止の操作を押された状態で表示する。学習データを変えない。

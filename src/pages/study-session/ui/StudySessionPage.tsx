@@ -67,6 +67,9 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   }
 
   const blocked = pageState.swipePending;
+  // View mode has its own exit, and revealing from it would only leave view mode. While an answer saves, the
+  // saving status takes the slot so the one-row dock on short screens still fits.
+  const offerShowAnswer = query.hasDockControls && !pageState.showBackText && !query.viewMode && !blocked;
   const captions = {
     cardSwipeUp: t(`studySession.actionLabels.${query.swipeActions.cardSwipeUp}`),
     cardSwipeDown: t(`studySession.actionLabels.${query.swipeActions.cardSwipeDown}`),
@@ -151,8 +154,13 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
         cardOverlaySlot={<CardOverlay fsrs={query.card.fsrs} />}
         backTextSlot={<CardView {...query.card.back} onClick={toggleBackText} variant="bare" />}
         actionSlot={
-          pageState.swipePending || query.showSkip ? (
-            <StudySaveControls pending={pageState.swipePending} showSkip={query.showSkip} onSkip={skip} />
+          pageState.swipePending || query.showSkip || offerShowAnswer ? (
+            <StudySaveControls
+              pending={pageState.swipePending}
+              showSkip={query.showSkip}
+              {...(offerShowAnswer ? { onShowAnswer: toggleBackText } : {})}
+              onSkip={skip}
+            />
           ) : undefined
         }
         controller={{
