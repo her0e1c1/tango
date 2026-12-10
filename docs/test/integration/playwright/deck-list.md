@@ -60,6 +60,7 @@ Deck 一覧画面を入口とした Playwright テストで、一覧の表示、
 | PLAYWRIGHT-DECK-LIST-48 | interaction | 異常系 | [読取不能な過去の学習を現在の再開対象へ混ぜない](#playwright-deck-list-48) |
 | PLAYWRIGHT-DECK-LIST-49 | interaction | 正常系 | [一覧のショートカットで設定とインポートへ進む](#playwright-deck-list-49) |
 | PLAYWRIGHT-DECK-LIST-50 | interaction | 正常系 | [復習と新規の操作では学習をまだ作り直さない](#playwright-deck-list-50) |
+| PLAYWRIGHT-DECK-LIST-51 | interaction | 正常系 | [Card のない Deck から Card 作成へ進む](#playwright-deck-list-51) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -361,7 +362,7 @@ When:
 
 Then:
 
-- 対象がない理由を No cards held on this device、No cards match saved filters、Next review の日時で区別し、説明を開く前は隠す。対象0件でも Study は利用できる。
+- 対象がない理由を No cards held on this device、No cards match saved filters、Next review の日時で区別し、説明を開く前は隠す。Card を保持する Deck は対象0件でも Study を利用でき、Card を保持していない Deck は Study の代わりに Add cards を表示する。
 - 未評価 Card には復習0件と新規5件、新規学習の操作を表示する。次の期限を待つ Deck に新規学習の操作を出さない。
 
 <a id="playwright-deck-list-16"></a>
@@ -1133,3 +1134,25 @@ When:
 Then:
 
 - 選んだ Deck の開始設定画面へ進み、この操作だけでは学習を新規開始・置換しない。Deck・Card・学習結果と現在位置を変更しない。
+
+<a id="playwright-deck-list-51"></a>
+
+### PLAYWRIGHT-DECK-LIST-51 Card のない Deck から Card 作成へ進む
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck 一覧に、Card を5件持つ Deck と Card を持たない Deck があり、どちらにも進行中の学習はない。英語と日本語を独立した入力例とする。
+
+When:
+
+- Card を持たない Deck の Add cards／カードを追加を選ぶ。
+
+Then:
+
+- 選ぶ前、Card を持たない Deck は 0 cards／0枚と Add cards／カードを追加を表示し、Study を表示しない。読み上げ名は「Add cards to …」／「…にカードを追加」とする。
+- Card を持つ Deck は Study／学習を表示し、Add cards を表示しない。
+- 選んだ Deck の Card 作成画面が開く。Deck・Card・学習内容を変更しない。

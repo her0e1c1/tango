@@ -257,6 +257,7 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
       ],
     };
   }
+  if (variant === "empty-deck") configuration = { ...configuration, cards };
   if (variant === "local") configuration = { ...configuration, decks: [{ ...deck, uid: "" }], cards: [] };
   if (variant === "layout")
     configuration = {

@@ -50,14 +50,15 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
   });
 
   it.each([
-    [0, undefined, "No cards held on this device"],
-    [3, undefined, "No cards match saved filters"],
+    [0, undefined, "No cards held on this device", "Add cards to Deck name"],
+    [3, undefined, "No cards match saved filters", "Study Deck name"],
     [
       3,
       Date.UTC(2026, 8, 23, 12),
       `Next review: ${new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(Date.UTC(2026, 8, 23, 12))}`,
+      "Study Deck name",
     ],
-  ])("distinguishes zero-count decks (%s cards)", (cardCount, nextDueAt, note) => {
+  ])("distinguishes zero-count decks (%s cards)", (cardCount, nextDueAt, note, action) => {
     // Given: Use this case's inputs and any shared test setup.
     render(<DeckListCard deck={deck} cardCount={cardCount} review={{ due: 0, new: 0, nextDueAt }} />);
     expect(screen.getByText(note)).not.toBeVisible();
@@ -65,7 +66,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     fireEvent.click(screen.getByText("No due or new cards"));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText(note)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Study Deck name" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: action })).toBeEnabled();
   });
 
   it.each([
