@@ -160,6 +160,10 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     expect(screen.queryByRole("button", { name: "Add 1 card" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Upload a csv file")).toBeEnabled();
     const upload = screen.getByLabelText("Upload a csv file");
+    // When: The file picker is cancelled.
+    fireEvent(upload, new Event("cancel", { bubbles: true }));
+    // Then: The encoding guidance stays.
+    expect(screen.getByRole("alert")).toHaveTextContent("This CSV cannot be read as UTF-8.");
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(() => getI18n().changeLanguage("ja"));
     // Then: Verify the expected result in the assertions below.
@@ -171,10 +175,6 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     await userEvent.upload(upload, new File(["front,日本語�,,key"], "invalid.csv", { type: "text/csv" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("日本語�", { exact: true })).toBeVisible();
-    // When: Exercise `fireEvent` with the prepared inputs.
-    fireEvent(screen.getByLabelText("Upload a csv file"), new Event("cancel", { bubbles: true }));
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("日本語�", { exact: true })).toBeVisible();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Add 1 card" }));
     // Then: Verify the expected result in the assertions below.

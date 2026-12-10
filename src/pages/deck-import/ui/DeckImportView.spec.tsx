@@ -138,10 +138,24 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     fireEvent.change(screen.getByLabelText("Upload a csv file"), { target: { files: [file] } });
     // Then: Verify the expected result in the assertions below.
     expect(onChange).toHaveBeenCalledWith(file);
-    // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<DeckImportView examples={deckImportExamples} preview={preview} onChange={onChange} />);
+    // When: The review shows the selected file.
+    const onChooseAgain = vi.fn();
+    view.rerender(
+      <DeckImportView
+        examples={deckImportExamples}
+        preview={preview}
+        onChange={onChange}
+        onChooseAgain={onChooseAgain}
+      />
+    );
+    // Then: Choosing again is the one way to pick another file.
+    expect(screen.queryByLabelText("Upload a csv file")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Choose file or example" }));
+    expect(onChooseAgain).toHaveBeenCalledOnce();
+    // When: The cleared selection offers the upload again and a corrected file is chosen.
+    view.rerender(<DeckImportView examples={deckImportExamples} onChange={onChange} />);
     fireEvent.change(screen.getByLabelText("Upload a csv file"), { target: { files: [file] } });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The corrected file is forwarded.
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 

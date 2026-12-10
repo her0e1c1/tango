@@ -635,7 +635,6 @@
     },
     "file": {
       "title": "Choose what to import",
-      "replace": "Choose another CSV",
       "chooseAgain": "Choose file or example"
     },
     "preview": {

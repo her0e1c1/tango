@@ -635,7 +635,6 @@
     },
     "file": {
       "title": "取り込む内容を選ぶ",
-      "replace": "CSVを選び直す",
       "chooseAgain": "ファイル・例を選び直す"
     },
     "preview": {

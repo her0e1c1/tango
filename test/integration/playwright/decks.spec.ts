@@ -875,11 +875,11 @@ test("PLAYWRIGHT-IMPORT-02 File selection parses the four-column CSV into a prev
 });
 
 test("PLAYWRIGHT-IMPORT-10 Preview, choose again and confirmed import are separate operations", async ({ page }) => {
-  await test.step("Given: a valid CSV with one trailing blank row", async () => {
+  await test.step("Given: a valid CSV after one blank line", async () => {
     await launch(page, "import");
   });
   await test.step("When: the CSV is selected", async () => {
-    await page.getByLabel("Upload a csv file").setInputFiles(csvFile());
+    await page.getByLabel("Upload a csv file").setInputFiles(csvFile("\nfront,back,,key-1\n"));
   });
   await test.step("Then: both sides, key and skipped count appear before any save", async () => {
     const preview = page.getByRole("region", { name: "Review import" });
@@ -914,7 +914,8 @@ test("PLAYWRIGHT-IMPORT-09 A replacement file does not mix with the old preview"
     await page.getByLabel("Upload a csv file").setInputFiles(csvFile());
     await expect(page.getByRole("region", { name: "Review import" })).toContainText("uniqueKey: key-1");
   });
-  await test.step("When: a differently named CSV is selected", async () => {
+  await test.step("When: choosing again selects a differently named CSV", async () => {
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
     await page.getByLabel("Upload a csv file").setInputFiles(csvFile("different,answer,,key-2", "different.csv"));
   });
   await test.step("Then: only replacement values are shown", async () => {
@@ -1131,7 +1132,7 @@ test("PLAYWRIGHT-IMPORT-10 Explicit confirmation holds selection until import co
   });
   await test.step("Then: import is pending and file selection is disabled", async () => {
     await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Upload a csv file")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Choose file or example", exact: true })).toBeDisabled();
   });
   await test.step("When: creation I/O finishes", async () => {
     await callScenario(page, "decks", "finish");
@@ -1764,24 +1765,24 @@ test("PLAYWRIGHT-DECK-IMPORT-08 Same-path invalid UTF-8 can be selected repeated
     await test.step("When: the same invalid path is selected", async () => {
       await upload.setInputFiles(path);
     });
-    await test.step("Then: UTF-8 guidance appears and the native picker resets", async () => {
+    await test.step("Then: UTF-8 guidance appears, the native picker resets and cancelling it keeps the guidance", async () => {
       await expect(page.getByRole("alert")).toContainText("This CSV cannot be read as UTF-8.");
       await expect(upload).toHaveValue("");
+      await upload.dispatchEvent("cancel");
+      await expect(page.getByRole("alert")).toContainText("This CSV cannot be read as UTF-8.");
     });
   }
   await test.step("When: the same file is corrected", async () => {
     await writeFile(path, "corrected front,corrected back,,corrected-key");
     await upload.setInputFiles(path);
   });
-  await test.step("Then: the corrected preview is available and picker cancellation preserves it", async () => {
-    await expect(page.getByText("corrected front", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
-    await upload.dispatchEvent("cancel");
+  await test.step("Then: the corrected preview is available", async () => {
     await expect(page.getByText("corrected front", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
   });
   await test.step("When: the same file is replaced with a missing unique key", async () => {
     await writeFile(path, "invalid front,back,,");
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
     await upload.setInputFiles(path);
   });
   await test.step("Then: validation blocks the invalid content", async () => {
@@ -1790,6 +1791,7 @@ test("PLAYWRIGHT-DECK-IMPORT-08 Same-path invalid UTF-8 can be selected repeated
   });
   await test.step("When: the same file is corrected again", async () => {
     await writeFile(path, "latest front,latest back,,latest-key");
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
     await upload.setInputFiles(path);
   });
   await test.step("Then: latest contents replace stale errors and no save has started", async () => {
