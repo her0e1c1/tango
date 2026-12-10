@@ -1,0 +1,34 @@
+name: Pull request evidence
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  verification-table:
+    name: Fill the Verification table
+    # Dependabot writes its own pull request bodies.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # Passes when the "## Verification" section has a table row with every cell filled.
+          # Template comments are removed first so their example text cannot count as evidence.
+          if ! printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
+            /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); afterHeader = 0; next }
+            inVerification && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
+            inVerification && afterHeader && /^\|/ {
+              cells = split($0, cell, "|")
+              filled = cells > 2
+              for (i = 2; i < cells; i++) if (cell[i] ~ /^[[:space:]]*$/) filled = 0
+              if (filled) found = 1
+            }
+            END { exit !found }
+          '; then
+            echo "::error::Add evidence to \"## Verification\": one table row per claim with How and the observed Result, as in .github/PULL_REQUEST_TEMPLATE.md."
+            exit 1
+          fi
