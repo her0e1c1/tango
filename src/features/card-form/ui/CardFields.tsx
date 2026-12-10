@@ -327,7 +327,7 @@ const CardTagFields = ({
           // Keep imported tags in the open list even after deselection so they can be selected again.
           setOpenTagOptions(tagOptions);
         }}
-        className="flex min-h-14 w-full min-w-0 items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-left hover:bg-surface-muted"
+        className="flex min-h-14 w-full min-w-0 items-center gap-2 rounded-control border border-control-edge bg-surface px-3 py-2 text-left hover:border-ink-muted hover:bg-surface-muted"
       >
         <span className="shrink-0 text-caption text-ink-muted">{t("cardForm.tags.title")}</span>
         <span className="flex min-w-0 flex-1 items-center gap-1">

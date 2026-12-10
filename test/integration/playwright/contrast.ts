@@ -17,7 +17,7 @@ export const controlContrast = (control: Locator) =>
       const [a, b] = [luminance(first), luminance(second)];
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     };
-    const opaque = (color: string) => (channels(color)[3] ?? 1) > 0;
+    const opaque = (color: string) => (channels(color)[3] ?? 1) === 1;
     const background = (start: Element | null) => {
       for (let node: Element | null = start; node !== null; node = node.parentElement) {
         const color = getComputedStyle(node).backgroundColor;

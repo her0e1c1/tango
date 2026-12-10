@@ -813,6 +813,21 @@ for (const modifier of ["Control", "Meta"] as const) {
   });
 }
 
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-DECK-CREATE-08 the Deck name underline stands out dark=${dark}`, async ({ page }) => {
+    const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+    await test.step("Given: an empty deck creation form in the chosen palette", async () => {
+      await launch(page, "create", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await expect(name).toHaveValue("");
+    });
+    const { edge } = await test.step("When: the Deck name underline is measured", () => controlContrast(name));
+    await test.step("Then: it reaches 3:1 against the form background", () => {
+      expect(edge).toBeGreaterThanOrEqual(3);
+    });
+  });
+
 test("PLAYWRIGHT-DECK-EDIT-09 Control+Enter from Display format shows the name error like Save changes", async ({
   page,
 }) => {
@@ -2006,18 +2021,3 @@ test("PLAYWRIGHT-DECK-LIST-50 Keyboard Review opens existing settings without sa
     expect(await inspect(page)).toEqual(before);
   });
 });
-
-for (const dark of [false, true])
-  test(`PLAYWRIGHT-DECK-CREATE-08 the Deck name underline stands out dark=${dark}`, async ({ page }) => {
-    const name = page.getByRole("textbox", { name: "Deck name", exact: true });
-    await test.step("Given: an empty deck creation form in the chosen palette", async () => {
-      await launch(page, "create", { dark: String(dark) });
-      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
-      await expect(name).toHaveValue("");
-    });
-    const { edge } = await test.step("When: the Deck name underline is measured", () => controlContrast(name));
-    await test.step("Then: it reaches 3:1 against the form background", () => {
-      expect(edge).toBeGreaterThanOrEqual(3);
-    });
-  });
