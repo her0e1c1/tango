@@ -323,6 +323,8 @@ function cardValues(variant: string) {
       return [{ ...cards[0]!, tags: [longTag] }];
     case "snapshot":
       return cards.map((card, i) => (i === 0 ? { ...card, backText: "Original answer\n\n".repeat(90) } : card));
+    case "lists":
+      return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second" }];
     case "preview-rich":
       return [{ ...cards[0]!, frontText: "Reading card", backText: previewAnswer, tags: ["reading"] }];
     case "orphan":

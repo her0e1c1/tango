@@ -943,6 +943,19 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
   }
 });
 
+test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const marker = (item: Locator) => item.evaluate((element) => getComputedStyle(element).listStyleType);
+
+  await test.step("Given: a math Deck card whose answer has an unordered and an ordered list", () =>
+    start(page, "lists", { page: "card" }));
+  await test.step("When: the card view shows the answer", () => expect(answer).toContainText("apple"));
+  await test.step("Then: bullets mark the unordered items and numbers mark the ordered items", async () => {
+    expect(await marker(answer.getByRole("listitem").filter({ hasText: "apple" }))).toBe("disc");
+    expect(await marker(answer.getByRole("listitem").filter({ hasText: "first" }))).toBe("decimal");
+  });
+});
+
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
     start(page, "order", { page: "deck" }));

@@ -172,6 +172,13 @@ body {
   background-color: var(--calm-color-surface-muted);
 }
 
+/* Tailwind preflight removes list markers, and github-markdown-css restores them only for nested and div > ol lists.
+   Reverting to the browser defaults restores disc, circle, and square bullets and decimal numbers. The single class
+   keeps github-markdown-css's more specific nested, typed, and task list styles in charge. */
+.markdown-body :is(ul, ol) {
+  list-style-type: revert;
+}
+
 .markdown-body.markdown-body .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
