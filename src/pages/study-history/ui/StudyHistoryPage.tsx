@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { routes } from "@/shared/router";
 import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { AppLayout } from "@/widgets/app-layout";
 import { Button } from "@/shared/ui/button";
@@ -81,7 +83,12 @@ export function StudyHistoryPage() {
           maxDate={model.range.maxDate}
         />
         {model.isAnonymous ? (
-          <p className="text-caption text-ink-muted">{t("account.profile.anonymousDataHelp")}</p>
+          <p className="text-caption text-ink-muted">
+            {t("studyHistory.anonymousHelp")}{" "}
+            <Link to={routes.account.to()} className="text-accent-primary underline">
+              {t("studyHistory.anonymousLink")}
+            </Link>
+          </p>
         ) : null}
         {model.status === "loading" && <p role="status">{t("studyHistory.loading")}</p>}
         {model.status === "invalidRange" && <p role="alert">{t("studyHistory.invalidPeriod")}</p>}
@@ -99,7 +106,10 @@ export function StudyHistoryPage() {
         )}
         {model.summary !== null && (
           <>
-            {model.fromCache ? <p className="text-caption text-ink-muted">{t("studyHistory.cacheHelp")}</p> : null}
+            {/* Anonymous history has no cloud copy, and the notice above already says where it is kept. */}
+            {model.fromCache && !model.isAnonymous ? (
+              <p className="text-caption text-ink-muted">{t("studyHistory.cacheHelp")}</p>
+            ) : null}
             <StudyHistorySummary
               chart={model.chart}
               started={model.summary.started}
