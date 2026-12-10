@@ -1214,6 +1214,38 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  for (const route of ["study", "view"] as const) {
+    const id = route === "view" ? "PLAYWRIGHT-DECK-VIEW-27" : "PLAYWRIGHT-STUDY-SESSION-60";
+    for (const reveal of ["Enter", "tap"] as const) {
+      test(`${id} toggles autoplay with Space after ${reveal} reveals the answer in ${route}`, async ({ page }) => {
+        const fixture = createFixture("study-session-start", false);
+        const deck = fixture.deck();
+        const card = fixture.card("card-1");
+
+        await test.step(`Given: Playback is stopped and ${reveal} reveals the first answer`, async () => {
+          await fixture.apply(page, { preferences: { study: { cardInterval: 60 } } });
+          await goto(page, `/deck/${deck.id}/${route}`);
+          await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+          if (reveal === "Enter") await page.keyboard.press("Enter");
+          else await page.getByText(card.frontText, { exact: true }).click();
+          await expect(
+            page.getByRole("region", { name: route === "view" ? "Card answer" : "Study answer" })
+          ).toBeVisible();
+        });
+        await test.step("When: Press Space", async () => {
+          await page.keyboard.press("Space");
+        });
+        await test.step("Then: Autoplay starts without recording an answer", async () => {
+          await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveAttribute(
+            "aria-pressed",
+            "true"
+          );
+          expect(await readProgress(page, card.id)).toEqual({ reps: 0 });
+        });
+      });
+    }
+  }
+
   // Dispatch at the browser boundary so OS-reserved shortcuts cannot disappear before reaching the app.
   const sendModifiedKey = (
     page: Page,
