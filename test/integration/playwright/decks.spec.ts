@@ -1286,6 +1286,63 @@ test("PLAYWRIGHT-DECK-IMPORT-22 The card preview follows the chosen display form
   });
 });
 
+for (const [name, text, counts] of [
+  ["LF after the last record", "front,back,,key-1\n", ["1 valid"]],
+  ["CRLF after the last record", "front,back,,key-1\r\n", ["1 valid"]],
+  ["a blank line between records", "front,back,,key-1\n\nnext,answer,,key-2\n", ["2 valid", "1 blank row skipped"]],
+] as const) {
+  test(`PLAYWRIGHT-DECK-IMPORT-23 Only real blank rows and nonzero counts are reported: ${name}`, async ({ page }) => {
+    const validation = page.getByRole("list", { name: "Validation", exact: true });
+    await test.step("Given: the import screen and a valid CSV", async () => {
+      await launch(page, "import");
+    });
+    await test.step("When: the CSV is selected", async () => {
+      await page.getByLabel("Upload a csv file").setInputFiles(csvFile(text));
+    });
+    await test.step("Then: the counts list only the rows the file really has", async () => {
+      await expect(validation.getByRole("listitem")).toHaveText([...counts]);
+    });
+  });
+}
+
+for (const [language, upload, chooseAgain] of [
+  ["en", "Upload a csv file", "Choose file or example"],
+  ["ja", "CSVファイルをアップロード", "ファイル・例を選び直す"],
+] as const) {
+  for (const { width, height } of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`PLAYWRIGHT-DECK-IMPORT-24 The chosen file name stays readable with one way to choose again: ${language}, ${width}x${height}`, async ({
+      page,
+    }) => {
+      const fileName = page.getByText("my-vocabulary-list.csv", { exact: true });
+      const action = page.getByRole("button", { name: chooseAgain, exact: true });
+      await test.step("Given: a previewed CSV at the screen size", async () => {
+        await page.setViewportSize({ width, height });
+        await launch(page, "import", { language });
+        await page.getByLabel(upload).setInputFiles(csvFile("front,back,,key-1\n", "my-vocabulary-list.csv"));
+      });
+      const { name, button, lineHeight } = await test.step("When: the chosen file is reviewed", async () => {
+        await expect(fileName).toBeVisible();
+        return {
+          name: await fileName.boundingBox(),
+          button: await action.boundingBox(),
+          lineHeight: await fileName.evaluate((element) => parseFloat(getComputedStyle(element).lineHeight)),
+        };
+      });
+      await test.step("Then: the name fits one line and choosing again is the only file action", async () => {
+        expect(name?.height).toBeLessThan(lineHeight * 1.5);
+        if (width < 768) expect(button?.y).toBeGreaterThanOrEqual((name?.y ?? 0) + (name?.height ?? 0));
+        else expect(button?.y).toBeLessThan((name?.y ?? 0) + (name?.height ?? 0));
+        await expect(action).toBeEnabled();
+        await expect(page.getByLabel(upload)).toHaveCount(0);
+      });
+    });
+  }
+}
+
 test("PLAYWRIGHT-DECK-IMPORT-14 Cached CSV diagnostics follow System language without rereading", async ({ page }) => {
   let context: string[];
   await test.step("Given: a CSV preview with cached English diagnostics and user context", async () => {

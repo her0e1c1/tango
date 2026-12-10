@@ -42,6 +42,8 @@ Deck インポート画面を入口とした Playwright テストで、CSV と�
 | PLAYWRIGHT-DECK-IMPORT-20 | interaction | 異常系 | [保存失敗後の再試行で入力した名前と表示形式を保つ](#playwright-deck-import-20) |
 | PLAYWRIGHT-DECK-IMPORT-21 | interaction | 正常系 | [例は従来の Deck 名を提案して追加する](#playwright-deck-import-21) |
 | PLAYWRIGHT-DECK-IMPORT-22 | interaction | 正常系 | [選んだ表示形式でカードのプレビューを表示し直す](#playwright-deck-import-22) |
+| PLAYWRIGHT-DECK-IMPORT-23 | interaction | 正常系 | [最後の改行を空行として数えず、0件の件数を表示しない](#playwright-deck-import-23) |
+| PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [選んだファイル名を読める幅で示し、選び直す操作を1つにする](#playwright-deck-import-24) |
 
 <a id="playwright-import-01"></a>
 
@@ -218,7 +220,7 @@ Given:
 
 When:
 
-- 異なる内容の different.csv を選び直す。
+- ファイル・例を選び直し、異なる内容の different.csv を選ぶ。
 
 Then:
 
@@ -234,7 +236,7 @@ Then:
 
 Given:
 
-- Deck インポート画面に表面 front、裏面 back、キー key-1 の有効1件と空行1件のスキップが表示されている。
+- Deck インポート画面に、先頭の空行1行と表面 front、裏面 back、キー key-1 の有効1件を含む CSV のプレビューが表示されている。
 
 When:
 
@@ -745,3 +747,45 @@ Then:
 
 - 確定前のプレビューは裏面を python のコードとして強調表示し直す。
 - Deck・Card は追加しない。
+
+<a id="playwright-deck-import-23"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-23 最後の改行を空行として数えず、0件の件数を表示しない
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Deck インポート画面で、最後の行が LF で終わる有効1件の CSV、最後の行が CRLF で終わる有効1件の CSV、有効2件の間に空行1行があり LF で終わる CSV を独立した入力例とする。
+
+When:
+
+- CSV を選んで検証結果を待つ。
+
+Then:
+
+- 最後の改行で終わる CSV の検証結果は `1 valid` だけで、空行のスキップと無効の件数を表示しない。
+- 間に空行がある CSV の検証結果は `2 valid` と `1 blank row skipped` で、無効0件は表示しない。
+
+<a id="playwright-deck-import-24"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-24 選んだファイル名を読める幅で示し、選び直す操作を1つにする
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 英語・日本語と、320×568・390×844・1280×800 の画面を独立した表示条件とし、my-vocabulary-list.csv をプレビューしている。
+
+When:
+
+- 選んだファイルの表示を確認する。
+
+Then:
+
+- ファイル名は1行で表示される。320×568 と 390×844 では選び直す操作がファイル名の下の行にあり、1280×800 では同じ行にある。
+- ファイルを選び直す操作は `Choose file or example`／`ファイル・例を選び直す` の1つだけで、プレビュー中はファイル入力を表示しない。
