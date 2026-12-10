@@ -456,6 +456,77 @@ for (const [variant, label, description, callback] of [
   });
 }
 
+// Reads the visible colors of an on and an off toggle and their WCAG contrast ratios.
+async function toggleLook(page: Page, on: string, off: string) {
+  return page.evaluate(
+    async ({ onName, offName }) => {
+      const rgba = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+      const luminance = ([r, g, b]: number[]) =>
+        [r!, g!, b!]
+          .map((value) => value / 255)
+          .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
+      const ratio = (a: number[], b: number[]) => {
+        const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (high! + 0.05) / (low! + 0.05);
+      };
+      const button = (name: string) => document.querySelector<HTMLElement>(`button[aria-label="${name}"]`)!;
+      // A color transition can sit at its start for a frame even with reduced motion, so let it end before reading.
+      await Promise.all(
+        [onName, offName].flatMap((name) =>
+          button(name)
+            .getAnimations()
+            .map((animation) => animation.finished)
+        )
+      );
+      let ancestor = button(onName).parentElement;
+      while (ancestor && rgba(getComputedStyle(ancestor).backgroundColor)[3] === 0) ancestor = ancestor.parentElement;
+      const toolbar = rgba(getComputedStyle(ancestor ?? document.body).backgroundColor);
+      const look = (name: string) => {
+        const style = getComputedStyle(button(name));
+        const fill = rgba(style.backgroundColor);
+        return { icon: style.color, visibleFill: fill[3] === 0 ? toolbar : fill };
+      };
+      const [onLook, offLook] = [look(onName), look(offName)];
+      return {
+        icon: onLook.icon !== offLook.icon,
+        fillToOff: ratio(onLook.visibleFill, offLook.visibleFill),
+        fillToToolbar: ratio(onLook.visibleFill, toolbar),
+      };
+    },
+    { onName: on, offName: off }
+  );
+}
+
+for (const dark of [false, true]) {
+  test(`PLAYWRIGHT-CARD-PLAYER-52 tells on card actions from off ones with dark ${dark}`, async ({ page }) => {
+    await test.step("Given: open card actions with Swipe controls on and Card details off", async () => {
+      // Reduced motion settles the color transition before the colors are read.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await widget(page, "toolbar", { dark: String(dark) });
+      await page.getByRole("button", { name: "Open card actions" }).click();
+      await page.getByRole("button", { name: "Card details", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Swipe controls", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true"
+      );
+      await expect(page.getByRole("button", { name: "Card details", exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "false"
+      );
+    });
+    await test.step("When: move the pointer away from the toolbar", async () => {
+      await page.mouse.move(1, 400);
+    });
+    await test.step("Then: the on toggle has its own icon color and a fill at 3:1 or more", async () => {
+      const look = await toggleLook(page, "Swipe controls", "Card details");
+      expect(look.icon).toBe(true);
+      expect(look.fillToOff).toBeGreaterThanOrEqual(3);
+      expect(look.fillToToolbar).toBeGreaterThanOrEqual(3);
+    });
+  });
+}
+
 test("PLAYWRIGHT-CARD-PLAYER-38 hides the reading shortcut without changing reading mode", async ({ page }) => {
   await test.step("Given: active reading mode", async () => {
     await widget(page, "reading-visibility");
