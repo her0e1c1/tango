@@ -41,7 +41,7 @@ const markdownComponents = {
  * content.
  */
 export const MathContent: React.FC<{ text: string }> = (props) => (
-  <Style className="markdown-body max-w-full overflow-x-auto rounded-control bg-surface p-1 text-ink">
+  <Style div className="markdown-body max-w-full overflow-x-auto rounded-control bg-surface p-1 text-ink">
     <Markdown components={markdownComponents} remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
       {props.text}
     </Markdown>
