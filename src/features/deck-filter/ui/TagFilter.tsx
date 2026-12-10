@@ -142,7 +142,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
                 className="peer sr-only"
                 onChange={() => props.onMatchAllChange(false)}
               />
-              <span className="inline-flex min-h-8 items-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch">
+              <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                 {t("deckFilter.tagFilter.any")}
               </span>
             </label>
@@ -155,7 +155,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
                 className="peer sr-only"
                 onChange={() => props.onMatchAllChange(true)}
               />
-              <span className="inline-flex min-h-8 items-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch">
+              <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                 {t("deckFilter.tagFilter.all")}
               </span>
             </label>
