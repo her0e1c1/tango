@@ -20,6 +20,7 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 | PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [存在しない Card から復帰できる](#playwright-card-view-10) |
 | PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [読み込めない記憶状態を未評価として表示しない](#playwright-card-view-11) |
 | PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-view-12) |
+| PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [解答の Markdown リストに記号と番号を表示する](#playwright-card-view-13) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -265,3 +266,23 @@ When:
 Then:
 
 - どちらのタップでも Card が裏返り、解答を表示する。
+
+<a id="playwright-card-view-13"></a>
+
+### PLAYWRIGHT-CARD-VIEW-13 解答の Markdown リストに記号と番号を表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- math の Deck に、裏面が箇条書き（apple、banana）と番号付きリスト（first、second）の Card がある。
+
+When:
+
+- その Card の閲覧画面で解答を表示する。
+
+Then:
+
+- 箇条書きの項目は黒丸（disc）、番号付きリストの項目は数字（decimal）の記号を表示する。
