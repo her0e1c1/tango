@@ -54,6 +54,20 @@ Run these steps after the history checks with the review schedule off.
    shows a date after `Next review:`. Turn off `Respect review schedule` and check that `Start 1 card` is enabled.
 6. Before repeating a recipe that assumes defaults, restore `Shuffle cards` to off and `Maximum cards` to `10` in Settings.
 
+## Check scrolling and swipes in Study
+
+Use two decks. Import one card with 100 short lines in its front for the long deck. Use three distinct
+one-line cards in the short deck. Use the baseline study options and controls. Keep **View mode** off.
+
+1. Start the long deck at 1280×800. Resize to 390×844 after the session opens. Verify that the first
+   line starts below the toolbar and card details.
+2. On a touch screen or with Chromium touch emulation, drag up on the front. Verify that the text
+   scrolls, the answer stays closed, and **Study progress** remains at `0`. Scroll to the end and
+   verify that the last line is visible above the controls.
+3. Start the short deck at 1280×800 and then resize to 844×390. Verify that the rating buttons, **Play**,
+   and **Skip** share one row. Swipe up on the first front and down on the next. Verify that
+   **Study progress** advances to `1` and then `2`, with a new front after each swipe.
+
 ## Gotchas
 
 - Wait for the slider value between ratings; rapid clicks race the save.

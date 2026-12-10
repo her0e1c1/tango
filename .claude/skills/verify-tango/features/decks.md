@@ -49,3 +49,9 @@ Use the baseline profile with the default direction and playback controls enable
 1. On the deck list, open `Open actions for Sample Deck` and select the `View` menu item. The URL ends in `/view`.
 2. Click the exact `Card front` button. The `Card answer` region opens and the `Viewing progress` slider stays at `0`.
 3. Click the exact `Next card` button while the answer is open. The next `Card front` button appears and the slider advances to `1`.
+
+## Read a long front
+
+Import a deck with one card whose front has 100 short lines. At 390×844, open **View** from the deck list
+with **View mode** off. Verify that the first line starts below the toolbar and card details.
+Scroll the card to the end and verify that the last line is visible above the playback controls.

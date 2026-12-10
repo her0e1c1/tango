@@ -31,6 +31,11 @@ Preconditions: baseline with default preferences.
   the `Maximum cards` slider and verify `10`. Click the `Dark mode` checkbox's parent label and verify that `html`
   has no `dark` class.
 
+## Scroll to advanced settings
+
+At 1280×800, scroll the **Application shell** region to the bottom.
+Verify that the **Advanced** heading is in the viewport and the document scroll height equals the viewport height.
+
 ## Gotchas
 
 - Click the checkbox's parent label; the input itself is visually hidden.

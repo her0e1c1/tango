@@ -31,9 +31,13 @@ Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with i
 
 ## Save with the keyboard
 
-Press Ctrl+Enter or Cmd+Enter from a focused field. In the Create recipe, call
+Press Ctrl+Enter or Cmd+Enter from a focused field in the card form. In the Create recipe, call
 `await page.getByRole("textbox", { name: "Back text", exact: true }).press("ControlOrMeta+Enter");`
 In the Edit recipe, press the shortcut from `Front text`. Verify the same status and persistence as with the save button.
+
+Select **Back**, open **Expand Back**, and fill **Back text** inside the dialog.
+Press the shortcut there. Verify that the dialog stays open and the form URL stays the same.
+Click **Done** and verify that **Back text** keeps the draft. Press the shortcut from the form field to save.
 
 ## Gotchas
 
