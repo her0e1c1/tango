@@ -7,6 +7,7 @@ const start = (page: Page, variant = "list", params: Record<string, string> = {}
 const call = (page: Page, name: string, value?: unknown) => callScenario(page, "browse", name, value);
 const observations = (page: Page) => call(page, "getObservations");
 const filters = (page: Page) => page.getByText("Filters", { exact: true });
+const emptyState = (page: Page) => page.getByRole("region", { name: /^No cards/ });
 const scrollable = async (target: Locator) =>
   expect(await target.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 async function drag(target: Locator, dx: number, dy = 0, button = 0) {
@@ -40,15 +41,50 @@ async function drag(target: Locator, dx: number, dy = 0, button = 0) {
   );
 }
 
-test("PLAYWRIGHT-CARD-LIST-01 opens creation for the same Deck", async ({ page }) => {
-  await test.step("Given: the real Card List contains cards", () => start(page));
-  await test.step("When: Add card is chosen from Actions", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", async ({ page }) => {
+  const addCard = page.getByRole("button", { name: "Add card", exact: true });
+  await test.step("Given: Deck View of a Deck with five cards is open", () => start(page, "list", { page: "deck" }));
+  await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: the Deck name heads the page with its count and a direct touch-sized Add card", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByText("5 cards", { exact: true })).toBeVisible();
+    await expect(addCard).toBeVisible();
+    expect((await addCard.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
+  await test.step("When: Add card is chosen", () => addCard.click());
   await test.step("Then: the same Deck's create form opens", async () => {
     await expect(page.getByRole("heading", { name: "Create card" })).toBeVisible();
     await expect(page.getByText("Add a card to Japanese verbs.")).toBeVisible();
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-54 keeps the Deck name whole and Add card reachable at 200% text", async ({ page }) => {
+  const heading = page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true });
+  const addCard = page.getByRole("button", { name: "Add card", exact: true });
+  await test.step("Given: the real Card List with cards is open on a 390x844 screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page);
+    await expect(heading).toBeVisible();
+  });
+  await test.step("When: the text size is raised to 200%", () =>
+    page.addStyleTag({ content: "html { font-size: 200%; }" }));
+  await test.step("Then: the whole name shows with no word split and Add card stays touch-sized on screen", async () => {
+    const name = await heading.evaluate((element) => {
+      const text = element.firstChild as Text;
+      const range = document.createRange();
+      const tops = Array.from(text.data, (_, i) => {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        return Math.round(range.getBoundingClientRect().top);
+      });
+      const splitWords = tops.filter(
+        (top, i) => i > 0 && text.data[i] !== " " && text.data[i - 1] !== " " && top !== tops[i - 1]
+      ).length;
+      return { clipped: element.scrollHeight > element.clientHeight, splitWords };
+    });
+    expect(name).toEqual({ clipped: false, splitWords: 0 });
+    await expect(addCard).toBeInViewport({ ratio: 1 });
+    expect((await addCard.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 });
 
@@ -58,10 +94,10 @@ test("PLAYWRIGHT-CARD-LIST-02 PLAYWRIGHT-CARD-LIST-17 explains no cards and open
   await test.step("Then: no cards and the available creation action are visible", async () => {
     await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No cards yet" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Add card", exact: true })).toBeEnabled();
+    await expect(emptyState(page).getByRole("button", { name: "Add card", exact: true })).toBeEnabled();
   });
   await test.step("When: creation is requested from the empty state", () =>
-    page.getByRole("button", { name: "Add card", exact: true }).click());
+    emptyState(page).getByRole("button", { name: "Add card", exact: true }).click());
   await test.step("Then: creation is for the same Deck", async () => {
     await expect(page.getByRole("heading", { name: "Create card" })).toBeVisible();
     await expect(page.getByText("Add a card to Japanese verbs.")).toBeVisible();
@@ -81,6 +117,23 @@ test("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-CARD-LIST-18 distinguishes and clears z
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(5);
     await expect(page.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards beside Sort order under a saved filter", async ({ page }) => {
+  const count = page.getByText("2 cards", { exact: true });
+  const sort = page.getByRole("combobox", { name: "Sort order" });
+  await test.step("Given: a saved shared filter matches two of the Deck's three cards and Deck View is open", () =>
+    start(page, "sort-filtered", { page: "deck" }));
+  await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: the count equals the shown cards and sits on the Sort order row", async () => {
+    await expect(page.getByRole("article")).toHaveCount(2);
+    await expect(count).toBeVisible();
+    const countBox = (await count.boundingBox())!;
+    const sortBox = (await sort.boundingBox())!;
+    const countMiddle = countBox.y + countBox.height / 2;
+    expect(countMiddle).toBeGreaterThan(sortBox.y);
+    expect(countMiddle).toBeLessThan(sortBox.y + sortBox.height);
   });
 });
 
@@ -124,7 +177,9 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
   });
   await test.step("Then: the Card List and preview remain active", async () => {
     await expect(preview).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Cards", exact: true, includeHidden: true })).toBeAttached();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true, includeHidden: true })
+    ).toBeAttached();
   });
   await test.step("When: the independent Close action is activated", () =>
     preview.getByRole("button", { name: "Close card" }).click());
@@ -561,7 +616,7 @@ test("PLAYWRIGHT-CARD-LIST-10 renders unknown empty state without inventing a re
   await test.step("Given: Card List has no confirmed empty reason", () => start(page, "list-component:unknown"));
   await test.step("When: its public presentation renders", async () => {});
   await test.step("Then: structural controls remain without claiming no cards or showing a second shell", async () => {
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     for (const text of ["0 cards", "Filters", "No filters"])
       await expect(page.getByText(text, { exact: true })).toBeVisible();
     await expect(page.getByText("No cards yet", { exact: true })).toHaveCount(0);
@@ -1807,8 +1862,7 @@ test("PLAYWRIGHT-CARD-LIST-01 PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-08 PL
   await test.step("Given: the real Card List presentation has two identified rows", () =>
     start(page, "list-component:callbacks"));
   await test.step("When: Add card, a preview and a sort change are requested", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
     await page.getByRole("button", { name: "View Hello", exact: true }).click();
     await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
   });
@@ -1851,7 +1905,7 @@ test("PLAYWRIGHT-CARD-LIST-48 navigates once with t and s while preserving Entit
   });
   await test.step("When: Back returns to the list and s is pressed", async () => {
     await page.goBack();
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     await page.keyboard.press("s");
   });
   await test.step("Then: Settings opens without changing the prepared data", async () => {
@@ -1973,7 +2027,7 @@ for (const [variant, button] of [
     await test.step("Given: the explicit empty presentation has its matching recovery callback", () =>
       start(page, `list-component:${variant}`));
     await test.step("When: the empty-state recovery action is selected", () =>
-      page.getByRole("button", { name: button, exact: true }).click());
+      emptyState(page).getByRole("button", { name: button, exact: true }).click());
     await test.step("Then: its callback is called exactly once", async () =>
       expect(await observations(page)).toEqual([{ name: variant }]));
   });

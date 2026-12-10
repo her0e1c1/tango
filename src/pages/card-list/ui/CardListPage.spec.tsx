@@ -1,7 +1,7 @@
 import "@/test/mockFirestorePersistence";
 import type { Preferences } from "@/entities/preference";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -94,7 +94,7 @@ describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-4
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Cards" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "First deck" })).toBeVisible();
     expect(screen.getByRole("button", { name: "View Front one" })).toBeVisible();
     expect(screen.getByRole("button", { name: "tango" })).toBeVisible();
 
@@ -110,8 +110,7 @@ describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-4
     renderPage();
 
     // When: Exercise `userEvent.click` with the prepared inputs.
-    await userEvent.click(screen.getByRole("button", { name: "Actions" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Add card" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add card" }));
 
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Card creator destination" })).toBeVisible();
@@ -235,9 +234,9 @@ describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-4
     await createDeck("user-id", createLocalDeck({ id: emptyDeckId, name: "Empty deck" }));
     renderPage(`/deck/${emptyDeckId}`);
 
-    expect(await screen.findByRole("heading", { level: 2, name: "No cards yet" })).toBeVisible();
+    const empty = await screen.findByRole("region", { name: "No cards yet" });
     // When: Exercise `userEvent.click` with the prepared inputs.
-    await userEvent.click(screen.getByRole("button", { name: "Add card" }));
+    await userEvent.click(within(empty).getByRole("button", { name: "Add card" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Card creator destination" })).toBeVisible();
   });

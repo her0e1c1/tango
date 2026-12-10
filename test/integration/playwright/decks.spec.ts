@@ -228,10 +228,10 @@ test("PLAYWRIGHT-DECK-LIST-18 Primary study does not activate the card-list row"
     await expect(page.getByText("24 cards", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Study ${deckName}`, exact: true }).click();
   });
-  await test.step("Then: study setup is shown without the Cards heading", async () => {
+  await test.step("Then: study setup is shown without the Card List", async () => {
     await expect(page.getByRole("heading", { name: deckName, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Start 10 cards" })).toBeEnabled();
-    await expect(page.getByRole("heading", { name: "Cards", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add card", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => history.length)).toBe(historyLength + 1);
   });
 });
@@ -296,7 +296,7 @@ for (const operation of ["View", "Edit", "Study history", "Open cards", "Continu
         await expect(page.getByRole("heading", { name: "Study history", exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "30 days", exact: true })).toBeVisible();
       } else if (operation === "Open cards") {
-        await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: selected, exact: true })).toBeVisible();
         await expect(page.getByText("Hello", { exact: true }).first()).toBeVisible();
         await expect(page.getByText("Other prompt", { exact: true })).toHaveCount(0);
       } else if (operation === "Continue") {
@@ -585,7 +585,7 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
     });
     await test.step("Then: the saved deck is usable alongside the untouched other deck", async () => {
       if (mode === "create") {
-        await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "New deck", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "tango", exact: true }).click();
       }
       await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
@@ -813,7 +813,7 @@ for (const modifier of ["Control", "Meta"] as const) {
     }
     await test.step(`When: press ${modifier}+Enter after composition`, () => name.press(`${modifier}+Enter`));
     await test.step("Then: the deck is created once and opened", async () => {
-      await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "New deck", exact: true })).toBeVisible();
       const { deckWrites } = (await inspect(page)) as { deckWrites: { name: string; args: unknown[] }[] };
       expect(deckWrites).toMatchObject([{ name: "createDeck", args: [expect.anything(), { name: "New deck" }] }]);
       expect(deckWrites).toHaveLength(1);
@@ -1924,7 +1924,7 @@ for (const example of [
             .toSorted(byKey)
         ).toEqual(parsed.data.toSorted(byKey));
         await page.getByRole("button", { name: `Open cards in ${example.file}`, exact: true }).click();
-        await expect(page.getByRole("heading", { name: "Cards", exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: example.file, exact: true })).toBeVisible();
         await expect(page.getByRole("article")).toHaveCount(example.count);
       });
     });

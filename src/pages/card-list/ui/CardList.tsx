@@ -9,7 +9,6 @@ import { AiOutlineDown, AiOutlinePlus } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
-import { ActionsMenu } from "@/shared/ui/actions-menu";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
 import { Select } from "@/shared/ui/forms";
@@ -42,6 +41,7 @@ interface CardListEmptyProps {
 }
 
 export interface CardListProps {
+  deckName: string;
   cards: CardListItem[];
   empty?: CardListEmptyProps | undefined;
   sortOrder?: "standard" | "newest";
@@ -150,7 +150,6 @@ const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
 export const CardList: React.FC<CardListProps> = (props) => {
   const { t } = useTranslation();
   const filter = props.filter ?? emptyFilter;
-  const [actionsOpen, setActionsOpen] = React.useState(false);
   const sortId = React.useId();
   const summaryRef = React.useRef<HTMLElement>(null);
   const tagRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -197,55 +196,44 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </CardAnswerPreview>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="break-words text-title font-bold text-ink">{t("cardList.title")}</h1>
-        <div className="flex items-center gap-3">
-          <span className="shrink-0 text-caption text-ink-muted">
-            {t("cardList.count", { count: props.cards.length })}
-          </span>
-          {props.onAddCard !== undefined && (
-            <ActionsMenu
-              groupLabel={t("cardList.listActions")}
-              triggerLabel={t("cardList.listActions")}
-              menuLabel={t("cardList.listActions")}
-              triggerContent={
-                <>
-                  {t("cardList.listActions")}
-                  <AiOutlineDown aria-hidden="true" />
-                </>
-              }
-              open={actionsOpen}
-              disabled={Boolean(props.disabled)}
-              onToggle={() => setActionsOpen((open) => !open)}
-              onClose={() => setActionsOpen(false)}
-              items={[
-                {
-                  key: "add",
-                  label: t("cardList.add"),
-                  icon: <AiOutlinePlus aria-hidden="true" />,
-                  onSelect: () => props.onAddCard?.(),
-                },
-              ]}
-            />
-          )}
-        </div>
+      {/* With large text the button wraps below, so the name never shrinks to a few letters. */}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        {/* Three lines keep a long name from pushing the list down. */}
+        <h1 className="line-clamp-3 min-w-0 grow basis-36 break-words text-title font-bold text-ink">
+          {props.deckName}
+        </h1>
+        {props.onAddCard !== undefined && (
+          <button
+            type="button"
+            className="ml-auto inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-body font-semibold text-accent-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={props.onAddCard}
+            disabled={Boolean(props.disabled)}
+          >
+            <AiOutlinePlus aria-hidden="true" />
+            {t("cardList.add")}
+          </button>
+        )}
       </div>
 
-      <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">
-        {t("cardList.sort.label")}
-        <Select
-          ref={sortRef}
-          id={sortId}
-          className="w-auto"
-          value={props.sortOrder ?? "standard"}
-          disabled={props.sortDisabled}
-          onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
-          options={[
-            { value: "standard", label: t("cardList.sort.standard") },
-            { value: "newest", label: t("cardList.sort.newest") },
-          ]}
-        />
-      </label>
+      {/* The count sits with the list controls: under a filter it counts the shown cards, not the Deck. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">
+          {t("cardList.sort.label")}
+          <Select
+            ref={sortRef}
+            id={sortId}
+            className="w-auto"
+            value={props.sortOrder ?? "standard"}
+            disabled={props.sortDisabled}
+            onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
+            options={[
+              { value: "standard", label: t("cardList.sort.standard") },
+              { value: "newest", label: t("cardList.sort.newest") },
+            ]}
+          />
+        </label>
+        <p className="text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
+      </div>
 
       <fieldset className="contents" disabled={props.filterDisabled ?? props.disabled}>
         <div className="flex flex-col gap-2">

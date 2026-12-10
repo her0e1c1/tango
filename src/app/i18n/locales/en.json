@@ -364,8 +364,6 @@
       "deleted": "Deleted card “{{name}}”.",
       "deleteFailure": "Unable to delete this card. Check your connection and try again."
     },
-    "listActions": "Actions",
-    "title": "Cards",
     "count_one": "{{count}} card",
     "count_other": "{{count}} cards",
     "add": "Add card",

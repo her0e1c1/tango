@@ -178,7 +178,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     await userEvent.click(screen.getByRole("checkbox", { name: "typescript" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("0 cards")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Actions" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Add card" })).toBeDisabled();
     const sort = screen.getByRole("combobox", { name: "Sort order" });
     expect(sort).toBeEnabled();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
@@ -467,7 +467,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Actions" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Add card" })).toBeEnabled();
   });
 
   it.each(staleMutationCases)(
@@ -520,7 +520,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
       });
       // Then: Verify the expected result in the assertions below.
       expect(dialog).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Actions" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Add card" })).toBeEnabled();
       expect(screen.getByText("Deleted card “Front”.")).toBeVisible();
     }
   );
