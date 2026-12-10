@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test, open, callScenario } from "./fixtures";
+import { controlContrast } from "./contrast";
 
 const cardNames = ["Hello", "Second", "Third", "Fourth", "Fifth"];
 const start = (page: Page, variant = "list", params: Record<string, string> = {}) =>
@@ -496,6 +497,68 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
     await expect(page.getByRole("article")).toHaveCount(3);
     await expect(page.getByRole("checkbox")).toHaveCount(2);
     await expect(page.getByRole("button", { name: /Show .* more tags/ })).toHaveCount(0);
+  });
+});
+
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-DECK-FILTER-17 the selected Any or All match stands out dark=${dark}`, async ({ page }) => {
+    const any = page.getByRole("radio", { name: "Any", exact: true });
+    const all = page.getByRole("radio", { name: "All", exact: true });
+    await test.step("Given: open tag filters in the chosen palette with Any selected", async () => {
+      await start(page, "tags", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await filters(page).click();
+      await expect(any).toBeChecked();
+    });
+    const segments = () =>
+      Promise.all([
+        controlContrast(any.locator("xpath=following-sibling::span")),
+        controlContrast(all.locator("xpath=following-sibling::span")),
+      ]);
+    const [anySelected, allUnselected] = await test.step("When: the Any and All segments are measured", segments);
+    await test.step("Then: only the selected Any edge stands out from the unselected segment's background", () => {
+      expect(anySelected.edge).toBeGreaterThanOrEqual(3);
+      expect(allUnselected.edge).toBe(1);
+    });
+    const [anyUnselected, allSelected] =
+      await test.step("When: All is selected and both segments are measured", async () => {
+        await all.locator("..").click();
+        await expect(all).toBeChecked();
+        return segments();
+      });
+    await test.step("Then: only the selected All edge stands out from the unselected segment's background", () => {
+      expect(allSelected.edge).toBeGreaterThanOrEqual(3);
+      expect(anyUnselected.edge).toBe(1);
+    });
+  });
+
+test.describe("on a touch phone", () => {
+  // Touch input makes `(pointer: coarse)` match, as it does on a real phone.
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("PLAYWRIGHT-DECK-FILTER-16 gives the enabled Clear button and the Any and All choices the touch size", async ({
+    page,
+  }) => {
+    await test.step("Given: the Card List with tagged cards on a 390x844 touch screen", () => start(page, "tags"));
+    await test.step("When: the filters open and A is selected", async () => {
+      await filters(page).click();
+      await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+    });
+    await test.step("Then: Clear, Any and All are at least 44px in both directions", async () => {
+      const clear = page.getByRole("button", { name: "Clear", exact: true });
+      await expect(clear).toBeEnabled();
+      for (const target of [
+        clear,
+        page.getByRole("radio", { name: "Any", exact: true }).locator(".."),
+        page.getByRole("radio", { name: "All", exact: true }).locator(".."),
+      ]) {
+        const box = await target.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+      }
+    });
   });
 });
 

@@ -408,6 +408,7 @@ export default function browse(params: URLSearchParams) {
         shuffled: variant.startsWith("mixed"),
       },
       controls,
+      appearance: { darkMode: params.get("dark") === "true" },
     },
     ...sessionValues(variant),
   });

@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Card } from "@/entities/card";
 import { callScenario, expect, open, readEvents, test } from "./fixtures";
+import { controlContrast } from "./contrast";
 
 const domain = "card-forms";
 const mathDraft = "**Draft**\n\n$x^2$\n\n| A | B |\n| --- | --- |\n| 1 | 2 |";
@@ -1471,6 +1472,26 @@ test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors an
     await expect(page.getByRole("checkbox", { name: "python", exact: true })).toHaveCount(0);
   });
 });
+
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-CARD-CREATE-14 the selected Front side stands out from the unselected Back dark=${dark}`, async ({
+    page,
+  }) => {
+    const front = page.getByRole("tab", { name: "Front", exact: true });
+    const back = page.getByRole("tab", { name: "Back", exact: true });
+    await test.step("Given: an empty card form in the chosen palette with Front selected", async () => {
+      await open(page, domain, "create", { dark: String(dark) });
+      if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+      await expect(front).toHaveAttribute("aria-selected", "true");
+    });
+    const [frontSelected, backUnselected] = await test.step("When: the Front and Back sides are measured", () =>
+      Promise.all([controlContrast(front), controlContrast(back)]));
+    await test.step("Then: only the selected Front edge stands out from the unselected side's background", () => {
+      expect(frontSelected.edge).toBeGreaterThanOrEqual(3);
+      expect(backUnselected.edge).toBe(1);
+    });
+  });
 
 test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and returns dismiss focus to main", async ({
   page,

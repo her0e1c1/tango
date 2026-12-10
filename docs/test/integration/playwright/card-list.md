@@ -40,11 +40,13 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-DECK-FILTER-03 | interaction | 正常系 | [タグ選択を一覧へ反映する](#playwright-deck-filter-03) |
 | PLAYWRIGHT-DECK-FILTER-04 | interaction | 正常系 | [同じタグを重複して表示しない](#playwright-deck-filter-04) |
 | PLAYWRIGHT-DECK-FILTER-05 | interaction | 正常系 | [Any と All で絞り込み結果を変える](#playwright-deck-filter-05) |
+| PLAYWRIGHT-DECK-FILTER-17 | interaction | 正常系 | [選んだ一致条件を選んでいない側から見分けられる](#playwright-deck-filter-17) |
 | PLAYWRIGHT-DECK-FILTER-06 | interaction | 正常系 | [候補から消えた選択タグも解除できる](#playwright-deck-filter-06) |
 | PLAYWRIGHT-DECK-FILTER-07 | interaction | 正常系 | [追加表示したタグをキーボードで選ぶ](#playwright-deck-filter-07) |
 | PLAYWRIGHT-DECK-FILTER-08 | interaction | 正常系 | [解除で隠れるタグからフォーカスを移す](#playwright-deck-filter-08) |
 | PLAYWRIGHT-DECK-FILTER-09 | interaction | 正常系 | [最後の候補外タグを解除する](#playwright-deck-filter-09) |
 | PLAYWRIGHT-DECK-FILTER-10 | interaction | 正常系 | [Clear が無効になる前にフォーカスを移す](#playwright-deck-filter-10) |
+| PLAYWRIGHT-DECK-FILTER-16 | render | 正常系 | [スマートフォンで Clear と一致条件を指で押せる大きさにする](#playwright-deck-filter-16) |
 | PLAYWRIGHT-DECK-FILTER-11 | render | 正常系 | [8件以下では追加表示操作を出さない](#playwright-deck-filter-11) |
 | PLAYWRIGHT-DECK-FILTER-12 | render | 正常系 | [タグ候補がなくても一致条件を保持する](#playwright-deck-filter-12) |
 | PLAYWRIGHT-DECK-FILTER-13 | render | 正常系 | [大量の選択タグをスクロールして確認する](#playwright-deck-filter-13) |
@@ -739,6 +741,28 @@ Then:
 
 - Any では3枚、All では両方のタグを持つ1枚が表示される。
 
+<a id="playwright-deck-filter-17"></a>
+
+### PLAYWRIGHT-DECK-FILTER-17 選んだ一致条件を選んでいない側から見分けられる
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- タグを持つ Card があり、タグの絞り込みを開いて Any が選ばれている。
+- ライトとダークの配色を独立した表示例とする。
+
+When:
+
+- Any が選ばれた状態を表示し、次に All を選ぶ。
+
+Then:
+
+- 選ばれた Any の縁は、選ばれていない側が見せる背景に対して 3:1 以上のコントラストを持つ。選ばれていない All の縁は縁取りを持たず、同じ背景に対するコントラストは 1 である。
+- All を選んだ後は、選ばれた All の縁が同じ背景に対して 3:1 以上のコントラストを持ち、選ばれていない Any の縁のコントラストは 1 である。
+
 <a id="playwright-deck-filter-06"></a>
 
 ### PLAYWRIGHT-DECK-FILTER-06 候補から消えた選択タグも解除できる
@@ -840,6 +864,26 @@ When:
 Then:
 
 - Clear が無効になってもフォーカスを失わず、利用可能なフィルター操作へ移る。
+
+<a id="playwright-deck-filter-16"></a>
+
+### PLAYWRIGHT-DECK-FILTER-16 スマートフォンで Clear と一致条件を指で押せる大きさにする
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- タッチ操作の 390x844 の画面で、タグ付き Card がある Card 一覧を表示している。
+
+When:
+
+- フィルター欄を開き、タグを一つ選ぶ。
+
+Then:
+
+- 有効になった Clear と、一致条件の Any・All の各選択肢の操作範囲が幅・高さとも 44px 以上ある。
 
 <a id="playwright-deck-filter-11"></a>
 

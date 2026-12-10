@@ -47,6 +47,7 @@ export const markContrast = async (mark: Locator) => {
 /**
  * Measures WCAG contrast ratios for a control's bottom edge against the first opaque background behind it,
  * and for its `::after` thumb, when it draws one, against the control's own fill.
+ * A control without a bottom border shows its edge with its own fill; a transparent edge measures 1.
  */
 export const controlContrast = (control: Locator) =>
   control.evaluate((element) => {
@@ -69,9 +70,12 @@ export const controlContrast = (control: Locator) =>
       }
       throw new Error("No opaque background behind the control");
     };
+    const style = getComputedStyle(element);
+    const edge = Number.parseFloat(style.borderBottomWidth) > 0 ? style.borderBottomColor : style.backgroundColor;
+    const behind = background(element.parentElement);
     const thumb = getComputedStyle(element, "::after").backgroundColor;
     return {
-      edge: ratio(getComputedStyle(element).borderBottomColor, background(element.parentElement)),
+      edge: ratio(opaque(edge) ? edge : behind, behind),
       thumb: opaque(thumb) ? ratio(thumb, background(element)) : undefined,
     };
   });

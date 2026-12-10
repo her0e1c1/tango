@@ -114,7 +114,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
         </div>
         <button
           type="button"
-          className="min-h-8 shrink-0 rounded-control text-sm text-accent-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-ink-muted disabled:no-underline pointer-coarse:min-h-touch"
+          className="min-h-8 shrink-0 rounded-control text-sm text-accent-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-ink-muted disabled:no-underline pointer-coarse:min-h-touch pointer-coarse:min-w-touch pointer-coarse:text-right"
           disabled={selectedTags.length === 0}
           onClick={() => {
             // Clearing disables this button, so focus a control that remains operable first.
@@ -142,7 +142,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
                 className="peer sr-only"
                 onChange={() => props.onMatchAllChange(false)}
               />
-              <span className="inline-flex min-h-8 items-center rounded-md px-3 text-sm text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch">
+              <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                 {t("deckFilter.tagFilter.any")}
               </span>
             </label>
@@ -155,7 +155,7 @@ export const TagFilter: React.FC<TagFilterProps> = (props) => {
                 className="peer sr-only"
                 onChange={() => props.onMatchAllChange(true)}
               />
-              <span className="inline-flex min-h-8 items-center rounded-md px-3 text-sm text-ink-muted peer-checked:bg-surface peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch">
+              <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                 {t("deckFilter.tagFilter.all")}
               </span>
             </label>

@@ -26,7 +26,7 @@
 | PLAYWRIGHT-SETTINGS-16 | interaction | 正常系 | [間隔スライダーの両端をキーボードで選んでも他の設定を保つ](#playwright-settings-16) |
 | PLAYWRIGHT-SETTINGS-17 | interaction | 正常系 | [旧既定の方向操作だけを現在の4評価へ移行できる](#playwright-settings-17) |
 | PLAYWRIGHT-SETTINGS-18 | interaction | 正常系 | [アプリケーションシェルだけをスクロールする](#playwright-settings-18) |
-| PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [入力欄の境界とオフのスイッチを背景から見分けられる](#playwright-settings-19) |
+| PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [入力欄とスライダーの境界、オフのスイッチを背景から見分けられる](#playwright-settings-19) |
 
 <a id="playwright-settings-01"></a>
 
@@ -401,7 +401,7 @@ Then:
 
 <a id="playwright-settings-19"></a>
 
-### PLAYWRIGHT-SETTINGS-19 入力欄の境界とオフのスイッチを背景から見分けられる
+### PLAYWRIGHT-SETTINGS-19 入力欄とスライダーの境界、オフのスイッチを背景から見分けられる
 
 カテゴリ: `render`
 
@@ -414,10 +414,11 @@ Given:
 
 When:
 
-- 設定画面で Language の選択欄と「Show back text swipe overlays」のスイッチを表示する。
+- 設定画面で Language の選択欄、「Maximum cards」のスライダー、「Show back text swipe overlays」のスイッチを表示する。
 
 Then:
 
 - Language の選択欄の枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
+- スライダーのトラックの縁は、その背後の背景に対して 3:1 以上のコントラストを持つ。
 - オフのスイッチのトラックの枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
 - オフのスイッチのつまみは、トラックの塗りに対して 3:1 以上のコントラストを持つ。
