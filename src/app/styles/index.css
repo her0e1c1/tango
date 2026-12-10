@@ -10,3 +10,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant short-screen (@media (max-height: 450px));
+
+/* Preflight removes the browser's auto margin that centers a modal dialog. */
+@layer base {
+  dialog {
+    margin: auto;
+  }
+}
