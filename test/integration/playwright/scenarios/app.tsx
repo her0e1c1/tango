@@ -202,7 +202,13 @@ export default function scenario(params: URLSearchParams): ReactNode {
         endReason,
       };
     });
-    studySessionStore.setState({ history, ownerUid: uid, remoteLoading: false, fromCache: false, syncError: null });
+    studySessionStore.setState({
+      history,
+      ownerUid: uid,
+      remoteLoading: false,
+      fromCache: params.get("cache") === "true",
+      syncError: null,
+    });
     return renderRoutes(`/study-history${params.get("days") === "90" ? "?days=90" : ""}`);
   }
   if (variant === "gate") {
