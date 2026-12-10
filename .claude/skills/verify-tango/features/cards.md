@@ -11,7 +11,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 ## How to get to it (user POV)
 
-- Create: open a deck, `Actions`, then `Add card`.
+- Create: open a deck, then `Add card`.
 - Preview: `View <front text>` in the deck's card list.
 - Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`.
 
@@ -19,7 +19,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with its page open. Define unique `front`.
 
-- **Create.** `await page.getByRole("button", { name: "Actions", exact: true }).click(); await page.getByRole("menuitem", { name: "Add card" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front); await page.getByRole("tab", { name: "Back", exact: true }).click(); await page.getByRole("textbox", { name: "Back text" }).fill("answer"); await page.getByRole("button", { name: "Create card" }).click();` A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
+- **Create.** `await page.getByRole("button", { name: "Add card", exact: true }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front); await page.getByRole("tab", { name: "Back", exact: true }).click(); await page.getByRole("textbox", { name: "Back text" }).fill("answer"); await page.getByRole("button", { name: "Create card" }).click();` A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
 - **Preview.** Click `View ${front}`. Verify that the dialog is named for the card’s front text and that its
   `Answer` region shows `answer`.
   Click `Close card` to return to the list.

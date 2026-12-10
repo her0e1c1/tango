@@ -31,7 +31,7 @@ Given:
 
 When:
 
-- Card 一覧の Actions → Add card を開き、Front / Back とタグを入力して Card を作成し、再読み込みする。
+- Card 一覧の「Add card」ボタンを選び、Front / Back とタグを入力して Card を作成し、再読み込みする。
 
 Then:
 
@@ -53,7 +53,7 @@ Given:
 
 When:
 
-- Card 一覧の Actions の Add card から約1,748文字の通常の段落の表面の本文と有効な裏面の本文を入力して Card を作成する。
+- Card 一覧の「Add card」ボタンを選び、約1,748文字の通常の段落の表面の本文と有効な裏面の本文を入力して Card を作成する。
 - 作成後に画面を再読み込みする。
 
 Then:

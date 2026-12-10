@@ -196,18 +196,16 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </CardAnswerPreview>
       )}
 
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          {/* Two lines keep a long name from pushing the list down; the title attribute holds the rest. */}
-          <h1 title={props.deckName} className="line-clamp-2 break-words text-title font-bold text-ink">
-            {props.deckName}
-          </h1>
-          <p className="text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
-        </div>
+      {/* With large text the button wraps below, so the name never shrinks to a few letters. */}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        {/* Three lines keep a long name from pushing the list down. */}
+        <h1 className="line-clamp-3 min-w-0 grow basis-36 break-words text-title font-bold text-ink">
+          {props.deckName}
+        </h1>
         {props.onAddCard !== undefined && (
           <button
             type="button"
-            className="inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-body font-semibold text-accent-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-body font-semibold text-accent-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             onClick={props.onAddCard}
             disabled={Boolean(props.disabled)}
           >
@@ -217,21 +215,25 @@ export const CardList: React.FC<CardListProps> = (props) => {
         )}
       </div>
 
-      <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">
-        {t("cardList.sort.label")}
-        <Select
-          ref={sortRef}
-          id={sortId}
-          className="w-auto"
-          value={props.sortOrder ?? "standard"}
-          disabled={props.sortDisabled}
-          onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
-          options={[
-            { value: "standard", label: t("cardList.sort.standard") },
-            { value: "newest", label: t("cardList.sort.newest") },
-          ]}
-        />
-      </label>
+      {/* The count sits with the list controls: under a filter it counts the shown cards, not the Deck. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">
+          {t("cardList.sort.label")}
+          <Select
+            ref={sortRef}
+            id={sortId}
+            className="w-auto"
+            value={props.sortOrder ?? "standard"}
+            disabled={props.sortDisabled}
+            onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
+            options={[
+              { value: "standard", label: t("cardList.sort.standard") },
+              { value: "newest", label: t("cardList.sort.newest") },
+            ]}
+          />
+        </label>
+        <p className="text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
+      </div>
 
       <fieldset className="contents" disabled={props.filterDisabled ?? props.disabled}>
         <div className="flex flex-col gap-2">
