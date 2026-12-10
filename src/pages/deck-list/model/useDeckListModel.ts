@@ -23,6 +23,7 @@ export function useDeckListModel() {
     editDeck: (id: string) => void navigate(routes.deckForm.to(id)),
     openDeck: (id: string) => void navigate(routes.cardList.to(id)),
     viewDeck: (id: string) => void navigate(routes.deckView.to(id)),
+    addCards: (id: string) => void navigate(routes.cardCreate.to(id)),
     continueStudy: async (id: string) => {
       if ((await resumeStudy(id)) && isMounted()) void navigate(routes.deckStudy.to(id));
     },

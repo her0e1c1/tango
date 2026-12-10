@@ -31,6 +31,7 @@ const DeckListSection: React.FC<{ isDeleting: (id: string) => boolean; onDelete:
         },
         onClickRestart: list.startStudy,
         onClickStudy: list.startStudy,
+        onClickAddCards: list.addCards,
         onClickHistory: list.openHistory,
         onClickDownload: list.downloadDeck,
         onClickDelete: onDelete,
