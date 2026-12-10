@@ -200,6 +200,7 @@ function ReselectFileExample(args: DeckImportViewProps) {
     <DeckImportView
       {...args}
       preview={selected ? preview : undefined}
+      onChooseAgain={() => setSelected(false)}
       onChange={(file) => {
         args.onChange?.(file);
         setSelected(true);

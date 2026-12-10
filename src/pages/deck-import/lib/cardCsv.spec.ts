@@ -160,6 +160,28 @@ describe("PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PL
       expect(analysis.invalidCount).toBe(1);
     });
 
+    it.each([
+      { name: "LF after the last record", content: "front,back,,key-1\n", skippedRows: [] },
+      { name: "CRLF after the last record", content: "front,back,,key-1\r\n", skippedRows: [] },
+      { name: "CR after the last record", content: "front,back,,key-1\r", skippedRows: [] },
+      { name: "a blank line after the last record", content: "front,back,,key-1\n\n", skippedRows: [2] },
+      { name: "a blank line between records", content: "front,back,,key-1\n\nnext,answer,,key-2\n", skippedRows: [2] },
+      {
+        name: "a CRLF blank line between records",
+        content: "front,back,,key-1\r\n\r\nnext,answer,,key-2\r\n",
+        skippedRows: [2],
+      },
+    ])("PLAYWRIGHT-DECK-IMPORT-23 skips only real blank records: $name", async ({ content, skippedRows }) => {
+      // Given: CSV content whose last record may end with a line break.
+      // When: Parse the content.
+      const analysis = await parseCsv(content);
+
+      // Then: Only real blank lines are skipped and every record is valid.
+      expect(analysis.skippedRows).toEqual(skippedRows);
+      expect(analysis.issues).toEqual([]);
+      expect(analysis.invalidCount).toBe(0);
+    });
+
     it("keeps file-level empty-input diagnostics separate from record diagnostics", async () => {
       // Given: Use this case's inputs and any shared test setup.
       // When: Exercise `parseCsv` with the prepared inputs.

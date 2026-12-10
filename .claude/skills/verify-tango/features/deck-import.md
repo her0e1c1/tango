@@ -33,7 +33,7 @@ Preconditions: baseline. Define ``const stem = `verify-${Date.now()}`; const fil
 
 1. Upload a CSV containing one valid row and one three-column row. Verify that **Review import** shows
    **1 valid**, **1 invalid**, and **Fix these CSV rows**. Check that **Add 1 card** is disabled.
-2. Use **Upload a csv file** to replace the file with a valid CSV. Verify that the error is gone and the
+2. Choose **Choose file or example**, then use **Upload a csv file** to pick a valid CSV. Verify that the error is gone and the
    add button is enabled. Confirm and check persistence with the CSV recipe above.
 
 ## Gotchas

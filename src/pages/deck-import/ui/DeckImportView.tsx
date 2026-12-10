@@ -153,8 +153,10 @@ const ImportPreview = ({
         className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted"
       >
         <li>{t("deckImport.preview.valid", { count: analysis.rows.length })}</li>
-        <li>{t("deckImport.preview.skipped", { count: analysis.skippedRows.length })}</li>
-        <li>{t("deckImport.preview.invalid", { count: analysis.invalidCount })}</li>
+        {analysis.skippedRows.length > 0 && (
+          <li>{t("deckImport.preview.skipped", { count: analysis.skippedRows.length })}</li>
+        )}
+        {analysis.invalidCount > 0 && <li>{t("deckImport.preview.invalid", { count: analysis.invalidCount })}</li>}
       </ul>
       {analysis.issues.length > 0 && (
         <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
@@ -208,28 +210,14 @@ const ImportFileSelection = (
       </h2>
       {props.preview ? (
         <div className="flex flex-wrap items-center gap-3 rounded-control border border-border p-3">
-          <AiOutlineFileText aria-hidden="true" className="shrink-0 text-accent-primary" />
-          <div className="min-w-0 flex-1">
-            <strong className="break-words">{props.preview.fileName}</strong>
-          </div>
+          {/* The basis wraps the action below the name before the name gets narrower than 12rem. */}
+          <p className="flex min-w-0 flex-1 basis-48 items-center gap-3">
+            <AiOutlineFileText aria-hidden="true" className="shrink-0 text-accent-primary" />
+            <strong className="min-w-0 break-words">{props.preview.fileName}</strong>
+          </p>
           <Button variant="quiet" disabled={busy} onClick={() => props.onChooseAgain?.()}>
             {t("deckImport.file.chooseAgain")}
           </Button>
-          <label className="relative min-h-touch cursor-pointer content-center rounded-control px-2 text-caption text-accent-primary underline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-2">
-            {t("deckImport.file.replace")}
-            <input
-              type="file"
-              accept=".csv"
-              aria-label={t("deckImport.uploadPrompt")}
-              disabled={busy}
-              className="absolute inset-0 h-full w-full opacity-0 disabled:cursor-not-allowed"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) props.onChange?.(file);
-                event.target.value = "";
-              }}
-            />
-          </label>
         </div>
       ) : (
         <Upload

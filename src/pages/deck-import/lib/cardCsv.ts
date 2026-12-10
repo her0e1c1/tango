@@ -64,8 +64,10 @@ const distinctParseErrors = (errors: Papa.ParseError[]) => [
 export const parseCsv = async (content: string): Promise<DeckImportAnalysis> => {
   if (typeof content !== "string") throw new TypeError("CSV content must be a string");
 
+  // A line break after the last record ends that record; Papa Parse would read it as one more blank record.
+  const records = content.replace(/(?:\r\n|\r|\n)$/u, "");
   const parsed = await new Promise<Papa.ParseResult<string[]>>((resolve, reject) => {
-    Papa.parse<string[]>(content, { delimiter: ",", complete: resolve, error: reject });
+    Papa.parse<string[]>(records, { delimiter: ",", complete: resolve, error: reject });
   });
   const rows: DeckImportRow[] = [];
   const skippedRows: number[] = [];
