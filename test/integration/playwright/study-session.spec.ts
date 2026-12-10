@@ -198,6 +198,44 @@ for (const [language, showAnswer, answer] of [
   });
 }
 
+test("PLAYWRIGHT-STUDY-SESSION-59 offers Show answer only outside view mode and beside another dock control", async ({
+  page,
+}) => {
+  const showAnswer = page.getByRole("button", { name: "Show answer", exact: true });
+  await test.step("Given: the first card front with swipe and playback controls and Skip hidden", async () => {
+    await open(page, "study", "answer");
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toHaveCount(0);
+    await expect(showAnswer).toBeVisible();
+  });
+  await test.step("When: turn on View mode", async () => {
+    await page.getByRole("button", { name: "View mode", exact: true }).click();
+  });
+  await test.step("Then: Show answer is hidden", async () => {
+    await expect(page.getByRole("button", { name: "View mode", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(showAnswer).toHaveCount(0);
+  });
+  await test.step("When: turn off View mode and hide swipe and playback controls", async () => {
+    await page.getByRole("button", { name: "View mode", exact: true }).click();
+    await page.getByRole("button", { name: "Open card actions" }).click();
+    await page.getByRole("button", { name: "Swipe controls", exact: true }).click();
+    await page.getByRole("button", { name: "Playback controls", exact: true }).click();
+  });
+  await test.step("Then: the front shows no dock and no Show answer", async () => {
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Swipe actions" })).toHaveCount(0);
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await expect(showAnswer).toHaveCount(0);
+  });
+  await test.step("When: show swipe controls again", async () => {
+    await page.getByRole("button", { name: "Swipe controls", exact: true }).click();
+  });
+  await test.step("Then: Show answer returns beside them", async () => {
+    await expect(page.getByRole("group", { name: "Swipe actions" })).toBeVisible();
+    await expect(showAnswer).toBeVisible();
+  });
+});
+
 test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without completing", async ({ page }) => {
   await test.step("Given: answer saving fails", async () => {
     await open(page, "study", "failure");
