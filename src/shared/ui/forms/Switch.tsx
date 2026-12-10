@@ -58,7 +58,7 @@ export const Switch: React.FC<{
     />
     <span
       className={cx(
-        "flex shrink-0 items-center rounded-pill border border-border bg-surface-muted p-1",
+        "flex shrink-0 items-center rounded-pill border border-control-edge bg-surface-muted p-1",
         "transition-colors duration-normal ease-calm",
         "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
         "peer-checked:border-accent-secondary peer-checked:bg-accent-secondary",
@@ -68,8 +68,8 @@ export const Switch: React.FC<{
           : large
             ? ["w-16 h-10", "after:w-8 after:h-8", "peer-checked:after:translate-x-6"]
             : ["w-10 h-6", "after:w-5 after:h-5", "peer-checked:after:translate-x-3"],
-        "after:rounded-full after:bg-surface-elevated after:shadow-surface",
-        "after:transition-transform after:duration-normal after:ease-calm"
+        "after:rounded-full after:bg-ink-muted after:shadow-surface peer-checked:after:bg-surface-elevated",
+        "after:transition after:duration-normal after:ease-calm"
       )}
     />
   </label>

@@ -16,6 +16,8 @@
   --calm-color-accent-primary: #4f63b8;
   --calm-color-accent-secondary: #2f7f78;
   --calm-color-border: #d8dee8;
+  /* Form control edges and off tracks need 3:1 against surface and canvas (WCAG 1.4.11); border stays decorative. */
+  --calm-color-control-edge: #7f8a9a;
   --calm-color-focus: #5267c6;
   --calm-color-success: #2f7d55;
   --calm-color-warning: #9a6418;
@@ -62,6 +64,7 @@
   --calm-color-accent-primary: #aab8ff;
   --calm-color-accent-secondary: #80cbc4;
   --calm-color-border: #3a485b;
+  --calm-color-control-edge: #56657a;
   --calm-color-focus: #bdc7ff;
   --calm-color-success: #72c493;
   --calm-color-warning: #e5b566;
@@ -82,6 +85,7 @@
   --color-accent-primary: var(--calm-color-accent-primary);
   --color-accent-secondary: var(--calm-color-accent-secondary);
   --color-border: var(--calm-color-border);
+  --color-control-edge: var(--calm-color-control-edge);
   --color-focus: var(--calm-color-focus);
   --color-success: var(--calm-color-success);
   --color-warning: var(--calm-color-warning);
