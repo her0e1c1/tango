@@ -963,10 +963,10 @@ test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and scroll
   const paragraph = answer.getByRole("paragraph").filter({ hasText: "ends here." });
   const left = async () => (await paragraph.boundingBox())!.x;
   let before = 0;
-  await test.step("Given: a 390x844 card view shows a math answer with a wide formula, display math and code", async () => {
+  await test.step("Given: a 390x844 card view shows a math answer that opens with a wide inline formula", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await start(page, "wide-math", { page: "card" });
-    await expect(answer.getByRole("code")).toBeVisible();
+    await expect(paragraph).toBeVisible();
     before = await left();
   });
   await test.step("When: the pointer wheels sideways over the inline formula", async () => {
@@ -984,8 +984,28 @@ test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and scroll
     const first = (await paragraph.boundingBox())!;
     // At 390px the card insets its content about equally from the top and the left edge; an empty line box
     // above the first block would push the first line about 22px lower.
-    expect(first.y - region.y - (before - region.x)).toBeLessThan(10);
+    expect(Math.abs(first.y - region.y - (before - region.x))).toBeLessThan(10);
   });
+});
+
+test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick when its last line has a fraction", async ({
+  page,
+}) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const first = answer.getByRole("paragraph").filter({ hasText: "ends here." });
+  const top = async () => (await first.boundingBox())!.y;
+  let before = 0;
+  await test.step("Given: a 390x844 card view shows a long math answer whose last line has an inline fraction", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, "wide-math", { page: "card" });
+    await expect(answer.getByRole("paragraph").filter({ hasText: "Last line with" })).toBeAttached();
+    before = await top();
+  });
+  await test.step("When: the pointer wheels down once over the middle of the answer", async () => {
+    await page.mouse.move(195, 422);
+    await page.mouse.wheel(0, 100);
+  });
+  await test.step("Then: the answer scrolls by about one wheel step", () => expect.poll(top).toBeLessThan(before - 50));
 });
 
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
