@@ -49,6 +49,10 @@ run = [{ task = "//sample:test" }]
 interactive = true
 run = "gcloud auth login"
 
+[tasks.ci-setup]
+description = "Preview or apply the GitHub branch rulesets (requires --apply to change settings)"
+file = "scripts/ci-setup.sh"
+
 [tasks.setup-github-oidc]
 file = "scripts/setup-github-oidc.sh"
 
