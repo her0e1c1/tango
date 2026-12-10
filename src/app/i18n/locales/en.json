@@ -207,6 +207,8 @@
     "studyDeck": "Study {{deckName}}",
     "continue": "Continue",
     "study": "Study",
+    "addCards": "Add cards",
+    "addCardsDeck": "Add cards to {{deckName}}",
     "actions": {
       "group": "Deck actions for {{deckName}}",
       "trigger": "Open actions for {{deckName}}",

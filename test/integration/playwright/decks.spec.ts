@@ -167,9 +167,14 @@ for (const reason of ["no-held", "no-matches", "future"] as const) {
       await expect(row.getByText(message, { exact: true })).toBeHidden();
       await row.getByText("No due or new cards", { exact: true }).click();
     });
-    await test.step("Then: the specific explanation and Study action remain available", async () => {
+    await test.step("Then: the specific explanation and the deck's next action remain available", async () => {
       await expect(row.getByText(message, { exact: true })).toBeVisible();
-      await expect(row.getByRole("button", { name: `Study ${deckName}`, exact: true })).toBeEnabled();
+      await expect(
+        row.getByRole("button", {
+          name: reason === "no-held" ? `Add cards to ${deckName}` : `Study ${deckName}`,
+          exact: true,
+        })
+      ).toBeEnabled();
     });
   });
 }
@@ -454,12 +459,12 @@ test("PLAYWRIGHT-DECK-LIST-20 Local deck displays no remote synchronization mark
   await test.step("When: the list is displayed", async () => {
     await launch(page, variant);
   });
-  await test.step("Then: study remains available without remote indicators", async () => {
+  await test.step("Then: the deck's action remains available without remote indicators", async () => {
     const row = page.getByRole("article", { name: deckName });
     await expect(row.getByText("Remote deck", { exact: true })).toHaveCount(0);
     await expect(row.getByLabel("Remote deck")).toHaveCount(0);
     await expect(row.getByTitle("Remote deck")).toHaveCount(0);
-    await expect(row.getByRole("button", { name: `Study ${deckName}`, exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Add cards to ${deckName}`, exact: true })).toBeVisible();
   });
 });
 
@@ -585,7 +590,10 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
       }
       await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
       await expect(
-        page.getByRole("button", { name: `Study ${mode === "create" ? "New deck" : "Renamed deck"}`, exact: true })
+        page.getByRole("button", {
+          name: mode === "create" ? "Add cards to New deck" : "Study Renamed deck",
+          exact: true,
+        })
       ).toBeVisible();
       await expect(page.getByRole("button", { name: `Study ${otherName}`, exact: true })).toBeVisible();
       if (mode === "edit")
@@ -2021,3 +2029,32 @@ test("PLAYWRIGHT-DECK-LIST-50 Keyboard Review opens existing settings without sa
     expect(await inspect(page)).toEqual(before);
   });
 });
+
+for (const [language, addCards, study, emptyCount, createDescription] of [
+  ["en", `Add cards to ${otherName}`, `Study ${deckName}`, "0 cards", `Add a card to ${otherName}.`],
+  ["ja", `${otherName}にカードを追加`, `${deckName}を学習`, "0枚", `${otherName}にカードを追加します。`],
+] as const) {
+  test(`PLAYWRIGHT-DECK-LIST-51 An empty deck offers Add cards instead of Study: ${language}`, async ({ page }) => {
+    await test.step("Given: one deck with cards and one empty deck, neither being studied", async () => {
+      await launch(page, "empty-deck", { language });
+    });
+    const empty = page.getByRole("article", { name: otherName });
+    const filled = page.getByRole("article", { name: deckName });
+    const before = await inspect(page);
+    await test.step("Given: the empty deck offers Add cards and the other deck keeps Study", async () => {
+      await expect(empty.getByText(emptyCount, { exact: true })).toBeVisible();
+      await expect(empty.getByRole("button", { name: addCards, exact: true })).toBeEnabled();
+      await expect(empty.getByRole("button", { name: /^Study |を学習$/ })).toHaveCount(0);
+      await expect(filled.getByRole("button", { name: study, exact: true })).toBeEnabled();
+      await expect(filled.getByRole("button", { name: /Add cards|カードを追加/ })).toHaveCount(0);
+    });
+    await test.step("When: Add cards is chosen on the empty deck", async () => {
+      await empty.getByRole("button", { name: addCards, exact: true }).click();
+    });
+    await test.step("Then: card creation opens for that deck without writes", async () => {
+      await expect(page).toHaveURL(/\/deck\/other-deck\/card\/new$/);
+      await expect(page.getByText(createDescription, { exact: true })).toBeVisible();
+      expect(await inspect(page)).toEqual(before);
+    });
+  });
+}

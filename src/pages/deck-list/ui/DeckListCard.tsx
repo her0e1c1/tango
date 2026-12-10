@@ -1,10 +1,10 @@
 /**
- * @file Renders a responsive deck card with one primary study action.
+ * @file Renders a responsive deck card with one primary action: study, or add cards to an empty deck.
  */
 
 import cx from "classnames";
 import * as React from "react";
-import { AiFillCaretRight } from "react-icons/ai";
+import { AiFillCaretRight, AiOutlinePlus } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import type { Deck, DeckId } from "@/entities/deck";
@@ -18,6 +18,7 @@ export interface DeckListCardActions {
   onClickView?: (id: DeckId) => void;
   onClickContinue?: (id: DeckId) => void;
   onClickStudy?: (id: DeckId) => void;
+  onClickAddCards?: (id: DeckId) => void;
   onClickRestart?: (id: DeckId) => void;
   onClickHistory?: (id: DeckId) => void;
   onClickDownload?: (id: DeckId) => void;
@@ -80,6 +81,9 @@ function getStudyAction(active: boolean, review: DeckListCardProps["review"]) {
   return "study";
 }
 
+const deckActionClassName =
+  "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-control px-3 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50";
+
 const DeckStudyAction: React.FC<{
   deckName: string;
   active: boolean;
@@ -97,7 +101,7 @@ const DeckStudyAction: React.FC<{
         type="button"
         aria-label={t(`deckList.${studyAction}Deck`, { deckName })}
         className={cx(
-          "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-control px-3 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50",
+          deckActionClassName,
           active ? "bg-accent-primary text-ink-inverse" : "bg-surface-muted text-accent-primary"
         )}
         onClick={onClick}
@@ -194,14 +198,27 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
         </div>
       )}
 
-      <DeckStudyAction
-        deckName={deck.name}
-        active={active}
-        review={review}
-        continuing={continuing}
-        disabled={controlsDisabled || (active && props.continuingDeckId !== undefined)}
-        onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
-      />
+      {!active && props.cardCount === 0 ? (
+        <button
+          type="button"
+          aria-label={t("deckList.addCardsDeck", { deckName: deck.name })}
+          className={cx(deckActionClassName, "bg-surface-muted text-accent-primary")}
+          onClick={withId(props.onClickAddCards)}
+          disabled={controlsDisabled}
+        >
+          <AiOutlinePlus aria-hidden="true" />
+          {t("deckList.addCards")}
+        </button>
+      ) : (
+        <DeckStudyAction
+          deckName={deck.name}
+          active={active}
+          review={review}
+          continuing={continuing}
+          disabled={controlsDisabled || (active && props.continuingDeckId !== undefined)}
+          onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
+        />
+      )}
     </article>
   );
 };

@@ -207,6 +207,8 @@
     "studyDeck": "{{deckName}}を学習",
     "continue": "続ける",
     "study": "学習",
+    "addCards": "カードを追加",
+    "addCardsDeck": "{{deckName}}にカードを追加",
     "actions": {
       "group": "{{deckName}}のデッキ操作",
       "trigger": "{{deckName}}の操作を開く",
