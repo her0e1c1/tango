@@ -108,8 +108,10 @@ export interface CardPlayerProps {
   onToggleSkipControls?: () => void;
 }
 
+// aria-pressed alone decides the look, so the muted and hover colors never compete with the pressed ones.
+// The focus ring sits off the button so it stays visible around the solid pressed fill.
 const toolbarButtonClass =
-  "pointer-events-auto inline-flex size-touch shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+  "pointer-events-auto inline-flex size-touch shrink-0 items-center justify-center rounded-full transition-colors duration-fast ease-calm not-aria-pressed:text-ink-muted not-aria-pressed:hover:bg-surface-muted not-aria-pressed:hover:text-ink aria-pressed:bg-accent-primary aria-pressed:text-ink-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 interface StudyModeActionsProps {
   showCardDetails: boolean;
@@ -162,7 +164,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         aria-label={t("studySession.toolbar.swipeControls.label")}
         aria-pressed={props.showSwipeControls}
         title={titles.swipe}
-        className={cx(toolbarButtonClass, props.showSwipeControls && "bg-surface-muted text-accent-primary")}
+        className={toolbarButtonClass}
         onClick={props.onToggleSwipeControls}
         onKeyDown={props.onEscape}
       >
@@ -175,11 +177,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         aria-disabled={!props.playbackControlsAvailable}
         aria-describedby={!props.playbackControlsAvailable ? props.playbackDescriptionId : undefined}
         title={titles.playback}
-        className={cx(
-          toolbarButtonClass,
-          props.showPlaybackControls && "bg-surface-muted text-accent-primary",
-          !props.playbackControlsAvailable && "cursor-not-allowed opacity-50"
-        )}
+        className={cx(toolbarButtonClass, !props.playbackControlsAvailable && "cursor-not-allowed opacity-50")}
         onClick={props.playbackControlsAvailable ? props.onTogglePlaybackControls : undefined}
         onKeyDown={props.onEscape}
       >
@@ -191,7 +189,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
           aria-label={t("studySession.toolbar.skipControls.label")}
           aria-pressed={showSkipControls}
           title={titles.skip}
-          className={cx(toolbarButtonClass, showSkipControls && "bg-surface-muted text-accent-primary")}
+          className={toolbarButtonClass}
           onClick={props.onToggleSkipControls}
           onKeyDown={props.onEscape}
         >
@@ -203,7 +201,7 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
         aria-label={t("studySession.toolbar.cardDetails.label")}
         aria-pressed={props.showCardDetails}
         title={titles.cardDetails}
-        className={cx(toolbarButtonClass, props.showCardDetails && "bg-surface-muted text-accent-primary")}
+        className={toolbarButtonClass}
         onClick={props.onToggleCardDetails}
         onKeyDown={props.onEscape}
       >
@@ -273,7 +271,7 @@ const ToolbarHelp = (
       aria-label={copy.helpButtonLabel}
       aria-pressed={props.open ? props.showHelp : undefined}
       title={props.open ? copy.helpTitle : undefined}
-      className={cx(toolbarButtonClass, props.open && props.showHelp && "bg-surface-muted text-accent-primary")}
+      className={toolbarButtonClass}
       onClick={props.open ? props.onToggleHelp : props.onOpenHelp}
       onKeyDown={props.onEscape}
     >
@@ -303,10 +301,7 @@ const ToolbarViewMode = (
             ? "studySession.toolbar.viewMode.exit"
             : "studySession.toolbar.viewMode.enter"
       )}
-      className={cx(
-        toolbarButtonClass,
-        (props.open ? props.showViewMode : props.viewMode) && "bg-surface-muted text-accent-primary"
-      )}
+      className={toolbarButtonClass}
       onClick={props.open ? props.onToggleShowViewMode : props.onToggleViewMode}
       onKeyDown={props.onEscape}
     >
@@ -330,7 +325,7 @@ const ToolbarEditLink = (
           title={t(
             props.editLink.visible ? "studySession.toolbar.editLink.hide" : "studySession.toolbar.editLink.show"
           )}
-          className={cx(toolbarButtonClass, props.editLink.visible && "bg-surface-muted text-accent-primary")}
+          className={toolbarButtonClass}
           onClick={props.editLink.onToggle}
           onKeyDown={props.onEscape}
         >

@@ -483,7 +483,6 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     // Then: Verify the expected result in the assertions below.
     expect(viewModeButton).toHaveAttribute("aria-pressed", "true");
     expect(viewModeButton).toHaveAttribute("title", "Exit view mode");
-    expect(viewModeButton).toHaveClass("bg-surface-muted", "text-accent-primary");
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Open card actions" }));
