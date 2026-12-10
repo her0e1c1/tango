@@ -17,6 +17,7 @@ Deck 作成画面を入口とした Playwright テストで、新しい Deck の
 | PLAYWRIGHT-DECK-CREATE-05 | interaction | 正常系 | [各認証状態で空の Deck の作成結果を表示する](#playwright-deck-create-05) |
 | PLAYWRIGHT-DECK-CREATE-06 | interaction | 異常系 | [作成結果を待ってから失敗を通知する](#playwright-deck-create-06) |
 | PLAYWRIGHT-DECK-CREATE-07 | interaction | 正常系 | [IME 変換の確定後に Ctrl+Enter または Cmd+Enter で Deck を作成する](#playwright-deck-create-07) |
+| PLAYWRIGHT-DECK-CREATE-08 | render | 正常系 | [名前の入力欄の下線を背景から見分けられる](#playwright-deck-create-08) |
 
 <a id="playwright-deck-form-01"></a>
 
@@ -206,3 +207,24 @@ Then:
 - Create deck はショートカットを `aria-keyshortcuts` で示す。
 - 変換を確定する操作では入力を保ち、保存先を呼ばない。
 - 変換していない状態の操作で、Create deck と同じく New deck を1回だけ作成し、作成した Deck の Card 一覧を表示する。
+
+<a id="playwright-deck-create-08"></a>
+
+### PLAYWRIGHT-DECK-CREATE-08 名前の入力欄の下線を背景から見分けられる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 空の Deck 作成画面を表示している。
+- ライトとダークの配色を独立した表示例とする。
+
+When:
+
+- 名前の入力欄を表示する。
+
+Then:
+
+- 名前の入力欄の下線は、その背後の背景に対して 3:1 以上のコントラストを持つ。

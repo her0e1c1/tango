@@ -384,7 +384,11 @@ export default function decks(params: URLSearchParams) {
   const language = params.get("language") ?? "en";
   const configuration: AppParameters = {
     ...state,
-    preferences: { ...state.preferences, language: language === "ja" ? "ja" : language === "system" ? "system" : "en" },
+    preferences: {
+      ...state.preferences,
+      appearance: { darkMode: params.get("dark") === "true" },
+      language: language === "ja" ? "ja" : language === "system" ? "system" : "en",
+    },
   };
   if (params.get("account") === "linked")
     configuration.auth = { status: "authenticated", uid, isAnonymous: false, displayName: "Playwright user" };
