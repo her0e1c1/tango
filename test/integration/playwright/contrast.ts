@@ -3,10 +3,17 @@ import type { Locator } from "@playwright/test";
 /**
  * Measures the highest WCAG contrast ratio between any rendered pixel of a mark, such as a chart bar, and the first
  * opaque background behind it. Reading pixels keeps opacity, tints and patterns in the result.
+ * Only whole pixels inside the mark count: an edge pixel can belong to a neighbour, such as the chart's axis line.
  */
 export const markContrast = async (mark: Locator) => {
-  await mark.evaluate((element) => element.scrollIntoView({ block: "center" }));
-  const png = (await mark.screenshot({ animations: "disabled" })).toString("base64");
+  await mark.scrollIntoViewIfNeeded();
+  const box = await mark.boundingBox();
+  if (box === null) throw new Error("The mark is not rendered");
+  const x = Math.ceil(box.x);
+  const y = Math.ceil(box.y);
+  const clip = { x, y, width: Math.floor(box.x + box.width) - x, height: Math.floor(box.y + box.height) - y };
+  if (clip.width < 1 || clip.height < 1) throw new Error("The mark covers no whole pixel");
+  const png = (await mark.page().screenshot({ clip })).toString("base64");
   return mark.evaluate(async (element, data) => {
     const luminance = (rgb: ArrayLike<number>) =>
       [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
