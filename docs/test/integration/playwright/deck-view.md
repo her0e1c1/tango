@@ -59,6 +59,7 @@ Deck 閲覧画面を入口とした Playwright テストで、閲覧条件に一
 | PLAYWRIGHT-CARD-PLAYER-49 | interaction | 正常系 | [Card player のヘルプでフォーカスを閉じ込める](#playwright-card-player-49) |
 | PLAYWRIGHT-CARD-PLAYER-50 | interaction | 正常系 | [Card player のモーダルと背景通知の操作を分ける](#playwright-card-player-50) |
 | PLAYWRIGHT-CARD-PLAYER-51 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-player-51) |
+| PLAYWRIGHT-CARD-PLAYER-52 | render | 正常系 | [操作一覧でオンの表示設定をオフと見分けられる](#playwright-card-player-52) |
 | PLAYWRIGHT-DECK-VIEW-01 | interaction | 正常系 | [閲覧条件に一致する Card を順番に読む](#playwright-deck-view-01) |
 | PLAYWRIGHT-DECK-VIEW-02 | render | 正常系 | [Card がない場合に戻る操作を表示する](#playwright-deck-view-02) |
 | PLAYWRIGHT-DECK-VIEW-03 | render | 正常系 | [閲覧条件による0件を未作成と区別する](#playwright-deck-view-03) |
@@ -1116,6 +1117,27 @@ When:
 Then:
 
 - どちらのタップでも Card が裏返り、解答を表示する。
+
+<a id="playwright-card-player-52"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-52 操作一覧でオンの表示設定をオフと見分けられる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- ライトテーマまたはダークテーマの Card player で操作一覧を開き、方向の表示設定をオン、Card 詳細の表示設定をオフにしている。
+
+When:
+
+- ポインターをツールバーから外す。
+
+Then:
+
+- オンのボタンはオフのボタンと異なるアイコン色と塗りで表示する。
+- オンのボタンの塗りは、オフのボタンの見た目とツールバーの背景のどちらに対しても 3:1 以上のコントラストを持つ。
 
 <a id="playwright-deck-view-01"></a>
 

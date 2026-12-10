@@ -246,7 +246,7 @@ function Widget({ variant, params }: { variant: string; params: URLSearchParams 
 }
 
 function renderWidget(variant: string, params: URLSearchParams) {
-  document.documentElement.classList.toggle("dark", variant === "widget-dark-math");
+  document.documentElement.classList.toggle("dark", variant === "widget-dark-math" || params.get("dark") === "true");
   const widget = <Widget variant={variant.slice(7)} params={params} />;
   return renderFixture(variant === "widget-help-notification" ? <StrictMode>{widget}</StrictMode> : widget);
 }
