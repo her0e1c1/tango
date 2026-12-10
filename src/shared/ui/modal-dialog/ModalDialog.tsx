@@ -1,3 +1,4 @@
+import cx from "classnames";
 import * as React from "react";
 
 import { useModalKeyboard } from "../../lib/useModalKeyboard";
@@ -19,6 +20,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
   toastFocusFallbackRef = initialFocusRef,
   onCancel,
   restoreFocus,
+  className,
   children,
   ...dialogProps
 }) => {
@@ -58,6 +60,8 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
     <dialog
       ref={dialogRef}
       {...dialogProps}
+      // Tailwind Preflight zeroes every margin, which removes the browser's auto margin that centers a modal.
+      className={cx("m-auto", className)}
       onCancel={(event) => {
         // Keep the mounted state as the only source of openness.
         event.preventDefault();
