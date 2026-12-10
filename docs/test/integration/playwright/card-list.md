@@ -44,7 +44,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-DECK-FILTER-08 | interaction | 正常系 | [解除で隠れるタグからフォーカスを移す](#playwright-deck-filter-08) |
 | PLAYWRIGHT-DECK-FILTER-09 | interaction | 正常系 | [最後の候補外タグを解除する](#playwright-deck-filter-09) |
 | PLAYWRIGHT-DECK-FILTER-10 | interaction | 正常系 | [Clear が無効になる前にフォーカスを移す](#playwright-deck-filter-10) |
-| PLAYWRIGHT-DECK-FILTER-16 | render | 正常系 | [スマートフォンで Clear を指で押せる大きさにする](#playwright-deck-filter-16) |
+| PLAYWRIGHT-DECK-FILTER-16 | render | 正常系 | [スマートフォンで Clear と一致条件を指で押せる大きさにする](#playwright-deck-filter-16) |
 | PLAYWRIGHT-DECK-FILTER-11 | render | 正常系 | [8件以下では追加表示操作を出さない](#playwright-deck-filter-11) |
 | PLAYWRIGHT-DECK-FILTER-12 | render | 正常系 | [タグ候補がなくても一致条件を保持する](#playwright-deck-filter-12) |
 | PLAYWRIGHT-DECK-FILTER-13 | render | 正常系 | [大量の選択タグをスクロールして確認する](#playwright-deck-filter-13) |
@@ -814,7 +814,7 @@ Then:
 
 <a id="playwright-deck-filter-16"></a>
 
-### PLAYWRIGHT-DECK-FILTER-16 スマートフォンで Clear を指で押せる大きさにする
+### PLAYWRIGHT-DECK-FILTER-16 スマートフォンで Clear と一致条件を指で押せる大きさにする
 
 カテゴリ: `render`
 
@@ -830,7 +830,7 @@ When:
 
 Then:
 
-- 有効になった Clear の操作範囲が幅・高さとも 44px 以上ある。
+- 有効になった Clear と、一致条件の Any・All の各選択肢の操作範囲が幅・高さとも 44px 以上ある。
 
 <a id="playwright-deck-filter-11"></a>
 
