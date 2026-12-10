@@ -364,6 +364,38 @@ test("PLAYWRIGHT-CARD-LIST-20 PLAYWRIGHT-CARD-LIST-21 PLAYWRIGHT-CARD-LIST-22 di
   });
 });
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+])
+  test(`PLAYWRIGHT-CARD-LIST-53 centers the delete confirmation at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    const dialog = page.getByRole("alertdialog", { name: "Delete card?" });
+    await test.step("Given: the Card List at the chosen viewport", async () => {
+      await page.setViewportSize(viewport);
+      await start(page);
+    });
+    await test.step("When: Hello's delete action is requested", async () => {
+      await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    });
+    await test.step("Then: the confirmation has equal gaps on opposite sides of the viewport", async () => {
+      await expect(dialog).toBeVisible();
+      const gaps = await dialog.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return {
+          left: box.left,
+          right: window.innerWidth - box.right,
+          top: box.top,
+          bottom: window.innerHeight - box.bottom,
+        };
+      });
+      expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+      expect(Math.abs(gaps.top - gaps.bottom)).toBeLessThanOrEqual(1);
+    });
+  });
+
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
 }) => {
