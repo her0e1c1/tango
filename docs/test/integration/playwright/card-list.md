@@ -8,7 +8,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-CARD-LIST-01 | interaction | 正常系 | [Card 作成画面を開く](#playwright-card-list-01) |
+| PLAYWRIGHT-CARD-LIST-01 | interaction | 正常系 | [Deck 名を確かめて一度の操作で Card 作成画面を開く](#playwright-card-list-01) |
 | PLAYWRIGHT-CARD-LIST-02 | render | 正常系 | [Card 未作成の空状態を表示する](#playwright-card-list-02) |
 | PLAYWRIGHT-CARD-LIST-03 | render | 正常系 | [フィルターによる0件状態を表示する](#playwright-card-list-03) |
 | PLAYWRIGHT-CARD-LIST-04 | render | 正常系 | [学習の復習期限で閲覧を0件にしない](#playwright-card-list-04) |
@@ -79,7 +79,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 
 <a id="playwright-card-list-01"></a>
 
-### PLAYWRIGHT-CARD-LIST-01 Card 作成画面を開く
+### PLAYWRIGHT-CARD-LIST-01 Deck 名を確かめて一度の操作で Card 作成画面を開く
 
 カテゴリ: `interaction`
 
@@ -87,11 +87,20 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 
 Given:
 
-- Card 一覧画面に対象 Deck を表示している。
+- Card 一覧画面に Card のある対象 Deck を表示している。
 
 When:
 
-- Card の追加を選ぶ。
+- 一覧を表示する。
+
+Then:
+
+- 対象 Deck の名前がページ見出しとして表示される。
+- メニューを開かずに選べる「Add card」ボタンが表示され、高さは 44px 以上である。
+
+When:
+
+- 「Add card」ボタンを選ぶ。
 
 Then:
 

@@ -40,12 +40,16 @@ async function drag(target: Locator, dx: number, dy = 0, button = 0) {
   );
 }
 
-test("PLAYWRIGHT-CARD-LIST-01 opens creation for the same Deck", async ({ page }) => {
+test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", async ({ page }) => {
+  const addCard = page.getByRole("button", { name: "Add card", exact: true });
   await test.step("Given: the real Card List contains cards", () => start(page));
-  await test.step("When: Add card is chosen from Actions", async () => {
-    await page.getByRole("button", { name: "Actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Add card" }).click();
+  await test.step("When: the list is rendered", async () => {});
+  await test.step("Then: the Deck name is the page heading and Add card is a direct touch-sized button", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(addCard).toBeVisible();
+    expect((await addCard.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
+  await test.step("When: Add card is chosen", () => addCard.click());
   await test.step("Then: the same Deck's create form opens", async () => {
     await expect(page.getByRole("heading", { name: "Create card" })).toBeVisible();
     await expect(page.getByText("Add a card to Japanese verbs.")).toBeVisible();
