@@ -108,10 +108,15 @@ export interface CardPlayerProps {
   onToggleSkipControls?: () => void;
 }
 
-// aria-pressed alone decides the look, so the muted and hover colors never compete with the pressed ones.
-// The focus ring sits off the button so it stays visible around the solid pressed fill.
-const toolbarButtonClass =
-  "pointer-events-auto inline-flex size-touch shrink-0 items-center justify-center rounded-full transition-colors duration-fast ease-calm not-aria-pressed:text-ink-muted not-aria-pressed:hover:bg-surface-muted not-aria-pressed:hover:text-ink aria-pressed:bg-accent-primary aria-pressed:text-ink-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+const toolbarButtonClass = cx(
+  "pointer-events-auto inline-flex size-touch shrink-0 items-center justify-center rounded-full transition-colors duration-fast ease-calm",
+  // aria-pressed alone decides the look, so the muted and hover colors never compete with the pressed ones.
+  "not-aria-pressed:text-ink-muted not-aria-pressed:hover:bg-surface-muted not-aria-pressed:hover:text-ink",
+  // The hover fades only the fill, so the unavailable playback button keeps its own opacity.
+  "aria-pressed:bg-accent-primary aria-pressed:text-ink-inverse aria-pressed:hover:bg-accent-primary/90",
+  // The focus ring sits off the button so it stays visible around the solid pressed fill.
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+);
 
 interface StudyModeActionsProps {
   showCardDetails: boolean;

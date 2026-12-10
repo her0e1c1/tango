@@ -459,7 +459,7 @@ for (const [variant, label, description, callback] of [
 // Reads the visible colors of an on and an off toggle and their WCAG contrast ratios.
 async function toggleLook(page: Page, on: string, off: string) {
   return page.evaluate(
-    ({ onName, offName }) => {
+    async ({ onName, offName }) => {
       const rgba = (color: string) => color.match(/[\d.]+/g)!.map(Number);
       const luminance = ([r, g, b]: number[]) =>
         [r!, g!, b!]
@@ -471,18 +471,25 @@ async function toggleLook(page: Page, on: string, off: string) {
         return (high! + 0.05) / (low! + 0.05);
       };
       const button = (name: string) => document.querySelector<HTMLElement>(`button[aria-label="${name}"]`)!;
+      // A color transition can sit at its start for a frame even with reduced motion, so let it end before reading.
+      await Promise.all(
+        [onName, offName].flatMap((name) =>
+          button(name)
+            .getAnimations()
+            .map((animation) => animation.finished)
+        )
+      );
       let ancestor = button(onName).parentElement;
       while (ancestor && rgba(getComputedStyle(ancestor).backgroundColor)[3] === 0) ancestor = ancestor.parentElement;
       const toolbar = rgba(getComputedStyle(ancestor ?? document.body).backgroundColor);
       const look = (name: string) => {
         const style = getComputedStyle(button(name));
         const fill = rgba(style.backgroundColor);
-        return { icon: style.color, fill: style.backgroundColor, visibleFill: fill[3] === 0 ? toolbar : fill };
+        return { icon: style.color, visibleFill: fill[3] === 0 ? toolbar : fill };
       };
       const [onLook, offLook] = [look(onName), look(offName)];
       return {
         icon: onLook.icon !== offLook.icon,
-        fill: onLook.fill !== offLook.fill,
         fillToOff: ratio(onLook.visibleFill, offLook.visibleFill),
         fillToToolbar: ratio(onLook.visibleFill, toolbar),
       };
@@ -514,7 +521,6 @@ for (const dark of [false, true]) {
     await test.step("Then: the on toggle has its own icon color and a fill at 3:1 or more", async () => {
       const look = await toggleLook(page, "Swipe controls", "Card details");
       expect(look.icon).toBe(true);
-      expect(look.fill).toBe(true);
       expect(look.fillToOff).toBeGreaterThanOrEqual(3);
       expect(look.fillToToolbar).toBeGreaterThanOrEqual(3);
     });
