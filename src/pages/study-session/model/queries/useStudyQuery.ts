@@ -24,6 +24,7 @@ export const useStudyQuery = (deckId: string) => {
     sessionState,
     swipeActions: preferences.controls,
     showViewMode: preferences.controls.showViewMode,
+    showBack: preferences.controls.showBack,
     showHelp: preferences.controls.showHelp,
     viewMode: preferences.controls.viewMode,
     playbackControlsAvailable,

@@ -43,7 +43,13 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
     // Given: Prepare `preferences` and any shared test state below.
     const preferences = createPreferences({
       cardInterval: 0,
-      controls: { showViewMode: false, showSwipeButtonList: false, showPlaybackControls: false, showSkip: false },
+      controls: {
+        showViewMode: false,
+        showBack: false,
+        showSwipeButtonList: false,
+        showPlaybackControls: false,
+        showSkip: false,
+      },
     });
 
     // When: Exercise `buildCardPlayerHelpRows` with the prepared inputs.
@@ -57,6 +63,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
         { control: "swipeButtons", action: "swipeButtonsHidden" },
         { control: "playbackControls", action: "playbackControlsUnavailable" },
         { control: "skipControls", action: "skipControlsHidden" },
+        { control: "exit", action: "exitHidden" },
       ])
     );
   });

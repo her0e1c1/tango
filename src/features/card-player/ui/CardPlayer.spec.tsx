@@ -15,6 +15,8 @@ const toolbarProps = () => ({
   onToggleViewMode: vi.fn(),
   showViewMode: true,
   onToggleShowViewMode: vi.fn(),
+  showBack: true,
+  onToggleShowBack: vi.fn(),
   showHelp: true,
   showCardDetails: true,
   showSwipeControls: true,
@@ -64,7 +66,7 @@ const swipeWithMouse = (
   fireEvent.mouseUp(document, { ...end, button });
 };
 
-describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
+describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
   it("ignores reading gestures and their trailing click while keeping explicit buttons active", () => {
     // Given: Prepare `props`, `onSwipeUp`, `onSwipeLeft` and any shared test state below.
     const props = toolbarProps();
@@ -337,6 +339,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     // Given: Prepare `user`, `onBack`, `onToggleCardDetails` and any shared test state below.
     const user = userEvent.setup();
     const onBack = vi.fn();
+    const onToggleShowBack = vi.fn();
     const onToggleCardDetails = vi.fn();
     const onToggleSwipeControls = vi.fn();
     const onTogglePlaybackControls = vi.fn();
@@ -345,6 +348,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
       <CardPlayer
         {...toolbarProps()}
         onBack={onBack}
+        onToggleShowBack={onToggleShowBack}
         onToggleCardDetails={onToggleCardDetails}
         onToggleSwipeControls={onToggleSwipeControls}
         onTogglePlaybackControls={onTogglePlaybackControls}
@@ -365,7 +369,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     fireEvent.click(openActions);
 
     const closeActions = screen.getByRole("button", { name: "Close card actions" });
-    const back = screen.getByRole("button", { name: "Back to deck list" });
+    const back = screen.getByRole("button", { name: "Back button" });
     const swipeToggle = screen.getByRole("button", { name: "Swipe controls" });
     const playbackToggle = screen.getByRole("button", { name: "Playback controls" });
     const skipToggle = screen.getByRole("button", { name: "Skip control" });
@@ -405,7 +409,8 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     fireEvent.click(detailsToggle);
 
     // Then: Verify the expected result in the assertions below.
-    expect(onBack).toHaveBeenCalledOnce();
+    expect(onToggleShowBack).toHaveBeenCalledOnce();
+    expect(onBack).not.toHaveBeenCalled();
     expect(onToggleSwipeControls).toHaveBeenCalledOnce();
     expect(onTogglePlaybackControls).toHaveBeenCalledOnce();
     expect(onToggleSkipControls).toHaveBeenCalledOnce();
@@ -571,6 +576,47 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-08 
     expect(trigger).toHaveFocus();
     expect(within(shortcuts).queryAllByRole("button")).toHaveLength(1 + Number(showHelp) + Number(showViewMode));
     expect(within(shortcuts).queryAllByRole("link")).toHaveLength(Number(showEdit));
+  });
+
+  it("PLAYWRIGHT-STUDY-SESSION-61 toggles Back visibility from card actions and leaves only while actions are closed", () => {
+    // Given: Back is visible and card actions are closed.
+    const props = toolbarProps();
+    const { rerender } = render(<CardPlayer {...props} frontTextSlot={<div>Front</div>} />);
+    expect(screen.getByRole("button", { name: "Back to deck list" })).not.toHaveAttribute("aria-pressed");
+
+    // When: Open card actions and choose the Back visibility toggle.
+    fireEvent.click(screen.getByRole("button", { name: "Open card actions" }));
+    const toggle = screen.getByRole("button", { name: "Back button" });
+    fireEvent.click(toggle);
+
+    // Then: The toggle reports Back as shown and requests hiding it without leaving.
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(toggle).toHaveAttribute("title", "Hide Back button");
+    expect(props.onToggleShowBack).toHaveBeenCalledOnce();
+    expect(props.onBack).not.toHaveBeenCalled();
+
+    // When: Back becomes hidden while card actions stay open.
+    rerender(<CardPlayer {...props} showBack={false} frontTextSlot={<div>Front</div>} />);
+
+    // Then: The toggle stays available to show Back again.
+    expect(screen.getByRole("button", { name: "Back button" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Back button" })).toHaveAttribute("title", "Show Back button");
+
+    // When: Press Escape on the toggle.
+    fireEvent.keyDown(screen.getByRole("button", { name: "Back button" }), { key: "Escape" });
+
+    // Then: Card actions close, focus returns to their trigger, and hidden Back is absent.
+    expect(screen.getByRole("button", { name: "Open card actions" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back button" })).not.toBeInTheDocument();
+
+    // When: Back is shown again and chosen while card actions are closed.
+    rerender(<CardPlayer {...props} showBack frontTextSlot={<div>Front</div>} />);
+    fireEvent.click(screen.getByRole("button", { name: "Back to deck list" }));
+
+    // Then: Back leaves without changing its visibility.
+    expect(props.onBack).toHaveBeenCalledOnce();
+    expect(props.onToggleShowBack).toHaveBeenCalledOnce();
   });
 
   it("shows and hides all card details from the persisted preference value", () => {

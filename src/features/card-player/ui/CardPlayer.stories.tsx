@@ -37,6 +37,8 @@ const meta = {
     showSwipeControls: true,
     showViewMode: true,
     onToggleShowViewMode: fn(),
+    showBack: true,
+    onToggleShowBack: fn(),
     showHelp: true,
     showPlaybackControls: true,
     showCardDetails: true,

@@ -130,7 +130,6 @@ const swipeFrontUp = async (page: Page, frontText: string, button: "left" | "mid
 };
 
 const returnToDeckList = async (page: Page) => {
-  await page.getByRole("button", { name: "Open card actions" }).click();
   await page.getByRole("button", { name: "Back to deck list" }).click();
 };
 

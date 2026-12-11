@@ -51,6 +51,8 @@ function DeckViewContainer({ deck }: { deck: Deck }) {
         }}
         showViewMode={model.controls.showViewMode}
         onToggleShowViewMode={model.toggleShowViewMode}
+        showBack={model.controls.showBack}
+        onToggleShowBack={model.toggleShowBack}
         showHelp={model.controls.showHelp}
         showCardDetails={model.controls.showCardDetails}
         showSwipeControls={model.controls.showSwipeButtonList}

@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   toggleViewMode: vi.fn(),
   toggleShowCardDetails: vi.fn(),
   toggleShowViewMode: vi.fn(),
+  toggleShowBack: vi.fn(),
   toggleShowHelp: vi.fn(),
   toggleShowPlaybackControls: vi.fn(),
   toggleShowSkip: vi.fn(),
@@ -61,6 +62,7 @@ vi.mock("@/entities/preference", () => ({
   setDarkMode: mocks.setDarkMode,
   toggleShowCardDetails: mocks.toggleShowCardDetails,
   toggleShowViewMode: mocks.toggleShowViewMode,
+  toggleShowBack: mocks.toggleShowBack,
   toggleShowHelp: mocks.toggleShowHelp,
   toggleShowPlaybackControls: mocks.toggleShowPlaybackControls,
   toggleShowSkip: mocks.toggleShowSkip,
@@ -771,7 +773,6 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     // Given: Prepare `sessionBeforeExit` and any shared test state below.
     renderPage();
     const sessionBeforeExit = getStudySession(deckId);
-    openStudyActions();
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Back to deck list" }));
@@ -828,7 +829,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
     expect(actions).toBeVisible();
-    expect(screen.getByRole("button", { name: "Back to deck list" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back button" })).toBeVisible();
     expect(screen.getByText("not studied yet")).toBeVisible();
   });
 
@@ -839,6 +840,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Help button" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back button" }));
     fireEvent.click(screen.getByRole("button", { name: "Swipe controls" }));
     fireEvent.click(screen.getByRole("button", { name: "Playback controls" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip control" }));
@@ -846,6 +848,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
 
     // Then: Verify the expected result in the assertions below.
     expect(mocks.toggleShowHelp).toHaveBeenCalledOnce();
+    expect(mocks.toggleShowBack).toHaveBeenCalledOnce();
     expect(mocks.toggleShowSwipeButtonList).toHaveBeenCalledOnce();
     expect(mocks.toggleShowPlaybackControls).toHaveBeenCalledOnce();
     expect(mocks.toggleShowSkip).toHaveBeenCalledOnce();

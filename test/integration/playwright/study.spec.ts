@@ -86,7 +86,7 @@ for (const width of [1280, 320, 375]) {
       await expect(page.getByRole("link", { name: "Edit card" })).toHaveCount(0);
       if (width <= 439) await expect(page.locator("[data-study-card-overlay]")).toBeHidden();
       const names = [
-        "Back to deck list",
+        "Back button",
         "Swipe controls",
         "Playback controls",
         "Card details",
@@ -400,7 +400,7 @@ test("PLAYWRIGHT-CARD-PLAYER-35 requests every toolbar action and restores focus
     await widget(page, "toolbar");
     await expect(page.getByRole("button", { name: "Open card actions" })).toHaveAttribute("aria-expanded", "false");
   });
-  await test.step("When: open actions and request back and display toggles", async () => {
+  await test.step("When: open actions and request display toggles", async () => {
     await page.getByRole("button", { name: "Open card actions" }).click();
     await expect(page.getByRole("button", { name: "Close card actions" })).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("button", { name: "Open study help" })).toHaveCount(0);
@@ -408,8 +408,7 @@ test("PLAYWRIGHT-CARD-PLAYER-35 requests every toolbar action and restores focus
       "aria-pressed",
       "true"
     );
-    await page.getByRole("button", { name: "Back to deck list" }).click();
-    for (const name of ["Swipe controls", "Playback controls", "Skip control", "Card details"]) {
+    for (const name of ["Back button", "Swipe controls", "Playback controls", "Skip control", "Card details"]) {
       const button = page.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await button.click();
@@ -417,7 +416,7 @@ test("PLAYWRIGHT-CARD-PLAYER-35 requests every toolbar action and restores focus
     await page.keyboard.press("Escape");
   });
   await test.step("Then: callbacks match the requested actions", async () => {
-    for (const name of ["back", "swipeControls", "playbackControls", "skipControls", "details"])
+    for (const name of ["backShortcut", "swipeControls", "playbackControls", "skipControls", "details"])
       expect(await calls(page, name)).toHaveLength(1);
     await expect(page.getByRole("button", { name: "Open card actions" })).toBeFocused();
     await expect(page.getByRole("button", { name: "Open study help" })).toBeVisible();
@@ -752,7 +751,7 @@ test("PLAYWRIGHT-CARD-PLAYER-26 keeps narrow actions below the back shortcut and
     await page.getByRole("button", { name: "Open card actions" }).click();
   });
   await test.step("Then: actions fit without covering card metadata", async () => {
-    const back = (await page.getByRole("button", { name: "Back to deck list" }).boundingBox())!;
+    const back = (await page.getByRole("button", { name: "Back button" }).boundingBox())!;
     const actions = (await page.getByRole("group", { name: "Card actions" }).boundingBox())!;
     expect(actions.y).toBeGreaterThanOrEqual(back.y + back.height);
     expect(actions.x + actions.width).toBeLessThanOrEqual(320);

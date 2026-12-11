@@ -526,6 +526,11 @@
       },
       "playbackUnavailable": "Playback controls unavailable because the card interval is set to 0",
       "back": "Back to deck list",
+      "backButton": {
+        "label": "Back button",
+        "show": "Show Back button",
+        "hide": "Hide Back button"
+      },
       "actions": {
         "open": "Open card actions",
         "close": "Close card actions",
@@ -600,7 +605,8 @@
         "skipControlsVisible": "Hide the currently visible skip control",
         "skipControlsHidden": "Show the currently hidden skip control",
         "cardDetails": "Show or hide FSRS difficulty and last review",
-        "exit": "Exit without ending the current study session"
+        "exit": "Exit without ending the current study session",
+        "exitHidden": "Open card actions (…) to show the hidden Back button"
       }
     }
   },
