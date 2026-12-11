@@ -7,6 +7,7 @@ import {
   toggleShowHelp,
   toggleShowCardDetails,
   toggleShowPlaybackControls,
+  toggleShowBackButton,
   toggleShowSkip,
   toggleShowSwipeButtonList,
 } from "@/entities/preference";
@@ -56,6 +57,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
     toggleShowHelp,
     toggleShowCardDetails,
     toggleShowPlaybackControls,
+    toggleShowBackButton,
     toggleShowSkip,
     toggleShowSwipeButtonList,
     query,

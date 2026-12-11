@@ -42,6 +42,8 @@ type ControlPreferences = {
   showBackTextSwipeOverlays: boolean;
   /** Whether the skip control is visible. */
   showSkip: boolean;
+  /** Whether the Study Session back button is visible. */
+  showBackButton: boolean;
   /** Action triggered by an upward Card swipe. */
   cardSwipeUp: SwipeAction;
   /** Action triggered by a downward Card swipe. */

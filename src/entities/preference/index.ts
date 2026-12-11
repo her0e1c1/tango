@@ -6,6 +6,7 @@ export {
   toggleShowEditLink,
   toggleShowHelp,
   toggleShowPlaybackControls,
+  toggleShowBackButton,
   toggleShowSkip,
   toggleShowSwipeButtonList,
   toggleShowViewMode,

@@ -99,6 +99,8 @@ export interface CardPlayerProps {
   onSwipeRight?: () => void;
   onSwipeDown?: () => void;
   onBack: () => void;
+  showBackButton?: boolean;
+  onToggleShowBackButton?: () => void;
   onFrontClick?: () => void;
   onAnswerClick?: () => void;
   onToggleCardDetails: () => void;
@@ -119,6 +121,8 @@ const toolbarButtonClass = cx(
 );
 
 interface StudyModeActionsProps {
+  showBackButton: boolean | undefined;
+  onToggleShowBackButton: (() => void) | undefined;
   showCardDetails: boolean;
   showSwipeControls: boolean;
   showPlaybackControls: boolean;
@@ -164,6 +168,23 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
+      {props.onToggleShowBackButton !== undefined ? (
+        <button
+          type="button"
+          aria-label={t("studySession.toolbar.backButton.label")}
+          aria-pressed={props.showBackButton !== false}
+          title={t(
+            props.showBackButton === false
+              ? "studySession.toolbar.backButton.show"
+              : "studySession.toolbar.backButton.hide"
+          )}
+          className={toolbarButtonClass}
+          onClick={props.onToggleShowBackButton}
+          onKeyDown={props.onEscape}
+        >
+          <AiOutlineLeft aria-hidden="true" className="text-xl" />
+        </button>
+      ) : null}
       <button
         type="button"
         aria-label={t("studySession.toolbar.swipeControls.label")}
@@ -244,6 +265,8 @@ interface StudyToolbarProps {
   onToggleOpen: () => void;
   onToggleCardDetails: () => void;
   onBack: () => void;
+  showBackButton?: boolean;
+  onToggleShowBackButton?: () => void;
   onToggleSwipeControls: () => void;
   onTogglePlaybackControls: () => void;
   onToggleSkipControls?: () => void;
@@ -343,6 +366,33 @@ const ToolbarEditLink = (
   );
 };
 
+const ToolbarBack = ({
+  visible,
+  onBack,
+  onEscape,
+}: {
+  visible: boolean;
+  onBack: () => void;
+  onEscape: React.KeyboardEventHandler<HTMLButtonElement>;
+}) => {
+  const { t } = useTranslation();
+  if (!visible) return null;
+  return (
+    <button
+      type="button"
+      aria-label={t("studySession.toolbar.back")}
+      className={cx(
+        toolbarButtonClass,
+        "absolute left-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] top-0"
+      )}
+      onClick={onBack}
+      onKeyDown={onEscape}
+    >
+      <AiOutlineLeft aria-hidden="true" className="text-xl" />
+    </button>
+  );
+};
+
 const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...props }) => {
   const { t } = useTranslation();
   const actionsId = React.useId();
@@ -366,18 +416,7 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
           : "absolute inset-x-0 top-[var(--study-toolbar-top)] h-touch"
       )}
     >
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.back")}
-        className={cx(
-          toolbarButtonClass,
-          "absolute left-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] top-0"
-        )}
-        onClick={props.onBack}
-        onKeyDown={closeOnEscape}
-      >
-        <AiOutlineLeft aria-hidden="true" className="text-xl" />
-      </button>
+      <ToolbarBack visible={props.showBackButton !== false} onBack={props.onBack} onEscape={closeOnEscape} />
       <div
         data-testid="toolbar-shortcuts"
         className="absolute right-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] top-0 flex flex-row-reverse items-center gap-1"
@@ -431,11 +470,13 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
             props.viewMode
               ? "px-shell-gutter pt-[calc(var(--spacing-touch)+0.25rem)]"
               : props.editLink === undefined
-                ? "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[419px]:absolute max-[419px]:inset-x-0 max-[419px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[419px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
+                ? "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[479px]:absolute max-[479px]:inset-x-0 max-[479px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[479px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
                 : "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*4+1rem)] max-[499px]:absolute max-[499px]:inset-x-0 max-[499px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[499px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
           )}
         >
           <StudyModeActions
+            showBackButton={props.showBackButton}
+            onToggleShowBackButton={props.onToggleShowBackButton}
             showCardDetails={props.showCardDetails}
             showSwipeControls={props.showSwipeControls}
             showPlaybackControls={props.showPlaybackControls}
@@ -571,7 +612,7 @@ const CardContent: React.FC<{
             data-study-card-overlay=""
             className={cx(
               "absolute inset-x-0 top-[var(--study-card-top)] h-touch",
-              hideCardOverlayOnNarrowScreen && (hasEditLink ? "max-[499px]:hidden" : "max-[419px]:hidden")
+              hideCardOverlayOnNarrowScreen && (hasEditLink ? "max-[499px]:hidden" : "max-[479px]:hidden")
             )}
           >
             {cardOverlaySlot}
@@ -664,7 +705,7 @@ function getReadingSurface(
       toolbar.actionsOpen &&
         (toolbar.hasEditLink
           ? "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]"
-          : "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]")
+          : "max-[479px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]")
     ),
   };
 }

@@ -33,7 +33,7 @@ export const useStudyQuery = (deckId: string) => {
     showSwipeButtonList: preferences.controls.showSwipeButtonList,
     showBackTextSwipeOverlays: preferences.controls.showBackTextSwipeOverlays,
     showSkip: preferences.controls.showSkip,
-    // Show answer joins the dock only beside another control, so turning every control off still removes the dock.
+    showBackButton: preferences.controls.showBackButton,
     hasDockControls:
       preferences.controls.showSwipeButtonList ||
       preferences.controls.showSkip ||

@@ -8,6 +8,7 @@ import type { SettingsFormValues } from "../model/queries/getSettingsFormValues"
 import { Select, SettingsRow, SettingsSection, Slider, Switch } from "@/shared/ui/forms";
 
 const repositoryUrl = "https://github.com/her0e1c1/tango";
+const descriptionId = (inputId: string) => `${inputId}-description`;
 
 export interface SettingsFormProps {
   form: UseFormReturn<SettingsFormValues>;
@@ -18,6 +19,117 @@ export interface SettingsFormProps {
   version?: string;
   commitHash?: string;
 }
+
+const AppearanceSettings = ({ form }: { form: UseFormReturn<SettingsFormValues> }) => {
+  const { t } = useTranslation();
+  const idPrefix = useId();
+  const inputIds = {
+    showSwipeButtonList: `${idPrefix}-show-swipe-controls`,
+    showBackTextSwipeOverlays: `${idPrefix}-show-back-text-swipe-overlays`,
+    showPlaybackControls: `${idPrefix}-show-playback-controls`,
+    showCardDetails: `${idPrefix}-show-card-details`,
+    showSwipeFeedback: `${idPrefix}-show-swipe-feedback`,
+    showSkip: `${idPrefix}-show-skip`,
+    showBackButton: `${idPrefix}-show-back-button`,
+    darkMode: `${idPrefix}-dark-mode`,
+  };
+  return (
+    <SettingsSection
+      title={t("settings.appearance.title")}
+      description={t("settings.appearance.description")}
+      icon={<AiOutlineEye />}
+    >
+      <SettingsRow
+        inputId={inputIds.showSwipeButtonList}
+        label={t("settings.appearance.showSwipeControls.label")}
+        description={t("settings.appearance.showSwipeControls.help")}
+      >
+        <Switch
+          {...form.register("controls.showSwipeButtonList")}
+          id={inputIds.showSwipeButtonList}
+          aria-describedby={descriptionId(inputIds.showSwipeButtonList)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showBackTextSwipeOverlays}
+        label={t("settings.appearance.showBackTextSwipeOverlays.label")}
+        description={t("settings.appearance.showBackTextSwipeOverlays.help")}
+      >
+        <Switch
+          {...form.register("controls.showBackTextSwipeOverlays")}
+          id={inputIds.showBackTextSwipeOverlays}
+          aria-describedby={descriptionId(inputIds.showBackTextSwipeOverlays)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showPlaybackControls}
+        label={t("settings.appearance.showPlaybackControls.label")}
+        description={t("settings.appearance.showPlaybackControls.help")}
+      >
+        <Switch
+          {...form.register("controls.showPlaybackControls")}
+          id={inputIds.showPlaybackControls}
+          aria-describedby={descriptionId(inputIds.showPlaybackControls)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showCardDetails}
+        label={t("settings.appearance.showCardDetails.label")}
+        description={t("settings.appearance.showCardDetails.help")}
+      >
+        <Switch
+          {...form.register("controls.showCardDetails")}
+          id={inputIds.showCardDetails}
+          aria-describedby={descriptionId(inputIds.showCardDetails)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showSwipeFeedback}
+        label={t("settings.appearance.showSwipeFeedback.label")}
+        description={t("settings.appearance.showSwipeFeedback.help")}
+      >
+        <Switch
+          {...form.register("appearance.showSwipeFeedback")}
+          id={inputIds.showSwipeFeedback}
+          aria-describedby={descriptionId(inputIds.showSwipeFeedback)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showSkip}
+        label={t("settings.appearance.showSkip.label")}
+        description={t("settings.appearance.showSkip.help")}
+      >
+        <Switch
+          {...form.register("controls.showSkip")}
+          id={inputIds.showSkip}
+          aria-describedby={descriptionId(inputIds.showSkip)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.showBackButton}
+        label={t("settings.appearance.showBackButton.label")}
+        description={t("settings.appearance.showBackButton.help")}
+      >
+        <Switch
+          {...form.register("controls.showBackButton")}
+          id={inputIds.showBackButton}
+          aria-describedby={descriptionId(inputIds.showBackButton)}
+        />
+      </SettingsRow>
+      <SettingsRow
+        inputId={inputIds.darkMode}
+        label={t("settings.appearance.darkMode.label")}
+        description={t("settings.appearance.darkMode.help")}
+      >
+        <Switch
+          {...form.register("appearance.darkMode")}
+          id={inputIds.darkMode}
+          aria-describedby={descriptionId(inputIds.darkMode)}
+        />
+      </SettingsRow>
+    </SettingsSection>
+  );
+};
 
 export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
   const { t } = useTranslation();
@@ -36,13 +148,6 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
   const idPrefix = useId();
   const inputIds = {
     language: `${idPrefix}-language`,
-    showSwipeButtonList: `${idPrefix}-show-swipe-controls`,
-    showBackTextSwipeOverlays: `${idPrefix}-show-back-text-swipe-overlays`,
-    showPlaybackControls: `${idPrefix}-show-playback-controls`,
-    showCardDetails: `${idPrefix}-show-card-details`,
-    showSwipeFeedback: `${idPrefix}-show-swipe-feedback`,
-    showSkip: `${idPrefix}-show-skip`,
-    darkMode: `${idPrefix}-dark-mode`,
     shuffled: `${idPrefix}-shuffle-cards`,
     maxNumberOfCardsToLearn: `${idPrefix}-maximum-cards`,
     useCardInterval: `${idPrefix}-use-card-interval`,
@@ -50,12 +155,6 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
     cardInterval: `${idPrefix}-autoplay-interval`,
   };
   const advancedHeadingId = `${idPrefix}-advanced-heading`;
-  /**
-   * Builds the stable HTML identifier used by a field's explanatory text.
-   * Inputs can reference this identifier with `aria-describedby` so assistive technology reads the
-   * description.
-   */
-  const descriptionId = (inputId: string) => `${inputId}-description`;
 
   return (
     <section className="mx-auto flex w-full max-w-reading flex-col gap-4 text-ink">
@@ -87,89 +186,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           </SettingsRow>
         </SettingsSection>
 
-        <SettingsSection
-          title={t("settings.appearance.title")}
-          description={t("settings.appearance.description")}
-          icon={<AiOutlineEye />}
-        >
-          <SettingsRow
-            inputId={inputIds.showSwipeButtonList}
-            label={t("settings.appearance.showSwipeControls.label")}
-            description={t("settings.appearance.showSwipeControls.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showSwipeButtonList")}
-              id={inputIds.showSwipeButtonList}
-              aria-describedby={descriptionId(inputIds.showSwipeButtonList)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showBackTextSwipeOverlays}
-            label={t("settings.appearance.showBackTextSwipeOverlays.label")}
-            description={t("settings.appearance.showBackTextSwipeOverlays.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showBackTextSwipeOverlays")}
-              id={inputIds.showBackTextSwipeOverlays}
-              aria-describedby={descriptionId(inputIds.showBackTextSwipeOverlays)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showPlaybackControls}
-            label={t("settings.appearance.showPlaybackControls.label")}
-            description={t("settings.appearance.showPlaybackControls.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showPlaybackControls")}
-              id={inputIds.showPlaybackControls}
-              aria-describedby={descriptionId(inputIds.showPlaybackControls)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showCardDetails}
-            label={t("settings.appearance.showCardDetails.label")}
-            description={t("settings.appearance.showCardDetails.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showCardDetails")}
-              id={inputIds.showCardDetails}
-              aria-describedby={descriptionId(inputIds.showCardDetails)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showSwipeFeedback}
-            label={t("settings.appearance.showSwipeFeedback.label")}
-            description={t("settings.appearance.showSwipeFeedback.help")}
-          >
-            <Switch
-              {...props.form.register("appearance.showSwipeFeedback")}
-              id={inputIds.showSwipeFeedback}
-              aria-describedby={descriptionId(inputIds.showSwipeFeedback)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showSkip}
-            label={t("settings.appearance.showSkip.label")}
-            description={t("settings.appearance.showSkip.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showSkip")}
-              id={inputIds.showSkip}
-              aria-describedby={descriptionId(inputIds.showSkip)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.darkMode}
-            label={t("settings.appearance.darkMode.label")}
-            description={t("settings.appearance.darkMode.help")}
-          >
-            <Switch
-              {...props.form.register("appearance.darkMode")}
-              id={inputIds.darkMode}
-              aria-describedby={descriptionId(inputIds.darkMode)}
-            />
-          </SettingsRow>
-        </SettingsSection>
+        <AppearanceSettings form={props.form} />
 
         <SettingsSection
           title={t("settings.study.title")}

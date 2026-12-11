@@ -84,6 +84,7 @@
 | PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める](#playwright-study-session-58) |
 | PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
 | PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
+| PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [戻るボタンを左上のまま表示切替し設定を保持する](#playwright-study-session-61) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1667,3 +1668,27 @@ When:
 Then:
 
 - 自動再生が始まり、一時停止の操作を押された状態で表示する。回答を記録しない。
+
+<a id="playwright-study-session-61"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-61 戻るボタンを左上のまま表示切替し設定を保持する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習中の Card の表面を表示し、戻るボタンは初期状態で左上に表示されている。幅390pxと1280pxで確認する。
+
+When:
+
+- 「…」を開き、戻るボタンの表示を OFF にして操作を閉じる。
+- 学習画面を再読み込みし、「…」から表示を ON に戻す。
+- 設定画面でも表示を OFF にし、学習画面を開く。
+
+Then:
+
+- OFF では戻る操作が表示されず、再読み込み後も非表示を保持する。
+- ON に戻した場合は元の左上の位置に表示され、デッキ一覧へ戻る操作を行える。
+- 設定画面からの変更も学習画面に反映される。

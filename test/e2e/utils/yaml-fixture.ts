@@ -83,6 +83,7 @@ export interface FixturePreferences {
     showCardDetails: boolean;
     showBackTextSwipeOverlays: boolean;
     showSkip: boolean;
+    showBackButton: boolean;
     cardSwipeUp: SwipeAction;
     cardSwipeDown: SwipeAction;
     cardSwipeLeft: SwipeAction;
@@ -236,6 +237,7 @@ const preferencesSchema = z.strictObject({
       showCardDetails: z.boolean().optional(),
       showBackTextSwipeOverlays: z.boolean().optional(),
       showSkip: z.boolean().optional(),
+      showBackButton: z.boolean().optional(),
       cardSwipeUp: swipeActionSchema.optional(),
       cardSwipeDown: swipeActionSchema.optional(),
       cardSwipeLeft: swipeActionSchema.optional(),
@@ -608,6 +610,7 @@ const fixturePreferenceDefaults: FixturePreferences = {
     showCardDetails: true,
     showBackTextSwipeOverlays: false,
     showSkip: true,
+    showBackButton: true,
     cardSwipeUp: "RateEasy",
     cardSwipeDown: "RateHard",
     cardSwipeLeft: "RateAgain",

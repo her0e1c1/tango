@@ -546,6 +546,11 @@
         "show": "Show playback controls",
         "hide": "Hide playback controls"
       },
+      "backButton": {
+        "label": "Back button",
+        "show": "Show back button",
+        "hide": "Hide back button"
+      },
       "skipControls": {
         "label": "Skip control",
         "show": "Show skip control",
@@ -600,6 +605,7 @@
         "skipControlsVisible": "Hide the currently visible skip control",
         "skipControlsHidden": "Show the currently hidden skip control",
         "cardDetails": "Show or hide FSRS difficulty and last review",
+        "exitHidden": "Show the hidden back button from card actions",
         "exit": "Exit without ending the current study session"
       }
     }
@@ -747,6 +753,10 @@
       "showSwipeFeedback": {
         "label": "Show swipe feedback",
         "help": "Confirm each study action on screen"
+      },
+      "showBackButton": {
+        "label": "Show back button",
+        "help": "Display the back button at the top left of the study page"
       },
       "showSkip": {
         "label": "Show skip control",

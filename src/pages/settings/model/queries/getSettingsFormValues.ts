@@ -5,7 +5,12 @@ export interface SettingsFormValues {
   appearance: Pick<Preferences["appearance"], "darkMode" | "showSwipeFeedback">;
   controls: Pick<
     Preferences["controls"],
-    "showSwipeButtonList" | "showBackTextSwipeOverlays" | "showPlaybackControls" | "showCardDetails" | "showSkip"
+    | "showSwipeButtonList"
+    | "showBackTextSwipeOverlays"
+    | "showPlaybackControls"
+    | "showCardDetails"
+    | "showSkip"
+    | "showBackButton"
   >;
   study: Pick<
     Preferences["study"],
@@ -26,6 +31,7 @@ export function getSettingsFormValues(preferences: Preferences): SettingsFormVal
       showPlaybackControls: preferences.controls.showPlaybackControls,
       showCardDetails: preferences.controls.showCardDetails,
       showSkip: preferences.controls.showSkip,
+      showBackButton: preferences.controls.showBackButton,
     },
     study: {
       shuffled: preferences.study.shuffled,

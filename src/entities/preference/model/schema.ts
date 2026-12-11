@@ -31,6 +31,7 @@ const DEFAULT_CONTROLS = {
   showCardDetails: true,
   showBackTextSwipeOverlays: false,
   showSkip: true,
+  showBackButton: true,
   cardSwipeUp: "RateEasy" as const,
   cardSwipeDown: "RateHard" as const,
   cardSwipeLeft: "RateAgain" as const,
@@ -115,6 +116,7 @@ const controlPreferencesSchema = z
     showBackTextSwipeOverlays: z.boolean().catch(DEFAULT_CONTROLS.showBackTextSwipeOverlays),
     /** Whether the skip control is visible. */
     showSkip: z.boolean().catch(DEFAULT_CONTROLS.showSkip),
+    showBackButton: z.boolean().catch(DEFAULT_CONTROLS.showBackButton),
     /** Action triggered by an upward Card swipe. */
     cardSwipeUp: swipeActionSchema.catch(DEFAULT_CONTROLS.cardSwipeUp),
     /** Action triggered by a downward Card swipe. */

@@ -3627,3 +3627,66 @@ test.describe("Native global error handling", () => {
     });
   });
 });
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`PLAYWRIGHT-STUDY-SESSION-61 hides and restores the study back button at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-back-text-long", false);
+    const studyPath = `/deck/${fixture.deck().id}/study`;
+    const back = page.getByRole("button", { name: "Back to deck list", exact: true });
+    const toggle = page.getByRole("button", { name: "Back button", exact: true });
+    const openActions = page.getByRole("button", { name: "Open card actions" });
+    const closeActions = page.getByRole("button", { name: "Close card actions" });
+    let initialPosition: Awaited<ReturnType<Locator["boundingBox"]>>;
+
+    await test.step("Given: a study session with its back button visible", async () => {
+      await page.setViewportSize(viewport);
+      await fixture.apply(page);
+      await goto(page, studyPath);
+      await expect(back).toBeVisible();
+      initialPosition = await back.boundingBox();
+      expect(initialPosition).not.toBeNull();
+    });
+    await test.step("When: hide the back button in card actions", async () => {
+      await openActions.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await closeActions.click();
+    });
+    await test.step("Then: the back button stays hidden after reloading", async () => {
+      await expect(back).toHaveCount(0);
+      await reload(page);
+      await expect(back).toHaveCount(0);
+      await expect(openActions).toBeVisible();
+    });
+    await test.step("When: restore the back button in card actions", async () => {
+      await openActions.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await toggle.click();
+      await closeActions.click();
+    });
+    await test.step("Then: the restored back button occupies the original position and navigates", async () => {
+      await expect(back).toBeVisible();
+      expect(await back.boundingBox()).toEqual(initialPosition);
+      await back.click();
+      await expect(page).not.toHaveURL(new RegExp(`${studyPath}$`, "u"));
+    });
+    await test.step("When: hide the back button through Settings and open Study", async () => {
+      await goto(page, "/settings");
+      const setting = page.getByRole("checkbox", { name: "Show back button", exact: true });
+      await expect(setting).toBeChecked();
+      await setting.locator("xpath=parent::label").click();
+      await expect(setting).not.toBeChecked();
+      await goto(page, studyPath);
+    });
+    await test.step("Then: Study respects the setting", async () => {
+      await expect(openActions).toBeVisible();
+      await expect(back).toHaveCount(0);
+    });
+  });
+}

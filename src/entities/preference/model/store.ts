@@ -85,6 +85,10 @@ export const toggleShowPlaybackControls = (): void => {
   updatePreferences({ controls: { showPlaybackControls: !getPreferences().controls.showPlaybackControls } });
 };
 
+export const toggleShowBackButton = (): void => {
+  updatePreferences({ controls: { showBackButton: !getPreferences().controls.showBackButton } });
+};
+
 export const toggleShowSkip = (): void => {
   updatePreferences({ controls: { showSkip: !getPreferences().controls.showSkip } });
 };

@@ -38,6 +38,7 @@ const mocks = vi.hoisted(() => ({
   toggleShowHelp: vi.fn(),
   toggleShowPlaybackControls: vi.fn(),
   toggleShowSkip: vi.fn(),
+  toggleShowBackButton: vi.fn(),
   toggleShowSwipeButtonList: vi.fn(),
 }));
 
@@ -64,6 +65,7 @@ vi.mock("@/entities/preference", () => ({
   toggleShowHelp: mocks.toggleShowHelp,
   toggleShowPlaybackControls: mocks.toggleShowPlaybackControls,
   toggleShowSkip: mocks.toggleShowSkip,
+  toggleShowBackButton: mocks.toggleShowBackButton,
   toggleShowSwipeButtonList: mocks.toggleShowSwipeButtonList,
 }));
 vi.mock("@/entities/study-session", async (importOriginal) => {
@@ -151,6 +153,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     mocks.toggleShowHelp.mockReset();
     mocks.toggleShowPlaybackControls.mockReset();
     mocks.toggleShowSkip.mockReset();
+    mocks.toggleShowBackButton.mockReset();
     mocks.toggleShowSwipeButtonList.mockReset();
     await createDeck("user-id", deck);
     await createCard("user-id", firstCard);
@@ -829,6 +832,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
     expect(actions).toBeVisible();
     expect(screen.getByRole("button", { name: "Back to deck list" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back button" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("not studied yet")).toBeVisible();
   });
 
@@ -842,6 +846,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     fireEvent.click(screen.getByRole("button", { name: "Swipe controls" }));
     fireEvent.click(screen.getByRole("button", { name: "Playback controls" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip control" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back button" }));
     fireEvent.click(screen.getByRole("button", { name: "Card details" }));
 
     // Then: Verify the expected result in the assertions below.
@@ -849,6 +854,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(mocks.toggleShowSwipeButtonList).toHaveBeenCalledOnce();
     expect(mocks.toggleShowPlaybackControls).toHaveBeenCalledOnce();
     expect(mocks.toggleShowSkip).toHaveBeenCalledOnce();
+    expect(mocks.toggleShowBackButton).toHaveBeenCalledOnce();
     expect(mocks.toggleShowCardDetails).toHaveBeenCalledOnce();
   });
 

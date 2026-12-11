@@ -146,6 +146,7 @@ const createControls = (
   showCardDetails: controls?.showCardDetails ?? flat?.showCardDetails ?? true,
   showBackTextSwipeOverlays: controls?.showBackTextSwipeOverlays ?? flat?.showBackTextSwipeOverlays ?? false,
   showSkip: controls?.showSkip ?? flat?.showSkip ?? true,
+  showBackButton: controls?.showBackButton ?? true,
   cardSwipeUp: controls?.cardSwipeUp ?? flat?.cardSwipeUp ?? "RateEasy",
   cardSwipeDown: controls?.cardSwipeDown ?? flat?.cardSwipeDown ?? "RateHard",
   cardSwipeLeft: controls?.cardSwipeLeft ?? flat?.cardSwipeLeft ?? "RateAgain",

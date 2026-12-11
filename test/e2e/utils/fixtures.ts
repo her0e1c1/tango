@@ -270,6 +270,7 @@ const e2eConfig: E2EConfig = {
     showCardDetails: true,
     showBackTextSwipeOverlays: false,
     showSkip: true,
+    showBackButton: true,
     cardSwipeUp: "RateEasy",
     cardSwipeDown: "RateHard",
     cardSwipeLeft: "RateAgain",

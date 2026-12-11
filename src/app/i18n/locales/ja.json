@@ -546,6 +546,11 @@
         "show": "再生コントロールを表示",
         "hide": "再生コントロールを非表示"
       },
+      "backButton": {
+        "label": "戻るボタン",
+        "show": "戻るボタンを表示",
+        "hide": "戻るボタンを非表示"
+      },
       "skipControls": {
         "label": "スキップ操作",
         "show": "スキップ操作を表示",
@@ -600,6 +605,7 @@
         "skipControlsVisible": "表示中のスキップ操作ボタンを隠す",
         "skipControlsHidden": "非表示のスキップ操作ボタンを表示する",
         "cardDetails": "FSRS の難易度と最終評価日を表示または非表示にする",
+        "exitHidden": "「…」から非表示の戻るボタンを表示する",
         "exit": "現在の学習セッションを終了せずに画面を離れる"
       }
     }
@@ -747,6 +753,10 @@
       "showSwipeFeedback": {
         "label": "スワイプ結果を表示",
         "help": "学習操作の結果を画面上で確認します"
+      },
+      "showBackButton": {
+        "label": "戻るボタンを表示",
+        "help": "学習ページの左上に戻るボタンを表示します"
       },
       "showSkip": {
         "label": "スキップ操作を表示",
