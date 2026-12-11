@@ -263,6 +263,7 @@ const e2eConfig: E2EConfig = {
   controls: {
     viewMode: false,
     showViewMode: true,
+    showBack: true,
     showHelp: true,
     showEditLink: true,
     showSwipeButtonList: true,

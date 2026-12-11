@@ -28,6 +28,8 @@ type ControlPreferences = {
   viewMode: boolean;
   /** Whether the view-mode control is visible. */
   showViewMode: boolean;
+  /** Whether the Back button is visible. */
+  showBack: boolean;
   /** Whether the help control is visible. */
   showHelp: boolean;
   /** Whether the Card edit link is visible. */

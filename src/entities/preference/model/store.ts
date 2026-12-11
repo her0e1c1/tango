@@ -63,6 +63,10 @@ export function toggleShowViewMode(): void {
   updatePreferences({ controls: { showViewMode: !getPreferences().controls.showViewMode } });
 }
 
+export function toggleShowBack(): void {
+  updatePreferences({ controls: { showBack: !getPreferences().controls.showBack } });
+}
+
 export function toggleViewMode(): void {
   updatePreferences({ controls: { viewMode: !getPreferences().controls.viewMode } });
 }

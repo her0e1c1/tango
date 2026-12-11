@@ -24,6 +24,7 @@ const DEFAULT_STUDY = {
 const DEFAULT_CONTROLS = {
   viewMode: false,
   showViewMode: true,
+  showBack: true,
   showHelp: true,
   showEditLink: true,
   showSwipeButtonList: true,
@@ -101,6 +102,8 @@ const controlPreferencesSchema = z
     viewMode: z.boolean().catch(DEFAULT_CONTROLS.viewMode),
     /** Whether the view-mode control is visible. */
     showViewMode: z.boolean().catch(DEFAULT_CONTROLS.showViewMode),
+    /** Whether the Back button is visible. */
+    showBack: z.boolean().catch(DEFAULT_CONTROLS.showBack),
     /** Whether the help control is visible. */
     showHelp: z.boolean().catch(DEFAULT_CONTROLS.showHelp),
     /** Whether the Card edit link is visible. */
