@@ -3381,7 +3381,6 @@ test.describe("settings study conditions", () => {
         return { continuedPosition, deckBeforeSettings, cardsBeforeSettings };
       });
     await test.step("When: Leave study and open autoplay settings", async () => {
-      await page.getByRole("button", { name: "Open card actions", exact: true }).click();
       await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
       await page.getByRole("button", { name: "Open settings", exact: true }).click();
     });
