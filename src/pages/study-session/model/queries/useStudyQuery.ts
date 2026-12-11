@@ -12,6 +12,7 @@ export const useStudyQuery = (deckId: string) => {
   const hasCards = useHasCards();
   const deck = useDeck(deckId);
   const preferences = usePreferences();
+  const { controls } = preferences;
   const session = useStudySession(deckId);
   const remoteLoading = useRemoteStudySessionsLoading();
   const sessionState =
@@ -22,23 +23,21 @@ export const useStudyQuery = (deckId: string) => {
   const query = {
     cards,
     sessionState,
-    swipeActions: preferences.controls,
-    showViewMode: preferences.controls.showViewMode,
-    showBack: preferences.controls.showBack,
-    showHelp: preferences.controls.showHelp,
-    viewMode: preferences.controls.viewMode,
+    swipeActions: controls,
+    showViewMode: controls.showViewMode,
+    showBack: controls.showBack,
+    showHelp: controls.showHelp,
+    viewMode: controls.viewMode,
     playbackControlsAvailable,
     useCardInterval: preferences.study.useCardInterval,
-    showCardDetails: preferences.controls.showCardDetails,
-    showPlaybackControls: preferences.controls.showPlaybackControls,
-    showSwipeButtonList: preferences.controls.showSwipeButtonList,
-    showBackTextSwipeOverlays: preferences.controls.showBackTextSwipeOverlays,
-    showSkip: preferences.controls.showSkip,
+    showCardDetails: controls.showCardDetails,
+    showPlaybackControls: controls.showPlaybackControls,
+    showSwipeButtonList: controls.showSwipeButtonList,
+    showBackTextSwipeOverlays: controls.showBackTextSwipeOverlays,
+    showSkip: controls.showSkip,
     // Show answer joins the dock only beside another control, so turning every control off still removes the dock.
     hasDockControls:
-      preferences.controls.showSwipeButtonList ||
-      preferences.controls.showSkip ||
-      (preferences.controls.showPlaybackControls && playbackControlsAvailable),
+      controls.showSwipeButtonList || controls.showSkip || (controls.showPlaybackControls && playbackControlsAvailable),
     helpRows: buildCardPlayerHelpRows(preferences),
   };
   if (deck == null || sessionState.status !== "studying")
