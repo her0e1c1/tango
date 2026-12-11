@@ -363,6 +363,49 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  test("PLAYWRIGHT-STUDY-SESSION-61 hides and restores the Back button through card actions", async ({ page }) => {
+    const fixture = createFixture("study-session-help", false);
+    const back = page.getByRole("button", { name: "Back to deck list", exact: true });
+    const backToggle = page.getByRole("button", { name: "Back button", exact: true });
+
+    const { initialBounds } = await test.step("Given: Study shows the Back button at the top left", async () => {
+      await fixture.apply(page);
+      await goto(page, `/deck/${fixture.deck().id}/study`);
+      await expect(back).toBeVisible();
+      const initialBounds = await back.boundingBox();
+      if (initialBounds === null) throw new Error("Missing Back bounds");
+      expect(initialBounds.x).toBeLessThan((page.viewportSize()?.width ?? 0) / 2);
+      return { initialBounds };
+    });
+    await test.step("When: Hide the Back button through card actions and close them", async () => {
+      await page.getByRole("button", { name: "Open card actions" }).click();
+      await expect(backToggle).toHaveAttribute("aria-pressed", "true");
+      expect(await backToggle.boundingBox()).toEqual(initialBounds);
+      await backToggle.click();
+      await expect(backToggle).toHaveAttribute("aria-pressed", "false");
+      await page.getByRole("button", { name: "Close card actions" }).click();
+    });
+    await test.step("Then: The Back button is removed while the card actions remain", async () => {
+      await expect(back).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Open card actions" })).toBeVisible();
+    });
+    await test.step("When: Show the Back button again through card actions and close them", async () => {
+      await page.getByRole("button", { name: "Open card actions" }).click();
+      await backToggle.click();
+      await page.getByRole("button", { name: "Close card actions" }).click();
+    });
+    await test.step("Then: The Back button returns at the top left", async () => {
+      await expect(back).toBeVisible();
+      expect(await back.boundingBox()).toEqual(initialBounds);
+    });
+    await test.step("When: Choose the Back button", async () => {
+      await back.click();
+    });
+    await test.step("Then: The deck list opens", async () => {
+      await expect(page).toHaveURL(/\/$/);
+    });
+  });
+
   const enterViewMode = async (page: Page) => {
     await page.getByRole("button", { name: "View mode", exact: true }).click();
   };

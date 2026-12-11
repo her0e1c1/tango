@@ -84,6 +84,7 @@
 | PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める](#playwright-study-session-58) |
 | PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
 | PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
+| PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [戻るボタンの表示を切り替える](#playwright-study-session-61) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1667,3 +1668,27 @@ When:
 Then:
 
 - 自動再生が始まり、一時停止の操作を押された状態で表示する。回答を記録しない。
+
+<a id="playwright-study-session-61"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-61 戻るボタンの表示を切り替える
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習画面の左上に戻るボタンを表示している。
+
+When:
+
+- 「…」を開き、同じ位置に表示される戻るボタンの表示切り替えを OFF にしてから「…」を閉じる。
+- 「…」を開いて戻るボタンの表示切り替えを ON にし、「…」を閉じる。
+- 戻るボタンを選択する。
+
+Then:
+
+- 「…」を開いている間、戻るボタンは同じ左上の位置で表示切り替えとして表示され、押された状態が現在の表示設定を示す。
+- OFF にして「…」を閉じると戻るボタンは表示されず、「…」は表示されたままである。
+- ON に戻すと戻るボタンは元の左上の位置に表示され、選択するとデッキ一覧へ戻る。
