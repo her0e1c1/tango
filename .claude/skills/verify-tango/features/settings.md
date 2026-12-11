@@ -36,6 +36,13 @@ Preconditions: baseline with default preferences.
 At 1280×800, scroll the **Application shell** region to the bottom.
 Verify that the **Advanced** heading is in the viewport and the document scroll height equals the viewport height.
 
+## Check control contrast in both themes
+
+Open Settings with **Show back text swipe overlays** unchecked. Use the
+[`PLAYWRIGHT-SETTINGS-19` recipe](../../../../test/integration/playwright/app.spec.ts) to measure the **Language** select,
+the **Maximum cards** slider track, and the off switch track and thumb. Each reaches a contrast ratio of at least 3:1
+against its background. Toggle **Dark mode**, wait for the new colors to settle, and repeat. Restore the original theme.
+
 ## Gotchas
 
 - Click the checkbox's parent label; the input itself is visually hidden.
