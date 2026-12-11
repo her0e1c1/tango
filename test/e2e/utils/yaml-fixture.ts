@@ -76,6 +76,7 @@ export interface FixturePreferences {
   controls: {
     viewMode: boolean;
     showViewMode: boolean;
+    showBack: boolean;
     showHelp: boolean;
     showEditLink: boolean;
     showSwipeButtonList: boolean;
@@ -229,6 +230,7 @@ const preferencesSchema = z.strictObject({
     .strictObject({
       viewMode: z.boolean().optional(),
       showViewMode: z.boolean().optional(),
+      showBack: z.boolean().optional(),
       showHelp: z.boolean().optional(),
       showEditLink: z.boolean().optional(),
       showSwipeButtonList: z.boolean().optional(),
@@ -601,6 +603,7 @@ const fixturePreferenceDefaults: FixturePreferences = {
   controls: {
     viewMode: false,
     showViewMode: true,
+    showBack: true,
     showHelp: true,
     showEditLink: true,
     showSwipeButtonList: true,

@@ -788,7 +788,7 @@ Given:
 
 When:
 
-- 操作一覧を開き、戻る、方向・再生・Skip・Card 詳細の各表示設定を選び、Escape で閉じる。
+- 操作一覧を開き、戻る・方向・再生・Skip・Card 詳細の各表示設定を選び、Escape で閉じる。
 
 Then:
 

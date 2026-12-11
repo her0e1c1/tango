@@ -2,6 +2,7 @@ export { usePreferences } from "./model/hooks";
 export {
   getPreferences,
   setDarkMode,
+  toggleShowBack,
   toggleShowCardDetails,
   toggleShowEditLink,
   toggleShowHelp,

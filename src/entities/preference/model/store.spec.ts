@@ -25,6 +25,7 @@ const defaultPreferences: Preferences = {
   controls: {
     viewMode: false,
     showViewMode: true,
+    showBack: true,
     showHelp: true,
     showEditLink: true,
     showSwipeButtonList: true,
@@ -61,6 +62,7 @@ const changedPreferences: Preferences = {
   controls: {
     viewMode: true,
     showViewMode: false,
+    showBack: false,
     showHelp: false,
     showEditLink: true,
     showSwipeButtonList: false,
@@ -202,6 +204,7 @@ describe("preferences store", () => {
       [
         ["viewMode", "toggleViewMode"],
         ["showViewMode", "toggleShowViewMode"],
+        ["showBack", "toggleShowBack"],
         ["showEditLink", "toggleShowEditLink"],
         ["showHelp", "toggleShowHelp"],
         ["showSkip", "toggleShowSkip"],
@@ -345,6 +348,7 @@ describe("preferences store", () => {
         controls: {
           ...changedPreferences.controls,
           viewMode: undefined,
+          showBack: undefined,
           showHelp: undefined,
           showEditLink: undefined,
           showBackTextSwipeOverlays: undefined,
@@ -357,6 +361,7 @@ describe("preferences store", () => {
         controls: {
           ...changedPreferences.controls,
           viewMode: false,
+          showBack: true,
           showHelp: true,
           showEditLink: true,
           showBackTextSwipeOverlays: false,

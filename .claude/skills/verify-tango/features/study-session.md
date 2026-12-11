@@ -25,7 +25,7 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
   exact `Swipe right: Good` and `Play` buttons remain visible below the answer. The slider stays at `0`.
 - **Rate.** Click the exact `Swipe right: Good` button while the answer is open. The slider advances to `1` and the
   next card front appears.
-- **Leave.** `await page.getByRole("button", { name: "Open card actions" }).click(); await page.getByRole("button", { name: "Back to deck list" }).click();` `Continue Sample Deck` shows.
+- **Leave.** `await page.getByRole("button", { name: "Back to deck list" }).click();` `Continue Sample Deck` shows. With card actions open, the same top-left button shows or hides Back instead of leaving.
 - **Continue.** `await page.reload(); await page.getByRole("button", { name: "Continue Sample Deck" }).click();` The slider value is still `1`.
 - **Finish.** Click `Swipe right: Good` once per remaining card. Wait for the slider to advance after each rating until
   the last card. After rating the last card, wait for the `Study complete` heading.

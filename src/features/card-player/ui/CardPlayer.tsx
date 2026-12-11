@@ -70,6 +70,8 @@ export interface CardPlayerProps {
   cardKey?: string;
   showViewMode: boolean;
   onToggleShowViewMode: () => void;
+  showBack: boolean;
+  onToggleShowBack: () => void;
   showHelp: boolean;
   viewMode: boolean;
   onToggleViewMode: () => void;
@@ -231,6 +233,8 @@ interface StudyToolbarProps {
   open: boolean;
   showViewMode: boolean;
   onToggleShowViewMode: () => void;
+  showBack: boolean;
+  onToggleShowBack: () => void;
   showHelp: boolean;
   viewMode: boolean;
   onToggleViewMode: () => void;
@@ -315,6 +319,36 @@ const ToolbarViewMode = (
   );
 };
 
+const ToolbarBack = (
+  props: Pick<StudyToolbarProps, "open" | "showBack" | "onToggleShowBack" | "onBack"> & {
+    onEscape: React.KeyboardEventHandler<HTMLButtonElement>;
+  }
+) => {
+  const { t } = useTranslation();
+  if (!props.open && !props.showBack) return null;
+  return (
+    // Back leaves the session while actions are closed and controls its own visibility while they are open.
+    <button
+      type="button"
+      aria-label={t(props.open ? "studySession.toolbar.backButton.label" : "studySession.toolbar.back")}
+      aria-pressed={props.open ? props.showBack : undefined}
+      title={
+        props.open
+          ? t(props.showBack ? "studySession.toolbar.backButton.hide" : "studySession.toolbar.backButton.show")
+          : undefined
+      }
+      className={cx(
+        toolbarButtonClass,
+        "absolute left-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] top-0"
+      )}
+      onClick={props.open ? props.onToggleShowBack : props.onBack}
+      onKeyDown={props.onEscape}
+    >
+      <AiOutlineLeft aria-hidden="true" className="text-xl" />
+    </button>
+  );
+};
+
 const ToolbarEditLink = (
   props: Pick<StudyToolbarProps, "open" | "editLink"> & { onEscape: React.KeyboardEventHandler<HTMLButtonElement> }
 ) => {
@@ -366,18 +400,13 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
           : "absolute inset-x-0 top-[var(--study-toolbar-top)] h-touch"
       )}
     >
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.back")}
-        className={cx(
-          toolbarButtonClass,
-          "absolute left-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] top-0"
-        )}
-        onClick={props.onBack}
-        onKeyDown={closeOnEscape}
-      >
-        <AiOutlineLeft aria-hidden="true" className="text-xl" />
-      </button>
+      <ToolbarBack
+        open={props.open}
+        showBack={props.showBack}
+        onToggleShowBack={props.onToggleShowBack}
+        onBack={props.onBack}
+        onEscape={closeOnEscape}
+      />
       <div
         data-testid="toolbar-shortcuts"
         className="absolute right-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] top-0 flex flex-row-reverse items-center gap-1"
@@ -805,6 +834,8 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
           open={studyActionsOpen}
           showViewMode={props.showViewMode}
           onToggleShowViewMode={props.onToggleShowViewMode}
+          showBack={props.showBack}
+          onToggleShowBack={props.onToggleShowBack}
           showHelp={props.showHelp}
           showCardDetails={props.showCardDetails}
           showSwipeControls={props.showSwipeControls}

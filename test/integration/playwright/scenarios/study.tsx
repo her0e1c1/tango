@@ -156,6 +156,8 @@ function Widget({ variant, params }: { variant: string; params: URLSearchParams 
       record("viewShortcut")();
       if (!variant.startsWith("shortcuts")) setViewShortcut(!viewShortcut);
     },
+    showBack: true,
+    onToggleShowBack: record("backShortcut"),
     showCardDetails: details,
     onToggleCardDetails: () => {
       record("details")();

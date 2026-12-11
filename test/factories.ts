@@ -139,6 +139,7 @@ const createControls = (
 ): ControlPreferences => ({
   viewMode: controls?.viewMode ?? false,
   showViewMode: controls?.showViewMode ?? true,
+  showBack: controls?.showBack ?? true,
   showHelp: controls?.showHelp ?? flat?.showHelp ?? true,
   showEditLink: controls?.showEditLink ?? true,
   showSwipeButtonList: controls?.showSwipeButtonList ?? flat?.showSwipeButtonList ?? true,

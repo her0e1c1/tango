@@ -26,6 +26,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
     goBack,
     toggleViewMode,
     toggleShowViewMode,
+    toggleShowBack,
     toggleShowHelp,
     toggleShowCardDetails,
     toggleShowPlaybackControls,
@@ -118,6 +119,8 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
         showBackText={pageState.showBackText}
         showViewMode={query.showViewMode}
         onToggleShowViewMode={toggleShowViewMode}
+        showBack={query.showBack}
+        onToggleShowBack={toggleShowBack}
         showHelp={query.showHelp}
         showCardDetails={query.showCardDetails}
         showSwipeControls={query.showSwipeButtonList}

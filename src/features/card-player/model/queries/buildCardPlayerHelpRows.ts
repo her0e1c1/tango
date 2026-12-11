@@ -32,7 +32,8 @@ type StudyHelpActionId =
   | "skipControlsVisible"
   | "skipControlsHidden"
   | "cardDetails"
-  | "exit";
+  | "exit"
+  | "exitHidden";
 
 interface StudyHelpRow {
   control: StudyHelpControlId;
@@ -82,7 +83,10 @@ export const buildCardPlayerHelpRows = (
       action: preferences.controls.showSkip ? "skipControlsVisible" : "skipControlsHidden",
     });
   }
-  rows.push({ control: "cardDetails", action: "cardDetails" }, { control: "exit", action: "exit" });
+  rows.push(
+    { control: "cardDetails", action: "cardDetails" },
+    { control: "exit", action: preferences.controls.showBack ? "exit" : "exitHidden" }
+  );
 
   return rows;
 };
