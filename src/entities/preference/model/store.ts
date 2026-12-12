@@ -6,6 +6,7 @@ import * as z from "zod";
 import { persistedPreferencesSchema, preferencesSchema } from "./schema";
 import type { PartialPreferences, Preferences } from "./types";
 
+// index.html reads this key, version, and appearance.darkMode before the app loads; keep them in sync.
 const PREFERENCES_STORAGE_KEY = "tango-config";
 // Keep this stable for safely defaultable additions; a dedicated task must justify invalidating existing preferences.
 const PREFERENCES_STORAGE_VERSION = 1;

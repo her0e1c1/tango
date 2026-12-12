@@ -13,6 +13,16 @@
     />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Tango</title>
+    <script>
+      // Apply the saved theme before first paint; the app's module script runs too late to prevent a light flash.
+      // Mirrors the "tango-config" persisted store in src/entities/preference/model/store.ts.
+      try {
+        const saved = JSON.parse(localStorage.getItem("tango-config"));
+        if (saved?.version === 1 && saved.state?.preferences?.appearance?.darkMode === true) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
