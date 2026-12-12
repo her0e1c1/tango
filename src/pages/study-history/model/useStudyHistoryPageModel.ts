@@ -31,6 +31,7 @@ export function useStudyHistoryPageModel() {
     period: history.period,
     range,
     retry: () => retryStudyHistory(setToday, history.setRetryVersion, answers.setRetryVersion),
-    selectDeck: (id: string) => setParams(changeStudyHistoryFilters(params, { deckId: id })),
+    // Render each filter change synchronously, so the next change starts from the URL this one wrote.
+    selectDeck: (id: string) => setParams(changeStudyHistoryFilters(params, { deckId: id }), { flushSync: true }),
   };
 }
