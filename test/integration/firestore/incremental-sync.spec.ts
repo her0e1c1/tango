@@ -335,7 +335,10 @@ describe("Firestore synchronization contracts", () => {
     stops.push(subscribeStudyHistory({ ...input, uid: "another-owner", metric: "started" }, foreignHistory, onError));
     const session = getStudySession("deck");
     if (!session) throw new Error("Missing session");
-    await writeStudySessionPosition({ ...session, lastStudiedAt: 2000 }, 2);
+    await writeStudySessionPosition({
+      session: { ...session, currentIndex: 1, lastStudiedAt: 2000 },
+      endReason: "completed",
+    });
     // Then: Verify the expected result in the assertions below.
     await vi.waitFor(() => {
       expect(completed).toHaveLength(1);

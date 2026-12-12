@@ -2,7 +2,8 @@ import { calculateFsrsState } from "@/test/studyStateFixtures";
 import { describe, expect, it, vi } from "vitest";
 import { createCard } from "@/test/factories";
 
-import { canMoveStudySession, resolveStudySession, selectStudyCardsWithDeadline } from "./rules";
+import { resolveStudySession, selectStudyCardsWithDeadline } from "./rules";
+import { canMoveStudySession, planStudySessionChange } from "./progress";
 import type { StudySession } from "./types";
 
 const session: StudySession = {
@@ -51,13 +52,56 @@ describe("study card selection [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-D
   });
 });
 
-describe("canMoveStudySession [PLAYWRIGHT-STUDY-SESSION-26] [PLAYWRIGHT-STUDY-SESSION-24]", () => {
-  it("reports whether movement stays inside the Card order", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `canMoveStudySession` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+describe("Study progress [PLAYWRIGHT-STUDY-SESSION-02] [PLAYWRIGHT-STUDY-SESSION-24] [PLAYWRIGHT-STUDY-SESSION-26] [PLAYWRIGHT-STUDY-SESSION-29] [PLAYWRIGHT-STUDY-SESSION-33]", () => {
+  it("keeps the last Card active on a move and completes it on a rating or skip", () => {
+    // Given: A three-Card run is on its second Card.
     expect(canMoveStudySession(session)).toBe(true);
-    expect(canMoveStudySession({ ...session, currentIndex: 2 })).toBe(false);
+
+    // When: The learner moves to the last Card.
+    const moved = planStudySessionChange(session, { type: "MOVE", index: 2 });
+
+    // Then: The run remains active and autoplay cannot move any further.
+    expect(moved).toEqual({ session: { ...session, currentIndex: 2 }, endReason: null });
+    if (!moved) throw new Error("Expected a forward move");
+    expect(canMoveStudySession(moved.session)).toBe(false);
+
+    // When: The learner rates or skips that Card.
+    const completed = planStudySessionChange(moved.session, { type: "ADVANCE" });
+
+    // Then: Completion preserves the last valid position.
+    expect(completed).toEqual({ session: moved.session, endReason: "completed" });
+  });
+
+  it("completes a one-Card run at index zero", () => {
+    // Given: The first Card is also the last.
+    const single = { ...session, cardOrderIds: ["card-1"], currentIndex: 0 };
+    // When: The learner finishes that Card.
+    const result = planStudySessionChange(single, { type: "ADVANCE" });
+    // Then: The run ends at its only Card.
+    expect(result).toEqual({ session: single, endReason: "completed" });
+  });
+
+  it.each([-1, 0, 1, 1.5, 3])("rejects a move to index %s", (index) => {
+    // Given: The current position is 1 in a three-Card run.
+    const active = { ...session, currentIndex: 1 };
+    // When: The target is not a later Card in the order.
+    const change = planStudySessionChange(active, { type: "MOVE", index });
+    // Then: There is no progress to persist.
+    expect(change).toBeUndefined();
+  });
+
+  it("advances exactly once and preserves that position on abandonment", () => {
+    // Given: The first of three Cards is active.
+    const first = { ...session, currentIndex: 0 };
+    // When: The learner skips the first Card.
+    const advanced = planStudySessionChange(first, { type: "ADVANCE" });
+    // Then: The second Card becomes active.
+    expect(advanced).toEqual({ session, endReason: null });
+
+    // When: The learner explicitly abandons the run at the second Card.
+    const abandoned = planStudySessionChange(session, { type: "ABANDON" });
+    // Then: The run ends without advancing or completing.
+    expect(abandoned).toEqual({ session, endReason: "abandoned" });
   });
 });
 

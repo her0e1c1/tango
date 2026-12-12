@@ -4,12 +4,13 @@ import { usePreferences } from "@/entities/preference";
 import { canMoveStudySession, getStudySession } from "@/entities/study-session";
 import { studySessionPageStore } from "../store";
 import type { StudySessionState } from "../queries/useStudyQuery";
+import { isStudyOperationPending } from "../queries/isStudyOperationPending";
 import { updateStudyIndex } from "./updateStudyIndex";
 
 export function useAutoPlay(sessionState: StudySessionState): void {
   const {
     owner,
-    isSaving,
+    pendingOperations,
     pageState: { autoPlay, helpOpen },
   } = useStore(studySessionPageStore);
   const {
@@ -20,9 +21,9 @@ export function useAutoPlay(sessionState: StudySessionState): void {
     sessionState.status === "studying" &&
     autoPlay &&
     !helpOpen &&
-    !isSaving &&
     cardInterval > 0 &&
     owner?.deckId === sessionState.session.deckId &&
+    !isStudyOperationPending(pendingOperations, owner.uid, sessionState.session.sessionId) &&
     canMoveStudySession(sessionState.session)
       ? sessionState.session
       : undefined;

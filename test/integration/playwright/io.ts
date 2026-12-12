@@ -1,6 +1,7 @@
 import { getCards } from "../../../src/entities/card/model/store";
 import { getDecks } from "../../../src/entities/deck/model/store";
-import { getStudySession, studySessionStore } from "../../../src/entities/study-session/model/store";
+import { getStudySession } from "../../../src/entities/study-session/model/store";
+import { planStudySessionChange } from "../../../src/entities/study-session/model/progress";
 import { createCard as cardFixture, createDeck as deckFixture } from "@/test/factories";
 import {
   applyStudySessionResult,
@@ -54,26 +55,19 @@ const defaults = {
     Promise.resolve()) as typeof import("../../../src/entities/study-session").touchStudySession,
   setStudySessionIndex: ((deckId, index) => {
     const value = getStudySession(deckId);
-    if (!value || index <= value.currentIndex || index >= value.cardOrderIds.length) return Promise.resolve(false);
-    applyStudySessionResult({ ...value, currentIndex: index }, null);
-    return Promise.resolve(true);
+    const change = value && planStudySessionChange(value, { type: "MOVE", index });
+    if (change) applyStudySessionResult(change.session, change.endReason);
+    return Promise.resolve(!!change);
   }) as typeof import("../../../src/entities/study-session").setStudySessionIndex,
   abandonStudySession: ((deckId) => {
     const value = getStudySession(deckId);
-    if (value)
-      studySessionStore.setState((state) => ({
-        sessionsByDeckId: Object.fromEntries(Object.entries(state.sessionsByDeckId).filter(([id]) => id !== deckId)),
-      }));
+    const change = value && planStudySessionChange(value, { type: "ABANDON" });
+    if (change) applyStudySessionResult(change.session, change.endReason);
     return Promise.resolve();
   }) as typeof import("../../../src/entities/study-session").abandonStudySession,
-  writeStudySessionPosition: ((value, targetIndex) => {
-    const completed = targetIndex === value.cardOrderIds.length;
-    const result = {
-      session: { ...value, currentIndex: completed ? targetIndex - 1 : targetIndex },
-      endReason: completed ? ("completed" as const) : null,
-    };
-    applyStudySessionResult(result.session, result.endReason);
-    return Promise.resolve(result);
+  writeStudySessionPosition: (({ session, endReason }) => {
+    applyStudySessionResult(session, endReason);
+    return Promise.resolve();
   }) as typeof import("../../../src/entities/study-session").writeStudySessionPosition,
   writeStudyAnswer: (() => Promise.resolve()) as typeof import("../../../src/entities/study-answer").writeStudyAnswer,
   subscribeStudyAnswerHistory: ((_request, receive) => {

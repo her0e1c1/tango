@@ -5,6 +5,7 @@ export {
   useStudySessions,
   useRemoteStudySessionsLoading,
   canMoveStudySession,
+  planStudySessionChange,
   countReviewCards,
   resolveStudySession,
   selectStudyCards,

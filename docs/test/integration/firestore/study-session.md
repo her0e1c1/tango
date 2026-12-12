@@ -39,6 +39,7 @@
 | FIRESTORE-STUDY-SESSION-15 | write | 異常系 | [不正なカード順序をPromise の reject で拒否し保存済みの学習を維持する](#firestore-study-session-15) |
 | FIRESTORE-STUDY-SESSION-16 | write | 異常系 | [所有者が変わった後の書込をPromise の reject で拒否する](#firestore-study-session-16) |
 | FIRESTORE-STUDY-SESSION-17 | read | 正常系 | [同期時刻と学習日時を分離して履歴と再開状態を共有する](#firestore-study-session-17) |
+| FIRESTORE-STUDY-SESSION-18 | write | 異常系 | [不正な位置変更で保存済みの学習を変更しない](#firestore-study-session-18) |
 
 <a id="firestore-study-session-01"></a>
 
@@ -271,7 +272,7 @@ Given:
 
 When:
 
-- 終了した新セッションの位置 `2` に対する遅延した進行更新を、本番の進行書き込み操作で個別に保存し、その後、再購読する。
+- 終了した新セッションの位置 `2` と終了理由 `null` を指定した遅延した進行更新を、本番の進行書き込み操作で個別に保存し、その後、再購読する。
 
 Then:
 
@@ -436,8 +437,31 @@ Given:
 
 When:
 
-- StudySession の購読を明示的に開始してから、学習日時を過去の値として保存し、サーバーの保存成功を待ってからセッションを進めて完了する。一方の履歴購読だけを停止し、別 UID の履歴購読を追加する。
+- StudySession の購読を明示的に開始してから、2枚の順序と開始日時・最終学習日時 `1000` を保存し、サーバーの保存成功を待つ。
+- 一方の履歴購読だけを停止し、別 UID の履歴購読を追加する。最終位置 `1`、終了理由 `completed`、学習日時 `2000` の完了状態を保存する。
 
 Then:
 
 - 別 UID の履歴購読はレコードを通知せず、既存の Store の所有者や学習状態を変更しない。StudySession の購読開始後は再開状態と残った履歴の更新が継続する。最終学習日時は指定した発生時刻であり、updatedAt はサーバー Timestamp となる。終了済みセッションは履歴に残り、再開対象からは消える。
+
+<a id="firestore-study-session-18"></a>
+
+### FIRESTORE-STUDY-SESSION-18 不正な位置変更で保存済みの学習を変更しない
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- 本人の3枚の学習を開始・保存・購読済みであり、位置 `1` に到達している。
+- 変更先の位置は `-1`、`0`、`1`、`1.5`、`3`、`NaN`、`Infinity` の各入力とする。
+
+When:
+
+- 指定した位置への変更を要求し、未送信の書き込みの完了を待つ。
+
+Then:
+
+- 位置変更は `false` を返す。保存済みのセッションは更新日時を含めて操作前と同一である。
+- 公開 query は操作前と同じ session ID、順序、位置 `1` を返す。

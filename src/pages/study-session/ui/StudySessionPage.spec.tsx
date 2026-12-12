@@ -1065,6 +1065,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
 
 vi.mock("@/pages/study-session/model/actions/saveStudyOperation", async () => {
   const { applyStudySessionResult } = await import("@/test/utils/entityFixtures");
+  const { planStudySessionChange } = await import("@/entities/study-session");
   return {
     saveStudyOperation: async (
       operation: import("../model/studyOperation").StudyOperation,
@@ -1077,10 +1078,8 @@ vi.mock("@/pages/study-session/model/actions/saveStudyOperation", async () => {
           answeredAt: operation.answeredAt,
         })
       );
-      const result = {
-        session: { ...session, currentIndex: Math.min(session.currentIndex + 1, session.cardOrderIds.length - 1) },
-        endReason: session.currentIndex + 1 === session.cardOrderIds.length ? ("completed" as const) : null,
-      };
+      const result = planStudySessionChange(session, { type: "ADVANCE" });
+      if (!result) throw new Error("Expected an active session");
       applyStudySessionResult({ ...result.session, lastStudiedAt: operation.answeredAt }, result.endReason);
       return result;
     },

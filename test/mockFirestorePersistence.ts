@@ -66,8 +66,9 @@ vi.mock("@/entities/card/api/firestore", async (original) => {
 
 vi.mock("@/entities/study-session/api/firestore", async (original) => {
   const actual = await original<typeof import("@/entities/study-session/api/firestore")>();
-  const { studySessionStore } = await import("@/entities/study-session/model/store");
-  const { restoreStudySession } = await import("@/test/utils/entityFixtures");
+  const { getStudySession } = await import("@/entities/study-session/model/store");
+  const { planStudySessionChange } = await import("@/entities/study-session/model/progress");
+  const { applyStudySessionResult, restoreStudySession } = await import("@/test/utils/entityFixtures");
   return {
     ...actual,
     startStudy: ({ deckId, cardOrderIds, uid, now = Date.now() }: Parameters<typeof actual.startStudy>[0]) => {
@@ -83,21 +84,20 @@ vi.mock("@/entities/study-session/api/firestore", async (original) => {
       return Promise.resolve(sessionId);
     },
     touchStudySession: (deckId: string) => {
-      const current = studySessionStore.getState().sessionsByDeckId[deckId];
+      const current = getStudySession(deckId);
       if (current) restoreStudySession({ ...current, lastStudiedAt: Date.now() });
       return Promise.resolve();
     },
     setStudySessionIndex: (deckId: string, currentIndex: number) => {
-      const session = studySessionStore.getState().sessionsByDeckId[deckId];
-      if (!session || currentIndex <= session.currentIndex || currentIndex >= session.cardOrderIds.length)
-        return Promise.resolve(false);
-      restoreStudySession({ ...session, currentIndex, lastStudiedAt: Date.now() });
-      return Promise.resolve(true);
+      const session = getStudySession(deckId);
+      const change = session && planStudySessionChange(session, { type: "MOVE", index: currentIndex });
+      if (change) restoreStudySession({ ...change.session, lastStudiedAt: Date.now() });
+      return Promise.resolve(!!change);
     },
     abandonStudySession: (deckId: string) => {
-      studySessionStore.setState((state) => ({
-        sessionsByDeckId: Object.fromEntries(Object.entries(state.sessionsByDeckId).filter(([id]) => id !== deckId)),
-      }));
+      const session = getStudySession(deckId);
+      const change = session && planStudySessionChange(session, { type: "ABANDON" });
+      if (change) applyStudySessionResult(change.session, change.endReason);
       return Promise.resolve();
     },
   };

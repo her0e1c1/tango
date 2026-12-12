@@ -1,6 +1,6 @@
 export { useStudySession, useStudySessions, useRemoteStudySessionsLoading } from "./model/hooks";
+export { canMoveStudySession, planStudySessionChange } from "./model/progress";
 export {
-  canMoveStudySession,
   countReviewCards,
   resolveStudySession,
   selectStudyCards,
