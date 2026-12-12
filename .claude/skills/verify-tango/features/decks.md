@@ -49,7 +49,7 @@ Verify the same status and persistence as with the save button.
 
 ## Browse the Sample Deck
 
-Use the baseline profile with the default direction and playback controls enabled.
+Use the default direction. In Settings, enable **Show swipe controls** and **Show playback controls**.
 
 1. On the deck list, open `Open actions for Sample Deck` and select the `View` menu item. The URL ends in `/view`.
 2. Click the exact `Card front` button. The `Card answer` region opens and the `Viewing progress` slider stays at `0`.
