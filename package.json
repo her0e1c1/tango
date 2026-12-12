@@ -91,7 +91,7 @@
     "@storybook/addon-docs": "^11.0.2",
     "@storybook/addon-themes": "^11.0.2",
     "@storybook/react": "^11.0.2",
-    "@storybook/react-vite": "^11.0.2",
+    "@storybook/react-vite": "^11.0.3",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@tailwindcss/postcss": "^4.3.3",
