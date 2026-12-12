@@ -1,4 +1,4 @@
-import { getCards } from "@/entities/card";
+import { findCardById } from "@/entities/card";
 import { getDecks } from "@/entities/deck";
 import { showToast } from "@/shared/ui/toast";
 
@@ -8,15 +8,13 @@ export function completeDeckImport(): boolean {
   const { status, source } = deckImportStore.getState();
   if (status !== "importing" || source.kind !== "selected" || source.preparedImport === undefined) return false;
 
-  const pendingImport = source.preparedImport;
-  const deckReady = getDecks().some((deck) => deck.id === pendingImport.destination.id);
-  const cardIds = pendingImport.mutations.flatMap((mutation) => (mutation.kind === "create" ? [mutation.card.id] : []));
-  const cards = getCards();
-  if (!deckReady || cardIds.some((id) => !cards.some((card) => card.id === id))) return false;
+  const { destination, cards } = source.preparedImport;
+  if (!getDecks().some((deck) => deck.id === destination.id)) return false;
+  if (cards.some(({ id }) => findCardById(id) === undefined)) return false;
 
   showToast({
     messageKey: "deckImport.toast.imported",
-    messageParams: { count: cardIds.length },
+    messageParams: { count: cards.length },
     tone: "success",
   });
   deckImportStore.setState({ status: "idle", source: { kind: "empty" } });

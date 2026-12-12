@@ -40,7 +40,7 @@ vi.mock("@/entities/card/api/firestore", async (original) => {
   const { createCardSchema } = await import("@/entities/card/model/schema");
   const operations = {
     ...actual,
-    createCard: async (uid: string, input: import("@/entities/card/model/types").CardCreateCommand) => {
+    createCard: async (uid: string, input: import("@/entities/card").CardCreateCommand) => {
       await Promise.resolve();
       const card = {
         ...createCardSchema.parse({ uid, card: { ...input, uid } }).card,

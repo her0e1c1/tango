@@ -5,8 +5,8 @@ export { clearRemoteCards, findCardById, getCards } from "./model/store";
 export type {
   Card,
   CardContentInput,
+  CardCreateCommand,
   CardId,
-  CardMutation,
   CardRaw,
   FsrsState,
 } from "./model/types";
