@@ -6,6 +6,7 @@ export {
   selectStudyCards,
   selectStudyCardsWithDeadline,
 } from "./model/rules";
+export { studyOperationMachine } from "./model/operationMachine";
 export type { StudySession } from "./model/types";
 export {
   clearStudySessions,
