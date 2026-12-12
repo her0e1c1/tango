@@ -91,6 +91,8 @@ jobs:
           - name: Unit coverage
             command: npm run build:sample && npm run test:coverage
             coverage: true
+          - name: Property
+            command: npm run test:property
           - name: Sample
             command: npm run test:sample
     steps:

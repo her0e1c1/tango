@@ -89,6 +89,11 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 - A controlled I/O success or prepared store update does not prove real persistence, subscriptions, reconnection, or backend authorization. Verify those contracts with the existing Firestore integration layer and user-facing E2E journeys.
 - Keep Storybook for visual stories and documentation. Put executable UI contracts in Playwright; preserve visual-state setup when removing assertions.
 
+### Property-Based Tests
+
+- Keep fast-check property tests under `test/property/**/*.spec.{ts,tsx}`, mirroring the tested slice path, and run them with `npm run test:property`. Do not mix them into example-based unit specs.
+- Reference the owning runtime contract ID in the outermost `describe` title, as for other unit and integration tests.
+
 ### Other Unit and Integration Tests
 
 - Unit tests with dedicated specifications under `docs/test/unit` must reference the relevant `UNIT-*` case ID in the test title. Documentation rules stay in the corresponding `docs/test/unit/**/AGENTS.md`.

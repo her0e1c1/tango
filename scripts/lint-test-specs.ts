@@ -66,7 +66,11 @@ for (const file of files("docs/test", /\.md$/u)) {
     declaredIds.set(id, file);
   }
 }
-for (const file of [...files("src", /\.spec\.tsx?$/u), ...files("test/integration", /\.spec\.tsx?$/u, false)]) {
+for (const file of [
+  ...files("src", /\.spec\.tsx?$/u),
+  ...files("test/integration", /\.spec\.tsx?$/u, false),
+  ...files("test/property", /\.spec\.tsx?$/u),
+]) {
   for (const id of labelIds(read(file))) {
     if (/^[A-Z]+(?:-[A-Z]+)*-[0-9]{2,}$/u.test(id) && !declaredIds.has(id)) {
       problems.push(`${file}: ${id} refers to a retired or missing specification`);

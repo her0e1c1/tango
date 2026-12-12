@@ -20,6 +20,7 @@ const vitestFiles = [
   "src/**/*.{spec,test}.{ts,tsx}",
   "test/integration/*.{spec,test}.{ts,tsx}",
   "test/integration/firestore/**/*.{spec,test}.{ts,tsx}",
+  "test/property/**/*.{spec,test}.{ts,tsx}",
 ];
 const playwrightFiles = [
   "test/e2e/**/*.{ts,tsx}",
