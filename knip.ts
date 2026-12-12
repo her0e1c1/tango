@@ -8,14 +8,14 @@ const config: KnipConfig = {
     "test/integration/playwright/{auth,card,deck,files,firebase,sdk-auth,sdk-firestore,study-answer,study-session}.ts",
   ],
   vitest: {
-    config: ["vitest.config.ts", "vitest.mutation.config.ts"],
+    config: ["vitest.config.mts", "vitest.mutation.config.mts"],
   },
   project: [
     "src/**/*.{ts,tsx,css,scss,sass,mdx}!",
-    "test/**/*.{ts,tsx}",
+    "test/**/*.{ts,tsx,mts}",
     "scripts/**/*.ts",
     ".storybook/**/*.{ts,tsx}",
-    "*.{ts,js}",
+    "*.{ts,mts,js}",
   ],
 };
 

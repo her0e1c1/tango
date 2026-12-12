@@ -65,7 +65,7 @@ launch() {
 
   local node
   node=$(mise which node)
-  # Start Vite without an npm wrapper so $! is the server itself; vite.config.ts still expects npm's version variable.
+  # Start Vite directly so $! is the server itself. The Vite config still expects npm's version variable.
   npm_package_version=$("$node" -p 'require("./package.json").version') nohup "$node" node_modules/vite/bin/vite.js dev \
     --mode dev --host 127.0.0.1 --port "$app_port" --strictPort >"$run_dir/vite.log" 2>&1 </dev/null &
   app_pid=$!

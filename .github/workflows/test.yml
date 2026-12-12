@@ -38,6 +38,7 @@ jobs:
             typescript:
               - '**/*.ts'
               - '**/*.tsx'
+              - '**/*.mts'
               - 'eslint.config.mjs'
 
   dependency-review:

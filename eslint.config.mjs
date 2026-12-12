@@ -24,7 +24,7 @@ const vitestFiles = [
 ];
 const playwrightFiles = [
   "test/e2e/**/*.{ts,tsx}",
-  "test/integration/playwright/**/*.{ts,tsx}",
+  "test/integration/playwright/**/*.{ts,tsx,mts}",
   "playwright.config.ts",
   "playwright.integration.config.ts",
 ];
