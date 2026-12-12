@@ -87,7 +87,7 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
       shuffled: true,
       maxNumberOfCardsToLearn: 1,
       defaultAutoPlay: true,
-      keepBackTextViewed: true,
+      hideBodyWhenCardChanged: false,
     });
     data.pendingFilter = undefined;
   });

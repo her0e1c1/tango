@@ -14,7 +14,6 @@ const persistedStateSchema = z.object({ preferences: persistedPreferencesSchema 
 
 const defaultPreferences: Preferences = preferencesSchema.parse({});
 // Store creation and recovery share these defaults, so freeze every mutable branch to prevent cross-reset mutation.
-Object.freeze(defaultPreferences.study.selectedTags);
 Object.freeze(defaultPreferences.appearance);
 Object.freeze(defaultPreferences.study);
 Object.freeze(defaultPreferences.controls);
@@ -48,13 +47,11 @@ export function getPreferences(): Preferences {
 // Applies a partial preferences update through the store's validation boundary.
 export const updatePreferences = (preferencesInput: PartialPreferences): void => {
   preferencesStore.setState((state) => {
-    const { selectedTags, ...study } = preferencesInput.study ?? {};
     if (preferencesInput.loadSample !== undefined) state.preferences.loadSample = preferencesInput.loadSample;
     if (preferencesInput.language !== undefined) state.preferences.language = preferencesInput.language;
     Object.assign(state.preferences.appearance, preferencesInput.appearance);
-    Object.assign(state.preferences.study, study);
+    Object.assign(state.preferences.study, preferencesInput.study);
     Object.assign(state.preferences.controls, preferencesInput.controls);
-    if (selectedTags != null) state.preferences.study.selectedTags = [...selectedTags];
     state.preferences = preferencesSchema.parse(state.preferences);
   });
 };

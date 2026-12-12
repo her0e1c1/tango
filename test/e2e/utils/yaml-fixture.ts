@@ -59,8 +59,6 @@ export interface FixturePreferences {
   loadSample: boolean;
   appearance: {
     darkMode: boolean;
-    fullscreen: boolean;
-    sizeBackText: number;
     hideBodyWhenCardChanged: boolean;
     showSwipeFeedback: boolean;
   };
@@ -69,9 +67,7 @@ export interface FixturePreferences {
     shuffled: boolean;
     useCardInterval: boolean;
     cardInterval: number;
-    keepBackTextViewed: boolean;
     defaultAutoPlay: boolean;
-    selectedTags: string[];
   };
   controls: {
     viewMode: boolean;
@@ -209,8 +205,6 @@ const preferencesSchema = z.strictObject({
   appearance: z
     .strictObject({
       darkMode: z.boolean().optional(),
-      fullscreen: z.boolean().optional(),
-      sizeBackText: z.number().min(0).optional(),
       hideBodyWhenCardChanged: z.boolean().optional(),
       showSwipeFeedback: z.boolean().optional(),
     })
@@ -221,9 +215,7 @@ const preferencesSchema = z.strictObject({
       shuffled: z.boolean().optional(),
       useCardInterval: z.boolean().optional(),
       cardInterval: z.number().min(0).max(60).optional(),
-      keepBackTextViewed: z.boolean().optional(),
       defaultAutoPlay: z.boolean().optional(),
-      selectedTags: z.array(z.string()).optional(),
     })
     .optional(),
   controls: z
@@ -586,8 +578,6 @@ const fixturePreferenceDefaults: FixturePreferences = {
   loadSample: true,
   appearance: {
     darkMode: false,
-    fullscreen: false,
-    sizeBackText: 0,
     hideBodyWhenCardChanged: true,
     showSwipeFeedback: false,
   },
@@ -596,9 +586,7 @@ const fixturePreferenceDefaults: FixturePreferences = {
     shuffled: false,
     useCardInterval: false,
     cardInterval: 60,
-    keepBackTextViewed: false,
     defaultAutoPlay: false,
-    selectedTags: [],
   },
   controls: {
     viewMode: false,
@@ -626,13 +614,11 @@ const withDefaults = <Value extends object>(
 ): Value => ({ ...defaults, ...overrides });
 
 const normalizePreferences = (raw: RawPreferences | undefined): FixturePreferences => {
-  const appearance = withDefaults(fixturePreferenceDefaults.appearance, raw?.appearance);
-  const study = withDefaults(fixturePreferenceDefaults.study, raw?.study);
   return {
     language: raw?.language ?? fixturePreferenceDefaults.language,
     loadSample: raw?.loadSample ?? fixturePreferenceDefaults.loadSample,
-    appearance,
-    study: { ...study, selectedTags: [...study.selectedTags] },
+    appearance: withDefaults(fixturePreferenceDefaults.appearance, raw?.appearance),
+    study: withDefaults(fixturePreferenceDefaults.study, raw?.study),
     controls: withDefaults(fixturePreferenceDefaults.controls, raw?.controls),
   };
 };

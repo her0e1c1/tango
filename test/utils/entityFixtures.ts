@@ -54,16 +54,7 @@ export const replaceRemoteDecks = (remoteDecks: Deck[]): void => {
 
 /** Replaces the whole snapshot so deterministic fixtures never inherit earlier store state. */
 export const replacePreferences = (input: PartialPreferences): void => {
-  const preferences = preferencesSchema.parse(input);
-  preferencesStore.setState({
-    preferences: {
-      ...preferences,
-      study: {
-        ...preferences.study,
-        selectedTags: [...preferences.study.selectedTags],
-      },
-    },
-  });
+  preferencesStore.setState({ preferences: preferencesSchema.parse(input) });
 };
 
 export function applyStudySessionResult(session: StudySession, endReason: "completed" | null): void {

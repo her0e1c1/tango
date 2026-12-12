@@ -8,8 +8,6 @@ const defaultPreferences: Preferences = {
   language: "system",
   appearance: {
     darkMode: false,
-    fullscreen: false,
-    sizeBackText: 0,
     hideBodyWhenCardChanged: true,
     showSwipeFeedback: false,
   },
@@ -18,9 +16,7 @@ const defaultPreferences: Preferences = {
     shuffled: false,
     useCardInterval: false,
     cardInterval: 60,
-    keepBackTextViewed: false,
     defaultAutoPlay: false,
-    selectedTags: [],
   },
   controls: {
     viewMode: false,
@@ -45,8 +41,6 @@ const changedPreferences: Preferences = {
   language: "en",
   appearance: {
     darkMode: true,
-    fullscreen: true,
-    sizeBackText: 3,
     hideBodyWhenCardChanged: false,
     showSwipeFeedback: true,
   },
@@ -55,9 +49,7 @@ const changedPreferences: Preferences = {
     shuffled: true,
     useCardInterval: true,
     cardInterval: 15,
-    keepBackTextViewed: true,
     defaultAutoPlay: true,
-    selectedTags: ["typescript"],
   },
   controls: {
     viewMode: true,
@@ -75,11 +67,6 @@ const changedPreferences: Preferences = {
     cardSwipeLeft: "RateEasy",
     cardSwipeRight: "RateHard",
   },
-};
-
-const numericPreferences: Preferences = {
-  ...changedPreferences,
-  appearance: { ...changedPreferences.appearance, sizeBackText: 2 },
 };
 
 type MemoryStorage = Omit<StateStorage, "getItem"> & {
@@ -141,11 +128,11 @@ describe("preferences store", () => {
       expected: { ...changedPreferences, language: "ja" },
     },
     {
-      name: "back text size",
-      input: { appearance: { sizeBackText: 2 } },
+      name: "swipe feedback",
+      input: { appearance: { showSwipeFeedback: false } },
       expected: {
         ...changedPreferences,
-        appearance: { ...changedPreferences.appearance, sizeBackText: 2 },
+        appearance: { ...changedPreferences.appearance, showSwipeFeedback: false },
       },
     },
     {
@@ -165,22 +152,6 @@ describe("preferences store", () => {
       },
     },
     {
-      name: "replacement tags",
-      input: { study: { selectedTags: ["go"] } },
-      expected: {
-        ...changedPreferences,
-        study: { ...changedPreferences.study, selectedTags: ["go"] },
-      },
-    },
-    {
-      name: "empty tags",
-      input: { study: { selectedTags: [] } },
-      expected: {
-        ...changedPreferences,
-        study: { ...changedPreferences.study, selectedTags: [] },
-      },
-    },
-    {
       name: "sample loading",
       input: { loadSample: true },
       expected: { ...changedPreferences, loadSample: true },
@@ -194,7 +165,7 @@ describe("preferences store", () => {
       // When: Apply the row's partial update.
       model.updatePreferences(input);
 
-      // Then: Only the specified settings change; unspecified settings retain their previous values.
+      // Then: Only the specified settings change. Unspecified settings retain their previous values.
       expect(model.getPreferences()).toEqual(expected);
     }
   );
@@ -257,7 +228,6 @@ describe("preferences store", () => {
       model.updatePreferences({
         ...changedPreferences,
         language,
-        study: { ...changedPreferences.study, selectedTags: ["go"] },
         controls: { ...changedPreferences.controls, viewMode: false, showEditLink: true },
       });
       model.toggleViewMode();
@@ -272,7 +242,6 @@ describe("preferences store", () => {
       expect(restartedModel.getPreferences()).toEqual({
         ...changedPreferences,
         language,
-        study: { ...changedPreferences.study, selectedTags: ["go"] },
         controls: { ...changedPreferences.controls, viewMode: true, showEditLink: false },
       });
     }
@@ -285,17 +254,17 @@ describe("preferences store", () => {
     [101, 10],
     [1.5, 10],
   ])("UNIT-STORE-PREF-05 validates study limit %s as %s without discarding valid changes", (value, expected) => {
-    // Given: Use this case's inputs and any shared test setup.
-    model.updatePreferences(numericPreferences);
+    // Given: The study limit, interval and theme have non-default values.
+    model.updatePreferences(changedPreferences);
 
-    // When: Apply the row's partial update to the prepared numeric preferences.
+    // When: Change the language together with this row's numeric setting.
     model.updatePreferences({ language: "ja", study: { maxNumberOfCardsToLearn: value } });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only an invalid number falls back to its default.
     expect(model.getPreferences()).toEqual({
-      ...numericPreferences,
+      ...changedPreferences,
       language: "ja",
-      study: { ...numericPreferences.study, maxNumberOfCardsToLearn: expected },
+      study: { ...changedPreferences.study, maxNumberOfCardsToLearn: expected },
     });
   });
 
@@ -306,40 +275,30 @@ describe("preferences store", () => {
     [-1, 60],
     [61, 60],
   ])("UNIT-STORE-PREF-05 validates card interval %s as %s without discarding valid changes", (value, expected) => {
-    // Given: Use this case's inputs and any shared test setup.
-    model.updatePreferences(numericPreferences);
+    // Given: The study limit, interval and theme have non-default values.
+    model.updatePreferences(changedPreferences);
 
-    // When: Apply the row's partial update to the prepared numeric preferences.
+    // When: Change the language together with this row's numeric setting.
     model.updatePreferences({ language: "ja", study: { cardInterval: value } });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only an invalid number falls back to its default.
     expect(model.getPreferences()).toEqual({
-      ...numericPreferences,
+      ...changedPreferences,
       language: "ja",
-      study: { ...numericPreferences.study, cardInterval: expected },
+      study: { ...changedPreferences.study, cardInterval: expected },
     });
   });
 
   it.each([
-    [0, 0],
-    [1.5, 1.5],
-    [-1, 0],
-  ])("UNIT-STORE-PREF-05 validates back text size %s as %s without discarding valid changes", (value, expected) => {
-    // Given: Use this case's inputs and any shared test setup.
-    model.updatePreferences(numericPreferences);
-
-    // When: Apply the row's partial update to the prepared numeric preferences.
-    model.updatePreferences({ language: "ja", appearance: { sizeBackText: value } });
-
-    // Then: Verify the expected result in the assertions below.
-    expect(model.getPreferences()).toEqual({
-      ...numericPreferences,
-      language: "ja",
-      appearance: { ...numericPreferences.appearance, sizeBackText: expected },
-    });
-  });
-
-  it.each([
+    {
+      name: "retired appearance and study settings",
+      persisted: {
+        ...changedPreferences,
+        appearance: { ...changedPreferences.appearance, retiredOption: true },
+        study: { ...changedPreferences.study, retiredList: ["go"] },
+      },
+      expected: changedPreferences,
+    },
     {
       name: "missing additive fields",
       persisted: {
@@ -396,13 +355,13 @@ describe("preferences store", () => {
       expected: { ...changedPreferences, appearance: defaultPreferences.appearance },
     },
   ])("UNIT-STORE-PREF-06 repairs $name without losing valid saved settings", async ({ persisted, expected }) => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `loadPreferences` with the prepared inputs.
-    const { model: restartedModel } = await loadPreferences({
-      "tango-config": JSON.stringify({ state: { preferences: persisted }, version: 1 }),
-    });
+    // Given: The saved version-1 preferences contain this row's extra, missing or invalid fields.
+    const saved = JSON.stringify({ state: { preferences: persisted }, version: 1 });
 
-    // Then: Verify the expected result in the assertions below.
+    // When: Restart with the saved preferences.
+    const { model: restartedModel } = await loadPreferences({ "tango-config": saved });
+
+    // Then: Only supported settings remain, with all valid values preserved.
     expect(restartedModel.getPreferences()).toEqual(expected);
   });
 
@@ -482,18 +441,5 @@ describe("preferences store", () => {
 
     // Then: Verify the expected result in the assertions below.
     expect(restartedModel.getPreferences()).toEqual(defaultPreferences);
-  });
-
-  it.each(["adding", "removing"])("UNIT-STORE-PREF-09 isolates selected tags from %s input tags", (change) => {
-    // Given: Confirm the tag selection using the caller's input array.
-    const selectedTags = ["go", "typescript"];
-    model.updatePreferences({ study: { selectedTags } });
-
-    // When: Add or remove an input tag without another preference update.
-    if (change === "adding") selectedTags.push("rust");
-    else selectedTags.shift();
-
-    // Then: The confirmed selection stays unchanged.
-    expect(model.getPreferences().study.selectedTags).toEqual(["go", "typescript"]);
   });
 });
