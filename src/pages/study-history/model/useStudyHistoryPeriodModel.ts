@@ -8,7 +8,10 @@ export function useStudyHistoryPeriodModel(range: { fields: { startDate: string;
 
   return {
     form,
-    selectPeriod: (days: 7 | 30 | 90) => setParams(changeStudyHistoryFilters(params, { days })),
-    submitRange: form.handleSubmit((values) => setParams(changeStudyHistoryFilters(params, values))),
+    // Render each filter change synchronously, so the next change starts from the URL this one wrote.
+    selectPeriod: (days: 7 | 30 | 90) => setParams(changeStudyHistoryFilters(params, { days }), { flushSync: true }),
+    submitRange: form.handleSubmit((values) =>
+      setParams(changeStudyHistoryFilters(params, values), { flushSync: true })
+    ),
   };
 }
