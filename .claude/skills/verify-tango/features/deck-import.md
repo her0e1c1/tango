@@ -36,6 +36,13 @@ Preconditions: baseline. Define ``const stem = `verify-${Date.now()}`; const fil
 2. Choose **Choose file or example**, then use **Upload a csv file** to pick a valid CSV. Verify that the error is gone and the
    add button is enabled. Confirm and check persistence with the CSV recipe above.
 
+## Check the selected filename and blank rows
+
+Upload a CSV with two valid records, a blank line between them, and a final newline. For example, pass
+`Buffer.from("front,back,,key-1\n\nnext,answer,,key-2\n")` to **Upload a csv file**.
+In **Review import**, verify that the exact filename is visible beside **Choose file or example**.
+The preview shows **2 valid** and **1 blank row skipped**. The final newline ends the last record.
+
 ## Gotchas
 
 - CSV columns are front text, back text, tags, unique key, with no header row.

@@ -11,7 +11,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 ## How to get to it (user POV)
 
-- Create: open a deck, then `Add card`.
+- Create: open a deck and click **Add card** next to the deck name. An empty deck also shows **Add card** in **No cards yet**.
 - Preview: `View <front text>` in the deck's card list.
 - Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`.
 
@@ -19,10 +19,13 @@ Cards hold front text, back text, and tags inside a deck.
 
 Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with its page open. Define unique `front`.
 
-- **Create.** `await page.getByRole("button", { name: "Add card", exact: true }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front); await page.getByRole("tab", { name: "Back", exact: true }).click(); await page.getByRole("textbox", { name: "Back text" }).fill("answer"); await page.getByRole("button", { name: "Create card" }).click();` A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
-- **Preview.** Click `View ${front}`. Verify that the dialog is named for the card’s front text and that its
-  `Answer` region shows `answer`.
-  Click `Close card` to return to the list.
+- **Create.** Verify that the level-one heading shows the deck name. In an empty deck, scope the **Add card**
+  button to `page.getByRole("region", { name: "No cards yet", exact: true })`. Fill **Front text** with `front`.
+  Select the **Back** tab, fill **Back text** with `answer`, and click **Create card**.
+  A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
+- **Preview.** Click `View ${front}`. Verify that the dialog is named for the card's front text.
+  Inside its **Answer** region, verify that the heading named `front` has focus and that `answer` is visible.
+  Click **Close card** and verify that focus returns to `View ${front}`.
 - **Edit.** `` await page.getByRole("button", { name: `Open actions for ${front}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front + " edited"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated card “${front} edited”.``.
 - **Persist.** `await page.reload();` `View ${front} edited` is still listed.
 - **Side effect.** `(await listDocuments("card")).filter((d) => d.fields.frontText?.stringValue.startsWith(front));` Check while the card exists. The result is empty while anonymous.

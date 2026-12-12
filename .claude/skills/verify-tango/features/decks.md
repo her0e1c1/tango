@@ -5,6 +5,7 @@ A deck groups flashcards. From the deck list, users can manage decks and browse 
 ## Sub-features
 
 - `deck-create` creates an empty deck and opens it.
+- `deck-add-cards` opens the new card form from an empty deck on the deck list.
 - `deck-edit` saves a new name or display format.
 - `deck-delete` removes a deck after confirmation.
 - `deck-view` browses cards in a deck without starting a study session.
@@ -12,6 +13,7 @@ A deck groups flashcards. From the deck list, users can manage decks and browse 
 ## How to get to it (user POV)
 
 - Create: `Add` then `Create deck` on the deck list, or open `/deck/new`.
+- Add a card to an empty deck: `Add cards` on its row in the deck list.
 - Edit and delete: `Open actions for <deck>` on the deck list, then `Edit` or `Delete`.
 - Browse cards: `Open actions for <deck>` on the deck list, then `View`.
 
@@ -24,6 +26,9 @@ Preconditions: baseline. Define ``const name = `Verify ${Date.now()}`;`` and `co
 - **Side effect.** After the reload, check `(await listDocuments("deck")).filter((d) => d.fields.name?.stringValue === name)`.
   The result is empty while anonymous and has one item when signed in.
 - **Direct entry.** `await page.goto("/deck/new");` The `Deck name` textbox is shown.
+- **Add cards from the deck list.** Return to `/` while the deck is empty. Click the exact button
+  `Add cards to ${name}`. Verify that the URL ends in `/card/new`, the form shows `Add a card to ${name}.`, and the
+  `Front text` textbox is visible.
 - **Edit.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${name}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(renamed); await page.getByRole("combobox", { name: "Display format" }).selectOption("typescript"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated deck “${renamed}”.``.
 - **Persist edit.** `` await page.goto("/"); await page.reload(); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); `` The `Deck name` textbox holds `renamed` and the `Display format` combobox holds `typescript`.
 - **Delete.** `` await page.goto("/"); await page.getByRole("button", { name: `Open actions for ${renamed}` }).click(); await page.getByRole("menuitem", { name: "Delete" }).click(); await page.getByRole("alertdialog", { name: "Delete deck?" }).getByRole("button", { name: "Delete deck" }).click(); `` A status reads ``Deleted deck “${renamed}”.``; after reload the deck is gone.
