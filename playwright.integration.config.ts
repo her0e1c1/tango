@@ -21,7 +21,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      "npx --no-install vite --config test/integration/playwright/vite.config.mts --configLoader native --host 127.0.0.1 --port 4174 --strictPort",
+      "npx --no-install vite --config test/integration/playwright/vite.config.ts --configLoader native --host 127.0.0.1 --port 4174 --strictPort",
     url: baseURL,
   },
 });

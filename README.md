@@ -76,7 +76,7 @@ mise run coverage
 Coverage includes `src/**/*.{ts,tsx}`, including files that no test imports. Specs, stories, and declaration files
 are excluded. The committed global thresholds are 86% statements, 78% branches,
 85% functions, and 92% lines. When the full-suite result improves, raise the relevant integer threshold manually
-in `vitest.config.mts`. Do not auto-update thresholds.
+in `vitest.config.ts`. Do not auto-update thresholds.
 
 The terminal summary, HTML report, LCOV data, and JSON summary are written to `coverage/`. Open
 `coverage/index.html` for details after a failure. These percentages cover Vitest only: sample Python tests use

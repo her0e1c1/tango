@@ -1,5 +1,5 @@
 import { defineConfig, mergeConfig } from "vitest/config";
-import viteConfig from "./vite.config.mts";
+import viteConfig from "./vite.config.ts";
 
 // Stryker runs the unit suite without initializing browser or emulator projects.
 export default mergeConfig(

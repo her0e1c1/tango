@@ -56,9 +56,8 @@
     "test",
     // Check standalone repository tooling.
     "scripts",
-    // Check root configuration files, including the native ESM configs for Vite and Vitest.
+    // Check root configuration files such as `vite.config.ts` and `vitest.config.ts`.
     "*.ts",
-    "*.mts",
     // Check all Storybook configuration and helper files.
     ".storybook/**/*"
   ]
