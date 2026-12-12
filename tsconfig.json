@@ -10,6 +10,8 @@
     "module": "ESNext",
     // Find imports using bundler-friendly rules, including package exports and paths without file extensions.
     "moduleResolution": "bundler",
+    // Node loads the Vite configuration directly and requires extensions on local imports.
+    "allowImportingTsExtensions": true,
     // Require `import type` for types and leave all other imports unchanged for Vite.
     "verbatimModuleSyntax": true,
     // Use React's modern JSX transform, so JSX files do not need `import React`.
@@ -54,8 +56,9 @@
     "test",
     // Check standalone repository tooling.
     "scripts",
-    // Check root configuration files such as `vite.config.ts` and `vitest.config.ts`.
+    // Check root configuration files, including the native ESM configs for Vite and Vitest.
     "*.ts",
+    "*.mts",
     // Check all Storybook configuration and helper files.
     ".storybook/**/*"
   ]

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { defineConfig } from "vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-import { pwaOptions } from "./pwa.config";
+import { pwaOptions } from "./pwa.config.mts";
 
 const getCommitHash = (): string => {
   try {
