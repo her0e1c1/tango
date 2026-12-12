@@ -1,6 +1,15 @@
 export { useStudySession, useStudySessions, useRemoteStudySessionsLoading } from "./model/hooks";
 export {
-  canMoveStudySession,
+  canChangeStudySession,
+  claimStudySessionChange,
+  createStudyRun,
+  isStudySessionChangePending,
+  planStudySessionChange,
+  settleStudySessionChange,
+  type StudyCommand,
+  type StudyRun,
+} from "./model/progress";
+export {
   countReviewCards,
   resolveStudySession,
   selectStudyCards,
@@ -17,7 +26,7 @@ export {
   startStudy,
   setStudySessionIndex,
   abandonStudySession,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   subscribeStudyHistory,
 } from "./api/firestore";
 export type { StudyHistoryRecord, StudyHistoryPeriod } from "./model/types";

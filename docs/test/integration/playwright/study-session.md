@@ -85,6 +85,7 @@
 | PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
 | PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
 | PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [戻るボタンの表示を切り替える](#playwright-study-session-61) |
+| PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 / 異常系 | [別の学習の保存待ちは現在の学習の操作を妨げない](#playwright-study-session-62) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1692,3 +1693,27 @@ Then:
 - 「…」を開いている間、戻るボタンは同じ左上の位置で表示切り替えとして表示され、押された状態が現在の表示設定を示す。
 - OFF にして「…」を閉じると戻るボタンは表示されず、「…」は表示されたままである。
 - ON に戻すと戻るボタンは元の左上の位置に表示され、選択するとデッキ一覧へ戻る。
+
+<a id="playwright-study-session-62"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-62 [TODO] 別の学習の保存待ちは現在の学習の操作を妨げない
+
+カテゴリ: `interaction`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- 学習 A の回答の保存先が未完了のまま、別の Deck、同じ Deck の再開始、または別のアカウントで学習 B の画面を開いている。
+
+When:
+
+- 学習 B で評価し、その保存が未完了の間に学習 A と学習 B の保存結果がそれぞれの順序で成功または失敗として届く。
+
+Then:
+
+- 学習 B は学習 A の保存待ちに関係なく評価を受け付け、学習 B の保存が未完了の間は学習 B の競合操作を受け付けない。
+- 学習 A の結果は学習 B の操作待ちを解除せず、学習 B の画面に通知・完了表示・遷移を起こさない。学習 B の保存が成功すると学習 B の次の Card を表示する。
+- 学習 B の結果が先に届いても、学習 A へ戻ると学習 A の保存が完了するまで操作待ちを表示し、競合操作を受け付けない。
+- 同じ Deck の再開始が同じ画面の訪問中に起きても、以前の学習の評価・位置変更・中止の成功や失敗は、新しい学習の解答表示・通知・完了表示・遷移を変えない。
+- 同じ画面で再開始した学習 B が先に終了しても、学習 A の保存待ちを再表示せず、遅れて届いた学習 A の結果で通知・完了表示・遷移を起こさない。

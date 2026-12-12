@@ -13,6 +13,7 @@ import { waitForLocalWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { applyStudySessionSnapshot } from "../model/store";
 import { getStudyHistory } from "../model/rules";
+import { planStudySessionChange } from "../model/progress";
 import { studySessionSchema } from "../model/schema";
 import type { StudySession, StudySessionSnapshot, StudyHistoryRecord, StudyHistoryPeriod } from "../model/types";
 import { parseStudySessionDocument, toStudySessionDocument, toStudySessionWrite } from "./document";
@@ -41,14 +42,18 @@ async function createStudySession(session: StudySession, previous: StudySession 
   else await write;
 }
 
-async function updateStudySession(session: StudySession, endReason: StudySessionSnapshot["endReason"]): Promise<void> {
+export async function writeStudySessionChange({
+  session,
+  endReason,
+}: Pick<StudySessionSnapshot, "session" | "endReason">): Promise<void> {
   const value = studySessionSchema.parse(session);
+  requireOwner(value);
   const reference = doc(db, "studySession", value.sessionId);
   // Progress never writes active lifecycle fields; a delayed update cannot reopen an ended run.
   const write = updateDoc(reference, {
     ...(endReason === "abandoned" ? {} : { currentIndex: value.currentIndex }),
-    ...(endReason === null ? {} : { endReason, endedAt: Timestamp.now() }),
-    lastStudiedAt: Date.now(),
+    ...(endReason === null ? {} : { endReason, endedAt: Timestamp.fromMillis(value.lastStudiedAt) }),
+    lastStudiedAt: value.lastStudiedAt,
     updatedAt: serverTimestamp(),
   });
   if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
@@ -79,22 +84,6 @@ export function subscribeStudySessions(uid: string, onError: (error: Error) => v
     },
     reportError
   );
-}
-
-export async function writeStudySessionPosition(session: StudySession, targetIndex: number) {
-  const completed = targetIndex === session.cardOrderIds.length;
-  const currentIndex = completed ? targetIndex - 1 : targetIndex;
-  const endReason = completed ? "completed" : null;
-  const reference = doc(db, "studySession", session.sessionId);
-  const write = updateDoc(reference, {
-    currentIndex,
-    ...(completed ? { endReason, endedAt: Timestamp.fromMillis(session.lastStudiedAt) } : {}),
-    lastStudiedAt: session.lastStudiedAt,
-    updatedAt: serverTimestamp(),
-  });
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
-  return { session: { ...session, currentIndex }, endReason };
 }
 
 export function subscribeStudyHistory(
@@ -154,22 +143,21 @@ export async function startStudy({
 
 export async function setStudySessionIndex(deckId: string, currentIndex: number): Promise<boolean> {
   const session = getStudySession(deckId);
-  if (
-    !(session && Number.isInteger(currentIndex)) ||
-    currentIndex <= session.currentIndex ||
-    currentIndex >= session.cardOrderIds.length
-  )
-    return false;
-  requireOwner(session);
-  await updateStudySession({ ...session, currentIndex }, null);
+  if (!session) return false;
+  const change = planStudySessionChange(
+    { ...session, lastStudiedAt: Date.now() },
+    { type: "MOVE", index: currentIndex }
+  );
+  if (!change) return false;
+  await writeStudySessionChange(change);
   return true;
 }
 
 export async function abandonStudySession(deckId: string): Promise<void> {
   const session = getStudySession(deckId);
   if (!session) return;
-  requireOwner(session);
-  await updateStudySession(session, "abandoned");
+  const change = planStudySessionChange({ ...session, lastStudiedAt: Date.now() }, { type: "ABANDON" });
+  if (change) await writeStudySessionChange(change);
 }
 
 export async function touchStudySession(deckId: string): Promise<void> {

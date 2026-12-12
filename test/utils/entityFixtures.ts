@@ -57,7 +57,7 @@ export const replacePreferences = (input: PartialPreferences): void => {
   preferencesStore.setState({ preferences: preferencesSchema.parse(input) });
 };
 
-export function applyStudySessionResult(session: StudySession, endReason: "completed" | null): void {
+export function applyStudySessionResult(session: StudySession, endReason: "completed" | "abandoned" | null): void {
   // A delayed write to an older session cannot replace the current run's snapshot.
   if (studySessionStore.getState().sessionsByDeckId[session.deckId]?.sessionId !== session.sessionId) return;
   if (endReason === null) {

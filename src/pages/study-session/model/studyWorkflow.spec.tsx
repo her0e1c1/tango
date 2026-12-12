@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   deck: undefined as Deck | undefined,
   persistOperation: vi.fn(),
   onSwipeFeedback: vi.fn(),
+  showToast: vi.fn(),
   navigate: vi.fn(),
 }));
 
@@ -48,6 +49,7 @@ vi.mock("@/entities/deck", async (importOriginal) => ({
   useDeck: () => mocks.deck,
 }));
 
+vi.mock("@/shared/ui/toast", () => ({ showToast: mocks.showToast }));
 vi.mock("../lib/showSwipeFeedback", () => ({ showSwipeFeedback: mocks.onSwipeFeedback }));
 import { useStudySessionPageModel } from "./useStudySessionPageModel";
 
@@ -66,7 +68,7 @@ const cards: Card[] = ["card-1", "card-2"].map((id) => ({
   deletedAt: null,
 }));
 
-describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STUDY-SESSION-03] [STUDY-SESSION-04] [STUDY-SESSION-05] [STUDY-SESSION-06] [STUDY-ACTIONS-05 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-31 PLAYWRIGHT-STUDY-SESSION-32 PLAYWRIGHT-STUDY-SESSION-28 PLAYWRIGHT-STUDY-SESSION-38 PLAYWRIGHT-STUDY-SESSION-29] [PLAYWRIGHT-STUDY-SESSION-07]", () => {
+describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STUDY-SESSION-03] [STUDY-SESSION-04] [STUDY-SESSION-05] [STUDY-SESSION-06] [STUDY-ACTIONS-05 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-31 PLAYWRIGHT-STUDY-SESSION-32 PLAYWRIGHT-STUDY-SESSION-28 PLAYWRIGHT-STUDY-SESSION-38 PLAYWRIGHT-STUDY-SESSION-29] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-STUDY-SESSION-62]", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     mocks.uid = "user-1";
@@ -807,10 +809,312 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // Then: Verify the expected result in the assertions below.
     expect(getStudySession(deckId)?.currentIndex).toBe(1);
   });
+
+  it.each(["rating", "skip", "move", "automatic move", "abandon"] as const)(
+    "PLAYWRIGHT-STUDY-SESSION-27 blocks a %s after returning to a session with a pending save",
+    async (operation) => {
+      // Given: A rating save stays pending after the visit leaves and returns to the same session.
+      if (operation === "automatic move") vi.useFakeTimers();
+      mocks.preferences = createPreferences({
+        cardInterval: 1,
+        defaultAutoPlay: operation === "automatic move",
+        showSwipeFeedback: true,
+        cardSwipeRight: "RateGood",
+        cardSwipeLeft: "GoBack",
+      });
+      const request = Promise.withResolvers<void>();
+      mocks.persistOperation.mockReturnValueOnce(request.promise);
+      const moveIndex = vi.spyOn(studySessions, "setStudySessionIndex");
+      const abandon = vi.spyOn(studySessions, "abandonStudySession");
+      const { result: firstResult, unmount: unmountFirst } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => firstResult.current.swipeRight());
+      unmountFirst();
+      const { result } = renderHook(() => useStudySessionPageModel(deckId));
+      expect(result.current.pageState.swipePending).toBe(true);
+
+      // When: The returning visit tries another write for the same session.
+      await actAsync(async () => {
+        if (operation === "rating") result.current.swipeRight();
+        if (operation === "skip") result.current.skip();
+        if (operation === "move") result.current.changeIndex(1);
+        if (operation === "abandon") result.current.swipeLeft();
+        if (operation === "automatic move") await vi.advanceTimersByTimeAsync(2000);
+        await Promise.resolve();
+      });
+
+      // Then: Only the original save runs and the session keeps its position.
+      expect(mocks.persistOperation).toHaveBeenCalledOnce();
+      expect(moveIndex).not.toHaveBeenCalled();
+      expect(abandon).not.toHaveBeenCalled();
+      expect(getStudySession(deckId)?.currentIndex).toBe(0);
+      expect(result.current.pageState.swipePending).toBe(true);
+      expect(mocks.navigate).not.toHaveBeenCalled();
+
+      // When: The original save is acknowledged.
+      await actAsync(async () => {
+        request.resolve();
+        await request.promise;
+      });
+
+      // Then: The session unlocks at the saved position.
+      expect(result.current.pageState.swipePending).toBe(false);
+      expect(result.current.query).toMatchObject({ status: "studying", session: { currentIndex: 1 } });
+    }
+  );
+
+  it.each([
+    { outcome: "resolves", savedIndex: 1, result: { completion: { cardCount: 2 }, currentIndex: undefined } },
+    { outcome: "rejects", savedIndex: 0, result: { completion: undefined, currentIndex: 1 } },
+  ] as const)(
+    "PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-38 keeps tracking an answer whose save $outcome after a local snapshot advances the Card",
+    async ({ outcome, savedIndex, result: expected }) => {
+      // Given: An answer save is pending and a local snapshot already shows the next Card.
+      const previous = getStudySession(deckId);
+      if (!previous) throw new Error("Expected active session");
+      const request = Promise.withResolvers<void>();
+      mocks.persistOperation.mockReturnValueOnce(request.promise);
+      const { result } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => result.current.swipeRight());
+      act(() => restoreStudySession({ ...previous, currentIndex: 1 }));
+      expect(result.current.query).toMatchObject({ status: "studying", card: { frontText: "card-2" } });
+
+      // When: The advanced Card is rated before the save settles.
+      await actAsync(async () => result.current.swipeRight());
+
+      // Then: The pending operation still blocks the session without completing it.
+      expect(mocks.persistOperation).toHaveBeenCalledOnce();
+      expect(result.current.pageState).toMatchObject({ swipePending: true, completion: undefined });
+
+      // When: The original save settles, and a rejected save's rollback snapshot arrives.
+      await actAsync(async () => {
+        if (outcome === "resolves") request.resolve();
+        else request.reject(new Error("permission-denied"));
+        await request.promise.catch(() => undefined);
+      });
+      act(() => {
+        if (outcome === "rejects") restoreStudySession(previous);
+      });
+
+      // Then: The session unlocks at the saved Card without completing.
+      expect(result.current.pageState).toMatchObject({ swipePending: false, completion: undefined });
+      expect(result.current.query).toMatchObject({ session: { currentIndex: savedIndex } });
+
+      // When: The available Card is rated.
+      await actAsync(async () => result.current.swipeRight());
+
+      // Then: The next save is accepted.
+      expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
+      expect({
+        completion: result.current.pageState.completion,
+        currentIndex: getStudySession(deckId)?.currentIndex,
+      }).toEqual(expected);
+    }
+  );
+
+  it.each(
+    (["answer", "index", "abandon"] as const).flatMap((operation) =>
+      (["resolves", "rejects"] as const).map((outcome) => ({ operation, outcome }))
+    )
+  )(
+    "PLAYWRIGHT-STUDY-SESSION-62 ignores a replaced run's $operation that $outcome in the same visit",
+    async ({ operation, outcome }) => {
+      // Given: An operation is pending in a mounted visit.
+      const request = Promise.withResolvers<void>();
+      if (operation === "answer") mocks.persistOperation.mockReturnValueOnce(request.promise);
+      if (operation === "index")
+        vi.spyOn(studySessions, "setStudySessionIndex").mockImplementationOnce(async () => {
+          await request.promise;
+          return true;
+        });
+      if (operation === "abandon") {
+        mocks.preferences = createPreferences({ cardSwipeRight: "GoBack" });
+        vi.spyOn(studySessions, "abandonStudySession").mockReturnValueOnce(request.promise);
+      }
+      const { result } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => {
+        if (operation === "index") result.current.changeIndex(1);
+        else result.current.swipeRight();
+      });
+      act(() => startStudy(deckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+      act(result.current.toggleBackText);
+      expect(result.current.pageState.swipePending).toBe(false);
+
+      // When: The older run settles after the replacement becomes active.
+      await actAsync(async () => {
+        if (outcome === "resolves") request.resolve();
+        else request.reject(new Error("write failed"));
+        await request.promise.catch(() => undefined);
+      });
+
+      // Then: Its result preserves the replacement's presentation and emits no stale result.
+      expect(result.current.query).toMatchObject({ session: { currentIndex: 0 } });
+      expect(result.current.pageState).toMatchObject({
+        swipePending: false,
+        completion: undefined,
+        showBackText: true,
+      });
+      expect(mocks.showToast).not.toHaveBeenCalled();
+      expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+
+      // When: The replacement run is rated.
+      mocks.preferences = createPreferences({ cardSwipeRight: "RateGood" });
+      await actAsync(async () => result.current.swipeRight());
+
+      // Then: Its save can advance its own Card.
+      expect(result.current.query).toMatchObject({ session: { currentIndex: 1 } });
+    }
+  );
+
+  it.each(["resolves", "rejects"] as const)(
+    "PLAYWRIGHT-STUDY-SESSION-62 ignores a final answer that %s after its replacement also ends",
+    async (outcome) => {
+      // Given: A final answer is pending when a replacement run appears in the same visit.
+      await setStudySessionIndex(deckId, 1);
+      const request = Promise.withResolvers<void>();
+      mocks.persistOperation.mockReturnValueOnce(request.promise);
+      const { result } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => result.current.swipeRight());
+      act(() => startStudy(deckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+      expect(result.current.query).toMatchObject({ session: { currentIndex: 0 } });
+
+      // When: The replacement ends before the first save settles.
+      act(() => clearStudySessions());
+
+      // Then: The visit does not resume waiting for the earlier run.
+      expect(result.current.pageState.swipePending).toBe(false);
+
+      // When: The original save settles.
+      await actAsync(async () => {
+        if (outcome === "resolves") request.resolve();
+        else request.reject(new Error("write failed"));
+        await request.promise.catch(() => undefined);
+      });
+
+      // Then: Neither a success nor an error from the previous run reaches this visit.
+      expect(result.current.pageState.completion).toBeUndefined();
+      expect(mocks.showToast).not.toHaveBeenCalled();
+      expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+    }
+  );
+
+  // Session B may replace the current run or belong to a different Deck or account.
+  async function openSessionBWhileAPending(destination: "same Deck" | "other Deck" | "other UID") {
+    const requestA = Promise.withResolvers<void>();
+    const requestB = Promise.withResolvers<void>();
+    mocks.persistOperation.mockReturnValueOnce(requestA.promise).mockReturnValueOnce(requestB.promise);
+    const { result: visitA, unmount: leaveA } = renderHook(() => useStudySessionPageModel(deckId));
+    await actAsync(async () => visitA.current.swipeRight());
+    leaveA();
+    if (destination === "other UID") mocks.uid = "user-2";
+    const nextDeckId = destination === "same Deck" ? deckId : "deck-2";
+    act(() => startStudy(nextDeckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+    const { result: visitB, unmount: leaveB } = renderHook(() => useStudySessionPageModel(nextDeckId));
+    expect(visitB.current.pageState.swipePending).toBe(false);
+    return {
+      visitB,
+      leaveB,
+      settleA: (outcome: "resolves" | "rejects") =>
+        actAsync(async () => {
+          if (outcome === "resolves") requestA.resolve();
+          else requestA.reject(new Error("write failed"));
+          await requestA.promise.catch(() => undefined);
+        }),
+      resolveB: () =>
+        actAsync(async () => {
+          requestB.resolve();
+          await requestB.promise;
+        }),
+    };
+  }
+
+  const overlappingSessions = (["other Deck", "other UID"] as const).flatMap((destination) =>
+    (["resolves", "rejects"] as const).map((outcomeA) => ({ destination, outcomeA }))
+  );
+
+  it.each([
+    ...overlappingSessions,
+    ...(["resolves", "rejects"] as const).map((outcomeA) => ({ destination: "same Deck" as const, outcomeA })),
+  ])(
+    "PLAYWRIGHT-STUDY-SESSION-62 keeps session B in $destination locked when pending A $outcomeA first",
+    async ({ destination, outcomeA }) => {
+      // Given: The helper leaves session A pending and opens session B.
+      const { visitB, settleA, resolveB } = await openSessionBWhileAPending(destination);
+
+      // When: Session B is rated while A is pending.
+      await actAsync(async () => visitB.current.swipeRight());
+
+      // Then: B starts its own save and locks itself.
+      expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
+      expect(mocks.persistOperation).toHaveBeenLastCalledWith(mocks.uid, expect.objectContaining({ cardId: "card-1" }));
+      expect(visitB.current.pageState.swipePending).toBe(true);
+
+      // When: A settles while B is pending, and B is rated again.
+      await settleA(outcomeA);
+      await actAsync(async () => visitB.current.swipeRight());
+
+      // Then: B stays locked, and A changes nothing on B's screen.
+      expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
+      expect(visitB.current.pageState).toMatchObject({ swipePending: true, completion: undefined });
+      expect(visitB.current.query).toMatchObject({ session: { currentIndex: 0 } });
+      expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
+      expect(mocks.showToast).not.toHaveBeenCalled();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+
+      // When: B's save is acknowledged.
+      await resolveB();
+
+      // Then: B unlocks and shows its next Card with its own feedback.
+      expect(visitB.current.pageState.swipePending).toBe(false);
+      expect(visitB.current.query).toMatchObject({ card: { frontText: "card-2" } });
+      expect(mocks.onSwipeFeedback).toHaveBeenCalledExactlyOnceWith("cardSwipeRight");
+    }
+  );
+
+  it.each(overlappingSessions)(
+    "PLAYWRIGHT-STUDY-SESSION-62 keeps session A locked after session B in $destination settles first, then A $outcomeA",
+    async ({ destination, outcomeA }) => {
+      // Given: The helper leaves session A pending and opens session B.
+      const { visitB, leaveB, settleA, resolveB } = await openSessionBWhileAPending(destination);
+
+      // When: Session B is rated and acknowledged while A is pending.
+      await actAsync(async () => visitB.current.swipeRight());
+      await resolveB();
+
+      // Then: B unlocks and shows its next Card with its own feedback.
+      expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
+      expect(visitB.current.pageState.swipePending).toBe(false);
+      expect(visitB.current.query).toMatchObject({ card: { frontText: "card-2" } });
+      expect(mocks.onSwipeFeedback).toHaveBeenCalledExactlyOnceWith("cardSwipeRight");
+
+      // When: The user returns to session A and rates it again.
+      leaveB();
+      mocks.uid = "user-1";
+      const { result: returnA } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => returnA.current.swipeRight());
+
+      // Then: A is still locked by its first save.
+      expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
+      expect(returnA.current.pageState.swipePending).toBe(true);
+
+      // When: A settles.
+      await settleA(outcomeA);
+
+      // Then: A unlocks at its saved position without feedback or navigation for the departed visit.
+      expect(returnA.current.pageState).toMatchObject({ swipePending: false, completion: undefined });
+      expect(returnA.current.query).toMatchObject({
+        session: { currentIndex: outcomeA === "resolves" ? 1 : 0 },
+      });
+      expect(mocks.onSwipeFeedback).toHaveBeenCalledOnce();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+    }
+  );
 });
 
 vi.mock("@/pages/study-session/model/actions/saveStudyOperation", async () => {
   const { applyStudySessionResult } = await import("@/test/utils/entityFixtures");
+  const { planStudySessionChange } = await import("@/entities/study-session");
   return {
     saveStudyOperation: async (
       operation: import("./studyOperation").StudyOperation,
@@ -823,10 +1127,8 @@ vi.mock("@/pages/study-session/model/actions/saveStudyOperation", async () => {
           answeredAt: operation.answeredAt,
         })
       );
-      const result = {
-        session: { ...session, currentIndex: Math.min(session.currentIndex + 1, session.cardOrderIds.length - 1) },
-        endReason: session.currentIndex + 1 === session.cardOrderIds.length ? ("completed" as const) : null,
-      };
+      const result = planStudySessionChange(session, { type: "ADVANCE" });
+      if (result === undefined) throw new Error("Expected an accepted session change");
       applyStudySessionResult({ ...result.session, lastStudiedAt: operation.answeredAt }, result.endReason);
       return result;
     },

@@ -26,7 +26,7 @@ import {
   abandonStudySession,
   clearStudySessions,
   getStudySession,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   setStudySessionIndex,
   startStudy,
   subscribeStudySessions,
@@ -482,7 +482,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       expect(ended).toMatchObject({ endReason, endedAt: expect.any(Timestamp) });
       // A delayed progress write must not reopen the ended run or revive an older one.
       // When: Deliver a delayed position write for the ended run.
-      await writeStudySessionPosition(final, final.currentIndex);
+      await writeStudySessionChange({ session: final, endReason: null });
       await waitForPendingWrites(testDb);
       // Then: Preserve the terminal state and leave the older run untouched.
       expect((await readSession(started.sessionId)).data()).toMatchObject({
@@ -685,6 +685,29 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       expect(documents.docs.map(({ id }) => id)).toEqual([started.sessionId]);
       expect((await readSession(started.sessionId)).data()).toEqual(original);
       expect(getStudySession(deckId)).toEqual(started);
+    }
+  );
+
+  it.each([-1, 0, 1, 1.5, 3, Number.NaN, Number.POSITIVE_INFINITY])(
+    "[FIRESTORE-STUDY-SESSION-18] leaves saved progress unchanged for invalid position %s",
+    async (targetIndex) => {
+      // Given: The subscribed three-Card run is saved at its second Card.
+      stop = subscribeStudySessions("uid", vi.fn());
+      const started = await startRemote();
+      await setStudySessionIndex(deckId, 1);
+      await waitForCloud(() => expect(getStudySession(deckId)?.currentIndex).toBe(1));
+      await waitForPendingWrites(testDb);
+      const original = (await readSession(started.sessionId)).data();
+      const session = getStudySession(deckId);
+
+      // When: Request this row's invalid destination and wait for any queued writes.
+      const accepted = await setStudySessionIndex(deckId, targetIndex);
+      await waitForPendingWrites(testDb);
+
+      // Then: Refuse the move without changing persisted timestamps or resumable progress.
+      expect(accepted).toBe(false);
+      expect((await readSession(started.sessionId)).data()).toEqual(original);
+      expect(getStudySession(deckId)).toEqual(session);
     }
   );
 });

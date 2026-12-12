@@ -4,24 +4,24 @@ import { abandonStudySession, getStudySession } from "@/entities/study-session";
 import { showToast } from "@/shared/ui/toast";
 import { showSwipeFeedback } from "../../lib/showSwipeFeedback";
 import { studySessionPageStore } from "../store";
+import { runStudyOperation } from "./runStudyOperation";
+import { isCurrentStudyOperation } from "../queries/isCurrentStudyOperation";
 
 export async function abandonStudyPageSession(deckId: string, direction?: SwipeDirection): Promise<boolean> {
   const uid = getAuthUid();
-  const { owner, isSaving } = studySessionPageStore.getState();
-  if (isSaving || owner?.uid !== uid || owner.deckId !== deckId) return false;
-  if (getStudySession(deckId) === undefined) return false;
-  studySessionPageStore.setState({ isSaving: true });
+  const { owner } = studySessionPageStore.getState();
+  if (owner?.uid !== uid || owner.deckId !== deckId) return false;
+  const session = getStudySession(deckId);
+  if (session === undefined) return false;
   try {
-    await abandonStudySession(deckId);
-    const current = studySessionPageStore.getState().owner === owner && getAuthUid() === uid;
+    const abandoned = await runStudyOperation(uid, session, { type: "ABANDON" }, () => abandonStudySession(deckId));
+    const current = abandoned !== undefined && isCurrentStudyOperation(owner, session.sessionId);
     if (current && direction !== undefined && getPreferences().appearance.showSwipeFeedback)
       showSwipeFeedback(direction);
     return current;
   } catch {
-    if (studySessionPageStore.getState().owner === owner && getAuthUid() === uid)
+    if (isCurrentStudyOperation(owner, session.sessionId))
       showToast({ messageKey: "toast.saveFailure", tone: "error" });
     return false;
-  } finally {
-    studySessionPageStore.setState({ isSaving: false });
   }
 }

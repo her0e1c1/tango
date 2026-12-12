@@ -86,9 +86,6 @@ export const resolveStudySession = <Card extends { id: string }>(
   return { status: hasCards ? "invalid" : "preparing" };
 };
 
-export const canMoveStudySession = (session: StudySession): boolean =>
-  session.currentIndex + 1 >= 0 && session.currentIndex + 1 < session.cardOrderIds.length;
-
 // Server creation time orders runs across devices without confusing it with domain or recent-study time.
 export function compareStudySessionCreation(left: StudySession, right: StudySession): number {
   return (left.remote.createdAt ?? 0) - (right.remote.createdAt ?? 0) || left.sessionId.localeCompare(right.sessionId);

@@ -14,10 +14,12 @@ import {
 import { routes } from "@/shared/router";
 import { useStudyShortcuts } from "./useStudyShortcuts";
 import { useAuth } from "@/entities/auth";
+import { useStudySession } from "@/entities/study-session";
 import { useSnapshotTime } from "@/entities/card";
 import type { DeckId } from "@/entities/deck";
 import { closeHelp } from "./actions/closeHelp";
 import { enterStudySessionPage } from "./actions/enterStudySessionPage";
+import { discardReplacedStudyResult } from "./actions/discardReplacedStudyResult";
 import { maintainStudySession } from "./actions/maintainStudySession";
 import { openHelp } from "./actions/openHelp";
 import { swipeCard } from "./actions/swipeCard";
@@ -36,8 +38,10 @@ export function useStudySessionPageModel(deckId: DeckId) {
   const query = useStudyQuery(deckId);
   const studyingCard = query.status === "studying" ? query.card : undefined;
   const at = useSnapshotTime(studyingCard?.id, studyingCard?.fsrs ?? null);
-  const pageState = useStudySessionPageState(uid, deckId);
+  const sessionId = useStudySession(deckId)?.sessionId;
+  const pageState = useStudySessionPageState(uid, deckId, sessionId);
   useEffect(() => enterStudySessionPage(uid, deckId), [uid, deckId]);
+  useEffect(() => discardReplacedStudyResult(sessionId), [sessionId]);
   useEffect(() => maintainStudySession(deckId), [deckId, query.sessionState.status]);
   useAutoPlay(query.sessionState);
   const swipe = async (direction: SwipeDirection) => {

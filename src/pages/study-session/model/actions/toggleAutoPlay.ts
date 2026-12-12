@@ -1,7 +1,14 @@
+import { getStudySession } from "@/entities/study-session";
 import { studySessionPageStore } from "../store";
+import { isStudyOperationPending } from "../queries/isStudyOperationPending";
 
 export function toggleAutoPlay(): void {
-  if (studySessionPageStore.getState().isSaving) return;
+  const { owner, operationSessionId, studyRuns } = studySessionPageStore.getState();
+  if (
+    owner !== undefined &&
+    isStudyOperationPending(studyRuns, owner.uid, getStudySession(owner.deckId)?.sessionId ?? operationSessionId)
+  )
+    return;
   studySessionPageStore.setState((state) => ({
     pageState: { ...state.pageState, autoPlay: !state.pageState.autoPlay },
   }));
