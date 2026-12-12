@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import * as Papa from "papaparse";
+// biome-ignore lint/correctness/noUnresolvedImports: papaparse ships only CommonJS, so native ESM exposes its API on the default export that its types omit.
+import Papa from "papaparse";
 import { expect } from "./fixtures";
 
 export async function createAnonymousDeck(page: Page) {

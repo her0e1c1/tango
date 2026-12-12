@@ -1,6 +1,6 @@
 import type { VitePWAOptions } from "vite-plugin-pwa";
 
-// PWA (Progressive Web App) settings passed to VitePWA in vite.config.mts.
+// PWA (Progressive Web App) settings passed to VitePWA in vite.config.ts.
 // The web app manifest describes the installed app; Workbox builds the service
 // worker, a browser-managed script that can cache files and handle requests.
 export const pwaOptions = {

@@ -7,7 +7,7 @@
     "defaultBranch": "main"
   },
   "files": {
-    "includes": ["**/*.{ts,tsx,mts}", "src/**/*.{js,jsx,css}", "scripts/**/*.mjs", "*.{js,mjs}"]
+    "includes": ["**/*.{ts,tsx}", "src/**/*.{js,jsx,css}", "scripts/**/*.mjs", "*.{js,mjs}"]
   },
   "formatter": {
     "includes": ["src/**", "test/**", ".storybook/**", "scripts/**"],
@@ -56,7 +56,7 @@
             "devDependencies": [
               "**/*.{spec,stories}.{ts,tsx}",
               "**/{.storybook,scripts,test}/**",
-              "**/*.config.{js,mjs,ts,mts}"
+              "**/*.config.{js,mjs,ts}"
             ]
           }
         }
@@ -149,7 +149,7 @@
     },
     {
       // Share Playwright diagnostics with #1015; Storybook uses its own interaction rules.
-      "includes": ["playwright.config.ts", "playwright.integration.config.ts", "test/e2e/**/*.{ts,tsx}", "test/integration/playwright/**/*.{ts,tsx,mts}"],
+      "includes": ["playwright.config.ts", "playwright.integration.config.ts", "test/e2e/**/*.{ts,tsx}", "test/integration/playwright/**/*.{ts,tsx}"],
       "linter": {
         "rules": {
           "correctness": {
@@ -165,7 +165,7 @@
     },
     {
       // Tooling and integration tests execute in Node rather than the browser application runtime.
-      "includes": [".storybook/main.ts", "*.config.{js,mjs,ts,mts}", "test/**/*.{ts,tsx,mts}", "scripts/**/*.ts"],
+      "includes": [".storybook/main.ts", "*.config.{js,mjs,ts}", "test/**/*.{ts,tsx}", "scripts/**/*.ts"],
       "linter": {
         "rules": {
           "correctness": {
