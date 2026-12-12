@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import * as Papa from "papaparse";
+import Papa from "papaparse";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { callScenario, expect, open, test } from "./fixtures";

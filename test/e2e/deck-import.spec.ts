@@ -1,4 +1,4 @@
-import { default as sampleCards } from "../../sample/build/output.json";
+import sampleCards from "../../sample/build/output.json" with { type: "json" };
 import {
   allowExpectedFirestoreWriteFailure,
   documentId,
