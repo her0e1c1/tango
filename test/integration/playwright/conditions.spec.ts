@@ -1800,6 +1800,12 @@ test.describe("navigation conditions", () => {
     await page.mouse.up({ button });
   };
 
+  const studyPreferences: E2EConfigOverrides = {
+    appearance: { hideBodyWhenCardChanged: false },
+    study: { defaultAutoPlay: true, cardInterval: 1 },
+    controls: { cardSwipeLeft: "RateGood", cardSwipeRight: "RateEasy" },
+  };
+
   test("PLAYWRIGHT-DECK-VIEW-09 browses remote Cards without changing learning data or preferences", async ({
     page,
   }) => {
@@ -1811,12 +1817,7 @@ test.describe("navigation conditions", () => {
         const first = fixture.card("card-1");
         const second = fixture.card("card-2");
         const third = fixture.card("card-3");
-        await fixture.apply(page, {
-          preferences: {
-            study: { keepBackTextViewed: true, defaultAutoPlay: true, cardInterval: 1 },
-            controls: { cardSwipeLeft: "RateGood", cardSwipeRight: "RateEasy" },
-          },
-        });
+        await fixture.apply(page, { preferences: studyPreferences });
         await goto(page, "/");
         await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
         const before = await readHeldData(page, fixture);
@@ -1952,7 +1953,7 @@ test.describe("navigation conditions", () => {
 
     const { local, deck, studyFront, before, first, second } =
       await test.step("Given: An anonymous deck with an active study session and View mode open", async () => {
-        await fixture.apply(page);
+        await fixture.apply(page, { preferences: studyPreferences });
         const local = {
           deck: fixture.deck(),
           first: fixture.card("card-1"),

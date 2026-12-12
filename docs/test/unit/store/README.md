@@ -26,7 +26,6 @@
 | UNIT-STORE-PREF-06 | Preference | 正常系 / 異常系 | [互換性のある保存設定は不足・不正な項目だけを補完する](./preference.md#unit-store-pref-06) |
 | UNIT-STORE-PREF-07 | Preference | 正常系 | [旧標準スワイプ配置を更新し、利用者の有効な割り当ては維持する](./preference.md#unit-store-pref-07) |
 | UNIT-STORE-PREF-08 | Preference | 異常系 | [読み込めない保存設定でも初期設定で利用を開始できる](./preference.md#unit-store-pref-08) |
-| UNIT-STORE-PREF-09 | Preference | 正常系 | [確定したタグ選択は入力元の後編集で変わらない](./preference.md#unit-store-pref-09) |
 | UNIT-STORE-STUDY-01 | Study Session | 正常系 | [デックごとの学習の続きが互いに混ざらない](./study-session.md#unit-store-study-01) |
 | UNIT-STORE-STUDY-02 | Study Session | 正常系 | [最新の取得結果にないデックを学習の続きから除外する](./study-session.md#unit-store-study-02) |
 | UNIT-STORE-STUDY-03 | Study Session | 正常系 | [学習中の情報をクリアしても旧バックアップを失わない](./study-session.md#unit-store-study-03) |

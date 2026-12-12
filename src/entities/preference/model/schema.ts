@@ -5,8 +5,6 @@ import { studyPreferencesLimits } from "./rules";
 // Current-version runtime input recovers malformed fields; breaking persisted shapes are rejected by store versioning.
 const DEFAULT_APPEARANCE = {
   darkMode: false,
-  fullscreen: false,
-  sizeBackText: 0,
   hideBodyWhenCardChanged: true,
   showSwipeFeedback: false,
 };
@@ -16,9 +14,7 @@ const DEFAULT_STUDY = {
   shuffled: false,
   useCardInterval: false,
   cardInterval: 60,
-  keepBackTextViewed: false,
   defaultAutoPlay: false,
-  selectedTags: [] as string[],
 };
 
 const DEFAULT_CONTROLS = {
@@ -57,10 +53,6 @@ const appearancePreferencesSchema = z
   .object({
     /** Whether the dark color theme is enabled. */
     darkMode: z.boolean().catch(DEFAULT_APPEARANCE.darkMode),
-    /** Retained fullscreen preference; currently unused by the UI. */
-    fullscreen: z.boolean().catch(DEFAULT_APPEARANCE.fullscreen),
-    /** Retained non-negative answer text size preference; currently unused by the UI. */
-    sizeBackText: z.number().min(0).catch(DEFAULT_APPEARANCE.sizeBackText),
     /** Whether changing Cards hides the answer. */
     hideBodyWhenCardChanged: z.boolean().catch(DEFAULT_APPEARANCE.hideBodyWhenCardChanged),
     /** Whether swipe action feedback is displayed. */
@@ -87,12 +79,8 @@ const studyPreferencesSchema = z
       .min(studyPreferencesLimits.cardInterval.min)
       .max(studyPreferencesLimits.cardInterval.max)
       .catch(DEFAULT_STUDY.cardInterval),
-    /** Retained answer visibility preference; currently unused by playback. */
-    keepBackTextViewed: z.boolean().catch(DEFAULT_STUDY.keepBackTextViewed),
     /** Whether automatic playback starts enabled. */
     defaultAutoPlay: z.boolean().catch(DEFAULT_STUDY.defaultAutoPlay),
-    /** Retained global tag preference; current study selection uses Deck tags. */
-    selectedTags: z.array(z.string()).catch([...DEFAULT_STUDY.selectedTags]),
   })
   .catch(DEFAULT_STUDY);
 

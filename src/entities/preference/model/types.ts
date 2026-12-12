@@ -63,10 +63,6 @@ export type Preferences = {
   appearance: {
     /** Whether the dark color theme is enabled. */
     darkMode: boolean;
-    /** Retained fullscreen preference; currently unused by the UI. */
-    fullscreen: boolean;
-    /** Retained non-negative answer text size preference; currently unused by the UI. */
-    sizeBackText: number;
     /** Whether changing Cards hides the answer. */
     hideBodyWhenCardChanged: boolean;
     /** Whether swipe action feedback is displayed. */
@@ -82,12 +78,8 @@ export type Preferences = {
     useCardInterval: boolean;
     /** Automatic playback interval from 0 through 60 seconds; zero disables the timer. */
     cardInterval: number;
-    /** Retained answer visibility preference; currently unused by playback. */
-    keepBackTextViewed: boolean;
     /** Whether automatic playback starts enabled. */
     defaultAutoPlay: boolean;
-    /** Retained global tag preference; current study selection uses Deck tags. */
-    selectedTags: string[];
   };
   /** Study controls and swipe gesture assignments. */
   controls: ControlPreferences;

@@ -246,8 +246,6 @@ const e2eConfig: E2EConfig = {
   loadSample: false,
   appearance: {
     darkMode: false,
-    fullscreen: false,
-    sizeBackText: 0,
     hideBodyWhenCardChanged: true,
     showSwipeFeedback: false,
   },
@@ -256,9 +254,7 @@ const e2eConfig: E2EConfig = {
     shuffled: false,
     useCardInterval: false,
     cardInterval: 60,
-    keepBackTextViewed: false,
     defaultAutoPlay: false,
-    selectedTags: [] as string[],
   },
   controls: {
     viewMode: false,

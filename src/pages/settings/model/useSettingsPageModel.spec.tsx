@@ -17,7 +17,6 @@ const preferences = createPreferences({
   showSwipeButtonList: false,
   showPlaybackControls: false,
   showSwipeFeedback: false,
-  fullscreen: false,
   darkMode: false,
   shuffled: false,
   useCardInterval: false,
