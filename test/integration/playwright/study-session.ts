@@ -13,6 +13,7 @@ export {
   getStudySession,
   subscribeStudySessions,
   subscribeStudyHistory,
+  studyOperationMachine,
 } from "../../../src/entities/study-session";
 export type {
   StudySession,
