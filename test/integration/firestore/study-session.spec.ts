@@ -26,7 +26,7 @@ import {
   abandonStudySession,
   clearStudySessions,
   getStudySession,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   setStudySessionIndex,
   startStudy,
   subscribeStudySessions,
@@ -482,7 +482,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       expect(ended).toMatchObject({ endReason, endedAt: expect.any(Timestamp) });
       // A delayed progress write must not reopen the ended run or revive an older one.
       // When: Deliver a delayed position write for the ended run.
-      await writeStudySessionPosition({ session: final, endReason: null });
+      await writeStudySessionChange({ session: final, endReason: null });
       await waitForPendingWrites(testDb);
       // Then: Preserve the terminal state and leave the older run untouched.
       expect((await readSession(started.sessionId)).data()).toMatchObject({

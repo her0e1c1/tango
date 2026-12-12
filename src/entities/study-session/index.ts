@@ -17,7 +17,7 @@ export {
   startStudy,
   setStudySessionIndex,
   abandonStudySession,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   subscribeStudyHistory,
 } from "./api/firestore";
 export type { StudyHistoryRecord, StudyHistoryPeriod } from "./model/types";

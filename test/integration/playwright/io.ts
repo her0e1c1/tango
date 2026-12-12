@@ -65,10 +65,10 @@ const defaults = {
     if (change) applyStudySessionResult(change.session, change.endReason);
     return Promise.resolve();
   }) as typeof import("../../../src/entities/study-session").abandonStudySession,
-  writeStudySessionPosition: (({ session, endReason }) => {
+  writeStudySessionChange: (({ session, endReason }) => {
     applyStudySessionResult(session, endReason);
     return Promise.resolve();
-  }) as typeof import("../../../src/entities/study-session").writeStudySessionPosition,
+  }) as typeof import("../../../src/entities/study-session").writeStudySessionChange,
   writeStudyAnswer: (() => Promise.resolve()) as typeof import("../../../src/entities/study-answer").writeStudyAnswer,
   subscribeStudyAnswerHistory: ((_request, receive) => {
     receive({ records: [], source: "server", truncated: false, invalidCount: 0, hasPendingWrites: false });

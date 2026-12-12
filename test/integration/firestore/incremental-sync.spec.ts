@@ -35,7 +35,7 @@ import {
   startStudy,
   subscribeStudyHistory,
   subscribeStudySessions,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   type StudyHistoryRecord,
 } from "@/entities/study-session";
 import { subscribeStudyAnswerHistory, type StudyAnswerHistory } from "@/entities/study-answer";
@@ -335,7 +335,7 @@ describe("Firestore synchronization contracts", () => {
     stops.push(subscribeStudyHistory({ ...input, uid: "another-owner", metric: "started" }, foreignHistory, onError));
     const session = getStudySession("deck");
     if (!session) throw new Error("Missing session");
-    await writeStudySessionPosition({
+    await writeStudySessionChange({
       session: { ...session, currentIndex: 1, lastStudiedAt: 2000 },
       endReason: "completed",
     });

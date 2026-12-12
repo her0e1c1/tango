@@ -46,10 +46,10 @@ export const abandonStudySession: typeof io.abandonStudySession = (...args) => {
   });
   return io.abandonStudySession(...args);
 };
-export const writeStudySessionPosition: typeof io.writeStudySessionPosition = (...args) => {
+export const writeStudySessionChange: typeof io.writeStudySessionChange = (...args) => {
   events.push({
-    name: "writeStudySessionPosition",
+    name: "writeStudySessionChange",
     args: structuredClone(args.filter((value) => typeof value !== "function")),
   });
-  return io.writeStudySessionPosition(...args);
+  return io.writeStudySessionChange(...args);
 };

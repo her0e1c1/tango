@@ -5,7 +5,7 @@ import { getAuthUid } from "@/entities/auth";
 import {
   getStudySession,
   planStudySessionChange,
-  writeStudySessionPosition,
+  writeStudySessionChange,
   type StudySession,
 } from "@/entities/study-session";
 import { studyOperationSchema, type StudyOperation } from "../studyOperation";
@@ -43,7 +43,7 @@ export async function saveStudyOperation(input: StudyOperation, session: StudySe
       writeStudyAnswer({ ...operation, rating: operation.rating })
     );
   }
-  writes.push(writeStudySessionPosition(change));
+  writes.push(writeStudySessionChange(change));
   const results = await Promise.allSettled(writes);
   const failure = results.find((result) => result.status === "rejected");
   if (failure?.status === "rejected") throw failure.reason;

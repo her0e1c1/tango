@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { useStore } from "zustand";
 import type { DeckId } from "@/entities/deck";
-import { useStudySession } from "@/entities/study-session";
 import { usePreferences } from "@/entities/preference";
 import { studySessionPageStore } from "../store";
 import { isStudyOperationPending } from "./isStudyOperationPending";
 
-export function useStudySessionPageState(uid: string, deckId: DeckId) {
+export function useStudySessionPageState(uid: string, deckId: DeckId, sessionId: string | undefined) {
   // A new mount can render before the old visit's cleanup. Never expose that visit's completion,
   // even when its UID and Deck match; entering the Page will install a fresh owner identity.
   const [previousOwner] = useState(() => studySessionPageStore.getState().owner);
-  const session = useStudySession(deckId);
   const state = useStore(studySessionPageStore);
   const preferences = usePreferences();
   const entered = state.owner !== previousOwner && state.owner?.uid === uid && state.owner.deckId === deckId;
@@ -19,12 +17,12 @@ export function useStudySessionPageState(uid: string, deckId: DeckId) {
   const swipePending = isStudyOperationPending(
     state.pendingOperations,
     uid,
-    session?.sessionId ?? (entered ? state.operationSessionId : undefined)
+    sessionId ?? (entered ? state.operationSessionId : undefined)
   );
   if (entered) {
     return {
       ...state.pageState,
-      completion: session ? undefined : state.pageState.completion,
+      completion: sessionId ? undefined : state.pageState.completion,
       swipePending,
     };
   }

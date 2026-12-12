@@ -42,7 +42,7 @@ async function createStudySession(session: StudySession, previous: StudySession 
   else await write;
 }
 
-export async function writeStudySessionPosition({
+export async function writeStudySessionChange({
   session,
   endReason,
 }: Pick<StudySessionSnapshot, "session" | "endReason">): Promise<void> {
@@ -149,7 +149,7 @@ export async function setStudySessionIndex(deckId: string, currentIndex: number)
     { type: "MOVE", index: currentIndex }
   );
   if (!change) return false;
-  await writeStudySessionPosition(change);
+  await writeStudySessionChange(change);
   return true;
 }
 
@@ -157,7 +157,7 @@ export async function abandonStudySession(deckId: string): Promise<void> {
   const session = getStudySession(deckId);
   if (!session) return;
   const change = planStudySessionChange({ ...session, lastStudiedAt: Date.now() }, { type: "ABANDON" });
-  if (change) await writeStudySessionPosition(change);
+  if (change) await writeStudySessionChange(change);
 }
 
 export async function touchStudySession(deckId: string): Promise<void> {

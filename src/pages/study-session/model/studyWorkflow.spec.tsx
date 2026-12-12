@@ -966,7 +966,40 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     }
   );
 
-  // Session A on deck-1 has a pending answer; session B opens in another Deck, or in another account.
+  it.each(["resolves", "rejects"] as const)(
+    "PLAYWRIGHT-STUDY-SESSION-62 ignores a final answer that %s after its replacement also ends",
+    async (outcome) => {
+      // Given: A final answer is pending when a replacement run appears in the same visit.
+      await setStudySessionIndex(deckId, 1);
+      const request = Promise.withResolvers<void>();
+      mocks.persistOperation.mockReturnValueOnce(request.promise);
+      const { result } = renderHook(() => useStudySessionPageModel(deckId));
+      await actAsync(async () => result.current.swipeRight());
+      act(() => startStudy(deckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+      expect(result.current.query).toMatchObject({ session: { currentIndex: 0 } });
+
+      // When: The replacement ends before the first save settles.
+      act(() => clearStudySessions());
+
+      // Then: The visit does not resume waiting for the earlier run.
+      expect(result.current.pageState.swipePending).toBe(false);
+
+      // When: The original save settles.
+      await actAsync(async () => {
+        if (outcome === "resolves") request.resolve();
+        else request.reject(new Error("write failed"));
+        await request.promise.catch(() => undefined);
+      });
+
+      // Then: Neither a success nor an error from the previous run reaches this visit.
+      expect(result.current.pageState.completion).toBeUndefined();
+      expect(mocks.showToast).not.toHaveBeenCalled();
+      expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+    }
+  );
+
+  // Session B may replace the current run or belong to a different Deck or account.
   async function openSessionBWhileAPending(destination: "same Deck" | "other Deck" | "other UID") {
     const requestA = Promise.withResolvers<void>();
     const requestB = Promise.withResolvers<void>();
