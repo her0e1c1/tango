@@ -10,6 +10,7 @@
 | --- | --- | --- | --- |
 | SETTINGS-01 | write | 正常系 | [Dark mode を自動保存して再読み込み後も反映できる](#settings-01) |
 | SETTINGS-04 | write | 正常系 | [日本語設定を自動保存して再読み込み後も反映できる](#settings-04) |
+| SETTINGS-07 | read | 正常系 | [保存した Dark mode をアプリの読み込み前から反映できる](#settings-07) |
 | SETTINGS-06 | read | 異常系 | [無効な保存済み設定から現在の既定値へ復旧できる](#settings-06) |
 
 <a id="settings-01"></a>
@@ -56,6 +57,27 @@ Then:
 
 - `日本語` が選ばれ、Settings の見出し・言語選択の読み上げ名・ページの言語が日本語になる。再読み込み後も維持される。
 - 再読み込み後に Deck 一覧を開くと、見出しと作成操作が日本語で表示される。
+
+<a id="settings-07"></a>
+
+### SETTINGS-07 保存した Dark mode をアプリの読み込み前から反映できる
+
+カテゴリ: `read`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`empty`](./fixture/empty.yaml)
+- このブラウザーに Dark mode を有効にした設定が保存されている。
+
+When:
+
+- アプリのスクリプトを読み込めない状態でアプリを開く。
+
+Then:
+
+- 起動直後の画面が明るい配色を経ず、Dark mode の配色で表示される。
 
 <a id="settings-06"></a>
 

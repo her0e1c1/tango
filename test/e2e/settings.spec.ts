@@ -23,6 +23,24 @@ test("SETTINGS-06 recovers current defaults from invalid persisted preferences",
   });
 });
 
+test("SETTINGS-07 saved dark mode applies before the app script loads", async ({ browserErrors, fixture, page }) => {
+  await test.step("Given: Dark mode is saved and app scripts cannot load", async () => {
+    await fixture.apply(page, { preferences: { appearance: { darkMode: true } } });
+    browserErrors.allow(/Failed to load resource: net::ERR_FAILED .*\.js:/u);
+    // Without app scripts, only what index.html applies is visible, which is the frame shown while the app starts.
+    await page.route("**/*", (route) =>
+      route.request().resourceType() === "script" ? route.abort() : route.fallback()
+    );
+  });
+  await test.step("When: Open the app", async () => {
+    await page.goto("/");
+  });
+  await test.step("Then: The page uses the dark theme", async () => {
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  });
+});
+
 test("SETTINGS-01 Dark mode is auto-saved across reload", async ({ fixture, page }) => {
   const { expectedDarkMode, darkMode, expectedPreferences } =
     await test.step("Given: Dark mode matches the saved appearance preference", async () => {
