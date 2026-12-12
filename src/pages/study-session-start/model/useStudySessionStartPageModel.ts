@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useMountedGuard } from "@/shared/lib/useMountedGuard";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/shared/router";
 
@@ -8,7 +7,7 @@ import { type Deck, useDeck } from "@/entities/deck";
 import { useStudySession } from "@/entities/study-session";
 import { useDeckFilterDraft, updateDeckFilterDraft } from "@/features/deck-filter";
 
-import { startStudySession } from "./actions/startStudySession";
+import { useStudySessionStartMachine } from "./actions/useStudySessionStartMachine";
 import { useStudyStartShortcut } from "./actions/useStudyStartShortcut";
 import { useStudySessionStartState } from "./queries/useStudySessionStartState";
 
@@ -17,29 +16,19 @@ export function useStudySessionStartRouteModel(deckId: string) {
   return { deckId, deck };
 }
 
-// A start stays pending from the click until navigation, so its conditions cannot change after they were read.
-type StartState = { status: "idle" } | { status: "starting" } | { status: "started"; sessionId: string };
-
 export function useStudySessionStartPageModel(deck: Deck) {
   const navigate = useNavigate();
-  const isMounted = useMountedGuard();
-  const [startState, setStartState] = useState<StartState>({ status: "idle" });
+  const { send, startPending, startedSessionId } = useStudySessionStartMachine();
   const session = useStudySession(deck.id);
   const { uid } = useAuth();
   const filter = useDeckFilterDraft(uid, deck);
   const filterUpdate = { uid, deckId: deck.id, draft: filter.values };
-  // Build the session from the latest selection, even while its autosave is still pending.
+  // Preview the latest selection while its autosave is still pending.
   const state = useStudySessionStartState(deck.id, filter.values);
-  const startPending = startState.status !== "idle";
   const saving = filter.saving || startPending;
   const start = () => {
-    if (saving) return;
-    setStartState({ status: "starting" });
-    void startStudySession(deck.id, filter.values).then((sessionId) => {
-      if (isMounted()) setStartState(sessionId === undefined ? { status: "idle" } : { status: "started", sessionId });
-    });
+    if (!saving) send({ type: "start", deckId: deck.id, filter: filter.values });
   };
-  const startedSessionId = startState.status === "started" ? startState.sessionId : undefined;
   useEffect(() => {
     if (startedSessionId === undefined || session?.sessionId !== startedSessionId) return;
     void navigate(routes.deckStudy.to(deck.id), { replace: true });

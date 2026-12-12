@@ -4,14 +4,16 @@ import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import type { Preferences } from "@/entities/preference";
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { clearStudySessions, useStudySession } from "@/entities/study-session";
+import { actAsync } from "@/test/act";
 import { createCard, createDeck, createPreferences } from "@/test/factories";
+import { restoreStudySession } from "@/test/utils/entityFixtures";
 
 const mocks = vi.hoisted(() => ({
   preferences: null as unknown as Preferences,
@@ -180,17 +182,25 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     expect(screen.getByText(`Studying ${cardId}`)).toBeVisible();
   });
 
-  it("keeps the study tags, options and Start unchangeable while a start is pending", async () => {
-    // Given: The start write stays pending until the test ends.
-    let finishStart: (sessionId: string) => void = () => undefined;
-    mocks.heldStart = new Promise((resolve) => {
-      finishStart = resolve;
-    });
-    onTestFinished(() => finishStart("pending-session"));
+  it("PLAYWRIGHT-STUDY-SESSION-START-10 locks the controls until the new session is available", async () => {
+    // Given: A previous session is still visible while the new start is saved.
+    const session = {
+      deckId,
+      sessionId: "new-session",
+      cardOrderIds: [cardId],
+      currentIndex: 0,
+      lastStudiedAt: 100,
+      remote: { uid: "user-id", startedAt: 100 },
+    };
+    restoreStudySession({ ...session, sessionId: "previous-session", cardOrderIds: ["previous-card"] });
+    const write = Promise.withResolvers<string>();
+    mocks.heldStart = write.promise;
+    onTestFinished(() => write.resolve(session.sessionId));
     renderPage();
 
-    // When: Start the session.
+    // When: Start the session and try to start again using the shortcut.
     await userEvent.click(screen.getByRole("button", { name: "Start 1 card" }));
+    fireEvent.keyDown(document.body, { key: "Enter" });
 
     // Then: The tags, the three study options and Start are disabled while waiting.
     expect(screen.getByRole("checkbox", { name: "tag" })).toBeDisabled();
@@ -198,6 +208,23 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     expect(screen.getByRole("slider", { name: "Maximum cards" })).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Respect review schedule" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Start 1 card" })).toBeDisabled();
+
+    // When: The write succeeds before the new session reaches the store.
+    await actAsync(async () => {
+      write.resolve(session.sessionId);
+      await write.promise;
+    });
+
+    // Then: The page stays locked and does not open the previous session.
+    expect(screen.getByRole("button", { name: "Start 1 card" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "tag" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Shuffle cards" })).toBeDisabled();
+
+    // When: The store receives the matching session.
+    act(() => restoreStudySession(session));
+
+    // Then: The destination displays the new session.
+    expect(await screen.findByText(`Studying ${cardId}`)).toBeVisible();
   });
 
   it("uses current Cards and preferences when starting from the displayed filter draft", async () => {
