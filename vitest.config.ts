@@ -43,6 +43,16 @@ export default mergeConfig(
             environment: 'jsdom',
           },
         },
+        {
+          extends: true,
+          test: {
+            name: 'property',
+            globals: true,
+            setupFiles: ['./test/setup.ts'],
+            include: ['test/property/**/*.spec.{ts,tsx}'],
+            environment: 'jsdom',
+          },
+        },
       ],
     },
   }),
