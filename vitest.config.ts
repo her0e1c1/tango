@@ -16,10 +16,10 @@ export default mergeConfig(
         reporter: ['text', 'html', 'lcov', 'json-summary'],
         reportOnFailure: true,
         thresholds: {
-          statements: 86,
-          branches: 78,
-          functions: 85,
-          lines: 92,
+          statements: 91,
+          branches: 85,
+          functions: 91,
+          lines: 94,
         },
       },
       projects: [
