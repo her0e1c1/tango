@@ -1,7 +1,6 @@
 import { generateId } from "@/shared/lib/generateId";
 import { ImportFailure } from "../../lib/importFailure";
 import { getAuthUid } from "@/entities/auth";
-import type { CardMutation } from "@/entities/card";
 import { parseCsv, type DeckImportRow } from "../../lib/cardCsv";
 import { deckImportStore } from "../store";
 import type { PreparedDeckImport } from "./executePreparedDeckImport";
@@ -13,7 +12,7 @@ function prepareDeckImport(name: string, rows: DeckImportRow[], uid: string): Pr
   return {
     uid,
     destination: { id: deckId, name },
-    mutations: rows.map((row): CardMutation => ({ kind: "create", card: { ...row.card, id: generateId(), deckId } })),
+    cards: rows.map(({ card }) => ({ ...card, id: generateId(), deckId })),
   };
 }
 

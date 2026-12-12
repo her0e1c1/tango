@@ -30,8 +30,8 @@ export {
 export type {
   Card,
   CardContentInput,
+  CardCreateCommand,
   CardId,
-  CardMutation,
   CardRaw,
   FsrsState,
 } from "../../../src/entities/card";
