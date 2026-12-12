@@ -1,3 +1,4 @@
+import { resolveEffectiveLanguage } from "./locale";
 import en from "./locales/en.json";
 import ja from "./locales/ja.json";
 
@@ -7,11 +8,7 @@ export const resources = {
   ja: { translation: ja },
 } as const;
 
-// Recovery copy must not depend on persisted application state.
-export type RecoveryMessages =
-  | typeof resources.en.translation.errorBoundary
-  | typeof resources.ja.translation.errorBoundary;
-
-export function getRecoveryMessages(language: string = navigator.language): RecoveryMessages {
-  return language.startsWith("ja") ? resources.ja.translation.errorBoundary : resources.en.translation.errorBoundary;
+// Recovery must work before persisted preferences are available.
+export function getRecoveryMessages(language: string = navigator.language) {
+  return resources[resolveEffectiveLanguage("system", language)].translation.errorBoundary;
 }

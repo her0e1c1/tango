@@ -142,18 +142,32 @@ describe("NAVIGATION-22 Application startup recovery PLAYWRIGHT-APPLICATION-07 P
     expect(startup.clear).not.toHaveBeenCalled();
   });
 
-  it("announces pending startup in the browser language", async () => {
-    // Given: Use this case's inputs and any shared test setup.
-    vi.spyOn(navigator, "language", "get").mockReturnValue("ja-JP");
-    startup.clear.mockReturnValue(new Promise<void>(() => {}));
-    // When: Exercise `actAsync` with the prepared inputs.
+  it.each([
+    ["ja-JP", "ja", "Tango を起動しています…", "再読み込み"],
+    ["JA-JP", "ja", "Tango を起動しています…", "再読み込み"],
+    ["en-US", "en", "Starting Tango…", "Reload"],
+    ["fr-FR", "en", "Starting Tango…", "Reload"],
+    ["jag", "en", "Starting Tango…", "Reload"],
+  ])("uses the browser locale %s for startup and recovery", async (locale, language, starting, reload) => {
+    // Given: Local data deletion is pending before saved preferences are available.
+    vi.spyOn(navigator, "language", "get").mockReturnValue(locale);
+    const deletion = Promise.withResolvers<void>();
+    startup.clear.mockReturnValue(deletion.promise);
+    // When: The application starts in this browser locale.
     await actAsync(async () => {
       await import("./main");
     });
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("status")).toHaveTextContent("Tango を起動しています…");
-    expect(document.documentElement).toHaveAttribute("lang", "ja");
+    // Then: The startup announcement and document language match.
+    expect(screen.getByRole("status")).toHaveTextContent(starting);
+    expect(document.documentElement).toHaveAttribute("lang", language);
     expect(startup.start).not.toHaveBeenCalled();
+    // When: Deletion fails before the application can load.
+    await actAsync(async () => {
+      deletion.reject(new Error("Deletion failed"));
+    });
+    // Then: Recovery keeps the startup language.
+    expect(screen.getByRole("button", { name: reload })).toBeVisible();
+    expect(document.documentElement).toHaveAttribute("lang", language);
   });
 
   it("starts without deleting storage when no reset was requested", async () => {
