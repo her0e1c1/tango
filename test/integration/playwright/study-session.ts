@@ -4,8 +4,12 @@ export {
   useStudySession,
   useStudySessions,
   useRemoteStudySessionsLoading,
-  canMoveStudySession,
+  canChangeStudySession,
+  claimStudySessionChange,
+  createStudyRun,
+  isStudySessionChangePending,
   planStudySessionChange,
+  settleStudySessionChange,
   countReviewCards,
   resolveStudySession,
   selectStudyCards,
@@ -16,6 +20,8 @@ export {
   subscribeStudyHistory,
 } from "../../../src/entities/study-session";
 export type {
+  StudyCommand,
+  StudyRun,
   StudySession,
   StudyHistoryRecord,
   StudyHistoryPeriod,

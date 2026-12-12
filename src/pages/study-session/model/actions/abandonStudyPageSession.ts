@@ -13,19 +13,15 @@ export async function abandonStudyPageSession(deckId: string, direction?: SwipeD
   if (owner?.uid !== uid || owner.deckId !== deckId) return false;
   const session = getStudySession(deckId);
   if (session === undefined) return false;
-  return (
-    (await runStudyOperation(uid, session.sessionId, async () => {
-      try {
-        await abandonStudySession(deckId);
-        const current = isCurrentStudyOperation(owner, session.sessionId);
-        if (current && direction !== undefined && getPreferences().appearance.showSwipeFeedback)
-          showSwipeFeedback(direction);
-        return current;
-      } catch {
-        if (isCurrentStudyOperation(owner, session.sessionId))
-          showToast({ messageKey: "toast.saveFailure", tone: "error" });
-        return false;
-      }
-    })) ?? false
-  );
+  try {
+    const abandoned = await runStudyOperation(uid, session, { type: "ABANDON" }, () => abandonStudySession(deckId));
+    const current = abandoned !== undefined && isCurrentStudyOperation(owner, session.sessionId);
+    if (current && direction !== undefined && getPreferences().appearance.showSwipeFeedback)
+      showSwipeFeedback(direction);
+    return current;
+  } catch {
+    if (isCurrentStudyOperation(owner, session.sessionId))
+      showToast({ messageKey: "toast.saveFailure", tone: "error" });
+    return false;
+  }
 }

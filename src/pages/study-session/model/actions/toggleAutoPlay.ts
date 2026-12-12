@@ -3,14 +3,10 @@ import { studySessionPageStore } from "../store";
 import { isStudyOperationPending } from "../queries/isStudyOperationPending";
 
 export function toggleAutoPlay(): void {
-  const { owner, operationSessionId, pendingOperations } = studySessionPageStore.getState();
+  const { owner, operationSessionId, studyRuns } = studySessionPageStore.getState();
   if (
     owner !== undefined &&
-    isStudyOperationPending(
-      pendingOperations,
-      owner.uid,
-      getStudySession(owner.deckId)?.sessionId ?? operationSessionId
-    )
+    isStudyOperationPending(studyRuns, owner.uid, getStudySession(owner.deckId)?.sessionId ?? operationSessionId)
   )
     return;
   studySessionPageStore.setState((state) => ({

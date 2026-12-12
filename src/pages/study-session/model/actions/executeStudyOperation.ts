@@ -13,14 +13,17 @@ export async function executeStudyOperation(operation: StudyOperation): Promise<
   if (owner?.uid !== operation.uid || owner.deckId !== operation.deckId || getAuthUid() !== operation.uid) return;
   const session = getStudySession(operation.deckId);
   if (session?.sessionId !== operation.sessionId) return;
-  await runStudyOperation(operation.uid, operation.sessionId, async () => {
-    try {
-      const result = await saveStudyOperation(operation, session);
-      if (!isCurrentStudyOperation(owner, operation.sessionId)) return;
-      showStudyResult(result.endReason === "completed", operation.cardCount, operation.direction);
-    } catch {
-      if (isCurrentStudyOperation(owner, operation.sessionId))
-        showToast({ messageKey: "studySession.answerSaveFailure", tone: "error" });
-    }
-  });
+  try {
+    const saved = await runStudyOperation(
+      operation.uid,
+      { ...session, lastStudiedAt: operation.answeredAt },
+      { type: "ADVANCE" },
+      () => saveStudyOperation(operation, session)
+    );
+    if (!saved || !isCurrentStudyOperation(owner, operation.sessionId)) return;
+    showStudyResult(saved.value.endReason === "completed", operation.cardCount, operation.direction);
+  } catch {
+    if (isCurrentStudyOperation(owner, operation.sessionId))
+      showToast({ messageKey: "studySession.answerSaveFailure", tone: "error" });
+  }
 }

@@ -1,16 +1,16 @@
 import { useEffect } from "react";
 import { useStore } from "zustand";
 import { usePreferences } from "@/entities/preference";
-import { canMoveStudySession, getStudySession } from "@/entities/study-session";
+import { canChangeStudySession, getStudySession } from "@/entities/study-session";
 import { studySessionPageStore } from "../store";
 import type { StudySessionState } from "../queries/useStudyQuery";
-import { isStudyOperationPending } from "../queries/isStudyOperationPending";
+import { getStudyRun } from "../queries/isStudyOperationPending";
 import { updateStudyIndex } from "./updateStudyIndex";
 
 export function useAutoPlay(sessionState: StudySessionState): void {
   const {
     owner,
-    pendingOperations,
+    studyRuns,
     pageState: { autoPlay, helpOpen },
   } = useStore(studySessionPageStore);
   const {
@@ -23,8 +23,11 @@ export function useAutoPlay(sessionState: StudySessionState): void {
     !helpOpen &&
     cardInterval > 0 &&
     owner?.deckId === sessionState.session.deckId &&
-    !isStudyOperationPending(pendingOperations, owner.uid, sessionState.session.sessionId) &&
-    canMoveStudySession(sessionState.session)
+    // One check covers both a pending save for this run and a move past the last Card.
+    canChangeStudySession(getStudyRun(studyRuns, owner.uid, sessionState.session.sessionId), sessionState.session, {
+      type: "MOVE",
+      index: sessionState.session.currentIndex + 1,
+    })
       ? sessionState.session
       : undefined;
 

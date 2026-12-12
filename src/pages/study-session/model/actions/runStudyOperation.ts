@@ -1,21 +1,38 @@
+import {
+  claimStudySessionChange,
+  createStudyRun,
+  settleStudySessionChange,
+  type StudyCommand,
+  type StudySession,
+} from "@/entities/study-session";
 import { studySessionPageStore as store } from "../store";
-import { isStudyOperationPending } from "../queries/isStudyOperationPending";
+import { getStudyRun, studyRunKey } from "../queries/isStudyOperationPending";
 
-/** Runs work as the session's only pending operation, including across Page visits. */
+/**
+ * Runs work as the run's only pending change, including across Page visits. Resolves undefined when the
+ * run rejects the command; rejects when the work fails.
+ */
 export async function runStudyOperation<T>(
   uid: string,
-  sessionId: string,
+  session: StudySession,
+  command: StudyCommand,
   work: () => Promise<T>
-): Promise<T | undefined> {
-  const pending = store.getState().pendingOperations;
-  if (isStudyOperationPending(pending, uid, sessionId)) return;
-  const operation = { uid, sessionId };
-  store.setState({ pendingOperations: [...pending, operation], operationSessionId: sessionId });
+): Promise<{ value: T } | undefined> {
+  const run = getStudyRun(store.getState().studyRuns, uid, session.sessionId) ?? createStudyRun();
+  if (!claimStudySessionChange(run, session, command)) return;
+  store.setState((state) => ({
+    studyRuns: { ...state.studyRuns, [studyRunKey(uid, session.sessionId)]: run },
+    operationSessionId: session.sessionId,
+  }));
   try {
-    return await work();
+    const value = await work();
+    settleStudySessionChange(run, true);
+    return { value };
+  } catch (error) {
+    settleStudySessionChange(run, false);
+    throw error;
   } finally {
-    store.setState((state) => ({
-      pendingOperations: state.pendingOperations.filter((item) => item !== operation),
-    }));
+    // The actor changes in place; a new record lets subscribers see the settled run.
+    store.setState((state) => ({ studyRuns: { ...state.studyRuns } }));
   }
 }

@@ -11,13 +11,13 @@ export async function updateStudyIndex(deckId: string, targetIndex: number): Pro
   if (owner?.deckId !== deckId || owner.uid !== getAuthUid()) return;
   const session = getStudySession(deckId);
   if (session === undefined) return;
-  await runStudyOperation(owner.uid, session.sessionId, async () => {
-    try {
-      const accepted = await setStudySessionIndex(deckId, targetIndex);
-      if (accepted && isCurrentStudyOperation(owner, session.sessionId)) hideBackText();
-    } catch {
-      if (isCurrentStudyOperation(owner, session.sessionId))
-        showToast({ messageKey: "toast.saveFailure", tone: "error" });
-    }
-  });
+  try {
+    const moved = await runStudyOperation(owner.uid, session, { type: "MOVE", index: targetIndex }, () =>
+      setStudySessionIndex(deckId, targetIndex)
+    );
+    if (moved?.value && isCurrentStudyOperation(owner, session.sessionId)) hideBackText();
+  } catch {
+    if (isCurrentStudyOperation(owner, session.sessionId))
+      showToast({ messageKey: "toast.saveFailure", tone: "error" });
+  }
 }

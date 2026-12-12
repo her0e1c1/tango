@@ -1,5 +1,14 @@
 export { useStudySession, useStudySessions, useRemoteStudySessionsLoading } from "./model/hooks";
-export { canMoveStudySession, planStudySessionChange } from "./model/progress";
+export {
+  canChangeStudySession,
+  claimStudySessionChange,
+  createStudyRun,
+  isStudySessionChangePending,
+  planStudySessionChange,
+  settleStudySessionChange,
+  type StudyCommand,
+  type StudyRun,
+} from "./model/progress";
 export {
   countReviewCards,
   resolveStudySession,

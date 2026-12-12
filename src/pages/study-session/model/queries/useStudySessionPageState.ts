@@ -15,7 +15,7 @@ export function useStudySessionPageState(uid: string, deckId: DeckId, sessionId:
   // Pending work belongs to the session, so a returning visit still sees it. Only the visit that started it
   // keeps tracking it after the session disappears locally.
   const swipePending = isStudyOperationPending(
-    state.pendingOperations,
+    state.studyRuns,
     uid,
     sessionId ?? (entered ? state.operationSessionId : undefined)
   );
