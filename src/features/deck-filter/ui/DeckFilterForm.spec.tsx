@@ -28,25 +28,6 @@ const ControlledDeckFilterForm: React.FC<{ tags: string[]; initialSelectedTags?:
 };
 
 describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
-  it("filters by tags without manual difficulty controls", async () => {
-    // Given: Prepare `select` and any shared test state below.
-    const select = vi.fn();
-    render(
-      <DeckFilterForm
-        tags={["one", "two"]}
-        selectedTags={[]}
-        tagAndFilter={false}
-        setSelectedTags={select}
-        setTagAndFilter={vi.fn()}
-      />
-    );
-    // When: Exercise `userEvent.click` with the prepared inputs.
-    await userEvent.click(screen.getByRole("checkbox", { name: "one" }));
-    // Then: Verify the expected result in the assertions below.
-    expect(select).toHaveBeenCalledWith(["one"]);
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-  });
-
   it("reports tag, clear, and explicit match-mode changes with a deduplicated selection count", async () => {
     // Given: Prepare `user`, `setSelectedTags`, `setTagAndFilter` and any shared test state below.
     const user = userEvent.setup();
@@ -84,6 +65,8 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
     expect(setSelectedTags).toHaveBeenNthCalledWith(3, []);
     expect(setTagAndFilter).toHaveBeenNthCalledWith(1, true);
     expect(setTagAndFilter).toHaveBeenNthCalledWith(2, false);
+    // Then: tags are the only filter, with no manual difficulty control
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
   it("keeps selected and stale tags first while progressively disclosing unselected tags", async () => {
