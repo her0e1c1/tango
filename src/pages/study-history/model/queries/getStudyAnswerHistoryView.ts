@@ -2,10 +2,7 @@ import type { Deck } from "@/entities/deck";
 import type { useStudyAnswerHistoryState } from "../useStudyAnswerHistoryState";
 import { aggregateStudyAnswers } from "./aggregateStudyAnswers";
 
-export function getStudyAnswerHistoryView(
-  state: Pick<ReturnType<typeof useStudyAnswerHistoryState>, "request" | "result">,
-  decks: Deck[]
-) {
+export function getStudyAnswerHistoryView(state: ReturnType<typeof useStudyAnswerHistoryState>, decks: Deck[]) {
   const { request, result } = state;
   const selected = decks.filter(
     (deck) => deck.uid === request.uid && (request.deckId === null || deck.id === request.deckId)
