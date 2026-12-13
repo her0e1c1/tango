@@ -3,7 +3,6 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
-import { compareCodeUnits } from "@/shared/lib/compareCodeUnits";
 import { listVisibleCards } from "./rules";
 import { cardStore } from "./store";
 import type { Card, CardId, FsrsState } from "./types";
@@ -44,7 +43,9 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
   );
   return {
     cards,
-    tags: [...new Set(cards.flatMap((card) => card.tags))].sort(compareCodeUnits),
+    tags: [...new Set(cards.flatMap((card) => card.tags))].sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0
+    ),
   };
 };
 
