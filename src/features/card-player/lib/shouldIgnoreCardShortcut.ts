@@ -5,7 +5,9 @@ const studyShortcutButtonTarget =
 const studyShortcutSliderTarget = "input[type='range'], [role='slider']";
 const studyShortcutAnswerScrollTarget = "[data-study-answer-scroll], [data-study-front-scroll]";
 
-export const shouldIgnoreCardShortcut = (event: KeyboardEvent): boolean => {
+// Native editing and activation keys take precedence, while unrelated card shortcuts remain
+// available after a user moves focus into the card or floating controls.
+const isNativeKeyTarget = (event: KeyboardEvent): boolean => {
   if (!(event.target instanceof Element)) return false;
   if (event.target.closest(studyShortcutTextEntryTarget) !== null) return true;
   const editableTarget = event.target.closest("[contenteditable]");
@@ -16,3 +18,17 @@ export const shouldIgnoreCardShortcut = (event: KeyboardEvent): boolean => {
   if (event.key === " " && event.target.closest(studyShortcutAnswerScrollTarget) !== null) return true;
   return event.key.startsWith("Arrow") && event.target.closest(studyShortcutSliderTarget) !== null;
 };
+
+// Card shortcuts are single presses; held keys and browser shortcuts stay with their native targets.
+// A modal Help surface owns every key while open, and reading mode keeps move keys from leaving the front.
+export const shouldIgnoreCardShortcut = (
+  event: KeyboardEvent,
+  { helpOpen, reading }: { helpOpen: boolean; reading: boolean }
+): boolean =>
+  event.altKey ||
+  event.ctrlKey ||
+  event.metaKey ||
+  event.repeat ||
+  helpOpen ||
+  isNativeKeyTarget(event) ||
+  (reading && (event.key.startsWith("Arrow") || event.key === " "));
