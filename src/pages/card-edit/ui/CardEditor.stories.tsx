@@ -48,7 +48,7 @@ const CardEditorStory = ({ card, isSaving, validationError, onCancel }: CardEdit
       cardInfo={{
         id: card.id,
         uniqueKey: card.uniqueKey,
-        ...(card.createdAt ? { createdAt: card.createdAt } : {}),
+        createdAt: card.createdAt,
       }}
       availableTags={CATEGORY}
       preview={<BackText {...preview} />}
