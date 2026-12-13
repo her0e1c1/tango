@@ -222,36 +222,34 @@ const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
   );
 };
 
-interface StudyToolbarProps {
-  editLink?: {
-    visible: boolean;
-    onToggle: () => void;
-    element: React.ReactNode;
-  };
+type StudyToolbarProps = Pick<
+  CardPlayerProps,
+  | "editLink"
+  | "showViewMode"
+  | "onToggleShowViewMode"
+  | "showBack"
+  | "onToggleShowBack"
+  | "showHelp"
+  | "viewMode"
+  | "onToggleViewMode"
+  | "showCardDetails"
+  | "showSwipeControls"
+  | "showPlaybackControls"
+  | "showSkipControls"
+  | "playbackControlsAvailable"
+  | "onToggleHelp"
+  | "onToggleCardDetails"
+  | "onBack"
+  | "onToggleSwipeControls"
+  | "onTogglePlaybackControls"
+  | "onToggleSkipControls"
+> & {
   ref?: React.RefObject<HTMLButtonElement | null>;
   helpTriggerLabel?: string;
   open: boolean;
-  showViewMode: boolean;
-  onToggleShowViewMode: () => void;
-  showBack: boolean;
-  onToggleShowBack: () => void;
-  showHelp: boolean;
-  viewMode: boolean;
-  onToggleViewMode: () => void;
-  showCardDetails: boolean;
-  showSwipeControls: boolean;
-  showPlaybackControls: boolean;
-  showSkipControls?: boolean;
-  playbackControlsAvailable: boolean;
   onOpenHelp: () => void;
-  onToggleHelp: () => void;
   onToggleOpen: () => void;
-  onToggleCardDetails: () => void;
-  onBack: () => void;
-  onToggleSwipeControls: () => void;
-  onTogglePlaybackControls: () => void;
-  onToggleSkipControls?: () => void;
-}
+};
 
 const getStudyToolbarCopy = (
   t: TFunction,
@@ -829,25 +827,9 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
           {...props}
           ref={helpTriggerRef}
           {...(props.help.triggerLabel !== undefined ? { helpTriggerLabel: props.help.triggerLabel } : {})}
-          viewMode={viewMode}
-          onToggleViewMode={props.onToggleViewMode}
           open={studyActionsOpen}
-          showViewMode={props.showViewMode}
-          onToggleShowViewMode={props.onToggleShowViewMode}
-          showBack={props.showBack}
-          onToggleShowBack={props.onToggleShowBack}
-          showHelp={props.showHelp}
-          showCardDetails={props.showCardDetails}
-          showSwipeControls={props.showSwipeControls}
-          showPlaybackControls={props.showPlaybackControls}
-          playbackControlsAvailable={props.playbackControlsAvailable}
           onOpenHelp={props.help.onOpen}
-          onToggleHelp={props.onToggleHelp}
           onToggleOpen={() => setStudyActionsOpen((open) => !open)}
-          onToggleCardDetails={props.onToggleCardDetails}
-          onBack={props.onBack}
-          onToggleSwipeControls={props.onToggleSwipeControls}
-          onTogglePlaybackControls={props.onTogglePlaybackControls}
         />
       ) : null}
       {viewMode && props.showCardDetails && props.cardOverlaySlot != null ? (
