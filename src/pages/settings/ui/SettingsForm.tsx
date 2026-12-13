@@ -81,6 +81,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
     name: "study.maxNumberOfCardsToLearn",
   });
   const maxNumberOfCardsToLearn = maximumCardsField.value;
+  const allMatchingText = maxNumberOfCardsToLearn === 0 ? t("settings.study.maximumCards.allMatching") : undefined;
   const { field: cardIntervalField } = useController({ control: props.form.control, name: "study.cardInterval" });
   const cardInterval = cardIntervalField.value;
   const idPrefix = useId();
@@ -182,14 +183,8 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
             limits={props.studyPreferencesLimits.maxNumberOfCardsToLearn}
             inputId={`${idPrefix}-maximum-cards`}
             copyKey="settings.study.maximumCards"
-            valueText={
-              maxNumberOfCardsToLearn === 0
-                ? t("settings.study.maximumCards.allMatching")
-                : t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })
-            }
-            valueLabel={
-              maxNumberOfCardsToLearn === 0 ? t("settings.study.maximumCards.allMatching") : maxNumberOfCardsToLearn
-            }
+            valueText={allMatchingText ?? t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })}
+            valueLabel={allMatchingText ?? maxNumberOfCardsToLearn}
           />
           <SwitchRow
             form={props.form}
