@@ -1,6 +1,6 @@
 import { Timestamp } from "firebase/firestore";
 import { z } from "zod";
-import { firestoreMetadataSchema, firestoreTimestampSchema } from "@/shared/api";
+import { firestoreMetadataSchema, firestoreTimestampSchema, timestampToMillis } from "@/shared/api";
 import { cardOrderIdsSchema } from "../model/schema";
 import type { StudySession, StudySessionSnapshot } from "../model/types";
 
@@ -37,14 +37,13 @@ export function toStudySessionWrite(sessionId: string, document: StudySessionDoc
       lastStudiedAt: document.lastStudiedAt,
       remote: {
         uid: document.uid,
-        startedAt: document.startedAt.seconds * 1000 + document.startedAt.nanoseconds / 1_000_000,
+        startedAt: timestampToMillis(document.startedAt),
         // Keep sub-millisecond precision when ordering runs by their authoritative creation time.
-        createdAt: document.createdAt.seconds * 1000 + document.createdAt.nanoseconds / 1_000_000,
+        createdAt: timestampToMillis(document.createdAt),
       },
     },
     endReason: document.endReason,
-    endedAt:
-      document.endedAt === null ? null : document.endedAt.seconds * 1000 + document.endedAt.nanoseconds / 1_000_000,
+    endedAt: document.endedAt === null ? null : timestampToMillis(document.endedAt),
   };
 }
 

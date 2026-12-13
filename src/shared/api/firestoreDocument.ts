@@ -30,6 +30,9 @@ export const firestoreTimestampSchema = z.custom<FirestoreTimestamp>(
   "Expected a Firestore Timestamp"
 );
 
+export const timestampToMillis = ({ seconds, nanoseconds }: FirestoreTimestamp): number =>
+  seconds * 1000 + nanoseconds / 1_000_000;
+
 type FirestoreDocumentIssues = z.ZodError["issues"];
 
 class FirestoreDocumentValidationError extends Error {
