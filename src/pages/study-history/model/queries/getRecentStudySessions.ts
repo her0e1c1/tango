@@ -1,5 +1,6 @@
 import type { Deck } from "@/entities/deck";
 import type { StudyHistoryPeriod, StudyHistoryRecord } from "@/entities/study-session";
+import { compareCodeUnits } from "@/shared/lib/compareCodeUnits";
 
 export function getRecentStudySessions(
   period: StudyHistoryPeriod,
@@ -26,6 +27,6 @@ export function getRecentStudySessions(
     if (!previous || latestAt >= previous.latestAt) sessions.set(record.sessionId, { ...record, deckName, latestAt });
   }
   return [...sessions.values()]
-    .sort((a, b) => b.latestAt - a.latestAt || (a.sessionId < b.sessionId ? -1 : a.sessionId > b.sessionId ? 1 : 0))
+    .sort((a, b) => b.latestAt - a.latestAt || compareCodeUnits(a.sessionId, b.sessionId))
     .slice(0, 10);
 }
