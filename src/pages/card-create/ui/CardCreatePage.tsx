@@ -11,7 +11,7 @@ import { useCardCreatePageModel, useCardCreateRouteModel } from "../model/useCar
 import { CardCreator } from "./CardCreator";
 
 const CardCreateContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
-  const model = useCardCreatePageModel(deck.id);
+  const model = useCardCreatePageModel(deck);
 
   return (
     <AppLayout showHeader>
