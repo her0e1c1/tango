@@ -45,7 +45,7 @@ export function useCardEditPageModel(card: Card) {
     cardInfo: {
       id: snapshot.id,
       uniqueKey: snapshot.uniqueKey,
-      ...(snapshot.createdAt ? { createdAt: snapshot.createdAt } : {}),
+      createdAt: snapshot.createdAt,
     },
     availableTags,
     ...tagFields,
