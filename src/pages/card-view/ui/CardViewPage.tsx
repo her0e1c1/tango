@@ -14,7 +14,6 @@ import { useCardViewPageModel } from "../model/useCardViewPageModel";
 export const CardViewPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
-  if (params.id == null) throw new Error("invalid card id");
   const state = useCardViewPageModel(params.id);
 
   if (state == null) {
@@ -34,7 +33,7 @@ export const CardViewPage: React.FC = () => {
           {t(state.showBackText ? "cardForm.front.title" : "cardForm.backSide.title")}
         </Button>
         <Link
-          to={routes.cardForm.to(params.id)}
+          to={routes.cardForm.to(state.cardId)}
           className="min-h-touch rounded-control px-3 py-2 text-accent-primary focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t("cardForm.edit.title")}

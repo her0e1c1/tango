@@ -5,7 +5,8 @@ import { toggleCardSide } from "./actions/toggleCardSide";
 import { useCardViewState } from "./queries/useCardViewState";
 import { getMemoryState } from "./queries/getMemoryState";
 
-export function useCardViewPageModel(cardId: string) {
+export function useCardViewPageModel(cardId: string | undefined) {
+  if (cardId == null) throw new Error("invalid card id");
   const [memoryRange, setMemoryRange] = useState<"short" | "long">("short");
   const [showBackText, setShowBackText] = useState(true);
   const state = useCardViewState(cardId);
@@ -15,6 +16,7 @@ export function useCardViewPageModel(cardId: string) {
     ? undefined
     : {
         ...state,
+        cardId,
         memory,
         memoryRange,
         changeMemoryRange: (range: "short" | "long") => changeMemoryRange(setMemoryRange, range),
