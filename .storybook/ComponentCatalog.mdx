@@ -39,7 +39,6 @@ import * as StudyHelpDialogStories from "../src/features/card-player/ui/StudyHel
 import * as SwipeButtonListStories from "../src/features/card-player/ui/SwipeButtonList.stories.tsx";
 import * as DeckDeletionDialogStories from "../src/features/deck-deletion/ui/DeckDeletionDialog.stories.tsx";
 import * as DeckFilterFormStories from "../src/features/deck-filter/ui/DeckFilterForm.stories.tsx";
-import * as TagFilterStories from "../src/features/deck-filter/ui/TagFilter.stories.tsx";
 import * as DeckFormStories from "../src/features/deck-form/ui/DeckForm.stories.tsx";
 import * as AccountViewStories from "../src/pages/account/ui/AccountView.stories.tsx";
 import * as CardCreatorStories from "../src/pages/card-create/ui/CardCreator.stories.tsx";
@@ -408,19 +407,11 @@ Confirms deletion of a deck and its cards, reporting confirmation or cancellatio
 
 #### DeckFilterForm
 
-Combines tag-based filter inputs and reports selected conditions.
+Tag selection, AND/OR conditions, and expandable tag candidates, reporting the selected conditions.
 
 [View all states and props](?path=/docs/features-deck-filter-deckfilterform--docs)
 
 <Canvas of={DeckFilterFormStories.Default} meta={DeckFilterFormStories} sourceState="none" story={{ inline: false, height: "640px" }} />
-
-#### TagFilter
-
-Tag selection, AND/OR conditions, and expandable tag candidates.
-
-[View all states and props](?path=/docs/features-deck-filter-tagfilter--docs)
-
-<Canvas of={TagFilterStories.Collapsed} meta={TagFilterStories} sourceState="none" story={{ inline: false, height: "640px" }} />
 
 ### Deck Form
 
