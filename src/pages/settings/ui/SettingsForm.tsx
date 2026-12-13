@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useId } from "react";
 import { AiOutlineDown, AiOutlineEye, AiOutlineGlobal, AiOutlinePlayCircle, AiOutlineTool } from "react-icons/ai";
-import { type UseFormReturn, useController } from "react-hook-form";
+import { type ControllerRenderProps, type FieldPathByValue, type UseFormReturn, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import type { SettingsFormValues } from "../model/queries/getSettingsFormValues";
@@ -19,6 +19,58 @@ export interface SettingsFormProps {
   commitHash?: string;
 }
 
+/** Matches the description id `SettingsRow` renders so the control can reference it with `aria-describedby`. */
+const descriptionId = (inputId: string) => `${inputId}-description`;
+
+const SwitchRow: React.FC<{
+  form: UseFormReturn<SettingsFormValues>;
+  name: FieldPathByValue<SettingsFormValues, boolean>;
+  inputId: string;
+  copyKey: string;
+}> = ({ form, name, inputId, copyKey }) => {
+  const { t } = useTranslation();
+  return (
+    <SettingsRow inputId={inputId} label={t(`${copyKey}.label`)} description={t(`${copyKey}.help`)}>
+      <Switch {...form.register(name)} id={inputId} aria-describedby={descriptionId(inputId)} />
+    </SettingsRow>
+  );
+};
+
+const SliderRow: React.FC<{
+  field: ControllerRenderProps<SettingsFormValues, FieldPathByValue<SettingsFormValues, number>>;
+  limits: { min: number; max: number };
+  inputId: string;
+  copyKey: string;
+  valueText: string;
+  valueLabel: React.ReactNode;
+}> = ({ field, limits, inputId, copyKey, valueText, valueLabel }) => {
+  const { t } = useTranslation();
+  return (
+    <SettingsRow
+      inputId={inputId}
+      label={t(`${copyKey}.label`)}
+      description={t(`${copyKey}.help`)}
+      controlPosition="second-row"
+    >
+      <div className="flex w-full items-center gap-2">
+        <Slider
+          {...field}
+          value={String(field.value)}
+          onChange={(event) => field.onChange(event.target.valueAsNumber)}
+          min={limits.min}
+          max={limits.max}
+          id={inputId}
+          aria-describedby={descriptionId(inputId)}
+          aria-valuetext={valueText}
+        />
+        <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
+          {valueLabel}
+        </span>
+      </div>
+    </SettingsRow>
+  );
+};
+
 export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
   const { t } = useTranslation();
   const shortCommitHash = props.commitHash?.slice(0, 7);
@@ -29,33 +81,11 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
     name: "study.maxNumberOfCardsToLearn",
   });
   const maxNumberOfCardsToLearn = maximumCardsField.value;
-  const maximumCardsLabel =
-    maxNumberOfCardsToLearn === 0 ? t("settings.study.maximumCards.allMatching") : maxNumberOfCardsToLearn;
   const { field: cardIntervalField } = useController({ control: props.form.control, name: "study.cardInterval" });
   const cardInterval = cardIntervalField.value;
   const idPrefix = useId();
-  const inputIds = {
-    language: `${idPrefix}-language`,
-    showSwipeButtonList: `${idPrefix}-show-swipe-controls`,
-    showBackTextSwipeOverlays: `${idPrefix}-show-back-text-swipe-overlays`,
-    showPlaybackControls: `${idPrefix}-show-playback-controls`,
-    showCardDetails: `${idPrefix}-show-card-details`,
-    showSwipeFeedback: `${idPrefix}-show-swipe-feedback`,
-    showSkip: `${idPrefix}-show-skip`,
-    darkMode: `${idPrefix}-dark-mode`,
-    shuffled: `${idPrefix}-shuffle-cards`,
-    maxNumberOfCardsToLearn: `${idPrefix}-maximum-cards`,
-    useCardInterval: `${idPrefix}-use-card-interval`,
-    defaultAutoPlay: `${idPrefix}-start-autoplay`,
-    cardInterval: `${idPrefix}-autoplay-interval`,
-  };
+  const languageInputId = `${idPrefix}-language`;
   const advancedHeadingId = `${idPrefix}-advanced-heading`;
-  /**
-   * Builds the stable HTML identifier used by a field's explanatory text.
-   * Inputs can reference this identifier with `aria-describedby` so assistive technology reads the
-   * description.
-   */
-  const descriptionId = (inputId: string) => `${inputId}-description`;
 
   return (
     <section className="mx-auto flex w-full max-w-reading flex-col gap-4 text-ink">
@@ -70,14 +100,14 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           icon={<AiOutlineGlobal />}
         >
           <SettingsRow
-            inputId={inputIds.language}
+            inputId={languageInputId}
             label={t("settings.language.label")}
             description={t("settings.language.help")}
           >
             <Select
               {...props.form.register("language")}
-              id={inputIds.language}
-              aria-describedby={descriptionId(inputIds.language)}
+              id={languageInputId}
+              aria-describedby={descriptionId(languageInputId)}
               options={[
                 { label: t("settings.language.system"), value: "system" },
                 { label: t("settings.language.english"), value: "en" },
@@ -92,83 +122,48 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           description={t("settings.appearance.description")}
           icon={<AiOutlineEye />}
         >
-          <SettingsRow
-            inputId={inputIds.showSwipeButtonList}
-            label={t("settings.appearance.showSwipeControls.label")}
-            description={t("settings.appearance.showSwipeControls.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showSwipeButtonList")}
-              id={inputIds.showSwipeButtonList}
-              aria-describedby={descriptionId(inputIds.showSwipeButtonList)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showBackTextSwipeOverlays}
-            label={t("settings.appearance.showBackTextSwipeOverlays.label")}
-            description={t("settings.appearance.showBackTextSwipeOverlays.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showBackTextSwipeOverlays")}
-              id={inputIds.showBackTextSwipeOverlays}
-              aria-describedby={descriptionId(inputIds.showBackTextSwipeOverlays)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showPlaybackControls}
-            label={t("settings.appearance.showPlaybackControls.label")}
-            description={t("settings.appearance.showPlaybackControls.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showPlaybackControls")}
-              id={inputIds.showPlaybackControls}
-              aria-describedby={descriptionId(inputIds.showPlaybackControls)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showCardDetails}
-            label={t("settings.appearance.showCardDetails.label")}
-            description={t("settings.appearance.showCardDetails.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showCardDetails")}
-              id={inputIds.showCardDetails}
-              aria-describedby={descriptionId(inputIds.showCardDetails)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showSwipeFeedback}
-            label={t("settings.appearance.showSwipeFeedback.label")}
-            description={t("settings.appearance.showSwipeFeedback.help")}
-          >
-            <Switch
-              {...props.form.register("appearance.showSwipeFeedback")}
-              id={inputIds.showSwipeFeedback}
-              aria-describedby={descriptionId(inputIds.showSwipeFeedback)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.showSkip}
-            label={t("settings.appearance.showSkip.label")}
-            description={t("settings.appearance.showSkip.help")}
-          >
-            <Switch
-              {...props.form.register("controls.showSkip")}
-              id={inputIds.showSkip}
-              aria-describedby={descriptionId(inputIds.showSkip)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.darkMode}
-            label={t("settings.appearance.darkMode.label")}
-            description={t("settings.appearance.darkMode.help")}
-          >
-            <Switch
-              {...props.form.register("appearance.darkMode")}
-              id={inputIds.darkMode}
-              aria-describedby={descriptionId(inputIds.darkMode)}
-            />
-          </SettingsRow>
+          <SwitchRow
+            form={props.form}
+            name="controls.showSwipeButtonList"
+            inputId={`${idPrefix}-show-swipe-controls`}
+            copyKey="settings.appearance.showSwipeControls"
+          />
+          <SwitchRow
+            form={props.form}
+            name="controls.showBackTextSwipeOverlays"
+            inputId={`${idPrefix}-show-back-text-swipe-overlays`}
+            copyKey="settings.appearance.showBackTextSwipeOverlays"
+          />
+          <SwitchRow
+            form={props.form}
+            name="controls.showPlaybackControls"
+            inputId={`${idPrefix}-show-playback-controls`}
+            copyKey="settings.appearance.showPlaybackControls"
+          />
+          <SwitchRow
+            form={props.form}
+            name="controls.showCardDetails"
+            inputId={`${idPrefix}-show-card-details`}
+            copyKey="settings.appearance.showCardDetails"
+          />
+          <SwitchRow
+            form={props.form}
+            name="appearance.showSwipeFeedback"
+            inputId={`${idPrefix}-show-swipe-feedback`}
+            copyKey="settings.appearance.showSwipeFeedback"
+          />
+          <SwitchRow
+            form={props.form}
+            name="controls.showSkip"
+            inputId={`${idPrefix}-show-skip`}
+            copyKey="settings.appearance.showSkip"
+          />
+          <SwitchRow
+            form={props.form}
+            name="appearance.darkMode"
+            inputId={`${idPrefix}-dark-mode`}
+            copyKey="settings.appearance.darkMode"
+          />
         </SettingsSection>
 
         <SettingsSection
@@ -176,87 +171,46 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           description={t("settings.study.description")}
           icon={<AiOutlinePlayCircle />}
         >
-          <SettingsRow
-            inputId={inputIds.shuffled}
-            label={t("settings.study.shuffleCards.label")}
-            description={t("settings.study.shuffleCards.help")}
-          >
-            <Switch
-              {...props.form.register("study.shuffled")}
-              id={inputIds.shuffled}
-              aria-describedby={descriptionId(inputIds.shuffled)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.maxNumberOfCardsToLearn}
-            label={t("settings.study.maximumCards.label")}
-            description={t("settings.study.maximumCards.help")}
-            controlPosition="second-row"
-          >
-            <div className="flex w-full items-center gap-2">
-              <Slider
-                {...maximumCardsField}
-                value={String(maximumCardsField.value)}
-                onChange={(event) => maximumCardsField.onChange(event.target.valueAsNumber)}
-                min={props.studyPreferencesLimits.maxNumberOfCardsToLearn.min}
-                max={props.studyPreferencesLimits.maxNumberOfCardsToLearn.max}
-                id={inputIds.maxNumberOfCardsToLearn}
-                aria-describedby={descriptionId(inputIds.maxNumberOfCardsToLearn)}
-                aria-valuetext={
-                  maxNumberOfCardsToLearn === 0
-                    ? t("settings.study.maximumCards.allMatching")
-                    : t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })
-                }
-              />
-              <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
-                {maximumCardsLabel}
-              </span>
-            </div>
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.useCardInterval}
-            label={t("settings.study.respectReviewSchedule.label")}
-            description={t("settings.study.respectReviewSchedule.help")}
-          >
-            <Switch
-              {...props.form.register("study.useCardInterval")}
-              id={inputIds.useCardInterval}
-              aria-describedby={descriptionId(inputIds.useCardInterval)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.defaultAutoPlay}
-            label={t("settings.study.startAutoplay.label")}
-            description={t("settings.study.startAutoplay.help")}
-          >
-            <Switch
-              {...props.form.register("study.defaultAutoPlay")}
-              id={inputIds.defaultAutoPlay}
-              aria-describedby={descriptionId(inputIds.defaultAutoPlay)}
-            />
-          </SettingsRow>
-          <SettingsRow
-            inputId={inputIds.cardInterval}
-            label={t("settings.study.autoplayInterval.label")}
-            description={t("settings.study.autoplayInterval.help")}
-            controlPosition="second-row"
-          >
-            <div className="flex w-full items-center gap-2">
-              <Slider
-                {...cardIntervalField}
-                value={String(cardIntervalField.value)}
-                onChange={(event) => cardIntervalField.onChange(event.target.valueAsNumber)}
-                min={props.studyPreferencesLimits.cardInterval.min}
-                max={props.studyPreferencesLimits.cardInterval.max}
-                id={inputIds.cardInterval}
-                aria-describedby={descriptionId(inputIds.cardInterval)}
-                aria-valuetext={t("settings.study.autoplayInterval.value", { count: cardInterval })}
-              />
-              <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
-                {t("settings.study.autoplayInterval.shortValue", { count: cardInterval })}
-              </span>
-            </div>
-          </SettingsRow>
+          <SwitchRow
+            form={props.form}
+            name="study.shuffled"
+            inputId={`${idPrefix}-shuffle-cards`}
+            copyKey="settings.study.shuffleCards"
+          />
+          <SliderRow
+            field={maximumCardsField}
+            limits={props.studyPreferencesLimits.maxNumberOfCardsToLearn}
+            inputId={`${idPrefix}-maximum-cards`}
+            copyKey="settings.study.maximumCards"
+            valueText={
+              maxNumberOfCardsToLearn === 0
+                ? t("settings.study.maximumCards.allMatching")
+                : t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })
+            }
+            valueLabel={
+              maxNumberOfCardsToLearn === 0 ? t("settings.study.maximumCards.allMatching") : maxNumberOfCardsToLearn
+            }
+          />
+          <SwitchRow
+            form={props.form}
+            name="study.useCardInterval"
+            inputId={`${idPrefix}-use-card-interval`}
+            copyKey="settings.study.respectReviewSchedule"
+          />
+          <SwitchRow
+            form={props.form}
+            name="study.defaultAutoPlay"
+            inputId={`${idPrefix}-start-autoplay`}
+            copyKey="settings.study.startAutoplay"
+          />
+          <SliderRow
+            field={cardIntervalField}
+            limits={props.studyPreferencesLimits.cardInterval}
+            inputId={`${idPrefix}-autoplay-interval`}
+            copyKey="settings.study.autoplayInterval"
+            valueText={t("settings.study.autoplayInterval.value", { count: cardInterval })}
+            valueLabel={t("settings.study.autoplayInterval.shortValue", { count: cardInterval })}
+          />
         </SettingsSection>
 
         <details
