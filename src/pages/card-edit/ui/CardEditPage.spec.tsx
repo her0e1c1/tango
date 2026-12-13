@@ -172,6 +172,17 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     expect(screen.getByRole("checkbox", { name: "legacy" })).toBeChecked();
   });
 
+  it("shows the stored Card unique key, id, and creation time", () => {
+    // Given: The route Card stored by the shared setup.
+    // When: The editor renders that Card.
+    renderPage();
+
+    // Then: Its unique key, id, and creation row are listed.
+    expect(screen.getByText("unique-key")).toBeInTheDocument();
+    expect(screen.getByText(cardId)).toBeInTheDocument();
+    expect(screen.getByText("Created")).toBeInTheDocument();
+  });
+
   it("initializes the editor when the route Card arrives after mount", async () => {
     // Given: Prepare `delayedCardId` and any shared test state below.
     const delayedCardId = "delayed-card";
