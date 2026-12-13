@@ -51,6 +51,23 @@ const exposeControlsHeight = (controls: HTMLDivElement) => {
   };
 };
 
+// Open actions wrap into a second row where the shortcuts would overlap them, which the edit link shortcut makes wider.
+// Each class stays a complete literal so Tailwind's source scan generates it.
+const openActionsWrapClasses = {
+  withoutEditLink: {
+    actions:
+      "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[419px]:absolute max-[419px]:inset-x-0 max-[419px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[419px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]",
+    cardOverlay: "max-[419px]:hidden",
+    readingSurface: "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]",
+  },
+  withEditLink: {
+    actions:
+      "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*4+1rem)] max-[499px]:absolute max-[499px]:inset-x-0 max-[499px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[499px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]",
+    cardOverlay: "max-[499px]:hidden",
+    readingSurface: "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]",
+  },
+};
+
 // The marker reserves Space for answer scrolling, while the named region makes the focus target discoverable.
 const answerSurfaceProps = {
   role: "region",
@@ -247,6 +264,7 @@ type StudyToolbarProps = Pick<
   ref?: React.RefObject<HTMLButtonElement | null>;
   helpTriggerLabel?: string;
   open: boolean;
+  actionsWrapClassName: string;
   onOpenHelp: () => void;
   onToggleOpen: () => void;
 };
@@ -455,11 +473,7 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
           aria-label={t("studySession.toolbar.actions.label")}
           className={cx(
             "pointer-events-none m-0 flex min-h-touch min-w-0 items-center justify-end border-0 p-0",
-            props.viewMode
-              ? "px-shell-gutter pt-[calc(var(--spacing-touch)+0.25rem)]"
-              : props.editLink === undefined
-                ? "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[419px]:absolute max-[419px]:inset-x-0 max-[419px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[419px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
-                : "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*4+1rem)] max-[499px]:absolute max-[499px]:inset-x-0 max-[499px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[499px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
+            props.viewMode ? "px-shell-gutter pt-[calc(var(--spacing-touch)+0.25rem)]" : props.actionsWrapClassName
           )}
         >
           <StudyModeActions
@@ -562,8 +576,7 @@ const BackTextOverlays: React.FC<{
 const CardContent: React.FC<{
   showBackText: boolean | undefined;
   viewMode: boolean;
-  hideCardOverlayOnNarrowScreen: boolean;
-  hasEditLink: boolean;
+  cardOverlayWrapClassName: string | false;
   backTextSlot: React.ReactNode | undefined;
   frontTextSlot: React.ReactNode | undefined;
   cardOverlaySlot: React.ReactNode | undefined;
@@ -571,8 +584,7 @@ const CardContent: React.FC<{
 }> = ({
   showBackText,
   viewMode,
-  hideCardOverlayOnNarrowScreen,
-  hasEditLink,
+  cardOverlayWrapClassName,
   backTextSlot,
   frontTextSlot,
   cardOverlaySlot,
@@ -596,10 +608,7 @@ const CardContent: React.FC<{
         {cardOverlaySlot != null ? (
           <div
             data-study-card-overlay=""
-            className={cx(
-              "absolute inset-x-0 top-[var(--study-card-top)] h-touch",
-              hideCardOverlayOnNarrowScreen && (hasEditLink ? "max-[499px]:hidden" : "max-[419px]:hidden")
-            )}
+            className={cx("absolute inset-x-0 top-[var(--study-card-top)] h-touch", cardOverlayWrapClassName)}
           >
             {cardOverlaySlot}
           </div>
@@ -664,7 +673,7 @@ function getReadingSurface(
   showBackText: boolean | undefined,
   answerLabel: string,
   frontLabel: string,
-  toolbar: { actionsOpen: boolean; hasEditLink: boolean }
+  fadeWrapClassName: string | false
 ) {
   if (showBackText)
     return {
@@ -687,11 +696,8 @@ function getReadingSurface(
     // toolbar and the bottom quarter of the icon row.
     className: cx(
       "relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-[var(--study-controls-height,0px)] scroll-pt-[var(--study-front-top)] [--study-chrome-bottom:var(--study-card-top)] [mask-image:linear-gradient(to_bottom,transparent_calc(var(--study-chrome-bottom)-0.75rem-var(--spacing-touch)*0.25),black_var(--study-chrome-bottom))]",
-      // Open actions wrap into a second row at the toolbar's own widths, so the fade moves below that row.
-      toolbar.actionsOpen &&
-        (toolbar.hasEditLink
-          ? "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]"
-          : "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]")
+      // The fade moves below the second row that open actions wrap into.
+      fadeWrapClassName
     ),
   };
 }
@@ -793,12 +799,14 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   const { t } = useTranslation();
   const viewMode = props.viewMode && !props.showBackText;
   const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
+  const actionsWrap =
+    props.editLink === undefined ? openActionsWrapClasses.withoutEditLink : openActionsWrapClasses.withEditLink;
   const readingSurface = getReadingSurface(
     viewMode,
     props.showBackText,
     props.answerLabel ?? t("studySession.answerAria"),
     t("studySession.frontAria"),
-    { actionsOpen: studyActionsOpen, hasEditLink: props.editLink !== undefined }
+    studyActionsOpen && actionsWrap.readingSurface
   );
   // Safari does not focus pointer-activated buttons by default, so Help must restore this explicit trigger.
   const helpTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -828,6 +836,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
           ref={helpTriggerRef}
           {...(props.help.triggerLabel !== undefined ? { helpTriggerLabel: props.help.triggerLabel } : {})}
           open={studyActionsOpen}
+          actionsWrapClassName={actionsWrap.actions}
           onOpenHelp={props.help.onOpen}
           onToggleOpen={() => setStudyActionsOpen((open) => !open)}
         />
@@ -848,8 +857,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
         <CardContent
           viewMode={viewMode}
           showBackText={props.showBackText}
-          hideCardOverlayOnNarrowScreen={studyActionsOpen}
-          hasEditLink={props.editLink !== undefined}
+          cardOverlayWrapClassName={studyActionsOpen && actionsWrap.cardOverlay}
           backTextSlot={props.backTextSlot}
           frontTextSlot={props.frontTextSlot}
           cardOverlaySlot={props.showCardDetails ? props.cardOverlaySlot : undefined}
