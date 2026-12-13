@@ -1,4 +1,4 @@
-import { isDeckTagSelectionMatching } from "@/entities/deck/@x/card";
+import { type CardFilter, isDeckTagSelectionMatching } from "@/entities/deck/@x/card";
 import { cardContentSchema } from "./schema";
 import type { Card, CardId, CardRaw } from "./types";
 
@@ -52,7 +52,7 @@ export const listVisibleCards = (
     .filter((card) => isCardInOwnedDeck(card, decks))
     .sort((left, right) => left.id.localeCompare(right.id));
 
-export function filterCardsByTags(cards: Card[], filter: { selectedTags: string[]; tagAndFilter: boolean }): Card[] {
+export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
   if (filter.selectedTags.length === 0) return cards;
   return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));
 }
