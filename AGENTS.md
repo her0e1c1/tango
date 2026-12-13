@@ -12,6 +12,13 @@
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
 
+## Focus Backlog
+
+- Track quality, code, and documentation improvements and planned features in [focus-on-tango.md](focus-on-tango.md) as `- [ ]` checklist items. Do not use other markers or status words.
+- Write each item as one verifiable change that names the files or specification it touches.
+- In the pull request that finishes an item, change its box to `- [x]`.
+- Add work found during a task as a new `- [ ]` item instead of widening the current pull request.
+
 ## Review
 
 Delegate independent reviews of the same commit to three reviewers: [simplicity](.codex/agents/reviewer_simplicity.toml), [correctness against specifications](.codex/agents/reviewer_correctness.toml), and [better design proposals](.codex/agents/reviewer_design.toml).
