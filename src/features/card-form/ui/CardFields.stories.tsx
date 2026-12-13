@@ -6,18 +6,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fn } from "storybook/test";
 
-import { BackText, cardContentInputSchema, type Card } from "@/entities/card";
+import { BackText, cardContentInputSchema, type Card, type CardContentInput } from "@/entities/card";
 import { CATEGORY } from "@/entities/deck";
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 import * as fixture from "@/storybook/fixture";
 
-import { CardFields, type CardFormFields } from "./CardFields";
+import { CardFields } from "./CardFields";
 
 interface CardFieldsStoryProps {
   card: Card;
   validationError: boolean;
   dark: boolean;
-  onSubmit: (values: CardFormFields) => void;
+  onSubmit: (values: CardContentInput) => void;
   deckCategory?: string;
   unknownValidationError?: boolean;
 }
@@ -32,7 +32,7 @@ const CardFieldsStory = ({
   deckCategory = "raw",
   unknownValidationError,
 }: CardFieldsStoryProps) => {
-  const form = useForm<CardFormFields>({
+  const form = useForm<CardContentInput>({
     resolver: zodResolver(cardContentInputSchema),
     defaultValues: { frontText: card.frontText, backText: card.backText, tags: card.tags },
     ...(validationError

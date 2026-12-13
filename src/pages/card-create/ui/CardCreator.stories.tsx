@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
-import { useCardTagFields, useCardPreviewContent, type CardFormFields } from "@/features/card-form";
-import { BackText } from "@/entities/card";
+import { useCardTagFields, useCardPreviewContent } from "@/features/card-form";
+import { BackText, type CardContentInput } from "@/entities/card";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -12,14 +12,14 @@ import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 import { CardCreator } from "./CardCreator";
 
 interface CardCreatorStoryProps {
-  initialValues?: CardFormFields;
+  initialValues?: CardContentInput;
   isSaving: boolean;
   onCancel: () => void;
-  onSubmit: (values: CardFormFields) => Promise<void>;
+  onSubmit: (values: CardContentInput) => Promise<void>;
 }
 
 const CardCreatorStory = ({ initialValues, isSaving, onCancel, onSubmit }: CardCreatorStoryProps) => {
-  const form = useForm<CardFormFields>({ defaultValues: initialValues ?? { frontText: "", backText: "", tags: [] } });
+  const form = useForm<CardContentInput>({ defaultValues: initialValues ?? { frontText: "", backText: "", tags: [] } });
 
   useEffect(() => {
     if (isSaving) void form.handleSubmit(() => new Promise(() => undefined))();
@@ -57,7 +57,7 @@ export const Saving: Story = { args: { isSaving: true } };
 export const Mobile: Story = { globals: { viewport: { value: "iphonex", isRotated: false } } };
 export const Dark: Story = { globals: { theme: "dark" } };
 
-const longValues: CardFormFields = {
+const longValues: CardContentInput = {
   frontText: "A long question with detailed context. ".repeat(20),
   backText: "An answer explaining the reasoning in detail. ".repeat(30),
   tags: ["Long tag describing the subject", "Vocabulary", "Review"],
