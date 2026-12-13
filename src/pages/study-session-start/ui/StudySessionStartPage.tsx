@@ -41,11 +41,10 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
         selectedTagCount={model.filter.selectedTags.length}
         filterSlot={
           <DeckFilterForm
-            selectedTags={model.filter.selectedTags}
-            matchAll={model.filter.tagAndFilter}
+            {...model.filter}
             disabled={model.startPending}
-            onSelectedTagsChange={model.setSelectedTags}
-            onMatchAllChange={model.setTagAndFilter}
+            setSelectedTags={model.setSelectedTags}
+            setTagAndFilter={model.setTagAndFilter}
             tags={model.tags}
           />
         }

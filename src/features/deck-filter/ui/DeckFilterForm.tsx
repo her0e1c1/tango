@@ -10,10 +10,10 @@ const uniqueInOrder = (values: readonly string[]): string[] => [...new Set(value
 interface DeckFilterFormProps {
   tags: string[];
   selectedTags: string[];
-  matchAll: boolean;
+  tagAndFilter: boolean;
   disabled?: boolean;
-  onSelectedTagsChange: (tags: string[]) => void;
-  onMatchAllChange: (matchAll: boolean) => void;
+  setSelectedTags: (value: string[]) => void;
+  setTagAndFilter: (value: boolean) => void;
 }
 
 interface TagFilterChoiceProps {
@@ -76,7 +76,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
 
   const toggleTag = (tag: string) => {
     if (!selectedTagSet.has(tag)) {
-      props.onSelectedTagsChange([...selectedTags, tag]);
+      props.setSelectedTags([...selectedTags, tag]);
       return;
     }
 
@@ -96,7 +96,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
       (nextFocusableTag === undefined ? matchAnyRef.current : tagRefs.current.get(nextFocusableTag))?.focus();
     }
 
-    props.onSelectedTagsChange(nextSelectedTags);
+    props.setSelectedTags(nextSelectedTags);
   };
 
   return (
@@ -122,7 +122,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
               onClick={() => {
                 // Clearing disables this button, so focus a control that remains operable first.
                 matchAnyRef.current?.focus();
-                props.onSelectedTagsChange([]);
+                props.setSelectedTags([]);
               }}
             >
               {t("deckFilter.tagFilter.clear")}
@@ -141,9 +141,9 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
                     type="radio"
                     name={radioGroupName}
                     value="any"
-                    checked={!props.matchAll}
+                    checked={!props.tagAndFilter}
                     className="peer sr-only"
-                    onChange={() => props.onMatchAllChange(false)}
+                    onChange={() => props.setTagAndFilter(false)}
                   />
                   <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                     {t("deckFilter.tagFilter.any")}
@@ -154,9 +154,9 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
                     type="radio"
                     name={radioGroupName}
                     value="all"
-                    checked={props.matchAll}
+                    checked={props.tagAndFilter}
                     className="peer sr-only"
-                    onChange={() => props.onMatchAllChange(true)}
+                    onChange={() => props.setTagAndFilter(true)}
                   />
                   <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                     {t("deckFilter.tagFilter.all")}

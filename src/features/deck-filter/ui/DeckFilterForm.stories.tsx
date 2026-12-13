@@ -12,20 +12,20 @@ const tags = Array.from({ length: 12 }, (_, index) => `tag-${String(index + 1)}`
 const manyTags = Array.from({ length: 120 }, (_, index) => `tag-${String(index + 1)}`);
 
 const InteractiveDeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
-  const [matchAll, setMatchAll] = React.useState(props.matchAll);
+  const [tagAndFilter, setTagAndFilter] = React.useState(props.tagAndFilter);
   const [selectedTags, setSelectedTags] = React.useState(props.selectedTags);
 
   return (
     <DeckFilterForm
       {...props}
-      matchAll={matchAll}
+      tagAndFilter={tagAndFilter}
       selectedTags={selectedTags}
-      onMatchAllChange={(value) => {
-        props.onMatchAllChange(value);
-        setMatchAll(value);
+      setTagAndFilter={(value) => {
+        props.setTagAndFilter(value);
+        setTagAndFilter(value);
       }}
-      onSelectedTagsChange={(value) => {
-        props.onSelectedTagsChange(value);
+      setSelectedTags={(value) => {
+        props.setSelectedTags(value);
         setSelectedTags(value);
       }}
     />
@@ -39,9 +39,9 @@ const meta = {
   args: {
     tags,
     selectedTags: [],
-    matchAll: false,
-    onSelectedTagsChange: fn(),
-    onMatchAllChange: fn(),
+    tagAndFilter: false,
+    setSelectedTags: fn(),
+    setTagAndFilter: fn(),
   },
   render: (args) => <InteractiveDeckFilterForm {...args} />,
 } satisfies Meta<typeof DeckFilterForm>;
@@ -61,7 +61,7 @@ export const ManyTagsSelected: Story = {
   args: {
     tags: Array.from({ length: 40 }, (_, index) => `study-tag-${index + 1}`),
     selectedTags: ["study-tag-2", "study-tag-17", "study-tag-31"],
-    matchAll: true,
+    tagAndFilter: true,
   },
 };
 
@@ -69,7 +69,7 @@ export const NoMatchCompatible: Story = {
   args: {
     tags: [...fixture.tags.default],
     selectedTags: ["advanced", "review"],
-    matchAll: true,
+    tagAndFilter: true,
   },
 };
 
@@ -78,11 +78,11 @@ export const Collapsed: Story = {};
 export const Expanded: Story = {};
 
 export const Selected: Story = {
-  args: { selectedTags: ["tag-12", "tag-3"], matchAll: true },
+  args: { selectedTags: ["tag-12", "tag-3"], tagAndFilter: true },
 };
 
 export const AllSelectedManyTags: Story = {
-  args: { tags: manyTags, selectedTags: manyTags, matchAll: true },
+  args: { tags: manyTags, selectedTags: manyTags, tagAndFilter: true },
 };
 
 export const Empty: Story = {
@@ -162,7 +162,7 @@ export const EightChoices: Story = {
 };
 
 export const EmptyAll: Story = {
-  args: { tags: [], matchAll: true },
+  args: { tags: [], tagAndFilter: true },
 };
 
 export const UnavailableAndDuplicateChoices: Story = {
@@ -215,7 +215,7 @@ export const MobileDark: Story = {
   args: {
     tags: ["長い日本語の学習タグと復習する内容", "基礎", "応用"],
     selectedTags: ["基礎", "応用"],
-    matchAll: true,
+    tagAndFilter: true,
   },
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },
 };
