@@ -37,19 +37,13 @@ export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
   return card;
 };
 
-// A Card is visible only while its Deck is loaded and owned by the Card's owner.
-export const isCardInOwnedDeck = (
-  card: Pick<Card, "deckId" | "uid">,
-  decks: readonly { id: string; uid: string }[]
-): boolean => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid);
-
-// Lists the visible Cards in a stable CardId order.
+// Lists the Cards whose Deck is loaded and owned by the Card's owner, in a stable CardId order.
 export const listVisibleCards = (
   cardsById: Readonly<Record<CardId, Card>>,
   decks: readonly { id: string; uid: string }[]
 ): Card[] =>
   Object.values(cardsById)
-    .filter((card) => isCardInOwnedDeck(card, decks))
+    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
     .sort((left, right) => left.id.localeCompare(right.id));
 
 export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
