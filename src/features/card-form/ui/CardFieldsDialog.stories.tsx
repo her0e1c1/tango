@@ -6,6 +6,7 @@ import { CardFieldsDialog } from "./CardFieldsDialog";
 // Given: Story args and parameters define the render scenarios below.
 // When: Storybook renders each exported variant.
 // Then: Rendering alone adds no behavioral checks.
+// CardFields.stories.tsx covers the tag dialog's close label and the mobile and landscape viewports.
 const meta = {
   title: "Features/Card Form/CardFieldsDialog",
   component: CardFieldsDialog,
@@ -19,8 +20,3 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Expanded: Story = { args: { expanded: true } };
-export const CloseLabel: Story = { args: { title: "Select tags", closeLabel: "Close" } };
-export const Mobile: Story = {
-  args: { expanded: true },
-  globals: { viewport: { value: "iphonex", isRotated: false } },
-};

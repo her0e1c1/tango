@@ -7,9 +7,9 @@ export interface CardFieldsProps extends CardTagFieldsProps {
   preview: React.ReactNode;
 }
 
-export const CardFields = ({ preview, ...tagFieldProps }: CardFieldsProps) => (
+export const CardFields = ({ preview, form, ...tagFieldProps }: CardFieldsProps) => (
   <>
-    <CardSideFields preview={preview} form={tagFieldProps.form} />
-    <CardTagFields {...tagFieldProps} />
+    <CardSideFields preview={preview} form={form} />
+    <CardTagFields {...tagFieldProps} form={form} />
   </>
 );

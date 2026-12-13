@@ -1,4 +1,3 @@
-import { flushSync } from "react-dom";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useForm } from "react-hook-form";
 
@@ -15,9 +14,10 @@ const CardTagFieldsStory = ({ tags }: { tags: string[] }) => {
   return <CardTagFields {...useCardTagFields(form, [])} availableTags={CATEGORY} form={form} />;
 };
 
-// Given: Story args and parameters define the render scenarios below.
-// When: Storybook renders each exported variant and runs its play when present.
+// Given: Story args and parameters define the render scenario below.
+// When: Storybook renders the exported variant.
 // Then: Rendering alone adds no behavioral checks.
+// CardFields.stories.tsx covers the empty, long-content, and tag-selection states through the composed form.
 const meta = {
   title: "Features/Card Form/CardTagFields",
   component: CardTagFieldsStory,
@@ -31,12 +31,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const Empty: Story = { args: { tags: [] } };
-export const LongTags: Story = { args: { tags: [...fixture.tags.toolong] } };
-export const TagSelection: Story = {
-  play: ({ canvasElement }) => {
-    flushSync(() => {
-      canvasElement.querySelector<HTMLButtonElement>('button[aria-label="Edit tags"]')?.click();
-    });
-  },
-};
