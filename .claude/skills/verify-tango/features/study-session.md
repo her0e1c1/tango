@@ -42,6 +42,14 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
   return empty arrays after completion.
 - **Header entry.** `await page.goto("/"); await page.getByRole("button", { name: "Study history", exact: true }).click();` Heading `Study history` shows.
 
+## Keep history filters across successive changes
+
+1. In **Study history**, open **Custom range**. Fill **Start date** with `2020-12-31` and **End date** with `2021-01-02`.
+2. Click **Apply** and immediately select **Sample Deck** in the **Deck** combobox. Put the two Playwright actions
+   together, with no assertion or wait between them.
+3. Check that the URL contains both dates in `start` and `end` and the selected deck in `deckId`.
+   Reload and verify that both dates and the selected deck remain. **Show daily counts · 3 days** is visible.
+
 ## Hide and restore the Back button
 
 1. On an active card front, click **Open card actions**. Verify that the exact **Back button** has `aria-pressed="true"`.

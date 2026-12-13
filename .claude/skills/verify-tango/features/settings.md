@@ -31,6 +31,26 @@ Preconditions: baseline with default preferences.
   the `Maximum cards` slider and verify `10`. Click the `Dark mode` checkbox's parent label and verify that `html`
   has no `dark` class.
 
+## Check the theme before the app starts
+
+1. Turn on **Dark mode** in Settings.
+2. On the Vite dev server, replace the app entry module with an empty module for one reload.
+
+   ```js
+   await page.route("**/src/app/main.tsx", (route) =>
+     route.fulfill({ contentType: "text/javascript", body: "export {};" }),
+     { times: 1 },
+   );
+   await page.reload();
+   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+   await expect(page.locator("#root")).toBeEmpty();
+   ```
+
+3. Reload again. Verify **Dark mode** is still checked, then restore the original theme.
+
+For the rendered background color in the production build, see
+[SETTINGS-07](../../../../docs/test/e2e/settings.md#settings-07).
+
 ## Scroll to advanced settings
 
 At 1280×800, scroll the **Application shell** region to the bottom.
