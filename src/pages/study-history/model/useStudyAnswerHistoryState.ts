@@ -18,8 +18,8 @@ export function useStudyAnswerHistoryState(
   useEffect(() => {
     if (request.uid === null || request.period === null) return;
     let active = true;
-    const onError = (error: unknown) => {
-      if (active) setResult({ request, error: error instanceof Error ? error : new Error(String(error)) });
+    const onError = (error: Error) => {
+      if (active) setResult({ request, error });
     };
     let stop: (() => void) | undefined;
     try {
@@ -37,7 +37,7 @@ export function useStudyAnswerHistoryState(
         onError
       );
     } catch (error) {
-      onError(error);
+      onError(error instanceof Error ? error : new Error(String(error)));
     }
     return () => {
       active = false;
