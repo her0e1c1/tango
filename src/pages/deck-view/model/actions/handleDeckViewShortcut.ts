@@ -7,24 +7,12 @@ import { flipCard } from "./flipCard";
 import { moveCard } from "./moveCard";
 import { toggleAutoPlay } from "./toggleAutoPlay";
 
-function shouldIgnoreDeckViewShortcut(event: KeyboardEvent, cards: readonly Card[]): boolean {
-  return (
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.repeat ||
-    deckViewStore.getState().helpOpen ||
-    cards.length === 0 ||
-    shouldIgnoreCardShortcut(event)
-  );
-}
-
 export function handleDeckViewShortcut(event: KeyboardEvent, cards: readonly Card[]): "boundary" | undefined {
-  if (shouldIgnoreDeckViewShortcut(event, cards)) return;
-  const { showBackText } = getDeckViewPosition(cards, deckViewStore.getState());
+  if (cards.length === 0) return;
+  const state = deckViewStore.getState();
+  const { showBackText } = getDeckViewPosition(cards, state);
   const reading = !showBackText && getPreferences().controls.viewMode;
-  const movesCard = event.key.startsWith("Arrow") || event.key === " ";
-  if (reading && movesCard) return;
+  if (shouldIgnoreCardShortcut(event, { helpOpen: state.helpOpen, reading })) return;
   event.preventDefault();
   switch (event.key) {
     case "ArrowLeft":
