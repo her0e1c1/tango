@@ -56,10 +56,9 @@ const DeckFilterHarness: React.FC<{ deck: Deck; tags?: string[]; scope?: DeckFil
   const filterUpdate = { scope, uid, deckId: deck.id, draft: filter.values };
   return (
     <DeckFilterForm
-      selectedTags={filter.values.selectedTags}
-      matchAll={filter.values.tagAndFilter}
-      onSelectedTagsChange={(selectedTags) => updateDeckFilterDraft({ selectedTags }, filterUpdate)}
-      onMatchAllChange={(tagAndFilter) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate)}
+      {...filter.values}
+      setSelectedTags={(selectedTags) => updateDeckFilterDraft({ selectedTags }, filterUpdate)}
+      setTagAndFilter={(tagAndFilter) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate)}
       tags={tags}
     />
   );

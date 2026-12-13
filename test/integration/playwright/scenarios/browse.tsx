@@ -149,12 +149,12 @@ function ComponentFilter({ variant }: { variant: string }) {
     <DeckFilterForm
       tags={options}
       selectedTags={tags}
-      matchAll={matchAll}
-      onSelectedTagsChange={(value) => {
+      tagAndFilter={matchAll}
+      setSelectedTags={(value) => {
         record("tags", value);
         setTags(value);
       }}
-      onMatchAllChange={(value) => {
+      setTagAndFilter={(value) => {
         record("matchAll", value);
         setMatchAll(value);
       }}
@@ -243,12 +243,12 @@ function Form() {
     <DeckFilterForm
       tags={["tag 1", "tag 2"]}
       selectedTags={tags}
-      matchAll={false}
-      onSelectedTagsChange={(value) => {
+      tagAndFilter={false}
+      setSelectedTags={(value) => {
         record("tags", value);
         setTags(value);
       }}
-      onMatchAllChange={() => undefined}
+      setTagAndFilter={() => undefined}
     />
   );
 }

@@ -20,9 +20,9 @@ const ControlledDeckFilterForm: React.FC<{ tags: string[]; initialSelectedTags?:
     <DeckFilterForm
       tags={tags}
       selectedTags={selectedTags}
-      matchAll={false}
-      onSelectedTagsChange={setSelectedTags}
-      onMatchAllChange={vi.fn()}
+      tagAndFilter={false}
+      setSelectedTags={setSelectedTags}
+      setTagAndFilter={vi.fn()}
     />
   );
 };
@@ -35,9 +35,9 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
       <DeckFilterForm
         tags={["one", "two"]}
         selectedTags={[]}
-        matchAll={false}
-        onSelectedTagsChange={select}
-        onMatchAllChange={vi.fn()}
+        tagAndFilter={false}
+        setSelectedTags={select}
+        setTagAndFilter={vi.fn()}
       />
     );
     // When: Exercise `userEvent.click` with the prepared inputs.
@@ -48,17 +48,17 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
   });
 
   it("reports tag, clear, and explicit match-mode changes with a deduplicated selection count", async () => {
-    // Given: Prepare `user`, `onSelectedTagsChange`, `onMatchAllChange` and any shared test state below.
+    // Given: Prepare `user`, `setSelectedTags`, `setTagAndFilter` and any shared test state below.
     const user = userEvent.setup();
-    const onSelectedTagsChange = vi.fn();
-    const onMatchAllChange = vi.fn();
-    const filter = (matchAll: boolean) => (
+    const setSelectedTags = vi.fn();
+    const setTagAndFilter = vi.fn();
+    const filter = (tagAndFilter: boolean) => (
       <DeckFilterForm
         tags={["one", "two"]}
         selectedTags={["one", "one"]}
-        matchAll={matchAll}
-        onSelectedTagsChange={onSelectedTagsChange}
-        onMatchAllChange={onMatchAllChange}
+        tagAndFilter={tagAndFilter}
+        setSelectedTags={setSelectedTags}
+        setTagAndFilter={setTagAndFilter}
       />
     );
     const view = render(filter(false));
@@ -79,11 +79,11 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
     await user.click(within(region).getByRole("button", { name: "Clear" }));
 
     // Then: Verify the expected result in the assertions below.
-    expect(onSelectedTagsChange).toHaveBeenNthCalledWith(1, ["one", "two"]);
-    expect(onSelectedTagsChange).toHaveBeenNthCalledWith(2, []);
-    expect(onSelectedTagsChange).toHaveBeenNthCalledWith(3, []);
-    expect(onMatchAllChange).toHaveBeenNthCalledWith(1, true);
-    expect(onMatchAllChange).toHaveBeenNthCalledWith(2, false);
+    expect(setSelectedTags).toHaveBeenNthCalledWith(1, ["one", "two"]);
+    expect(setSelectedTags).toHaveBeenNthCalledWith(2, []);
+    expect(setSelectedTags).toHaveBeenNthCalledWith(3, []);
+    expect(setTagAndFilter).toHaveBeenNthCalledWith(1, true);
+    expect(setTagAndFilter).toHaveBeenNthCalledWith(2, false);
   });
 
   it("keeps selected and stale tags first while progressively disclosing unselected tags", async () => {
@@ -228,9 +228,9 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
       <DeckFilterForm
         tags={Array.from({ length: 8 }, (_, index) => `tag-${String(index + 1)}`)}
         selectedTags={[]}
-        matchAll={false}
-        onSelectedTagsChange={vi.fn()}
-        onMatchAllChange={vi.fn()}
+        tagAndFilter={false}
+        setSelectedTags={vi.fn()}
+        setTagAndFilter={vi.fn()}
       />
     );
 
@@ -248,9 +248,9 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
       <DeckFilterForm
         tags={[]}
         selectedTags={[]}
-        matchAll={true}
-        onSelectedTagsChange={vi.fn()}
-        onMatchAllChange={vi.fn()}
+        tagAndFilter={true}
+        setSelectedTags={vi.fn()}
+        setTagAndFilter={vi.fn()}
       />
     );
 
@@ -269,9 +269,9 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
       <DeckFilterForm
         tags={tags}
         selectedTags={tags}
-        matchAll={false}
-        onSelectedTagsChange={vi.fn()}
-        onMatchAllChange={vi.fn()}
+        tagAndFilter={false}
+        setSelectedTags={vi.fn()}
+        setTagAndFilter={vi.fn()}
       />
     );
 
@@ -291,9 +291,9 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 DeckFilterForm", () => {
       <DeckFilterForm
         tags={[longTag]}
         selectedTags={[]}
-        matchAll={false}
-        onSelectedTagsChange={vi.fn()}
-        onMatchAllChange={vi.fn()}
+        tagAndFilter={false}
+        setSelectedTags={vi.fn()}
+        setTagAndFilter={vi.fn()}
       />
     );
 
