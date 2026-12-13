@@ -22,9 +22,9 @@ const Filters: React.FC<{
     <DeckFilterForm
       tags={[...props.tags]}
       selectedTags={selectedTags}
-      tagAndFilter={tagAndFilter}
-      setSelectedTags={setSelectedTags}
-      setTagAndFilter={setTagAndFilter}
+      matchAll={tagAndFilter}
+      onSelectedTagsChange={setSelectedTags}
+      onMatchAllChange={setTagAndFilter}
     />
   );
 };
