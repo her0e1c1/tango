@@ -17,6 +17,7 @@ import {
 import { waitForWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
+import { toError } from "@/shared/lib/toError";
 import { mapCardDocument, parseCardDocument, parseLocalCardDocuments } from "./document";
 import { hasCardContent } from "../model/rules";
 import { createCardSchema, deleteCardSchema, editCardSchema } from "../model/schema";
@@ -77,7 +78,7 @@ function subscribeLocalCards(uid: string, onError: (error: Error) => void, onRea
   let active = true;
   clearRemoteCards();
   const report = (error: unknown) => {
-    if (active) onError(error instanceof Error ? error : new Error(String(error)));
+    if (active) onError(toError(error));
   };
   const stop = onSnapshot(
     query(collection(db, CARD_COLLECTION), where("uid", "==", uid)),
@@ -116,7 +117,7 @@ export function subscribeCards(uid: string, onError: (error: Error) => void, onR
   clearRemoteCards();
   let stop: (() => void) | undefined;
   const report = (error: unknown) => {
-    if (!signal.aborted) onError(error instanceof Error ? error : new Error(String(error)));
+    if (!signal.aborted) onError(toError(error));
   };
   async function start() {
     const restored = await restoreCardReplica(uid);
