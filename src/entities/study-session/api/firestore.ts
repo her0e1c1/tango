@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import { waitForWrite } from "@/shared/api";
 import { db } from "@/shared/firebase";
+import { toError } from "@/shared/lib/toError";
 import { applyStudySessionSnapshot } from "../model/store";
 import { getStudyHistory } from "../model/rules";
 import { studySessionSchema } from "../model/schema";
@@ -72,7 +73,7 @@ export function subscribeStudySessions(uid: string, onError: (error: Error) => v
         applyStudySessionSnapshot(uid, { values, fromCache: snapshot.metadata.fromCache });
         onReady?.();
       } catch (error) {
-        reportError(error instanceof Error ? error : new Error(String(error)));
+        reportError(toError(error));
       }
     },
     reportError

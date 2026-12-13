@@ -4,6 +4,7 @@ import { onSnapshot, collection, doc, serverTimestamp, query, setDoc, updateDoc,
 import { waitForWrite } from "@/shared/api";
 import { db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
+import { toError } from "@/shared/lib/toError";
 import {
   authenticatedUidSchema,
   createDeckSchema,
@@ -30,7 +31,7 @@ export function subscribeDecks(uid: string, onError: (error: Error) => void, onR
         setRemoteDecks(decks);
         onReady?.();
       } catch (error) {
-        onError(error instanceof Error ? error : new Error(String(error)));
+        onError(toError(error));
       }
     },
     onError
