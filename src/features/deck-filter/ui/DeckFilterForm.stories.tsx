@@ -49,14 +49,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  args: { tags: [...fixture.tags.default] },
-};
-
-export const Interaction: Story = {
-  args: { tags: [...fixture.tags.default], selectedTags: ["tag 1"] },
-};
-
 export const ManyTagsSelected: Story = {
   args: {
     tags: Array.from({ length: 40 }, (_, index) => `study-tag-${index + 1}`),
