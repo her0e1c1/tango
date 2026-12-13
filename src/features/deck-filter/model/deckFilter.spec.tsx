@@ -216,6 +216,23 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 PLAYWRIGHT-CARD-LIST-32 PLAYWRIG
     expect(screen.getByRole("checkbox", { name: "tag1" })).toBeChecked();
   });
 
+  it.each<{ scope: DeckFilterScope; saved: object }>([
+    { scope: "study", saved: { studyFilter: { selectedTags: [], tagAndFilter: true } } },
+    { scope: "card", saved: { cardFilter: { selectedTags: [], tagAndFilter: false } } },
+  ])("clears selected tags in the $scope filter", async ({ scope, saved }) => {
+    // Given: an owned Deck and a draft for this scope that selects two tags with All
+    const deck = createRemoteDeck({ id: `clear-${scope}` });
+
+    // When: the selected tags are cleared
+    updateDeckFilterDraft(
+      { selectedTags: [] },
+      { scope, uid: deck.uid, deckId: deck.id, draft: { selectedTags: ["tag1", "tag2"], tagAndFilter: true } }
+    );
+
+    // Then: the cleared filter is saved for that scope, and the card scope also resets to Any
+    await waitFor(() => expect(writeControls.calls).toEqual([[deck.uid, { id: deck.id, ...saved }]]));
+  });
+
   it("starts from the new snapshot when the Deck id changes", () => {
     // Given: Prepare `view` and any shared test state below.
     const view = render(

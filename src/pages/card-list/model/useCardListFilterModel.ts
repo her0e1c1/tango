@@ -1,6 +1,6 @@
 import { useAuth } from "@/entities/auth";
 import type { Deck } from "@/entities/deck";
-import { clearDeckFilters, updateDeckFilterDraft, useDeckFilterDraft } from "@/features/deck-filter";
+import { updateDeckFilterDraft, useDeckFilterDraft } from "@/features/deck-filter";
 
 export function useCardListFilterModel(deck: Deck) {
   const { uid } = useAuth();
@@ -15,6 +15,6 @@ export function useCardListFilterModel(deck: Deck) {
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, update),
     removeTag: (tag: string) =>
       updateDeckFilterDraft({ selectedTags: values.selectedTags.filter((selected) => selected !== tag) }, update),
-    clear: () => clearDeckFilters(update),
+    clear: () => updateDeckFilterDraft({ selectedTags: [] }, update),
   };
 }
