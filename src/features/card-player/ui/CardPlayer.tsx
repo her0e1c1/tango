@@ -38,7 +38,6 @@ const openActionsWrapClasses = {
   },
 };
 
-
 type StudyLayoutStyles = React.CSSProperties & {
   "--study-safe-area-top": string;
   "--study-safe-area-bottom": string;
@@ -126,7 +125,6 @@ export interface CardPlayerProps {
   onTogglePlaybackControls: () => void;
   onToggleSkipControls?: () => void;
 }
-
 
 const toolbarButtonClass = cx(
   "pointer-events-auto inline-flex size-touch shrink-0 items-center justify-center rounded-full transition-colors duration-fast ease-calm",
