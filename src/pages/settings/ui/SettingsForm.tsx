@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { useId } from "react";
 import { AiOutlineDown, AiOutlineEye, AiOutlineGlobal, AiOutlinePlayCircle, AiOutlineTool } from "react-icons/ai";
-import { type ControllerRenderProps, type FieldPathByValue, type UseFormReturn, useController } from "react-hook-form";
+import { type FieldPathByValue, type UseFormReturn, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import type { SettingsFormValues } from "../model/queries/getSettingsFormValues";
@@ -32,41 +32,6 @@ const SwitchRow: React.FC<{
   return (
     <SettingsRow inputId={inputId} label={t(`${copyKey}.label`)} description={t(`${copyKey}.help`)}>
       <Switch {...form.register(name)} id={inputId} aria-describedby={descriptionId(inputId)} />
-    </SettingsRow>
-  );
-};
-
-const SliderRow: React.FC<{
-  field: ControllerRenderProps<SettingsFormValues, FieldPathByValue<SettingsFormValues, number>>;
-  limits: { min: number; max: number };
-  inputId: string;
-  copyKey: string;
-  valueText: string;
-  valueLabel: React.ReactNode;
-}> = ({ field, limits, inputId, copyKey, valueText, valueLabel }) => {
-  const { t } = useTranslation();
-  return (
-    <SettingsRow
-      inputId={inputId}
-      label={t(`${copyKey}.label`)}
-      description={t(`${copyKey}.help`)}
-      controlPosition="second-row"
-    >
-      <div className="flex w-full items-center gap-2">
-        <Slider
-          {...field}
-          value={String(field.value)}
-          onChange={(event) => field.onChange(event.target.valueAsNumber)}
-          min={limits.min}
-          max={limits.max}
-          id={inputId}
-          aria-describedby={descriptionId(inputId)}
-          aria-valuetext={valueText}
-        />
-        <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
-          {valueLabel}
-        </span>
-      </div>
     </SettingsRow>
   );
 };
@@ -178,14 +143,30 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
             inputId={`${idPrefix}-shuffle-cards`}
             copyKey="settings.study.shuffleCards"
           />
-          <SliderRow
-            field={maximumCardsField}
-            limits={props.studyPreferencesLimits.maxNumberOfCardsToLearn}
+          <SettingsRow
             inputId={`${idPrefix}-maximum-cards`}
-            copyKey="settings.study.maximumCards"
-            valueText={allMatchingText ?? t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })}
-            valueLabel={allMatchingText ?? maxNumberOfCardsToLearn}
-          />
+            label={t("settings.study.maximumCards.label")}
+            description={t("settings.study.maximumCards.help")}
+            controlPosition="second-row"
+          >
+            <div className="flex w-full items-center gap-2">
+              <Slider
+                {...maximumCardsField}
+                value={String(maxNumberOfCardsToLearn)}
+                onChange={(event) => maximumCardsField.onChange(event.target.valueAsNumber)}
+                min={props.studyPreferencesLimits.maxNumberOfCardsToLearn.min}
+                max={props.studyPreferencesLimits.maxNumberOfCardsToLearn.max}
+                id={`${idPrefix}-maximum-cards`}
+                aria-describedby={descriptionId(`${idPrefix}-maximum-cards`)}
+                aria-valuetext={
+                  allMatchingText ?? t("settings.study.maximumCards.value", { count: maxNumberOfCardsToLearn })
+                }
+              />
+              <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
+                {allMatchingText ?? maxNumberOfCardsToLearn}
+              </span>
+            </div>
+          </SettingsRow>
           <SwitchRow
             form={props.form}
             name="study.useCardInterval"
@@ -198,14 +179,28 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
             inputId={`${idPrefix}-start-autoplay`}
             copyKey="settings.study.startAutoplay"
           />
-          <SliderRow
-            field={cardIntervalField}
-            limits={props.studyPreferencesLimits.cardInterval}
+          <SettingsRow
             inputId={`${idPrefix}-autoplay-interval`}
-            copyKey="settings.study.autoplayInterval"
-            valueText={t("settings.study.autoplayInterval.value", { count: cardInterval })}
-            valueLabel={t("settings.study.autoplayInterval.shortValue", { count: cardInterval })}
-          />
+            label={t("settings.study.autoplayInterval.label")}
+            description={t("settings.study.autoplayInterval.help")}
+            controlPosition="second-row"
+          >
+            <div className="flex w-full items-center gap-2">
+              <Slider
+                {...cardIntervalField}
+                value={String(cardInterval)}
+                onChange={(event) => cardIntervalField.onChange(event.target.valueAsNumber)}
+                min={props.studyPreferencesLimits.cardInterval.min}
+                max={props.studyPreferencesLimits.cardInterval.max}
+                id={`${idPrefix}-autoplay-interval`}
+                aria-describedby={descriptionId(`${idPrefix}-autoplay-interval`)}
+                aria-valuetext={t("settings.study.autoplayInterval.value", { count: cardInterval })}
+              />
+              <span className="min-w-10 rounded-control bg-surface-muted px-2 py-1 text-center text-caption font-bold text-accent-primary">
+                {t("settings.study.autoplayInterval.shortValue", { count: cardInterval })}
+              </span>
+            </div>
+          </SettingsRow>
         </SettingsSection>
 
         <details
