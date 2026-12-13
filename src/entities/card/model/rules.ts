@@ -1,3 +1,4 @@
+import { isDeckTagSelectionMatching } from "@/entities/deck/@x/card";
 import { cardContentSchema } from "./schema";
 import type { Card, CardId, CardRaw } from "./types";
 
@@ -38,9 +39,5 @@ export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
 
 export function filterCardsByTags(cards: Card[], filter: { selectedTags: string[]; tagAndFilter: boolean }): Card[] {
   if (filter.selectedTags.length === 0) return cards;
-  return cards.filter((card) =>
-    filter.tagAndFilter
-      ? filter.selectedTags.every((tag) => card.tags.includes(tag))
-      : filter.selectedTags.some((tag) => card.tags.includes(tag))
-  );
+  return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));
 }
