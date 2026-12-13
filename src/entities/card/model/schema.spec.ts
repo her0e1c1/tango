@@ -2,13 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createCard as createCardFixture } from "@/test/factories";
 
-import {
-  cardContentInputSchema,
-  cardContentSchema,
-  createCardSchema,
-  deleteCardSchema,
-  editCardSchema,
-} from "./schema";
+import { cardContentInputSchema, cardContentSchema, createCardSchema, editCardSchema } from "./schema";
 
 describe("Card content input schema [CARD-MANAGEMENT-05 PLAYWRIGHT-CARD-EDIT-16]", () => {
   it("accepts content without asking for an identity", () => {
@@ -78,7 +72,6 @@ describe("Card operation schemas [PLAYWRIGHT-CARD-LIST-42]", () => {
         card: {
           id: "card",
           deckId: "deck",
-          uid: "uid-a",
           frontText: "front",
           backText: "back",
           tags: ["tag"],
@@ -90,7 +83,6 @@ describe("Card operation schemas [PLAYWRIGHT-CARD-LIST-42]", () => {
       card: {
         id: "card",
         deckId: "deck",
-        uid: "uid-a",
         frontText: "front",
         backText: "back",
         tags: ["tag"],
@@ -100,11 +92,14 @@ describe("Card operation schemas [PLAYWRIGHT-CARD-LIST-42]", () => {
     });
   });
 
-  it("validates create ownership", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `createCardSchema.parse` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    expect(() => createCardSchema.parse({ uid: "uid-b", card })).toThrow("owner does not match");
+  it("takes the Card owner only from the authenticated user", () => {
+    // Given: A create payload that names another owner.
+    const payload = { ...card, uid: "uid-b" };
+    // When: Parse the create operation for the authenticated user.
+    const input = createCardSchema.parse({ uid: "uid-a", card: payload });
+    // Then: The payload owner is dropped and only the authenticated user remains.
+    expect(input.uid).toBe("uid-a");
+    expect(input.card).not.toHaveProperty("uid");
   });
 
   it("applies Card content validation to creates and edits", () => {
@@ -114,9 +109,7 @@ describe("Card operation schemas [PLAYWRIGHT-CARD-LIST-42]", () => {
     expect(() => createCardSchema.parse({ uid: "uid-a", card: { ...card, uniqueKey: " " } })).toThrow(
       "Unique key is required."
     );
-    expect(() => editCardSchema.parse({ uid: "uid-a", card: { id: card.id, uid: card.uid, frontText: " " } })).toThrow(
-      "Front text is required."
-    );
+    expect(() => editCardSchema.parse({ id: card.id, frontText: " " })).toThrow("Front text is required.");
   });
 
   it("keeps ordinary edits within Card-owned editable fields", () => {
@@ -124,33 +117,14 @@ describe("Card operation schemas [PLAYWRIGHT-CARD-LIST-42]", () => {
     // When: Evaluate `editCardSchema.parse` as part of the following checks.
     // Then: Verify the expected result in the assertions below.
     expect(
-      editCardSchema.parse({
-        uid: "uid-a",
-        card: { ...card, frontText: "Updated", deckId: "other", difficulty: 99, numberOfSeen: 99 },
-      })
+      editCardSchema.parse({ ...card, frontText: "Updated", deckId: "other", difficulty: 99, numberOfSeen: 99 })
     ).toEqual({
-      uid: "uid-a",
-      card: {
-        id: card.id,
-        uid: card.uid,
-        frontText: "Updated",
-        backText: card.backText,
-        tags: card.tags,
-        uniqueKey: card.uniqueKey,
-        fsrs: null,
-      },
+      id: card.id,
+      frontText: "Updated",
+      backText: card.backText,
+      tags: card.tags,
+      uniqueKey: card.uniqueKey,
+      fsrs: null,
     });
-    expect(() => editCardSchema.parse({ uid: "uid-b", card })).toThrow("owner does not match");
-  });
-
-  it("validates delete ownership and returns only Card identity", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `deleteCardSchema.parse` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    expect(deleteCardSchema.parse({ uid: "uid-a", card })).toEqual({
-      uid: "uid-a",
-      card: { id: "card", uid: "uid-a" },
-    });
-    expect(() => deleteCardSchema.parse({ uid: "uid-b", card })).toThrow("owner does not match");
   });
 });
