@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { type CardContentInput, cardContentInputSchema, useCard, useCardsByDeckId } from "@/entities/card";
-import { useDeck } from "@/entities/deck";
+import { type Deck, useDeck } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
 import { routes, useNavigationGuard } from "@/shared/router";
@@ -19,8 +19,8 @@ export function useCardCreateRouteModel(deckId: string | undefined) {
   return { deckId, deck };
 }
 
-export function useCardCreatePageModel(deckId: string) {
-  const deck = useDeck(deckId);
+export function useCardCreatePageModel(deck: Deck) {
+  const deckId = deck.id;
   const preferences = usePreferences();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -54,7 +54,7 @@ export function useCardCreatePageModel(deckId: string) {
 
   const { tags: availableTags } = useCardsByDeckId(deckId);
   const tagFields = useCardTagFields(form, availableTags);
-  const preview = useCardPreviewContent(form.control, deck?.category ?? "", preferences.appearance.darkMode);
+  const preview = useCardPreviewContent(form.control, deck.category, preferences.appearance.darkMode);
 
   return {
     form,
