@@ -3,6 +3,8 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
+import { compareCodeUnits } from "@/shared/lib/compareCodeUnits";
+import { isCardInOwnedDeck } from "./rules";
 import { cardStore } from "./store";
 import type { Card, CardId, FsrsState } from "./types";
 
@@ -12,7 +14,7 @@ export const useCards = (): Card[] => {
   const cardsById = useStore(cardStore, (state) => state.cardsById);
   const decks = useDecks();
   return Object.values(cardsById)
-    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
+    .filter((card) => isCardInOwnedDeck(card, decks))
     .sort((left, right) => left.id.localeCompare(right.id));
 };
 
@@ -44,9 +46,7 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
   );
   return {
     cards,
-    tags: [...new Set(cards.flatMap((card) => card.tags))].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0
-    ),
+    tags: [...new Set(cards.flatMap((card) => card.tags))].sort(compareCodeUnits),
   };
 };
 

@@ -1,6 +1,8 @@
 import { getDecks } from "@/entities/deck/@x/card";
+import { compareCodeUnits } from "@/shared/lib/compareCodeUnits";
 import { createStore } from "zustand/vanilla";
 
+import { isCardInOwnedDeck } from "./rules";
 import { cardIdSchema } from "./schema";
 import type { Card, CardId, RemoteCard } from "./types";
 
@@ -20,7 +22,7 @@ export function getCards(): Card[] {
   const { cardsById } = cardStore.getState();
   const decks = getDecks();
   return Object.values(cardsById)
-    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
+    .filter((card) => isCardInOwnedDeck(card, decks))
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
@@ -29,7 +31,7 @@ export const findCardById = (id: CardId): Card | undefined => {
   const card = Object.hasOwn(cardStore.getState().cardsById, cardId)
     ? cardStore.getState().cardsById[cardId]
     : undefined;
-  return card && getDecks().some((deck) => deck.id === card.deckId && deck.uid === card.uid) ? card : undefined;
+  return card && isCardInOwnedDeck(card, getDecks()) ? card : undefined;
 };
 
 export const clearRemoteCards = (): void => {
@@ -89,9 +91,7 @@ export function applyCardChanges(
       cardIdsByDeckId: updateDeckIndex(cardsById, next, cardIdsByDeckId, changedIds),
       invalidCardIds:
         invalidCardIds.length > 0 || previousInvalidIds.some((id) => changedIds.has(id))
-          ? [...previousInvalidIds.filter((id) => !changedIds.has(id)), ...invalidCardIds].sort((left, right) =>
-              left < right ? -1 : left > right ? 1 : 0
-            )
+          ? [...previousInvalidIds.filter((id) => !changedIds.has(id)), ...invalidCardIds].sort(compareCodeUnits)
           : previousInvalidIds,
     };
   });

@@ -37,6 +37,12 @@ export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
   return card;
 };
 
+// A Card is visible only while its Deck is loaded and owned by the Card's owner.
+export const isCardInOwnedDeck = (
+  card: Pick<Card, "deckId" | "uid">,
+  decks: readonly { id: string; uid: string }[]
+): boolean => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid);
+
 export function filterCardsByTags(cards: Card[], filter: { selectedTags: string[]; tagAndFilter: boolean }): Card[] {
   if (filter.selectedTags.length === 0) return cards;
   return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));
