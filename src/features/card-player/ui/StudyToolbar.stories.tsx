@@ -28,7 +28,8 @@ const meta = {
   parameters: { layout: "fullscreen" },
   args: {
     open: false,
-    actionsWrapClassName: "",
+    helpTriggerRef: { current: null },
+    help: { onOpen: fn() },
     viewMode: false,
     showViewMode: true,
     showBack: true,
@@ -39,7 +40,6 @@ const meta = {
     showSkipControls: false,
     playbackControlsAvailable: true,
     onToggleOpen: fn(),
-    onOpenHelp: fn(),
     onToggleHelp: fn(),
     onToggleViewMode: fn(),
     onToggleShowViewMode: fn(),
