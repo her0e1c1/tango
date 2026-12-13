@@ -43,6 +43,15 @@ export const isCardInOwnedDeck = (
   decks: readonly { id: string; uid: string }[]
 ): boolean => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid);
 
+// Lists the visible Cards in a stable CardId order.
+export const listVisibleCards = (
+  cardsById: Readonly<Record<CardId, Card>>,
+  decks: readonly { id: string; uid: string }[]
+): Card[] =>
+  Object.values(cardsById)
+    .filter((card) => isCardInOwnedDeck(card, decks))
+    .sort((left, right) => left.id.localeCompare(right.id));
+
 export function filterCardsByTags(cards: Card[], filter: { selectedTags: string[]; tagAndFilter: boolean }): Card[] {
   if (filter.selectedTags.length === 0) return cards;
   return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));

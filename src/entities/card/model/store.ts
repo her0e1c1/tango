@@ -2,7 +2,7 @@ import { getDecks } from "@/entities/deck/@x/card";
 import { compareCodeUnits } from "@/shared/lib/compareCodeUnits";
 import { createStore } from "zustand/vanilla";
 
-import { isCardInOwnedDeck } from "./rules";
+import { isCardInOwnedDeck, listVisibleCards } from "./rules";
 import { cardIdSchema } from "./schema";
 import type { Card, CardId, RemoteCard } from "./types";
 
@@ -19,11 +19,7 @@ export const cardStore = createStore<CardState>(() => ({
 }));
 
 export function getCards(): Card[] {
-  const { cardsById } = cardStore.getState();
-  const decks = getDecks();
-  return Object.values(cardsById)
-    .filter((card) => isCardInOwnedDeck(card, decks))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  return listVisibleCards(cardStore.getState().cardsById, getDecks());
 }
 
 export const findCardById = (id: CardId): Card | undefined => {
