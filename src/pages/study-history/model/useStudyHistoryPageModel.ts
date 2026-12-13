@@ -2,13 +2,11 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/entities/auth";
 import { useDecks } from "@/entities/deck";
 import { changeStudyHistoryFilters } from "./actions/changeStudyHistoryFilters";
-import { retryStudyHistory } from "./actions/retryStudyHistory";
 import { getStudyHistoryRange } from "./queries/getStudyHistoryRange";
 import { getStudyHistoryView } from "./queries/getStudyHistoryView";
 import { useStudyHistoryState } from "./useStudyHistoryState";
 import { useStudyHistoryClock } from "./useStudyHistoryClock";
 import { useStudyAnswerHistoryState } from "./useStudyAnswerHistoryState";
-import { useLoadStudyAnswers } from "./actions/useLoadStudyAnswers";
 import { getStudyAnswerHistoryView } from "./queries/getStudyAnswerHistoryView";
 
 export function useStudyHistoryPageModel() {
@@ -20,7 +18,6 @@ export function useStudyHistoryPageModel() {
   const range = getStudyHistoryRange(params, today);
   const history = useStudyHistoryState(uid || null, deckId, range.period);
   const answers = useStudyAnswerHistoryState(uid || null, deckId, range.period, isAnonymous);
-  useLoadStudyAnswers({ request: answers.request, setResult: answers.setResult });
   const answerHistory = getStudyAnswerHistoryView(answers, decks);
   const view = getStudyHistoryView(uid, decks, deckId, history);
   return {
@@ -30,7 +27,11 @@ export function useStudyHistoryPageModel() {
     deckId,
     period: history.period,
     range,
-    retry: () => retryStudyHistory(setToday, history.setRetryVersion, answers.setRetryVersion),
+    retry: () => {
+      setToday(new Date());
+      history.retry();
+      answers.retry();
+    },
     // Render each filter change synchronously, so the next change starts from the URL this one wrote.
     selectDeck: (id: string) => setParams(changeStudyHistoryFilters(params, { deckId: id }), { flushSync: true }),
   };

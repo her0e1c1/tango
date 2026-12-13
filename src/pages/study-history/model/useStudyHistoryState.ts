@@ -48,8 +48,8 @@ export function useStudyHistoryState(uid: string | null, deckId: string | null, 
   }, [request]);
 
   return {
-    setRetryVersion,
     period: request.period,
     result: result.request === request ? result : null,
+    retry: () => setRetryVersion((version) => version + 1),
   };
 }
