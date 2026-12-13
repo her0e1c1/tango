@@ -6,7 +6,6 @@ import type { DeckFilterValues } from "@/features/deck-filter";
 import { routes } from "@/shared/router";
 import { changeCardSortOrder } from "./actions/changeCardSortOrder";
 import { requestCardDeletion } from "./actions/requestCardDeletion";
-import { getCardListEmptyState } from "./queries/getCardListEmptyState";
 import { useCardListQuery } from "./queries/useCardListQuery";
 import { cardListStore } from "./store";
 
@@ -26,7 +25,10 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
   return {
     cards,
     tags,
-    empty: getCardListEmptyState(emptyReason, goToCardCreate, filter.clear),
+    empty:
+      emptyReason === undefined
+        ? undefined
+        : { reason: emptyReason, onAddCard: goToCardCreate, onClearFilters: filter.clear },
     sortOrder,
     mutationPending,
     busy: mutationPending || filter.saving,
