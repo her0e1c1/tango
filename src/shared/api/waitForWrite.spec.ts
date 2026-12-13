@@ -14,7 +14,7 @@ afterEach(() => {
   mocks.auth.currentUser = { isAnonymous: true };
 });
 
-describe("Firestore write completion [DECK-MANAGEMENT-08]", () => {
+describe("anonymous write completion [DECK-MANAGEMENT-08]", () => {
   it("rejects a local storage failure to the caller without reporting it globally", async () => {
     // Given: An anonymous user and a write that the local cache cannot store.
     const reportError = vi.fn();
@@ -39,9 +39,11 @@ describe("Firestore write completion [DECK-MANAGEMENT-08]", () => {
     // Then: The failure is reported globally.
     await vi.waitFor(() => expect(reportError).toHaveBeenCalledWith(failure));
   });
+});
 
-  it("waits for the server and rejects its failure to the caller for a regular user", async () => {
-    // Given: A regular user's write that the server has not answered, while its cache read has finished.
+describe("signed-in write completion [DECK-MANAGEMENT-06]", () => {
+  it("waits for the server and rejects its failure to the caller", async () => {
+    // Given: A signed-in user's write that the server has not answered, while its cache read has finished.
     mocks.auth.currentUser = { isAnonymous: false };
     const reportError = vi.fn();
     vi.stubGlobal("reportError", reportError);
