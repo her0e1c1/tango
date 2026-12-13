@@ -56,17 +56,18 @@ export const cardContentInputSchema = cardContentSchema.omit({ uniqueKey: true }
   }),
 });
 
-const cardCreateSchema = cardContentSchema.extend({
-  /** Stable identity of the Card document. */
-  id: cardIdSchema,
-  /** Non-empty identity of the containing Deck. */
-  deckId: cardDeckIdSchema,
-  /** Deletion time in Unix milliseconds; omitted or undefined defaults to null (active). */
-  deletedAt: z.number().nullable().default(null),
-});
-
 // The owner comes from the authenticated session and is never selectable through the Card payload.
-export const createCardSchema = z.object({ uid: authenticatedUidSchema, card: cardCreateSchema });
+export const createCardSchema = z.object({
+  uid: authenticatedUidSchema,
+  card: cardContentSchema.extend({
+    /** Stable identity of the Card document. */
+    id: cardIdSchema,
+    /** Non-empty identity of the containing Deck. */
+    deckId: cardDeckIdSchema,
+    /** Deletion time in Unix milliseconds; omitted or undefined defaults to null (active). */
+    deletedAt: z.number().nullable().default(null),
+  }),
+});
 
 export const editCardSchema = cardContentSchema.partial().extend({
   /** Stable identity of the Card to update. */
