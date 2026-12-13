@@ -359,4 +359,17 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     // Then: Verify the expected result in the assertions below.
     expect(toggleViewMode).toHaveBeenCalledOnce();
   });
+
+  it("rejects a route without a deck id", () => {
+    // Given: A router location that provides no Deck id parameter.
+    // When: Render the Page outside its parameterized route.
+    // Then: Rendering fails with the invalid Deck id error.
+    expect(() =>
+      render(
+        <MemoryRouter>
+          <DeckViewPage />
+        </MemoryRouter>
+      )
+    ).toThrowError("invalid deck id");
+  });
 });
