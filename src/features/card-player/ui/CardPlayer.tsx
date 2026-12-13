@@ -13,6 +13,7 @@ import {
   AiOutlinePlayCircle,
   AiOutlineQuestionCircle,
 } from "react-icons/ai";
+import type { IconType } from "react-icons";
 import { MdSwipe } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
@@ -151,90 +152,76 @@ interface StudyModeActionsProps {
   onToggleSkipControls?: () => void;
 }
 
-const getStudyModeActionTitles = (
-  t: TFunction,
-  state: Pick<
-    StudyModeActionsProps,
-    "showCardDetails" | "showSwipeControls" | "showPlaybackControls" | "playbackControlsAvailable"
-  > & { showSkipControls: boolean }
-) => ({
-  swipe: state.showSwipeControls
-    ? t("studySession.toolbar.swipeControls.hide")
-    : t("studySession.toolbar.swipeControls.show"),
-  playback: !state.playbackControlsAvailable
-    ? t("studySession.toolbar.playbackUnavailable")
-    : t(
-        state.showPlaybackControls
-          ? "studySession.toolbar.playbackControls.hide"
-          : "studySession.toolbar.playbackControls.show"
-      ),
-  cardDetails: state.showCardDetails
-    ? t("studySession.toolbar.cardDetails.hide")
-    : t("studySession.toolbar.cardDetails.show"),
-  skip: state.showSkipControls
-    ? t("studySession.toolbar.skipControls.hide")
-    : t("studySession.toolbar.skipControls.show"),
-});
+interface StudyModeAction {
+  labelKey: string;
+  showKey: string;
+  hideKey: string;
+  pressed: boolean;
+  icon: IconType;
+  onToggle: () => void;
+  unavailable?: boolean;
+}
 
 const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
   const { t } = useTranslation();
-  const showSkipControls = props.showSkipControls ?? false;
-  const titles = getStudyModeActionTitles(t, { ...props, showSkipControls });
+  const actions: StudyModeAction[] = [
+    {
+      labelKey: "studySession.toolbar.swipeControls.label",
+      showKey: "studySession.toolbar.swipeControls.show",
+      hideKey: "studySession.toolbar.swipeControls.hide",
+      pressed: props.showSwipeControls,
+      icon: MdSwipe,
+      onToggle: props.onToggleSwipeControls,
+    },
+    {
+      labelKey: "studySession.toolbar.playbackControls.label",
+      showKey: "studySession.toolbar.playbackControls.show",
+      hideKey: "studySession.toolbar.playbackControls.hide",
+      pressed: props.showPlaybackControls,
+      icon: AiOutlinePlayCircle,
+      onToggle: props.onTogglePlaybackControls,
+      unavailable: !props.playbackControlsAvailable,
+    },
+    ...(props.onToggleSkipControls !== undefined
+      ? [
+          {
+            labelKey: "studySession.toolbar.skipControls.label",
+            showKey: "studySession.toolbar.skipControls.show",
+            hideKey: "studySession.toolbar.skipControls.hide",
+            pressed: props.showSkipControls ?? false,
+            icon: AiOutlineForward,
+            onToggle: props.onToggleSkipControls,
+          },
+        ]
+      : []),
+    {
+      labelKey: "studySession.toolbar.cardDetails.label",
+      showKey: "studySession.toolbar.cardDetails.show",
+      hideKey: "studySession.toolbar.cardDetails.hide",
+      pressed: props.showCardDetails,
+      icon: props.showCardDetails ? AiOutlineEye : AiOutlineEyeInvisible,
+      onToggle: props.onToggleCardDetails,
+    },
+  ];
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.swipeControls.label")}
-        aria-pressed={props.showSwipeControls}
-        title={titles.swipe}
-        className={toolbarButtonClass}
-        onClick={props.onToggleSwipeControls}
-        onKeyDown={props.onEscape}
-      >
-        <MdSwipe aria-hidden="true" className="text-xl" />
-      </button>
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.playbackControls.label")}
-        aria-pressed={props.showPlaybackControls}
-        aria-disabled={!props.playbackControlsAvailable}
-        aria-describedby={!props.playbackControlsAvailable ? props.playbackDescriptionId : undefined}
-        title={titles.playback}
-        className={cx(toolbarButtonClass, !props.playbackControlsAvailable && "cursor-not-allowed opacity-50")}
-        onClick={props.playbackControlsAvailable ? props.onTogglePlaybackControls : undefined}
-        onKeyDown={props.onEscape}
-      >
-        <AiOutlinePlayCircle aria-hidden="true" className="text-xl" />
-      </button>
-      {props.onToggleSkipControls !== undefined ? (
+      {actions.map(({ labelKey, showKey, hideKey, pressed, icon: Icon, onToggle, unavailable }) => (
         <button
+          key={labelKey}
           type="button"
-          aria-label={t("studySession.toolbar.skipControls.label")}
-          aria-pressed={showSkipControls}
-          title={titles.skip}
-          className={toolbarButtonClass}
-          onClick={props.onToggleSkipControls}
+          aria-label={t(labelKey)}
+          aria-pressed={pressed}
+          aria-disabled={unavailable}
+          aria-describedby={unavailable ? props.playbackDescriptionId : undefined}
+          title={unavailable ? t("studySession.toolbar.playbackUnavailable") : t(pressed ? hideKey : showKey)}
+          className={cx(toolbarButtonClass, unavailable && "cursor-not-allowed opacity-50")}
+          onClick={unavailable ? undefined : onToggle}
           onKeyDown={props.onEscape}
         >
-          <AiOutlineForward aria-hidden="true" className="text-xl" />
+          <Icon aria-hidden="true" className="text-xl" />
         </button>
-      ) : null}
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.cardDetails.label")}
-        aria-pressed={props.showCardDetails}
-        title={titles.cardDetails}
-        className={toolbarButtonClass}
-        onClick={props.onToggleCardDetails}
-        onKeyDown={props.onEscape}
-      >
-        {props.showCardDetails ? (
-          <AiOutlineEye aria-hidden="true" className="text-xl" />
-        ) : (
-          <AiOutlineEyeInvisible aria-hidden="true" className="text-xl" />
-        )}
-      </button>
+      ))}
     </div>
   );
 };
