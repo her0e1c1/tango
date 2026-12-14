@@ -13,8 +13,6 @@ export const cardFilterSchema = z.object({
 const editableDeckFieldsSchema = z.object({
   /** Deck label; validation trims whitespace and requires a non-empty value. */
   name: z.string().trim().min(1, "Deck name is required."),
-  /** Whether the Deck is marked for public visibility. */
-  isPublic: z.boolean(),
   /** Optional conditions for selecting Cards at study start; an unset filter does not restrict Cards by tag. */
   studyFilter: cardFilterSchema.optional(),
   /** Optional independent browsing filter; an unset filter displays every Card. */
@@ -33,8 +31,6 @@ export const deckFormSchema = editableDeckFieldsSchema.pick({
 const deckCreateFieldsSchema = editableDeckFieldsSchema.extend({
   /** Non-empty stable identity assigned to the new Deck. */
   id: deckIdSchema,
-  /** Public visibility; omitted or undefined defaults to false. */
-  isPublic: editableDeckFieldsSchema.shape.isPublic.default(false),
   /** Rendering category; omitted or undefined defaults to an empty string. */
   category: editableDeckFieldsSchema.shape.category.default(""),
   /** Legacy line-break setting; omitted or undefined defaults to false. */

@@ -19,6 +19,7 @@ Deck の公開された保存操作を通して、作成・部分更新・論理
 | FIRESTORE-DECK-04 | batch | 正常系 | [Deck を論理削除して子 Card の保存内容を保持する](#firestore-deck-04) |
 | FIRESTORE-DECK-05 | batch | 正常系 | [Card がない Deck を論理削除できる](#firestore-deck-05) |
 | FIRESTORE-DECK-06 | batch | 異常系 | [Deck と配下 Card の削除を原子的に扱う](#firestore-deck-06) |
+| FIRESTORE-DECK-07 | read / write | 正常系 | [旧 `isPublic` を持つ Deck を公開せずに読み、編集で維持する](#firestore-deck-07) |
 
 <a id="firestore-deck-01"></a>
 
@@ -41,7 +42,7 @@ Then:
 
 - 登録タグ `tags` は入力に含まれていても新たに保存されない。
 
-- サーバー上に指定した ID・UID・name と既定の Deck 設定を保存する。`isPublic` は `false`、`category` は空文字列、`convertToBr` は `false`、`deletedAt` は `null` である。
+- サーバー上に指定した ID・UID・name と既定の Deck 設定を保存する。`isPublic` は保存せず、`category` は空文字列、`convertToBr` は `false`、`deletedAt` は `null` である。
 - `createdAt` は数値、`updatedAt` はサーバー確定 Timestamp であり、document が存在する。
 - `localMode`、`currentIndex`、`cardOrderIds` は入力に含まれていても保存しない。
 
@@ -158,3 +159,25 @@ Then:
 - 削除の失敗が通知される。
 - サーバー上の Deck の `deletedAt` は変更されない。
 - 配下 Card の `deletedAt` は全件とも削除前の値であり、親だけ・子だけ・一部の子だけが削除された部分成功を残さない。
+
+<a id="firestore-deck-07"></a>
+
+### FIRESTORE-DECK-07 旧 `isPublic` を持つ Deck を公開せずに読み、編集で維持する
+
+カテゴリ: `read / write`
+
+区分: 正常系
+
+Given:
+
+- 本人の Deck に、旧データとして `isPublic: true` が保存されている。
+
+When:
+
+- Deck を購読し、公開された編集操作で name を `renamed` に変更する。
+
+Then:
+
+- 購読で得る Deck に `isPublic` は含まれない。
+- 編集は Rules に許可され、サーバー上の name は `renamed` になり、変更していない `isPublic: true` は残る。
+- 購読で変更後の name を取得でき、エラーは通知されない。

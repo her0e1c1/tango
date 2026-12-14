@@ -31,7 +31,6 @@ export const deck = {
   default: createDeck({
     id: "deck-default",
     name: "Deck Default Name",
-    isPublic: true,
     category: "math",
     createdAt: 0,
     updatedAt: 0,
@@ -39,7 +38,6 @@ export const deck = {
   tooLongName: createDeck({
     id: "deck-too-long-name",
     name: "too long name".repeat(10),
-    isPublic: true,
     category: "math",
     createdAt: 0,
     updatedAt: 0,
