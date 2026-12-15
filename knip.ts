@@ -6,6 +6,8 @@ const config: KnipConfig = {
     "steiger.config.ts",
     "test/e2e/vite.config.ts",
     "test/e2e/utils/sdk-firestore.ts",
+    "e2e.config.ts",
+    "test/agentic/**/*.e2e.ts",
     // Knip does not discover Vite's RegExp aliases; list only their externally loaded I/O facades.
     "test/integration/playwright/{auth,card,deck,files,firebase,sdk-auth,sdk-firestore,study-answer,study-session}.ts",
   ],
