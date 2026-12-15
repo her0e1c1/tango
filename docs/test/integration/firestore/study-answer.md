@@ -30,10 +30,10 @@
 | FIRESTORE-STUDY-ANSWER-10 | batch | 異常系 | [Card の書込拒否時も回答と session の保存を残す](#firestore-study-answer-10) |
 | FIRESTORE-STUDY-ANSWER-11 | read | 正常系 / 異常系 | [所有者条件を付けて session・Card・Deck ごとの回答を取得する](#firestore-study-answer-11) |
 | FIRESTORE-STUDY-ANSWER-12 | write | 異常系 | [別 UID の回答作成を拒否する](#firestore-study-answer-12) |
-| FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [回答形式と参照先の検証は Rules では強制しない](#firestore-study-answer-13) |
+| FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [回答の参照先の存在は Rules では強制しない](#firestore-study-answer-13) |
 | FIRESTORE-STUDY-ANSWER-14 | write | 正常系 | [回答単独の保存では Card.fsrs と Session を更新しない](#firestore-study-answer-14) |
 | FIRESTORE-STUDY-ANSWER-15 | write | 正常系 | [4評価の FSRS を検証して保存する](#firestore-study-answer-15) |
-| FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [session の所有権とアプリケーションの終了遷移を区別する](#firestore-study-answer-16) |
+| FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [session の所有者変更と終了済み session の再開を拒否する](#firestore-study-answer-16) |
 | FIRESTORE-STUDY-ANSWER-17 | write | 異常系 | [本人でも保存済み回答を更新・上書き・削除できない](#firestore-study-answer-17) |
 | FIRESTORE-STUDY-ANSWER-18 | read | 異常系 | [存在しない回答 ID の読取を拒否する](#firestore-study-answer-18) |
 | FIRESTORE-STUDY-ANSWER-19 | batch | 異常系 | [公開 Deck でも第三者・匿名・未認証に回答を公開しない](#firestore-study-answer-19) |
@@ -293,7 +293,7 @@ Then:
 
 <a id="firestore-study-answer-13"></a>
 
-### FIRESTORE-STUDY-ANSWER-13 回答形式と参照先の検証は Rules では強制しない
+### FIRESTORE-STUDY-ANSWER-13 回答の参照先の存在は Rules では強制しない
 
 カテゴリ: `write`
 
@@ -301,7 +301,7 @@ Then:
 
 Given:
 
-- 本人の非匿名認証 context で、存在しない sessionId / cardId と `{ type: "text", text: "custom" }` の回答を用意する。
+- 本人の非匿名認証 context で、存在しない sessionId / cardId を参照し、それ以外は有効な rating 回答を用意する。
 
 When:
 
@@ -309,9 +309,9 @@ When:
 
 Then:
 
-- UID と指定した値だけの document を保存でき、取得値も入力と一致する。
+- document を保存でき、取得値も入力と一致する。
 
-これは Rules が形式や参照先を検証しないという契約であり、UI が text 回答に対応する仕様ではない。
+回答の形式は [FIRESTORE-RULES-STUDY-ANSWER-06](./rules-study-answer.md#firestore-rules-study-answer-06) で Rules が検証する。参照先の存在確認はアプリケーションの責務とする。
 
 <a id="firestore-study-answer-14"></a>
 
@@ -355,7 +355,7 @@ Then:
 
 <a id="firestore-study-answer-16"></a>
 
-### FIRESTORE-STUDY-ANSWER-16 session の所有権とアプリケーションの終了遷移を区別する
+### FIRESTORE-STUDY-ANSWER-16 session の所有者変更と終了済み session の再開を拒否する
 
 カテゴリ: `write`
 
@@ -367,13 +367,11 @@ Given:
 
 When:
 
-- 本人が UID を変更しようとする。位置 `1`・completed の保存後、位置 `0`・endReason `null` に戻す。他人の位置更新と本人の物理削除も試みる。
+- 本人が UID を変更しようとする。位置 `1`・completed・endedAt の保存後、位置 `0`・endReason `null`・endedAt `null` に戻そうとする。他人の位置更新と本人の物理削除も試みる。
 
 Then:
 
-- UID 変更・他人の更新・物理削除は拒否される。本人による完了状態の保存と未終了への変更は Rules で許可される。
-
-アプリケーションの遅延更新が終了済み session を再開しない契約は StudySession 仕様書で扱う。
+- 本人による完了状態の保存は許可される。UID 変更・終了済み session の再開・他人の更新・物理削除は拒否される。
 
 <a id="firestore-study-answer-17"></a>
 

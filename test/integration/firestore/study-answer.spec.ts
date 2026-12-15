@@ -379,12 +379,12 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await answers()).size).toBe(0);
   });
 
-  it("[FIRESTORE-STUDY-ANSWER-13] leaves payload and references to the application", async () => {
-    // Given: Prepare `reference`, `data` and any shared test state below.
+  it("[FIRESTORE-STUDY-ANSWER-13] leaves answer references to the application", async () => {
+    // Given: Prepare a valid answer that references a missing session and Card.
     const reference = doc(collection(connection.db, "studyAnswer"));
-    const data = { uid, sessionId: "missing", cardId: "missing", answer: { type: "text", text: "custom" } };
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    const data = { ...answerData(), sessionId: "missing", cardId: "missing" };
+    // When: Create it directly through the SDK.
+    // Then: Rules permit it and the saved values match the input.
     await assertSucceeds(setDoc(reference, data));
     expect((await getDoc(reference)).data()).toEqual({ ...data, updatedAt: expect.any(Timestamp) });
   });
@@ -413,7 +413,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     }
   );
 
-  it("[FIRESTORE-STUDY-ANSWER-16] restricts session ownership, not transitions", async () => {
+  it("[FIRESTORE-STUDY-ANSWER-16] rejects session ownership changes and reopening an ended session", async () => {
     // Given: Prepare `reference` and any shared test state below.
     const reference = doc(connection.db, "studySession", sessionId);
     // When: Evaluate `updateDoc` as part of the following checks.
@@ -421,10 +421,10 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     await assertFails(updateDoc(reference, { uid: "other" }));
     // When: Evaluate `updateDoc` as part of the following checks.
     // Then: Verify the expected result in the assertions below.
-    await assertSucceeds(updateDoc(reference, { currentIndex: 1, endReason: "completed" }));
-    // When: Evaluate `updateDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    await assertSucceeds(updateDoc(reference, { currentIndex: 0, endReason: null }));
+    await assertSucceeds(updateDoc(reference, { currentIndex: 1, endReason: "completed", endedAt: serverTimestamp() }));
+    // When: Return the completed session to the first Card as an active run.
+    // Then: Rules reject reopening it.
+    await assertFails(updateDoc(reference, { currentIndex: 0, endReason: null, endedAt: null }));
     const otherDb = environment.authenticatedContext("other", linkedToken).firestore();
     // When: Evaluate `updateDoc` as part of the following checks.
     // Then: Verify the expected result in the assertions below.
@@ -494,7 +494,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     );
     // When: Exercise `editCard` with the prepared inputs.
     await editCard(uid, { id: "card-0", frontText: "Edited" });
-    await setDoc(doc(connection.db, "studySession", sessionId), sessionData());
+    await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ rating: undefined }));
     // Then: Verify the expected result in the assertions below.
     expect((await getDoc(stateReference())).data()?.fsrs).toEqual(data?.fsrs);
@@ -503,7 +503,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     // Then: Reject the malformed state instead of restoring it.
     expect(() => parseCardDocument(stateReference().id, { ...data, fsrs: {} })).toThrow();
     // When: Reset the session and save another rating at time 602000.
-    await setDoc(doc(connection.db, "studySession", sessionId), sessionData());
+    await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ answeredAt: 602_000 }));
     // Then: Verify the expected result in the assertions below.
     expect((await getDoc(stateReference())).data()).toMatchObject({
