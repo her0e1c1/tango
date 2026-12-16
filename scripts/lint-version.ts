@@ -10,12 +10,12 @@ const problems: string[] = [];
 // Every push to main deploys to production, so only release versions are allowed: no pre-release or build metadata.
 const release = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 
-// The versions a change may set: unchanged, or exactly one Semantic Versioning increment.
+// Every pull request must raise the version by exactly one Semantic Versioning increment.
 function allowedNext(version: string): string[] {
   const match = release.exec(version);
   if (!match) return [];
   const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  return [version, `${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
+  return [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
 }
 
 const readJson = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));

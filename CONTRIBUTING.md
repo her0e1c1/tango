@@ -28,6 +28,6 @@ The `version` in `package.json` follows [Semantic Versioning](https://semver.org
 
 - Bump `MAJOR` for changes that break saved data, imports, or existing user workflows.
 - Bump `MINOR` for new user-facing features.
-- Bump `PATCH` for user-facing fixes.
+- Bump `PATCH` for everything else, including fixes, refactors, tests, documentation, and CI.
 
-A pull request may leave the version unchanged or raise it by exactly one step. Update it with `npm version --no-git-tag-version <major|minor|patch>` so `package-lock.json` stays in sync. The `Semantic Versioning` job in the `Test` workflow checks this with `npm run lint:version`.
+Every pull request must raise the version by exactly one step. Dependabot pull requests are exempt because Dependabot cannot edit the version. Update it with `npm version --no-git-tag-version <major|minor|patch>` so `package-lock.json` stays in sync. The `Semantic Versioning` job in the `Test` workflow checks this with `npm run lint:version`.

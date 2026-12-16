@@ -71,6 +71,8 @@ jobs:
           node-version: 24.15.0
 
       - name: Check the version against the base branch
+        # Dependabot cannot bump the version, so its pull requests are exempt.
+        if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
         run: npm run lint:version -- "origin/$BASE_REF"
 
   e2e:
