@@ -1,6 +1,6 @@
 import cx from "classnames";
-import type { TFunction } from "i18next";
 import * as React from "react";
+import type { IconType } from "react-icons";
 import {
   AiOutlineRead,
   AiOutlineClose,
@@ -21,6 +21,22 @@ import { Overlay } from "@/shared/ui/feedback";
 import { Controller, type ControllerProps } from "./Controller";
 import { StudyHelpDialog, type StudyHelpDialogProps } from "./StudyHelpDialog";
 import { SwipeButtonList, type SwipeButtonListProps } from "./SwipeButtonList";
+// Open actions wrap into a second row where the shortcuts would overlap them, which the edit link shortcut makes wider.
+// Each class stays a complete literal so Tailwind's source scan generates it.
+const openActionsWrapClasses = {
+  withoutEditLink: {
+    actions:
+      "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[419px]:absolute max-[419px]:inset-x-0 max-[419px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[419px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]",
+    cardOverlay: "max-[419px]:hidden",
+    readingSurface: "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]",
+  },
+  withEditLink: {
+    actions:
+      "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*4+1rem)] max-[499px]:absolute max-[499px]:inset-x-0 max-[499px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[499px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]",
+    cardOverlay: "max-[499px]:hidden",
+    readingSurface: "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]",
+  },
+};
 
 type StudyLayoutStyles = React.CSSProperties & {
   "--study-safe-area-top": string;
@@ -120,168 +136,145 @@ const toolbarButtonClass = cx(
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
 );
 
-interface StudyModeActionsProps {
-  showCardDetails: boolean;
-  showSwipeControls: boolean;
-  showPlaybackControls: boolean;
-  showSkipControls?: boolean;
-  playbackControlsAvailable: boolean;
+type StudyModeActionsProps = Pick<
+  CardPlayerProps,
+  | "showCardDetails"
+  | "showSwipeControls"
+  | "showPlaybackControls"
+  | "showSkipControls"
+  | "playbackControlsAvailable"
+  | "onToggleCardDetails"
+  | "onToggleSwipeControls"
+  | "onTogglePlaybackControls"
+  | "onToggleSkipControls"
+> & {
   playbackDescriptionId: string;
   onEscape: React.KeyboardEventHandler<HTMLButtonElement>;
-  onToggleCardDetails: () => void;
-  onToggleSwipeControls: () => void;
-  onTogglePlaybackControls: () => void;
-  onToggleSkipControls?: () => void;
-}
+};
 
-const getStudyModeActionTitles = (
-  t: TFunction,
-  state: Pick<
-    StudyModeActionsProps,
-    "showCardDetails" | "showSwipeControls" | "showPlaybackControls" | "playbackControlsAvailable"
-  > & { showSkipControls: boolean }
-) => ({
-  swipe: state.showSwipeControls
-    ? t("studySession.toolbar.swipeControls.hide")
-    : t("studySession.toolbar.swipeControls.show"),
-  playback: !state.playbackControlsAvailable
-    ? t("studySession.toolbar.playbackUnavailable")
-    : t(
-        state.showPlaybackControls
-          ? "studySession.toolbar.playbackControls.hide"
-          : "studySession.toolbar.playbackControls.show"
-      ),
-  cardDetails: state.showCardDetails
-    ? t("studySession.toolbar.cardDetails.hide")
-    : t("studySession.toolbar.cardDetails.show"),
-  skip: state.showSkipControls
-    ? t("studySession.toolbar.skipControls.hide")
-    : t("studySession.toolbar.skipControls.show"),
-});
+interface StudyModeAction {
+  labelKey: string;
+  showKey: string;
+  hideKey: string;
+  pressed: boolean;
+  icon: IconType;
+  onToggle: () => void;
+  playbackUnavailable?: boolean;
+}
 
 const StudyModeActions: React.FC<StudyModeActionsProps> = (props) => {
   const { t } = useTranslation();
-  const showSkipControls = props.showSkipControls ?? false;
-  const titles = getStudyModeActionTitles(t, { ...props, showSkipControls });
+  const actions: StudyModeAction[] = [
+    {
+      labelKey: "studySession.toolbar.swipeControls.label",
+      showKey: "studySession.toolbar.swipeControls.show",
+      hideKey: "studySession.toolbar.swipeControls.hide",
+      pressed: props.showSwipeControls,
+      icon: MdSwipe,
+      onToggle: props.onToggleSwipeControls,
+    },
+    {
+      labelKey: "studySession.toolbar.playbackControls.label",
+      showKey: "studySession.toolbar.playbackControls.show",
+      hideKey: "studySession.toolbar.playbackControls.hide",
+      pressed: props.showPlaybackControls,
+      icon: AiOutlinePlayCircle,
+      onToggle: props.onTogglePlaybackControls,
+      playbackUnavailable: !props.playbackControlsAvailable,
+    },
+    ...(props.onToggleSkipControls !== undefined
+      ? [
+          {
+            labelKey: "studySession.toolbar.skipControls.label",
+            showKey: "studySession.toolbar.skipControls.show",
+            hideKey: "studySession.toolbar.skipControls.hide",
+            pressed: props.showSkipControls ?? false,
+            icon: AiOutlineForward,
+            onToggle: props.onToggleSkipControls,
+          },
+        ]
+      : []),
+    {
+      labelKey: "studySession.toolbar.cardDetails.label",
+      showKey: "studySession.toolbar.cardDetails.show",
+      hideKey: "studySession.toolbar.cardDetails.hide",
+      pressed: props.showCardDetails,
+      icon: props.showCardDetails ? AiOutlineEye : AiOutlineEyeInvisible,
+      onToggle: props.onToggleCardDetails,
+    },
+  ];
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-1">
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.swipeControls.label")}
-        aria-pressed={props.showSwipeControls}
-        title={titles.swipe}
-        className={toolbarButtonClass}
-        onClick={props.onToggleSwipeControls}
-        onKeyDown={props.onEscape}
-      >
-        <MdSwipe aria-hidden="true" className="text-xl" />
-      </button>
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.playbackControls.label")}
-        aria-pressed={props.showPlaybackControls}
-        aria-disabled={!props.playbackControlsAvailable}
-        aria-describedby={!props.playbackControlsAvailable ? props.playbackDescriptionId : undefined}
-        title={titles.playback}
-        className={cx(toolbarButtonClass, !props.playbackControlsAvailable && "cursor-not-allowed opacity-50")}
-        onClick={props.playbackControlsAvailable ? props.onTogglePlaybackControls : undefined}
-        onKeyDown={props.onEscape}
-      >
-        <AiOutlinePlayCircle aria-hidden="true" className="text-xl" />
-      </button>
-      {props.onToggleSkipControls !== undefined ? (
+      {actions.map(({ labelKey, showKey, hideKey, pressed, icon: Icon, onToggle, playbackUnavailable }) => (
         <button
+          key={labelKey}
           type="button"
-          aria-label={t("studySession.toolbar.skipControls.label")}
-          aria-pressed={showSkipControls}
-          title={titles.skip}
-          className={toolbarButtonClass}
-          onClick={props.onToggleSkipControls}
+          aria-label={t(labelKey)}
+          aria-pressed={pressed}
+          aria-disabled={playbackUnavailable}
+          aria-describedby={playbackUnavailable ? props.playbackDescriptionId : undefined}
+          title={playbackUnavailable ? t("studySession.toolbar.playbackUnavailable") : t(pressed ? hideKey : showKey)}
+          className={cx(toolbarButtonClass, playbackUnavailable && "cursor-not-allowed opacity-50")}
+          onClick={playbackUnavailable ? undefined : onToggle}
           onKeyDown={props.onEscape}
         >
-          <AiOutlineForward aria-hidden="true" className="text-xl" />
+          <Icon aria-hidden="true" className="text-xl" />
         </button>
-      ) : null}
-      <button
-        type="button"
-        aria-label={t("studySession.toolbar.cardDetails.label")}
-        aria-pressed={props.showCardDetails}
-        title={titles.cardDetails}
-        className={toolbarButtonClass}
-        onClick={props.onToggleCardDetails}
-        onKeyDown={props.onEscape}
-      >
-        {props.showCardDetails ? (
-          <AiOutlineEye aria-hidden="true" className="text-xl" />
-        ) : (
-          <AiOutlineEyeInvisible aria-hidden="true" className="text-xl" />
-        )}
-      </button>
+      ))}
     </div>
   );
 };
 
-interface StudyToolbarProps {
-  editLink?: {
-    visible: boolean;
-    onToggle: () => void;
-    element: React.ReactNode;
-  };
-  ref?: React.RefObject<HTMLButtonElement | null>;
-  helpTriggerLabel?: string;
+type StudyToolbarProps = Pick<
+  CardPlayerProps,
+  | "editLink"
+  | "showViewMode"
+  | "onToggleShowViewMode"
+  | "showBack"
+  | "onToggleShowBack"
+  | "showHelp"
+  | "viewMode"
+  | "onToggleViewMode"
+  | "showCardDetails"
+  | "showSwipeControls"
+  | "showPlaybackControls"
+  | "showSkipControls"
+  | "playbackControlsAvailable"
+  | "onToggleHelp"
+  | "onToggleCardDetails"
+  | "onBack"
+  | "onToggleSwipeControls"
+  | "onTogglePlaybackControls"
+  | "onToggleSkipControls"
+> & {
+  help: Pick<CardPlayerProps["help"], "triggerLabel" | "onOpen">;
+  helpTriggerRef: React.RefObject<HTMLButtonElement | null>;
   open: boolean;
-  showViewMode: boolean;
-  onToggleShowViewMode: () => void;
-  showBack: boolean;
-  onToggleShowBack: () => void;
-  showHelp: boolean;
-  viewMode: boolean;
-  onToggleViewMode: () => void;
-  showCardDetails: boolean;
-  showSwipeControls: boolean;
-  showPlaybackControls: boolean;
-  showSkipControls?: boolean;
-  playbackControlsAvailable: boolean;
-  onOpenHelp: () => void;
-  onToggleHelp: () => void;
   onToggleOpen: () => void;
-  onToggleCardDetails: () => void;
-  onBack: () => void;
-  onToggleSwipeControls: () => void;
-  onTogglePlaybackControls: () => void;
-  onToggleSkipControls?: () => void;
-}
-
-const getStudyToolbarCopy = (
-  t: TFunction,
-  state: Pick<StudyToolbarProps, "open" | "showHelp" | "helpTriggerLabel">
-): { actionToggleLabel: string; helpButtonLabel: string; helpTitle: string } => ({
-  actionToggleLabel: state.open ? t("studySession.toolbar.actions.close") : t("studySession.toolbar.actions.open"),
-  helpButtonLabel: state.open
-    ? t("studySession.toolbar.help.label")
-    : (state.helpTriggerLabel ?? t("studySession.help.trigger")),
-  helpTitle: state.showHelp ? t("studySession.toolbar.help.hide") : t("studySession.toolbar.help.show"),
-});
+};
 
 const ToolbarHelp = (
-  props: Pick<StudyToolbarProps, "open" | "showHelp" | "helpTriggerLabel" | "onToggleHelp" | "onOpenHelp"> & {
+  props: Pick<StudyToolbarProps, "open" | "showHelp" | "help" | "helpTriggerRef" | "onToggleHelp"> & {
     onEscape: React.KeyboardEventHandler<HTMLButtonElement>;
-  } & { helpRef: React.RefObject<HTMLButtonElement | null> | undefined }
+  }
 ) => {
   const { t } = useTranslation();
-  const copy = getStudyToolbarCopy(t, props);
   if (!props.open && !props.showHelp) return null;
   return (
     // Help opens the dialog while actions are closed and controls its visibility while they are open.
     <button
-      ref={props.open ? undefined : props.helpRef}
+      ref={props.open ? undefined : props.helpTriggerRef}
       type="button"
-      aria-label={copy.helpButtonLabel}
+      aria-label={
+        props.open ? t("studySession.toolbar.help.label") : (props.help.triggerLabel ?? t("studySession.help.trigger"))
+      }
       aria-pressed={props.open ? props.showHelp : undefined}
-      title={props.open ? copy.helpTitle : undefined}
+      title={
+        props.open ? t(props.showHelp ? "studySession.toolbar.help.hide" : "studySession.toolbar.help.show") : undefined
+      }
       className={toolbarButtonClass}
-      onClick={props.open ? props.onToggleHelp : props.onOpenHelp}
+      onClick={props.open ? props.onToggleHelp : props.help.onOpen}
       onKeyDown={props.onEscape}
     >
       <AiOutlineQuestionCircle aria-hidden="true" className="text-xl" />
@@ -377,12 +370,11 @@ const ToolbarEditLink = (
   );
 };
 
-const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...props }) => {
+const StudyToolbar: React.FC<StudyToolbarProps> = (props) => {
   const { t } = useTranslation();
   const actionsId = React.useId();
   const playbackDescriptionId = React.useId();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const copy = getStudyToolbarCopy(t, props);
 
   const closeOnEscape: React.KeyboardEventHandler<HTMLButtonElement> = (event) => {
     if (event.key !== "Escape" || !props.open) return;
@@ -414,7 +406,7 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
         <button
           ref={triggerRef}
           type="button"
-          aria-label={copy.actionToggleLabel}
+          aria-label={t(props.open ? "studySession.toolbar.actions.close" : "studySession.toolbar.actions.open")}
           aria-expanded={props.open}
           aria-controls={actionsId}
           className={toolbarButtonClass}
@@ -430,10 +422,9 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
         <ToolbarHelp
           open={props.open}
           showHelp={props.showHelp}
+          help={props.help}
+          helpTriggerRef={props.helpTriggerRef}
           onToggleHelp={props.onToggleHelp}
-          onOpenHelp={props.onOpenHelp}
-          helpRef={helpTriggerRef}
-          {...(props.helpTriggerLabel !== undefined ? { helpTriggerLabel: props.helpTriggerLabel } : {})}
           onEscape={closeOnEscape}
         />
         <ToolbarViewMode
@@ -459,24 +450,10 @@ const StudyToolbar: React.FC<StudyToolbarProps> = ({ ref: helpTriggerRef, ...pro
             "pointer-events-none m-0 flex min-h-touch min-w-0 items-center justify-end border-0 p-0",
             props.viewMode
               ? "px-shell-gutter pt-[calc(var(--spacing-touch)+0.25rem)]"
-              : props.editLink === undefined
-                ? "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*3+0.75rem)] max-[419px]:absolute max-[419px]:inset-x-0 max-[419px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[419px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
-                : "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right)+var(--spacing-touch)*4+1rem)] max-[499px]:absolute max-[499px]:inset-x-0 max-[499px]:top-[calc(var(--spacing-touch)+0.25rem)] max-[499px]:pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]"
+              : openActionsWrapClasses[props.editLink !== undefined ? "withEditLink" : "withoutEditLink"].actions
           )}
         >
-          <StudyModeActions
-            showCardDetails={props.showCardDetails}
-            showSwipeControls={props.showSwipeControls}
-            showPlaybackControls={props.showPlaybackControls}
-            {...(props.showSkipControls !== undefined ? { showSkipControls: props.showSkipControls } : {})}
-            playbackControlsAvailable={props.playbackControlsAvailable}
-            playbackDescriptionId={playbackDescriptionId}
-            onEscape={closeOnEscape}
-            onToggleCardDetails={props.onToggleCardDetails}
-            onToggleSwipeControls={props.onToggleSwipeControls}
-            onTogglePlaybackControls={props.onTogglePlaybackControls}
-            {...(props.onToggleSkipControls !== undefined ? { onToggleSkipControls: props.onToggleSkipControls } : {})}
-          />
+          <StudyModeActions {...props} playbackDescriptionId={playbackDescriptionId} onEscape={closeOnEscape} />
         </fieldset>
       ) : null}
       {!props.playbackControlsAvailable ? (
@@ -564,8 +541,7 @@ const BackTextOverlays: React.FC<{
 const CardContent: React.FC<{
   showBackText: boolean | undefined;
   viewMode: boolean;
-  hideCardOverlayOnNarrowScreen: boolean;
-  hasEditLink: boolean;
+  cardOverlayWrapClassName: string | undefined;
   backTextSlot: React.ReactNode | undefined;
   frontTextSlot: React.ReactNode | undefined;
   cardOverlaySlot: React.ReactNode | undefined;
@@ -573,8 +549,7 @@ const CardContent: React.FC<{
 }> = ({
   showBackText,
   viewMode,
-  hideCardOverlayOnNarrowScreen,
-  hasEditLink,
+  cardOverlayWrapClassName,
   backTextSlot,
   frontTextSlot,
   cardOverlaySlot,
@@ -598,10 +573,7 @@ const CardContent: React.FC<{
         {cardOverlaySlot != null ? (
           <div
             data-study-card-overlay=""
-            className={cx(
-              "absolute inset-x-0 top-[var(--study-card-top)] h-touch",
-              hideCardOverlayOnNarrowScreen && (hasEditLink ? "max-[499px]:hidden" : "max-[419px]:hidden")
-            )}
+            className={cx("absolute inset-x-0 top-[var(--study-card-top)] h-touch", cardOverlayWrapClassName)}
           >
             {cardOverlaySlot}
           </div>
@@ -666,7 +638,7 @@ function getReadingSurface(
   showBackText: boolean | undefined,
   answerLabel: string,
   frontLabel: string,
-  toolbar: { actionsOpen: boolean; hasEditLink: boolean }
+  fadeWrapClassName: string | undefined
 ) {
   if (showBackText)
     return {
@@ -689,11 +661,8 @@ function getReadingSurface(
     // toolbar and the bottom quarter of the icon row.
     className: cx(
       "relative min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-[var(--study-controls-height,0px)] scroll-pt-[var(--study-front-top)] [--study-chrome-bottom:var(--study-card-top)] [mask-image:linear-gradient(to_bottom,transparent_calc(var(--study-chrome-bottom)-0.75rem-var(--spacing-touch)*0.25),black_var(--study-chrome-bottom))]",
-      // Open actions wrap into a second row at the toolbar's own widths, so the fade moves below that row.
-      toolbar.actionsOpen &&
-        (toolbar.hasEditLink
-          ? "max-[499px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]"
-          : "max-[419px]:[--study-chrome-bottom:calc(var(--study-card-top)+var(--spacing-touch)+0.25rem)]")
+      // The fade moves below the second row that open actions wrap into.
+      fadeWrapClassName
     ),
   };
 }
@@ -795,12 +764,15 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   const { t } = useTranslation();
   const viewMode = props.viewMode && !props.showBackText;
   const [studyActionsOpen, setStudyActionsOpen] = React.useState(false);
+  const openActionsWrap = studyActionsOpen
+    ? openActionsWrapClasses[props.editLink !== undefined ? "withEditLink" : "withoutEditLink"]
+    : undefined;
   const readingSurface = getReadingSurface(
     viewMode,
     props.showBackText,
     props.answerLabel ?? t("studySession.answerAria"),
     t("studySession.frontAria"),
-    { actionsOpen: studyActionsOpen, hasEditLink: props.editLink !== undefined }
+    openActionsWrap?.readingSurface
   );
   // Safari does not focus pointer-activated buttons by default, so Help must restore this explicit trigger.
   const helpTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -827,27 +799,9 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
       {!props.showBackText ? (
         <StudyToolbar
           {...props}
-          ref={helpTriggerRef}
-          {...(props.help.triggerLabel !== undefined ? { helpTriggerLabel: props.help.triggerLabel } : {})}
-          viewMode={viewMode}
-          onToggleViewMode={props.onToggleViewMode}
+          helpTriggerRef={helpTriggerRef}
           open={studyActionsOpen}
-          showViewMode={props.showViewMode}
-          onToggleShowViewMode={props.onToggleShowViewMode}
-          showBack={props.showBack}
-          onToggleShowBack={props.onToggleShowBack}
-          showHelp={props.showHelp}
-          showCardDetails={props.showCardDetails}
-          showSwipeControls={props.showSwipeControls}
-          showPlaybackControls={props.showPlaybackControls}
-          playbackControlsAvailable={props.playbackControlsAvailable}
-          onOpenHelp={props.help.onOpen}
-          onToggleHelp={props.onToggleHelp}
           onToggleOpen={() => setStudyActionsOpen((open) => !open)}
-          onToggleCardDetails={props.onToggleCardDetails}
-          onBack={props.onBack}
-          onToggleSwipeControls={props.onToggleSwipeControls}
-          onTogglePlaybackControls={props.onTogglePlaybackControls}
         />
       ) : null}
       {viewMode && props.showCardDetails && props.cardOverlaySlot != null ? (
@@ -866,8 +820,7 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
         <CardContent
           viewMode={viewMode}
           showBackText={props.showBackText}
-          hideCardOverlayOnNarrowScreen={studyActionsOpen}
-          hasEditLink={props.editLink !== undefined}
+          cardOverlayWrapClassName={openActionsWrap?.cardOverlay}
           backTextSlot={props.backTextSlot}
           frontTextSlot={props.frontTextSlot}
           cardOverlaySlot={props.showCardDetails ? props.cardOverlaySlot : undefined}
