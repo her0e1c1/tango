@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { StudyAnswerHistory } from "@/entities/study-answer";
+import { useEffect, useState } from "react";
+import { subscribeStudyAnswerHistory, type StudyAnswerHistory } from "@/entities/study-answer";
 import type { StudyHistoryPeriod } from "@/entities/study-session";
 import { useStudyHistoryRequest } from "./useStudyHistoryRequest";
 
@@ -14,5 +14,40 @@ export function useStudyAnswerHistoryState(
   const [result, setResult] = useState<{ request: typeof request; history?: StudyAnswerHistory; error?: Error } | null>(
     null
   );
-  return { request, result: result?.request === request ? result : null, setResult, setRetryVersion };
+
+  useEffect(() => {
+    if (request.uid === null || request.period === null) return;
+    let active = true;
+    const onError = (error: Error) => {
+      if (active) setResult({ request, error });
+    };
+    let stop: (() => void) | undefined;
+    try {
+      stop = subscribeStudyAnswerHistory(
+        {
+          uid: request.uid,
+          deckId: request.deckId,
+          from: request.period.start,
+          to: request.period.end,
+          limit: 1000,
+        },
+        (history) => {
+          if (active) setResult({ request, history });
+        },
+        onError
+      );
+    } catch (error) {
+      onError(error instanceof Error ? error : new Error(String(error)));
+    }
+    return () => {
+      active = false;
+      stop?.();
+    };
+  }, [request]);
+
+  return {
+    request,
+    result: result?.request === request ? result : null,
+    setRetryVersion,
+  };
 }
