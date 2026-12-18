@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/entities/auth";
 import { useDecks } from "@/entities/deck";
 import { changeStudyHistoryFilters } from "./actions/changeStudyHistoryFilters";
+import { retryStudyHistory } from "./actions/retryStudyHistory";
 import { getStudyHistoryRange } from "./queries/getStudyHistoryRange";
 import { getStudyHistoryView } from "./queries/getStudyHistoryView";
 import { useStudyHistoryState } from "./useStudyHistoryState";
@@ -27,11 +28,7 @@ export function useStudyHistoryPageModel() {
     deckId,
     period: history.period,
     range,
-    retry: () => {
-      setToday(new Date());
-      history.retry();
-      answers.retry();
-    },
+    retry: () => retryStudyHistory(setToday, history.setRetryVersion, answers.setRetryVersion),
     // Render each filter change synchronously, so the next change starts from the URL this one wrote.
     selectDeck: (id: string) => setParams(changeStudyHistoryFilters(params, { deckId: id }), { flushSync: true }),
   };

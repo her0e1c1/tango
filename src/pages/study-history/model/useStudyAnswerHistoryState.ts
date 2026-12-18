@@ -48,6 +48,6 @@ export function useStudyAnswerHistoryState(
   return {
     request,
     result: result?.request === request ? result : null,
-    retry: () => setRetryVersion((version) => version + 1),
+    setRetryVersion,
   };
 }
