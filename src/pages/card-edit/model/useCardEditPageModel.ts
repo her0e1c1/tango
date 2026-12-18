@@ -9,7 +9,6 @@ import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { routes, useNavigationGuard } from "@/shared/router";
 
 import { submit } from "./actions/submit";
-import { getCardEditInfo } from "./queries/getCardEditInfo";
 import { useCardEditFormState } from "./useCardEditFormState";
 
 export function useCardEditRouteModel(cardId: string | undefined) {
@@ -43,7 +42,11 @@ export function useCardEditPageModel(card: Card) {
   return {
     form,
     preview,
-    cardInfo: getCardEditInfo(snapshot),
+    cardInfo: {
+      id: snapshot.id,
+      uniqueKey: snapshot.uniqueKey,
+      createdAt: snapshot.createdAt,
+    },
     availableTags,
     ...tagFields,
     navigationGuard: guard.element,

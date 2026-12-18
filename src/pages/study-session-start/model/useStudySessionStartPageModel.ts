@@ -12,7 +12,8 @@ import { startStudySession } from "./actions/startStudySession";
 import { useStudyStartShortcut } from "./actions/useStudyStartShortcut";
 import { useStudySessionStartState } from "./queries/useStudySessionStartState";
 
-export function useStudySessionStartRouteModel(deckId: string) {
+export function useStudySessionStartRouteModel(deckId: string | undefined) {
+  if (deckId == null) throw new Error("invalid deck id");
   const deck = useDeck(deckId);
   return { deckId, deck };
 }

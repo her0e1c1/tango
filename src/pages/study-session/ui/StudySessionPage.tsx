@@ -183,14 +183,11 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const StudySessionPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
-  const deckId = params.id;
-  if (deckId == null) throw new Error("invalid deck id");
-
-  const deck = useStudySessionRouteModel(deckId);
+  const deck = useStudySessionRouteModel(params.id);
 
   // Study lifecycle mutates session state, so an unavailable route Deck must not mount it.
   if (deck == null) return <RouteFeedback title={t("studySession.unavailable")} tone="not-found" />;
 
   // Study state belongs to one route Deck, so id changes start a fresh Page lifecycle.
-  return <StudySessionContainer key={deckId} deck={deck} />;
+  return <StudySessionContainer key={deck.id} deck={deck} />;
 };

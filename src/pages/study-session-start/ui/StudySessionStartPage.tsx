@@ -54,9 +54,8 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
 
 export const StudySessionStartPage: React.FC = () => {
   const { t } = useTranslation();
-  const { id } = useParams();
-  if (id === undefined) throw new Error("invalid deck id");
-  const { deckId, deck } = useStudySessionStartRouteModel(id);
+  const params = useParams();
+  const { deckId, deck } = useStudySessionStartRouteModel(params.id);
   if (deck === undefined) {
     return (
       <RouteNotFound
