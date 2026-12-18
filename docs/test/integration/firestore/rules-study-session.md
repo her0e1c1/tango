@@ -14,6 +14,7 @@
 | FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [公開 Deck でも他ユーザー・匿名・未認証から session にアクセスできない](#firestore-rules-study-session-02) |
 | FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [本人でも session の所有者変更と物理削除はできない](#firestore-rules-study-session-03) |
 | FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [StudySession の書き込みにサーバー時刻を要求する](#firestore-rules-study-session-04) |
+| FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [不正な形の session と学習対象を変える更新を拒否する](#firestore-rules-study-session-05) |
 
 <a id="firestore-rules-study-session-01"></a>
 
@@ -97,3 +98,26 @@ When:
 Then:
 
 - 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。学習進行にも同じ制約が適用される。
+
+<a id="firestore-rules-study-session-05"></a>
+
+### FIRESTORE-RULES-STUDY-SESSION-05 不正な形の session と学習対象を変える更新を拒否する
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- 非匿名認証の本人が、2枚の順序と位置 `0` を持つ未終了の session を所有する。
+- 有効な session は uid・deckId・cardOrderIds・currentIndex・startedAt・lastStudiedAt・endedAt・endReason・createdAt・updatedAt を持つ。
+
+When:
+
+- uid と updatedAt だけの session、未知の field を加えた session、endReason `completed` で endedAt が null の session を新規作成する。
+- 既存 session の deckId・cardOrderIds・createdAt を個別に変える update と、currentIndex を `-5`・`2`・`0.5` にする update を実行する。
+- 対照として currentIndex を `1` にする update を実行する。
+
+Then:
+
+- 新規作成と学習対象を変える update はすべて拒否され、対照の位置更新だけが許可される。

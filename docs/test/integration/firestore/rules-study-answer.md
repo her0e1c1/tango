@@ -15,6 +15,7 @@
 | FIRESTORE-RULES-STUDY-ANSWER-03 | write | 異常系 | [保存済みの回答履歴は本人でも更新・削除できない](#firestore-rules-study-answer-03) |
 | FIRESTORE-RULES-STUDY-ANSWER-04 | batch | 異常系 | [他ユーザーと同一 UID の匿名認証による回答の読取・batch を拒否する](#firestore-rules-study-answer-04) |
 | FIRESTORE-RULES-STUDY-ANSWER-05 | write | 異常系 | [StudyAnswer の書き込みにサーバー時刻を要求する](#firestore-rules-study-answer-05) |
+| FIRESTORE-RULES-STUDY-ANSWER-06 | write | 異常系 | [不正な形の回答の作成を拒否する](#firestore-rules-study-answer-06) |
 
 <a id="firestore-rules-study-answer-01"></a>
 
@@ -122,3 +123,25 @@ When:
 Then:
 
 - 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。回答の更新と削除は別の認可仕様に従う。
+
+<a id="firestore-rules-study-answer-06"></a>
+
+### FIRESTORE-RULES-STUDY-ANSWER-06 不正な形の回答の作成を拒否する
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- 非匿名認証の UID `owner` が回答を作成できる。
+- 有効な回答は uid・sessionId・deckId・cardId・answer・answeredAt・createdAt・updatedAt を持ち、answer は `{ type: "rating", rating }` で rating は again / hard / good / easy のいずれかである。
+
+When:
+
+- 次の回答を個別に新規作成する。uid と updatedAt と未知の field だけの回答、未知の field を加えた回答、rating が `perfect` の回答、answer の type が `text` の回答、answeredAt が文字列の回答、cardId が空文字の回答。
+- 対照として有効な回答を新規作成する。
+
+Then:
+
+- 不正な回答の作成はすべて拒否され、有効な回答の作成だけが許可される。

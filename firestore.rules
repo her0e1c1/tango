@@ -23,13 +23,40 @@ service cloud.firestore {
   }
   match /databases/{database}/documents {
     match /studySession/{sessionId} {
+      function validSession() {
+        let data = request.resource.data;
+        let fields = ['uid', 'deckId', 'cardOrderIds', 'currentIndex', 'startedAt', 'lastStudiedAt', 'endedAt',
+          'endReason', 'createdAt', 'updatedAt'];
+        return data.keys().hasAll(fields) && data.keys().hasOnly(fields) &&
+               data.deckId is string && data.deckId.size() > 0 &&
+               data.cardOrderIds is list && data.cardOrderIds.size() > 0 &&
+               data.currentIndex is int && data.currentIndex >= 0 && data.currentIndex < data.cardOrderIds.size() &&
+               data.startedAt is timestamp && data.lastStudiedAt is number && data.createdAt is timestamp &&
+               ((data.endReason == null && data.endedAt == null) ||
+                (data.endReason in ['completed', 'abandoned'] && data.endedAt is timestamp));
+      }
       allow read: if isSignedIn() && isOwner();
-      allow create: if isSignedIn() && isValid() && hasServerUpdateTime();
-      allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime();
+      allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && validSession();
+      // A run keeps its Deck, Card order and start, and an ended run never becomes active again.
+      allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime() && validSession() &&
+                    request.resource.data.diff(resource.data).unchangedKeys()
+                      .hasAll(['deckId', 'cardOrderIds', 'startedAt', 'createdAt']) &&
+                    (resource.data.endReason == null || request.resource.data.endReason != null);
     }
     match /studyAnswer/{answerId} {
+      function validAnswer() {
+        let data = request.resource.data;
+        let fields = ['uid', 'sessionId', 'deckId', 'cardId', 'answer', 'answeredAt', 'createdAt', 'updatedAt'];
+        return data.keys().hasAll(fields) && data.keys().hasOnly(fields) &&
+               data.sessionId is string && data.sessionId.size() > 0 &&
+               data.deckId is string && data.deckId.size() > 0 &&
+               data.cardId is string && data.cardId.size() > 0 &&
+               data.answer is map && data.answer.keys().hasOnly(['type', 'rating']) &&
+               data.answer.type == 'rating' && data.answer.rating in ['again', 'hard', 'good', 'easy'] &&
+               data.answeredAt is timestamp && data.createdAt is timestamp;
+      }
       allow read: if isSignedIn() && isOwner();
-      allow create: if isSignedIn() && isValid() && hasServerUpdateTime();
+      allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && validAnswer();
     }
     match /deck/{deckId} {
       function isPublic() {
