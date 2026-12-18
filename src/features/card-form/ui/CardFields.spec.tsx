@@ -9,13 +9,13 @@ import { type FieldErrors, useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
-import { BackText, cardContentInputSchema } from "@/entities/card";
+import { BackText, type CardContentInput, cardContentInputSchema } from "@/entities/card";
 
-import { CardFields, type CardFormFields } from "./CardFields";
+import { CardFields } from "./CardFields";
 
 vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
-const initialValues: CardFormFields = { frontText: "Front", backText: "Back", tags: ["language", "custom"] };
+const initialValues: CardContentInput = { frontText: "Front", backText: "Back", tags: ["language", "custom"] };
 
 const FormHarness = ({
   onSubmit = vi.fn(),
@@ -24,13 +24,13 @@ const FormHarness = ({
   deckCategory = "raw",
   dark = false,
 }: {
-  onSubmit?: (values: CardFormFields) => void;
-  errors?: FieldErrors<CardFormFields>;
-  values?: CardFormFields;
+  onSubmit?: (values: CardContentInput) => void;
+  errors?: FieldErrors<CardContentInput>;
+  values?: CardContentInput;
   deckCategory?: string;
   dark?: boolean;
 }) => {
-  const form = useForm<CardFormFields>({
+  const form = useForm<CardContentInput>({
     defaultValues: values,
     resolver: zodResolver(cardContentInputSchema),
     ...(errors === undefined ? {} : { errors }),

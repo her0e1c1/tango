@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BackText, cardContentInputSchema, getCards, useCard, type Card } from "@/entities/card";
+import { BackText, cardContentInputSchema, getCards, useCard, type Card, type CardContentInput } from "@/entities/card";
 import { CATEGORY, getDecks } from "@/entities/deck";
 import { updatePreferences } from "@/entities/preference";
-import { useCardPreviewContent, type CardFormFields, useCardTagFields } from "@/features/card-form";
+import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
 import { useCardEditPageModel } from "@/pages/card-edit/model/useCardEditPageModel";
 import { CardEditor } from "@/pages/card-edit/ui/CardEditor";
 import { CardCreator } from "@/pages/card-create/ui/CardCreator";
@@ -80,7 +80,7 @@ function UnknownErrorPage() {
 }
 
 function ControlledCreator() {
-  const form = useForm<CardFormFields>({
+  const form = useForm<CardContentInput>({
     defaultValues: { frontText: "", backText: "", tags: [] },
     resolver: zodResolver(
       cardContentInputSchema.superRefine(async () => {
