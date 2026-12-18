@@ -85,7 +85,7 @@
     "@biomejs/biome": "2.6.8",
     "@feature-sliced/steiger-plugin": "^0.8.2",
     "@firebase/auth": "^1.13.6",
-    "@firebase/firestore": "^4.17.2",
+    "@firebase/firestore": "^4.21.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.61.1",
     "@rolldown/plugin-babel": "^0.3.0",
