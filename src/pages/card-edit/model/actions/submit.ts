@@ -1,5 +1,12 @@
 import { authSessionStore, getAuthSession, getAuthUid } from "@/entities/auth";
-import { editCard, findCardById, waitForCardContent, type CardContentInput, type CardId } from "@/entities/card";
+import {
+  editCard,
+  findCardById,
+  getCardContentChanges,
+  waitForCardContent,
+  type CardContentInput,
+  type CardId,
+} from "@/entities/card";
 import { deckStore } from "@/entities/deck";
 import { showToast } from "@/shared/ui/toast";
 
@@ -7,17 +14,15 @@ const pendingEdits = new Map<CardId, AbortController>();
 
 interface SubmitCardEditInput {
   cardId: CardId;
+  /** Content the editor opened with. */
+  opening: CardContentInput;
   values: CardContentInput;
 }
 
-export async function submit({ cardId, values }: SubmitCardEditInput): Promise<boolean> {
-  // Snapshot only editable content, including custom tags.
-  const input = {
-    id: cardId,
-    frontText: values.frontText,
-    backText: values.backText,
-    tags: [...values.tags],
-  };
+export async function submit({ cardId, opening, values }: SubmitCardEditInput): Promise<boolean> {
+  // Write only the fields this editor changed, so newer values saved by another client survive.
+  // The copy also keeps later draft changes out of the pending save.
+  const changes = getCardContentChanges(opening, values);
 
   const uid = getAuthUid();
   // Re-entering this Card starts a newer operation; its predecessor must never announce a stale result.
@@ -40,16 +45,18 @@ export async function submit({ cardId, values }: SubmitCardEditInput): Promise<b
 
   async function save(): Promise<boolean> {
     try {
-      await editCard(uid, input);
+      await editCard(uid, { ...changes, id: cardId });
     } catch {
       await notifyCardResult(uid, cardId, completion, { messageKey: "toast.saveFailure", tone: "error" });
       return false;
     }
 
-    if (!(await waitForCardContent(uid, cardId, input, signal))) return false;
+    const confirmed = await waitForCardContent(uid, cardId, changes, signal);
+    if (confirmed === undefined) return false;
+    // Name the Card by its confirmed front, which another client may have changed.
     return notifyCardResult(uid, cardId, completion, {
       messageKey: "cardForm.toast.updated",
-      messageParams: { name: input.frontText },
+      messageParams: { name: confirmed.frontText },
       tone: "success",
     });
   }

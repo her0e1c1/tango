@@ -302,17 +302,14 @@ test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, a
     await expect(page.getByText("+1", { exact: true })).toBeVisible();
   });
   await test.step("When: save", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
-  await test.step("Then: submit both sides and selected tags and show them on the saved card", async () => {
+  await test.step("Then: submit only the selected tags and show them on the saved card", async () => {
     await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
     const row = page
       .getByRole("article")
       .filter({ has: page.getByRole("button", { name: "View Front", exact: true }) });
     for (const name of ["language", "custom", "math"]) await expect(row.getByText(name, { exact: true })).toBeVisible();
-    expect(await requests(page)).toMatchObject([
-      {
-        kind: "edit",
-        input: { id: "form-card", frontText: "Front", backText: "Back", tags: ["language", "custom", "math"] },
-      },
+    expect(await requests(page)).toEqual([
+      { kind: "edit", uid: "playwright-user", input: { id: "form-card", tags: ["language", "custom", "math"] } },
     ]);
   });
 });
@@ -416,11 +413,9 @@ test("PLAYWRIGHT-CARD-FORM-11 corrects a translated error without losing drafts 
     expect(page.getByRole("textbox", { name: "裏面のテキスト" })).toHaveValue("未保存の回答"));
   await test.step("When: save the corrected card", () =>
     page.getByRole("button", { name: "変更を保存", exact: true }).click());
-  await test.step("Then: save both drafts and tags and read the answer", async () => {
+  await test.step("Then: save the corrected front and read the retained answer", async () => {
     await expect(page.getByRole("button", { name: "修正した問題を表示", exact: true })).toBeVisible();
-    expect(await requests(page)).toMatchObject([
-      { input: { frontText: "修正した問題", backText: "未保存の回答", tags: ["language", "custom"] } },
-    ]);
+    expect(await requests(page)).toMatchObject([{ input: { frontText: "修正した問題" } }]);
     await page.getByRole("button", { name: "修正した問題を表示", exact: true }).click();
     await expect(page.getByText("未保存の回答", { exact: true })).toBeVisible();
   });
@@ -639,8 +634,8 @@ test("PLAYWRIGHT-CARD-FORM-23 preserves a failed edit and explicitly retries the
     const writes = await requests(page);
     expect(writes).toHaveLength(2);
     expect(writes).toMatchObject([
-      { input: { id: "form-card", frontText: "Retry front", backText: "Back text" } },
-      { input: { id: "form-card", frontText: "Retry front", backText: "Back text" } },
+      { input: { id: "form-card", frontText: "Retry front" } },
+      { input: { id: "form-card", frontText: "Retry front" } },
     ]);
   });
 });
@@ -683,11 +678,9 @@ test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", a
     await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
   });
-  await test.step("Then: submit the edited tag order and original sides", async () => {
+  await test.step("Then: submit only the edited tag order", async () => {
     await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
-    expect(await requests(page)).toMatchObject([
-      { input: { frontText: "Front", backText: "Back", tags: ["renamed", "new"] } },
-    ]);
+    expect(await requests(page)).toMatchObject([{ input: { tags: ["renamed", "new"] } }]);
   });
 });
 
@@ -734,9 +727,7 @@ for (const corrected of ["new", " new tag "]) {
         .getByRole("article")
         .filter({ has: page.getByRole("button", { name: "View Front", exact: true }) });
       await expect(row.getByText(corrected.trim(), { exact: true })).toBeVisible();
-      expect(await requests(page)).toMatchObject([
-        { input: { frontText: "Front", backText: "Back", tags: ["language", "custom", corrected.trim()] } },
-      ]);
+      expect(await requests(page)).toMatchObject([{ input: { tags: ["language", "custom", corrected.trim()] } }]);
     });
   });
 }

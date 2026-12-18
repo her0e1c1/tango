@@ -52,7 +52,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
       // Given: Saving has started, possibly already waiting for the existing read model.
       const write = Promise.withResolvers<void>();
       vi.mocked(editCard).mockReturnValueOnce(write.promise);
-      const saved = submit({ cardId: card.id, values });
+      const saved = submit({ cardId: card.id, opening: card, values });
       if (phase === "content") {
         write.resolve();
         await flushCompletions();
@@ -90,7 +90,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
       // Given: A Card save is waiting for persistence, its content, or the same-owner auth decision.
       const write = Promise.withResolvers<void>();
       vi.mocked(editCard).mockReturnValueOnce(write.promise);
-      const saved = submit({ cardId: card.id, values });
+      const saved = submit({ cardId: card.id, opening: card, values });
       if (phase !== "write") {
         write.resolve();
         await flushCompletions();
@@ -126,7 +126,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
       // Given: The original owner's save has not yet produced a notification.
       const write = Promise.withResolvers<void>();
       vi.mocked(editCard).mockReturnValueOnce(write.promise);
-      const saved = submit({ cardId: card.id, values });
+      const saved = submit({ cardId: card.id, opening: card, values });
       if (phase !== "write") {
         write.resolve();
         await flushCompletions();
@@ -152,7 +152,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
 
   it("PLAYWRIGHT-CARD-EDIT-12 retains a save hidden by the browsing filter", async () => {
     // Given: The Card's saved content has not yet appeared in the existing read model.
-    const saved = submit({ cardId: card.id, values });
+    const saved = submit({ cardId: card.id, opening: card, values });
     await flushCompletions();
 
     // When: Browsing filters hide the Card while the underlying Deck remains available.
@@ -166,7 +166,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
 
   it("PLAYWRIGHT-CARD-EDIT-11 waits if another auth check starts before notification", async () => {
     // Given: Saved content is waiting for the original owner to resume.
-    const saved = submit({ cardId: card.id, values });
+    const saved = submit({ cardId: card.id, opening: card, values });
     replaceAuthSession({ status: "initializing" });
     applyCardChanges([{ ...card, ...values }]);
     await flushCompletions();
@@ -189,7 +189,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
 
   it("PLAYWRIGHT-CARD-EDIT-11 discards a superseded result during an auth check", async () => {
     // Given: A completed old edit is waiting for the original owner to resume.
-    const saved = submit({ cardId: card.id, values });
+    const saved = submit({ cardId: card.id, opening: card, values });
     replaceAuthSession({ status: "initializing" });
     applyCardChanges([{ ...card, ...values }]);
     await flushCompletions();
@@ -197,7 +197,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
     // When: The owner returns and immediately submits a newer edit before the old continuation resumes.
     replaceAuthSession(owner);
     const newer = { ...values, frontText: "Newer content" };
-    const newSave = submit({ cardId: card.id, values: newer });
+    const newSave = submit({ cardId: card.id, opening: card, values: newer });
     applyCardChanges([{ ...card, ...newer }]);
 
     // Then: Only the newest same-Card operation can publish its result.
@@ -214,9 +214,9 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
     // Given: Two existing Cards have independent edits pending.
     const anotherCard = createCard({ id: "another-card", uid: owner.uid });
     applyCardChanges([anotherCard]);
-    const firstSave = submit({ cardId: card.id, values });
+    const firstSave = submit({ cardId: card.id, opening: card, values });
     const anotherValues = { ...values, frontText: "Another saved Card" };
-    const secondSave = submit({ cardId: anotherCard.id, values: anotherValues });
+    const secondSave = submit({ cardId: anotherCard.id, opening: anotherCard, values: anotherValues });
     await flushCompletions();
 
     // When: Their saved contents arrive in reverse order.
@@ -236,7 +236,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
     // Given: The persistence request remains pending when its Deck is removed.
     const write = Promise.withResolvers<void>();
     vi.mocked(editCard).mockReturnValueOnce(write.promise);
-    const saved = submit({ cardId: card.id, values });
+    const saved = submit({ cardId: card.id, opening: card, values });
 
     // When: The Deck is deleted and the old persistence request later rejects.
     setRemoteDecks([]);
@@ -254,7 +254,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
       // Given: A Card save is pending when the same owner's sign-out check begins.
       const write = Promise.withResolvers<void>();
       vi.mocked(editCard).mockReturnValueOnce(write.promise);
-      const saved = submit({ cardId: card.id, values });
+      const saved = submit({ cardId: card.id, opening: card, values });
       replaceAuthSession({ status: "initializing" });
 
       // When: The write fails before sign-out is refused, possibly across another auth check.
@@ -286,7 +286,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
       // Given: The save has failed while its original owner's auth check remains unresolved.
       const write = Promise.withResolvers<void>();
       vi.mocked(editCard).mockReturnValueOnce(write.promise);
-      const saved = submit({ cardId: card.id, values });
+      const saved = submit({ cardId: card.id, opening: card, values });
       replaceAuthSession({ status: "initializing" });
       write.reject(new Error("write rejected"));
       await flushCompletions();
@@ -308,7 +308,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
     // Given: A failed edit is waiting for its original owner to return.
     const write = Promise.withResolvers<void>();
     vi.mocked(editCard).mockReturnValueOnce(write.promise);
-    const saved = submit({ cardId: card.id, values });
+    const saved = submit({ cardId: card.id, opening: card, values });
     replaceAuthSession({ status: "initializing" });
     write.reject(new Error("write rejected"));
     await flushCompletions();
@@ -316,7 +316,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
     // When: The restored owner immediately saves a newer edit before the old result resumes.
     replaceAuthSession(owner);
     const newer = { ...values, frontText: "Newer successful edit" };
-    const newSave = submit({ cardId: card.id, values: newer });
+    const newSave = submit({ cardId: card.id, opening: card, values: newer });
     applyCardChanges([{ ...card, ...newer }]);
     await expect(saved).resolves.toBe(false);
     await expect(newSave).resolves.toBe(true);
