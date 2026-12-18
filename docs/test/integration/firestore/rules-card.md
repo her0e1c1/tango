@@ -10,28 +10,28 @@
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-CARD-01 | read | 異常系 | [削除済みの公開 Deck 配下または削除済みの Card を第三者が取得できない](#firestore-rules-card-01) |
+| FIRESTORE-RULES-CARD-01 | read | 異常系 | [旧公開フラグを持つ Deck 配下の Card を第三者が取得できない](#firestore-rules-card-01) |
 | FIRESTORE-RULES-CARD-02 | read | 正常系 | [本人による Card の取得を許可する](#firestore-rules-card-02) |
 | FIRESTORE-RULES-CARD-03 | write | 正常系 | [本人による Card の作成を許可する](#firestore-rules-card-03) |
 | FIRESTORE-RULES-CARD-04 | write | 正常系 | [本人による Card の更新を許可する](#firestore-rules-card-04) |
 | FIRESTORE-RULES-CARD-05 | write | 異常系 | [本人による Card の物理削除を拒否する](#firestore-rules-card-05) |
 | FIRESTORE-RULES-CARD-06 | read | 異常系 | [他ユーザーによる Card の非公開データの取得を拒否する](#firestore-rules-card-06) |
-| FIRESTORE-RULES-CARD-07 | read | 正常系 | [他ユーザーによる Card の公開データの取得を許可する](#firestore-rules-card-07) |
+| FIRESTORE-RULES-CARD-07 | read | 異常系 | [他ユーザーによる旧公開フラグ付き Deck 配下の Card の取得を拒否する](#firestore-rules-card-07) |
 | FIRESTORE-RULES-CARD-08 | write | 異常系 | [他ユーザーによる Card の作成を拒否する](#firestore-rules-card-08) |
 | FIRESTORE-RULES-CARD-09 | write | 異常系 | [他ユーザーによる Card の更新を拒否する](#firestore-rules-card-09) |
 | FIRESTORE-RULES-CARD-10 | write | 異常系 | [他ユーザーによる Card の物理削除を拒否する](#firestore-rules-card-10) |
 | FIRESTORE-RULES-CARD-11 | write | 異常系 | [匿名認証による Card の作成を拒否する](#firestore-rules-card-11) |
 | FIRESTORE-RULES-CARD-12 | write | 異常系 | [匿名認証による Card の更新を拒否する](#firestore-rules-card-12) |
 | FIRESTORE-RULES-CARD-13 | write | 異常系 | [匿名認証による Card の物理削除を拒否する](#firestore-rules-card-13) |
-| FIRESTORE-RULES-CARD-14 | read | 正常系 | [匿名認証による Card の公開データの取得を許可する](#firestore-rules-card-14) |
+| FIRESTORE-RULES-CARD-14 | read | 正常系 / 異常系 | [匿名認証では同じ UID の Card だけを取得できる](#firestore-rules-card-14) |
 | FIRESTORE-RULES-CARD-15 | read | 異常系 | [未認証による Card の非公開データの取得を拒否する](#firestore-rules-card-15) |
-| FIRESTORE-RULES-CARD-16 | read | 正常系 | [未認証による Card の公開データの取得を許可する](#firestore-rules-card-16) |
+| FIRESTORE-RULES-CARD-16 | read | 異常系 | [未認証による旧公開フラグ付き Deck 配下の Card の取得を拒否する](#firestore-rules-card-16) |
 | FIRESTORE-RULES-CARD-17 | write | 異常系 | [未認証による Card の作成を拒否する](#firestore-rules-card-17) |
 | FIRESTORE-RULES-CARD-18 | write | 異常系 | [未認証による Card の更新を拒否する](#firestore-rules-card-18) |
 | FIRESTORE-RULES-CARD-19 | write | 異常系 | [未認証による Card の物理削除を拒否する](#firestore-rules-card-19) |
 | FIRESTORE-RULES-CARD-20 | write | 異常系 | [旧個人学習フィールドを Card に書き戻せない](#firestore-rules-card-20) |
 | FIRESTORE-RULES-CARD-21 | write | 正常系 / 異常系 | [本人の FSRS 更新を許可し Card の同一性を維持する](#firestore-rules-card-21) |
-| FIRESTORE-RULES-CARD-22 | write | 正常系 / 異常系 | [公開 Card の FSRS を公開し他人の書込を拒否する](#firestore-rules-card-22) |
+| FIRESTORE-RULES-CARD-22 | write | 正常系 / 異常系 | [旧公開 Deck の Card の FSRS 読取を所有者 UID に限り書込を拒否する](#firestore-rules-card-22) |
 | FIRESTORE-RULES-CARD-23 | write | 正常系 / 異常系 | [FSRS 外形と所有権・削除状態を確認する](#firestore-rules-card-23) |
 | FIRESTORE-RULES-CARD-24 | write | 異常系 | [評価更新で物理削除 Card を再作成しない](#firestore-rules-card-24) |
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [本人の論理削除と削除状態を保つ更新を許可する](#firestore-rules-card-25) |
@@ -40,7 +40,7 @@
 
 <a id="firestore-rules-card-01"></a>
 
-### FIRESTORE-RULES-CARD-01 削除済みの公開 Deck 配下または削除済みの Card を第三者が取得できない
+### FIRESTORE-RULES-CARD-01 旧公開フラグを持つ Deck 配下の Card を第三者が取得できない
 
 カテゴリ: `read`
 
@@ -48,17 +48,17 @@
 
 Given:
 
-- 所有者 `owner` の公開 Deck `deleted` は deletedAt `1000`、公開 Deck `active` は deletedAt `null` である。
-- `deleted` の子 Card は未削除、`active` の別 Card は deletedAt `1000` である。
-- 他ユーザー・匿名認証・未認証の3通りで検証する。
+- 所有者 `owner` の Deck `deleted`（deletedAt `1000`）と `active`（deletedAt `null`）に、旧データとして `isPublic: true` が残っている。
+- `deleted` の子 Card は未削除、`active` の Card は deletedAt `1000` のものと `null` のものがある。
+- 所有者と異なる UID の他ユーザー（非匿名認証）・匿名認証・未認証の3通りで検証する。
 
 When:
 
-- 削除済み Deck 配下の未削除 Card と、未削除 Deck 配下の削除済み Card を個別に get する。
+- 削除済み Deck 配下の未削除 Card、未削除 Deck 配下の削除済み Card と未削除 Card を個別に get する。
 
 Then:
 
-- どちらの Card も読取が拒否される。
+- どの Card も読取が拒否される。Card の読取は所有者 UID に限られ、親 Deck の旧 `isPublic` は権限を与えない。
 
 この拒否は第三者からのアクセス制御であり、document の物理削除を意味しない。
 
@@ -171,16 +171,16 @@ Then:
 
 <a id="firestore-rules-card-07"></a>
 
-### FIRESTORE-RULES-CARD-07 他ユーザーによる Card の公開データの取得を許可する
+### FIRESTORE-RULES-CARD-07 他ユーザーによる旧公開フラグ付き Deck 配下の Card の取得を拒否する
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- UID `uid` の公開 Deck と、それを deckId で参照する同じ所有者の Card が存在する。
+- 旧データ `isPublic: true` を持つ UID `uid` の Deck と、それを deckId で参照する同じ所有者の Card が存在する。
 
 When:
 
@@ -188,7 +188,7 @@ When:
 
 Then:
 
-- 公開データの取得が許可される。
+- 取得が拒否される。
 
 <a id="firestore-rules-card-08"></a>
 
@@ -318,24 +318,25 @@ Then:
 
 <a id="firestore-rules-card-14"></a>
 
-### FIRESTORE-RULES-CARD-14 匿名認証による Card の公開データの取得を許可する
+### FIRESTORE-RULES-CARD-14 匿名認証では同じ UID の Card だけを取得できる
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 正常系 / 異常系
 
 Given:
 
-- 匿名認証の UID `uid` で、Deck と Card のそれぞれを検証する。
-- 別 UID `another-user` の公開 Deck と、その Deck を参照する同じ所有者の Card が存在する。
+- 匿名認証の UID `uid` で操作する。
+- UID `uid` の Deck とその Card、別 UID `another-user` の旧データ `isPublic: true` を持つ Deck とその Card が存在する。
 
 When:
 
-- 公開 Deck と、その子 Card をそれぞれ `getDoc` で取得する。
+- 2つの Card を個別に `getDoc` で取得する。
 
 Then:
 
-- Deck と Card の両方で取得が許可される。
+- 同じ UID の Card の取得は許可される。Card の読取は認証 provider ではなく所有者 UID の一致で判定する。
+- 別 UID の Card の取得は拒否される。
 
 <a id="firestore-rules-card-15"></a>
 
@@ -360,16 +361,16 @@ Then:
 
 <a id="firestore-rules-card-16"></a>
 
-### FIRESTORE-RULES-CARD-16 未認証による Card の公開データの取得を許可する
+### FIRESTORE-RULES-CARD-16 未認証による旧公開フラグ付き Deck 配下の Card の取得を拒否する
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - 認証情報を持たない SDK context で操作する。
-- UID `uid` の公開 Deck と、それを deckId で参照する同じ所有者の Card が存在する。
+- 旧データ `isPublic: true` を持つ UID `uid` の Deck と、それを deckId で参照する同じ所有者の Card が存在する。
 
 When:
 
@@ -377,7 +378,7 @@ When:
 
 Then:
 
-- 公開データの取得が許可される。
+- 取得が拒否される。
 
 <a id="firestore-rules-card-17"></a>
 
@@ -484,7 +485,7 @@ Then:
 
 <a id="firestore-rules-card-22"></a>
 
-### FIRESTORE-RULES-CARD-22 公開 Card の FSRS を公開し他人の書込を拒否する
+### FIRESTORE-RULES-CARD-22 旧公開 Deck の Card の FSRS 読取を所有者 UID に限り書込を拒否する
 
 カテゴリ: `write`
 
@@ -492,7 +493,7 @@ Then:
 
 Given:
 
-- 公開 Deck の評価済み Card がある。
+- 旧データ `isPublic: true` を持つ Deck の評価済み Card がある。
 
 When:
 
@@ -500,7 +501,8 @@ When:
 
 Then:
 
-- 全員が保存された FSRS を取得できる。全ての書込は拒否される。
+- 同一 UID の匿名認証だけが保存された FSRS を取得でき、他ユーザーと未認証の読取は拒否される。
+- 全ての書込は拒否される。
 
 <a id="firestore-rules-card-23"></a>
 

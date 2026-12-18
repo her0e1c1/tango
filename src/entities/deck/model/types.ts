@@ -16,8 +16,6 @@ export type Deck = {
   id: DeckId;
   /** Human-readable label shown wherever a Deck is selected or summarized. */
   name: string;
-  /** Whether the Deck is marked for public visibility; local Decks normally keep this disabled. */
-  isPublic: boolean;
   /** Conditions used to select Cards when starting a study session. */
   studyFilter?: CardFilter | undefined;
   /** Independent browsing conditions; an unset filter displays every Card. */
@@ -40,8 +38,6 @@ export type RemoteDeckCreateInput = {
   id: DeckId;
   /** Deck label; validation trims whitespace and requires a non-empty value. */
   name: string;
-  /** Public visibility; omitted or undefined defaults to false. */
-  isPublic?: boolean | undefined;
   /** Optional study conditions; an unset filter does not restrict Cards by tag. */
   studyFilter?: CardFilter | undefined;
   /** Optional independent browsing filter; an unset filter displays every Card. */

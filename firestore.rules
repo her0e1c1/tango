@@ -32,22 +32,17 @@ service cloud.firestore {
       allow create: if isSignedIn() && isValid() && hasServerUpdateTime();
     }
     match /deck/{deckId} {
-      function isPublic() {
-        return resource.data.isPublic == true && resource.data.get('deletedAt', null) == null;
+      // Legacy documents may still carry isPublic; it grants nothing, may stay unchanged, and may be removed.
+      function keepsLegacyVisibility() {
+        return !('isPublic' in request.resource.data) ||
+               request.resource.data.isPublic == resource.data.get('isPublic', null);
       }
-      allow read: if isOwner() || isPublic();
-      allow create: if isSignedIn() && isValid() && hasServerUpdateTime();
-      allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime() && preservesDeletion();
+      allow read: if isOwner();
+      allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && !('isPublic' in request.resource.data);
+      allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime() && preservesDeletion() &&
+                    keepsLegacyVisibility();
     }
     match /card/{cardId} {
-      function getDeck(deckId) {
-        return get(/databases/$(database)/documents/deck/$(deckId));
-      }
-      function isPublic() {
-        let deck = getDeck(resource.data.deckId).data;
-        return deck.isPublic == true && deck.get('deletedAt', null) == null &&
-               resource.data.get('deletedAt', null) == null;
-      }
       function belongsToDeck() {
         return getAfter(/databases/$(database)/documents/deck/$(request.resource.data.deckId)).data.uid == request.auth.uid;
       }
@@ -55,7 +50,7 @@ service cloud.firestore {
         return request.resource.data.keys().hasOnly(['id', 'uid', 'deckId', 'frontText', 'backText', 'tags',
           'uniqueKey', 'fsrs', 'createdAt', 'updatedAt', 'deletedAt']) && (request.resource.data.fsrs == null || request.resource.data.fsrs is map);
       }
-      allow read: if isOwner() || isPublic();
+      allow read: if isOwner();
       allow create: if isSignedIn() && isValid() && belongsToDeck() && validCard() && hasServerUpdateTime();
       allow update: if isSignedIn() && isValidOwner() && belongsToDeck() && validCard() && hasServerUpdateTime() && preservesDeletion() &&
                     request.resource.data.deckId == resource.data.deckId &&

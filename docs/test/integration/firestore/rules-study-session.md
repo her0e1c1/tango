@@ -11,7 +11,7 @@
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
 | FIRESTORE-RULES-STUDY-SESSION-01 | batch | 正常系 | [本人が private session を作成・取得・更新できる](#firestore-rules-study-session-01) |
-| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [公開 Deck でも他ユーザー・匿名・未認証から session にアクセスできない](#firestore-rules-study-session-02) |
+| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [旧公開フラグ付き Deck でも他ユーザー・匿名・未認証から session にアクセスできない](#firestore-rules-study-session-02) |
 | FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [本人でも session の所有者変更と物理削除はできない](#firestore-rules-study-session-03) |
 | FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [StudySession の書き込みにサーバー時刻を要求する](#firestore-rules-study-session-04) |
 
@@ -39,7 +39,7 @@ Then:
 
 <a id="firestore-rules-study-session-02"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-02 公開 Deck でも他ユーザー・匿名・未認証から session にアクセスできない
+### FIRESTORE-RULES-STUDY-SESSION-02 旧公開フラグ付き Deck でも他ユーザー・匿名・未認証から session にアクセスできない
 
 カテゴリ: `batch`
 
@@ -47,7 +47,7 @@ Then:
 
 Given:
 
-- UID `uid` の公開 Deck と、その UID の session が存在する。
+- 旧データ `isPublic: true` を持つ UID `uid` の Deck と、その UID の session が存在する。
 - 認証主体は他ユーザー `other-user`、所有者と同じ UID の匿名認証、未認証の3通りとする。
 
 When:

@@ -10,7 +10,7 @@ const deckDocumentSchema = z.object({
   // Older documents duplicate the Firestore document id in their data.
   id: z.string().optional(),
   name: z.string(),
-  isPublic: z.boolean(),
+  // Legacy documents may still carry isPublic; the default object schema strips it so it never reaches the Deck.
   uid: z.string(),
   createdAt: z.number(),
   updatedAt: firestoreTimestampSchema,
