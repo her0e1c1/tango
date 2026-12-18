@@ -5,7 +5,13 @@ const studyShortcutButtonTarget =
 const studyShortcutSliderTarget = "input[type='range'], [role='slider']";
 const studyShortcutAnswerScrollTarget = "[data-study-answer-scroll], [data-study-front-scroll]";
 
-export const shouldIgnoreCardShortcut = (event: KeyboardEvent): boolean => {
+// Held keys, browser shortcuts and an open Help stay with their own targets; reading mode keeps move keys inert.
+export const shouldIgnoreCardShortcut = (
+  event: KeyboardEvent,
+  { helpOpen, reading }: { helpOpen: boolean; reading: boolean }
+): boolean => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || helpOpen) return true;
+  if (reading && (event.key.startsWith("Arrow") || event.key === " ")) return true;
   if (!(event.target instanceof Element)) return false;
   if (event.target.closest(studyShortcutTextEntryTarget) !== null) return true;
   const editableTarget = event.target.closest("[contenteditable]");

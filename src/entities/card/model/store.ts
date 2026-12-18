@@ -1,6 +1,7 @@
 import { getDecks } from "@/entities/deck/@x/card";
 import { createStore } from "zustand/vanilla";
 
+import { listVisibleCards } from "./rules";
 import { cardIdSchema } from "./schema";
 import type { Card, CardId, RemoteCard } from "./types";
 
@@ -17,11 +18,7 @@ export const cardStore = createStore<CardState>(() => ({
 }));
 
 export function getCards(): Card[] {
-  const { cardsById } = cardStore.getState();
-  const decks = getDecks();
-  return Object.values(cardsById)
-    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  return listVisibleCards(cardStore.getState().cardsById, getDecks());
 }
 
 export const findCardById = (id: CardId): Card | undefined => {
