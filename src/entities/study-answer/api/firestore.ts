@@ -11,7 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db, auth } from "@/shared/firebase";
-import { waitForLocalWrite } from "@/shared/api";
+import { waitForWrite } from "@/shared/api";
 import type { StudyAnswerHistory, StudyAnswerInput, StudyAnswerRecord } from "../model/types";
 import { createStudyAnswerDocument, parseStudyAnswerRecord } from "./document";
 import { z } from "zod";
@@ -20,8 +20,7 @@ export async function writeStudyAnswer(input: StudyAnswerInput): Promise<void> {
   const document = createStudyAnswerDocument(input);
   const reference = doc(db, "studyAnswer", input.id);
   const write = setDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 const studyAnswerHistoryInputSchema = z

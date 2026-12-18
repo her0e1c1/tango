@@ -14,11 +14,12 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { waitForLocalWrite } from "@/shared/api";
+import { waitForWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
+import { toError } from "@/shared/lib/toError";
 import { mapCardDocument, parseCardDocument, parseLocalCardDocuments } from "./document";
-import { createCardSchema, deleteCardSchema, editCardSchema } from "../model/schema";
+import { createCardSchema, editCardSchema } from "../model/schema";
 import { applyCardChanges, cardStore, clearRemoteCards, findCardById } from "../model/store";
 
 import { restoreCardReplica, saveConfirmedCards } from "./replica";
@@ -76,7 +77,7 @@ function subscribeLocalCards(uid: string, onError: (error: Error) => void, onRea
   let active = true;
   clearRemoteCards();
   const report = (error: unknown) => {
-    if (active) onError(error instanceof Error ? error : new Error(String(error)));
+    if (active) onError(toError(error));
   };
   const stop = onSnapshot(
     query(collection(db, CARD_COLLECTION), where("uid", "==", uid)),
@@ -115,7 +116,7 @@ export function subscribeCards(uid: string, onError: (error: Error) => void, onR
   clearRemoteCards();
   let stop: (() => void) | undefined;
   const report = (error: unknown) => {
-    if (!signal.aborted) onError(error instanceof Error ? error : new Error(String(error)));
+    if (!signal.aborted) onError(toError(error));
   };
   async function start() {
     const restored = await restoreCardReplica(uid);
@@ -153,7 +154,7 @@ export function subscribeCards(uid: string, onError: (error: Error) => void, onR
 }
 
 export async function createCard(uid: string, card: CardCreateCommand): Promise<void> {
-  const input = createCardSchema.parse({ uid, card: { ...card, uid } });
+  const input = createCardSchema.parse({ uid, card });
   const reference = doc(db, CARD_COLLECTION, input.card.id);
   // Prepared imports retry the same IDs; a locally saved Card must never be initialized again.
   const existing = await getDocFromCache(reference).catch((error: unknown) => {
@@ -162,42 +163,43 @@ export async function createCard(uid: string, card: CardCreateCommand): Promise<
   });
   if (existing?.exists()) {
     const saved = parseCardDocument(input.card.id, existing.data({ serverTimestamps: "estimate" }));
-    if (saved.uid !== input.card.uid || saved.deckId !== input.card.deckId)
-      throw new Error("Card identity does not match");
+    if (saved.uid !== input.uid || saved.deckId !== input.card.deckId) throw new Error("Card identity does not match");
     return;
   }
   const createdAt = Date.now();
-  const document = omitUndefined({ ...input.card, fsrs: null, createdAt, updatedAt: serverTimestamp() });
+  const document = omitUndefined({
+    ...input.card,
+    uid: input.uid,
+    fsrs: null,
+    createdAt,
+    updatedAt: serverTimestamp(),
+  });
   const write = setDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 export async function editCard(uid: string, card: CardEditInput): Promise<void> {
   requireOwnedCard(uid, card.id);
-  const input = editCardSchema.parse({ uid, card: { ...card, uid } });
+  const input = editCardSchema.parse(card);
   const document = omitUndefined({
-    frontText: input.card.frontText,
-    backText: input.card.backText,
-    tags: input.card.tags,
-    uniqueKey: input.card.uniqueKey,
-    fsrs: input.card.fsrs,
+    frontText: input.frontText,
+    backText: input.backText,
+    tags: input.tags,
+    uniqueKey: input.uniqueKey,
+    fsrs: input.fsrs,
     updatedAt: serverTimestamp(),
   });
-  const reference = doc(db, CARD_COLLECTION, input.card.id);
+  const reference = doc(db, CARD_COLLECTION, input.id);
   const write = updateDoc(reference, document);
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 export async function deleteCard(uid: string, id: CardId): Promise<void> {
   requireOwnedCard(uid, id);
-  const input = deleteCardSchema.parse({ uid, card: { id, uid } });
   const deletedAt = Date.now();
-  const reference = doc(db, CARD_COLLECTION, input.card.id);
+  const reference = doc(db, CARD_COLLECTION, id);
   const write = updateDoc(reference, { updatedAt: serverTimestamp(), deletedAt });
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 function requireOwnedCard(uid: string, id: CardId) {

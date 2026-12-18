@@ -2,7 +2,7 @@ import { serverTimestamp, Timestamp } from "firebase/firestore";
 import type { StudyAnswerInput, StudyAnswerRecord } from "../model/types";
 import { z } from "zod";
 import { studyRatingSchema } from "../model/schema";
-import { firestoreMetadataSchema, firestoreTimestampSchema } from "@/shared/api";
+import { firestoreMetadataSchema, firestoreTimestampSchema, timestampToMillis } from "@/shared/api";
 
 const ratingAnswerSchema = z.strictObject({
   type: z.literal("rating"),
@@ -42,7 +42,7 @@ export function parseStudyAnswerRecord(id: string, data: unknown): StudyAnswerRe
     id,
     deckId: value.deckId,
     sessionId: value.sessionId,
-    answeredAt: value.answeredAt.seconds * 1000 + value.answeredAt.nanoseconds / 1_000_000,
+    answeredAt: timestampToMillis(value.answeredAt),
     rating: value.answer.rating,
   };
 }
