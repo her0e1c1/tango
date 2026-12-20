@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AiOutlineExpandAlt, AiOutlineRotateRight } from "react-icons/ai";
 
 import { highlightPageOverflow } from "./support/highlightPageOverflow";
@@ -109,6 +109,7 @@ function Frame({ src, name, width, height, textSize, highlight, onInspect }: Fra
 }
 
 function Preview() {
+  const textSizeHint = useId();
   const [storyId, setStoryId] = useState<string>(stories[0].id);
   const [locale, setLocale] = useState("en");
   const [theme, setTheme] = useState("light");
@@ -159,7 +160,11 @@ function Preview() {
           </label>
           <label>
             Text size
-            <select value={textSize} onChange={(event) => setTextSize(event.target.value)}>
+            <select
+              aria-describedby={textSizeHint}
+              value={textSize}
+              onChange={(event) => setTextSize(event.target.value)}
+            >
               <option>100%</option>
               <option>150%</option>
               <option>200%</option>
@@ -167,6 +172,7 @@ function Preview() {
           </label>
         </div>
         <p>{story.fixed}</p>
+        <p id={textSizeHint}>Text size scales rem-based styles. Breakpoints stay at the same widths.</p>
       </header>
       <div className={styles.toolbar}>
         <div className={styles.modes}>

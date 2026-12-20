@@ -1,7 +1,10 @@
 // Stop at clipping boundaries such as scrollable code blocks and formulas.
 // Prefer the innermost overflowing element to ancestors expanded by its content.
 function overflowTargets(element: Element, edge: number): Element[] {
-  const clips = getComputedStyle(element).overflowX !== "visible";
+  const style = getComputedStyle(element);
+  // Viewport-fixed subtrees cannot widen the page. A transformed ancestor can anchor a fixed element instead.
+  if (style.position === "fixed" && (!("offsetParent" in element) || element.offsetParent === null)) return [];
+  const clips = style.overflowX !== "visible";
   if (!clips) {
     const targets = Array.from(element.children).flatMap((child) => overflowTargets(child, edge));
     if (targets.length > 0) return targets;
