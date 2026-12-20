@@ -120,6 +120,33 @@ for (const linked of [false, true]) {
   }
 }
 
+for (const [locale, description, label] of [
+  ["en", "Identity and Google sign-in", "Sign in with Google"],
+  ["ja", "アカウント情報とGoogleログイン", "Googleでログイン"],
+] as const) {
+  test(`PLAYWRIGHT-ACCOUNT-28 sign-in fits below the profile on a narrow screen in ${locale}`, async ({ page }) => {
+    const button = page.getByRole("button", { name: label, exact: true });
+    const checkLayout = async () => {
+      const textBottom = await page
+        .getByText(description, { exact: true })
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect((await button.boundingBox())?.y).toBeGreaterThanOrEqual(textBottom);
+    };
+
+    await test.step("Given: an anonymous account on a compact phone with a deferred response", async () => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await account(page, { locale, mode: "pending" });
+      await checkLayout();
+    });
+    await test.step("When: sign-in starts", () => button.click());
+    await test.step("Then: the busy button still fits below the profile description", async () => {
+      await expect(button).toHaveAttribute("aria-busy", "true");
+      await checkLayout();
+    });
+  });
+}
+
 test("PLAYWRIGHT-ACCOUNT-05 Japanese Account retains its profile", async ({ page }) => {
   await test.step("Given: Japanese and a linked identity", () => account(page, { linked: "true", locale: "ja" }));
   await test.step("Then: the heading and operation are translated", async () => {
