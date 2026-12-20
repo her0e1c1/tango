@@ -24,21 +24,57 @@ jobs:
       pull-requests: read
     outputs:
       # Manual runs and callers without a PR or push diff keep the full checks.
-      run-tests: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') || steps.filter.outputs.typescript == 'true' }}
+      run-tests: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') || steps.filter.outputs.code == 'true' || steps.manifests.outputs.changed == 'true' }}
     steps:
+      # Pull requests check out the merge commit with its base as the first parent.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+        with:
+          fetch-depth: 2
 
+      # Only documentation changes take the light path; every other file can affect a skipped suite.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         id: filter
         with:
           base: ${{ github.ref }}
+          predicate-quantifier: some-with-excludes
           filters: |
-            typescript:
-              - '**/*.ts'
-              - '**/*.tsx'
-              - 'eslint.config.mjs'
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!package.json'
+              - '!package-lock.json'
+            manifests:
+              - 'package.json'
+              - 'package-lock.json'
+
+      # Every pull request bumps the app version, so ignore that field and treat any other manifest change as a dependency change.
+      - name: Detect dependency changes
+        if: ${{ steps.filter.outputs.manifests == 'true' }}
+        id: manifests
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then
+            base=HEAD^1
+          else
+            git fetch --depth=1 origin "$BEFORE"
+            base=FETCH_HEAD
+          fi
+
+          normalize() {
+            jq -S 'del(.version, .packages[""].version)'
+          }
+
+          changed=false
+          for file in package.json package-lock.json; do
+            if ! diff -q <(git show "$base:$file" | normalize) <(normalize < "$file") > /dev/null; then
+              changed=true
+            fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
   dependency-review:
     name: Dependency Review
