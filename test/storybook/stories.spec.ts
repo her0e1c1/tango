@@ -16,6 +16,7 @@ interface Preview {
 }
 
 interface StoryFinished {
+  storyId: string;
   status: string;
   reporters: { type: string; result: { violations?: AxeViolation[] } }[];
 }
@@ -23,7 +24,10 @@ interface StoryFinished {
 declare global {
   interface Window {
     __STORYBOOK_PREVIEW__?: Preview;
-    __STORYBOOK_ADDONS_CHANNEL__?: { last: (event: "storyFinished") => [StoryFinished] | undefined };
+    __STORYBOOK_ADDONS_CHANNEL__?: {
+      on: (event: "storyFinished", listener: (report: StoryFinished) => void) => void;
+      emit: (event: "setCurrentStory", selection: { storyId: string; viewMode: "story" }) => void;
+    };
   }
 }
 
@@ -31,7 +35,6 @@ const viewports: Record<string, { styles: { width: string; height: string } }> =
 
 // Storybook's manager applies viewports, so a story opened directly in the preview iframe keeps the browser's size.
 async function applyDeclaredViewport(page: Page, storyId: string) {
-  await page.goto("/iframe.html");
   const preview = await page.waitForFunction(() => window.__STORYBOOK_PREVIEW__ as Preview);
   const declared = await preview.evaluate(async (loaded, id) => {
     await loaded.ready();
@@ -55,19 +58,27 @@ for (const { id } of Object.values(entries).filter(({ type }) => type === "story
     const errors: string[] = [];
 
     await test.step("Given: the viewport the story declares", async () => {
-      await applyDeclaredViewport(page, id);
       page.on("pageerror", (error) => errors.push(String(error)));
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
+      await page.goto("/iframe.html");
+      await applyDeclaredViewport(page, id);
     });
 
-    const finished = await test.step("When: the story finishes rendering", async () => {
-      await page.goto(`/iframe.html?viewMode=story&id=${id}`);
-      return page.waitForFunction(
-        () => window.__STORYBOOK_ADDONS_CHANNEL__?.last("storyFinished")?.[0] as StoryFinished
-      );
-    });
+    const finished = await test.step("When: the story finishes rendering", () =>
+      page.evaluateHandle(
+        (storyId) =>
+          new Promise<StoryFinished>((resolve) => {
+            const channel = window.__STORYBOOK_ADDONS_CHANNEL__;
+            // Stories embedded in iframes report on the same channel, so accept only the story under test.
+            channel?.on("storyFinished", (report) => {
+              if (report.storyId === storyId) resolve(report);
+            });
+            channel?.emit("setCurrentStory", { storyId, viewMode: "story" });
+          }),
+        id
+      ));
 
     await test.step("Then: it has no errors, accessibility violations, or horizontal overflow", async () => {
       const result = await finished.evaluate(({ status, reporters }) => ({
