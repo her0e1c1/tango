@@ -63,16 +63,19 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
           </div>
         </div>
         <div
-          className="mt-4 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 gap-y-2"
+          className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2"
           role="img"
           aria-label={t("studyHistory.chartHelp")}
         >
-          <div aria-hidden className="flex h-32 flex-col justify-between text-caption text-ink-muted">
-            <span>{numbers.format(chart.maximum)}</span>
+          <div
+            aria-hidden
+            className="flex h-32 flex-col items-end justify-between text-caption tabular-nums text-ink-muted"
+          >
+            <span className="-translate-y-1/2">{numbers.format(chart.maximum)}</span>
             <span>{numbers.format(chart.maximum / 2)}</span>
-            <span>0</span>
+            <span className="translate-y-1/2">0</span>
           </div>
-          <div className="relative isolate flex h-32 items-end gap-1 border-b border-border">
+          <div className="relative isolate flex h-32 items-end gap-0.5 border-b border-border sm:gap-1">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-border"
