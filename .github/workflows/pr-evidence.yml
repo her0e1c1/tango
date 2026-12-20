@@ -21,9 +21,9 @@ jobs:
           # Template comments are removed first so their example text cannot count as evidence.
           printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
             /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); part = ""; afterHeader = 0; next }
-            inVerification && /^### / { part = $2; next }
+            inVerification && /^### / { part = ($0 ~ /^### (Before|After)[[:space:]]*$/) ? $2 : ""; afterHeader = 0; next }
             inVerification && /https:\/\/github\.com\/user-attachments\/(assets|files)\/[0-9A-Za-z]/ { attached[part] = 1 }
-            inVerification && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
+            inVerification && part == "" && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
             inVerification && afterHeader && /^\|/ {
               cells = split($0, cell, "|")
               filled = cells > 2
