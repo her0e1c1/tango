@@ -37,7 +37,7 @@ test("SETTINGS-07 saved dark mode applies before the app script loads", async ({
   });
   await test.step("Then: The page uses the dark theme", async () => {
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(17, 24, 39)");
   });
 });
 
