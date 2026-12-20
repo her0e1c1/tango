@@ -22,7 +22,7 @@ export const tagClassName = ({ className, compact, interactive, selected }: TagS
     selected
       ? "border-accent-primary bg-accent-primary/10 text-accent-primary"
       : compact
-        ? "border-transparent bg-surface-muted text-ink-muted"
+        ? "border-border bg-surface-muted text-ink-muted"
         : "border-border bg-surface text-ink",
     compact ? "min-h-6 px-2 py-0.5 text-xs" : "min-h-touch min-w-touch px-3 py-2 text-sm",
     interactive &&

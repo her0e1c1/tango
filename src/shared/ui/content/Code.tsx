@@ -45,7 +45,7 @@ const Highlight: React.FC<{ category: string; dark: boolean; text: string }> = (
       // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach horizontally scrolling code.
       tabIndex={0}
       className={cx(
-        "max-w-full overflow-x-auto rounded-control border border-border bg-surface-muted p-3 text-ink dark:bg-black",
+        "max-w-full overflow-x-auto rounded-control border border-border bg-surface-muted p-3 text-ink dark:bg-canvas",
         category
       )}
     >
