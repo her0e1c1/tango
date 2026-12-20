@@ -8,6 +8,7 @@
 - Do not add files under `docs` unless the user explicitly requests them.
 - Follow `CONTRIBUTING.md` when creating GitHub issues.
 - Write comments, commit messages, pull request titles, and pull request descriptions in English.
+- Attach at least one screenshot, video, or file that proves the change to the `## Verification` section of every pull request, for example with `gh pr create --attach <image or video>`. CI fails without one.
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
