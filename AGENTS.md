@@ -61,6 +61,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 
 - Prefer clear names and small functions. Add comments for non-obvious intent, constraints, and invariants; explain why, not what the code does.
 - Keep comments consistent with behavior. Remove stale comments and commented-out code.
+- Support only browsers in [Baseline](https://web.dev/baseline) Widely Available. Do not add polyfills, fallbacks, or workarounds for older browsers.
 
 ## Testing
 
