@@ -2,9 +2,10 @@ name: Pull request evidence
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
 
-permissions: {}
+permissions:
+  pull-requests: read
 
 jobs:
   evidence:
@@ -13,7 +14,8 @@ jobs:
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - env:
+      - name: Check the verification table and before and after attachments
+        env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
           # Passes when the "## Verification" section has a table row with every cell filled,
@@ -37,3 +39,16 @@ jobs:
               exit !(hasRow && attached["Before"] && attached["After"])
             }
           '
+
+      - name: Require a GitHub PR artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # GitHub lists artifacts for the current head or without a commit association by default.
+          artifact=$(gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts?per_page=1" --jq '.[0].number // empty')
+          if [ -z "$artifact" ]; then
+            echo "::error::Publish a PR artifact with 'gh pr-artifact publish $PR_NUMBER evidence.md', then re-run this job."
+            exit 1
+          fi

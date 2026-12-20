@@ -22,6 +22,9 @@ One row per claim a reviewer would check: the spec case ID or behavior, how it w
 (command, test, or real-app scenario), and the observed result. Say what was not verified and why.
 Attach a screenshot, video, or file from the merge base under "Before" and from the pull request head under "After". CI
 checks for both. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
+Also publish a Markdown or HTML report in the PR's Artifacts tab after opening the PR:
+  gh pr-artifact publish <PR> evidence.md
+Update the report after a push. Re-run "Require evidence" if it ran before publication.
 -->
 | Claim | How | Result |
 | --- | --- | --- |
