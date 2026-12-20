@@ -25,8 +25,10 @@ const vitestFiles = [
 const playwrightFiles = [
   "test/e2e/**/*.{ts,tsx}",
   "test/integration/playwright/**/*.{ts,tsx}",
+  "test/storybook/**/*.ts",
   "playwright.config.ts",
   "playwright.integration.config.ts",
+  "playwright.storybook.config.ts",
 ];
 // A later flat-config block replaces a rule's options for the files it matches, so policies sharing
 // no-restricted-syntax would switch each other off. Each policy gets its own alias of this selector rule instead.

@@ -60,6 +60,8 @@ Run a specific suite with the commands below. The integration task starts the Fi
 mise run test-unit
 mise run test-integration
 mise run test-sample
+# Builds Storybook and checks every story for render errors, accessibility violations, and horizontal overflow
+mise run test-storybook
 ```
 
 Firestore persistence, subscription, and security-rule contracts and case IDs are documented in the

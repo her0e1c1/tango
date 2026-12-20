@@ -87,7 +87,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 - Use the existing Playwright runner and a test-only Vite entry. Keep setup and external I/O substitutes on the test side; do not add production interfaces solely for tests or replace the Page, model, action, or state transition under test.
 - Begin each test title with its specification ID. Parameterized tests may share an ID when the complete input and result matrix is documented. Update the corresponding specification when changing a test.
 - A controlled I/O success or prepared store update does not prove real persistence, subscriptions, reconnection, or backend authorization. Verify those contracts with the existing Firestore integration layer and user-facing E2E journeys.
-- Keep Storybook for visual stories and documentation. Put executable UI contracts in Playwright; preserve visual-state setup when removing assertions.
+- Keep Storybook for visual stories and documentation. `npm run test:storybook` checks every story for render errors, accessibility violations, and horizontal overflow; put other executable UI contracts in Playwright, and preserve visual-state setup when removing assertions.
 
 ### Property-Based Tests
 
