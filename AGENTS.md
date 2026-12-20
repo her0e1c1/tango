@@ -11,6 +11,7 @@
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
+- After creating a pull request, turn on its Auto-fix with `set_monitor` from `ccd_pr`. If the pull request is not bound to the session, bind it with `bind_pr` first. Skip this in sessions without `ccd_pr`, such as scheduled `claude -p` runs.
 
 ## Review
 
