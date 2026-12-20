@@ -60,7 +60,13 @@ Run a specific suite with the commands below. The integration task starts the Fi
 mise run test-unit
 mise run test-integration
 mise run test-sample
+# Builds Storybook and checks every story for render errors, accessibility violations, and horizontal overflow
+mise run test-storybook
 ```
+
+`mise run test-storybook` needs the Chromium build that Playwright pins, which `mise run init` does not install. Before the
+first run, install it with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an
+existing Chromium executable.
 
 Firestore persistence, subscription, and security-rule contracts and case IDs are documented in the
 [Firestore integration test contracts and instructions](./docs/test/integration/firestore/AGENTS.md).

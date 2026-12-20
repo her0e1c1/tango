@@ -30,6 +30,8 @@ const withI18n: Decorator = (Story, context) => {
 const preview: Preview = {
   globalTypes: { locale: { description: "Language for stories without a fixed locale" } },
   beforeEach: async (context) => {
+    // withThemeByClassName applies the class after render, so axe could measure colors mid-transition between themes.
+    document.documentElement.classList.toggle("dark", context.globals.theme === "dark");
     const { viewMode } = context;
     const language = storyLanguage(context);
     const i18n = viewMode === "docs" ? docsI18n[language] : appI18n;
