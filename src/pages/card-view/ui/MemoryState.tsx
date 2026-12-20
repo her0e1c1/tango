@@ -26,10 +26,10 @@ export function MemoryState({ memory }: MemoryStateProps) {
     return (
       <section
         aria-label={t("memory.title")}
-        className="mt-4 rounded-surface bg-surface-elevated p-4 text-ink shadow-surface"
+        className="mt-4 rounded-surface border border-border bg-surface-elevated p-4 text-ink shadow-surface"
       >
         <h2 className="text-lg font-semibold">{t("memory.title")}</h2>
-        <p className="mt-2">{t("memory.empty")}</p>
+        <p className="mt-2 text-body text-ink-muted">{t("memory.empty")}</p>
       </section>
     );
   }
@@ -53,7 +53,7 @@ export function MemoryState({ memory }: MemoryStateProps) {
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="mt-4 rounded-surface bg-surface-elevated p-4 text-ink shadow-surface"
+      className="mt-4 rounded-surface border border-border bg-surface-elevated p-4 text-ink shadow-surface"
     >
       <h2 id={`${id}-heading`} className="text-lg font-semibold">
         {t("memory.title")}

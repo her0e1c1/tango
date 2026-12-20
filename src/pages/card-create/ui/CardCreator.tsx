@@ -26,8 +26,8 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
   const isSaving = formState.isSubmitting || pending;
 
   return (
-    <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 md:p-6">
-      <header className="mb-5">
+    <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
+      <header className="mb-5 border-b border-border pb-5">
         <button
           type="button"
           disabled={isSaving}
@@ -38,7 +38,9 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
           {t("cardForm.back")}
         </button>
         <h1 className="mt-1 break-words text-title font-bold text-ink">{t("cardForm.create.title")}</h1>
-        <p className="mt-2 text-caption text-ink-muted">{t("cardForm.create.description", { deckName })}</p>
+        <p className="mt-2 max-w-prose break-words text-caption leading-relaxed text-ink-muted">
+          {t("cardForm.create.description", { deckName })}
+        </p>
       </header>
       {/* Fixed dialogs from CardFields must not receive the sibling margins added by space-y utilities. */}
       {/* Keep the DOM callback void for no-misused-promises; RHF still awaits the validated save callback. */}
@@ -50,7 +52,7 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
         </fieldset>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
           <Button variant="quiet" type="button" onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>
