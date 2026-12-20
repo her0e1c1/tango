@@ -8,6 +8,7 @@
 - Do not add files under `docs` unless the user explicitly requests them.
 - Follow `CONTRIBUTING.md` when creating GitHub issues.
 - Write comments, commit messages, pull request titles, and pull request descriptions in English.
+- In the `## Verification` section of every pull request, attach a screenshot, video, or file from the merge base under `### Before` and from the pull request head under `### After`. CI fails without both. Reference local files in the body, such as `![<what it shows>](./before.png)`, and pass each one to `gh pr create --body-file <file> --attach ./before.png --attach ./after.png`. `--attach` takes only images and videos; drag other files into the body on GitHub. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
