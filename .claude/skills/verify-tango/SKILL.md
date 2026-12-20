@@ -154,6 +154,13 @@ When a pull request claims a result from a drive, post that drive's proof on it 
 
    Each image link in the body must start with `https://github.com/user-attachments/assets/`.
 
+4. Attach the screenshot that proves the main claim to the pull request body, because CI does not read comments. The
+   command appends it to the end of the body, so `## Verification` must be the last section:
+
+   ```bash
+   gh pr edit <pr> --attach '<EVIDENCE>/NN-<step>.png#<alt text>'
+   ```
+
 ## Cleanup
 
 ```bash
