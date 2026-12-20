@@ -35,7 +35,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
         aria-labelledby="account-profile-heading"
         className="overflow-hidden rounded-surface border border-border bg-surface shadow-surface"
       >
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
           <span
             aria-hidden="true"
             className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-primary text-ink-inverse"
@@ -46,14 +46,14 @@ export const AccountView: React.FC<AccountViewProps> = ({
             <h2 id="account-profile-heading" className="text-body font-bold text-ink">
               {t("account.profile.title")}
             </h2>
-            <p className="text-caption text-ink-muted">{t("account.profile.description")}</p>
+            <p className="text-balance text-caption text-ink-muted">{t("account.profile.description")}</p>
           </div>
           {isLoggedIn ? (
-            <Button variant="quiet" size="sm" loading={signOutPending} onClick={onSignOut}>
+            <Button className="max-sm:w-full" variant="quiet" size="sm" loading={signOutPending} onClick={onSignOut}>
               {t("account.profile.signOut")}
             </Button>
           ) : (
-            <Button variant="primary" size="sm" loading={signInPending} onClick={onSignIn}>
+            <Button className="max-sm:w-full" variant="primary" size="sm" loading={signInPending} onClick={onSignIn}>
               {t("account.profile.signInWithGoogle")}
             </Button>
           )}

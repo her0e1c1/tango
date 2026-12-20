@@ -48,7 +48,7 @@ export const Tag: React.FC<{
   ref,
   children,
 }) => (
-  <label className={cx("inline-block", wrap && "min-w-0 max-w-full", { hidden })}>
+  <label className={cx("inline-block min-w-0 max-w-full", { hidden })}>
     <input
       readOnly
       type="checkbox"
