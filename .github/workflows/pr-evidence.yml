@@ -2,7 +2,7 @@ name: Pull request evidence
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [opened, edited, reopened, synchronize]
 
 permissions:
   pull-requests: read
@@ -14,8 +14,7 @@ jobs:
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Check the verification table and before and after attachments
-        env:
+      - env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
           # Passes when the "## Verification" section has a table row with every cell filled,
@@ -45,10 +44,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # GitHub lists artifacts for the current head or without a commit association by default.
-          artifact=$(gh api -H 'X-GitHub-Api-Version: 2026-03-10' \
-            "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts?per_page=1" --jq '.[0].number // empty')
-          if [ -z "$artifact" ]; then
+          # By default, GitHub omits artifacts published for an earlier head.
+          count=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts" --jq length)
+          if [ "$count" -eq 0 ]; then
             echo "::error::Publish a PR artifact with 'gh pr-artifact publish $PR_NUMBER evidence.md', then re-run this job."
             exit 1
           fi
