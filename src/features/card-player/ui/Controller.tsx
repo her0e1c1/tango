@@ -28,7 +28,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         aria-label={autoPlay ? t("studySession.controller.pause") : t("studySession.controller.play")}
         aria-pressed={autoPlay}
         className={cx(
-          "inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+          "inline-flex size-touch shrink-0 items-center justify-center rounded-control bg-surface-muted/60 text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           autoPlay && "bg-surface-muted text-ink"
         )}
         onClick={props.onToggleAutoPlay}
@@ -56,7 +56,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         />
       </div>
       {index < numberOfCards ? (
-        <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink-muted">
+        <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink">
           {`${String(index + 1)} / ${String(numberOfCards)}`}
         </span>
       ) : null}

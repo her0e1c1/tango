@@ -53,7 +53,7 @@ export const Card: React.FC<CardProps> = (props) => {
     <article
       aria-busy={disabled}
       className={cx(
-        "flex min-h-20 items-center gap-2 border-b border-border px-3 py-2 transition-colors duration-fast ease-calm last:border-b-0 sm:gap-3 sm:px-4 dark:border-black",
+        "flex min-h-20 items-center gap-2 border-b border-border px-3 py-2 transition-colors duration-fast ease-calm first:rounded-t-surface last:rounded-b-surface last:border-b-0 sm:gap-3 sm:px-4",
         disabled ? "bg-surface-muted" : "bg-surface",
         !disabled && "hover:bg-surface-muted",
         props.className

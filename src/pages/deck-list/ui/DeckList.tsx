@@ -3,7 +3,7 @@
  */
 
 import * as React from "react";
-import { AiOutlineDown, AiOutlinePlus, AiOutlineUpload } from "react-icons/ai";
+import { FiChevronDown, FiPlus, FiUpload } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { Deck, DeckId } from "@/entities/deck";
@@ -119,8 +119,8 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="break-words text-title font-semibold text-ink">{t("deckList.title")}</h1>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="break-words text-title font-bold text-ink">{t("deckList.title")}</h1>
           <span className="shrink-0 text-caption text-ink-muted">{t("deckList.count", { count: total })}</span>
         </div>
         <ActionsMenu
@@ -130,9 +130,9 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
           menuLabel={t("deckList.listActions")}
           triggerContent={
             <>
-              <AiOutlinePlus aria-hidden="true" />
+              <FiPlus aria-hidden="true" />
               {t("deckList.listActions")}
-              <AiOutlineDown aria-hidden="true" />
+              <FiChevronDown aria-hidden="true" />
             </>
           }
           open={actionsOpen}
@@ -145,13 +145,13 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
             {
               key: "create",
               label: t("deckList.create"),
-              icon: <AiOutlinePlus aria-hidden="true" />,
+              icon: <FiPlus aria-hidden="true" />,
               onSelect: props.onCreateDeck,
             },
             {
               key: "import",
               label: t("deckList.import"),
-              icon: <AiOutlineUpload aria-hidden="true" />,
+              icon: <FiUpload aria-hidden="true" />,
               onSelect: props.onImportDeck,
             },
           ]}
@@ -180,11 +180,13 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
           ).map(([group, items]) =>
             items.length > 0 ? (
               <section key={group} aria-label={t(`deckList.groups.${group}`)}>
-                <h2 className="mb-3 flex items-baseline justify-between gap-3 text-caption font-semibold text-ink-muted">
+                <h2 className="mb-3 flex items-baseline gap-2 text-body font-semibold text-ink">
                   {t(`deckList.groups.${group}`)}{" "}
-                  <span className="font-normal">{t("deckList.count", { count: items.length })}</span>
+                  <span className="text-caption font-normal text-ink-muted">
+                    {t("deckList.count", { count: items.length })}
+                  </span>
                 </h2>
-                <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {items.map((item) => (
                     <DeckListCard
                       key={item.deck.id}

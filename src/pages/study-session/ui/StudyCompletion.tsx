@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FC } from "react";
+import { AiOutlineCheck } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
@@ -25,10 +26,21 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, next, onC
       aria-labelledby="study-completion-title"
       className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-6 text-center text-ink shadow-surface"
     >
-      <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">
+      <span
+        className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-accent-secondary/10 text-accent-secondary"
+        aria-hidden="true"
+      >
+        <AiOutlineCheck className="text-2xl" />
+      </span>
+      <p className="text-caption font-bold uppercase tracking-wider text-accent-secondary">
         {t("studySession.completion.eyebrow")}
       </p>
-      <h1 ref={titleRef} id="study-completion-title" tabIndex={-1} className="mt-1 text-display font-bold">
+      <h1
+        ref={titleRef}
+        id="study-completion-title"
+        tabIndex={-1}
+        className="mx-auto mt-3 w-fit rounded-control px-2 text-balance text-display font-bold"
+      >
         {t("studySession.completion.title")}
       </h1>
       <p className="mt-3 text-body text-ink-muted">{t("studySession.completion.summary", { count: cardCount })}</p>

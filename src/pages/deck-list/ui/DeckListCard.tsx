@@ -4,7 +4,7 @@
 
 import cx from "classnames";
 import * as React from "react";
-import { AiFillCaretRight, AiOutlinePlus } from "react-icons/ai";
+import { FiArrowRight, FiBookOpen, FiLayers, FiPlay, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { Deck, DeckId } from "@/entities/deck";
@@ -102,15 +102,16 @@ const DeckStudyAction: React.FC<{
         aria-label={t(`deckList.${studyAction}Deck`, { deckName })}
         className={cx(
           deckActionClassName,
-          active ? "bg-accent-primary text-ink-inverse" : "bg-surface-muted text-accent-primary"
+          active ? "bg-accent-primary text-ink-inverse" : "bg-accent-primary/10 text-accent-primary"
         )}
         onClick={onClick}
         aria-busy={continuing}
         aria-describedby={continuing ? pendingId : undefined}
         disabled={disabled}
       >
-        {active ? <AiFillCaretRight aria-hidden="true" /> : null}
+        {active ? <FiPlay aria-hidden="true" fill="currentColor" /> : null}
         {t(`deckList.${studyAction}`)}
+        {!active && <FiArrowRight aria-hidden="true" />}
       </button>
       <p id={pendingId} role="status" className={cx("text-caption text-ink-muted", { "sr-only": !continuing })}>
         {continuing ? t("deckList.continuing") : ""}
@@ -135,24 +136,33 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
       aria-label={deck.name}
       aria-busy={pending}
       className={cx(
-        "relative flex min-w-0 flex-col gap-3 rounded-surface border p-4 shadow-surface",
-        active ? "border-accent-primary" : "border-border",
+        "@container relative flex min-w-0 flex-col gap-4 rounded-surface border p-4 shadow-surface sm:p-5",
+        active ? "border-accent-primary/40 only:col-span-full" : "border-border",
         pending ? "bg-surface-muted" : "bg-surface"
       )}
     >
       <div className="flex min-w-0 items-start gap-2">
+        {active && (
+          <span
+            aria-hidden="true"
+            className="mr-2 mt-1 hidden size-14 shrink-0 items-center justify-center rounded-surface bg-accent-primary text-ink-inverse @xl:flex"
+          >
+            <FiBookOpen size={28} />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <button
             type="button"
             aria-label={t("deckList.openCards", { deckName: deck.name })}
             aria-describedby={active ? `${statusId} ${progressId}` : statusId}
-            className="block min-h-touch w-full min-w-0 break-words rounded-control text-left text-body font-semibold text-ink hover:text-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="block min-h-touch w-full min-w-0 break-words rounded-control text-left text-body font-semibold text-ink @xl:text-lg hover:text-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             onClick={withId(props.onClickName)}
             disabled={controlsDisabled}
           >
             {deck.name}
           </button>
-          <p id={statusId} className="mt-1 flex flex-wrap items-baseline gap-x-2 text-caption text-ink-muted">
+          <p id={statusId} className="mt-1 flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
+            <FiLayers aria-hidden="true" />
             <span>{t("deckList.cardCount", { count: props.cardCount })}</span>
           </p>
         </div>
@@ -170,23 +180,6 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
           onDelete={withId(props.onClickDelete)}
         />
       </div>
-      {studySession != null && (
-        <div className="space-y-2">
-          <p id={progressId} className="text-caption text-accent-primary">
-            {t("deckList.studyPosition", {
-              position: studySession.currentIndex + 1,
-              total: studySession.cardOrderIds.length,
-            })}
-          </p>
-          <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-surface-muted">
-            <div
-              className="h-full rounded-full bg-accent-primary"
-              style={{ width: getStudyProgressWidth(studySession) }}
-            />
-          </div>
-        </div>
-      )}
-
       {review !== undefined && (
         <div className="min-w-0 text-caption text-ink-muted">
           <DeckReviewStatus
@@ -198,27 +191,48 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
         </div>
       )}
 
-      {!active && props.cardCount === 0 ? (
-        <button
-          type="button"
-          aria-label={t("deckList.addCardsDeck", { deckName: deck.name })}
-          className={cx(deckActionClassName, "bg-surface-muted text-accent-primary")}
-          onClick={withId(props.onClickAddCards)}
-          disabled={controlsDisabled}
-        >
-          <AiOutlinePlus aria-hidden="true" />
-          {t("deckList.addCards")}
-        </button>
-      ) : (
-        <DeckStudyAction
-          deckName={deck.name}
-          active={active}
-          review={review}
-          continuing={continuing}
-          disabled={controlsDisabled || (active && props.continuingDeckId !== undefined)}
-          onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
-        />
-      )}
+      <div className="mt-auto flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:gap-8">
+        {studySession != null && (
+          <div className="min-w-0 space-y-2 @xl:flex-1">
+            <p id={progressId} className="text-caption font-medium text-accent-primary">
+              {t("deckList.studyPosition", {
+                position: studySession.currentIndex + 1,
+                total: studySession.cardOrderIds.length,
+              })}
+            </p>
+            <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-accent-primary/15">
+              <div
+                className="h-full rounded-full bg-accent-primary"
+                style={{ width: getStudyProgressWidth(studySession) }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-1 @xl:w-48">
+          {!active && props.cardCount === 0 ? (
+            <button
+              type="button"
+              aria-label={t("deckList.addCardsDeck", { deckName: deck.name })}
+              className={cx(deckActionClassName, "bg-accent-primary/10 text-accent-primary")}
+              onClick={withId(props.onClickAddCards)}
+              disabled={controlsDisabled}
+            >
+              <FiPlus aria-hidden="true" />
+              {t("deckList.addCards")}
+            </button>
+          ) : (
+            <DeckStudyAction
+              deckName={deck.name}
+              active={active}
+              review={review}
+              continuing={continuing}
+              disabled={controlsDisabled || (active && props.continuingDeckId !== undefined)}
+              onClick={withId(active ? props.onClickContinue : props.onClickStudy)}
+            />
+          )}
+        </div>
+      </div>
     </article>
   );
 };
