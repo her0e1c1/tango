@@ -20,11 +20,15 @@ Fixes #
 <!--
 One row per claim a reviewer would check: the spec case ID or behavior, how it was checked
 (command, test, or real-app scenario), and the observed result. Say what was not verified and why.
-Attach at least one screenshot, video, or file in this section. CI checks for it. For a change with no UI, a screenshot
-of the command output works.
+Attach a screenshot, video, or file from the merge base under "Before" and from the pull request head under "After". CI
+checks for both. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
 -->
 | Claim | How | Result |
 | --- | --- | --- |
 | | | |
 
 Not verified:
+
+### Before
+
+### After

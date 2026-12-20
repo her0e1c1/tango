@@ -16,12 +16,14 @@ jobs:
       - env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          # Passes when the "## Verification" section has a table row with every cell filled and an attached file.
+          # Passes when the "## Verification" section has a table row with every cell filled,
+          # and an attachment under both "### Before" and "### After".
           # Template comments are removed first so their example text cannot count as evidence.
           printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
-            /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); afterHeader = 0; next }
-            inVerification && /https:\/\/github\.com\/user-attachments\/(assets|files)\/[0-9A-Za-z]/ { hasArtifact = 1 }
-            inVerification && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
+            /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); part = ""; afterHeader = 0; next }
+            inVerification && /^### / { part = ($0 ~ /^### (Before|After)[[:space:]]*$/) ? $2 : ""; afterHeader = 0; next }
+            inVerification && /https:\/\/github\.com\/user-attachments\/(assets|files)\/[0-9A-Za-z]/ { attached[part] = 1 }
+            inVerification && part == "" && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
             inVerification && afterHeader && /^\|/ {
               cells = split($0, cell, "|")
               filled = cells > 2
@@ -30,7 +32,8 @@ jobs:
             }
             END {
               if (!hasRow) print "::error::Add evidence to \"## Verification\": one table row per claim with How and the observed Result, as in .github/PULL_REQUEST_TEMPLATE.md."
-              if (!hasArtifact) print "::error::Attach a screenshot, video, or file to \"## Verification\": run `gh pr edit <number> --attach <image or video>` or drag any file into the pull request body."
-              exit !(hasRow && hasArtifact)
+              if (!attached["Before"]) print "::error::Attach a screenshot, video, or file from the merge base under \"### Before\" in \"## Verification\"."
+              if (!attached["After"]) print "::error::Attach a screenshot, video, or file from the pull request head under \"### After\" in \"## Verification\"."
+              exit !(hasRow && attached["Before"] && attached["After"])
             }
           '
