@@ -79,8 +79,13 @@ export const Card: React.FC<CardProps> = (props) => {
               aria-label={t("cardList.card.tags", { tags: tags.join(", ") })}
               className="m-0 min-w-0 border-0 p-0"
             >
-              <span className="block truncate @min-[10rem]:hidden">{tags.join(", ")}</span>
-              <div className="grid w-fit max-w-full grid-flow-col items-center gap-1 @max-[10rem]:hidden">
+              {tags.length > 1 && <span className="block truncate @min-[10rem]:hidden">{tags.join(", ")}</span>}
+              <div
+                className={cx(
+                  "grid w-fit max-w-full grid-flow-col items-center gap-1",
+                  tags.length > 1 && "@max-[10rem]:hidden"
+                )}
+              >
                 {tags.slice(0, 4).map((tag, index) => (
                   <TagLabel key={tag} label={tag} className={index >= 2 ? "@max-xs:hidden" : ""} />
                 ))}
