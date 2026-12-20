@@ -33,6 +33,7 @@ export const SignedIn: Story = {
 
 export const SigningIn: Story = {
   args: { signInPending: true },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 
 export const SigningOut: Story = {
