@@ -88,7 +88,17 @@ for (const { id } of Object.values(entries).filter(({ type }) => type === "story
             .find(({ type }) => type === "a11y")
             ?.result.violations?.flatMap((rule) => rule.nodes.map(({ target }) => `${rule.id}: ${target.join(" ")}`)) ??
           "axe did not run",
-        overflowPx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        overflowPx: Math.max(
+          ...[...document.querySelectorAll("*")]
+            .filter((element) => {
+              // Page shells scroll vertically and clip horizontally, so their overflow never widens the document.
+              const { overflowX, overflowY } = getComputedStyle(element);
+              return (
+                element === document.documentElement || (overflowX === "hidden" && /^(auto|scroll)$/u.test(overflowY))
+              );
+            })
+            .map((element) => element.scrollWidth - element.clientWidth)
+        ),
       }));
       expect({ ...result, errors }).toEqual({ status: "success", accessibility: [], overflowPx: 0, errors: [] });
     });
