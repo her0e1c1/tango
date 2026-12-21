@@ -9,23 +9,23 @@
   --calm-color-canvas: #f7f8fa;
   --calm-color-surface: #ffffff;
   --calm-color-surface-elevated: #ffffff;
-  --calm-color-surface-muted: #eef1f5;
-  --calm-color-ink: #202936;
-  --calm-color-ink-muted: #5f6b7a;
+  --calm-color-surface-muted: #eef1f8;
+  --calm-color-ink: #182440;
+  --calm-color-ink-muted: #52617a;
   --calm-color-ink-inverse: #f8fafc;
-  --calm-color-accent-primary: #4f63b8;
-  --calm-color-accent-secondary: #2f7f78;
-  --calm-color-border: #d8dee8;
+  --calm-color-accent-primary: #4357bd;
+  --calm-color-accent-secondary: #14766f;
+  --calm-color-border: #dce2ee;
   /* Form control edges and off tracks need 3:1 against surface and canvas (WCAG 1.4.11); border stays decorative. */
-  --calm-color-control-edge: #7f8a9a;
-  --calm-color-focus: #5267c6;
+  --calm-color-control-edge: #737f94;
+  --calm-color-focus: #4357bd;
   --calm-color-success: #2f7d55;
   --calm-color-warning: #9a6418;
   --calm-color-danger: #b44848;
   --calm-color-info: #3477a8;
   --calm-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --calm-text-display: clamp(2rem, 4vw, 3rem);
-  --calm-text-title: clamp(1.5rem, 2vw, 2rem);
+  --calm-text-title: clamp(1.5rem, 2.25vw, 2rem);
   --calm-text-body: 1rem;
   --calm-text-caption: 0.875rem;
   --calm-leading-display: 1.1;
@@ -33,7 +33,7 @@
   --calm-leading-body: 1.6;
   --calm-leading-caption: 1.45;
   --calm-spacing-shell-gutter: clamp(1rem, 3vw, 2rem);
-  --calm-spacing-section-gap: clamp(1.5rem, 4vw, 3rem);
+  --calm-spacing-section-gap: clamp(1.5rem, 3vw, 2rem);
   --calm-spacing-study-inline: clamp(1rem, 6vw, 6rem);
   --calm-spacing-touch: 2.75rem;
   --calm-container-content: 72rem;
@@ -41,10 +41,10 @@
   --calm-radius-control: 0.625rem;
   --calm-radius-surface: 1rem;
   --calm-radius-pill: 9999px;
-  --calm-shadow-surface: 0 1px 2px rgb(15 23 42 / 8%), 0 1px 3px rgb(15 23 42 / 6%);
+  --calm-shadow-surface: 0 2px 4px rgb(15 23 42 / 4%), 0 6px 20px rgb(15 23 42 / 3%);
   --calm-shadow-elevated: 0 12px 32px rgb(15 23 42 / 14%);
   /* A data-URI image cannot read currentColor or custom properties, so it repeats the ink-muted hex. */
-  --calm-select-indicator: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath fill='%235f6b7a' d='M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z'/%3E%3C/svg%3E");
+  --calm-select-indicator: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath fill='%2352617a' d='M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z'/%3E%3C/svg%3E");
   --calm-focus-ring-width: 2px;
   --calm-focus-ring-offset: 3px;
   --calm-duration-fast: 140ms;
@@ -54,24 +54,24 @@
 
 .dark {
   color-scheme: dark;
-  --calm-color-canvas: #000000;
-  --calm-color-surface: #000000;
-  --calm-color-surface-elevated: #000000;
-  --calm-color-surface-muted: #273447;
-  --calm-color-ink: #edf2f7;
-  --calm-color-ink-muted: #aeb9c8;
-  --calm-color-ink-inverse: #17202c;
-  --calm-color-accent-primary: #aab8ff;
-  --calm-color-accent-secondary: #80cbc4;
-  --calm-color-border: #3a485b;
-  --calm-color-control-edge: #56657a;
+  --calm-color-canvas: #111827;
+  --calm-color-surface: #192438;
+  --calm-color-surface-elevated: #1c2940;
+  --calm-color-surface-muted: #283750;
+  --calm-color-ink: #f1f5ff;
+  --calm-color-ink-muted: #bfcbdd;
+  --calm-color-ink-inverse: #111827;
+  --calm-color-accent-primary: #b1beff;
+  --calm-color-accent-secondary: #85dad0;
+  --calm-color-border: #3b4b64;
+  --calm-color-control-edge: #8495b2;
   --calm-color-focus: #bdc7ff;
   --calm-color-success: #72c493;
   --calm-color-warning: #e5b566;
   --calm-color-danger: #f09a9a;
   --calm-color-info: #82bde4;
   --calm-shadow-surface: none;
-  --calm-select-indicator: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath fill='%23aeb9c8' d='M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z'/%3E%3C/svg%3E");
+  --calm-select-indicator: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath fill='%23bfcbdd' d='M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z'/%3E%3C/svg%3E");
 }
 
 @theme inline {

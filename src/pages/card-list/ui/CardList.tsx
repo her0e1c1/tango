@@ -5,7 +5,7 @@
 
 import type { TFunction } from "i18next";
 import * as React from "react";
-import { AiOutlineDown, AiOutlinePlus } from "react-icons/ai";
+import { FiChevronDown, FiFilter, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
@@ -85,7 +85,7 @@ const CardListRows: React.FC<Pick<CardListProps, "cards" | "card" | "disabled" |
   }
 
   return (
-    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface dark:border-black">
+    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface">
       {props.cards.map((card) => (
         <Card
           key={card.id}
@@ -185,7 +185,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
   };
 
   return (
-    <>
+    <div className="flex min-w-0 flex-col gap-4">
       {props.preview != null && (
         <CardAnswerPreview
           title={props.preview.title}
@@ -197,19 +197,19 @@ export const CardList: React.FC<CardListProps> = (props) => {
       )}
 
       {/* With large text the button wraps below, so the name never shrinks to a few letters. */}
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {/* Three lines keep a long name from pushing the list down. */}
-        <h1 className="line-clamp-3 min-w-0 grow basis-36 break-words text-title font-bold text-ink">
+        <h1 className="line-clamp-3 min-w-0 grow basis-48 break-words text-title font-bold text-ink">
           {props.deckName}
         </h1>
         {props.onAddCard !== undefined && (
           <button
             type="button"
-            className="ml-auto inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-body font-semibold text-accent-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto inline-flex min-h-touch max-w-full items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse max-sm:w-full hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             onClick={props.onAddCard}
             disabled={Boolean(props.disabled)}
           >
-            <AiOutlinePlus aria-hidden="true" />
+            <FiPlus aria-hidden="true" />
             {t("cardList.add")}
           </button>
         )}
@@ -222,7 +222,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           <Select
             ref={sortRef}
             id={sortId}
-            className="w-auto"
+            className="w-auto max-sm:pl-3 max-sm:pr-8"
             value={props.sortOrder ?? "standard"}
             disabled={props.sortDisabled}
             onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
@@ -242,12 +242,15 @@ export const CardList: React.FC<CardListProps> = (props) => {
               ref={summaryRef}
               className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 rounded-surface px-3 font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden"
             >
-              <span>{t("cardList.filters.title")}</span>
+              <span className="flex items-center gap-2">
+                <FiFilter aria-hidden="true" className="shrink-0 text-accent-primary" />
+                {t("cardList.filters.title")}
+              </span>
               <span className="flex min-w-0 items-center gap-2">
                 <span className="min-w-0 truncate text-caption font-medium text-ink-muted">
                   {filterLabel(filter, t)}
                 </span>
-                <AiOutlineDown
+                <FiChevronDown
                   aria-hidden="true"
                   className="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
                   size={16}
@@ -299,6 +302,6 @@ export const CardList: React.FC<CardListProps> = (props) => {
       ) : props.empty ? (
         <CardListEmpty empty={props.empty} />
       ) : null}
-    </>
+    </div>
   );
 };

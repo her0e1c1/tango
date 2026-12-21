@@ -173,7 +173,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = (props) => {
         className={
           props.triggerContent == null
             ? triggerClassName
-            : `${triggerClassName} w-auto gap-2 border border-border px-3 font-semibold`
+            : `${triggerClassName} w-auto gap-2 border border-border bg-surface px-3 font-semibold`
         }
         aria-label={props.triggerLabel}
         aria-haspopup="menu"

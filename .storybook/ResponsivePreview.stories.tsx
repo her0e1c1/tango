@@ -1,9 +1,24 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useId, useRef, useState } from "react";
 import { AiOutlineExpandAlt, AiOutlineRotateRight } from "react-icons/ai";
+import { storyNameFromExport, toId } from "storybook/internal/csf";
 
 import { highlightPageOverflow } from "./support/highlightPageOverflow";
+import * as screenStories from "./support/screens";
 import styles from "./ResponsivePreview.module.css";
+
+// The comparison frames set their own size, so all widths can share the same screen fixture.
+const screens = Object.keys(screenStories).map((key) => {
+  const name = storyNameFromExport(key);
+  return {
+    name: `Screen / ${name}`,
+    id: toId("Integration/Screens/Phone 375x812", name),
+    fixed:
+      key === "Startup"
+        ? "Startup follows the browser language."
+        : "Screen data is local to each frame. Deck names, card text and tags keep their original language.",
+  };
+});
 
 const stories = [
   { name: "DeckList / Long", id: "pages-deck-list-decklist--long", fixed: "Deck names stay in English." },
@@ -28,6 +43,7 @@ const stories = [
     id: "shared-navigation-actionsmenu--open",
     fixed: "The menu stays open. All labels are fixed in English.",
   },
+  ...screens,
 ] as const;
 
 const presets = [

@@ -33,7 +33,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
               type="button"
               key={days}
               aria-pressed={props.preset === days}
-              className={`${controlClass} ${props.preset === days ? "border-accent-primary bg-surface-muted text-accent-primary" : "border-border text-ink"}`}
+              className={`${controlClass} ${props.preset === days ? "border-accent-primary bg-accent-primary/10 text-accent-primary" : "border-border bg-surface text-ink"}`}
               onClick={() => {
                 setExpanded(false);
                 props.onSelectPeriod(days);
@@ -47,7 +47,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
             aria-pressed={props.preset === "custom"}
             aria-expanded={showFields}
             aria-controls={showFields ? id : undefined}
-            className={`${controlClass} inline-flex items-center gap-2 ${props.preset === "custom" ? "border-accent-primary bg-surface-muted text-accent-primary" : "border-border text-ink"}`}
+            className={`${controlClass} inline-flex items-center gap-2 ${props.preset === "custom" ? "border-accent-primary bg-accent-primary/10 text-accent-primary" : "border-border bg-surface text-ink"}`}
             onClick={() => setExpanded(true)}
           >
             <FiCalendar aria-hidden />
@@ -64,7 +64,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
           noValidate
           className="flex flex-wrap items-start gap-3"
         >
-          <div className="flex min-w-0 basis-full flex-col gap-1 text-caption text-ink-muted sm:basis-auto sm:flex-1 sm:max-w-52">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
             <label htmlFor={`${id}-start`}>{t("studyHistory.startDate")}</label>
             <Input
               id={`${id}-start`}
@@ -80,7 +80,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
               </span>
             ) : null}
           </div>
-          <div className="flex min-w-0 basis-full flex-col gap-1 text-caption text-ink-muted sm:basis-auto sm:flex-1 sm:max-w-52">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
             <label htmlFor={`${id}-end`}>{t("studyHistory.endDate")}</label>
             <Input
               id={`${id}-end`}
@@ -96,7 +96,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
               </span>
             ) : null}
           </div>
-          <Button type="submit" variant="primary" size="sm" className="sm:mt-6">
+          <Button type="submit" variant="primary" size="sm" className="max-sm:w-full sm:mt-6">
             {t("studyHistory.applyPeriod")}
           </Button>
         </form>
