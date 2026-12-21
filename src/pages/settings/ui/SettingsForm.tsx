@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { useId } from "react";
 import { AiOutlineDown, AiOutlineEye, AiOutlineGlobal, AiOutlinePlayCircle, AiOutlineTool } from "react-icons/ai";
+import { FiCheckCircle } from "react-icons/fi";
 import { type FieldPathByValue, type UseFormReturn, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -57,7 +58,10 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
     <section className="mx-auto flex w-full max-w-reading flex-col gap-4 text-ink">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <h1 className="break-words text-title font-bold text-ink">{t("settings.title")}</h1>
-        <p className="text-caption text-ink-muted">{t("settings.autoSave")}</p>
+        <p className="flex items-center gap-2 text-caption text-ink-muted">
+          <FiCheckCircle aria-hidden="true" className="shrink-0 text-accent-secondary" />
+          {t("settings.autoSave")}
+        </p>
       </div>
       <div className="space-y-4">
         <SettingsSection

@@ -1,3 +1,4 @@
+import { type CardFilter, isDeckTagSelectionMatching } from "@/entities/deck/@x/card";
 import { cardContentSchema } from "./schema";
 import type { Card, CardId, CardRaw } from "./types";
 
@@ -36,11 +37,16 @@ export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
   return card;
 };
 
-export function filterCardsByTags(cards: Card[], filter: { selectedTags: string[]; tagAndFilter: boolean }): Card[] {
+// Lists the Cards whose Deck is loaded and owned by the Card's owner, in a stable CardId order.
+export const listVisibleCards = (
+  cardsById: Readonly<Record<CardId, Card>>,
+  decks: readonly { id: string; uid: string }[]
+): Card[] =>
+  Object.values(cardsById)
+    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
+    .sort((left, right) => left.id.localeCompare(right.id));
+
+export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
   if (filter.selectedTags.length === 0) return cards;
-  return cards.filter((card) =>
-    filter.tagAndFilter
-      ? filter.selectedTags.every((tag) => card.tags.includes(tag))
-      : filter.selectedTags.some((tag) => card.tags.includes(tag))
-  );
+  return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));
 }

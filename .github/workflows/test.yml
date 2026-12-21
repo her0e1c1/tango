@@ -24,21 +24,57 @@ jobs:
       pull-requests: read
     outputs:
       # Manual runs and callers without a PR or push diff keep the full checks.
-      run-tests: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') || steps.filter.outputs.typescript == 'true' }}
+      run-tests: ${{ (github.event_name != 'pull_request' && github.event_name != 'push') || steps.filter.outputs.code == 'true' || steps.manifests.outputs.changed == 'true' }}
     steps:
+      # Pull requests check out the merge commit with its base as the first parent.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+        with:
+          fetch-depth: 2
 
+      # Only documentation changes take the light path; every other file can affect a skipped suite.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         id: filter
         with:
           base: ${{ github.ref }}
+          predicate-quantifier: some-with-excludes
           filters: |
-            typescript:
-              - '**/*.ts'
-              - '**/*.tsx'
-              - 'eslint.config.mjs'
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!package.json'
+              - '!package-lock.json'
+            manifests:
+              - 'package.json'
+              - 'package-lock.json'
+
+      # Every pull request bumps the app version, so ignore that field and treat any other manifest change as a dependency change.
+      - name: Detect dependency changes
+        if: ${{ steps.filter.outputs.manifests == 'true' }}
+        id: manifests
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = pull_request ]; then
+            base=HEAD^1
+          else
+            git fetch --depth=1 origin "$BEFORE"
+            base=FETCH_HEAD
+          fi
+
+          normalize() {
+            jq -S 'del(.version, .packages[""].version)'
+          }
+
+          changed=false
+          for file in package.json package-lock.json; do
+            if ! diff -q <(git show "$base:$file" | normalize) <(normalize < "$file") > /dev/null; then
+              changed=true
+            fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
   dependency-review:
     name: Dependency Review
@@ -51,6 +87,29 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
+
+  version:
+    name: Semantic Versioning
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch base branch
+        run: git fetch --depth=1 origin "$BASE_REF"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.15.0
+
+      - name: Check the version against the base branch
+        # Dependabot cannot bump the version, so its pull requests are exempt.
+        if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
+        run: npm run lint:version -- "origin/$BASE_REF"
 
   e2e:
     name: E2E
@@ -151,7 +210,7 @@ jobs:
   test:
     name: Test
     if: ${{ always() }}
-    needs: [changes, checks, linter, dependency-review, e2e, integration, storybook]
+    needs: [changes, checks, linter, dependency-review, version, e2e, integration, storybook]
     runs-on: ubuntu-latest
     steps:
       - name: Check test results
@@ -161,6 +220,7 @@ jobs:
           LINTER_RESULT: ${{ needs.linter.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
+          VERSION_RESULT: ${{ needs.version.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
           EVENT_NAME: ${{ github.event_name }}
           INTEGRATION_RESULT: ${{ needs.integration.result }}
@@ -179,6 +239,8 @@ jobs:
           test "$STORYBOOK_RESULT" = "$expected"
           if [ "$EVENT_NAME" = pull_request ]; then
             test "$DEPENDENCY_REVIEW_RESULT" = success
+            test "$VERSION_RESULT" = success
           else
             test "$DEPENDENCY_REVIEW_RESULT" = skipped
+            test "$VERSION_RESULT" = skipped
           fi

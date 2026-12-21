@@ -102,6 +102,10 @@ run = "npm run test:integration"
 depends = ["//sample:build"]
 run = "npm run test:playwright"
 
+[tasks.test-storybook]
+depends = ["//sample:build"]
+run = "npm run test:storybook"
+
 [tasks.coverage]
 alias = "v"
 depends = ["//sample:build"]

@@ -28,7 +28,7 @@ export const TagLabel: React.FC<TagLabelProps> = ({ className, label, selected }
     })}
     title={label}
   >
-    <TagMarker {...(selected !== undefined ? { selected } : {})} />
+    {selected ? <TagMarker /> : null}
     <span className="min-w-0 max-w-full truncate">{label}</span>
   </span>
 );

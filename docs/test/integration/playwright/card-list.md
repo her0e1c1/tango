@@ -80,6 +80,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [割り当てがなくなった選択済みタグだけを解除して閲覧する](#playwright-card-list-51) |
 | PLAYWRIGHT-CARD-LIST-52 | render | 正常系 | [表示境界で復習対象0件の理由を区別する](#playwright-card-list-52) |
 | PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [削除の確認モーダルを画面の中央に表示する](#playwright-card-list-53) |
+| PLAYWRIGHT-CARD-LIST-56 | render | 正常系 | [狭い画面でタグの枠と残り件数を欠けずに表示する](#playwright-card-list-56) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -1564,3 +1565,27 @@ When:
 Then:
 
 - 確認モーダルの左右の余白と上下の余白がそれぞれ 1px 以内で等しく、画面の中央に表示される。
+
+<a id="playwright-card-list-56"></a>
+
+### PLAYWRIGHT-CARD-LIST-56 狭い画面でタグの枠と残り件数を欠けずに表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 匿名ユーザーが所有する Deck の Card 一覧を 320x568 と 375x812 の各 viewport で表示している。
+- Card のタグは「A」、長い英語の名前、「B」、「Review」、「Later」の5件である。
+
+When:
+
+- 対象 Card のタグの要約表示を確認する。
+
+Then:
+
+- 最初の2件のタグは枠全体が領域内に収まり、長い名前を省略しても枠の途中で切れない。
+- 表示しないタグの残り件数を「+3」で表示し、その文字も領域内に収まる。
+- タグの領域には横方向のはみ出しがなく、読み上げ名には5件すべての名前が残る。
+- 対象 Card の操作メニューの起点が画面内で利用できる。

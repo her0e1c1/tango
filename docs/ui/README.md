@@ -22,6 +22,29 @@
 
 フォーム値、エラー、選択状態、スロット、callbackの通知先はStory側で用意する。日時や記憶状態は既存Storyの固定値・判定時刻を使い、現在の実データで補完しない。表の操作が状態を更新する例では、Storyの入力補助も含めて再現する。処理中・認証状態・通知種別などの比較はControlsで該当propsを切り替える。本文量と学習済み状態はキャンバス内のチェックボックスでも切り替えられる。
 
+## 端末別の画面確認
+
+`Integration/Screens` で端末と向きを選び、画面を開く。各グループは同じサンプルデータを使う。画面が表示領域より大きい場合は、Storybookのキャンバスをスクロールする。
+
+| 端末 | 標準 | 回転後 |
+| --- | --- | --- |
+| Compact | 320×568 | 568×320 |
+| Phone | 375×812 | 812×375 |
+| Tablet | 768×1024 | 1024×768 |
+| Desktop | 1280×800 | 800×1280 |
+
+| 確認対象 | Story |
+| --- | --- |
+| デッキ | Deck List、Deck Create、Deck Edit、Deck Import、Deck View |
+| カード | Card List、Card Create、Card Edit、Card View |
+| 学習 | Study Start、Study Session、Study Answer、Study Completion、Study History |
+| アカウントと設定 | Account、Account Linked、Settings |
+| 起動・認証・エラー | Startup、Authenticating、Authentication Error、Application Error、Not Found |
+
+`Catalog/Responsive Preview` の `Screen /` から画面を選ぶと、同じ画面を4サイズで比較できる。Rotateで縦横を切り替え、言語、テーマ、文字サイズを変えて、長い見出しやタグが操作に重ならないこと、スクロールで末尾の操作まで届くことを確認する。
+
+アプリのルートと画面を使い、外部との通信や保存はPlaywright結合テストと共通の代替処理に切り替える。学習記録はサンプルがある期間を指定する。起動中のStartupはアプリと同様にブラウザーの言語に従う。
+
 ## 一覧
 
 ### Shared
@@ -108,4 +131,4 @@
 
 `npm run storybook` で起動し、各仕様書の分類とStory名から対象を開く。指定したテーマ・画面幅・言語と、表示準備の操作後の状態を確認する。
 
-Markdownの形式は `npm run lint:markdown` で確認する。操作の自動検証は `npm run test:playwright` と結合テスト仕様で確認する。表示例のアクセシビリティは Storybook の a11y add-on で手動確認する。Storyのビルド成功だけで、ここに記載した表示や操作が検証済みになったとは扱わない。
+Markdownの形式は `npm run lint:markdown` で確認する。操作の自動検証は `npm run test:playwright` と結合テスト仕様で確認する。全Storyの描画・playのエラー、コンソールエラー、axeによるアクセシビリティ違反、画面の横はみ出しは、`npm run test:storybook` が各Storyの指定viewportで自動確認する。この確認の成功だけで、ここに記載した表示や操作が検証済みになったとは扱わない。

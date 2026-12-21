@@ -1,5 +1,5 @@
 import { withThemeByClassName } from "@storybook/addon-themes";
-import type { Decorator, Preview } from "@storybook/react";
+import type { Decorator, Preview, StoryContext } from "@storybook/react";
 import { createElement } from "react";
 import { I18nextProvider } from "react-i18next";
 
@@ -13,8 +13,13 @@ const docsI18n = {
   ja: appI18n.cloneInstance({ lng: "ja", initAsync: false }),
 };
 
-const withI18n: Decorator = (Story, { parameters, viewMode }) => {
-  const language = parameters.locale === "ja" ? "ja" : "en";
+function storyLanguage({ parameters, globals }: StoryContext) {
+  return (parameters.locale ?? globals.locale) === "ja" ? "ja" : "en";
+}
+
+const withI18n: Decorator = (Story, context) => {
+  const { viewMode } = context;
+  const language = storyLanguage(context);
   const i18n = viewMode === "docs" ? docsI18n[language] : appI18n;
   const content = createElement(I18nextProvider, { i18n }, createElement(Story));
   return viewMode === "docs"
@@ -23,8 +28,12 @@ const withI18n: Decorator = (Story, { parameters, viewMode }) => {
 };
 
 const preview: Preview = {
-  beforeEach: async ({ parameters, viewMode }) => {
-    const language = parameters.locale === "ja" ? "ja" : "en";
+  globalTypes: { locale: { description: "Language for stories without a fixed locale" } },
+  beforeEach: async (context) => {
+    // withThemeByClassName applies the class after render, so axe could measure colors mid-transition between themes.
+    document.documentElement.classList.toggle("dark", context.globals.theme === "dark");
+    const { viewMode } = context;
+    const language = storyLanguage(context);
     const i18n = viewMode === "docs" ? docsI18n[language] : appI18n;
     await i18n.changeLanguage(language);
     document.documentElement.lang = viewMode === "docs" ? "en" : language;
