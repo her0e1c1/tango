@@ -30,8 +30,8 @@ export const CardEditor: React.FC<CardEditorProps> = ({
   const locale = i18n.resolvedLanguage ?? i18n.language;
 
   return (
-    <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 md:p-6">
-      <header className="mb-5">
+    <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
+      <header className="mb-5 border-b border-border pb-5">
         <button
           type="button"
           disabled={isSaving}
@@ -68,7 +68,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             </dl>
           </details>
         </fieldset>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
           <Button variant="quiet" type="button" disabled={isSaving} onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>

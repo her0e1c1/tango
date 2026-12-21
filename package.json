@@ -1,6 +1,6 @@
 {
   "name": "tango-web",
-  "version": "2.2.9",
+  "version": "2.2.11",
   "type": "module",
   "private": true,
   "packageManager": "npm@12.0.1",
@@ -112,6 +112,7 @@
     "@vitest/eslint-plugin": "^1.6.27",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.16.0",
+    "eslint-plugin-baseline-js": "^0.7.7",
     "eslint-plugin-boundaries": "^7.2.0",
     "eslint-plugin-playwright": "^2.12.3",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -126,7 +126,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
 
   return (
     <div className="mx-auto w-full max-w-content space-y-section-gap pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="max-w-reading">
+      <header className="max-w-reading border-b border-border pb-5">
         <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">{t("studyStart.eyebrow")}</p>
         <h1 className="mt-1 line-clamp-3 break-words text-display font-bold text-ink">{props.deckName}</h1>
         <p className="mt-2 text-body text-ink-muted">{t("studyStart.description")}</p>
@@ -151,7 +151,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
               <h2
                 id="study-session-summary"
                 aria-label={t("studyStart.sessionCardCount", { count: sessionCardsLength })}
-                className="break-words text-body font-bold text-ink md:mt-1 md:text-title"
+                className="break-words text-body font-bold tabular-nums text-ink md:mt-1 md:text-display"
               >
                 {sessionCardCount}
                 <span className="hidden md:inline">{t("studyStart.sessionSuffix")}</span>

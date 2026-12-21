@@ -1,20 +1,8 @@
-/**
- * @file Defines the decorative Tag Marker shared by content tags.
- */
+/** @file Marks selected tags in read-only and removable tag lists. */
 
-import cx from "classnames";
-import type * as React from "react";
-
-/**
- * Renders the Tag Marker user interface.
- * Displays the small decorative dot that distinguishes a selected tag from an unselected tag.
- */
-export const TagMarker: React.FC<{ selected?: boolean }> = ({ selected }) => (
+export const TagMarker = () => (
   <span
     aria-hidden="true"
-    className={cx(
-      "mr-2 size-2 shrink-0 rounded-pill bg-ink-muted",
-      selected && "bg-accent-primary ring-2 ring-accent-primary/20"
-    )}
+    className="mr-2 size-2 shrink-0 rounded-pill bg-accent-primary ring-2 ring-accent-primary/20"
   />
 );
