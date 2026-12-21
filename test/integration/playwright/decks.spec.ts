@@ -822,7 +822,7 @@ for (const modifier of ["Control", "Meta"] as const) {
 }
 
 for (const dark of [false, true])
-  test(`PLAYWRIGHT-DECK-CREATE-08 the Deck name underline stands out dark=${dark}`, async ({ page }) => {
+  test(`PLAYWRIGHT-DECK-CREATE-08 the Deck name field border stands out dark=${dark}`, async ({ page }) => {
     const name = page.getByRole("textbox", { name: "Deck name", exact: true });
     await test.step("Given: an empty deck creation form in the chosen palette", async () => {
       await launch(page, "create", { dark: String(dark) });
@@ -830,7 +830,7 @@ for (const dark of [false, true])
       else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
       await expect(name).toHaveValue("");
     });
-    const { edge } = await test.step("When: the Deck name underline is measured", () => controlContrast(name));
+    const { edge } = await test.step("When: the Deck name field border is measured", () => controlContrast(name));
     await test.step("Then: it reaches 3:1 against the form background", () => {
       expect(edge).toBeGreaterThanOrEqual(3);
     });

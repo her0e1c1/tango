@@ -17,7 +17,7 @@ Deck 作成画面を入口とした Playwright テストで、新しい Deck の
 | PLAYWRIGHT-DECK-CREATE-05 | interaction | 正常系 | [各認証状態で空の Deck の作成結果を表示する](#playwright-deck-create-05) |
 | PLAYWRIGHT-DECK-CREATE-06 | interaction | 異常系 | [作成結果を待ってから失敗を通知する](#playwright-deck-create-06) |
 | PLAYWRIGHT-DECK-CREATE-07 | interaction | 正常系 | [IME 変換の確定後に Ctrl+Enter または Cmd+Enter で Deck を作成する](#playwright-deck-create-07) |
-| PLAYWRIGHT-DECK-CREATE-08 | render | 正常系 | [名前の入力欄の下線を背景から見分けられる](#playwright-deck-create-08) |
+| PLAYWRIGHT-DECK-CREATE-08 | render | 正常系 | [名前の入力欄の枠線を背景から見分けられる](#playwright-deck-create-08) |
 
 <a id="playwright-deck-form-01"></a>
 
@@ -210,7 +210,7 @@ Then:
 
 <a id="playwright-deck-create-08"></a>
 
-### PLAYWRIGHT-DECK-CREATE-08 名前の入力欄の下線を背景から見分けられる
+### PLAYWRIGHT-DECK-CREATE-08 名前の入力欄の枠線を背景から見分けられる
 
 カテゴリ: `render`
 
@@ -227,4 +227,4 @@ When:
 
 Then:
 
-- 名前の入力欄の下線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
+- 名前の入力欄の枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。

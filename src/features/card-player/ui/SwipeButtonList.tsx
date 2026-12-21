@@ -55,7 +55,7 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
                 .join(" ") || undefined
             }
             key={d}
-            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-transparent text-ink-muted transition-colors duration-fast ease-calm hover:border-border hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-control border border-border bg-surface-muted/60 text-ink transition-colors duration-fast ease-calm hover:border-accent-primary hover:bg-accent-primary/10 hover:text-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             disabled={props.disabled || props.disabledDirections?.[d]}
             onClick={() => clickHandlers[d]?.()}
           >

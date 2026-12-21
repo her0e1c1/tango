@@ -14,7 +14,7 @@ const meta = {
   decorators: [withPageLayout],
   parameters: { layout: "fullscreen" },
   render: (args) => (
-    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface dark:border-black">
+    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface">
       <Card {...args} />
     </div>
   ),

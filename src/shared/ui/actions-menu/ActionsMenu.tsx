@@ -32,7 +32,7 @@ export interface ActionsMenuProps {
 }
 
 const itemClassName =
-  "flex min-h-touch w-full items-center gap-2 px-3 py-2 text-left text-body text-ink hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none";
+  "flex min-h-touch w-full items-center gap-2 px-3 py-2 text-left text-body text-ink *:shrink-0 hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none";
 
 const triggerClassName =
   "inline-flex size-touch items-center justify-center rounded-control text-ink-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50";
@@ -173,7 +173,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = (props) => {
         className={
           props.triggerContent == null
             ? triggerClassName
-            : `${triggerClassName} w-auto gap-2 border border-border px-3 font-semibold`
+            : `${triggerClassName} w-auto gap-2 border border-border bg-surface px-3 font-semibold`
         }
         aria-label={props.triggerLabel}
         aria-haspopup="menu"

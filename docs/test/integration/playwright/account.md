@@ -34,6 +34,7 @@
 | PLAYWRIGHT-ACCOUNT-25 | interaction | 異常系 | [アカウント切り替え中断後に現在の本人だけを利用する](#playwright-account-25) |
 | PLAYWRIGHT-ACCOUNT-26 | interaction | 異常系 | [ログイン失敗後も匿名のデータを表示する](#playwright-account-26) |
 | PLAYWRIGHT-ACCOUNT-27 | interaction | 異常系 | [ログイン失敗の原因に応じて案内する](#playwright-account-27) |
+| PLAYWRIGHT-ACCOUNT-28 | interaction | 正常系 | [狭い画面でプロフィールとログイン操作を確認する](#playwright-account-28) |
 
 <a id="playwright-account-01"></a>
 
@@ -573,3 +574,23 @@ Then:
   - ポップアップのブロック: 英語は「Unable to sign in. Allow popups for Tango in your browser and try again.」、日本語は「ログインできません。ブラウザーで Tango のポップアップを許可してください。」
   - 通信の失敗とオフライン時の失敗: 英語は「Unable to sign in. Check your connection and try again.」、日本語は「ログインできません。接続を確認して再試行してください。」
 - 匿名状態の表示を保ち、ログインを再試行できる。
+
+<a id="playwright-account-28"></a>
+
+### PLAYWRIGHT-ACCOUNT-28 狭い画面でプロフィールとログイン操作を確認する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 320×568 の画面で匿名アカウントを表示し、認証先の応答を保留する。英語と日本語の両方で確認する。
+
+When:
+
+- Google でのログインを選ぶ。
+
+Then:
+
+- ログイン前も応答の待機中も、ログインボタンはプロフィールの説明文の下にあり、説明文と重ならず画面幅に収まる。

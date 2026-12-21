@@ -32,7 +32,7 @@ apply_ruleset() {
 apply=false
 [[ ${1-} == --apply ]] && apply=true
 
-# Preserve the existing required Test check, including its GitHub Actions integration.
+# Both required checks come from GitHub Actions (integration 15368).
 apply_ruleset 'CI Required' <<'JSON'
 {
   "name": "CI Required",
@@ -44,7 +44,10 @@ apply_ruleset 'CI Required' <<'JSON'
     { "type": "required_status_checks", "parameters": {
       "strict_required_status_checks_policy": false,
       "do_not_enforce_on_create": false,
-      "required_status_checks": [{ "context": "Test", "integration_id": 15368 }]
+      "required_status_checks": [
+        { "context": "Test", "integration_id": 15368 },
+        { "context": "Require evidence", "integration_id": 15368 }
+      ]
     } }
   ]
 }

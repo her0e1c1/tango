@@ -21,12 +21,15 @@ export function RecentStudySessions({ sessions }: RecentStudySessionsProps) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   return (
-    <section aria-labelledby="recent-study-sessions" className="min-w-0 text-ink">
+    <section
+      aria-labelledby="recent-study-sessions"
+      className="min-w-0 rounded-surface border border-border bg-surface p-4 text-ink shadow-surface sm:p-5"
+    >
       <h2 id="recent-study-sessions" className="font-bold">
         {t("studyHistory.recent")}
       </h2>
       {sessions.length === 0 && <p className="mt-3 text-caption text-ink-muted">{t("studyHistory.noRecent")}</p>}
-      <ol id={listId} className="mt-1 divide-y divide-border">
+      <ol id={listId} className="mt-3 divide-y divide-border">
         {(expanded ? sessions : sessions.slice(0, 3)).map((session) => {
           const Icon =
             session.endReason === "completed"
