@@ -320,6 +320,13 @@ function cardValues(variant: string) {
       }));
     case "no-tags":
       return cards.map((card) => ({ ...card, tags: [] }));
+    case "row-long-tags":
+      return [
+        {
+          ...cards[0]!,
+          tags: ["A", "Business communication and presentations with international customers", "B", "Review", "Later"],
+        },
+      ];
     case "long-list":
       return [{ ...cards[0]!, tags: [longTag] }];
     case "snapshot":

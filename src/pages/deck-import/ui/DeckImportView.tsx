@@ -44,7 +44,7 @@ export interface DeckImportViewProps {
   previewError?: unknown;
 }
 
-const panelClass = "min-w-0 space-y-4 rounded-surface border border-border bg-surface p-4 sm:p-6";
+const panelClass = "min-w-0 space-y-4 rounded-surface border border-border bg-surface p-4 shadow-surface sm:p-6";
 const summaryClass = "min-h-touch cursor-pointer content-center rounded-control text-caption text-accent-primary";
 
 const PreviewError = ({ error }: { error: unknown }) => {
@@ -131,8 +131,11 @@ const ImportPreview = ({
   const importable = analysis.rows.length > 0 && analysis.invalidCount === 0;
   return (
     <section aria-labelledby="import-preview-heading" className={panelClass}>
-      <h2 id="import-preview-heading" className="flex items-center gap-3 text-title font-semibold">
-        <span aria-hidden="true" className="text-caption text-accent-primary">
+      <h2 id="import-preview-heading" className="flex items-center gap-3 text-lg font-semibold">
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
+        >
           2
         </span>
         {t("deckImport.preview.title")}
@@ -202,8 +205,11 @@ const ImportFileSelection = (
   const { busy } = props;
   return (
     <section className={panelClass}>
-      <h2 className="flex items-center gap-3 text-title font-semibold">
-        <span aria-hidden="true" className="text-caption text-accent-primary">
+      <h2 className="flex items-center gap-3 text-lg font-semibold">
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
+        >
           {props.preview ? "✓" : "1"}
         </span>
         {t("deckImport.file.title")}
@@ -255,7 +261,7 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
     <section className="mx-auto w-full max-w-3xl space-y-6 text-ink">
       <div>
         <h1 className="break-words text-title font-semibold">{t("deckImport.title")}</h1>
-        <p className="mt-2 text-ink-muted">{t("deckImport.description")}</p>
+        <p className="mt-2 max-w-prose text-body text-ink-muted">{t("deckImport.description")}</p>
       </div>
       <PreviewError error={props.previewError} />
       <ImportFileSelection {...props} busy={busy} />
@@ -277,8 +283,8 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
         </form>
       )}
       {!props.preview && example && (
-        <section aria-labelledby="import-examples-heading" className="min-w-0 space-y-4">
-          <h2 id="import-examples-heading" className="text-title font-semibold">
+        <section aria-labelledby="import-examples-heading" className={panelClass}>
+          <h2 id="import-examples-heading" className="text-lg font-semibold">
             {t("deckImport.sample.title")}
           </h2>
           <fieldset aria-label={t("deckImport.sample.choose")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -290,7 +296,7 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
                 aria-controls="import-example-content"
                 disabled={busy}
                 onClick={() => setExampleId(item.id)}
-                className="min-h-touch rounded-control border border-border bg-surface px-2 py-2 text-caption text-ink aria-pressed:border-accent-primary aria-pressed:bg-surface-muted aria-pressed:text-accent-primary disabled:opacity-50"
+                className="min-h-touch rounded-control border border-border bg-surface px-2 py-2 text-caption text-ink aria-pressed:border-accent-primary aria-pressed:bg-accent-primary/10 aria-pressed:font-semibold aria-pressed:text-accent-primary disabled:opacity-50"
               >
                 {t(`deckImport.sample.labels.${item.id}`)}
               </button>

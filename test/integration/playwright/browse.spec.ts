@@ -2115,3 +2115,45 @@ test("PLAYWRIGHT-CARD-LIST-19 displays both tags and edits the identified row", 
   await test.step("Then: the Third Card editor opens", () =>
     expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Third"));
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 375, height: 812 },
+]) {
+  test(`PLAYWRIGHT-CARD-LIST-56 keeps long tag badges and the remaining count within a row at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    const tags = ["A", "Business communication and presentations with international customers", "B", "Review", "Later"];
+    const row = page
+      .getByRole("article")
+      .filter({ has: page.getByRole("button", { name: "View Hello", exact: true }) });
+    const group = row.getByRole("group", { name: `Tags: ${tags.join(", ")}`, exact: true });
+
+    await test.step("Given: a Card with five tags, including a long name, on a narrow screen", async () => {
+      await page.setViewportSize(viewport);
+      await start(page, "row-long-tags");
+      await expect(row).toBeVisible();
+    });
+    await test.step("When: the Card's tag summary is displayed", async () => {
+      await group.scrollIntoViewIfNeeded();
+    });
+    await test.step("Then: complete badges and a remaining count fit without clipping, with every name accessible", async () => {
+      const badges = [
+        group.getByTitle("A", { exact: true }),
+        group.getByTitle(tags[1]!, { exact: true }),
+        group.getByText("+3", { exact: true }),
+      ];
+      const bounds = await group.boundingBox();
+      for (const badge of badges) {
+        await expect(badge).toBeVisible();
+        const box = await badge.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(bounds!.x - 1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+      }
+      expect(await group.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      const menu = row.getByRole("button", { name: "Open actions for Hello", exact: true });
+      await expect(menu).toBeEnabled();
+      await expect(menu).toBeInViewport({ ratio: 1 });
+    });
+  });
+}

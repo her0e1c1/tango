@@ -29,19 +29,13 @@ export function useStudyShortcuts({
 }): void {
   const latest = useLatest({ onSwipe, status, helpOpen, showBackText });
   const runWhileStudying = (event: KeyboardEvent) => {
-    // Native editing and activation keys take precedence, while unrelated Study shortcuts remain
-    // available after a user moves focus into the card or floating controls.
-    // Study actions are single presses; leave held keys and browser shortcuts to their native targets.
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     const current = latest.current;
-    // A modal Help surface owns every key while open, including keys without native dialog behavior.
-    if (current.status !== "studying" || current.helpOpen || shouldIgnoreCardShortcut(event)) return;
-    const direction = swipeKeys[event.key];
-    const command = commandKeys[event.key];
+    if (current.status !== "studying") return;
     const reading = !current.showBackText && getPreferences().controls.viewMode;
-    if (reading && (direction !== undefined || command === toggleAutoPlay)) return;
+    if (shouldIgnoreCardShortcut(event, { helpOpen: current.helpOpen, reading })) return;
+    const direction = swipeKeys[event.key];
     if (direction === undefined) {
-      command?.();
+      commandKeys[event.key]?.();
       return;
     }
     // Directional keys are an input gesture, so the answer keeps them inert even though its dock and edge overlays can act.

@@ -8,6 +8,7 @@
 - Do not add files under `docs` unless the user explicitly requests them.
 - Follow `CONTRIBUTING.md` when creating GitHub issues.
 - Write comments, commit messages, pull request titles, and pull request descriptions in English.
+- In the `## Verification` section of every pull request, attach a screenshot, video, or file from the merge base under `### Before` and from the pull request head under `### After`. CI fails without both. Reference local files in the body, such as `![<what it shows>](./before.png)`, and pass each one to `gh pr create --body-file <file> --attach ./before.png --attach ./after.png`. `--attach` takes only images and videos; drag other files into the body on GitHub. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
@@ -60,6 +61,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 
 - Prefer clear names and small functions. Add comments for non-obvious intent, constraints, and invariants; explain why, not what the code does.
 - Keep comments consistent with behavior. Remove stale comments and commented-out code.
+- Support only browsers in [Baseline](https://web.dev/baseline) Widely Available. Do not add polyfills, fallbacks, or workarounds for older browsers.
 
 ## Testing
 
@@ -87,7 +89,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 - Use the existing Playwright runner and a test-only Vite entry. Keep setup and external I/O substitutes on the test side; do not add production interfaces solely for tests or replace the Page, model, action, or state transition under test.
 - Begin each test title with its specification ID. Parameterized tests may share an ID when the complete input and result matrix is documented. Update the corresponding specification when changing a test.
 - A controlled I/O success or prepared store update does not prove real persistence, subscriptions, reconnection, or backend authorization. Verify those contracts with the existing Firestore integration layer and user-facing E2E journeys.
-- Keep Storybook for visual stories and documentation. Put executable UI contracts in Playwright; preserve visual-state setup when removing assertions.
+- Keep Storybook for visual stories and documentation. `npm run test:storybook` checks every story for render errors, accessibility violations, and horizontal overflow; put other executable UI contracts in Playwright, and preserve visual-state setup when removing assertions.
 
 ### Property-Based Tests
 

@@ -1,3 +1,4 @@
+import { AiOutlineCheckCircle, AiOutlinePlayCircle } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 
@@ -12,8 +13,8 @@ interface StudyHistorySummaryProps {
   };
 }
 
-// Each Started stripe is full-strength accent, so it keeps 3:1 against the page (WCAG 1.4.11), and the bar differs from
-// solid Completed bars by pattern, not color alone (WCAG 1.4.1). Horizontal stripes still read as dashed at 2px wide.
+// Both series use full-strength accent tokens for contrast. Stripes distinguish Started from solid Completed
+// even without color. Horizontal stripes still read as dashed at 2px wide.
 const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)]";
 
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
@@ -22,18 +23,28 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
   const numbers = getNumberFormat(i18n.language);
   return (
     <>
-      <dl className="grid grid-cols-2 divide-x divide-border rounded-surface border border-border bg-surface p-4 text-ink">
+      <dl className="grid grid-cols-2 gap-3 text-ink">
         {(["started", "completed"] as const).map((metric) => (
-          <div key={metric} className="px-3 sm:px-5">
-            <dt className="text-caption text-ink-muted">{t(`studyHistory.${metric}`)}</dt>
-            <dd className="mt-1 text-3xl font-semibold tabular-nums">
+          <div
+            key={metric}
+            className="flex min-w-0 flex-col rounded-surface border border-border bg-surface p-3 shadow-surface sm:p-5"
+          >
+            <dt className="flex flex-1 items-start gap-2 text-balance break-words text-caption text-ink-muted">
+              {metric === "started" ? (
+                <AiOutlinePlayCircle aria-hidden className="mt-0.5 shrink-0 text-accent-primary" />
+              ) : (
+                <AiOutlineCheckCircle aria-hidden className="mt-0.5 shrink-0 text-accent-secondary" />
+              )}
+              {t(`studyHistory.${metric}`)}
+            </dt>
+            <dd className="mt-2 break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
               {numbers.format(metric === "started" ? started : completed)}
             </dd>
           </div>
         ))}
       </dl>
       {started === 0 && completed === 0 && <p role="status">{t("studyHistory.empty")}</p>}
-      <figure className="min-w-0 rounded-surface border border-border bg-surface p-4 text-ink sm:p-5">
+      <figure className="min-w-0 rounded-surface border border-border bg-surface p-4 text-ink shadow-surface sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <figcaption className="font-semibold">
             {chart.bucketSize === 1
@@ -46,26 +57,37 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
               {t("studyHistory.startedShort")}
             </span>
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-primary" />
+              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-secondary" />
               {t("studyHistory.completedShort")}
             </span>
           </div>
         </div>
         <div
-          className="mt-4 grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 gap-y-2"
+          className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2"
           role="img"
           aria-label={t("studyHistory.chartHelp")}
         >
-          <div aria-hidden className="flex h-24 flex-col justify-between text-caption text-ink-muted">
-            <span>{numbers.format(chart.maximum)}</span>
+          <div
+            aria-hidden
+            className="flex h-32 flex-col items-end justify-between text-caption tabular-nums text-ink-muted"
+          >
+            <span className="-translate-y-1/2">{numbers.format(chart.maximum)}</span>
             <span>{numbers.format(chart.maximum / 2)}</span>
-            <span>0</span>
+            <span className="translate-y-1/2">0</span>
           </div>
-          <div className="flex h-24 items-end gap-1 border-b border-border">
+          <div className="relative isolate flex h-32 items-end gap-0.5 border-b border-border sm:gap-1">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-border"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-border"
+            />
             {chart.buckets.map((bucket) => (
               <div
                 key={bucket.date}
-                className="flex h-full min-w-0 flex-1 items-end justify-center gap-px sm:gap-1"
+                className="relative flex h-full min-w-0 flex-1 items-end justify-center gap-px sm:gap-1"
                 title={`${dates.format(bucket.date)}${bucket.date === bucket.endDate ? "" : ` – ${dates.format(bucket.endDate)}`}: ${t("studyHistory.startedShort")} ${numbers.format(bucket.started)} / ${t("studyHistory.completedShort")} ${numbers.format(bucket.completed)}`}
               >
                 <span
@@ -73,7 +95,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
                   style={{ height: `${String((bucket.started / chart.maximum) * 100)}%` }}
                 />
                 <span
-                  className="max-w-3 flex-1 rounded-t-sm bg-accent-primary"
+                  className="max-w-3 flex-1 rounded-t-sm bg-accent-secondary"
                   style={{ height: `${String((bucket.completed / chart.maximum) * 100)}%` }}
                 />
               </div>

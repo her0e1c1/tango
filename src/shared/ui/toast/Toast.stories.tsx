@@ -68,7 +68,7 @@ export const LongCardCreated: Story = {
     messageKey: "cardForm.toast.created",
     messageParams: { name: "A long card with useful context and a detailed explanation. ".repeat(32) },
   },
-  globals: { viewport: { value: "mobile1", isRotated: false } },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 export const LongCardCreatedJapanese: Story = {
   ...LongCardCreated,
