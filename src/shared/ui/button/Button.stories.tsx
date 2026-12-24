@@ -11,7 +11,7 @@ const meta = {
   component: Button,
   tags: ["autodocs"],
   args: {
-    label: "Continue",
+    children: "Continue",
     onClick: fn(),
   },
 } satisfies Meta<typeof Button>;
@@ -25,7 +25,9 @@ export const VariantAndSize: Story = {
       {(["primary", "secondary", "quiet", "destructive"] as const).map((variant) => (
         <div key={variant} className="flex flex-wrap items-center gap-3">
           {(["sm", "md", "lg"] as const).map((size) => (
-            <Button key={size} variant={variant} size={size} label={`${variant} ${size}`} />
+            <Button key={size} variant={variant} size={size}>
+              {`${variant} ${size}`}
+            </Button>
           ))}
         </div>
       ))}
@@ -67,8 +69,10 @@ export const Tablet: Story = {
 export const Desktop: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      <Button {...args} label="Continue studying the remaining cards in this deck" />
-      <Button {...args} className="w-full" label="Continue with all selected cards" />
+      <Button {...args}>Continue studying the remaining cards in this deck</Button>
+      <Button {...args} className="w-full">
+        Continue with all selected cards
+      </Button>
     </div>
   ),
   decorators: [
@@ -85,7 +89,9 @@ export const MobileDark: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
       {(["primary", "secondary", "quiet", "destructive"] as const).map((variant) => (
-        <Button {...args} key={variant} variant={variant} label={variant} />
+        <Button {...args} key={variant} variant={variant}>
+          {variant}
+        </Button>
       ))}
       <Button {...args} disabled />
       <Button {...args} loading />
