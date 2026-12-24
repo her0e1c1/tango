@@ -9,11 +9,10 @@ import type * as React from "react";
 
 /**
  * Renders the Description user interface.
- * Displays a compact muted label, using the label prop when present and otherwise rendering its
- * children.
+ * Displays a compact muted label.
  */
-export const Description: React.FC<{ label?: string; className?: string; children?: React.ReactNode }> = (props) => (
+export const Description: React.FC<{ className?: string; children?: React.ReactNode }> = (props) => (
   <div className={cx("inline-block min-w-0 break-words text-caption text-ink-muted", props.className)}>
-    {props.label ?? props.children}
+    {props.children}
   </div>
 );
