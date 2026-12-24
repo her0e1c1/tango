@@ -24,6 +24,18 @@ export const Checked: Story = {
   args: { checked: true },
 };
 
+export const Disabled: Story = {
+  args: { checked: true, label: "disabled tag" },
+  decorators: [
+    // Tag has no `disabled` prop. The card form disables its tags through an ancestor fieldset while it saves.
+    (StoryComponent) => (
+      <fieldset className="contents" disabled>
+        <StoryComponent />
+      </fieldset>
+    ),
+  ],
+};
+
 export const Clickable: Story = {
   args: {
     onChange: fn(),
