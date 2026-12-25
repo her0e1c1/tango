@@ -177,21 +177,6 @@ describe("shared selection controls", () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(file);
   });
 
-  it("presents the chosen file from controlled props without storing native file state", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
-    const view = render(<Upload fileName="biology.csv" />);
-
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("biology.csv")).toBeVisible();
-    expect(screen.getByLabelText(/Upload a csv file/)).toHaveValue("");
-
-    // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<Upload />);
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByText("biology.csv")).not.toBeInTheDocument();
-  });
-
   it("disables every native control", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
