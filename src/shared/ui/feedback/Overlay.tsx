@@ -11,12 +11,12 @@ import { useButtonInteraction } from "../button-interaction";
 
 /**
  * Renders the Overlay user interface.
- * Positions child content over an edge or the center of its parent and can forward an optional
- * click action.
+ * Positions child content over the top edge or the center of its parent and can forward an
+ * optional click action.
  */
 export const Overlay: React.FC<{
   className?: string;
-  position: "left" | "right" | "top" | "bottom" | "center";
+  position: "top" | "center";
   variant?: "surface" | "transparent";
   onClick?: () => void;
   ariaLabel?: string;
@@ -36,13 +36,8 @@ export const Overlay: React.FC<{
           props.position === "center" &&
           "before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-canvas/70",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2",
-        ["left", "right"].includes(props.position) && "w-20",
-        ["top", "bottom"].includes(props.position) && "h-10",
         props.position === "center" && "inset-0",
-        props.position === "left" && "inset-y-0 left-0",
-        props.position === "right" && "inset-y-0 right-0",
-        props.position === "top" && "inset-x-0 top-0",
-        props.position === "bottom" && "inset-x-0 bottom-0",
+        props.position === "top" && "h-10 inset-x-0 top-0",
         props.className
       )}
     >

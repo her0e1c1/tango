@@ -4,7 +4,8 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions: {}
+permissions:
+  pull-requests: read
 
 jobs:
   evidence:
@@ -37,3 +38,15 @@ jobs:
               exit !(hasRow && attached["Before"] && attached["After"])
             }
           '
+
+      - name: Require a GitHub PR artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # By default, GitHub omits artifacts published for an earlier head.
+          count=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts" --jq length)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Publish a PR artifact with 'gh pr-artifact publish $PR_NUMBER evidence.md', then re-run this job."
+            exit 1
+          fi

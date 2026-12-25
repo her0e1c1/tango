@@ -28,13 +28,6 @@ export const Default: Story = {
   },
 };
 
-export const Center: Story = {
-  args: {
-    center: true,
-    children: "this text should be displayed in center",
-  },
-};
-
 export const InContainer: Story = {
   args: { children: "text" },
   decorators: [
@@ -68,7 +61,7 @@ export const ScrollableMobileDark: Story = {
 };
 
 export const Mobile: Story = {
-  ...Center,
+  ...Default,
   globals: { theme: "light", viewport: { value: "iphone5", isRotated: false } },
 };
 
@@ -91,7 +84,7 @@ export const Tablet: Story = {
 };
 
 export const Desktop: Story = {
-  ...Center,
+  ...Default,
   globals: { theme: "light", viewport: { value: "desktop1280", isRotated: false } },
 };
 
