@@ -306,12 +306,8 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
 
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Updated card “Front text”.")).toBeVisible();
-    expect(editCard).toHaveBeenCalledExactlyOnceWith("user-id", {
-      id: cardId,
-      frontText: "Front text",
-      backText: "Back text",
-      tags: [],
-    });
+    // Nothing was edited, so no content field is written.
+    expect(editCard).toHaveBeenCalledExactlyOnceWith("user-id", { id: cardId });
     expect(await screen.findByRole("heading", { name: "Card list" })).toBeVisible();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => view.router.navigate(-1));

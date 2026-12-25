@@ -66,7 +66,7 @@ const AvailableCardEditorHarness = (props: { card: Card; onCancel: () => void; o
       onCancel={props.onCancel}
       onSubmit={(event) => {
         void form.handleSubmit(async (values) => {
-          if (await submit({ cardId: props.card.id, values })) props.onSaved();
+          if (await submit({ cardId: props.card.id, opening: props.card, values })) props.onSaved();
         })(event);
       }}
     />

@@ -86,7 +86,11 @@ export async function language(value: string) {
 }
 export function beginCardSave() {
   const card = cards[0]!;
-  saved = submit({ cardId: card.id, values: { frontText: "Saved content", backText: card.backText, tags: card.tags } });
+  saved = submit({
+    cardId: card.id,
+    opening: card,
+    values: { frontText: "Saved content", backText: card.backText, tags: card.tags },
+  });
 }
 export async function finishCardAndSignOut() {
   replaceAuthSession({ status: "initializing" });
