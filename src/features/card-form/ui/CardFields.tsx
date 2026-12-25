@@ -4,14 +4,9 @@ import { useTranslation } from "react-i18next";
 import { type FieldError, type UseFormReturn, useController, useFormState } from "react-hook-form";
 import { AiOutlineExpandAlt, AiOutlineRight } from "react-icons/ai";
 
+import type { CardContentInput } from "@/entities/card";
 import { Input, Tag, Textarea } from "@/shared/ui/forms";
 import { ModalDialog } from "@/shared/ui/modal-dialog";
-
-export interface CardFormFields {
-  frontText: string;
-  backText: string;
-  tags: string[];
-}
 
 export interface CardFieldsProps {
   availableTags: readonly string[];
@@ -22,7 +17,7 @@ export interface CardFieldsProps {
   onRemoveTag: (index: number) => void;
   onSelectTag: (tag: string, selected: boolean) => void;
   preview: React.ReactNode;
-  form: UseFormReturn<CardFormFields>;
+  form: UseFormReturn<CardContentInput>;
 }
 
 type CardSide = "frontText" | "backText";
@@ -120,7 +115,7 @@ const CardSideError = ({ error, side, id }: { error: FieldError | undefined; sid
 
 interface CardSideFieldsProps {
   preview: React.ReactNode;
-  form: UseFormReturn<CardFormFields>;
+  form: UseFormReturn<CardContentInput>;
 }
 
 const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
