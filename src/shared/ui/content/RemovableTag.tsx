@@ -8,10 +8,8 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { tagClassName } from "./tagClassName";
-import { TagMarker } from "./tagStyles";
 
 export interface RemovableTagProps {
-  className?: string;
   label: string;
   onRemove: (label: string) => void;
   ref?: React.Ref<HTMLButtonElement>;
@@ -22,7 +20,7 @@ export interface RemovableTagProps {
  * Displays a selected filter as a button and calls onRemove when the user asks to remove that
  * label.
  */
-export const RemovableTag: React.FC<RemovableTagProps> = ({ className, label, onRemove, ref }) => {
+export const RemovableTag: React.FC<RemovableTagProps> = ({ label, onRemove, ref }) => {
   const { t } = useTranslation();
 
   return (
@@ -30,14 +28,13 @@ export const RemovableTag: React.FC<RemovableTagProps> = ({ className, label, on
       ref={ref}
       type="button"
       aria-label={t("tag.removeFilter", { label })}
-      className={tagClassName({
-        interactive: true,
-        selected: true,
-        ...(className !== undefined ? { className } : {}),
-      })}
+      className={tagClassName({ interactive: true, selected: true })}
       onClick={() => onRemove(label)}
     >
-      <TagMarker />
+      <span
+        aria-hidden="true"
+        className="mr-2 size-2 shrink-0 rounded-pill bg-accent-primary ring-2 ring-accent-primary/20"
+      />
       <span className="min-w-0 max-w-full truncate">{label}</span>
       <span aria-hidden="true" className="ml-2 shrink-0">
         ×
