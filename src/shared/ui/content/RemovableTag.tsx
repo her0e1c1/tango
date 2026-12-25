@@ -8,7 +8,6 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { tagClassName } from "./tagClassName";
-import { TagMarker } from "./tagStyles";
 
 export interface RemovableTagProps {
   label: string;
@@ -32,7 +31,10 @@ export const RemovableTag: React.FC<RemovableTagProps> = ({ label, onRemove, ref
       className={tagClassName({ interactive: true, selected: true })}
       onClick={() => onRemove(label)}
     >
-      <TagMarker />
+      <span
+        aria-hidden="true"
+        className="mr-2 size-2 shrink-0 rounded-pill bg-accent-primary ring-2 ring-accent-primary/20"
+      />
       <span className="min-w-0 max-w-full truncate">{label}</span>
       <span aria-hidden="true" className="ml-2 shrink-0">
         ×
