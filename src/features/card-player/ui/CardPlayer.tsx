@@ -524,7 +524,6 @@ const BackTextEdgeOverlay: React.FC<{
       <Overlay
         className="pointer-events-auto inset-0 size-full touch-pan-y"
         position="center"
-        variant="transparent"
         ariaLabel={ariaLabel}
         onClick={onClick}
       />
