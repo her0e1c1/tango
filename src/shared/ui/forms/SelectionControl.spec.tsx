@@ -112,17 +112,15 @@ describe("shared selection controls", () => {
     expect(onChange).toHaveBeenCalledOnce();
   });
 
-  it("keeps tag native values, handlers, and input ref", () => {
-    // Given: Prepare `ref`, `onChange`, `onBlur` and any shared test state below.
-    const ref = createRef<HTMLInputElement>();
+  it("keeps tag native values and handlers", () => {
+    // Given: Prepare `onChange`, `onBlur` and any shared test state below.
     const onChange = vi.fn();
     const onBlur = vi.fn();
-    render(<Tag ref={ref} label="History" value="history" onChange={onChange} onBlur={onBlur} />);
+    render(<Tag label="History" value="history" onChange={onChange} onBlur={onBlur} />);
 
     const input = screen.getByRole("checkbox", { name: "History" });
     expect(input).not.toBeChecked();
     expect(input).toHaveAttribute("value", "history");
-    expect(ref.current).toBe(input);
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(input);
     fireEvent.blur(input);

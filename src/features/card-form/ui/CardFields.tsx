@@ -446,7 +446,6 @@ const CardTagFields = ({
                 key={tag}
                 label={tag}
                 value={tag}
-                wrap
                 checked={tags.includes(tag)}
                 onChange={(event) => {
                   const selected = event.target.checked;
