@@ -41,7 +41,6 @@ export const FixedHeaderLongContent: Story = {
 export const MobileDarkFullscreen: Story = {
   args: {
     fullscreen: true,
-    scroll: true,
     headerProps: { dark: true },
     children: (
       <div className="space-y-section-gap p-shell-gutter">
