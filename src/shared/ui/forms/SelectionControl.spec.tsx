@@ -90,7 +90,7 @@ describe("shared selection controls", () => {
   it("shows tag selection through native checked state", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<Tag checked label="Biology" />);
+    render(<Tag checked label="Biology" onChange={vi.fn()} />);
 
     const input = screen.getByRole("checkbox", { name: "Biology" });
     // Then: Verify the expected result in the assertions below.

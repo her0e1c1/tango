@@ -11,14 +11,13 @@ import { tagClassName } from "../content";
 
 /**
  * Renders the Tag user interface.
- * Displays a tag-shaped checkbox with selection styles and forwards change and blur handlers when
- * provided.
+ * Displays a tag-shaped checkbox with selection styles and forwards its change and blur handlers.
  */
 export const Tag: React.FC<{
   label: string;
   checked?: boolean;
   value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 }> = ({ label, checked, value, onChange, onBlur }) => (
   <label className="inline-block min-w-0 max-w-full">
@@ -33,7 +32,7 @@ export const Tag: React.FC<{
     />
     <span
       className={cx(
-        tagClassName({ interactive: onChange != null }),
+        tagClassName({ interactive: true }),
         "select-none justify-center align-middle min-w-0 max-w-full whitespace-normal break-all",
         "before:mr-2 before:size-2 before:shrink-0 before:rounded-pill before:bg-ink-muted before:content-['']",
         "peer-checked:border-accent-primary peer-checked:bg-accent-primary/10 peer-checked:text-accent-primary",
