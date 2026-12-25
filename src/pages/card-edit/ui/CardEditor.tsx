@@ -9,7 +9,7 @@ import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShort
 import { Button } from "@/shared/ui/button";
 
 export interface CardEditorProps extends CardFieldsProps {
-  cardInfo: { uniqueKey: string; id: CardId; createdAt?: number };
+  cardInfo: { uniqueKey: string; id: CardId; createdAt: number };
   pending?: boolean;
   onCancel: () => void;
   onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
@@ -59,7 +59,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
                 <dt className="font-medium text-ink-muted">{t("cardForm.information.id")}</dt>
                 <dd className="break-all text-ink">{cardInfo.id}</dd>
               </div>
-              {cardInfo.createdAt !== undefined && (
+              {Boolean(cardInfo.createdAt) && (
                 <div>
                   <dt className="font-medium text-ink-muted">{t("cardForm.information.created")}</dt>
                   <dd className="text-ink">{formatDate(cardInfo.createdAt, locale)}</dd>

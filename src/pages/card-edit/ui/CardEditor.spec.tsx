@@ -58,7 +58,7 @@ const AvailableCardEditorHarness = (props: { card: Card; onCancel: () => void; o
       cardInfo={{
         id: props.card.id,
         uniqueKey: props.card.uniqueKey,
-        ...(props.card.createdAt ? { createdAt: props.card.createdAt } : {}),
+        createdAt: props.card.createdAt,
       }}
       availableTags={CATEGORY}
       preview={<BackText {...preview} />}
