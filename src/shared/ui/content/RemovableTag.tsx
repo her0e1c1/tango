@@ -11,7 +11,6 @@ import { tagClassName } from "./tagClassName";
 import { TagMarker } from "./tagStyles";
 
 export interface RemovableTagProps {
-  className?: string;
   label: string;
   onRemove: (label: string) => void;
   ref?: React.Ref<HTMLButtonElement>;
@@ -22,7 +21,7 @@ export interface RemovableTagProps {
  * Displays a selected filter as a button and calls onRemove when the user asks to remove that
  * label.
  */
-export const RemovableTag: React.FC<RemovableTagProps> = ({ className, label, onRemove, ref }) => {
+export const RemovableTag: React.FC<RemovableTagProps> = ({ label, onRemove, ref }) => {
   const { t } = useTranslation();
 
   return (
@@ -30,11 +29,7 @@ export const RemovableTag: React.FC<RemovableTagProps> = ({ className, label, on
       ref={ref}
       type="button"
       aria-label={t("tag.removeFilter", { label })}
-      className={tagClassName({
-        interactive: true,
-        selected: true,
-        ...(className !== undefined ? { className } : {}),
-      })}
+      className={tagClassName({ interactive: true, selected: true })}
       onClick={() => onRemove(label)}
     >
       <TagMarker />

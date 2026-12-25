@@ -4,15 +4,12 @@
  * and interaction rules.
  */
 
-import cx from "classnames";
 import type * as React from "react";
 
 /**
  * Renders the Title user interface.
  * Displays prominent title content.
  */
-export const Title: React.FC<{ className?: string; children: React.ReactNode }> = (props) => (
-  <div className={cx("mr-2 inline-block min-w-0 break-words text-title font-bold text-ink", props.className)}>
-    {props.children}
-  </div>
+export const Title: React.FC<{ children: React.ReactNode }> = (props) => (
+  <div className="mr-2 inline-block min-w-0 break-words text-title font-bold text-ink">{props.children}</div>
 );

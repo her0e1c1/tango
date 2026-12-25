@@ -4,15 +4,12 @@
  * and interaction rules.
  */
 
-import cx from "classnames";
 import type * as React from "react";
 
 /**
  * Renders the Description user interface.
  * Displays a compact muted label.
  */
-export const Description: React.FC<{ className?: string; children?: React.ReactNode }> = (props) => (
-  <div className={cx("inline-block min-w-0 break-words text-caption text-ink-muted", props.className)}>
-    {props.children}
-  </div>
+export const Description: React.FC<{ children?: React.ReactNode }> = (props) => (
+  <div className="inline-block min-w-0 break-words text-caption text-ink-muted">{props.children}</div>
 );
