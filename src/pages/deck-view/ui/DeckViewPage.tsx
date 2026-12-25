@@ -25,7 +25,7 @@ function DeckViewContainer({ deck }: { deck: Deck }) {
       />
     );
   return (
-    <AppLayout fullscreen showHeader={false} scroll={false}>
+    <AppLayout fullscreen showHeader={false}>
       <CardPlayer
         viewMode={model.controls.viewMode}
         onToggleViewMode={model.toggleViewMode}
