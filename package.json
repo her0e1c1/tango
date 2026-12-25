@@ -82,7 +82,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.0",
+    "@babel/core": "^8.1.9",
     "@biomejs/biome": "2.6.8",
     "@feature-sliced/steiger-plugin": "^0.8.2",
     "@firebase/auth": "^1.13.6",
