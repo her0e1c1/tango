@@ -12,6 +12,7 @@ const meta = {
   tags: ["autodocs"],
   args: {
     label: "tag",
+    onChange: fn(),
   },
 } satisfies Meta<typeof Tag>;
 
@@ -36,19 +37,6 @@ export const Disabled: Story = {
   ],
 };
 
-export const Clickable: Story = {
-  args: {
-    onChange: fn(),
-  },
-};
-
-export const ClickableChecked: Story = {
-  args: {
-    onChange: fn(),
-    checked: true,
-  },
-};
-
 export const LongLabel: Story = {
   args: { label: "A very long selectable tag label that stays within the available width" },
   decorators: [
@@ -61,15 +49,15 @@ export const LongLabel: Story = {
 };
 
 export const LightAndDark: Story = {
-  render: () => (
+  render: (args) => (
     <div className="grid gap-4">
       <div className="flex gap-3 bg-canvas p-4 text-ink">
-        <Tag label="Light" />
-        <Tag checked label="Selected" />
+        <Tag {...args} label="Light" />
+        <Tag {...args} checked label="Selected" />
       </div>
       <div className="dark flex gap-3 bg-canvas p-4 text-ink">
-        <Tag label="Dark" />
-        <Tag checked label="Selected" />
+        <Tag {...args} label="Dark" />
+        <Tag {...args} checked label="Selected" />
       </div>
     </div>
   ),
@@ -88,8 +76,8 @@ export const Tablet: Story = {
 export const Desktop: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      <Tag {...args} onChange={fn()} />
-      <Tag {...args} checked onChange={fn()} />
+      <Tag {...args} />
+      <Tag {...args} checked />
     </div>
   ),
   globals: { theme: "light", viewport: { value: "desktop1280", isRotated: false } },
@@ -98,8 +86,8 @@ export const Desktop: Story = {
 export const MobileDark: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      <Tag {...args} {...LongLabel.args} onChange={fn()} />
-      <Tag {...args} {...LongLabel.args} checked onChange={fn()} />
+      <Tag {...args} {...LongLabel.args} />
+      <Tag {...args} {...LongLabel.args} checked />
     </div>
   ),
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },

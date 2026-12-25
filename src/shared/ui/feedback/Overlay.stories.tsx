@@ -30,14 +30,6 @@ export const Top: Story = {
   },
 };
 
-export const Transparent: Story = {
-  args: {
-    position: "center",
-    variant: "transparent",
-    children: "Content remains visible beneath this overlay",
-  },
-};
-
 export const LongMobile: Story = {
   args: {
     position: "center",
@@ -47,7 +39,7 @@ export const LongMobile: Story = {
 };
 
 export const Dark: Story = {
-  args: { position: "center", children: "Dark-mode overlay surface" },
+  ...Center,
   globals: { theme: "dark" },
 };
 
@@ -78,8 +70,6 @@ export const Desktop: Story = {
 
 export const MobileDark: Story = {
   ...LongMobile,
-  args: { ...LongMobile.args, variant: "surface" },
-  argTypes: { variant: { control: "radio", options: ["surface", "transparent"] } },
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },
 };
 

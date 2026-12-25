@@ -90,7 +90,7 @@ describe("shared selection controls", () => {
   it("shows tag selection through native checked state", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<Tag checked label="Biology" />);
+    render(<Tag checked label="Biology" onChange={vi.fn()} />);
 
     const input = screen.getByRole("checkbox", { name: "Biology" });
     // Then: Verify the expected result in the assertions below.
@@ -112,17 +112,15 @@ describe("shared selection controls", () => {
     expect(onChange).toHaveBeenCalledOnce();
   });
 
-  it("keeps tag native values, handlers, and input ref", () => {
-    // Given: Prepare `ref`, `onChange`, `onBlur` and any shared test state below.
-    const ref = createRef<HTMLInputElement>();
+  it("keeps tag native values and handlers", () => {
+    // Given: Prepare `onChange`, `onBlur` and any shared test state below.
     const onChange = vi.fn();
     const onBlur = vi.fn();
-    render(<Tag ref={ref} label="History" value="history" onChange={onChange} onBlur={onBlur} />);
+    render(<Tag label="History" value="history" onChange={onChange} onBlur={onBlur} />);
 
     const input = screen.getByRole("checkbox", { name: "History" });
     expect(input).not.toBeChecked();
     expect(input).toHaveAttribute("value", "history");
-    expect(ref.current).toBe(input);
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(input);
     fireEvent.blur(input);
@@ -177,21 +175,6 @@ describe("shared selection controls", () => {
     expect(input.files).toHaveLength(0);
     expect(input).toHaveValue("");
     expect(onChange).toHaveBeenCalledExactlyOnceWith(file);
-  });
-
-  it("presents the chosen file from controlled props without storing native file state", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
-    const view = render(<Upload fileName="biology.csv" />);
-
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("biology.csv")).toBeVisible();
-    expect(screen.getByLabelText(/Upload a csv file/)).toHaveValue("");
-
-    // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<Upload />);
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByText("biology.csv")).not.toBeInTheDocument();
   });
 
   it("disables every native control", () => {

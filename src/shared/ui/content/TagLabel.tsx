@@ -4,31 +4,22 @@
  * and interaction rules.
  */
 
+import cx from "classnames";
 import type * as React from "react";
 
 import { tagClassName } from "./tagClassName";
-import { TagMarker } from "./tagStyles";
 
 export interface TagLabelProps {
   className?: string;
   label: string;
-  selected?: boolean;
 }
 
 /**
  * Renders the Tag Label user interface.
- * Displays a compact tag label and reflects whether the tag is currently selected.
+ * Displays a compact tag label.
  */
-export const TagLabel: React.FC<TagLabelProps> = ({ className, label, selected }) => (
-  <span
-    className={tagClassName({
-      compact: true,
-      ...(className !== undefined ? { className } : {}),
-      ...(selected !== undefined ? { selected } : {}),
-    })}
-    title={label}
-  >
-    {selected ? <TagMarker /> : null}
+export const TagLabel: React.FC<TagLabelProps> = ({ className, label }) => (
+  <span className={cx(tagClassName({ compact: true }), className)} title={label}>
     <span className="min-w-0 max-w-full truncate">{label}</span>
   </span>
 );

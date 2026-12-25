@@ -15,7 +15,6 @@ export const Slider: React.FC<{
   id?: string;
   min?: number;
   max?: number;
-  step?: number;
   disabled?: boolean;
   name?: string;
   value?: string;
@@ -29,7 +28,6 @@ export const Slider: React.FC<{
   id,
   min,
   max,
-  step,
   disabled,
   name,
   value,
@@ -50,7 +48,6 @@ export const Slider: React.FC<{
       type="range"
       min={min}
       max={max}
-      step={step ?? 1}
       disabled={disabled}
       ref={ref}
       name={name}
