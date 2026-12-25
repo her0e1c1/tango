@@ -24,7 +24,6 @@ export interface LayoutProps {
   fixedHeader?: boolean;
   scroll?: boolean;
   fullscreen?: boolean;
-  onClick?: () => void;
   children?: React.ReactNode;
   headerProps?: HeaderProps;
 }
@@ -46,7 +45,6 @@ export const Layout: React.FC<LayoutProps> = (props) => {
         flex
         {...(fixedHeader ? { className: fixedHeaderOffsetClass } : {})}
         {...(props.scroll !== undefined ? { scroll: props.scroll } : {})}
-        {...(props.onClick !== undefined ? { onClick: props.onClick } : {})}
       >
         {header}
         {props.children}

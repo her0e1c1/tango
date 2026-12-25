@@ -24,27 +24,9 @@ export const Center: Story = {
   },
 };
 
-export const Left: Story = {
-  args: {
-    position: "left",
-  },
-};
-
-export const Right: Story = {
-  args: {
-    position: "right",
-  },
-};
-
 export const Top: Story = {
   args: {
     position: "top",
-  },
-};
-
-export const Bottom: Story = {
-  args: {
-    position: "bottom",
   },
 };
 
@@ -73,7 +55,7 @@ export const Tablet: Story = {
   ...Center,
   render: (args) => (
     <div className="grid grid-cols-2 gap-4 p-4">
-      {(["center", "top", "bottom", "left", "right"] as const).map((position) => (
+      {(["center", "top"] as const).map((position) => (
         <section
           key={position}
           aria-label={`${position} overlay example`}
