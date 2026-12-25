@@ -69,16 +69,15 @@ describe("shared selection controls", () => {
     expect(onBlur).toHaveBeenCalledOnce();
   });
 
-  it("keeps the switch checked state, native value, handlers, and input ref", () => {
+  it("keeps the switch checked state, handlers, and input ref", () => {
     // Given: Prepare `ref`, `onChange`, `onBlur` and any shared test state below.
     const ref = createRef<HTMLInputElement>();
     const onChange = vi.fn();
     const onBlur = vi.fn();
-    render(<Switch checked ref={ref} name="published" value="yes" onChange={onChange} onBlur={onBlur} />);
+    render(<Switch checked ref={ref} name="published" onChange={onChange} onBlur={onBlur} />);
 
     const input = screen.getByRole("checkbox");
     expect(input).toBeChecked();
-    expect(input).toHaveAttribute("value", "yes");
     expect(ref.current).toBe(input);
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(input);
@@ -118,7 +117,7 @@ describe("shared selection controls", () => {
     const ref = createRef<HTMLInputElement>();
     const onChange = vi.fn();
     const onBlur = vi.fn();
-    render(<Tag ref={ref} label="History" name="topic" value="history" onChange={onChange} onBlur={onBlur} />);
+    render(<Tag ref={ref} label="History" value="history" onChange={onChange} onBlur={onBlur} />);
 
     const input = screen.getByRole("checkbox", { name: "History" });
     expect(input).not.toBeChecked();
@@ -211,13 +210,6 @@ describe("shared selection controls", () => {
     expect(switchInput).toBeDisabled();
     // When: Exercise `unmountSwitch` with the prepared inputs.
     unmountSwitch();
-
-    const { unmount: unmountTag } = render(<Tag disabled checked label="Disabled" />);
-    const tagInput = screen.getByRole("checkbox", { name: "Disabled" });
-    // Then: Verify the expected result in the assertions below.
-    expect(tagInput).toBeDisabled();
-    // When: Exercise `unmountTag` with the prepared inputs.
-    unmountTag();
 
     render(<Upload disabled />);
     const uploadInput = screen.getByLabelText("Upload a csv file");

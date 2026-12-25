@@ -145,11 +145,13 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    </details>
    ````
 
-3. Post the file with one `--attach` for each screenshot that it references, then read the posted body back:
+3. Post the file with one `--attach` for each screenshot that it references, then read the posted body back
+   and publish it as the PR artifact:
 
    ```bash
    url=$(gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png)
-   gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body
+   gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body | tee <EVIDENCE>/evidence.md
+   gh pr-artifact publish <pr> <EVIDENCE>/evidence.md
    ```
 
    Each image link in the body must start with `https://github.com/user-attachments/assets/`.

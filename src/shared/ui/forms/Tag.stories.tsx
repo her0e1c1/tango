@@ -20,20 +20,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Small: Story = {
-  args: { small: true },
-};
-
-export const Large: Story = {
-  args: { large: true },
-};
-
 export const Checked: Story = {
   args: { checked: true },
 };
 
 export const Disabled: Story = {
-  args: { checked: true, disabled: true, label: "disabled tag" },
+  args: { checked: true, label: "disabled tag" },
+  decorators: [
+    // Tag has no `disabled` prop. The card form disables its tags through an ancestor fieldset while it saves.
+    (StoryComponent) => (
+      <fieldset className="contents" disabled>
+        <StoryComponent />
+      </fieldset>
+    ),
+  ],
 };
 
 export const Clickable: Story = {
@@ -76,18 +76,12 @@ export const LightAndDark: Story = {
 };
 
 export const NarrowViewport: Story = {
-  args: { checked: true, label: "Selected on mobile", round: true },
+  args: { checked: true, label: "Selected on mobile" },
   globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 
 export const Tablet: Story = {
-  render: (args) => (
-    <div className="grid min-w-0 gap-4">
-      {[{ name: "small", small: true }, { name: "medium" }, { name: "large", large: true }].map(({ name, ...size }) => (
-        <Tag {...args} {...LongLabel.args} {...size} key={name} />
-      ))}
-    </div>
-  ),
+  args: { ...LongLabel.args },
   globals: { theme: "light", viewport: { value: "ipad", isRotated: false } },
 };
 
@@ -96,7 +90,6 @@ export const Desktop: Story = {
     <div className="grid min-w-0 gap-4">
       <Tag {...args} onChange={fn()} />
       <Tag {...args} checked onChange={fn()} />
-      <Tag {...args} disabled />
     </div>
   ),
   globals: { theme: "light", viewport: { value: "desktop1280", isRotated: false } },
@@ -107,7 +100,6 @@ export const MobileDark: Story = {
     <div className="grid min-w-0 gap-4">
       <Tag {...args} {...LongLabel.args} onChange={fn()} />
       <Tag {...args} {...LongLabel.args} checked onChange={fn()} />
-      <Tag {...args} {...LongLabel.args} disabled />
     </div>
   ),
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },

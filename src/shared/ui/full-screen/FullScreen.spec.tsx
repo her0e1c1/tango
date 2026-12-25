@@ -1,27 +1,22 @@
-/** @file Verifies FullScreen interaction behavior through its accessible interface. */
+/** @file Verifies FullScreen keyboard reachability through its rendered output. */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { FullScreen } from "./FullScreen";
 
 describe("FullScreen", () => {
-  it("preserves useButtonInteraction behavior only when clickable", () => {
-    // Given: Prepare `onClick`, `view`, `fullScreen` and any shared test state below.
-    const onClick = vi.fn();
-    const view = render(<FullScreen onClick={onClick}>Close fullscreen</FullScreen>);
-    const fullScreen = screen.getByRole("button", { name: "Close fullscreen" });
-
-    // When: Exercise `fireEvent.keyDown` with the prepared inputs.
-    fireEvent.keyDown(fullScreen, { key: "Enter" });
+  it("joins the tab order only when it scrolls", () => {
+    // Given: Use this case's inputs and any shared test setup.
+    // When: Exercise `render` with the prepared inputs.
+    const view = render(<FullScreen>Static fullscreen</FullScreen>);
     // Then: Verify the expected result in the assertions below.
-    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.getByText("Static fullscreen")).not.toHaveAttribute("tabindex");
 
     // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<FullScreen>Static fullscreen</FullScreen>);
+    view.rerender(<FullScreen scroll>Scrolling fullscreen</FullScreen>);
     // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.getByText("Static fullscreen")).not.toHaveAttribute("tabindex");
+    expect(screen.getByText("Scrolling fullscreen")).toHaveAttribute("tabindex", "0");
   });
 });
