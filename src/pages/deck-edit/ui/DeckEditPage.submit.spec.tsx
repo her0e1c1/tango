@@ -17,6 +17,7 @@ import { createLocalDeck, createPreferences } from "@/test/factories";
 const mocks = vi.hoisted(() => ({
   beforeDeckWrite: undefined as (() => Promise<void>) | undefined,
   editCalls: 0,
+  editInputs: [] as unknown[],
   preferences: null as unknown as Preferences,
 }));
 
@@ -29,8 +30,9 @@ vi.mock("@/entities/deck", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/entities/deck")>();
   return {
     ...actual,
-    editDeck: async () => {
+    editDeck: async (_uid: string, input: unknown) => {
       mocks.editCalls += 1;
+      mocks.editInputs.push(input);
       await mocks.beforeDeckWrite?.();
     },
   };
@@ -56,6 +58,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     dismissToast();
     mocks.beforeDeckWrite = undefined;
     mocks.editCalls = 0;
+    mocks.editInputs = [];
     mocks.preferences = createPreferences({ appearance: { darkMode: false } });
     await createDeck("user-id", createLocalDeck({ id: deckId, name: "Deck name" }));
   });
@@ -112,6 +115,30 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
     expect(screen.getByText("Updated deck “Corrected deck”.")).toBeVisible();
+  });
+
+  it.each([
+    {
+      field: "name",
+      edit: () => userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), " renamed"),
+      expected: { id: deckId, name: "Deck name renamed" },
+    },
+    {
+      field: "category",
+      edit: () => userEvent.selectOptions(screen.getByRole("combobox", { name: /Display format/ }), "math"),
+      expected: { id: deckId, category: "math" },
+    },
+  ])("writes only the edited $field so other saved Deck fields stay as they are", async ({ edit, expected }) => {
+    // Given: An editor opened for the saved Deck.
+    render(<RouterProvider router={createDeckEditRouter(deckId)} />);
+
+    // When: Change one field and save.
+    await edit();
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    // Then: The Deck write contains only that field.
+    expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+    expect(mocks.editInputs).toEqual([expected]);
   });
 
   it.each(["deck-edit-submit-deck", "another-deck"])(

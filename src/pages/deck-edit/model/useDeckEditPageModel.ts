@@ -24,7 +24,7 @@ export function useDeckEditRouteModel(deckId: string | undefined) {
 export function useDeckEditPageModel(deck: Deck) {
   const navigate = useNavigate();
   const form = useDeckEditFormState(deck);
-  const { isDirty, isSubmitting } = form.formState;
+  const { dirtyFields, isDirty, isSubmitting } = form.formState;
   const isMounted = useMountedGuard();
   const deletionTarget = useStore(deckEditPageStore, (state) => state.deletionTarget);
   const deletionPending = useStore(deckEditPageStore, (state) => state.deletionId !== undefined);
@@ -36,7 +36,7 @@ export function useDeckEditPageModel(deck: Deck) {
   const onSubmit = form.handleSubmit(async (values) => {
     // Validation can finish after the originating form was replaced.
     if (!isMounted()) return;
-    const saved = await submitDeckEdit(deck.id, values);
+    const saved = await submitDeckEdit(deck.id, values, dirtyFields);
     if (!(saved && isMounted())) return;
     await guard.allowNavigation({ historyAction: "REPLACE", to: deckListPath }, goToList);
   });
