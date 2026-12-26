@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Slider } from "@/shared/ui/forms";
 
 export interface ControllerProps {
+  // The slider ignores input but keeps focus while disabled. A native `disabled` would drop focus to the page, where the
+  // next arrow key rates the Card.
   disabled?: boolean;
   autoPlay?: boolean;
   progressLabel?: string;
@@ -43,7 +45,8 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         <Slider
           min={0}
           max={Math.max(numberOfCards - 1, 0)}
-          disabled={props.disabled || numberOfCards === 0 || index >= numberOfCards}
+          disabled={numberOfCards === 0 || index >= numberOfCards}
+          aria-disabled={props.disabled ?? false}
           value={String(index)}
           aria-label={props.progressLabel ?? t("studySession.controller.progress")}
           aria-valuetext={t("studySession.controller.progressValue", {
@@ -51,7 +54,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
             total: numberOfCards,
           })}
           onChange={(e) => {
-            props.onChange?.(Number.parseInt(e.target.value, 10));
+            if (!props.disabled) props.onChange?.(Number.parseInt(e.target.value, 10));
           }}
         />
       </div>

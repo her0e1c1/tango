@@ -136,8 +136,8 @@ const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "
 const holdStudyWrites = async (page: Page, name: "writeStudyAnswer" | "setStudySessionIndex") => {
   await page.evaluate(async (writeName) => {
     const path = "/io.ts";
-    const { io } = (await import(path)) as { io: Record<string, (...args: unknown[]) => Promise<unknown>> };
-    const write = io[writeName]!;
+    const { io } = (await import(path)) as { io: Record<typeof name, (...args: unknown[]) => Promise<unknown>> };
+    const write = io[writeName];
     io[writeName] = (...args) =>
       new Promise((resolve, reject) => {
         Reflect.set(window, "releaseStudyWrite", () => write(...args).then(resolve, reject));
