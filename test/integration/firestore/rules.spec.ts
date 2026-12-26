@@ -123,7 +123,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     });
 
     it.each(["other-user", "anonymous", "unauthenticated"])(
-      "[FIRESTORE-RULES-STUDY-SESSION-02] denies %s access even when the Deck is public",
+      "[FIRESTORE-RULES-STUDY-SESSION-02] denies %s access even when the Deck has legacy isPublic: true",
       async (actor) => {
         // Given: Prepare `id`, `db`, `reference` and any shared test state below.
         const id = uuid();
@@ -169,9 +169,9 @@ describe("Firestore ownership and guest write restrictions", () => {
     });
   });
 
-  describe("Deleted public content", () => {
+  describe("Legacy public content", () => {
     it.each(["other-user", "anonymous", "unauthenticated"])(
-      "[FIRESTORE-RULES-DECK-01] rejects %s from reading a deleted public Deck",
+      "[FIRESTORE-RULES-DECK-01] rejects %s from reading a legacy public Deck",
       async (actor) => {
         // Given: Prepare `db` and any shared test state below.
         await createData("deck", "deleted", { uid: "owner", isPublic: true, deletedAt: 1000 });
@@ -189,18 +189,19 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(getDoc(doc(db, "deck", "deleted")));
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
-        await assertSucceeds(getDoc(doc(db, "deck", "active")));
+        await assertFails(getDoc(doc(db, "deck", "active")));
       }
     );
 
     it.each(["other-user", "anonymous", "unauthenticated"])(
-      "[FIRESTORE-RULES-CARD-01] rejects %s from reading deleted public Card content",
+      "[FIRESTORE-RULES-CARD-01] rejects %s from reading legacy public Card content",
       async (actor) => {
         // Given: Prepare `db` and any shared test state below.
         await createData("deck", "deleted", { uid: "owner", isPublic: true, deletedAt: 1000 });
         await createData("deck", "active", { uid: "owner", isPublic: true, deletedAt: null });
         await createData("card", "child", { uid: "owner", deckId: "deleted", deletedAt: null });
         await createData("card", "deleted-card", { uid: "owner", deckId: "active", deletedAt: 1000 });
+        await createData("card", "active-card", { uid: "owner", deckId: "active", deletedAt: null });
         const db =
           actor === "unauthenticated"
             ? testEnv.unauthenticatedContext().firestore()
@@ -215,6 +216,9 @@ describe("Firestore ownership and guest write restrictions", () => {
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
         await assertFails(getDoc(doc(db, "card", "deleted-card")));
+        // When: Observe the prepared result through the following checks.
+        // Then: Verify the expected result in the assertions below.
+        await assertFails(getDoc(doc(db, "card", "active-card")));
       }
     );
   });
@@ -395,6 +399,33 @@ describe("Firestore ownership and guest write restrictions", () => {
         }
       );
 
+      it("[FIRESTORE-RULES-DECK-28] rejects creating a deck with isPublic", async () => {
+        // Given: Prepare `id` and any shared test state below.
+        const id = uuid();
+        // When: Evaluate `setDoc` as part of the following checks.
+        // Then: Verify the expected result in the assertions below.
+        await assertFails(setDoc(doc(db, "deck", id), { uid: "uid", isPublic: false }));
+      });
+
+      it.each([
+        [{}, { isPublic: false }, false],
+        [{ isPublic: false }, { isPublic: true }, false],
+        [{ isPublic: true }, { isPublic: false }, false],
+        [{ isPublic: true }, { name: "Updated" }, true],
+        [{ isPublic: true }, { isPublic: deleteField() }, true],
+      ])(
+        "[FIRESTORE-RULES-DECK-29] keeps legacy isPublic unchanged (stored=%j, update=%j)",
+        async (stored, update, allowed) => {
+          // Given: Prepare `reference` and any shared test state below.
+          const reference = doc(db, "deck", uuid());
+          await createData("deck", reference.id, { uid: "uid", deletedAt: null, ...stored });
+          // When: Evaluate `updateDoc` as part of the following checks.
+          const write = updateDoc(reference, update);
+          // Then: Verify the expected result in the assertions below.
+          await (allowed ? assertSucceeds(write) : assertFails(write));
+        }
+      );
+
       it("[FIRESTORE-RULES-DECK-20] rejects changing or removing the owner UID", async () => {
         // Given: Prepare `id`, `reference` and any shared test state below.
         const id = uuid();
@@ -531,13 +562,13 @@ describe("Firestore ownership and guest write restrictions", () => {
         }
       );
 
-      it("[FIRESTORE-RULES-DECK-07] should read a public deck", async () => {
+      it("[FIRESTORE-RULES-DECK-07] should not read a legacy public deck", async () => {
         // Given: Prepare `id` and any shared test state below.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic: true });
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
-        await assertSucceeds(getDoc(doc(db, "deck", id)));
+        await assertFails(getDoc(doc(db, "deck", id)));
       });
 
       it("[FIRESTORE-RULES-DECK-08] should not create a deck", async () => {
@@ -599,14 +630,14 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(getDoc(doc(db, "card", id)));
       });
 
-      it("[FIRESTORE-RULES-CARD-07] should read a public card", async () => {
+      it("[FIRESTORE-RULES-CARD-07] should not read a card in a legacy public deck", async () => {
         // Given: Use this case's inputs and any shared test setup.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid", isPublic: true });
         await createData("card", id, { uid: "uid", deckId });
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
-        await assertSucceeds(getDoc(doc(db, "card", id)));
+        await assertFails(getDoc(doc(db, "card", id)));
       });
 
       it("[FIRESTORE-RULES-CARD-08] should not create a card", async () => {
@@ -708,13 +739,17 @@ describe("Firestore ownership and guest write restrictions", () => {
       await assertFails(deleteDoc(doc(db, "card", id)));
     });
 
-    it("[FIRESTORE-RULES-DECK-14] preserves public deck reads", async () => {
-      // Given: Prepare `deckId` and any shared test state below.
-      const deckId = uuid();
-      await createData("deck", deckId, { uid: "another-user", isPublic: true });
+    it("[FIRESTORE-RULES-DECK-14] reads its own deck but not another user's legacy public deck", async () => {
+      // Given: Prepare `ownId`, `otherId` and any shared test state below.
+      const [ownId, otherId] = [uuid(), uuid()];
+      await createData("deck", ownId, { uid: "uid", deletedAt: null });
+      await createData("deck", otherId, { uid: "another-user", isPublic: true });
       // When: Observe the prepared result through the following checks.
       // Then: Verify the expected result in the assertions below.
-      await assertSucceeds(getDoc(doc(db, "deck", deckId)));
+      await assertSucceeds(getDoc(doc(db, "deck", ownId)));
+      // When: Observe the prepared result through the following checks.
+      // Then: Verify the expected result in the assertions below.
+      await assertFails(getDoc(doc(db, "deck", otherId)));
     });
 
     it.each([{}, { isPublic: false }])(
@@ -729,15 +764,19 @@ describe("Firestore ownership and guest write restrictions", () => {
       }
     );
 
-    it("[FIRESTORE-RULES-CARD-14] preserves public card reads", async () => {
-      // Given: Prepare `deckId`, `cardId` and any shared test state below.
-      const deckId = uuid();
-      const cardId = uuid();
-      await createData("deck", deckId, { uid: "another-user", isPublic: true });
-      await createData("card", cardId, { uid: "another-user", deckId });
+    it("[FIRESTORE-RULES-CARD-14] reads its own card but not a card in another user's legacy public deck", async () => {
+      // Given: Prepare `ownCardId`, `otherCardId` and any shared test state below.
+      const [ownDeckId, otherDeckId, ownCardId, otherCardId] = [uuid(), uuid(), uuid(), uuid()];
+      await createData("deck", ownDeckId, { uid: "uid" });
+      await createData("card", ownCardId, { uid: "uid", deckId: ownDeckId });
+      await createData("deck", otherDeckId, { uid: "another-user", isPublic: true });
+      await createData("card", otherCardId, { uid: "another-user", deckId: otherDeckId });
       // When: Observe the prepared result through the following checks.
       // Then: Verify the expected result in the assertions below.
-      await assertSucceeds(getDoc(doc(db, "card", cardId)));
+      await assertSucceeds(getDoc(doc(db, "card", ownCardId)));
+      // When: Observe the prepared result through the following checks.
+      // Then: Verify the expected result in the assertions below.
+      await assertFails(getDoc(doc(db, "card", otherCardId)));
     });
   });
 
@@ -762,13 +801,13 @@ describe("Firestore ownership and guest write restrictions", () => {
         }
       );
 
-      it("[FIRESTORE-RULES-DECK-16] should read a public deck", async () => {
+      it("[FIRESTORE-RULES-DECK-16] should not read a legacy public deck", async () => {
         // Given: Prepare `id` and any shared test state below.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic: true });
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
-        await assertSucceeds(getDoc(doc(db, "deck", id)));
+        await assertFails(getDoc(doc(db, "deck", id)));
       });
 
       it("[FIRESTORE-RULES-DECK-17] should not create a deck", async () => {
@@ -814,14 +853,14 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(getDoc(doc(db, "card", id)));
       });
 
-      it("[FIRESTORE-RULES-CARD-16] should read a public card", async () => {
+      it("[FIRESTORE-RULES-CARD-16] should not read a card in a legacy public deck", async () => {
         // Given: Use this case's inputs and any shared test setup.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid", isPublic: true });
         await createData("card", id, { uid: "uid", deckId });
         // When: Observe the prepared result through the following checks.
         // Then: Verify the expected result in the assertions below.
-        await assertSucceeds(getDoc(doc(db, "card", id)));
+        await assertFails(getDoc(doc(db, "card", id)));
       });
 
       it("[FIRESTORE-RULES-CARD-17] should not create a card", async () => {
@@ -925,9 +964,14 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Then: Verify the expected result in the assertions below.
       await assertFails(deleteDoc(reference));
     });
-    it.each(["other", "anonymous", "unauthenticated"])(
-      "[FIRESTORE-RULES-CARD-22] exposes public Card FSRS but denies writes from %s",
-      async (actor) => {
+    it.each([
+      ["other", "permission-denied"],
+      // The anonymous row shares the owner UID; Rules authorize reads by UID, not by sign-in provider.
+      ["anonymous", validFsrs],
+      ["unauthenticated", "permission-denied"],
+    ])(
+      "[FIRESTORE-RULES-CARD-22] limits legacy public Card FSRS reads to the owner UID and denies writes from %s",
+      async (actor, expectedRead) => {
         // Given: Prepare `db`, `reference` and any shared test state below.
         await createData("card", "card", { ...card, fsrs: validFsrs });
         const db =
@@ -939,9 +983,13 @@ describe("Firestore ownership and guest write restrictions", () => {
                 })
                 .firestore();
         const reference = doc(db, "card", "card");
-        // When: Observe the prepared result through the following checks.
-        // Then: Verify the expected result in the assertions below.
-        expect((await assertSucceeds(getDoc(reference))).data()?.fsrs).toEqual(validFsrs);
+        // When: Read the Card and keep either its FSRS or the rejection code.
+        const read = await getDoc(reference).then(
+          (snapshot) => snapshot.data()?.fsrs,
+          (error: { code?: string }) => error.code
+        );
+        // Then: Only the owner UID reads the saved FSRS.
+        expect(read).toEqual(expectedRead);
         // When: Evaluate `setDoc` as part of the following checks.
         // Then: Verify the expected result in the assertions below.
         await assertFails(setDoc(reference, card));

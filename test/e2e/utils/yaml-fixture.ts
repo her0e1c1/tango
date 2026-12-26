@@ -22,7 +22,6 @@ export interface FixtureUser {
 export interface FixtureDeck {
   id: string;
   name: string;
-  isPublic: boolean;
   studyFilter: { selectedTags: string[]; tagAndFilter: boolean };
   category: string;
   convertToBr: boolean;
@@ -157,7 +156,6 @@ const remoteDeckSchema = z.strictObject({
   id: nonEmptyString,
   uid: nonEmptyString,
   name: nonBlankString,
-  isPublic: z.boolean().optional(),
   studyFilter: z.object({ selectedTags: z.array(z.string()), tagAndFilter: z.boolean() }).optional(),
   category: z.string().optional(),
   convertToBr: z.boolean().optional(),
@@ -627,7 +625,6 @@ const normalizeDeck = (raw: RawRemoteDeck, id: string, uid: string): FixtureDeck
   const normalized: FixtureDeck = {
     id,
     name: raw.name,
-    isPublic: raw.isPublic ?? false,
     studyFilter: {
       selectedTags: [...(raw.studyFilter?.selectedTags ?? [])],
       tagAndFilter: raw.studyFilter?.tagAndFilter ?? false,

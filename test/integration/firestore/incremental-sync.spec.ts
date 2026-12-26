@@ -507,4 +507,22 @@ describe("Firestore synchronization contracts", () => {
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "studyAnswer", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
+
+  it("[FIRESTORE-DECK-07] reads and edits a legacy Deck without exposing or changing isPublic", async () => {
+    // Given: A Deck saved before visibility was removed still stores isPublic: true.
+    await seed("deck", "deck", { ...deckData("deck"), isPublic: true });
+    await startContent();
+    await vi.waitFor(() => expect(getDecks().map(({ id }) => id)).toEqual(["deck"]));
+    // Then: The application Deck carries no visibility field.
+    expect(getDecks()[0]).not.toHaveProperty("isPublic");
+    // When: The owner renames the Deck through the Entity operation.
+    await editDeck(uid, { id: "deck", name: "renamed" });
+    // Then: Rules accept the edit and the untouched legacy field stays on the server.
+    await vi.waitFor(async () =>
+      expect((await getDoc(doc(remote, "deck", "deck"))).data()).toMatchObject({ name: "renamed", isPublic: true })
+    );
+    await vi.waitFor(() => expect(getDecks()[0]).toMatchObject({ id: "deck", name: "renamed" }));
+    expect(getDecks()[0]).not.toHaveProperty("isPublic");
+    expect(errors).toEqual([]);
+  });
 });

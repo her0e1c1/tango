@@ -51,7 +51,6 @@ export async function editDeck(uid: string, deck: z.input<typeof deckEditSchema>
   const input = editDeckSchema.parse({ uid, deck });
   const document = omitUndefined({
     name: input.deck.name,
-    isPublic: input.deck.isPublic,
     updatedAt: serverTimestamp(),
     studyFilter: input.deck.studyFilter,
     cardFilter: input.deck.cardFilter,

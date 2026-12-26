@@ -10,22 +10,22 @@
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-DECK-01 | read | 正常系 / 異常系 | [削除済みの公開 Deck を第三者が取得できない](#firestore-rules-deck-01) |
+| FIRESTORE-RULES-DECK-01 | read | 異常系 | [旧公開フラグを持つ Deck を第三者が取得できない](#firestore-rules-deck-01) |
 | FIRESTORE-RULES-DECK-02 | read | 正常系 | [本人による Deck の取得を許可する](#firestore-rules-deck-02) |
 | FIRESTORE-RULES-DECK-03 | write | 正常系 | [本人による Deck の作成を許可する](#firestore-rules-deck-03) |
 | FIRESTORE-RULES-DECK-04 | write | 正常系 | [本人による Deck の更新を許可する](#firestore-rules-deck-04) |
 | FIRESTORE-RULES-DECK-05 | write | 異常系 | [本人による Deck の物理削除を拒否する](#firestore-rules-deck-05) |
 | FIRESTORE-RULES-DECK-06 | read | 異常系 | [他ユーザーによる Deck の非公開データの取得を拒否する](#firestore-rules-deck-06) |
-| FIRESTORE-RULES-DECK-07 | read | 正常系 | [他ユーザーによる Deck の公開データの取得を許可する](#firestore-rules-deck-07) |
+| FIRESTORE-RULES-DECK-07 | read | 異常系 | [他ユーザーによる旧公開フラグ付き Deck の取得を拒否する](#firestore-rules-deck-07) |
 | FIRESTORE-RULES-DECK-08 | write | 異常系 | [他ユーザーによる Deck の作成を拒否する](#firestore-rules-deck-08) |
 | FIRESTORE-RULES-DECK-09 | write | 異常系 | [他ユーザーによる Deck の更新を拒否する](#firestore-rules-deck-09) |
 | FIRESTORE-RULES-DECK-10 | write | 異常系 | [他ユーザーによる Deck の物理削除を拒否する](#firestore-rules-deck-10) |
 | FIRESTORE-RULES-DECK-11 | write | 異常系 | [匿名認証による Deck の作成を拒否する](#firestore-rules-deck-11) |
 | FIRESTORE-RULES-DECK-12 | write | 異常系 | [匿名認証による Deck の更新を拒否する](#firestore-rules-deck-12) |
 | FIRESTORE-RULES-DECK-13 | write | 異常系 | [匿名認証による Deck の物理削除を拒否する](#firestore-rules-deck-13) |
-| FIRESTORE-RULES-DECK-14 | read | 正常系 | [匿名認証による Deck の公開データの取得を許可する](#firestore-rules-deck-14) |
+| FIRESTORE-RULES-DECK-14 | read | 正常系 / 異常系 | [匿名認証では同じ UID の Deck だけを取得できる](#firestore-rules-deck-14) |
 | FIRESTORE-RULES-DECK-15 | read | 異常系 | [未認証による Deck の非公開データの取得を拒否する](#firestore-rules-deck-15) |
-| FIRESTORE-RULES-DECK-16 | read | 正常系 | [未認証による Deck の公開データの取得を許可する](#firestore-rules-deck-16) |
+| FIRESTORE-RULES-DECK-16 | read | 異常系 | [未認証による旧公開フラグ付き Deck の取得を拒否する](#firestore-rules-deck-16) |
 | FIRESTORE-RULES-DECK-17 | write | 異常系 | [未認証による Deck の作成を拒否する](#firestore-rules-deck-17) |
 | FIRESTORE-RULES-DECK-18 | write | 異常系 | [未認証による Deck の更新を拒否する](#firestore-rules-deck-18) |
 | FIRESTORE-RULES-DECK-19 | write | 異常系 | [未認証による Deck の物理削除を拒否する](#firestore-rules-deck-19) |
@@ -37,27 +37,29 @@
 | FIRESTORE-RULES-DECK-25 | write | 正常系 | [本人の論理削除と削除状態を保つ更新を許可する](#firestore-rules-deck-25) |
 | FIRESTORE-RULES-DECK-26 | write | 異常系 | [削除済み Deck の復活を拒否する](#firestore-rules-deck-26) |
 | FIRESTORE-RULES-DECK-27 | write | 異常系 | [Deck の書き込みにサーバー時刻を要求する](#firestore-rules-deck-27) |
+| FIRESTORE-RULES-DECK-28 | write | 異常系 | [`isPublic` を含む Deck の作成を拒否する](#firestore-rules-deck-28) |
+| FIRESTORE-RULES-DECK-29 | write | 正常系 / 異常系 | [旧 `isPublic` は変更せず残すか削除する更新だけを許可する](#firestore-rules-deck-29) |
 
 <a id="firestore-rules-deck-01"></a>
 
-### FIRESTORE-RULES-DECK-01 削除済みの公開 Deck を第三者が取得できない
+### FIRESTORE-RULES-DECK-01 旧公開フラグを持つ Deck を第三者が取得できない
 
 カテゴリ: `read`
 
-区分: 正常系 / 異常系
+区分: 異常系
 
 Given:
 
-- 所有者 `owner` の公開 Deck `deleted` は deletedAt `1000`、公開 Deck `active` は deletedAt `null` である。
-- 他ユーザー・匿名認証・未認証の3通りで検証する。
+- 所有者 `owner` の Deck `deleted`（deletedAt `1000`）と `active`（deletedAt `null`）に、旧データとして `isPublic: true` が残っている。
+- 所有者と異なる UID の他ユーザー（非匿名認証）・匿名認証・未認証の3通りで検証する。
 
 When:
 
-- 削除済み Deck と未削除の公開 Deck を個別に get する。
+- 削除済み Deck と未削除 Deck を個別に get する。
 
 Then:
 
-- 削除済み Deck の読取は拒否され、未削除の公開 Deck の読取だけが許可される。
+- どちらの読取も拒否される。Deck の読取は所有者 UID に限られ、旧 `isPublic` は権限を与えない。
 
 この拒否は第三者からのアクセス制御であり、document の物理削除を意味しない。
 
@@ -168,16 +170,16 @@ Then:
 
 <a id="firestore-rules-deck-07"></a>
 
-### FIRESTORE-RULES-DECK-07 他ユーザーによる Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-07 他ユーザーによる旧公開フラグ付き Deck の取得を拒否する
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- UID `uid` の Deck に `isPublic: true` を保存する。
+- UID `uid` の Deck に旧データとして `isPublic: true` を保存する。
 
 When:
 
@@ -185,7 +187,7 @@ When:
 
 Then:
 
-- 公開データの取得が許可される。
+- 取得が拒否される。
 
 <a id="firestore-rules-deck-08"></a>
 
@@ -315,24 +317,25 @@ Then:
 
 <a id="firestore-rules-deck-14"></a>
 
-### FIRESTORE-RULES-DECK-14 匿名認証による Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-14 匿名認証では同じ UID の Deck だけを取得できる
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 正常系 / 異常系
 
 Given:
 
 - 匿名認証の UID `uid` で操作する。
-- 別 UID `another-user` の Deck に `isPublic: true` を事前保存する。
+- UID `uid` の Deck と、別 UID `another-user` の旧データ `isPublic: true` を持つ Deck を事前保存する。
 
 When:
 
-- 公開 Deck を `getDoc` で取得する。
+- 2つの Deck を個別に `getDoc` で取得する。
 
 Then:
 
-- Deck の取得が許可される。
+- 同じ UID の Deck の取得は許可される。Deck の読取は認証 provider ではなく所有者 UID の一致で判定する。
+- 別 UID の Deck の取得は拒否される。
 
 <a id="firestore-rules-deck-15"></a>
 
@@ -357,16 +360,16 @@ Then:
 
 <a id="firestore-rules-deck-16"></a>
 
-### FIRESTORE-RULES-DECK-16 未認証による Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-16 未認証による旧公開フラグ付き Deck の取得を拒否する
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - 認証情報を持たない SDK context で操作する。
-- UID `uid` の Deck に `isPublic: true` を保存する。
+- UID `uid` の Deck に旧データとして `isPublic: true` を保存する。
 
 When:
 
@@ -374,7 +377,7 @@ When:
 
 Then:
 
-- 公開データの取得が許可される。
+- 取得が拒否される。
 
 <a id="firestore-rules-deck-17"></a>
 
@@ -611,3 +614,50 @@ When:
 Then:
 
 - 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。本文編集にも同じ制約が適用される。
+
+<a id="firestore-rules-deck-28"></a>
+
+### FIRESTORE-RULES-DECK-28 `isPublic` を含む Deck の作成を拒否する
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- 非匿名認証の UID `uid` で操作する。
+
+When:
+
+- `uid: "uid"` と `isPublic: false` を含む Deck を serverTimestamp 付きで作成する。
+
+Then:
+
+- 作成が拒否される。新しい Deck は `isPublic` を持たない。
+
+<a id="firestore-rules-deck-29"></a>
+
+### FIRESTORE-RULES-DECK-29 旧 `isPublic` は変更せず残すか削除する更新だけを許可する
+
+カテゴリ: `write`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- 非匿名認証の UID `uid` で操作する。
+- 本人の未削除 Deck を、`isPublic` なし・`isPublic: false`・`isPublic: true` のいずれかで事前保存する。
+
+When:
+
+- 行ごとに次の更新を serverTimestamp 付きで行う。
+  - `isPublic` なしの Deck に `isPublic: false` を追加する。
+  - `isPublic: false` を `true` に変更する。
+  - `isPublic: true` を `false` に変更する。
+  - `isPublic: true` を残したまま name だけを更新する。
+  - `isPublic: true` を削除する。
+
+Then:
+
+- 追加と値の変更は拒否される。
+- 旧 field を変更しない name の更新と、旧 field の削除は許可される。

@@ -33,7 +33,6 @@
 
 省略 field は次の値で正規化する。
 
-- `isPublic: false`
 - `studyFilter: { selectedTags: [], tagAndFilter: false }`
 - `category: ""`
 - `convertToBr: false`
