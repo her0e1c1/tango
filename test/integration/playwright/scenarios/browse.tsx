@@ -5,7 +5,6 @@ import { calculateFsrsState, getCards } from "@/entities/card";
 import { getDecks } from "@/entities/deck";
 import { getPreferences, toggleViewMode } from "@/entities/preference";
 import { getStudySession } from "@/entities/study-session";
-import { TagFilter } from "@/features/deck-filter/ui/TagFilter";
 import { DeckFilterForm } from "@/features/deck-filter/ui/DeckFilterForm";
 import { CardList } from "@/pages/card-list/ui/CardList";
 import { CardActionsMenu } from "@/pages/card-list/ui/CardActionsMenu";
@@ -147,15 +146,15 @@ function ComponentFilter({ variant }: { variant: string }) {
   const [tags, setTags] = useState(selected);
   const [matchAll, setMatchAll] = useState(variant === "empty-all" || variant === "many");
   return (
-    <TagFilter
+    <DeckFilterForm
       tags={options}
       selectedTags={tags}
-      matchAll={matchAll}
-      onSelectedTagsChange={(value) => {
+      tagAndFilter={matchAll}
+      setSelectedTags={(value) => {
         record("tags", value);
         setTags(value);
       }}
-      onMatchAllChange={(value) => {
+      setTagAndFilter={(value) => {
         record("matchAll", value);
         setMatchAll(value);
       }}

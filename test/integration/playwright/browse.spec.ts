@@ -805,7 +805,7 @@ test("PLAYWRIGHT-DECK-FILTER-01 reports the cleared form value", async ({ page }
 test("PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 preserves component callbacks for selecting, Any/All and clearing", async ({
   page,
 }) => {
-  await test.step("Given: two options and Any are selected in the real TagFilter", () =>
+  await test.step("Given: two options and Any are selected in the real DeckFilterForm", () =>
     start(page, "filter-component:selection"));
   await test.step("When: one is selected", () =>
     page.getByRole("checkbox", { name: "one", exact: true }).locator("..").click());
@@ -953,7 +953,7 @@ test("PLAYWRIGHT-DECK-FILTER-13 keeps all 120 selected component options in an a
   page,
 }) => {
   await test.step("Given: 120 selected choices", () => start(page, "filter-component:many"));
-  await test.step("When: the real TagFilter renders", async () => {});
+  await test.step("When: the real DeckFilterForm renders", async () => {});
   await test.step("Then: all selected values and count remain without disclosure in an auto-scroll region", async () => {
     await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(120);
     await expect(page.getByText("120 selected", { exact: true })).toBeVisible();

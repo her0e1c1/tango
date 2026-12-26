@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next";
 import type * as React from "react";
 import { AiOutlineArrowLeft, AiOutlineDown } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
@@ -32,20 +31,6 @@ type DeckFormProps = DeckCreateFormProps | DeckEditFormProps;
 
 const formatDate = (timestamp: number, locale: string): string => new Date(timestamp).toLocaleDateString(locale);
 
-interface DeckFormPresentation {
-  isSaving: boolean;
-  title: string;
-}
-
-const getDeckFormPresentation = (
-  props: DeckFormProps,
-  formIsSubmitting: boolean,
-  t: TFunction
-): DeckFormPresentation => ({
-  isSaving: formIsSubmitting,
-  title: props.mode === "create" ? t("deckForm.create.title") : props.deckName,
-});
-
 const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -76,25 +61,26 @@ const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
 
 export const DeckForm: React.FC<DeckFormProps> = (props) => {
   const { t } = useTranslation();
-  const formState = useFormState({ control: props.form.control });
-  const presentation = getDeckFormPresentation(props, formState.isSubmitting, t);
+  const { isSubmitting } = useFormState({ control: props.form.control });
 
   return (
     <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface shadow-surface">
       <header className="flex items-center gap-3 rounded-t-surface border-b border-border bg-canvas px-4 py-4 md:px-6">
         <button
           type="button"
-          disabled={presentation.isSaving}
+          disabled={isSubmitting}
           aria-label={t("deckForm.back")}
           className="flex size-touch shrink-0 items-center justify-center rounded-control border border-border bg-surface text-ink hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
           onClick={props.onCancel}
         >
           <AiOutlineArrowLeft aria-hidden="true" />
         </button>
-        <h1 className="line-clamp-2 min-w-0 break-words text-lg font-semibold text-ink">{presentation.title}</h1>
+        <h1 className="line-clamp-2 min-w-0 break-words text-lg font-semibold text-ink">
+          {props.mode === "create" ? t("deckForm.create.title") : props.deckName}
+        </h1>
       </header>
       <form noValidate onSubmit={(event) => void props.onSubmit(event)} onKeyDown={submitOnShortcut}>
-        <fieldset className="min-w-0 space-y-7 p-5 md:p-6" disabled={presentation.isSaving}>
+        <fieldset className="min-w-0 space-y-7 p-5 md:p-6" disabled={isSubmitting}>
           <DeckBasicFields categories={props.categories} form={props.form} />
           {props.mode === "edit" ? <DeckInformation deckInfo={props.deckInfo} /> : null}
         </fieldset>
@@ -104,14 +90,14 @@ export const DeckForm: React.FC<DeckFormProps> = (props) => {
             variant="primary"
             type="submit"
             disabled={Boolean(props.saveDisabled)}
-            loading={presentation.isSaving}
+            loading={isSubmitting}
             keyShortcuts={submitShortcutKeys}
             title={t("button.submitShortcut")}
           >
             {t(
               props.mode === "create"
                 ? "deckForm.actions.create"
-                : presentation.isSaving
+                : isSubmitting
                   ? "deckForm.actions.saving"
                   : "deckForm.actions.save"
             )}
