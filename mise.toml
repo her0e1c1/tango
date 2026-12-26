@@ -56,6 +56,10 @@ file = "scripts/ci-setup.sh"
 [tasks.setup-github-oidc]
 file = "scripts/setup-github-oidc.sh"
 
+[tasks.check-study-sessions]
+description = "Count production studySession documents that the update Rules would reject (read-only)"
+run = 'ACCESS_TOKEN="$(gcloud auth print-access-token)" node scripts/check-study-sessions.ts'
+
 [tasks.init]
 alias = "i"
 depends = ["init-deps"]

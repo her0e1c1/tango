@@ -19,7 +19,7 @@ import { afterAll, onTestFinished, describe, expect, it, vi } from "vitest";
 import { subscribeStudyHistory, subscribeStudySessions, type StudyHistoryRecord } from "@/entities/study-session";
 import { subscribeStudyAnswerHistory, writeStudyAnswer, type StudyAnswerHistory } from "@/entities/study-answer";
 import { auth } from "@/shared/firebase";
-import { testDb } from "@/test/initializeTestFirestore";
+import { seedWithoutRules, testDb } from "@/test/initializeTestFirestore";
 
 vi.mock("@/shared/firebase", async () => ({
   db: (await import("@/test/initializeTestFirestore")).testDb,
@@ -216,7 +216,6 @@ describe("Bounded answer history", () => {
       ["e", "good", from, `${deckId}-other`],
       ["f", "good", from - 1, deckId],
       ["g", "good", from + 1, deckId],
-      ["h", "invalid", from, deckId],
     ] as const) {
       const timestamp = Timestamp.fromMillis(time);
       batch.set(doc(testDb, "studyAnswer", `${prefix}-${id}`), {
@@ -231,6 +230,16 @@ describe("Bounded answer history", () => {
       });
     }
     await batch.commit();
+    await seedWithoutRules("studyAnswer", `${prefix}-h`, {
+      uid: "uid",
+      deckId,
+      sessionId: "session",
+      cardId: "card",
+      answer: { type: "rating", rating: "invalid" },
+      answeredAt: Timestamp.fromMillis(from),
+      createdAt: Timestamp.fromMillis(from),
+      updatedAt: serverTimestamp(),
+    });
     const input = { uid: "uid", from, to: from + 1, deckId, limit: 10 };
     // When: Read answer history from the prepared server fixtures.
     const online = await readAnswerHistory(input);
