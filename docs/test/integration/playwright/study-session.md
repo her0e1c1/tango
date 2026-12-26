@@ -85,6 +85,7 @@
 | PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
 | PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
 | PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [戻るボタンの表示を切り替える](#playwright-study-session-61) |
+| PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [進捗スライダーを矢印キーで続けて動かしても Card を評価しない](#playwright-study-session-62) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -1692,3 +1693,27 @@ Then:
 - 「…」を開いている間、戻るボタンは同じ左上の位置で表示切り替えとして表示され、押された状態が現在の表示設定を示す。
 - OFF にして「…」を閉じると戻るボタンは表示されず、「…」は表示されたままである。
 - ON に戻すと戻るボタンは元の左上の位置に表示され、選択するとデッキ一覧へ戻る。
+
+<a id="playwright-study-session-62"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-62 進捗スライダーを矢印キーで続けて動かしても Card を評価しない
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 学習画面で未評価の Card 3枚のうち1枚目の表面を表示し、右方向は Good に割り当てている。
+- 進捗スライダーにフォーカスがあり、位置の保存は完了を保留している。
+
+When:
+
+- 右矢印キーを押し、位置の保存中にもう一度押す。
+- 保留していた保存を完了してから、右矢印キーをもう一度押し、その保存も完了する。
+
+Then:
+
+- 保存中もフォーカスはスライダーに残る。スライダーは操作できない状態として伝わり、保存中の入力では位置を変えない。
+- 保存の完了後に押したキーでは位置だけが一つ進み、3枚目の Card を表示する。フォーカスはスライダーに残る。
+- 回答を追加せず、どの Card の記憶状態も変えない。
