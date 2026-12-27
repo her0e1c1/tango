@@ -2,23 +2,23 @@
 
 ## 目的
 
-Deck の作成・編集・削除を再読み込み後も確認し、保存拒否から重複や他の教材の損失なく再試行できることを確認する。
+Check creating, editing and deleting decks and the visibility of their cards.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| DECK-MANAGEMENT-05 | write | 正常系 | [ログイン中に空の Deck を作成して再読み込み後も確認できる](#deck-management-05) |
-| DECK-MANAGEMENT-07 | write | 正常系 | [匿名で空の Deck を作成して再読み込み後も確認できる](#deck-management-07) |
-| DECK-MANAGEMENT-01 | write | 正常系 | [Deck 編集内容を保存して再読み込み後も確認できる](#deck-management-01) |
-| DECK-MANAGEMENT-02 | batch | 正常系 | [Deck と関連データをまとめて削除できる](#deck-management-02) |
-| DECK-MANAGEMENT-08 | batch | 正常系 | [匿名で削除した Deck が直後の再読み込み後も表示されない](#deck-management-08) |
-| DECK-MANAGEMENT-06 | write | 異常系 | [ログイン中の Deck 作成拒否を反映できる](#deck-management-06) |
-| DECK-MANAGEMENT-04 | batch | 異常系 | [Deck の削除失敗後に再試行できる](#deck-management-04) |
+| DECK-MANAGEMENT-05 | write | 正常系 | [Creates one empty remote Deck without a local duplicate](#deck-management-05) |
+| DECK-MANAGEMENT-07 | write | 正常系 | [Creates one empty local-only Deck without a remote duplicate](#deck-management-07) |
+| DECK-MANAGEMENT-01 | write | 正常系 | [Persists edited fields across reload without changing legacy settings](#deck-management-01) |
+| DECK-MANAGEMENT-02 | batch | 正常系 | [Deletes one Deck and preserves unrelated Deck data](#deck-management-02) |
+| DECK-MANAGEMENT-08 | batch | 正常系 | [Keeps an anonymous Deck deleted across an immediate reload](#deck-management-08) |
+| DECK-MANAGEMENT-06 | write | 異常系 | [Rolls back a rejected remote create without locking the form](#deck-management-06) |
+| DECK-MANAGEMENT-04 | batch | 異常系 | [Retries the same Deck deletion after Firestore rollback](#deck-management-04) |
 
 <a id="deck-management-05"></a>
 
-### DECK-MANAGEMENT-05 ログイン中に空の Deck を作成して再読み込み後も確認できる
+### DECK-MANAGEMENT-05 Creates one empty remote Deck without a local duplicate
 
 カテゴリ: `write`
 
@@ -27,22 +27,43 @@ Deck の作成・編集・削除を再読み込み後も確認し、保存拒否
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- Google アカウントにログインしている。
-- 作成対象の Deck はまだ存在しない。
+- A linked account ready to create a deck
 
 When:
 
-- Deck の作成画面で name、category を入力し、保存した後、Deck 一覧を再読み込みする。
+- Enter a new deck name and category
 
 Then:
 
-- 作成成功が通知され、再読み込み後も空の Deck が一覧に一つだけ表示される。
-- 編集画面でも入力した name、category を確認できる。作成・編集画面に改行変換の操作・説明は表示されず、新規 Deck の旧改行変換値は既定の `false` になる。
-- 同期後も同じアカウントの Deck として利用でき、再読み込みや同期によって複製が増えない。
+- Legacy settings are not offered
+
+When:
+
+- Create the remote deck
+
+Then:
+
+- An empty deck opens with creation feedback
+
+When:
+
+- Return home and reload
+
+Then:
+
+- Exactly one empty deck is saved with the requested category
+
+When:
+
+- Reopen the created deck editor
+
+Then:
+
+- Its saved name and category are restored
 
 <a id="deck-management-07"></a>
 
-### DECK-MANAGEMENT-07 匿名で空の Deck を作成して再読み込み後も確認できる
+### DECK-MANAGEMENT-07 Creates one empty local-only Deck without a remote duplicate
 
 カテゴリ: `write`
 
@@ -51,24 +72,43 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名で利用している。
-- 作成対象の Deck はまだ存在しない。
+- An anonymous account ready to create a deck
 
 When:
 
-- Deck の作成画面で name と category を入力し、保存した後、Deck 一覧を再読み込みする。
+- Enter a new deck name and category
 
 Then:
 
-- 作成画面に保存先の選択肢はない。
-- サーバー応答を待たずに作成を完了できる。
-- Deck の作成成功が通知される。
-- 同じブラウザーで再読み込みしても、空の Deck が一覧に一つだけ表示される。
-- 作成した Deck はこのブラウザーだけで利用でき、クラウドには追加されない。
+- No per-deck storage mode is offered
+
+When:
+
+- Create the local deck
+
+Then:
+
+- One empty deck opens with creation feedback
+
+When:
+
+- Return home and reload
+
+Then:
+
+- The empty deck appears once
+
+When:
+
+- Open the created deck
+
+Then:
+
+- It stays empty without a remote duplicate
 
 <a id="deck-management-01"></a>
 
-### DECK-MANAGEMENT-01 Deck 編集内容を保存して再読み込み後も確認できる
+### DECK-MANAGEMENT-01 Persists edited fields across reload without changing legacy settings
 
 カテゴリ: `write`
 
@@ -77,21 +117,35 @@ Then:
 Given:
 
 - Fixture: [`remote-deck-with-cards`](./fixture/remote-deck-with-cards.yaml)
-- 認証済みユーザーが所有する編集対象の Deck が存在する。旧改行変換値が保存されている。
+- A saved deck with legacy settings and cards
 
 When:
 
-- 対象 Deck の name、category を変更して保存し、画面を再読み込みして編集画面を再度開く。
+- Edit its name and category
 
 Then:
 
-- Deck の更新成功が通知される。
-- 編集画面に変更後の name、category が表示される。改行変換の操作・説明と空の詳細設定欄は表示されない。
-- 保存済みの旧改行変換値と Card 本文は変更されない。
+- Legacy settings are not offered for editing
+
+When:
+
+- Save the deck changes
+
+Then:
+
+- Updated-deck feedback appears on the deck list
+
+When:
+
+- Reload and reopen the deck editor
+
+Then:
+
+- Edited fields persist while legacy settings and cards stay intact
 
 <a id="deck-management-02"></a>
 
-### DECK-MANAGEMENT-02 Deck と関連データをまとめて削除できる
+### DECK-MANAGEMENT-02 Deletes one Deck and preserves unrelated Deck data
 
 カテゴリ: `batch`
 
@@ -100,25 +154,43 @@ Then:
 Given:
 
 - Fixture: [`multi-study-sessions`](./fixture/multi-study-sessions.yaml)
-- 所有する Deck に複数の Card と再開可能な学習 session がある。
-- 同じユーザーが別の Deck、Card、学習 session も所有している。
-- Deck の削除と学習 session 終了の後処理が成功できる。
+- Two decks with independent cards and study sessions
 
 When:
 
-- Deck 一覧から対象 Deck の削除を確定し、画面を再読み込みする。
+- Confirm deletion of the first deck
 
 Then:
 
-- Deck の保存成功で削除成功が通知され、操作待ちが解除される。
-- Deck 一覧に対象 Deck が表示されない。
-- 対象 Deck のすべての Card を表示・操作できなくなる。削除前にこのブラウザーで開いたことがない Card も対象となる。
-- 対象 Deck の学習 session を再開できない。
-- 別の Deck と Card は変わらず、学習 session も再開できる。
+- The delete dialog closes with success feedback
+
+When:
+
+- Reload the deck list
+
+Then:
+
+- The deleted deck remains absent
+
+When:
+
+- Open its old deck route
+
+Then:
+
+- The deleted deck cannot be opened
+
+When:
+
+- Return to the deck list
+
+Then:
+
+- The other deck, cards and session remain available
 
 <a id="deck-management-08"></a>
 
-### DECK-MANAGEMENT-08 匿名で削除した Deck が直後の再読み込み後も表示されない
+### DECK-MANAGEMENT-08 Keeps an anonymous Deck deleted across an immediate reload
 
 カテゴリ: `batch`
 
@@ -127,20 +199,19 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名で利用している。
-- このブラウザーで作成した Deck がある。
+- An anonymous account with a deck created in this browser
 
 When:
 
-- Deck 一覧から対象 Deck の削除を確定し、削除成功の通知が表示されたら直ちに画面を再読み込みする。
+- Delete the deck and reload as soon as success is reported
 
 Then:
 
-- 再読み込み後も Deck 一覧に対象 Deck が表示されない。
+- The deck stays deleted
 
 <a id="deck-management-06"></a>
 
-### DECK-MANAGEMENT-06 ログイン中の Deck 作成拒否を反映できる
+### DECK-MANAGEMENT-06 Rolls back a rejected remote create without locking the form
 
 カテゴリ: `write`
 
@@ -149,22 +220,43 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- Google アカウントにログインしている。
-- Deck の作成がローカル反映後にクラウドへの同期で拒否される。
+- A linked account ready for a rejected deck creation
 
 When:
 
-- Deck の作成画面で name、category を入力し、保存する。
+- Enter the new deck details with a write failure prepared
 
 Then:
 
-- サーバーの保存結果を待ち、拒否されると入力を保持して失敗を通知する。
-- 拒否された Deck は利用可能な Deck として一覧に残らない。
-- 操作していないのに新しい Deck が繰り返し作成されない。
+- Legacy settings remain unavailable
+
+When:
+
+- Submit deck creation
+
+Then:
+
+- The injected write rejection completes
+
+When:
+
+- Remove the injected fault
+
+Then:
+
+- No matching remote deck was created
+
+When:
+
+- Return to the deck list
+
+Then:
+
+- No failed deck creation is shown
 
 <a id="deck-management-04"></a>
 
-### DECK-MANAGEMENT-04 Deck の削除失敗後に再試行できる
+### DECK-MANAGEMENT-04 Retries the same Deck deletion after Firestore rollback
 
 カテゴリ: `batch`
 
@@ -173,17 +265,36 @@ Then:
 Given:
 
 - Fixture: [`study-session-middle`](./fixture/study-session-middle.yaml)
-- 所有する Deck に Card と再開可能な学習 session がある。
-- 最初の削除がクラウドから拒否され、Firestore の rollback 後に対象 Deck、Card、学習 session を再び利用でき、削除ダイアログは閉じている。
-- 次の削除は成功できる。
+- A deck deletion dialog with an injected write failure
 
 When:
 
-- 対象 Deck の削除ダイアログを開き直して再試行する。
+- Confirm deck deletion
 
 Then:
 
-- 削除ダイアログが閉じる。
-- Deck の削除成功が通知される。
-- Deck 一覧に対象 Deck が表示されない。
-- 対象 Deck の Card を利用できず、学習 session も再開できない。
+- The injected rejection completes after the dialog closes
+
+When:
+
+- Remove the fault and retry deletion of the same deck
+
+Then:
+
+- Deletion succeeds with no error
+
+When:
+
+- Open the deleted deck route
+
+Then:
+
+- The deck is unavailable
+
+When:
+
+- Return to the deck list
+
+Then:
+
+- The deleted session cannot be continued

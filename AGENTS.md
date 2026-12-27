@@ -67,6 +67,7 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 ## Testing
 
 - Keep specification case IDs in implementation titles and update those references when cases are moved or renumbered.
+- Test titles, English phase descriptions, and adjacent metadata own the generated test specifications. Follow [the generation workflow](README.md#generated-test-specifications), run `npm run generate:test-specs` after changes, and commit the generated files with the tests. Preserve the existing document groups and full observable contracts.
 - Do not add tests for non-application code. Assert observable behavior through the tested level's public boundary, not implementation details.
 - Design production interfaces for production requirements. Do not add or change parameters, dependency objects, callbacks, factories, optional overrides, or exports solely for tests or mocks; use test-side module mocks or spies instead.
 
@@ -82,13 +83,13 @@ Delegate independent reviews of the same commit to three reviewers: [simplicity]
 
 - Keep persistence, subscription, and security-rule tests under `test/integration/firestore`, based on contracts in `docs/test/integration/firestore`. Keep browser-facing user flows in E2E tests.
 - Each `it` or `it.each` title must include its specification ID. Update title references when specification IDs change. Parameterized rows may share an ID when their inputs and expected results are documented.
-- Update the corresponding specification when adding or changing a test, including regressions. Do not mock the Firestore boundary being verified. Distinguish Adapter validation from Rules authorization.
+- Update the test descriptions and metadata and regenerate the corresponding specification when adding or changing a test, including regressions. Do not mock the Firestore boundary being verified. Distinguish Adapter validation from Rules authorization.
 
 ### Playwright Store Integration Tests
 
 - Verify UI and application contracts from `docs/test/integration/playwright` in `test/integration/playwright`. Start from prepared real application stores and exercise real Pages, models, actions, forms, routing, and notifications without connecting to Firestore.
 - Use the existing Playwright runner and a test-only Vite entry. Keep setup and external I/O substitutes on the test side; do not add production interfaces solely for tests or replace the Page, model, action, or state transition under test.
-- Begin each test title with its specification ID. Parameterized tests may share an ID when the complete input and result matrix is documented. Update the corresponding specification when changing a test.
+- Begin each test title with its specification ID. Parameterized tests may share an ID when the complete input and result matrix is documented. Update its descriptions and metadata and regenerate the corresponding specification when changing a test.
 - A controlled I/O success or prepared store update does not prove real persistence, subscriptions, reconnection, or backend authorization. Verify those contracts with the existing Firestore integration layer and user-facing E2E journeys.
 - Keep Storybook for visual stories and documentation. `npm run test:storybook` checks every story for render errors, accessibility violations, and horizontal overflow; put other executable UI contracts in Playwright, and preserve visual-state setup when removing assertions.
 

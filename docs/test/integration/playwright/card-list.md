@@ -1,100 +1,100 @@
-# Card 一覧画面 Playwright 結合テスト仕様書
+# Card List Playwright Integration テスト仕様書
 
 ## 目的
 
-Card 一覧画面を入口とした Playwright テストで、対象 Deck の一覧、閲覧フィルター、タグ、一行ごとの操作と空状態を確認する。学習条件とは別の閲覧条件を扱う。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-CARD-LIST-01 | interaction | 正常系 | [Deck 名を確かめて一度の操作で Card 作成画面を開く](#playwright-card-list-01) |
-| PLAYWRIGHT-CARD-LIST-54 | render | 正常系 | [文字を200%にしても Deck 名と Card の追加操作を読める](#playwright-card-list-54) |
-| PLAYWRIGHT-CARD-LIST-02 | render | 正常系 | [Card 未作成の空状態を表示する](#playwright-card-list-02) |
-| PLAYWRIGHT-CARD-LIST-03 | render | 正常系 | [フィルターによる0件状態を表示する](#playwright-card-list-03) |
-| PLAYWRIGHT-CARD-LIST-55 | render | 正常系 | [保存済みフィルターで表示中の Card 件数を Deck 名の下に表示する](#playwright-card-list-55) |
-| PLAYWRIGHT-CARD-LIST-57 | render | 正常系 | [スマートフォンで並び順・タグ・追加を1行に並べる](#playwright-card-list-57) |
-| PLAYWRIGHT-CARD-LIST-58 | render | 正常系 | [長い表面を2行まで表示する](#playwright-card-list-58) |
-| PLAYWRIGHT-CARD-LIST-04 | render | 正常系 | [学習の復習期限で閲覧を0件にしない](#playwright-card-list-04) |
-| PLAYWRIGHT-CARD-LIST-05 | interaction | 正常系 | [選んだ Card を閲覧する](#playwright-card-list-05) |
-| PLAYWRIGHT-CARD-LIST-06 | interaction | 正常系 | [選択タグを解除して一覧を更新する](#playwright-card-list-06) |
-| PLAYWRIGHT-CARD-LIST-07 | interaction | 正常系 | [Card の拡大表示を閉じる](#playwright-card-list-07) |
-| PLAYWRIGHT-CARD-LIST-08 | interaction | 正常系 | [標準順に戻す](#playwright-card-list-08) |
-| PLAYWRIGHT-CARD-LIST-09 | interaction | 正常系 | [メニューから Card を編集する](#playwright-card-list-09) |
-| PLAYWRIGHT-CARD-LIST-10 | render | 正常系 | [空の理由を断定できない間は誤案内しない](#playwright-card-list-10) |
-| PLAYWRIGHT-CARD-LIST-11 | render | 正常系 | [長い選択タグの名前を確認できる](#playwright-card-list-11) |
-| PLAYWRIGHT-CARD-LIST-12 | interaction | 正常系 | [タグ解除後に残るタグへフォーカスを移す](#playwright-card-list-12) |
-| PLAYWRIGHT-CARD-LIST-13 | interaction | 正常系 | [最後のタグ解除後はフィルターへ戻る](#playwright-card-list-13) |
-| PLAYWRIGHT-CARD-LIST-14 | interaction | 正常系 | [Tab 移動だけでは選択を変えない](#playwright-card-list-14) |
-| PLAYWRIGHT-CARD-LIST-15 | interaction | 正常系 | [メニューを一つに保ち対象の削除で閉じる](#playwright-card-list-15) |
-| PLAYWRIGHT-CARD-LIST-16 | interaction | 正常系 | [並べ替え後も選んだ Card を操作する](#playwright-card-list-16) |
-| PLAYWRIGHT-CARD-LIST-17 | interaction | 正常系 | [空状態から Card 作成を始める](#playwright-card-list-17) |
-| PLAYWRIGHT-CARD-LIST-18 | interaction | 正常系 | [0件状態からフィルターを解除する](#playwright-card-list-18) |
-| PLAYWRIGHT-CARD-LIST-19 | interaction | 正常系 | [行の編集操作で対象を取り違えない](#playwright-card-list-19) |
-| PLAYWRIGHT-CARD-LIST-20 | render | 正常系 | [処理中の Card を操作させない](#playwright-card-list-20) |
-| PLAYWRIGHT-CARD-LIST-21 | interaction | 正常系 | [選んだ Card の削除を開始する](#playwright-card-list-21) |
-| PLAYWRIGHT-CARD-LIST-22 | render | 正常系 | [操作不可の Card にメニューを開かない](#playwright-card-list-22) |
-| PLAYWRIGHT-CARD-LIST-23 | interaction | 正常系 | [開いた時点の解答を開き直すまで保持する](#playwright-card-list-23) |
-| PLAYWRIGHT-CARD-LIST-24 | interaction | 正常系 | [起点の Card が消えた後は並び順へ戻る](#playwright-card-list-24) |
-| PLAYWRIGHT-CARD-LIST-25 | interaction | 正常系 | [解答プレビュー中も通知を確認できる](#playwright-card-list-25) |
-| PLAYWRIGHT-DECK-FILTER-01 | interaction | 正常系 | [閲覧タグをまとめて解除する](#playwright-deck-filter-01) |
-| PLAYWRIGHT-DECK-FILTER-02 | interaction | 正常系 | [折りたたまれたタグを表示する](#playwright-deck-filter-02) |
-| PLAYWRIGHT-DECK-FILTER-03 | interaction | 正常系 | [タグ選択を一覧へ反映する](#playwright-deck-filter-03) |
-| PLAYWRIGHT-DECK-FILTER-04 | interaction | 正常系 | [同じタグを重複して表示しない](#playwright-deck-filter-04) |
-| PLAYWRIGHT-DECK-FILTER-05 | interaction | 正常系 | [Any と All で絞り込み結果を変える](#playwright-deck-filter-05) |
-| PLAYWRIGHT-DECK-FILTER-17 | interaction | 正常系 | [選んだ一致条件を選んでいない側から見分けられる](#playwright-deck-filter-17) |
-| PLAYWRIGHT-DECK-FILTER-06 | interaction | 正常系 | [候補から消えた選択タグも解除できる](#playwright-deck-filter-06) |
-| PLAYWRIGHT-DECK-FILTER-07 | interaction | 正常系 | [追加表示したタグをキーボードで選ぶ](#playwright-deck-filter-07) |
-| PLAYWRIGHT-DECK-FILTER-08 | interaction | 正常系 | [解除で隠れるタグからフォーカスを移す](#playwright-deck-filter-08) |
-| PLAYWRIGHT-DECK-FILTER-09 | interaction | 正常系 | [最後の候補外タグを解除する](#playwright-deck-filter-09) |
-| PLAYWRIGHT-DECK-FILTER-10 | interaction | 正常系 | [Clear が無効になる前にフォーカスを移す](#playwright-deck-filter-10) |
-| PLAYWRIGHT-DECK-FILTER-16 | render | 正常系 | [スマートフォンで Clear と一致条件を指で押せる大きさにする](#playwright-deck-filter-16) |
-| PLAYWRIGHT-DECK-FILTER-11 | render | 正常系 | [8件以下では追加表示操作を出さない](#playwright-deck-filter-11) |
-| PLAYWRIGHT-DECK-FILTER-12 | render | 正常系 | [タグ候補がなくても一致条件を保持する](#playwright-deck-filter-12) |
-| PLAYWRIGHT-DECK-FILTER-13 | render | 正常系 | [大量の選択タグをスクロールして確認する](#playwright-deck-filter-13) |
-| PLAYWRIGHT-DECK-FILTER-14 | render | 正常系 | [長い候補タグ名を確認できる](#playwright-deck-filter-14) |
-| PLAYWRIGHT-DECK-FILTER-15 | interaction | 正常系 | [言語が変わってもタグの展開を保つ](#playwright-deck-filter-15) |
-| PLAYWRIGHT-CARD-LIST-26 | interaction | 正常系 | [Card を追加が新しい順に表示できる](#playwright-card-list-26) |
-| PLAYWRIGHT-CARD-LIST-27 | interaction | 正常系 | [Card の表示順を標準へ戻せる](#playwright-card-list-27) |
-| PLAYWRIGHT-CARD-LIST-28 | interaction | 正常系 | [並び替え後も選択した Card のプレビューと行操作を利用できる](#playwright-card-list-28) |
-| PLAYWRIGHT-CARD-LIST-29 | interaction | 正常系 | [別 Card の変更後も行のフォーカスとメニューを維持できる](#playwright-card-list-29) |
-| PLAYWRIGHT-CARD-LIST-30 | interaction | 正常系 | [フィルター保存中も並び替えでき、禁止中の操作は実行できない](#playwright-card-list-30) |
-| PLAYWRIGHT-CARD-LIST-31 | interaction | 正常系 | [画面を離れるか Deck を変更すると並び順が標準に戻る](#playwright-card-list-31) |
-| PLAYWRIGHT-CARD-LIST-32 | interaction | 正常系 | [フィルター保存中に変更しても最後の選択を維持できる](#playwright-card-list-32) |
-| PLAYWRIGHT-CARD-LIST-33 | interaction | 正常系 | [言語やフィルターを変更しても並び順を保持できる](#playwright-card-list-33) |
-| PLAYWRIGHT-CARD-LIST-34 | interaction | 異常系 | [フィルター保存失敗後も選択を維持して次の変更を保存できる](#playwright-card-list-34) |
-| PLAYWRIGHT-CARD-LIST-35 | interaction | 正常系 | [Card の解答プレビューを開ける](#playwright-card-list-35) |
-| PLAYWRIGHT-CARD-LIST-59 | interaction | 正常系 | [Card の表面と裏面を切り替えて片方だけを表示する](#playwright-card-list-59) |
-| PLAYWRIGHT-CARD-LIST-60 | interaction | 正常系 | [解答プレビューから Card を編集する](#playwright-card-list-60) |
-| PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [スマートフォンで短い Card をスクロールなしで読める](#playwright-card-list-61) |
-| PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [解答プレビューを閉じずに前後の Card へ進む](#playwright-card-list-62) |
-| PLAYWRIGHT-CARD-LIST-66 | interaction | 正常系 | [解答プレビューの下端から Card の面を切り替える](#playwright-card-list-66) |
-| PLAYWRIGHT-CARD-LIST-67 | render | 正常系 | [短い裏面を表面と同じ文字の大きさで読める](#playwright-card-list-67) |
-| PLAYWRIGHT-CARD-LIST-63 | render | 正常系 | [解答プレビューで Card のタグをすべて表示する](#playwright-card-list-63) |
-| PLAYWRIGHT-CARD-LIST-65 | interaction | 正常系 | [横向きのスマートフォンで本文とタグを一緒にスクロールする](#playwright-card-list-65) |
-| PLAYWRIGHT-CARD-LIST-64 | interaction | 正常系 | [解答プレビューで Card の学習状態を確かめる](#playwright-card-list-64) |
-| PLAYWRIGHT-CARD-LIST-36 | interaction | 正常系 | [Card の解答プレビューを閉じて一覧へ戻れる](#playwright-card-list-36) |
-| PLAYWRIGHT-CARD-LIST-37 | interaction | 正常系 | [解答の文章を選択できる](#playwright-card-list-37) |
-| PLAYWRIGHT-CARD-LIST-38 | interaction | 正常系 | [解答のリンクと脚注をたどれる](#playwright-card-list-38) |
-| PLAYWRIGHT-CARD-LIST-39 | interaction | 正常系 | [解答の本文をキーボードで縦にスクロールできる](#playwright-card-list-39) |
-| PLAYWRIGHT-CARD-LIST-40 | interaction | 正常系 | [解答のコードをキーボードで横にスクロールできる](#playwright-card-list-40) |
-| PLAYWRIGHT-CARD-LIST-41 | interaction | 正常系 | [解答の数式をキーボードで横にスクロールできる](#playwright-card-list-41) |
-| PLAYWRIGHT-CARD-LIST-42 | render | 正常系 | [Card 一覧に学習情報を表示できる](#playwright-card-list-42) |
-| PLAYWRIGHT-CARD-LIST-43 | interaction | 異常系 | [存在しない Deck から復帰できる](#playwright-card-list-43) |
-| PLAYWRIGHT-CARD-LIST-44 | interaction | 正常系 | [Card の削除を取り消せる](#playwright-card-list-44) |
-| PLAYWRIGHT-CARD-LIST-45 | interaction | 正常系 | [削除成功の応答後に一覧を更新する](#playwright-card-list-45) |
-| PLAYWRIGHT-CARD-LIST-46 | interaction | 異常系 | [削除失敗の応答後に同じ Card を再試行する](#playwright-card-list-46) |
-| PLAYWRIGHT-CARD-LIST-47 | interaction | 異常系 | [読めない Card の件数と結果の回復を表示する](#playwright-card-list-47) |
-| PLAYWRIGHT-CARD-LIST-48 | interaction | 正常系 | [Card 一覧からキーボードで画面を移る](#playwright-card-list-48) |
-| PLAYWRIGHT-CARD-LIST-49 | interaction | 正常系 | [フィルター不一致の0件から条件を確認して変更する](#playwright-card-list-49) |
-| PLAYWRIGHT-CARD-LIST-50 | render | 正常系 | [同じ Deck のタグだけを重複なく候補にする](#playwright-card-list-50) |
-| PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [割り当てがなくなった選択済みタグだけを解除して閲覧する](#playwright-card-list-51) |
-| PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [削除の確認モーダルを画面の中央に表示する](#playwright-card-list-53) |
-| PLAYWRIGHT-CARD-LIST-56 | render | 正常系 | [狭い画面でタグの枠と残り件数を欠けずに表示する](#playwright-card-list-56) |
+| PLAYWRIGHT-CARD-LIST-01 | interaction | 正常系 | [Name the deck and open card creation directly](#playwright-card-list-01) |
+| PLAYWRIGHT-CARD-LIST-54 | render | 正常系 | [Keeps the Deck name whole and Add card reachable at 200% text](#playwright-card-list-54) |
+| PLAYWRIGHT-CARD-LIST-02 | render | 正常系 | [Explains no cards and opens creation](#playwright-card-list-02) |
+| PLAYWRIGHT-CARD-LIST-03 | render | 正常系 | [Distinguishes and clears zero matches](#playwright-card-list-03) |
+| PLAYWRIGHT-CARD-LIST-55 | render | 正常系 | [Counts the shown cards under the Deck name with a saved filter](#playwright-card-list-55) |
+| PLAYWRIGHT-CARD-LIST-57 | render | 正常系 | [Keeps sorting, filtering and adding on one row on a phone](#playwright-card-list-57) |
+| PLAYWRIGHT-CARD-LIST-58 | render | 正常系 | [Shows up to two lines of a long front](#playwright-card-list-58) |
+| PLAYWRIGHT-CARD-LIST-04 | render | 正常系 | [Retains future review cards for browsing](#playwright-card-list-04) |
+| PLAYWRIGHT-CARD-LIST-05 | interaction | 正常系 | [View the chosen card](#playwright-card-list-05) |
+| PLAYWRIGHT-CARD-LIST-06 | interaction | 正常系 | [Removes selected chips with stable focus](#playwright-card-list-06) |
+| PLAYWRIGHT-CARD-LIST-07 | interaction | 正常系 | [Close the enlarged card and restore focus](#playwright-card-list-07) |
+| PLAYWRIGHT-CARD-LIST-08 | interaction | 正常系 | [Restore the default sort order](#playwright-card-list-08) |
+| PLAYWRIGHT-CARD-LIST-09 | interaction | 正常系 | [Edit the correct card through its menu](#playwright-card-list-09) |
+| PLAYWRIGHT-CARD-LIST-10 | render | 正常系 | [Avoid premature empty-state instructions](#playwright-card-list-10) |
+| PLAYWRIGHT-CARD-LIST-11 | render | 正常系 | [Preserves full long tag labels on a narrow viewport](#playwright-card-list-11) |
+| PLAYWRIGHT-CARD-LIST-12 | interaction | 正常系 | [Move focus to a remaining tag after removal](#playwright-card-list-12) |
+| PLAYWRIGHT-CARD-LIST-13 | interaction | 正常系 | [Return focus to Filters when the last tag is removed](#playwright-card-list-13) |
+| PLAYWRIGHT-CARD-LIST-14 | interaction | 正常系 | [Preserve selection during Tab navigation](#playwright-card-list-14) |
+| PLAYWRIGHT-CARD-LIST-15 | interaction | 正常系 | [Closes a removed menu and never reopens it on reinsertion](#playwright-card-list-15) |
+| PLAYWRIGHT-CARD-LIST-16 | interaction | 正常系 | [Preserve the target card when rows move](#playwright-card-list-16) |
+| PLAYWRIGHT-CARD-LIST-17 | interaction | 正常系 | [Start creating a card from the empty list](#playwright-card-list-17) |
+| PLAYWRIGHT-CARD-LIST-18 | interaction | 正常系 | [Clear filters from an empty result](#playwright-card-list-18) |
+| PLAYWRIGHT-CARD-LIST-19 | interaction | 正常系 | [Edit the card belonging to the selected row](#playwright-card-list-19) |
+| PLAYWRIGHT-CARD-LIST-20 | render | 正常系 | [Disables operations until deletion finishes](#playwright-card-list-20) |
+| PLAYWRIGHT-CARD-LIST-21 | interaction | 正常系 | [Request deletion of the selected card](#playwright-card-list-21) |
+| PLAYWRIGHT-CARD-LIST-22 | render | 正常系 | [Keep unavailable row menus closed](#playwright-card-list-22) |
+| PLAYWRIGHT-CARD-LIST-23 | interaction | 正常系 | [Preserves opening snapshot, renderer, scroll, focus and entity state](#playwright-card-list-23) |
+| PLAYWRIGHT-CARD-LIST-24 | interaction | 正常系 | [Restores Sort when the opener disappears](#playwright-card-list-24) |
+| PLAYWRIGHT-CARD-LIST-25 | interaction | 正常系 | [Keeps one notification inside and after the modal](#playwright-card-list-25) |
+| PLAYWRIGHT-DECK-FILTER-01 | interaction | 正常系 | [Clear all browsing tags](#playwright-deck-filter-01) |
+| PLAYWRIGHT-DECK-FILTER-02 | interaction | 正常系 | [Reveal collapsed tag options](#playwright-deck-filter-02) |
+| PLAYWRIGHT-DECK-FILTER-03 | interaction | 正常系 | [Apply tag choices to visible rows](#playwright-deck-filter-03) |
+| PLAYWRIGHT-DECK-FILTER-04 | interaction | 正常系 | [Deduplicate tag names](#playwright-deck-filter-04) |
+| PLAYWRIGHT-DECK-FILTER-05 | interaction | 正常系 | [Switch between Any and All matching](#playwright-deck-filter-05) |
+| PLAYWRIGHT-DECK-FILTER-17 | interaction | 正常系 | [Distinguish the active match mode](#playwright-deck-filter-17) |
+| PLAYWRIGHT-DECK-FILTER-06 | interaction | 正常系 | [Allow removal of a tag no longer offered](#playwright-deck-filter-06) |
+| PLAYWRIGHT-DECK-FILTER-07 | interaction | 正常系 | [Select expanded tags by keyboard](#playwright-deck-filter-07) |
+| PLAYWRIGHT-DECK-FILTER-08 | interaction | 正常系 | [Move focus before a deselected tag collapses](#playwright-deck-filter-08) |
+| PLAYWRIGHT-DECK-FILTER-09 | interaction | 正常系 | [Clear the last unavailable tag](#playwright-deck-filter-09) |
+| PLAYWRIGHT-DECK-FILTER-10 | interaction | 正常系 | [Move focus before disabling Clear](#playwright-deck-filter-10) |
+| PLAYWRIGHT-DECK-FILTER-16 | render | 正常系 | [Gives the enabled Clear button and the Any and All choices the touch size](#playwright-deck-filter-16) |
+| PLAYWRIGHT-DECK-FILTER-11 | render | 正常系 | [Omit expansion for eight or fewer choices](#playwright-deck-filter-11) |
+| PLAYWRIGHT-DECK-FILTER-12 | render | 正常系 | [Preserve matching mode with no available tags](#playwright-deck-filter-12) |
+| PLAYWRIGHT-DECK-FILTER-13 | render | 正常系 | [Scroll through a large selection of tags](#playwright-deck-filter-13) |
+| PLAYWRIGHT-DECK-FILTER-14 | render | 正常系 | [Show full long tag names on narrow screens](#playwright-deck-filter-14) |
+| PLAYWRIGHT-DECK-FILTER-15 | interaction | 正常系 | [Preserve expansion across language changes](#playwright-deck-filter-15) |
+| PLAYWRIGHT-CARD-LIST-26 | interaction | 正常系 | [Sort by most recently added](#playwright-card-list-26) |
+| PLAYWRIGHT-CARD-LIST-27 | interaction | 正常系 | [Switch back to the standard order](#playwright-card-list-27) |
+| PLAYWRIGHT-CARD-LIST-28 | interaction | 正常系 | [Keep previews and row actions attached to the sorted card](#playwright-card-list-28) |
+| PLAYWRIGHT-CARD-LIST-29 | interaction | 正常系 | [Preserve the focused menu when another card changes](#playwright-card-list-29) |
+| PLAYWRIGHT-CARD-LIST-30 | interaction | 正常系 | [Filter persistence leaves sorting available while row deletion stays guarded](#playwright-card-list-30) |
+| PLAYWRIGHT-CARD-LIST-31 | interaction | 正常系 | [Reset sorting on departure or deck change](#playwright-card-list-31) |
+| PLAYWRIGHT-CARD-LIST-32 | interaction | 正常系 | [Filter changes retain the latest choice after pending save failure=false](#playwright-card-list-32) |
+| PLAYWRIGHT-CARD-LIST-33 | interaction | 正常系 | [Language and zero-result filters preserve the selected sort order](#playwright-card-list-33) |
+| PLAYWRIGHT-CARD-LIST-34 | interaction | 異常系 | [Filter changes retain the latest choice after pending save failure=true](#playwright-card-list-34) |
+| PLAYWRIGHT-CARD-LIST-35 | interaction | 正常系 | [Open the answer preview](#playwright-card-list-35) |
+| PLAYWRIGHT-CARD-LIST-59 | interaction | 正常系 | [Shows one side at a time from pointer and keyboard](#playwright-card-list-59) |
+| PLAYWRIGHT-CARD-LIST-60 | interaction | 正常系 | [Edits the shown Card without returning to its row](#playwright-card-list-60) |
+| PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [Read short cards without scrolling on mobile](#playwright-card-list-61) |
+| PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [Moves through the displayed order and starts each Card on its front](#playwright-card-list-62) |
+| PLAYWRIGHT-CARD-LIST-66 | interaction | 正常系 | [Switch sides from the bottom of the answer preview](#playwright-card-list-66) |
+| PLAYWRIGHT-CARD-LIST-67 | render | 正常系 | [Match the type size of a short answer to its front](#playwright-card-list-67) |
+| PLAYWRIGHT-CARD-LIST-63 | render | 正常系 | [Show all card tags in the answer preview](#playwright-card-list-63) |
+| PLAYWRIGHT-CARD-LIST-65 | interaction | 正常系 | [Scrolls the text and tags together on a landscape phone](#playwright-card-list-65) |
+| PLAYWRIGHT-CARD-LIST-64 | interaction | 正常系 | [Shows the study state of the opened Card](#playwright-card-list-64) |
+| PLAYWRIGHT-CARD-LIST-36 | interaction | 正常系 | [Close the answer preview and return to the list](#playwright-card-list-36) |
+| PLAYWRIGHT-CARD-LIST-37 | interaction | 正常系 | [Selects answer text by dragging without dismissing](#playwright-card-list-37) |
+| PLAYWRIGHT-CARD-LIST-38 | interaction | 正常系 | [Follows reference, footnote and backlink inside the answer](#playwright-card-list-38) |
+| PLAYWRIGHT-CARD-LIST-39 | interaction | 正常系 | [Scrolls a long answer vertically using PageDown](#playwright-card-list-39) |
+| PLAYWRIGHT-CARD-LIST-40 | interaction | 正常系 | [Scrolls wide code using ArrowRight](#playwright-card-list-40) |
+| PLAYWRIGHT-CARD-LIST-41 | interaction | 正常系 | [Scrolls wide math using ArrowRight](#playwright-card-list-41) |
+| PLAYWRIGHT-CARD-LIST-42 | render | 正常系 | [Displays the selected deck's card text and tags](#playwright-card-list-42) |
+| PLAYWRIGHT-CARD-LIST-43 | interaction | 異常系 | [Recovers from a missing Deck route](#playwright-card-list-43) |
+| PLAYWRIGHT-CARD-LIST-44 | interaction | 正常系 | [Cancels deletion and restores the exact trigger without changing data](#playwright-card-list-44) |
+| PLAYWRIGHT-CARD-LIST-45 | interaction | 正常系 | [Deleting the last card shows the empty list](#playwright-card-list-45) |
+| PLAYWRIGHT-CARD-LIST-46 | interaction | 異常系 | [Deleting the last card recovers from rejection](#playwright-card-list-46) |
+| PLAYWRIGHT-CARD-LIST-47 | interaction | 異常系 | [Explain unreadable card counts and recovery](#playwright-card-list-47) |
+| PLAYWRIGHT-CARD-LIST-48 | interaction | 正常系 | [Navigates once with t and s while preserving Entity and session data](#playwright-card-list-48) |
+| PLAYWRIGHT-CARD-LIST-49 | interaction | 正常系 | [Review and change filters after zero matches](#playwright-card-list-49) |
+| PLAYWRIGHT-CARD-LIST-50 | render | 正常系 | [Removes the last tag assignment and individually clears the retained orphan selection](#playwright-card-list-50) |
+| PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [Removes the last tag assignment and individually clears the retained orphan selection](#playwright-card-list-51) |
+| PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [Center the deletion confirmation](#playwright-card-list-53) |
+| PLAYWRIGHT-CARD-LIST-56 | render | 正常系 | [Keep tag borders and overflow counts visible on mobile](#playwright-card-list-56) |
 
 <a id="playwright-card-list-01"></a>
 
-### PLAYWRIGHT-CARD-LIST-01 Deck 名を確かめて一度の操作で Card 作成画面を開く
+### PLAYWRIGHT-CARD-LIST-01 Name the deck and open card creation directly
 
 カテゴリ: `interaction`
 
@@ -102,28 +102,49 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 
 Given:
 
-- Card が5件ある対象 Deck の Deck View を表示している。
+- names the Deck and opens creation in one tap
+- Deck View of a Deck with five cards is open
 
 When:
 
-- Card 一覧画面を開く。
+- the Card List opens
 
 Then:
 
-- 対象 Deck の名前がページ見出しとして表示され、Card 件数「5 cards」が表示される。
-- メニューを開かずに選べる「Add card」ボタンが表示され、高さは 44px 以上である。
+- the Deck name heads the page with its count and a direct touch-sized Add card
 
 When:
 
-- 「Add card」ボタンを選ぶ。
+- Add card is chosen
 
 Then:
 
-- 同じ Deck の Card 作成画面が表示される。
+- the same Deck's create form opens
+
+Given:
+
+- reports public row and list callback values
+- the real Card List presentation has two identified rows
+
+When:
+
+- Add card, a preview and a sort change are requested
+
+Then:
+
+- each callback has its exact public value
+
+When:
+
+- Second's row Edit is selected
+
+Then:
+
+- the selected row id is reported
 
 <a id="playwright-card-list-54"></a>
 
-### PLAYWRIGHT-CARD-LIST-54 文字を200%にしても Deck 名と Card の追加操作を読める
+### PLAYWRIGHT-CARD-LIST-54 Keeps the Deck name whole and Add card reachable at 200% text
 
 カテゴリ: `render`
 
@@ -131,20 +152,19 @@ Then:
 
 Given:
 
-- 390x844 の画面で、Card のある対象 Deck「Japanese verbs」の Card 一覧画面を表示している。
+- the real Card List with cards is open on a 390x844 screen
 
 When:
 
-- ページの基準文字サイズを200%にする。
+- the text size is raised to 200%
 
 Then:
 
-- Deck 名の見出しは省略されず全文を表示し、単語の途中で改行しない。
-- 「Add card」ボタンは画面内に収まって表示され、高さは 44px 以上である。
+- the whole name shows with no word split and Add card stays touch-sized on screen
 
 <a id="playwright-card-list-02"></a>
 
-### PLAYWRIGHT-CARD-LIST-02 Card 未作成の空状態を表示する
+### PLAYWRIGHT-CARD-LIST-02 Explains no cards and opens creation
 
 カテゴリ: `render`
 
@@ -152,19 +172,27 @@ Then:
 
 Given:
 
-- 対象 Deck に Card が一つもない。
+- the Deck has no cards
 
 When:
 
-- Card 一覧画面を開く。
+- its empty list is rendered
 
 Then:
 
-- Card がまだないことと、追加する操作が表示される。
+- no cards and the available creation action are visible
+
+When:
+
+- creation is requested from the empty state
+
+Then:
+
+- creation is for the same Deck
 
 <a id="playwright-card-list-03"></a>
 
-### PLAYWRIGHT-CARD-LIST-03 フィルターによる0件状態を表示する
+### PLAYWRIGHT-CARD-LIST-03 Distinguishes and clears zero matches
 
 カテゴリ: `render`
 
@@ -172,19 +200,27 @@ Then:
 
 Given:
 
-- 対象 Deck に Card があるが、閲覧フィルターに一致するものはない。
+- an unavailable selected tag matches no cards
 
 When:
 
-- Card 一覧画面を開く。
+- the filtered list renders
 
 Then:
 
-- 絞り込み結果が0件であることが表示され、Card 未作成の案内とは区別される。
+- filtering has its own empty explanation
+
+When:
+
+- the filter is cleared
+
+Then:
+
+- all five Deck cards return without selected tags
 
 <a id="playwright-card-list-55"></a>
 
-### PLAYWRIGHT-CARD-LIST-55 保存済みフィルターで表示中の Card 件数を Deck 名の下に表示する
+### PLAYWRIGHT-CARD-LIST-55 Counts the shown cards under the Deck name with a saved filter
 
 カテゴリ: `render`
 
@@ -192,20 +228,19 @@ Then:
 
 Given:
 
-- 対象 Deck に Card が3件あり、保存済みの閲覧フィルター `shared` は2件に一致する。Deck View を表示している。
+- a saved shared filter matches two of the Deck's three cards and Deck View is open
 
 When:
 
-- Card 一覧画面を開く。
+- the Card List opens
 
 Then:
 
-- 一覧には2件の Card が表示され、件数は「2 cards」と表示される。
-- 件数は Deck 名の見出しの下に表示される。
+- the count equals the shown cards and sits under the Deck name
 
 <a id="playwright-card-list-57"></a>
 
-### PLAYWRIGHT-CARD-LIST-57 スマートフォンで並び順・タグ・追加を1行に並べる
+### PLAYWRIGHT-CARD-LIST-57 Keeps sorting, filtering and adding on one row on a phone
 
 カテゴリ: `render`
 
@@ -213,20 +248,19 @@ Then:
 
 Given:
 
-- 375x812 の画面で、Card のある対象 Deck の Card 一覧画面を表示している。
+- the Card List is open on a 375x812 screen
 
 When:
 
-- 表示言語を日本語にする。
+- the application is shown in Japanese
 
 Then:
 
-- 並び順の選択欄、「タグ」ボタン、「カードを追加」ボタンが重ならずに同じ行へ並び、画面内に収まる。
-- 三つの操作の高さはいずれも 44px 以上である。
+- the three touch-sized controls share a row without overlapping
 
 <a id="playwright-card-list-58"></a>
 
-### PLAYWRIGHT-CARD-LIST-58 長い表面を2行まで表示する
+### PLAYWRIGHT-CARD-LIST-58 Shows up to two lines of a long front
 
 カテゴリ: `render`
 
@@ -234,20 +268,19 @@ Then:
 
 Given:
 
-- 375x812 の画面を使い、対象 Deck に2行を超える長い表面の Card がある。
+- a Card with a front longer than two lines on a 375x812 screen
 
 When:
 
-- Card 一覧画面を開く。
+- the Card List opens
 
 Then:
 
-- 表面は2行で表示され、続きは省略される。
-- Card の操作メニューの起点が画面内で利用できる。
+- two lines show and the actions stay on screen
 
 <a id="playwright-card-list-04"></a>
 
-### PLAYWRIGHT-CARD-LIST-04 学習の復習期限で閲覧を0件にしない
+### PLAYWRIGHT-CARD-LIST-04 Retains future review cards for browsing
 
 カテゴリ: `render`
 
@@ -255,19 +288,19 @@ Then:
 
 Given:
 
-- 対象 Deck に復習期限が未来の Card だけがあり、閲覧フィルターは未指定である。
+- all five cards are due tomorrow and review intervals are enabled
 
 When:
 
-- Card 一覧画面を開く。
+- the real Card List renders
 
 Then:
 
-- 対象 Deck の Card を全件表示でき、復習対象0件を理由に非表示にしない。
+- all five cards remain available
 
 <a id="playwright-card-list-05"></a>
 
-### PLAYWRIGHT-CARD-LIST-05 選んだ Card を閲覧する
+### PLAYWRIGHT-CARD-LIST-05 View the chosen card
 
 カテゴリ: `interaction`
 
@@ -275,20 +308,73 @@ Then:
 
 Given:
 
-- 内容の異なる二つの Card が一覧にある。
+- opens with keyboard and restores the exact opener
+- two different answers are available
 
 When:
 
-- Enter・Space・ポインターで対象 Card の閲覧を選ぶ。
+- the chosen answer is opened with Enter
 
 Then:
 
-- 選んだ Card の名前付きプレビューを裏面から表示し、もう片方の Card の内容と取り違えない。
-- プレビュー内へフォーカスが移り、背景操作と画面移動のショートカットは利用できない。
+- its answer owns focus and is isolated
+
+When:
+
+- focus is requested on the inert background
+
+Then:
+
+- focus remains on the answer
+
+When:
+
+- page shortcuts are pressed while the preview is open
+
+Then:
+
+- the Card List and preview remain active
+
+When:
+
+- the independent Close action is activated
+
+Then:
+
+- the exact opener regains focus
+
+When:
+
+- another card is opened with Space
+
+Then:
+
+- that named answer opens
+
+Given:
+
+- reports public row and list callback values
+- the real Card List presentation has two identified rows
+
+When:
+
+- Add card, a preview and a sort change are requested
+
+Then:
+
+- each callback has its exact public value
+
+When:
+
+- Second's row Edit is selected
+
+Then:
+
+- the selected row id is reported
 
 <a id="playwright-card-list-06"></a>
 
-### PLAYWRIGHT-CARD-LIST-06 選択タグを解除して一覧を更新する
+### PLAYWRIGHT-CARD-LIST-06 Removes selected chips with stable focus
 
 カテゴリ: `interaction`
 
@@ -296,19 +382,27 @@ Then:
 
 Given:
 
-- 二つのタグで絞り込んだ一覧を表示している。
+- A and B both filter the list
 
 When:
 
-- 片方の選択タグを解除する。
+- A is removed with Enter
 
 Then:
 
-- 解除したタグが選択表示から消え、残った条件に一致する Card が表示される。
+- B retains focus and four matching rows remain
+
+When:
+
+- the final chip is removed
+
+Then:
+
+- Filters owns focus and five rows return
 
 <a id="playwright-card-list-07"></a>
 
-### PLAYWRIGHT-CARD-LIST-07 Card の拡大表示を閉じる
+### PLAYWRIGHT-CARD-LIST-07 Close the enlarged card and restore focus
 
 カテゴリ: `interaction`
 
@@ -316,20 +410,65 @@ Then:
 
 Given:
 
-- Card 一覧画面から Card の拡大表示を開いている。
+- opens with keyboard and restores the exact opener
+- two different answers are available
 
 When:
 
-- 閉じる操作を選ぶ。
+- the chosen answer is opened with Enter
 
 Then:
 
-- 拡大表示が閉じ、接続済みで操作可能な元の表示ボタンへフォーカスが戻る。
-- 一覧を再び操作できる。
+- its answer owns focus and is isolated
+
+When:
+
+- focus is requested on the inert background
+
+Then:
+
+- focus remains on the answer
+
+When:
+
+- page shortcuts are pressed while the preview is open
+
+Then:
+
+- the Card List and preview remain active
+
+When:
+
+- the independent Close action is activated
+
+Then:
+
+- the exact opener regains focus
+
+When:
+
+- another card is opened with Space
+
+Then:
+
+- that named answer opens
+
+Given:
+
+- reports one public close callback
+- the real list presentation has a preview
+
+When:
+
+- its Close card action is selected
+
+Then:
+
+- Close is reported once and its control disappears
 
 <a id="playwright-card-list-08"></a>
 
-### PLAYWRIGHT-CARD-LIST-08 標準順に戻す
+### PLAYWRIGHT-CARD-LIST-08 Restore the default sort order
 
 カテゴリ: `interaction`
 
@@ -337,19 +476,65 @@ Then:
 
 Given:
 
-- Card 一覧画面で標準とは異なる順序を選んでいる。
+- sorts and edits the identified row
+- five ordered cards are in the list
 
 When:
 
-- 標準順を選ぶ。
+- newest is selected
 
 Then:
 
-- 標準順の選択が表示され、同じ Card 群が標準順に並ぶ。
+- Fifth is first
+
+When:
+
+- Standard is restored
+
+Then:
+
+- the original order and selection return
+
+When:
+
+- Second's Edit action is chosen
+
+Then:
+
+- that editor has Second's front and no menu
+
+When:
+
+- the editor's Back tab is selected
+
+Then:
+
+- Second's answer is available
+
+Given:
+
+- reports public row and list callback values
+- the real Card List presentation has two identified rows
+
+When:
+
+- Add card, a preview and a sort change are requested
+
+Then:
+
+- each callback has its exact public value
+
+When:
+
+- Second's row Edit is selected
+
+Then:
+
+- the selected row id is reported
 
 <a id="playwright-card-list-09"></a>
 
-### PLAYWRIGHT-CARD-LIST-09 メニューから Card を編集する
+### PLAYWRIGHT-CARD-LIST-09 Edit the correct card through its menu
 
 カテゴリ: `interaction`
 
@@ -357,19 +542,73 @@ Then:
 
 Given:
 
-- 対象 Card の操作メニューを開いている。
+- sorts and edits the identified row
+- five ordered cards are in the list
 
 When:
 
-- 編集を選ぶ。
+- newest is selected
 
 Then:
 
-- メニューが閉じ、同じ Card の編集画面が表示される。
+- Fifth is first
+
+When:
+
+- Standard is restored
+
+Then:
+
+- the original order and selection return
+
+When:
+
+- Second's Edit action is chosen
+
+Then:
+
+- that editor has Second's front and no menu
+
+When:
+
+- the editor's Back tab is selected
+
+Then:
+
+- Second's answer is available
+
+Given:
+
+- preserves public menu callbacks and item ordering
+- the real menu presentation has a Binary search target
+
+When:
+
+- its action menu opens
+
+Then:
+
+- the named group exposes Edit then Delete
+
+When:
+
+- Edit is selected
+
+Then:
+
+- Edit is reported once and the menu closes
+
+When:
+
+- Delete is selected after reopening
+
+Then:
+
+- Delete is reported once
 
 <a id="playwright-card-list-10"></a>
 
-### PLAYWRIGHT-CARD-LIST-10 [TODO] 空の理由を断定できない間は誤案内しない
+### PLAYWRIGHT-CARD-LIST-10 Avoid premature empty-state instructions
 
 カテゴリ: `render`
 
@@ -377,19 +616,37 @@ Then:
 
 Given:
 
-- Card の表示準備中で、空である理由をまだ確定できない。
-
-When:
-
-- Card 一覧画面を確認する。
+- real AuthProvider hides unconfirmed data
+- a real app authentication gate with a ready Card fixture behind it
 
 Then:
 
-- Card 未作成やフィルター不一致と断定した案内は表示されない。
+- startup is shown without either empty-card message
+
+When:
+
+- authentication is confirmed
+
+Then:
+
+- the stored Card becomes usable
+
+Given:
+
+- renders unknown empty state without inventing a reason
+- Card List has no confirmed empty reason
+
+When:
+
+- its public presentation renders
+
+Then:
+
+- structural controls remain without claiming no cards or showing a second shell
 
 <a id="playwright-card-list-11"></a>
 
-### PLAYWRIGHT-CARD-LIST-11 長い選択タグの名前を確認できる
+### PLAYWRIGHT-CARD-LIST-11 Preserves full long tag labels on a narrow viewport
 
 カテゴリ: `render`
 
@@ -397,19 +654,19 @@ Then:
 
 Given:
 
-- 長い名前のタグを閲覧フィルターで選択している。
+- a long selected tag on a narrow viewport
 
 When:
 
-- Card 一覧画面の選択タグを確認する。
+- Filters opens
 
 Then:
 
-- タグ名が失われず、表示または読み上げ名から名前を確認できる。
+- the candidate and selected chip retain the full name
 
 <a id="playwright-card-list-12"></a>
 
-### PLAYWRIGHT-CARD-LIST-12 タグ解除後に残るタグへフォーカスを移す
+### PLAYWRIGHT-CARD-LIST-12 Move focus to a remaining tag after removal
 
 カテゴリ: `interaction`
 
@@ -417,19 +674,65 @@ Then:
 
 Given:
 
-- 複数の選択タグが表示され、一つの解除操作にフォーカスしている。
+- removes selected chips with stable focus
+- A and B both filter the list
 
 When:
 
-- そのタグをキーボードで解除する。
+- A is removed with Enter
 
 Then:
 
-- 残ったタグの解除操作へフォーカスが移り、続けて操作できる。
+- B retains focus and four matching rows remain
+
+When:
+
+- the final chip is removed
+
+Then:
+
+- Filters owns focus and five rows return
+
+Given:
+
+- preserves chip callback and complete keyboard order
+- the presentation has one and two selected
+
+When:
+
+- Tab and Shift+Tab traverse the chips
+
+Then:
+
+- one regains focus and no removal was requested
+
+When:
+
+- Enter removes one
+
+Then:
+
+- callback identifies one and two receives focus
+
+When:
+
+- Tab leaves the last chip
+
+Then:
+
+- the first Card preview is next
+
+When:
+
+- Space removes the last chip
+
+Then:
+
+- two is reported and the Filters button owns focus
 
 <a id="playwright-card-list-13"></a>
 
-### PLAYWRIGHT-CARD-LIST-13 最後のタグ解除後はフィルターへ戻る
+### PLAYWRIGHT-CARD-LIST-13 Return focus to Filters when the last tag is removed
 
 カテゴリ: `interaction`
 
@@ -437,19 +740,65 @@ Then:
 
 Given:
 
-- 選択タグが一つだけあり、その解除操作にフォーカスしている。
+- removes selected chips with stable focus
+- A and B both filter the list
 
 When:
 
-- タグを解除する。
+- A is removed with Enter
 
 Then:
 
-- 選択タグが消え、フィルター操作へフォーカスが戻る。
+- B retains focus and four matching rows remain
+
+When:
+
+- the final chip is removed
+
+Then:
+
+- Filters owns focus and five rows return
+
+Given:
+
+- preserves chip callback and complete keyboard order
+- the presentation has one and two selected
+
+When:
+
+- Tab and Shift+Tab traverse the chips
+
+Then:
+
+- one regains focus and no removal was requested
+
+When:
+
+- Enter removes one
+
+Then:
+
+- callback identifies one and two receives focus
+
+When:
+
+- Tab leaves the last chip
+
+Then:
+
+- the first Card preview is next
+
+When:
+
+- Space removes the last chip
+
+Then:
+
+- two is reported and the Filters button owns focus
 
 <a id="playwright-card-list-14"></a>
 
-### PLAYWRIGHT-CARD-LIST-14 Tab 移動だけでは選択を変えない
+### PLAYWRIGHT-CARD-LIST-14 Preserve selection during Tab navigation
 
 カテゴリ: `interaction`
 
@@ -457,19 +806,89 @@ Then:
 
 Given:
 
-- Card 一覧画面で閲覧タグを選択している。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- Tab でフィルター内を移動する。
+- A is selected
 
 Then:
 
-- フォーカスだけが移り、選択タグと絞り込み結果は変わらない。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- preserves chip callback and complete keyboard order
+- the presentation has one and two selected
+
+When:
+
+- Tab and Shift+Tab traverse the chips
+
+Then:
+
+- one regains focus and no removal was requested
+
+When:
+
+- Enter removes one
+
+Then:
+
+- callback identifies one and two receives focus
+
+When:
+
+- Tab leaves the last chip
+
+Then:
+
+- the first Card preview is next
+
+When:
+
+- Space removes the last chip
+
+Then:
+
+- two is reported and the Filters button owns focus
 
 <a id="playwright-card-list-15"></a>
 
-### PLAYWRIGHT-CARD-LIST-15 メニューを一つに保ち対象の削除で閉じる
+### PLAYWRIGHT-CARD-LIST-15 Closes a removed menu and never reopens it on reinsertion
 
 カテゴリ: `interaction`
 
@@ -477,19 +896,35 @@ Then:
 
 Given:
 
-- 複数の Card があり、一つのメニューを開いている。
+- the list contains Hello and Second
 
 When:
 
-- 別の Card のメニューを開き、その Card が外部更新で一覧から消える。
+- menus are opened in turn
 
 Then:
 
-- 二つのメニューは同時に表示されず、消えた Card のメニューも残らない。
+- only Second's menu remains
+
+When:
+
+- Second disappears
+
+Then:
+
+- the menu and row disappear
+
+When:
+
+- Second is reinserted
+
+Then:
+
+- its row returns with no open menu
 
 <a id="playwright-card-list-16"></a>
 
-### PLAYWRIGHT-CARD-LIST-16 並べ替え後も選んだ Card を操作する
+### PLAYWRIGHT-CARD-LIST-16 Preserve the target card when rows move
 
 カテゴリ: `interaction`
 
@@ -497,19 +932,50 @@ Then:
 
 Given:
 
-- 生存する Card の閲覧ボタン、またはその Card のメニュー内の編集操作にフォーカスしている。
+- keeps menu identity through incoming order changes
+- newest order is selected and Hello's menu is open
 
 When:
 
-- 行を並べ替え、別の Card を削除・再表示した後、フォーカスしていた操作を実行する。
+- Hello's creation time changes
 
 Then:
 
-- 生存する同じ操作へフォーカスを保ち、行の位置ではなく元の Card の閲覧・編集を実行する。
+- Hello moves to the first row
+
+When:
+
+- Edit is activated from the preserved menu
+
+Then:
+
+- Hello's editor opens
+
+Given:
+
+- preserves View focus and callback through reverse/remove/reinsert
+- preserves Edit focus and callback through reverse/remove/reinsert
+- a row operation owns focus
+
+When:
+
+- `{label}` updates other rows without moving focus
+
+Then:
+
+- the surviving target still owns focus
+
+When:
+
+- Enter activates the preserved target
+
+Then:
+
+- the callback identifies the same Card
 
 <a id="playwright-card-list-17"></a>
 
-### PLAYWRIGHT-CARD-LIST-17 空状態から Card 作成を始める
+### PLAYWRIGHT-CARD-LIST-17 Start creating a card from the empty list
 
 カテゴリ: `interaction`
 
@@ -517,19 +983,41 @@ Then:
 
 Given:
 
-- 対象 Deck に Card がなく、空状態の案内が表示されている。
+- explains no cards and opens creation
+- the Deck has no cards
 
 When:
 
-- 案内から追加を選ぶ。
+- its empty list is rendered
 
 Then:
 
-- 同じ Deck の Card 作成画面が表示される。
+- no cards and the available creation action are visible
+
+When:
+
+- creation is requested from the empty state
+
+Then:
+
+- creation is for the same Deck
+
+Given:
+
+- reports one public empty-add request
+- the explicit empty presentation has its matching recovery callback
+
+When:
+
+- the empty-state recovery action is selected
+
+Then:
+
+- its callback is called exactly once
 
 <a id="playwright-card-list-18"></a>
 
-### PLAYWRIGHT-CARD-LIST-18 0件状態からフィルターを解除する
+### PLAYWRIGHT-CARD-LIST-18 Clear filters from an empty result
 
 カテゴリ: `interaction`
 
@@ -537,19 +1025,41 @@ Then:
 
 Given:
 
-- Card は存在するが、閲覧フィルターで0件になっている。
+- distinguishes and clears zero matches
+- an unavailable selected tag matches no cards
 
 When:
 
-- 0件の案内からフィルターを解除する。
+- the filtered list renders
 
 Then:
 
-- 選択条件が解除され、対象 Deck の Card が表示される。
+- filtering has its own empty explanation
+
+When:
+
+- the filter is cleared
+
+Then:
+
+- all five Deck cards return without selected tags
+
+Given:
+
+- reports one public empty-clear request
+- the explicit empty presentation has its matching recovery callback
+
+When:
+
+- the empty-state recovery action is selected
+
+Then:
+
+- its callback is called exactly once
 
 <a id="playwright-card-list-19"></a>
 
-### PLAYWRIGHT-CARD-LIST-19 行の編集操作で対象を取り違えない
+### PLAYWRIGHT-CARD-LIST-19 Edit the card belonging to the selected row
 
 カテゴリ: `interaction`
 
@@ -557,19 +1067,78 @@ Then:
 
 Given:
 
-- 内容の異なる複数の Card が一覧にある。
+- sorts and edits the identified row
+- five ordered cards are in the list
 
 When:
 
-- 一つの行の編集操作を選ぶ。
+- newest is selected
 
 Then:
 
-- その Card の表面・裏面を持つ編集画面が表示される。
+- Fifth is first
+
+When:
+
+- Standard is restored
+
+Then:
+
+- the original order and selection return
+
+When:
+
+- Second's Edit action is chosen
+
+Then:
+
+- that editor has Second's front and no menu
+
+When:
+
+- the editor's Back tab is selected
+
+Then:
+
+- Second's answer is available
+
+Given:
+
+- reports public row and list callback values
+- the real Card List presentation has two identified rows
+
+When:
+
+- Add card, a preview and a sort change are requested
+
+Then:
+
+- each callback has its exact public value
+
+When:
+
+- Second's row Edit is selected
+
+Then:
+
+- the selected row id is reported
+
+Given:
+
+- displays both tags and edits the identified row
+- Third has A and B tags in the real Card List
+
+When:
+
+- that row's Edit is selected
+
+Then:
+
+- the Third Card editor opens
 
 <a id="playwright-card-list-20"></a>
 
-### PLAYWRIGHT-CARD-LIST-20 処理中の Card を操作させない
+### PLAYWRIGHT-CARD-LIST-20 Disables operations until deletion finishes
 
 カテゴリ: `render`
 
@@ -577,20 +1146,43 @@ Then:
 
 Given:
 
-- 一覧の一つの Card の削除を確定し、確認モーダルで処理結果を待っている。
+- both cards are available
 
 When:
 
-- Card 一覧画面を確認する。
+- Hello's delete action is requested
 
 Then:
 
-- 削除処理中は対象の再操作と背景の Card 操作を受け付けない。
-- 処理が完了するとモーダルが閉じ、残った Card を操作できる。
+- confirmation identifies Hello while both rows remain
+
+When:
+
+- deletion is submitted and held pending
+
+Then:
+
+- both previews and the menu trigger are disabled without removing rows
+
+When:
+
+- activation is attempted on the disabled trigger
+
+Then:
+
+- no menu opens and both rows remain
+
+When:
+
+- the external deletion succeeds
+
+Then:
+
+- confirmation and Hello disappear while Second is enabled
 
 <a id="playwright-card-list-21"></a>
 
-### PLAYWRIGHT-CARD-LIST-21 選んだ Card の削除を開始する
+### PLAYWRIGHT-CARD-LIST-21 Request deletion of the selected card
 
 カテゴリ: `interaction`
 
@@ -598,19 +1190,73 @@ Then:
 
 Given:
 
-- 複数の Card が一覧にある。
+- disables operations until deletion finishes
+- both cards are available
 
 When:
 
-- 一つの Card の削除操作を選ぶ。
+- Hello's delete action is requested
 
 Then:
 
-- その Card が削除対象として扱われ、別の Card が対象にならない。確認が必要な場合は確定前に一覧から消えない。
+- confirmation identifies Hello while both rows remain
+
+When:
+
+- deletion is submitted and held pending
+
+Then:
+
+- both previews and the menu trigger are disabled without removing rows
+
+When:
+
+- activation is attempted on the disabled trigger
+
+Then:
+
+- no menu opens and both rows remain
+
+When:
+
+- the external deletion succeeds
+
+Then:
+
+- confirmation and Hello disappear while Second is enabled
+
+Given:
+
+- preserves public menu callbacks and item ordering
+- the real menu presentation has a Binary search target
+
+When:
+
+- its action menu opens
+
+Then:
+
+- the named group exposes Edit then Delete
+
+When:
+
+- Edit is selected
+
+Then:
+
+- Edit is reported once and the menu closes
+
+When:
+
+- Delete is selected after reopening
+
+Then:
+
+- Delete is reported once
 
 <a id="playwright-card-list-22"></a>
 
-### PLAYWRIGHT-CARD-LIST-22 操作不可の Card にメニューを開かない
+### PLAYWRIGHT-CARD-LIST-22 Keep unavailable row menus closed
 
 カテゴリ: `render`
 
@@ -618,19 +1264,57 @@ Then:
 
 Given:
 
-- Card のメニュー操作が無効な状態である。
+- disables operations until deletion finishes
+- both cards are available
 
 When:
 
-- メニューを開く操作を試みる。
+- Hello's delete action is requested
 
 Then:
 
-- 操作メニューが表示されず、Card の内容も変わらない。
+- confirmation identifies Hello while both rows remain
+
+When:
+
+- deletion is submitted and held pending
+
+Then:
+
+- both previews and the menu trigger are disabled without removing rows
+
+When:
+
+- activation is attempted on the disabled trigger
+
+Then:
+
+- no menu opens and both rows remain
+
+When:
+
+- the external deletion succeeds
+
+Then:
+
+- confirmation and Hello disappear while Second is enabled
+
+Given:
+
+- hides a disabled menu even when open is requested
+- disabled and open are both supplied to the real menu
+
+When:
+
+- its presentation renders
+
+Then:
+
+- the trigger is disabled and there is no menu
 
 <a id="playwright-card-list-23"></a>
 
-### PLAYWRIGHT-CARD-LIST-23 開いた時点の解答を開き直すまで保持する
+### PLAYWRIGHT-CARD-LIST-23 Preserves opening snapshot, renderer, scroll, focus and entity state
 
 カテゴリ: `interaction`
 
@@ -638,21 +1322,35 @@ Then:
 
 Given:
 
-- Card 一覧から長い解答を開き、本文を途中までスクロールしている。対象 Deck には学習中のセッションがある。
+- a long answer and a running session exist
 
 When:
 
-- 同じ Card の本文とタグの更新を受け取り、プレビューを閉じて同じ Card を開き直す。
+- the answer is opened and scrolled
 
 Then:
 
-- 閲覧中は開いた時点の本文とタグによる表示、読み取り位置とフォーカスを維持する。
-- 一覧の更新後も同じ起点へ戻り、開き直すと新しい本文とタグによる表示になる。
-- プレビューの開閉は Card・Deck・セッション・設定を変更しない。
+- reading is at 200 without changing entity data
+
+When:
+
+- incoming store data changes that card's content and renderer tag
+
+Then:
+
+- the row updates while the open answer and focus remain
+
+When:
+
+- the card is closed and reopened
+
+Then:
+
+- reopening uses updated code without changing entity data
 
 <a id="playwright-card-list-24"></a>
 
-### PLAYWRIGHT-CARD-LIST-24 起点の Card が消えた後は並び順へ戻る
+### PLAYWRIGHT-CARD-LIST-24 Restores Sort when the opener disappears
 
 カテゴリ: `interaction`
 
@@ -660,21 +1358,27 @@ Then:
 
 Given:
 
-- Card 一覧から解答プレビューを開いている。
+- a connected card opens its answer
 
 When:
 
-- 次の Card へ進む操作にフォーカスしている間に、更新により起点の Card を含む一覧の全 Card がなくなり、残っている解答プレビューを閉じる。
+- incoming data removes every card while Next has focus
 
 Then:
 
-- 一覧にない Card の解答は読めたままで、前後の Card へは進めない。フォーカスは次へ進む操作に残る。
-- プレビューが閉じ、別の Card や画面外へ移らず、並び順操作へフォーカスが移る。
-- 一覧は Card 未作成の案内を表示する。
+- its answer remains readable without the original row
+
+When:
+
+- the retained answer is closed
+
+Then:
+
+- Sort receives focus in the empty list
 
 <a id="playwright-card-list-25"></a>
 
-### PLAYWRIGHT-CARD-LIST-25 解答プレビュー中も通知を確認できる
+### PLAYWRIGHT-CARD-LIST-25 Keeps one notification inside and after the modal
 
 カテゴリ: `interaction`
 
@@ -682,20 +1386,27 @@ Then:
 
 Given:
 
-- Card 一覧から解答プレビューを開いている。
+- the Page owns an open answer and one Toast viewport
 
 When:
 
-- 自動では消えない警告通知を受け取り、通知を消さずに解答プレビューを閉じる。
+- a persistent warning arrives
 
 Then:
 
-- 表示中のプレビュー内で同じ通知の表示と読み上げ領域を一つだけ利用できる。通知はフォーカスを奪わず、背景の通知を消す操作は利用できない。
-- プレビューを閉じても通知を失わず、通常の通知表示と通知を消す操作へ戻る。フォーカスは元の Card の表示操作へ戻る。
+- one live region is inside the modal and focus stays on its answer
+
+When:
+
+- the user closes the answer
+
+Then:
+
+- the same visible warning returns to the Page with its dismissal action
 
 <a id="playwright-deck-filter-01"></a>
 
-### PLAYWRIGHT-DECK-FILTER-01 閲覧タグをまとめて解除する
+### PLAYWRIGHT-DECK-FILTER-01 Clear all browsing tags
 
 カテゴリ: `interaction`
 
@@ -703,19 +1414,65 @@ Then:
 
 Given:
 
-- Card 一覧画面で複数の閲覧タグを選択している。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- Clear を選ぶ。
+- A is selected
 
 Then:
 
-- 選択タグがなくなり、タグで除外されていた Card も表示される。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- reports the cleared form value
+- DeckFilterForm has tag 1 selected
+
+When:
+
+- Clear is selected
+
+Then:
+
+- an empty selection is reported and tag 1 is unchecked
 
 <a id="playwright-deck-filter-02"></a>
 
-### PLAYWRIGHT-DECK-FILTER-02 折りたたまれたタグを表示する
+### PLAYWRIGHT-DECK-FILTER-02 Reveal collapsed tag options
 
 カテゴリ: `interaction`
 
@@ -723,19 +1480,66 @@ Then:
 
 Given:
 
-- Card 一覧画面のタグ候補が折りたたまれている。
+- reveals extra tags with keyboard and preserves state on translation
+- twelve candidate tags are collapsed
 
 When:
 
-- 追加のタグを表示する操作を選ぶ。
+- the disclosure is activated with Enter
 
 Then:
 
-- 隠れていたタグが表示され、選択できる。
+- the first additional tag receives focus
+
+When:
+
+- Space selects that tag
+
+Then:
+
+- only Tagged 9 remains
+
+When:
+
+- application language changes
+
+Then:
+
+- all tags remain expanded and the selection survives
+
+Given:
+
+- traverses every disclosed tag and restores disclosure focus
+- twelve component options are collapsed
+
+When:
+
+- Enter reveals them
+
+Then:
+
+- all twelve options are visible and expanded
+- `{tag}` is the next keyboard target
+
+When:
+
+- Tab continues
+
+Then:
+
+- Show fewer receives focus
+
+When:
+
+- Space collapses them
+
+Then:
+
+- eight remain and disclosure retains focus
 
 <a id="playwright-deck-filter-03"></a>
 
-### PLAYWRIGHT-DECK-FILTER-03 タグ選択を一覧へ反映する
+### PLAYWRIGHT-DECK-FILTER-03 Apply tag choices to visible rows
 
 カテゴリ: `interaction`
 
@@ -743,19 +1547,81 @@ Then:
 
 Given:
 
-- Card 一覧画面にタグ A を持つ Card と持たない Card がある。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- タグ A を選ぶ。
+- A is selected
 
 Then:
 
-- タグ A が選択済みになり、A を持つ Card だけが表示される。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- preserves component callbacks for selecting, Any/All and clearing
+- two options and Any are selected in the real TagFilter
+
+When:
+
+- one is selected
+
+Then:
+
+- the public callback receives one without a combobox
+
+When:
+
+- `{name}` is selected
+
+Then:
+
+- the matching value is reported and selected
+
+When:
+
+- Clear is selected
+
+Then:
+
+- it is disabled and Any owns focus
 
 <a id="playwright-deck-filter-04"></a>
 
-### PLAYWRIGHT-DECK-FILTER-04 同じタグを重複して表示しない
+### PLAYWRIGHT-DECK-FILTER-04 Deduplicate tag names
 
 カテゴリ: `interaction`
 
@@ -763,21 +1629,66 @@ Then:
 
 Given:
 
-- 複数の Card が同じタグを持つ Deck の一覧を開いている。
-- タグ選択の表示境界では、選択値 one が重複している状態から two を追加する場合と、one を解除する場合も独立して確認する。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- そのタグを選ぶ。
+- A is selected
 
 Then:
 
-- 候補と選択表示に同名のタグが重複せず、タグによる絞り込みが適用される。
-- 重複した選択の表示件数は1件となる。two の追加では one・two を一つずつ、one の解除では空の選択を通知する。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- deduplicates existing selections when toggling two
+- deduplicates existing selections when toggling one
+- selected values contain one twice
+
+When:
+
+- `{option}` is toggled
+
+Then:
+
+- the callback contains each selected value once
 
 <a id="playwright-deck-filter-05"></a>
 
-### PLAYWRIGHT-DECK-FILTER-05 Any と All で絞り込み結果を変える
+### PLAYWRIGHT-DECK-FILTER-05 Switch between Any and All matching
 
 カテゴリ: `interaction`
 
@@ -785,19 +1696,81 @@ Then:
 
 Given:
 
-- タグ A のみ、B のみ、A と B の両方を持つ3枚の Card がある。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- A と B を選び、Any から All へ切り替える。
+- A is selected
 
 Then:
 
-- Any では3枚、All では両方のタグを持つ1枚が表示される。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- preserves component callbacks for selecting, Any/All and clearing
+- two options and Any are selected in the real TagFilter
+
+When:
+
+- one is selected
+
+Then:
+
+- the public callback receives one without a combobox
+
+When:
+
+- `{name}` is selected
+
+Then:
+
+- the matching value is reported and selected
+
+When:
+
+- Clear is selected
+
+Then:
+
+- it is disabled and Any owns focus
 
 <a id="playwright-deck-filter-17"></a>
 
-### PLAYWRIGHT-DECK-FILTER-17 選んだ一致条件を選んでいない側から見分けられる
+### PLAYWRIGHT-DECK-FILTER-17 Distinguish the active match mode
 
 カテゴリ: `interaction`
 
@@ -805,21 +1778,29 @@ Then:
 
 Given:
 
-- タグを持つ Card があり、タグの絞り込みを開いて Any が選ばれている。
-- ライトとダークの配色を独立した表示例とする。
+- the selected Any or All match stands out dark=false
+- the selected Any or All match stands out dark=true
+- open tag filters in the chosen palette with Any selected
 
 When:
 
-- Any が選ばれた状態を表示し、次に All を選ぶ。
+- the Any and All segments are measured
 
 Then:
 
-- 選ばれた Any の縁は、選ばれていない側が見せる背景に対して 3:1 以上のコントラストを持つ。選ばれていない All の縁は縁取りを持たず、同じ背景に対するコントラストは 1 である。
-- All を選んだ後は、選ばれた All の縁が同じ背景に対して 3:1 以上のコントラストを持ち、選ばれていない Any の縁のコントラストは 1 である。
+- only the selected Any edge stands out from the unselected segment's background
+
+When:
+
+- All is selected and both segments are measured
+
+Then:
+
+- only the selected All edge stands out from the unselected segment's background
 
 <a id="playwright-deck-filter-06"></a>
 
-### PLAYWRIGHT-DECK-FILTER-06 候補から消えた選択タグも解除できる
+### PLAYWRIGHT-DECK-FILTER-06 Allow removal of a tag no longer offered
 
 カテゴリ: `interaction`
 
@@ -827,20 +1808,41 @@ Then:
 
 Given:
 
-- 閲覧フィルターには選択タグがあるが、その一部を持つ Card がなくなっている。候補や選択に同名値が重複する状態も確認する。
+- keeps and removes unavailable selected tags
+- missing and A are selected
 
 When:
 
-- タグ候補を開く。
+- A and then missing are removed individually
 
 Then:
 
-- 選択済みのタグが先頭に重複なく残り、その後に未選択の候補が元の順で並ぶ。候補外になったタグも解除できる。
-- 追加表示したタグを選んで折りたたむと、そのタグも選択済みの並びに残り、追加表示の件数から除かれる。
+- missing disappears, A gets focus and all five rows return
+
+Given:
+
+- keeps unavailable selected choices first and deduplicates the exact candidate order
+- duplicate options and duplicate stale selections
+
+When:
+
+- collapsed choices render
+
+Then:
+
+- selected values precede eight unselected values without duplicates
+
+When:
+
+- twelve is revealed, selected and the list collapsed
+
+Then:
+
+- stale, four and twelve stay first and only two choices remain hidden
 
 <a id="playwright-deck-filter-07"></a>
 
-### PLAYWRIGHT-DECK-FILTER-07 追加表示したタグをキーボードで選ぶ
+### PLAYWRIGHT-DECK-FILTER-07 Select expanded tags by keyboard
 
 カテゴリ: `interaction`
 
@@ -848,20 +1850,66 @@ Then:
 
 Given:
 
-- タグ候補が折りたたまれている。
+- reveals extra tags with keyboard and preserves state on translation
+- twelve candidate tags are collapsed
 
 When:
 
-- 候補を展開し、キーボードで追加表示されたタグへ移動して選ぶ。追加された全候補から折りたたみ操作まで Tab で移動し、Space で折りたたむ場合も確認する。
+- the disclosure is activated with Enter
 
 Then:
 
-- 最初の追加候補にフォーカスが移る。選んだタグが選択済みになり、その条件で一覧が更新される。
-- 追加候補を順にキーボードで移動でき、折りたたむと追加表示の操作へフォーカスが戻る。
+- the first additional tag receives focus
+
+When:
+
+- Space selects that tag
+
+Then:
+
+- only Tagged 9 remains
+
+When:
+
+- application language changes
+
+Then:
+
+- all tags remain expanded and the selection survives
+
+Given:
+
+- traverses every disclosed tag and restores disclosure focus
+- twelve component options are collapsed
+
+When:
+
+- Enter reveals them
+
+Then:
+
+- all twelve options are visible and expanded
+- `{tag}` is the next keyboard target
+
+When:
+
+- Tab continues
+
+Then:
+
+- Show fewer receives focus
+
+When:
+
+- Space collapses them
+
+Then:
+
+- eight remain and disclosure retains focus
 
 <a id="playwright-deck-filter-08"></a>
 
-### PLAYWRIGHT-DECK-FILTER-08 解除で隠れるタグからフォーカスを移す
+### PLAYWRIGHT-DECK-FILTER-08 Move focus before a deselected tag collapses
 
 カテゴリ: `interaction`
 
@@ -869,19 +1917,33 @@ Then:
 
 Given:
 
-- 選択中であることによって表示されているタグにフォーカスしている。
+- moves focus before a deselected choice collapses
+- the twelfth tag is selected outside the collapsed eight
 
 When:
 
-- そのタグを解除する。
+- Space deselects it
 
 Then:
 
-- タグが隠れても、表示中の操作へフォーカスが移り、操作を続けられる。
+- it disappears, the first choice gets focus and all rows return
+
+Given:
+
+- restores focus when hidden option disappears
+- the selected component choice will disappear when deselected
+
+When:
+
+- Space removes it
+
+Then:
+
+- an available control owns focus
 
 <a id="playwright-deck-filter-09"></a>
 
-### PLAYWRIGHT-DECK-FILTER-09 最後の候補外タグを解除する
+### PLAYWRIGHT-DECK-FILTER-09 Clear the last unavailable tag
 
 カテゴリ: `interaction`
 
@@ -889,19 +1951,33 @@ Then:
 
 Given:
 
-- Card が持たなくなったタグだけを選択している。
+- keeps and removes unavailable selected tags
+- missing and A are selected
 
 When:
 
-- そのタグを解除する。
+- A and then missing are removed individually
 
 Then:
 
-- 候補外タグが選択表示から消え、存在しないタグにフォーカスが残らない。
+- missing disappears, A gets focus and all five rows return
+
+Given:
+
+- restores focus when stale option disappears
+- the selected component choice will disappear when deselected
+
+When:
+
+- Space removes it
+
+Then:
+
+- an available control owns focus
 
 <a id="playwright-deck-filter-10"></a>
 
-### PLAYWRIGHT-DECK-FILTER-10 Clear が無効になる前にフォーカスを移す
+### PLAYWRIGHT-DECK-FILTER-10 Move focus before disabling Clear
 
 カテゴリ: `interaction`
 
@@ -909,19 +1985,81 @@ Then:
 
 Given:
 
-- 選択タグがあり、Clear にフォーカスしている。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- すべてのタグを解除する。
+- A is selected
 
 Then:
 
-- Clear が無効になってもフォーカスを失わず、利用可能なフィルター操作へ移る。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- preserves component callbacks for selecting, Any/All and clearing
+- two options and Any are selected in the real TagFilter
+
+When:
+
+- one is selected
+
+Then:
+
+- the public callback receives one without a combobox
+
+When:
+
+- `{name}` is selected
+
+Then:
+
+- the matching value is reported and selected
+
+When:
+
+- Clear is selected
+
+Then:
+
+- it is disabled and Any owns focus
 
 <a id="playwright-deck-filter-16"></a>
 
-### PLAYWRIGHT-DECK-FILTER-16 スマートフォンで Clear と一致条件を指で押せる大きさにする
+### PLAYWRIGHT-DECK-FILTER-16 Gives the enabled Clear button and the Any and All choices the touch size
 
 カテゴリ: `render`
 
@@ -929,19 +2067,19 @@ Then:
 
 Given:
 
-- タッチ操作の 390x844 の画面で、タグ付き Card がある Card 一覧を表示している。
+- the Card List with tagged cards on a 390x844 touch screen
 
 When:
 
-- フィルター欄を開き、タグを一つ選ぶ。
+- the filters open and A is selected
 
 Then:
 
-- 有効になった Clear と、一致条件の Any・All の各選択肢の操作範囲が幅・高さとも 44px 以上ある。
+- Clear, Any and All are at least 44px in both directions
 
 <a id="playwright-deck-filter-11"></a>
 
-### PLAYWRIGHT-DECK-FILTER-11 8件以下では追加表示操作を出さない
+### PLAYWRIGHT-DECK-FILTER-11 Omit expansion for eight or fewer choices
 
 カテゴリ: `render`
 
@@ -949,19 +2087,65 @@ Then:
 
 Given:
 
-- タグ候補が8件以下である。
+- filters real rows, switches Any/All and clears
+- three cards have A, B and A+B tags
 
 When:
 
-- Card 一覧画面のフィルターを開く。
+- A is selected
 
 Then:
 
-- すべての候補を表示し、追加表示のためのボタンは表示しない。
+- exactly two rows and one selected chip remain
+
+When:
+
+- keyboard focus moves from Any
+
+Then:
+
+- selection and results do not change
+
+When:
+
+- B is also selected
+
+Then:
+
+- Any includes all three rows
+
+When:
+
+- All is selected
+
+Then:
+
+- only Third matches
+
+When:
+
+- Clear is activated with Enter
+
+Then:
+
+- Clear is disabled, Any gets focus and all rows return with no disclosure
+
+Given:
+
+- shows exactly eight component choices without disclosure
+- eight unselected candidate tags
+
+When:
+
+- the choices render
+
+Then:
+
+- all eight, No filter and disabled Clear are present
 
 <a id="playwright-deck-filter-12"></a>
 
-### PLAYWRIGHT-DECK-FILTER-12 タグ候補がなくても一致条件を保持する
+### PLAYWRIGHT-DECK-FILTER-12 Preserve matching mode with no available tags
 
 カテゴリ: `render`
 
@@ -969,19 +2153,33 @@ Then:
 
 Given:
 
-- タグ候補がなく、閲覧フィルターの一致条件は All である。
+- retains All without candidate tags
+- all cards are untagged and All is selected
 
 When:
 
-- Card 一覧画面のフィルターを開く。
+- Filters is opened
 
 Then:
 
-- 候補がないことだけでは Any に変更されず、All の選択が保たれる。
+- no-tags copy appears and All and all five rows remain
+
+Given:
+
+- renders empty All without choices or disclosure
+- no component candidates and All
+
+When:
+
+- choices render
+
+Then:
+
+- All survives with no checkbox or disclosure
 
 <a id="playwright-deck-filter-13"></a>
 
-### PLAYWRIGHT-DECK-FILTER-13 大量の選択タグをスクロールして確認する
+### PLAYWRIGHT-DECK-FILTER-13 Scroll through a large selection of tags
 
 カテゴリ: `render`
 
@@ -989,20 +2187,41 @@ Then:
 
 Given:
 
-- 一画面に収まらない80件の閲覧タグを選択している。タグ選択の表示境界では、120件の候補をすべて選択した状態も確認する。
+- keeps eighty selected tags in bounded scrolling regions
+- eighty tags are selected on a narrow viewport
 
 When:
 
-- 選択タグの領域をスクロールする。
+- the selected tags are scrolled to the end
 
 Then:
 
-- 選択タグの一覧とタグ候補は高さが制限された縦スクロール領域となり、すべての選択タグを確認・解除できる。
-- 120件を選択した場合も選択件数と全候補を保持し、追加表示の操作を出さずに縦スクロールできる。
+- the final selected chip is available
+
+When:
+
+- candidate choices open
+
+Then:
+
+- all eighty selected choices are in a bounded scrolling region
+
+Given:
+
+- keeps all 120 selected component options in an auto scrolling region
+- 120 selected choices
+
+When:
+
+- the real TagFilter renders
+
+Then:
+
+- all selected values and count remain without disclosure in an auto-scroll region
 
 <a id="playwright-deck-filter-14"></a>
 
-### PLAYWRIGHT-DECK-FILTER-14 長い候補タグ名を確認できる
+### PLAYWRIGHT-DECK-FILTER-14 Show full long tag names on narrow screens
 
 カテゴリ: `render`
 
@@ -1010,19 +2229,33 @@ Then:
 
 Given:
 
-- 長い名前のタグ候補がある。
+- preserves full long tag labels on a narrow viewport
+- a long selected tag on a narrow viewport
 
 When:
 
-- Card 一覧画面のフィルターを開く。
+- Filters opens
 
 Then:
 
-- 候補の名前を表示または読み上げ名で確認でき、選択後も同じ名前を確認できる。
+- the candidate and selected chip retain the full name
+
+Given:
+
+- preserves a full long component choice
+- one unbroken long tag
+
+When:
+
+- its choice renders
+
+Then:
+
+- the accessible name contains the entire tag
 
 <a id="playwright-deck-filter-15"></a>
 
-### PLAYWRIGHT-DECK-FILTER-15 言語が変わってもタグの展開を保つ
+### PLAYWRIGHT-DECK-FILTER-15 Preserve expansion across language changes
 
 カテゴリ: `interaction`
 
@@ -1030,19 +2263,49 @@ Then:
 
 Given:
 
-- Card 一覧画面で追加のタグ候補を展開している。
+- reveals extra tags with keyboard and preserves state on translation
+- twelve candidate tags are collapsed
 
 When:
 
-- 表示言語を日本語へ変更する。
+- the disclosure is activated with Enter
 
 Then:
 
-- 操作名が日本語へ変わり、展開状態とタグ名と選択内容は保たれる。
+- the first additional tag receives focus
+
+When:
+
+- Space selects that tag
+
+Then:
+
+- only Tagged 9 remains
+
+When:
+
+- application language changes
+
+Then:
+
+- all tags remain expanded and the selection survives
+
+Given:
+
+- retains all ten revealed component choices on language change
+- ten choices are expanded
+
+When:
+
+- language changes to Japanese
+
+Then:
+
+- expansion and every option remain
 
 <a id="playwright-card-list-26"></a>
 
-### PLAYWRIGHT-CARD-LIST-26 [TODO] Card を追加が新しい順に表示できる
+### PLAYWRIGHT-CARD-LIST-26 Sort by most recently added
 
 カテゴリ: `interaction`
 
@@ -1050,23 +2313,37 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck に追加日時が異なる Card と、追加日時が同じ Card が存在する。絞り込みなしと、一部の Card に一致する閲覧タグを選択した状態を独立した入力例とする。
-- Card 一覧は標準の順序で表示され、既存の学習セッションがある。
+- stable sorting without a filter
+- stable sorting with a filter
+- distinct creation times, stable ties and a running session
 
 When:
 
-- キーボードで並び順の「追加が新しい順」を選択する。
+- newest order is chosen using the keyboard
 
 Then:
 
-- 追加日時が新しい Card から表示され、同じ追加日時では標準の相対順序を維持する。編集日時は順序に影響しない。
-- 件数とタグ候補、フィルターに一致する Card は変わらない。
-- Card・Deck の内容や既存の学習の出題順・現在位置は変わらない。
-- 新しく始める学習の対象や出題順にも影響しない。
+- creation time sorts with stable ties and the same count
+
+When:
+
+- the oldest Card is previewed and closed
+
+Then:
+
+- sorting and all Entity, preferences and session data remain unchanged
+
+When:
+
+- Standard is restored by keyboard
+
+Then:
+
+- the standard relative order and data return
 
 <a id="playwright-card-list-27"></a>
 
-### PLAYWRIGHT-CARD-LIST-27 Card の表示順を標準へ戻せる
+### PLAYWRIGHT-CARD-LIST-27 Switch back to the standard order
 
 カテゴリ: `interaction`
 
@@ -1074,20 +2351,37 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧で「追加が新しい順」を選択している。絞り込みなしと、一部の Card に一致する閲覧タグを選択した状態を独立した入力例とし、確認中は Card を追加・更新・削除しない。
-- 対象 Deck に既存の学習セッションがある。
+- stable sorting without a filter
+- stable sorting with a filter
+- distinct creation times, stable ties and a running session
 
 When:
 
-- キーボードで並び順の「標準」を選択する。
+- newest order is chosen using the keyboard
 
 Then:
 
-- その時点の標準の順序へ戻り、件数・Card と Deck の内容・学習の出題順と現在位置は変わらない。
+- creation time sorts with stable ties and the same count
+
+When:
+
+- the oldest Card is previewed and closed
+
+Then:
+
+- sorting and all Entity, preferences and session data remain unchanged
+
+When:
+
+- Standard is restored by keyboard
+
+Then:
+
+- the standard relative order and data return
 
 <a id="playwright-card-list-28"></a>
 
-### PLAYWRIGHT-CARD-LIST-28 並び替え後も選択した Card のプレビューと行操作を利用できる
+### PLAYWRIGHT-CARD-LIST-28 Keep previews and row actions attached to the sorted card
 
 カテゴリ: `interaction`
 
@@ -1095,19 +2389,37 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧を「追加が新しい順」で表示している。
+- stable sorting without a filter
+- stable sorting with a filter
+- distinct creation times, stable ties and a running session
 
 When:
 
-- 対象 Card の解答プレビューを開閉するか、行操作を選択する。
+- newest order is chosen using the keyboard
 
 Then:
 
-- プレビューと行操作は選択した Card を対象とし、プレビュー開閉後も並び順を保つ。
+- creation time sorts with stable ties and the same count
+
+When:
+
+- the oldest Card is previewed and closed
+
+Then:
+
+- sorting and all Entity, preferences and session data remain unchanged
+
+When:
+
+- Standard is restored by keyboard
+
+Then:
+
+- the standard relative order and data return
 
 <a id="playwright-card-list-29"></a>
 
-### PLAYWRIGHT-CARD-LIST-29 [TODO] 別 Card の変更後も行のフォーカスとメニューを維持できる
+### PLAYWRIGHT-CARD-LIST-29 Preserve the focused menu when another card changes
 
 カテゴリ: `interaction`
 
@@ -1115,20 +2427,23 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧を「追加が新しい順」で表示している。
-- 操作可能な行にフォーカスがあるか、対象 Card のメニューを開いている。
+- row menus remain stable after add
+- row menus remain stable after update-second
+- row menus remain stable after remove-second
+- row menus remain stable after remove-first
+- the newest-first list has the first card's menu open
 
 When:
 
-- 別 Card が追加・更新・削除されるか、メニュー対象の Card が削除される。
+- another card changes or the menu's own card is removed
 
 Then:
 
-- 別 Card の変更では、残る行のフォーカスとメニューを保つ。対象 Card が削除された場合はメニューを閉じる。
+- only removal of the menu target closes its menu
 
 <a id="playwright-card-list-30"></a>
 
-### PLAYWRIGHT-CARD-LIST-30 [TODO] フィルター保存中も並び替えでき、禁止中の操作は実行できない
+### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting available while row deletion stays guarded
 
 カテゴリ: `interaction`
 
@@ -1136,21 +2451,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧を開いている。
-- フィルター自動保存中、Card の変更中、またはダイアログ表示中である。
+- a filter save is waiting on external persistence
 
 When:
 
-- 並び順や、その状態で禁止されている行の操作を選択しようとする。
+- a different sort order is selected during the pending save
 
 Then:
 
-- フィルター自動保存中も並び順を選択できる。
-- Card の変更中やダイアログ表示中に禁止されている操作は引き続き実行できない。
+- sorting is accepted and retains its value
 
 <a id="playwright-card-list-31"></a>
 
-### PLAYWRIGHT-CARD-LIST-31 画面を離れるか Deck を変更すると並び順が標準に戻る
+### PLAYWRIGHT-CARD-LIST-31 Reset sorting on departure or deck change
 
 カテゴリ: `interaction`
 
@@ -1158,19 +2471,42 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧で「追加が新しい順」を選択している。
+- resets sorting after leaving and returning through browser history
+- newest order is selected
 
 When:
 
-- 一覧画面から離れて戻るか、表示する Deck を変更する。
+- tango navigates home and browser Back returns
 
 Then:
 
-- 並び順は標準に戻る。
+- sorting resets to Standard without changing data
+
+Given:
+
+- restores Standard on reload and Deck View ignores transient list sorting all
+- restores Standard on reload and Deck View ignores transient list sorting filtered
+- newest order in the filtered or unfiltered real list
+
+When:
+
+- the real application route reloads
+
+Then:
+
+- Standard order returns with the prepared data
+
+When:
+
+- newest is selected and Deck View is opened
+
+Then:
+
+- View starts with the standard oldest Card without data changes
 
 <a id="playwright-card-list-32"></a>
 
-### PLAYWRIGHT-CARD-LIST-32 [TODO] フィルター保存中に変更しても最後の選択を維持できる
+### PLAYWRIGHT-CARD-LIST-32 Filter changes retain the latest choice after pending save failure=false
 
 カテゴリ: `interaction`
 
@@ -1178,19 +2514,27 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 一覧でタグフィルターの保存応答を保留している。
+- a card filter save can be delayed and fails only when specified
 
 When:
 
-- 保存中に条件を続けて変更し、別画面へ移動して戻る。
+- the user selects A then B while the first save is pending
 
 Then:
 
-- 保存中も変更でき、最後の選択が以前の条件に戻らない。
+- the current choice stays available after the response
+
+When:
+
+- another choice is saved and the list is revisited
+
+Then:
+
+- the last full filter is restored
 
 <a id="playwright-card-list-33"></a>
 
-### PLAYWRIGHT-CARD-LIST-33 [TODO] 言語やフィルターを変更しても並び順を保持できる
+### PLAYWRIGHT-CARD-LIST-33 Language and zero-result filters preserve the selected sort order
 
 カテゴリ: `interaction`
 
@@ -1198,19 +2542,27 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧で「追加が新しい順」を選択している。
+- newest-first sorting and tagged cards
 
 When:
 
-- 言語またはフィルターを変更し、フィルターでは結果0件となる条件も選択する。
+- language changes and an All filter is selected
 
 Then:
 
-- 言語・フィルター変更後や結果0件でも、選択した並び順を保持する。
+- the sorting choice survives translation
+
+When:
+
+- language returns and a filter with no matches is selected
+
+Then:
+
+- sort order remains newest after filtering
 
 <a id="playwright-card-list-34"></a>
 
-### PLAYWRIGHT-CARD-LIST-34 [TODO] フィルター保存失敗後も選択を維持して次の変更を保存できる
+### PLAYWRIGHT-CARD-LIST-34 Filter changes retain the latest choice after pending save failure=true
 
 カテゴリ: `interaction`
 
@@ -1218,19 +2570,27 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 一覧を開いており、タグフィルター保存先は失敗、成功の順に応答する。
+- a card filter save can be delayed and fails only when specified
 
 When:
 
-- 条件を変更し、保存失敗後に再度変更して、保存後に再表示する。
+- the user selects A then B while the first save is pending
 
 Then:
 
-- 保存失敗を通知し、選択を維持する。次の保存に成功すると選択中の全条件を再表示できる。
+- the current choice stays available after the response
+
+When:
+
+- another choice is saved and the list is revisited
+
+Then:
+
+- the last full filter is restored
 
 <a id="playwright-card-list-35"></a>
 
-### PLAYWRIGHT-CARD-LIST-35 [TODO] Card の解答プレビューを開ける
+### PLAYWRIGHT-CARD-LIST-35 Open the answer preview
 
 カテゴリ: `interaction`
 
@@ -1238,21 +2598,46 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck に、両面の本文を持つ Card がある。
+- opens a named answer and traps keyboard focus: Enter
+- opens a named answer and traps keyboard focus: Space
+- opens a named answer and traps keyboard focus: pointer
+- the opener is reachable in normal Tab order
 
 When:
 
-- Card 一覧の対象 Card へキーボードで移動し、表示を選ぶ。
+- the selected input opens the answer
 
 Then:
 
-- 対象 Card の名前付き解答プレビューを裏面から表示し、裏面の本文に初期フォーカスを置く。
-- 選択中の面のタブ、編集、閉じる操作、本文、タグ、前後の Card へ進む操作、その間にある面を切り替える操作へキーボードで移動でき、Tab と Shift+Tab はプレビュー内を循環する。長い表面も自身のタブの中でキーボードでスクロールできる。
-- 本文を読む間は背景の一覧・フィルター・並び順・画面移動の操作へ移らない。
+- the named preview owns focus
+
+When:
+
+- focus is requested on the inert background
+
+Then:
+
+- the answer still owns focus
+
+When:
+
+- `{key}` traverses the modal
+
+Then:
+
+- focus stays on the next modal control
+
+When:
+
+- page shortcuts are pressed inside the modal
+
+Then:
+
+- the same Card List and preview remain
 
 <a id="playwright-card-list-59"></a>
 
-### PLAYWRIGHT-CARD-LIST-59 Card の表面と裏面を切り替えて片方だけを表示する
+### PLAYWRIGHT-CARD-LIST-59 Shows one side at a time from pointer and keyboard
 
 カテゴリ: `interaction`
 
@@ -1260,21 +2645,35 @@ Then:
 
 Given:
 
-- 両面の本文を持つ Card の解答プレビューを開き、裏面を表示している。
+- a Card is open on its back
 
 When:
 
-- 表面のタブを選び、続けて選択中のタブで左右の矢印キー、End、Home を押す。最後にプレビューを閉じて開き直す。
+- Front is selected with the pointer
 
 Then:
 
-- 選んだ面の本文だけを表示し、もう片方の面を同時に表示しない。
-- キーで切り替えると、フォーカスも選んだ面のタブへ移る。
-- 開き直すと裏面から表示する。
+- only the front is shown
+
+When:
+
+- `{key}` is pressed on the selected tab
+
+Then:
+
+- focus and the shown side move together
+
+When:
+
+- the Card is closed and reopened
+
+Then:
+
+- it starts on its back again
 
 <a id="playwright-card-list-60"></a>
 
-### PLAYWRIGHT-CARD-LIST-60 解答プレビューから Card を編集する
+### PLAYWRIGHT-CARD-LIST-60 Edits the shown Card without returning to its row
 
 カテゴリ: `interaction`
 
@@ -1282,19 +2681,19 @@ Then:
 
 Given:
 
-- 複数の Card がある一覧で、2件目の Card の解答プレビューを開いている。
+- Second is open
 
 When:
 
-- プレビューの編集操作を選ぶ。
+- Edit is selected
 
 Then:
 
-- 表示していた Card の編集画面へ移り、別の Card の内容を表示しない。プレビューは残らない。
+- Second opens in the editor without the preview
 
 <a id="playwright-card-list-61"></a>
 
-### PLAYWRIGHT-CARD-LIST-61 スマートフォンで短い Card をスクロールなしで読める
+### PLAYWRIGHT-CARD-LIST-61 Read short cards without scrolling on mobile
 
 カテゴリ: `render`
 
@@ -1302,20 +2701,29 @@ Then:
 
 Given:
 
-- 320x568 と 375x812 の各 viewport で Card 一覧を表示している。
+- fits a short Card without scrolling at 320x568
+- fits a short Card without scrolling at 375x812
+- a phone-sized Card List
 
 When:
 
-- 両面とも短い Card の解答プレビューを開き、裏面と表面を順に表示する。
+- a Card with a short back is opened
 
 Then:
 
-- 面のタブ、編集、閉じる操作が1行に並び、それぞれの高さが 44px 以上ある。
-- どちらの面にも縦スクロールが生じない。
+- the header stays on one line
+
+When:
+
+- `{side}` is selected
+
+Then:
+
+- there is nothing to scroll
 
 <a id="playwright-card-list-62"></a>
 
-### PLAYWRIGHT-CARD-LIST-62 解答プレビューを閉じずに前後の Card へ進む
+### PLAYWRIGHT-CARD-LIST-62 Moves through the displayed order and starts each Card on its front
 
 カテゴリ: `interaction`
 
@@ -1323,21 +2731,43 @@ Then:
 
 Given:
 
-- 5件の Card を「追加が新しい順」で表示し、先頭の Card の解答プレビューを裏面で開いている。
+- the first Card of the newest order is open on its back
 
 When:
 
-- 次の Card へ進む操作を末尾まで続け、末尾でもう一度選ぶ。続けて前の Card へ戻る操作を選び、Escape で閉じる。
+- Next is pressed
 
 Then:
 
-- 一覧に表示している並び順で Card が切り替わる。裏面を見ていても、進んだ先の Card は表面から表示する。何件目かと全件数を表示する。
-- 先頭では前へ、末尾では次へ進めない。末尾に着いてもフォーカスは次へ進む操作に残る。
-- 閉じると、最初に開いた Card ではなく最後に表示した Card の行が見え、その表示操作へフォーカスが移る。
+- the following Card shows its front and Next keeps focus
+
+When:
+
+- Next reaches the last Card
+
+Then:
+
+- Next is unavailable without losing focus
+
+When:
+
+- the unavailable Next and then Previous are pressed
+
+Then:
+
+- only Previous moves
+
+When:
+
+- the preview is closed
+
+Then:
+
+- focus is on the visible row of the Card shown last
 
 <a id="playwright-card-list-66"></a>
 
-### PLAYWRIGHT-CARD-LIST-66 解答プレビューの下端から Card の面を切り替える
+### PLAYWRIGHT-CARD-LIST-66 Switch sides from the bottom of the answer preview
 
 カテゴリ: `interaction`
 
@@ -1345,20 +2775,30 @@ Then:
 
 Given:
 
-- 320x568 と 375x812 の各 viewport で、次の Card へ進んだ解答プレビューが表面を表示している。
+- switches sides from the bottom bar at 320x568
+- switches sides from the bottom bar at 375x812
+- the reader has moved on to Second
 
 When:
 
-- 前後の Card へ進む操作の間にある、裏面を見る操作を選ぶ。続けて同じ位置の、表面を見る操作を選ぶ。
+- Show back is pressed
 
 Then:
 
-- 裏面だけを表示し、続けて表面だけを表示する。面のタブの選択も合わせて変わる。
-- 切り替える操作は高さが 44px 以上あり、前後の Card へ進む操作と1行に並ぶ。切り替えてもフォーカスはその操作に残る。
+- only the back is shown and the control keeps focus
+
+When:
+
+- Show front is pressed
+
+Then:
+
+- only the front is shown again
+- the control is large enough and on one line with the arrows
 
 <a id="playwright-card-list-67"></a>
 
-### PLAYWRIGHT-CARD-LIST-67 短い裏面を表面と同じ文字の大きさで読める
+### PLAYWRIGHT-CARD-LIST-67 Match the type size of a short answer to its front
 
 カテゴリ: `render`
 
@@ -1366,20 +2806,37 @@ Then:
 
 Given:
 
-- 320x568 と 375x812 の各 viewport で、裏面が60文字の Card、65文字の Card、5行の Card をこの順で一覧に表示している。どの裏面もコードや数式ではない。
+- enlarges only a short back at 320x568
+- enlarges only a short back at 375x812
+- a short back, a back over 60 characters and a back over four lines are listed
 
 When:
 
-- 60文字の Card の解答プレビューを開き、続けて残りの Card へ順に進んで裏面を表示する。
+- the Card with the short back is opened
 
 Then:
 
-- 60文字の裏面は、表面と同じ文字の大きさで縦にスクロールせずに読める。
-- 60文字または4行を超える裏面は、通常の本文の大きさで表示する。
+- its back needs no scrolling
+
+When:
+
+- the reader moves on to `{name}`
+
+Then:
+
+- its front has the size of the short back
+
+When:
+
+- its back is shown
+
+Then:
+
+- the long back keeps the body size
 
 <a id="playwright-card-list-63"></a>
 
-### PLAYWRIGHT-CARD-LIST-63 解答プレビューで Card のタグをすべて表示する
+### PLAYWRIGHT-CARD-LIST-63 Show all card tags in the answer preview
 
 カテゴリ: `render`
 
@@ -1387,20 +2844,22 @@ Then:
 
 Given:
 
-- 320x568 と 375x812 の各 viewport で、一覧の行には収まらない5件のタグを持つ Card を表示している。タグの1件は長い名前である。
+- shows every tag on both sides at 320x568
+- shows every tag on both sides at 375x812
+- a Card whose row cannot show all five tags
 
 When:
 
-- その Card の解答プレビューを開き、裏面と表面を順に表示する。
+- the Card is opened
+- `{side}` is selected
 
 Then:
 
-- どちらの面でも本文の下に5件すべてのタグを元の順で表示する。
-- 5件のタグは、タグの領域を縦にも横にもスクロールせずに見える。
+- every tag is inside the tag area without scrolling
 
 <a id="playwright-card-list-65"></a>
 
-### PLAYWRIGHT-CARD-LIST-65 横向きのスマートフォンで本文とタグを一緒にスクロールする
+### PLAYWRIGHT-CARD-LIST-65 Scrolls the text and tags together on a landscape phone
 
 カテゴリ: `interaction`
 
@@ -1408,20 +2867,27 @@ Then:
 
 Given:
 
-- 812x375 の viewport で、画面より長い裏面とタグを持つ Card の解答プレビューを開いている。
+- a Card with a long back is open at 812x375
 
 When:
 
-- タグまでスクロールし、表面を選んでから裏面へ戻る。
+- the reader scrolls to its tag
 
 Then:
 
-- 本文の下のタグまでスクロールで届き、その間も面のタブと閉じる操作は同じ位置に残る。
-- 裏面へ戻ると本文の先頭から表示する。
+- the tag is readable while the header stays in place
+
+When:
+
+- Front and then Back are selected
+
+Then:
+
+- the back starts at the top
 
 <a id="playwright-card-list-64"></a>
 
-### PLAYWRIGHT-CARD-LIST-64 解答プレビューで Card の学習状態を確かめる
+### PLAYWRIGHT-CARD-LIST-64 Shows the study state of the opened Card
 
 カテゴリ: `interaction`
 
@@ -1429,21 +2895,35 @@ Then:
 
 Given:
 
-- まだ評価していない Card と、評価した直後で次回の復習日時が翌日の Card を一覧に表示している。
+- an unrated Card and a Card rated just now are listed
 
 When:
 
-- 評価していない Card の解答プレビューを開き、評価済みの Card へ進む。閉じたあと、復習日時を過ぎてから評価済みの Card を開き直す。
+- the unrated Card is opened
 
 Then:
 
-- 評価していない Card には未学習であることを表示し、推定想起率を表示しない。
-- 評価済みの Card には推定想起率と次回の復習日時を表示する。
-- 復習日時を過ぎると復習期限が来ていることを表示し、推定想起率は評価した直後より下がる。
+- it reports no study without an invented estimate
+
+When:
+
+- the rated Card is shown
+
+Then:
+
+- its estimated recall and next review are shown
+
+When:
+
+- the Card is reopened after its review time
+
+Then:
+
+- the review is due and the estimate has dropped
 
 <a id="playwright-card-list-36"></a>
 
-### PLAYWRIGHT-CARD-LIST-36 Card の解答プレビューを閉じて一覧へ戻れる
+### PLAYWRIGHT-CARD-LIST-36 Close the answer preview and return to the list
 
 カテゴリ: `interaction`
 
@@ -1451,20 +2931,21 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 一覧で、解答プレビューを開いている。
+- closes with Escape without changing data or list conditions
+- closes with Close card without changing data or list conditions
+- an answer is open with its original entity data and list order
 
 When:
 
-- 本文とは独立した「カードを閉じる」操作、または Escape でプレビューを閉じる。
+- the selected close input is used
 
 Then:
 
-- プレビューが閉じ、接続済みで操作可能な起点へフォーカスが戻る。前後の Card へ進んだ場合は、最後に表示した Card の表示操作を起点とする。起点がなくなっている場合は、別の Card へ移さず一覧の並び順操作へ戻る。
-- 一覧の絞り込みと並び順、Card の内容と学習結果は変わらず、一覧を再び操作できる。
+- focus and the unchanged list return
 
 <a id="playwright-card-list-37"></a>
 
-### PLAYWRIGHT-CARD-LIST-37 解答の文章を選択できる
+### PLAYWRIGHT-CARD-LIST-37 Selects answer text by dragging without dismissing
 
 カテゴリ: `interaction`
 
@@ -1472,19 +2953,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Card の解答プレビューに、選択できる文章を表示している。
+- an answer contains selectable text
 
 When:
 
-- ポインターをドラッグして解答の文章を選択する。
+- the pointer drags across the rendered text
 
 Then:
 
-- 文章が選択され、プレビューは開いたままである。
+- answer text is selected within the still-open preview
 
 <a id="playwright-card-list-38"></a>
 
-### PLAYWRIGHT-CARD-LIST-38 解答のリンクと脚注をたどれる
+### PLAYWRIGHT-CARD-LIST-38 Follows reference, footnote and backlink inside the answer
 
 カテゴリ: `interaction`
 
@@ -1492,19 +2973,19 @@ Then:
 
 Given:
 
-- 解答プレビューに脚注へのリンクと注番号、脚注から本文へ戻るリンクがある。
+- a rich answer contains an in-page reference and footnote
 
 When:
 
-- 解答のリンクと注番号から脚注へ移動し、それぞれ本文へ戻る。
+- the reference and backlink are followed
 
 Then:
 
-- 脚注と元の注番号が表示範囲へ移り、プレビューは開いたままである。
+- the marker is readable in the same preview
 
 <a id="playwright-card-list-39"></a>
 
-### PLAYWRIGHT-CARD-LIST-39 解答の本文をキーボードで縦にスクロールできる
+### PLAYWRIGHT-CARD-LIST-39 Scrolls a long answer vertically using PageDown
 
 カテゴリ: `interaction`
 
@@ -1512,19 +2993,19 @@ Then:
 
 Given:
 
-- 解答プレビューに縦に長い本文を表示している。
+- a long answer is open
 
 When:
 
-- 解答の本文へフォーカスし、PageDown を押す。
+- the focused reader receives PageDown
 
 Then:
 
-- 本文の下方へ読み取り位置が移り、プレビューは開いたままである。
+- that reader scrolls and the preview stays open
 
 <a id="playwright-card-list-40"></a>
 
-### PLAYWRIGHT-CARD-LIST-40 解答のコードをキーボードで横にスクロールできる
+### PLAYWRIGHT-CARD-LIST-40 Scrolls wide code using ArrowRight
 
 カテゴリ: `interaction`
 
@@ -1532,19 +3013,19 @@ Then:
 
 Given:
 
-- 解答プレビューに横に長いコードを表示している。
+- a wide answer renderer is open
 
 When:
 
-- コードへフォーカスし、右矢印キーを押す。
+- the renderer is focused and ArrowRight is pressed
 
 Then:
 
-- コードの右方へ読み取り位置が移り、プレビューは開いたままである。
+- its own horizontal position changes without closing the answer
 
 <a id="playwright-card-list-41"></a>
 
-### PLAYWRIGHT-CARD-LIST-41 解答の数式をキーボードで横にスクロールできる
+### PLAYWRIGHT-CARD-LIST-41 Scrolls wide math using ArrowRight
 
 カテゴリ: `interaction`
 
@@ -1552,19 +3033,19 @@ Then:
 
 Given:
 
-- 解答プレビューに横に長い数式を表示している。
+- a wide answer renderer is open
 
 When:
 
-- 数式へフォーカスし、右矢印キーを押す。
+- the renderer is focused and ArrowRight is pressed
 
 Then:
 
-- 数式の右方へ読み取り位置が移り、プレビューは開いたままである。
+- its own horizontal position changes without closing the answer
 
 <a id="playwright-card-list-42"></a>
 
-### PLAYWRIGHT-CARD-LIST-42 [TODO] Card 一覧に学習情報を表示できる
+### PLAYWRIGHT-CARD-LIST-42 Displays the selected deck's card text and tags
 
 カテゴリ: `render`
 
@@ -1572,19 +3053,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck に、タグ付きの Card がある。
+- tagged cards belong to the current and another deck
 
 When:
 
-- 対象 Deck の Card 一覧を開く。
+- the selected deck list is read
 
 Then:
 
-- 対象 Card の表面の本文とタグを表示する。
+- front text and tags belong to the selected deck
 
 <a id="playwright-card-list-43"></a>
 
-### PLAYWRIGHT-CARD-LIST-43 存在しない Deck から復帰できる
+### PLAYWRIGHT-CARD-LIST-43 Recovers from a missing Deck route
 
 カテゴリ: `interaction`
 
@@ -1592,19 +3073,20 @@ Then:
 
 Given:
 
-- 開こうとしている URL の Deck は存在しない。
+- the requested Deck is absent
 
 When:
 
-- 存在しない Deck の Card 一覧を直接開き、Deck が利用できない旨の画面からホームへ戻る操作を選ぶ。
+- its missing route renders
+- Go home is chosen
 
 Then:
 
-- Deck 一覧が表示される。
+- the Deck list is reached
 
 <a id="playwright-card-list-44"></a>
 
-### PLAYWRIGHT-CARD-LIST-44 Card の削除を取り消せる
+### PLAYWRIGHT-CARD-LIST-44 Cancels deletion and restores the exact trigger without changing data
 
 カテゴリ: `interaction`
 
@@ -1612,21 +3094,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Card の操作メニューボタンから削除ダイアログを開いている。
-- 対象 Card と削除を取り消せない旨が表示されている。
+- Hello's irreversible deletion is being confirmed
 
 When:
 
-- Cancel を選択する。
+- Cancel is selected
 
 Then:
 
-- ダイアログが閉じ、対象 Card の操作メニューボタンにフォーカスが戻る。
-- 対象 Card の内容と学習状態を維持する。
+- focus returns and the original Card remains unchanged
 
 <a id="playwright-card-list-45"></a>
 
-### PLAYWRIGHT-CARD-LIST-45 [TODO] 削除成功の応答後に一覧を更新する
+### PLAYWRIGHT-CARD-LIST-45 Deleting the last card shows the empty list
 
 カテゴリ: `interaction`
 
@@ -1634,20 +3114,27 @@ Then:
 
 Given:
 
-- 対象 Deck に Card が1件あり、削除先は成功応答と対象 Card がなくなった結果を返す。
+- one card in the current deck and an unrelated card in another deck
 
 When:
 
-- 一覧で対象 Card の削除を確定する。
+- deletion is confirmed
 
 Then:
 
-- 削除成功を通知し、ダイアログを閉じ、Card 件数0の案内を表示する。
-- 削除した Card を代わりの Card と取り違えず、他の Deck の内容と学習状態は変わらない。
+- rejected deletion leaves the same card available
+
+When:
+
+- deletion is reopened and retried
+
+Then:
+
+- success closes confirmation and the card list becomes empty
 
 <a id="playwright-card-list-46"></a>
 
-### PLAYWRIGHT-CARD-LIST-46 [TODO] 削除失敗の応答後に同じ Card を再試行する
+### PLAYWRIGHT-CARD-LIST-46 Deleting the last card recovers from rejection
 
 カテゴリ: `interaction`
 
@@ -1655,19 +3142,27 @@ Then:
 
 Given:
 
-- 対象 Card の削除先は拒否、成功の順に応答する。拒否時には対象 Card が利用できる結果を返す。
+- one card in the current deck and an unrelated card in another deck
 
 When:
 
-- 削除し、失敗後にダイアログを開き直して再試行する。
+- deletion is confirmed
 
 Then:
 
-- 失敗を通知して対象 Card を操作可能に戻し、再試行成功後にダイアログを閉じて一覧から対象 Card を除く。
+- rejected deletion leaves the same card available
+
+When:
+
+- deletion is reopened and retried
+
+Then:
+
+- success closes confirmation and the card list becomes empty
 
 <a id="playwright-card-list-47"></a>
 
-### PLAYWRIGHT-CARD-LIST-47 [TODO] 読めない Card の件数と結果の回復を表示する
+### PLAYWRIGHT-CARD-LIST-47 Explain unreadable card counts and recovery
 
 カテゴリ: `interaction`
 
@@ -1675,21 +3170,29 @@ Then:
 
 Given:
 
-- 同じ Deck の2枚のうち1枚、または2枚とも読み込めない結果を受け取っている。正常な Card と Deck は利用できる。
+- unreadable cards recover progressively from 1 excluded records
+- unreadable cards recover progressively from 2 excluded records
+- two saved cards with the specified unreadable subset
 
 When:
 
-- Card 一覧を開き、読めなかった Card が有効になった結果を順に受け取る。
+- the list renders the usable subset
 
 Then:
 
-- 正常な Card だけを表示し、全件が読めない場合も Deck と一覧の操作を利用できる。
-- 読めない件数と保存データを変更していない警告を表示する。結果の回復で同じ本文の Card を再表示して件数を減らし、全件が正常になると警告を消す。
-- 未評価として補完した Card を表示せず、画面の復旧操作だけで保存値を変更しない。
+- unreadable data is warned about without changing saved values
+
+When:
+
+- another excluded record becomes readable
+
+Then:
+
+- its original card returns and the warning count falls
 
 <a id="playwright-card-list-48"></a>
 
-### PLAYWRIGHT-CARD-LIST-48 Card 一覧からキーボードで画面を移る
+### PLAYWRIGHT-CARD-LIST-48 Navigates once with t and s while preserving Entity and session data
 
 カテゴリ: `interaction`
 
@@ -1697,19 +3200,27 @@ Then:
 
 Given:
 
-- Card 一覧画面を開いており、入力欄やダイアログを操作していない。
+- the list has cards and a running session without an input or dialog
 
 When:
 
-- t を押して Deck 一覧へ移り、Card 一覧へ戻って s を押す。
+- t is pressed
 
 Then:
 
-- t は Deck 一覧、s は Settings へそれぞれ一度だけ遷移し、Deck・Card の内容と学習状態は変わらない。
+- the Deck list opens
+
+When:
+
+- Back returns to the list and s is pressed
+
+Then:
+
+- Settings opens without changing the prepared data
 
 <a id="playwright-card-list-49"></a>
 
-### PLAYWRIGHT-CARD-LIST-49 フィルター不一致の0件から条件を確認して変更する
+### PLAYWRIGHT-CARD-LIST-49 Review and change filters after zero matches
 
 カテゴリ: `interaction`
 
@@ -1717,20 +3228,49 @@ Then:
 
 Given:
 
-- 対象 Deck には Card があり、両方を持つ Card がない二つのタグを AND 条件で選択している。保存先は変更に成功する。
+- clears no-match conditions and restores both browsing pages
+- two unavailable tags with All match no cards
 
 When:
 
-- Card 一覧のフィルターを開いて条件を確認し、一つのタグを解除する。
+- the filters are opened and Clear is selected
 
 Then:
 
-- 変更前は0件とフィルター不一致を表示し、Card 未登録や全件表示へ切り替えない。
-- 選択タグと AND 条件を確認でき、解除後は残る条件に一致する Card を表示する。
+- Any with no tags displays every Card
+
+When:
+
+- the cleared Deck View opens
+
+Then:
+
+- all four cards are viewable without unrelated data changes
+
+Given:
+
+- preserves two active All filters that match no cards in both browsing pages
+- target and other are both selected with All
+
+When:
+
+- the list and its filters are opened
+
+Then:
+
+- both filters remain selected with a usable clear action
+
+When:
+
+- the same Deck opens in View mode
+
+Then:
+
+- matching zero stays distinct from no cards without changing data
 
 <a id="playwright-card-list-50"></a>
 
-### PLAYWRIGHT-CARD-LIST-50 同じ Deck のタグだけを重複なく候補にする
+### PLAYWRIGHT-CARD-LIST-50 Removes the last tag assignment and individually clears the retained orphan selection
 
 カテゴリ: `render`
 
@@ -1738,19 +3278,51 @@ Then:
 
 Given:
 
-- 同じ Deck の複数 Card がタグを共有し、別 Deck の Card は固有のタグを持つ。
+- one of two cards has kept and only another Deck has other-only
 
 When:
 
-- 対象 Deck の Card 一覧のタグ候補を開く。
+- kept is selected and Deck View opened
 
 Then:
 
-- 同じ Deck のタグは一度ずつ表示し、別 Deck のタグと固定カテゴリを候補へ追加しない。
+- exactly one matching card is viewable
+
+When:
+
+- the last assignment is removed through the real Card editor and saved
+
+Then:
+
+- no matching rows remain but the orphan checkbox remains checked
+
+When:
+
+- filters are reopened
+
+Then:
+
+- the orphan checkbox remains checked
+
+When:
+
+- only that checkbox is toggled off
+
+Then:
+
+- the unused candidate disappears and both cards return
+
+When:
+
+- the unfiltered Deck View opens
+
+Then:
+
+- the same two cards begin at one of two
 
 <a id="playwright-card-list-51"></a>
 
-### PLAYWRIGHT-CARD-LIST-51 割り当てがなくなった選択済みタグだけを解除して閲覧する
+### PLAYWRIGHT-CARD-LIST-51 Removes the last tag assignment and individually clears the retained orphan selection
 
 カテゴリ: `interaction`
 
@@ -1758,21 +3330,51 @@ Then:
 
 Given:
 
-- 同じ Deck に2枚の Card があり、唯一そのタグを持つ Card から最後の割り当てを外した結果を受信済みである。
-- Card 一覧では、そのタグの選択条件が残っている。タグが割り当てられた Card は0枚であり、一覧に一致する Card も0枚である。
+- one of two cards has kept and only another Deck has other-only
 
 When:
 
-- 選択済みとして残るそのタグのチェックボックスだけを解除し、同じ Deck の閲覧を開く。全条件を解除する Clear は使わない。
+- kept is selected and Deck View opened
 
 Then:
 
-- 割り当てが0枚でも、選択中はそのタグを解除できる。チェックを外すと選択が解除され、割り当てがないタグは候補から消える。
-- Card 一覧では2枚を表示し、Deck 閲覧でも同じ条件で先頭の Card と「1 of 2」の位置を表示する。
+- exactly one matching card is viewable
+
+When:
+
+- the last assignment is removed through the real Card editor and saved
+
+Then:
+
+- no matching rows remain but the orphan checkbox remains checked
+
+When:
+
+- filters are reopened
+
+Then:
+
+- the orphan checkbox remains checked
+
+When:
+
+- only that checkbox is toggled off
+
+Then:
+
+- the unused candidate disappears and both cards return
+
+When:
+
+- the unfiltered Deck View opens
+
+Then:
+
+- the same two cards begin at one of two
 
 <a id="playwright-card-list-53"></a>
 
-### PLAYWRIGHT-CARD-LIST-53 削除の確認モーダルを画面の中央に表示する
+### PLAYWRIGHT-CARD-LIST-53 Center the deletion confirmation
 
 カテゴリ: `render`
 
@@ -1780,19 +3382,21 @@ Then:
 
 Given:
 
-- Card 一覧画面を 390x844 と 1280x800 の各 viewport で表示している。
+- centers the delete confirmation at 390x844
+- centers the delete confirmation at 1280x800
+- the Card List at the chosen viewport
 
 When:
 
-- 一つの Card のメニューから削除を選び、確認モーダルを開く。
+- Hello's delete action is requested
 
 Then:
 
-- 確認モーダルの左右の余白と上下の余白がそれぞれ 1px 以内で等しく、画面の中央に表示される。
+- the confirmation has equal gaps on opposite sides of the viewport
 
 <a id="playwright-card-list-56"></a>
 
-### PLAYWRIGHT-CARD-LIST-56 狭い画面でタグの枠と残り件数を欠けずに表示する
+### PLAYWRIGHT-CARD-LIST-56 Keep tag borders and overflow counts visible on mobile
 
 カテゴリ: `render`
 
@@ -1800,16 +3404,14 @@ Then:
 
 Given:
 
-- 匿名ユーザーが所有する Deck の Card 一覧を 320x568 と 375x812 の各 viewport で表示している。
-- Card のタグは「A」、長い英語の名前、「B」、「Review」、「Later」の5件である。
+- keeps long tag badges and the remaining count within a row at 320px
+- keeps long tag badges and the remaining count within a row at 375px
+- a Card with five tags, including a long name, on a narrow screen
 
 When:
 
-- 対象 Card のタグの要約表示を確認する。
+- the Card's tag summary is displayed
 
 Then:
 
-- 最初の2件のタグは枠全体が領域内に収まり、長い名前を省略しても枠の途中で切れない。
-- 表示しないタグの残り件数を「+3」で表示し、その文字も領域内に収まる。
-- タグの領域には横方向のはみ出しがなく、読み上げ名には5件すべての名前が残る。
-- 対象 Card の操作メニューの起点が画面内で利用できる。
+- complete badges and a remaining count fit without clipping, with every name accessible

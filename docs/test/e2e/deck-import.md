@@ -1,25 +1,25 @@
-# Import E2E テスト仕様書
+# Deck Import E2E テスト仕様書
 
 ## 目的
 
-CSV とサンプルから追加した Deck と Card の保存・再表示・学習、匿名での保持、連携後の同期、保存拒否からの復旧を確認する。
+Check CSV and example imports, previews, failures, retries and the availability of saved cards.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| DECK-IMPORT-03 | batch | 正常系 | [ログイン中に CSV を取り込んで再読み込み後も利用できる](#deck-import-03) |
-| DECK-IMPORT-04 | batch | 正常系 | [匿名で CSV を取り込んで再読み込み後に学習できる](#deck-import-04) |
-| DECK-IMPORT-07 | batch | 正常系 | [Sample Deck を一度だけ初期生成できる](#deck-import-07) |
-| DECK-IMPORT-08 | batch | 正常系 | [Sample deck の全内容を匿名で取り込んで学習できる](#deck-import-08) |
-| DECK-IMPORT-09 | batch | 正常系 | [通常ユーザーの Sample deck を同期できる](#deck-import-09) |
-| DECK-IMPORT-10 | batch | 正常系 | [ログインせず Sample deck をブラウザーだけに保存する](#deck-import-10) |
-| DECK-IMPORT-21 | batch | 正常系 | [匿名で追加した例をクラウドに保存しない](#deck-import-21) |
-| DECK-IMPORT-05 | batch | 異常系 | [取り込んだ内容の同期拒否を反映できる](#deck-import-05) |
+| DECK-IMPORT-03 | batch | 正常系 | [A remote CSV import survives reload](#deck-import-03) |
+| DECK-IMPORT-04 | batch | 正常系 | [A local-only CSV import survives reload and can be studied](#deck-import-04) |
+| DECK-IMPORT-07 | batch | 正常系 | [Sample Deck is initialized once](#deck-import-07) |
+| DECK-IMPORT-08 | batch | 正常系 | [A local Sample deck preserves every card and can be studied after reload](#deck-import-08) |
+| DECK-IMPORT-09 | batch | 正常系 | [A linked account syncs every Sample deck card without duplicates](#deck-import-09) |
+| DECK-IMPORT-10 | batch | 正常系 | [A fresh anonymous session keeps the imported Sample deck local](#deck-import-10) |
+| DECK-IMPORT-21 | batch | 正常系 | [Keeps every example Deck and its Cards in the anonymous browser after reload](#deck-import-21) |
+| DECK-IMPORT-05 | batch | 異常系 | [A rejected queued import rolls back without automatic replay](#deck-import-05) |
 
 <a id="deck-import-03"></a>
 
-### DECK-IMPORT-03 ログイン中に CSV を取り込んで再読み込み後も利用できる
+### DECK-IMPORT-03 A remote CSV import survives reload
 
 カテゴリ: `batch`
 
@@ -28,22 +28,35 @@ CSV とサンプルから追加した Deck と Card の保存・再表示・学�
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- Google アカウントにログインしている。
-- 学習可能な Card を含む有効な CSV がある。
-- CSV に対応する Deck と Card は、このアカウントにまだ存在しない。
+- A linked account with a valid CSV ready to import
 
 When:
 
-- Import 画面で CSV をプレビューして取り込み、Deck 一覧を再読み込みして対象 Deck を開く。
+- Select the CSV file
 
 Then:
 
-- 取り込み件数を含む成功結果が通知される。
-- プレビューどおりの Deck と全 Card を、再読み込み後もログイン中のアカウントで利用できる。Deck 名は CSV のファイル名から末尾の .csv を除いた名前である。
+- Two valid cards are previewed
+
+When:
+
+- Confirm the remote CSV import
+
+Then:
+
+- One deck and its two cards are saved with success feedback
+
+When:
+
+- Reload and open the imported deck
+
+Then:
+
+- Both cards remain associated with the imported deck
 
 <a id="deck-import-04"></a>
 
-### DECK-IMPORT-04 匿名で CSV を取り込んで再読み込み後に学習できる
+### DECK-IMPORT-04 A local-only CSV import survives reload and can be studied
 
 カテゴリ: `batch`
 
@@ -52,25 +65,43 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名で利用している。
-- 学習可能な Card を含む有効な CSV がある。
-- CSV に対応する Deck と Card は、このブラウザーにまだ存在しない。
+- An anonymous import page with a UTF-8 CSV ready
 
 When:
 
-- Import 画面で CSV をプレビューして取り込み、再読み込みして対象 Deck の学習を開始する。
+- Select the valid UTF-8 CSV
 
 Then:
 
-- 保存先の選択肢は表示されない。
-- 取り込み件数を含む成功結果が通知される。
-- 取り込んだ Deck とすべての Card が、同じブラウザーで再読み込みした後も利用できる。
-- 取り込んだ Deck と Card はクラウドへ追加されない。
-- 学習画面に取り込んだ Card が表示される。
+- Unicode card text is previewed correctly
+
+When:
+
+- Confirm the local CSV import
+
+Then:
+
+- The deck appears with import success feedback
+
+When:
+
+- Reload the deck list
+
+Then:
+
+- One local deck retains every imported field without remote writes
+
+When:
+
+- Start studying the imported deck
+
+Then:
+
+- An imported card is available for study
 
 <a id="deck-import-07"></a>
 
-### DECK-IMPORT-07 Sample Deck を一度だけ初期生成できる
+### DECK-IMPORT-07 Sample Deck is initialized once
 
 カテゴリ: `batch`
 
@@ -79,20 +110,19 @@ Then:
 Given:
 
 - Fixture: [`sample-bootstrap`](./fixture/sample-bootstrap.yaml)
-- 認証済みユーザーに Deck がなく、Sample Deck の初期生成が有効である。
+- Sample Deck initialization is enabled with its initial cards loaded
 
 When:
 
-- Deck 一覧で全 Card の初期生成を待ち、再読み込みして CSV をダウンロードする。
+- Reload the initialized Sample Deck
 
 Then:
 
-- Sample Deck と全 Card を利用でき、再読み込み後も重複しない。
-- ダウンロードした CSV に全 Card が含まれる。
+- The same cards and contents are restored without reinitialization
 
 <a id="deck-import-08"></a>
 
-### DECK-IMPORT-08 Sample deck の全内容を匿名で取り込んで学習できる
+### DECK-IMPORT-08 A local Sample deck preserves every card and can be studied after reload
 
 カテゴリ: `batch`
 
@@ -101,24 +131,51 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名ユーザーで、Import 画面の Sample deck をまだ取り込んでいない。
+- An anonymous session with a Sample deck preview
 
 When:
 
-- Sample deck のプレビューを開き、追加を確定する。
-- 再読み込み後に取り込んだ Deck を開き、学習を開始して解答を表示する。
+- Leave the preview and open it again
 
 Then:
 
-- プレビューを開くだけでは Deck と Card は追加されない。
-- 成功後は再読み込みなしで Deck 一覧に戻り、取り込んだ Deck と件数を含む成功通知が表示される。
-- Sample deck の全 Card の表裏、複数タグ、uniqueKey、引用符と改行が再読み込み後も維持される。
-- Deck と Card はこのブラウザーだけで利用でき、クラウドには追加されない。
-- Card 一覧と学習画面で取り込んだ内容を利用でき、解答を表示できる。
+- Leaving the preview creates no deck
+
+When:
+
+- Preview the Sample deck again
+
+Then:
+
+- Previewing creates no remote data
+
+When:
+
+- Confirm the Sample deck import
+
+Then:
+
+- The imported deck appears with success feedback
+
+When:
+
+- Reload and open the imported deck
+
+Then:
+
+- Every imported card is restored locally without a remote duplicate
+
+When:
+
+- Start studying the imported deck and reveal its answer
+
+Then:
+
+- The imported answer can be studied
 
 <a id="deck-import-09"></a>
 
-### DECK-IMPORT-09 通常ユーザーの Sample deck を同期できる
+### DECK-IMPORT-09 A linked account syncs every Sample deck card without duplicates
 
 カテゴリ: `batch`
 
@@ -127,21 +184,27 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- Google アカウントにログインしている。
+- A linked account ready to import the Sample deck
 
 When:
 
-- Sample deck のプレビューを開き、追加を確定して再読み込みする。
+- Preview and confirm the Sample deck import
 
 Then:
 
-- 保存できると Deck 一覧へ遷移し、件数が通知される。
-- 再読み込み・同期後も全 Card をログイン中のアカウントで利用でき、Deck と Card は重複しない。
-- 表裏・タグ・uniqueKey・引用符・改行を維持する。
+- The imported deck appears with success feedback
+
+When:
+
+- Reload and open the imported deck
+
+Then:
+
+- All Sample deck fields sync once without duplicate cards
 
 <a id="deck-import-10"></a>
 
-### DECK-IMPORT-10 ログインせず Sample deck をブラウザーだけに保存する
+### DECK-IMPORT-10 A fresh anonymous session keeps the imported Sample deck local
 
 カテゴリ: `batch`
 
@@ -150,24 +213,43 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 初めて利用するブラウザーで、Google にログインしていない。
+- A fresh browser without an authenticated account
 
 When:
 
-- Import 画面を直接開き、Sample deck の追加を確定する。
-- Account 画面で匿名状態を確認し、Deck 一覧へ戻って再読み込みする。
+- Preview and confirm the Sample deck import
 
 Then:
 
-- Google ログイン操作なしで取り込みが成功する。
-- 保存先の選択肢は表示されない。
-- 保存成功後は再読み込みを待たずに Deck 一覧へ遷移し、対象の Deck と成功通知が表示される。
-- Deck とすべての Card はこのブラウザーだけで利用でき、クラウドには追加されない。
-- 再読み込み後も対象 Deck を開いてすべての Card を表示できる。
+- The imported deck appears with success feedback
+
+When:
+
+- Open the account screen
+
+Then:
+
+- The account is anonymous and every imported card stays local
+
+When:
+
+- Return to the deck list
+
+Then:
+
+- The deck list opens
+
+When:
+
+- Reload and open the imported deck
+
+Then:
+
+- All imported cards survive reload
 
 <a id="deck-import-21"></a>
 
-### DECK-IMPORT-21 [TODO] 匿名で追加した例をクラウドに保存しない
+### DECK-IMPORT-21 Keeps every example Deck and its Cards in the anonymous browser after reload
 
 カテゴリ: `batch`
 
@@ -176,21 +258,19 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名で利用している。
-- 選ぶ例に対応する Deck と Card はまだ存在しない。
+- An anonymous browser has none of the example Decks
 
 When:
 
-- 各例についてプレビューを確認して追加を確定し、再読み込みして追加した Deck を開く。
+- Preview and import the `{label}` example
 
 Then:
 
-- 再読み込み後も Card を表示できる。
-- 匿名で追加した Deck と Card はクラウドに保存されない。
+- The `{label}` Deck and all its Cards survive reload without cloud writes
 
 <a id="deck-import-05"></a>
 
-### DECK-IMPORT-05 取り込んだ内容の同期拒否を反映できる
+### DECK-IMPORT-05 A rejected queued import rolls back without automatic replay
 
 カテゴリ: `batch`
 
@@ -199,14 +279,28 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- Google アカウントにログインしている。
-- 有効な CSV に含まれる Card のクラウド保存が拒否される。
+- A linked account with a valid import preview and write failure prepared
 
 When:
 
-- CSV を確認して追加し、同期結果を待って再読み込みする。
+- Confirm the import with the queued card write rejected
 
 Then:
 
-- 失敗が通知され、成功通知や保存後の画面遷移は起きない。同じ入力で再試行できる。
-- 拒否された Card は表示されず、保存できた Deck は再読み込み・同期・再試行で重複しない。
+- Permission feedback is shown and importing remains available
+
+When:
+
+- Remove the injected fault
+
+Then:
+
+- No card was saved while the deck remains
+
+When:
+
+- Reload the import page
+
+Then:
+
+- The rejected card write is not replayed

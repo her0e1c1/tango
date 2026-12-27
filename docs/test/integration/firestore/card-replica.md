@@ -1,34 +1,34 @@
-# Card replica 結合テスト仕様書
+# Card Replica Firestore Integration テスト仕様書
 
 ## 目的
 
-通常アカウントの確定 Card の replica・checkpoint と、匿名向け Card 購読の SDK cache・差分反映を検証する。[共通前提](./AGENTS.md#共通前提)に従い、Firestore は実 Emulator、IndexedDB は transaction を実装するテスト用データベースを使う。匿名ケースはアプリの匿名購読経路を対象とし、匿名 SDK 認証の Rules 認可やブラウザー再読み込みの確認とは分ける。
+Check that regular accounts restore confirmed card data and anonymous accounts use local data with invalid cards isolated. [AGENTS](./AGENTS.md#共通前提)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-CARD-REPLICA-01 | read | 正常系 | [同一時刻の境界と停止中の変更を差分復元する](#firestore-card-replica-01) |
-| FIRESTORE-CARD-REPLICA-02 | read | 異常系 | [失われた replica と不正な metadata を全件取得で復旧する](#firestore-card-replica-02) |
-| FIRESTORE-CARD-REPLICA-03 | read | 異常系 | [pending の更新と拒否で確定値を維持する](#firestore-card-replica-03) |
-| FIRESTORE-CARD-REPLICA-04 | read | 異常系 | [pending のまま停止して拒否されても確定値を復元する](#firestore-card-replica-04) |
-| FIRESTORE-CARD-REPLICA-05 | read | 異常系 | [不正 document を部分適用せず修復後に復帰する](#firestore-card-replica-05) |
-| FIRESTORE-CARD-REPLICA-06 | read | 正常系 | [UID 切替と復元中の停止で古い Card を表示しない](#firestore-card-replica-06) |
-| FIRESTORE-CARD-REPLICA-07 | read | 異常系 | [transaction 失敗で checkpoint だけ先行しない](#firestore-card-replica-07) |
-| FIRESTORE-CARD-REPLICA-08 | read | 正常系 | [通常／匿名で1000枚中の Card A の変更だけを処理する](#firestore-card-replica-08) |
-| FIRESTORE-CARD-REPLICA-09 | read | 正常系 | [cache のみでは checkpoint を進めない](#firestore-card-replica-09) |
-| FIRESTORE-CARD-REPLICA-10 | read | 正常系 | [FSRS は確定後に反映する](#firestore-card-replica-10) |
-| FIRESTORE-CARD-REPLICA-11 | batch | 正常系 | [匿名は replica を使わず Card A のローカル変更を表示する](#firestore-card-replica-11) |
-| FIRESTORE-CARD-REPLICA-12 | read | 異常系 | [匿名は正常0件の不正 Card A 初期読込でも ready を完了する](#firestore-card-replica-12) |
-| FIRESTORE-CARD-REPLICA-13 | batch | 異常系 | [匿名は Card A の修復・再隔離・再修復と Card B の更新を反映する](#firestore-card-replica-13) |
-| FIRESTORE-CARD-REPLICA-14 | batch | 異常系 | [匿名は Card B の論理削除と Card A の有効な tombstone を反映する](#firestore-card-replica-14) |
-| FIRESTORE-CARD-REPLICA-15 | batch | 異常系 | [匿名は物理削除で Card A の診断と Card B の表示を除去する](#firestore-card-replica-15) |
-| FIRESTORE-CARD-REPLICA-16 | read | 正常系 | [匿名の UID 切替後に旧購読の変更を反映しない](#firestore-card-replica-16) |
-| FIRESTORE-CARD-REPLICA-17 | read | 正常系 | [匿名の metadata 通知では Card A を再処理しない](#firestore-card-replica-17) |
+| FIRESTORE-CARD-REPLICA-01 | read | 正常系 | [Regular: resumes inclusively with stopped edits, creates and tombstones](#firestore-card-replica-01) |
+| FIRESTORE-CARD-REPLICA-02 | read | 異常系 | [Rebuilds missing, damaged or incompatible local replicas from confirmed Cards](#firestore-card-replica-02) |
+| FIRESTORE-CARD-REPLICA-03 | read | 異常系 | [Preserves confirmed Cards across pending and rejected creates, edits and deletions](#firestore-card-replica-03) |
+| FIRESTORE-CARD-REPLICA-04 | read | 異常系 | [Regular: restores confirmed state after pending, stop, reject, restart](#firestore-card-replica-04) |
+| FIRESTORE-CARD-REPLICA-05 | read | 異常系 | [Recovers the complete unapplied Card window after malformed data is repaired](#firestore-card-replica-05) |
+| FIRESTORE-CARD-REPLICA-06 | read | 正常系 | [Regular: cancels a restoring owner before switching UID](#firestore-card-replica-06) |
+| FIRESTORE-CARD-REPLICA-07 | read | 異常系 | [Regular: aborts Card and checkpoint changes together](#firestore-card-replica-07) |
+| FIRESTORE-CARD-REPLICA-08 | read | 正常系 | [Processes one changed Card while preserving the other 999 Cards](#firestore-card-replica-08) |
+| FIRESTORE-CARD-REPLICA-09 | read | 正常系 | [Regular: keeps the checkpoint unchanged for cached and pending snapshots](#firestore-card-replica-09) |
+| FIRESTORE-CARD-REPLICA-10 | read | 正常系 | [Regular: applies FSRS only after the server acknowledgement](#firestore-card-replica-10) |
+| FIRESTORE-CARD-REPLICA-11 | batch | 正常系 | [Anonymous: creates, edits, restores and tombstones Card A offline without a replica](#firestore-card-replica-11) |
+| FIRESTORE-CARD-REPLICA-12 | read | 異常系 | [Completes anonymous readiness while isolating all unreadable Cards](#firestore-card-replica-12) |
+| FIRESTORE-CARD-REPLICA-13 | batch | 異常系 | [Repairs and re-isolates anonymous Card data without reverting another Card](#firestore-card-replica-13) |
+| FIRESTORE-CARD-REPLICA-14 | batch | 異常系 | [Clears unreadable-Card diagnostics when repaired Cards are logically deleted](#firestore-card-replica-14) |
+| FIRESTORE-CARD-REPLICA-15 | batch | 異常系 | [Clears anonymous Cards and unreadable-data diagnostics after physical deletion](#firestore-card-replica-15) |
+| FIRESTORE-CARD-REPLICA-16 | read | 正常系 | [Anonymous: switches from UID A to UID B without old Cards, diagnostics or notifications](#firestore-card-replica-16) |
+| FIRESTORE-CARD-REPLICA-17 | read | 正常系 | [Anonymous: calls ready without reprocessing Card A on metadata-only notifications](#firestore-card-replica-17) |
 
 <a id="firestore-card-replica-01"></a>
 
-### FIRESTORE-CARD-REPLICA-01 同一時刻の境界と停止中の変更を差分復元する
+### FIRESTORE-CARD-REPLICA-01 Regular: resumes inclusively with stopped edits, creates and tombstones
 
 カテゴリ: `read`
 
@@ -36,19 +36,19 @@
 
 Given:
 
-- 通常アカウントで、同一 UID の複数 Card を取得して replica と checkpoint を保存済みである。
+- A regular account has a confirmed local copy.
 
 When:
 
-- 購読を停止し、checkpoint と同一 millisecond の追加と、別 Card の編集・追加・論理削除を行って再開する。
+- Stop, deliver same-boundary additions, edits and tombstones, then clear memory and resume.
 
 Then:
 
-- 境界の Card と変更を反映し、未変更 Card を失わず、ID の重複がない。
+- Restore the complete current set, retaining boundary and untouched Cards.
 
 <a id="firestore-card-replica-02"></a>
 
-### FIRESTORE-CARD-REPLICA-02 失われた replica と不正な metadata を全件取得で復旧する
+### FIRESTORE-CARD-REPLICA-02 Rebuilds missing, damaged or incompatible local replicas from confirmed Cards
 
 カテゴリ: `read`
 
@@ -56,19 +56,19 @@ Then:
 
 Given:
 
-- 通常アカウントで、取得済み replica に対し、DB 消失・Card 欠落・Card の型破損・version 不一致・所有 UID 不一致・保存済み Card より先行した checkpoint のいずれかが起きている。
+- The local copy is missing, corrupt or incompatible.
 
 When:
 
-- メモリを空にして購読を再開する。
+- Subscribe again.
 
 Then:
 
-- checkpoint を使わず全 Card を取得し、不正な内容を表示しない。
+- Recover both Cards and their confirmed checkpoint despite this row's replica damage.
 
 <a id="firestore-card-replica-03"></a>
 
-### FIRESTORE-CARD-REPLICA-03 pending の更新と拒否で確定値を維持する
+### FIRESTORE-CARD-REPLICA-03 Preserves confirmed Cards across pending and rejected creates, edits and deletions
 
 カテゴリ: `read`
 
@@ -76,19 +76,35 @@ Then:
 
 Given:
 
-- 通常アカウントで、checkpoint より古い確定済み Card があり、オフラインで権限のない変更を要求する。変更は本文、論理削除、または新規作成である。
+- A regular account has a confirmed card.
 
 When:
 
-- pending snapshot を受信し、再接続して書き込みを拒否する。
+- Issue an offline create, edit, or tombstone that Rules will reject.
 
 Then:
 
-- pending 値と ghost Card はメモリ・永続 replica に入らず、query window から removed になっても確定 Card を削除しない。
+- Neither the pending nor rejected state replaces confirmed data.
+
+When:
+
+- Reconnect so Rules evaluate the pending write.
+
+Then:
+
+- Rules reject the write and both original Cards remain loaded.
+
+When:
+
+- Stop the subscription and restore its confirmed replica.
+
+Then:
+
+- The restored replica contains only the original confirmed Cards.
 
 <a id="firestore-card-replica-04"></a>
 
-### FIRESTORE-CARD-REPLICA-04 pending のまま停止して拒否されても確定値を復元する
+### FIRESTORE-CARD-REPLICA-04 Regular: restores confirmed state after pending, stop, reject, restart
 
 カテゴリ: `read`
 
@@ -96,19 +112,27 @@ Then:
 
 Given:
 
-- 通常アカウントで、確定済み Card に対するオフラインの不正な本文変更が pending になっている。
+- A change is awaiting server confirmation.
 
 When:
 
-- 購読停止後に再接続して拒否され、メモリを空にして再開する。
+- Stop the subscription and reconnect while the invalid edit is pending.
 
 Then:
 
-- 変更前の Card を復元し、未確定の本文を表示しない。
+- Rules reject the edit before the subscription restarts.
+
+When:
+
+- Resume after discarding the in-memory Cards.
+
+Then:
+
+- Restore the previously confirmed Card in both memory and replica.
 
 <a id="firestore-card-replica-05"></a>
 
-### FIRESTORE-CARD-REPLICA-05 不正 document を部分適用せず修復後に復帰する
+### FIRESTORE-CARD-REPLICA-05 Recovers the complete unapplied Card window after malformed data is repaired
 
 カテゴリ: `read`
 
@@ -116,20 +140,27 @@ Then:
 
 Given:
 
-- 通常アカウントで、確定済み replica と checkpoint から再開し、同じ snapshot に有効な変更と不正な Card がある。
+- An update includes an invalid card.
 
 When:
 
-- 検証エラーを受け取り、不正 Card を修復する。キャッシュの候補が metadata のみのサーバー通知で確定する場合も含む。
-- 修復前に、有効な変更の Card へ pending 書き込みが入り、拒否後に query 境界外へ移動する場合も確認する。
+- Resume into the malformed window, reconnecting after the cached result for that row.
 
 Then:
 
-- 不正な snapshot の一部を適用せず、修復後は保留していた有効な変更も含めて反映する。
+- Validation reports the malformed Card while the preceding data and checkpoint remain intact.
+
+When:
+
+- Repair the invalid document or reject the pending write and deliver repaired server data.
+
+Then:
+
+- All previously unapplied changes become visible together.
 
 <a id="firestore-card-replica-06"></a>
 
-### FIRESTORE-CARD-REPLICA-06 UID 切替と復元中の停止で古い Card を表示しない
+### FIRESTORE-CARD-REPLICA-06 Regular: cancels a restoring owner before switching UID
 
 カテゴリ: `read`
 
@@ -137,19 +168,19 @@ Then:
 
 Given:
 
-- 通常アカウントで、UID A の replica が存在する。
+- A previous owner's card data is still being restored.
 
 When:
 
-- UID A の復元開始直後に停止し、UID B に切り替えて購読する。
+- Cancel a restoring subscription and switch to a different owner.
 
 Then:
 
-- 古い復元と callback は B の Store を変更せず、B の Card だけが表示される。
+- Load only the new owner's Card without completing the canceled owner's readiness.
 
 <a id="firestore-card-replica-07"></a>
 
-### FIRESTORE-CARD-REPLICA-07 transaction 失敗で checkpoint だけ先行しない
+### FIRESTORE-CARD-REPLICA-07 Regular: aborts Card and checkpoint changes together
 
 カテゴリ: `read`
 
@@ -157,19 +188,27 @@ Then:
 
 Given:
 
-- 通常アカウントで、確定済み Card と checkpoint が IndexedDB に保存されている。
+- Confirmed cards and their last update time are saved together.
 
 When:
 
-- 変更 Card と新 checkpoint の保存 transaction を中断し、その後に復元する。
+- Save confirmed Cards while the metadata transaction is forced to abort.
 
 Then:
 
-- 元の Card と checkpoint が一緒に残り、未保存の変更を取得範囲から除外しない。
+- Reject the save and retain the previous replica and checkpoint.
+
+When:
+
+- Clear memory and restore the replica after the aborted transaction.
+
+Then:
+
+- The previous data and timestamp remain consistent.
 
 <a id="firestore-card-replica-08"></a>
 
-### FIRESTORE-CARD-REPLICA-08 通常／匿名で1000枚中の Card A の変更だけを処理する
+### FIRESTORE-CARD-REPLICA-08 Processes one changed Card while preserving the other 999 Cards
 
 カテゴリ: `read`
 
@@ -177,22 +216,19 @@ Then:
 
 Given:
 
-- 通常経路と匿名経路の2通りで、Card A（`card-a`）、Card B（`card-b`）、その他998枚の初回取得が完了している。
-- 通常経路では checkpoint `1000` が保存済みで、匿名経路では replica が存在しない。
+- Two named cards and 998 other cards are loaded.
 
 When:
 
-- 外部クライアントが Card A の本文を `changed` に更新する。
+- Deliver a confirmed remote edit to Card A only.
 
 Then:
 
-- Card A の本文が `changed` になり、1000枚が表示される。Card B とその他998枚の値・参照を維持する。
-- Card A だけを parse・Store 適用する。
-- 通常経路は Card A だけを replica へ書き込み、匿名経路は replica を作成しない。
+- Only Card A is parsed and applied while the other 999 Cards retain their identities.
 
 <a id="firestore-card-replica-09"></a>
 
-### FIRESTORE-CARD-REPLICA-09 cache のみでは checkpoint を進めない
+### FIRESTORE-CARD-REPLICA-09 Regular: keeps the checkpoint unchanged for cached and pending snapshots
 
 カテゴリ: `read`
 
@@ -200,19 +236,27 @@ Then:
 
 Given:
 
-- 通常アカウントで、確定済み Card と checkpoint があり、通信を切断している。
+- A confirmed update time exists.
 
 When:
 
-- キャッシュから再購読し、オフラインで本文変更を要求する。
+- Clear memory, restore the cached subscription and request an offline edit.
 
 Then:
 
-- 確定済み replica を表示し、pending 本文と推定時刻を保存しない。
+- Keep the confirmed checkpoint and Card values while the edit is pending.
+
+When:
+
+- Reconnect and await confirmation of the offline edit.
+
+Then:
+
+- The newly confirmed edit becomes visible.
 
 <a id="firestore-card-replica-10"></a>
 
-### FIRESTORE-CARD-REPLICA-10 FSRS は確定後に反映する
+### FIRESTORE-CARD-REPLICA-10 Regular: applies FSRS only after the server acknowledgement
 
 カテゴリ: `read`
 
@@ -220,19 +264,27 @@ Then:
 
 Given:
 
-- 通常アカウントで、未評価の確定 Card がある。
+- A regular account has an unrated Card and a confirmed local checkpoint.
 
 When:
 
-- オフラインで FSRS を更新し、その後再接続する。
+- Go offline and request an FSRS update before reconnecting below.
 
 Then:
 
-- pending 中は未評価のままで、サーバー確定後に FSRS と checkpoint を保存する。
+- Memory and replica retain the unrated confirmed state while the write is pending.
+
+When:
+
+- Reconnect and await acknowledgment of the FSRS write.
+
+Then:
+
+- Only the confirmed rating changes the card's learning state.
 
 <a id="firestore-card-replica-11"></a>
 
-### FIRESTORE-CARD-REPLICA-11 匿名は replica を使わず Card A のローカル変更を表示する
+### FIRESTORE-CARD-REPLICA-11 Anonymous: creates, edits, restores and tombstones Card A offline without a replica
 
 カテゴリ: `batch`
 
@@ -240,27 +292,51 @@ Then:
 
 Given:
 
-- 匿名経路の SDK 通信を停止しており、Card A（`card-a`）と replica は存在しない。
+- An anonymous user is offline.
 
 When:
 
-1. 空の cache で購読を開始する。
-2. Card A を本文 `created` で作成する。
-3. Card A の本文を `edited` に変更する。
-4. 購読を停止し、メモリを空にして再購読する。
-5. Card A を論理削除する。
+- Start the Card subscription and wait for initial readiness.
 
 Then:
 
-1. サーバー応答を待たず ready が完了し、Card は0件である。
-2. Card A が本文 `created` で表示される。
-3. Card A の本文が `edited` になる。
-4. Card A の本文 `edited` が SDK cache から復元される。
-5. Card A が非表示になる。replica・checkpoint の IndexedDB データベースは作成されない。
+- The initial subscription contains no Cards.
+
+When:
+
+- Create Card A while the anonymous SDK is offline.
+
+Then:
+
+- Display Card A with the created text.
+
+When:
+
+- Edit Card A without reconnecting.
+
+Then:
+
+- Card A displays its edited local text.
+
+When:
+
+- Stop the subscription, clear memory and restore from the anonymous SDK cache.
+
+Then:
+
+- The anonymous SDK cache restores the edited Card text.
+
+When:
+
+- Logically delete Card A offline.
+
+Then:
+
+- Hide Card A without creating a replica database.
 
 <a id="firestore-card-replica-12"></a>
 
-### FIRESTORE-CARD-REPLICA-12 匿名は正常0件の不正 Card A 初期読込でも ready を完了する
+### FIRESTORE-CARD-REPLICA-12 Completes anonymous readiness while isolating all unreadable Cards
 
 カテゴリ: `read`
 
@@ -268,21 +344,19 @@ Then:
 
 Given:
 
-- 匿名経路の SDK cache に Card A（`card-a`）だけがあり、FSRS はフィールド欠落または不正値である。両方を確認する。
-- SDK はオフラインで、正常 Card と replica は0件である。
+- Every cached anonymous card has invalid learning data.
 
 When:
 
-- Card の購読を開始し、初回の cache 結果を受信する。
+- Load the initial result.
 
 Then:
 
-- ready が完了し、Card は0件、不正 ID は `card-a` だけになる。
-- 欠落・不正 FSRS を null に補完せず、保存値を変更しない。listener error はなく、replica は作成されない。
+- Loading completes with no valid cards and reports the invalid data.
 
 <a id="firestore-card-replica-13"></a>
 
-### FIRESTORE-CARD-REPLICA-13 匿名は Card A の修復・再隔離・再修復と Card B の更新を反映する
+### FIRESTORE-CARD-REPLICA-13 Repairs and re-isolates anonymous Card data without reverting another Card
 
 カテゴリ: `batch`
 
@@ -290,26 +364,35 @@ Then:
 
 Given:
 
-- 匿名経路で Card A（`card-a`）の初回 cache 読込が完了し、不正 ID は `card-a` だけである。
-- Card A の FSRS は欠落または不正値で、両方を確認する。Card B（`card-b`）と replica は存在しない。
+- One anonymous card has unreadable learning data.
 
 When:
 
-1. SDK を再接続し、外部から Card A の FSRS を有効な null に修復すると同時に正常 Card B を追加する。
-2. Card A の FSRS を元の不正状態に戻すと同時に Card B の本文を `changed` に更新する。
-3. Card A の FSRS を再び有効な null に修復する。同じ購読で1〜3を連続して行う。
+- Repair Card A and add Card B in the same notification.
 
 Then:
 
-1. Card A/B が表示され、不正 ID は0件になる。
-2. Card A の古い正常値は表示されず、Card B の本文は `changed`、不正 ID は `card-a` だけになる。不正 FSRS の保存値は変更されない。
-3. Card A/B が表示され、不正 ID は0件になる。Card B の本文 `changed` は維持される。
+- Display A and B without an invalid-Card diagnostic.
 
-listener error はなく、replica は作成されない。
+When:
+
+- Re-isolate Card A while publishing Card B's update.
+
+Then:
+
+- Display only changed B and diagnose only A without repairing its saved FSRS.
+
+When:
+
+- Repair Card A a second time.
+
+Then:
+
+- Restore A without reverting B or retaining diagnostics.
 
 <a id="firestore-card-replica-14"></a>
 
-### FIRESTORE-CARD-REPLICA-14 匿名は Card B の論理削除と Card A の有効な tombstone を反映する
+### FIRESTORE-CARD-REPLICA-14 Clears unreadable-Card diagnostics when repaired Cards are logically deleted
 
 カテゴリ: `batch`
 
@@ -317,28 +400,43 @@ listener error はなく、replica は作成されない。
 
 Given:
 
-- 匿名経路の初回読込が完了し、正常な Card B（`card-b`）だけが表示される。不正 ID は Card A（`card-a`）だけである。
-- Card A の FSRS は欠落または不正値で、両方を確認する。replica は存在しない。
+- An anonymous card has invalid learning data and another is valid.
 
 When:
 
-1. SDK を再接続し、外部から Card B に `deletedAt: 2000` を保存する。
-2. Card A を修復する。
-3. Card A の FSRS を元の不正状態に戻す。
-4. Card A を有効な FSRS と `deletedAt: 3000` を持つ tombstone にする。
+- Logically delete Card B.
 
 Then:
 
-1. Card は0件になるが、不正 ID `card-a` は維持される。Card B の document は `deletedAt: 2000` で残る。
-2. Card A が表示され、不正 ID は0件になる。
-3. Card は0件、不正 ID は `card-a` だけになる。
-4. Card は0件、不正 ID も0件になる。Card A の document は `deletedAt: 3000` で残る。
+- Hide B, preserve its tombstone and retain A's diagnostic.
 
-listener error はなく、replica は作成されない。
+When:
+
+- Repair Card A.
+
+Then:
+
+- Display A and clear its diagnostic.
+
+When:
+
+- Re-isolate Card A with the same damaged FSRS.
+
+Then:
+
+- Hide A and restore its diagnostic.
+
+When:
+
+- Replace the re-isolated Card A with a valid tombstone.
+
+Then:
+
+- Clear A's diagnostic while keeping it hidden and preserving its tombstone.
 
 <a id="firestore-card-replica-15"></a>
 
-### FIRESTORE-CARD-REPLICA-15 匿名は物理削除で Card A の診断と Card B の表示を除去する
+### FIRESTORE-CARD-REPLICA-15 Clears anonymous Cards and unreadable-data diagnostics after physical deletion
 
 カテゴリ: `batch`
 
@@ -346,22 +444,19 @@ listener error はなく、replica は作成されない。
 
 Given:
 
-- 匿名経路の初回読込が完了し、正常な Card B（`card-b`）だけが表示される。不正 ID は Card A（`card-a`）だけである。
-- Card A の FSRS は欠落または不正値で、両方を確認する。replica は存在しない。
+- Anonymous cards include one invalid learning state.
 
 When:
 
-- SDK を再接続し、Rules 無効化の外部接続から Card A/B を同時に物理削除して、SDK の removed 結果を受信する。これはアプリの物理削除を認可する操作ではない。
+- Physically delete A and B together through the external Rules-disabled setup context.
 
 Then:
 
-- Card は0件、不正 ID も0件になる。
-
-listener error はなく、replica は作成されない。
+- The removed cards and their diagnostics disappear.
 
 <a id="firestore-card-replica-16"></a>
 
-### FIRESTORE-CARD-REPLICA-16 匿名の UID 切替後に旧購読の変更を反映しない
+### FIRESTORE-CARD-REPLICA-16 Anonymous: switches from UID A to UID B without old Cards, diagnostics or notifications
 
 カテゴリ: `read`
 
@@ -369,22 +464,27 @@ listener error はなく、replica は作成されない。
 
 Given:
 
-- 匿名経路で UID A の Card A（`card-a`）が表示され、不正な Card B（`card-b`）の ID が公開されている。
-- 別の UID B は正常な Card C（`card-c`）を所有する。
+- Two anonymous users have different cached cards.
 
 When:
 
-1. UID A の購読を解除し、購読 UID と親 Deck を UID B に切り替えて購読する。
-2. 外部クライアントが UID A の Card A の本文を `late` に更新する。UID A の受信側 SDK の独立 listener で到着を確認する。
+- Change the active user.
 
 Then:
 
-1. Card C だけが表示され、不正 ID は0件になる。
-2. Store と UID A の ready/error 通知は変わらず、Card A/B とその診断は復活しない。
+- Display only UID B's Card and clear UID A's diagnostics.
+
+When:
+
+- Deliver a late update for UID A and wait for arrival on its old receiving SDK.
+
+Then:
+
+- Only the new account's cards and warnings remain.
 
 <a id="firestore-card-replica-17"></a>
 
-### FIRESTORE-CARD-REPLICA-17 匿名の metadata 通知では Card A を再処理しない
+### FIRESTORE-CARD-REPLICA-17 Anonymous: calls ready without reprocessing Card A on metadata-only notifications
 
 カテゴリ: `read`
 
@@ -392,13 +492,12 @@ Then:
 
 Given:
 
-- 匿名経路の SDK cache に正常な Card A（`card-a`）があり、オフラインで初回購読の ready が完了している。
+- A valid anonymous card is already visible.
 
 When:
 
-- SDK をオンラインにして、Card A の内容が同じサーバー結果を受信する。
+- Receive a metadata-only update.
 
 Then:
 
-- metadata のみの通知でも ready callback を再び呼び、Store と Card A の値・参照を維持する。
-- Card の再 parse・Store 更新・replica 作成は行わず、listener error はない。
+- Readiness is signaled and card content remains unchanged.

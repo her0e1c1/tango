@@ -1,46 +1,44 @@
-# Deck Firestore Rules 結合テスト仕様書
+# Rules Deck Firestore Integration テスト仕様書
 
 ## 目的
 
-実際の `firestore.rules` に対する Deck entity の許可・拒否を、認証主体と SDK 操作の組み合わせで確認する。
-
-共通前提は [AGENTS.md](./AGENTS.md#security-rules-common-prerequisites) を参照する。
+Check deck ownership, visibility, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-DECK-01 | read | 正常系 / 異常系 | [削除済みの公開 Deck を第三者が取得できない](#firestore-rules-deck-01) |
-| FIRESTORE-RULES-DECK-02 | read | 正常系 | [本人による Deck の取得を許可する](#firestore-rules-deck-02) |
-| FIRESTORE-RULES-DECK-03 | write | 正常系 | [本人による Deck の作成を許可する](#firestore-rules-deck-03) |
-| FIRESTORE-RULES-DECK-04 | write | 正常系 | [本人による Deck の更新を許可する](#firestore-rules-deck-04) |
-| FIRESTORE-RULES-DECK-05 | write | 異常系 | [本人による Deck の物理削除を拒否する](#firestore-rules-deck-05) |
-| FIRESTORE-RULES-DECK-06 | read | 異常系 | [他ユーザーによる Deck の非公開データの取得を拒否する](#firestore-rules-deck-06) |
-| FIRESTORE-RULES-DECK-07 | read | 正常系 | [他ユーザーによる Deck の公開データの取得を許可する](#firestore-rules-deck-07) |
-| FIRESTORE-RULES-DECK-08 | write | 異常系 | [他ユーザーによる Deck の作成を拒否する](#firestore-rules-deck-08) |
-| FIRESTORE-RULES-DECK-09 | write | 異常系 | [他ユーザーによる Deck の更新を拒否する](#firestore-rules-deck-09) |
-| FIRESTORE-RULES-DECK-10 | write | 異常系 | [他ユーザーによる Deck の物理削除を拒否する](#firestore-rules-deck-10) |
-| FIRESTORE-RULES-DECK-11 | write | 異常系 | [匿名認証による Deck の作成を拒否する](#firestore-rules-deck-11) |
-| FIRESTORE-RULES-DECK-12 | write | 異常系 | [匿名認証による Deck の更新を拒否する](#firestore-rules-deck-12) |
-| FIRESTORE-RULES-DECK-13 | write | 異常系 | [匿名認証による Deck の物理削除を拒否する](#firestore-rules-deck-13) |
-| FIRESTORE-RULES-DECK-14 | read | 正常系 | [匿名認証による Deck の公開データの取得を許可する](#firestore-rules-deck-14) |
-| FIRESTORE-RULES-DECK-15 | read | 異常系 | [未認証による Deck の非公開データの取得を拒否する](#firestore-rules-deck-15) |
-| FIRESTORE-RULES-DECK-16 | read | 正常系 | [未認証による Deck の公開データの取得を許可する](#firestore-rules-deck-16) |
-| FIRESTORE-RULES-DECK-17 | write | 異常系 | [未認証による Deck の作成を拒否する](#firestore-rules-deck-17) |
-| FIRESTORE-RULES-DECK-18 | write | 異常系 | [未認証による Deck の更新を拒否する](#firestore-rules-deck-18) |
-| FIRESTORE-RULES-DECK-19 | write | 異常系 | [未認証による Deck の物理削除を拒否する](#firestore-rules-deck-19) |
-| FIRESTORE-RULES-DECK-20 | write | 異常系 | [本人による所有者 UID の変更・削除を拒否する](#firestore-rules-deck-20) |
-| FIRESTORE-RULES-DECK-21 | write | 異常系 | [他人の Deck の所有者を自分にする更新・上書きを拒否する](#firestore-rules-deck-21) |
-| FIRESTORE-RULES-DECK-22 | read | 正常系 | [本人の UID で絞った Deck 一覧取得を許可する](#firestore-rules-deck-22) |
-| FIRESTORE-RULES-DECK-23 | read | 異常系 | [権限を保証できない Deck 一覧取得を拒否する](#firestore-rules-deck-23) |
-| FIRESTORE-RULES-DECK-24 | read | 異常系 | [匿名認証による他人の非公開 Deck 取得を拒否する](#firestore-rules-deck-24) |
-| FIRESTORE-RULES-DECK-25 | write | 正常系 | [本人の論理削除と削除状態を保つ更新を許可する](#firestore-rules-deck-25) |
-| FIRESTORE-RULES-DECK-26 | write | 異常系 | [削除済み Deck の復活を拒否する](#firestore-rules-deck-26) |
-| FIRESTORE-RULES-DECK-27 | write | 異常系 | [Deck の書き込みにサーバー時刻を要求する](#firestore-rules-deck-27) |
+| FIRESTORE-RULES-DECK-01 | read | 正常系 / 異常系 | [Deny deleted public Deck reads while allowing active public reads](#firestore-rules-deck-01) |
+| FIRESTORE-RULES-DECK-02 | read | 正常系 | [Allow Deck reads by the non-anonymous owner](#firestore-rules-deck-02) |
+| FIRESTORE-RULES-DECK-03 | write | 正常系 | [Allow Deck creation by the non-anonymous owner](#firestore-rules-deck-03) |
+| FIRESTORE-RULES-DECK-04 | write | 正常系 | [Allow Deck updates by the non-anonymous owner](#firestore-rules-deck-04) |
+| FIRESTORE-RULES-DECK-05 | write | 異常系 | [Deny Deck physical deletion by the non-anonymous owner](#firestore-rules-deck-05) |
+| FIRESTORE-RULES-DECK-06 | read | 異常系 | [Deny Deck reads by a different authenticated user](#firestore-rules-deck-06) |
+| FIRESTORE-RULES-DECK-07 | read | 正常系 | [Allow a different authenticated user to read public Deck content](#firestore-rules-deck-07) |
+| FIRESTORE-RULES-DECK-08 | write | 異常系 | [Deny Deck creation by a different authenticated user](#firestore-rules-deck-08) |
+| FIRESTORE-RULES-DECK-09 | write | 異常系 | [Deny Deck updates by a different authenticated user](#firestore-rules-deck-09) |
+| FIRESTORE-RULES-DECK-10 | write | 異常系 | [Deny Deck physical deletion by a different authenticated user](#firestore-rules-deck-10) |
+| FIRESTORE-RULES-DECK-11 | write | 異常系 | [Deny Deck creation by an anonymous account with the owner UID](#firestore-rules-deck-11) |
+| FIRESTORE-RULES-DECK-12 | write | 異常系 | [Deny Deck updates by an anonymous account with the owner UID](#firestore-rules-deck-12) |
+| FIRESTORE-RULES-DECK-13 | write | 異常系 | [Deny Deck physical deletion by an anonymous account with the owner UID](#firestore-rules-deck-13) |
+| FIRESTORE-RULES-DECK-14 | read | 正常系 | [Allow an anonymous user to read public Deck content](#firestore-rules-deck-14) |
+| FIRESTORE-RULES-DECK-15 | read | 異常系 | [Deny Deck reads by an unauthenticated visitor](#firestore-rules-deck-15) |
+| FIRESTORE-RULES-DECK-16 | read | 正常系 | [Allow an unauthenticated visitor to read public Deck content](#firestore-rules-deck-16) |
+| FIRESTORE-RULES-DECK-17 | write | 異常系 | [Deny Deck creation by an unauthenticated visitor](#firestore-rules-deck-17) |
+| FIRESTORE-RULES-DECK-18 | write | 異常系 | [Deny Deck updates by an unauthenticated visitor](#firestore-rules-deck-18) |
+| FIRESTORE-RULES-DECK-19 | write | 異常系 | [Deny Deck physical deletion by an unauthenticated visitor](#firestore-rules-deck-19) |
+| FIRESTORE-RULES-DECK-20 | write | 異常系 | [Deny owner UID changes, null, removal, and omission](#firestore-rules-deck-20) |
+| FIRESTORE-RULES-DECK-21 | write | 異常系 | [Deny taking another account's Deck through update or replacement](#firestore-rules-deck-21) |
+| FIRESTORE-RULES-DECK-22 | read | 正常系 | [List active and deleted owned Decks without foreign Decks](#firestore-rules-deck-22) |
+| FIRESTORE-RULES-DECK-23 | read | 異常系 | [Deny unrestricted and foreign-owner Deck queries](#firestore-rules-deck-23) |
+| FIRESTORE-RULES-DECK-24 | read | 異常系 | [Deny anonymous reads of another owner's private Deck](#firestore-rules-deck-24) |
+| FIRESTORE-RULES-DECK-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Deck deletion](#firestore-rules-deck-25) |
+| FIRESTORE-RULES-DECK-26 | write | 異常系 | [Deny clearing or omitting an existing Deck tombstone](#firestore-rules-deck-26) |
+| FIRESTORE-RULES-DECK-27 | write | 異常系 | [Requires server update times for deck writes](#firestore-rules-deck-27) |
 
 <a id="firestore-rules-deck-01"></a>
 
-### FIRESTORE-RULES-DECK-01 削除済みの公開 Deck を第三者が取得できない
+### FIRESTORE-RULES-DECK-01 Deny deleted public Deck reads while allowing active public reads
 
 カテゴリ: `read`
 
@@ -48,22 +46,27 @@
 
 Given:
 
-- 所有者 `owner` の公開 Deck `deleted` は deletedAt `1000`、公開 Deck `active` は deletedAt `null` である。
-- 他ユーザー・匿名認証・未認証の3通りで検証する。
+- Another owner has a deleted public Deck and an active public Deck; rows use a different account, an anonymous account, or no authentication.
 
 When:
 
-- 削除済み Deck と未削除の公開 Deck を個別に get する。
+- Read the public Deck with deletedAt 1000.
 
 Then:
 
-- 削除済み Deck の読取は拒否され、未削除の公開 Deck の読取だけが許可される。
+- Rules deny access to the deleted public Deck in every requester row.
 
-この拒否は第三者からのアクセス制御であり、document の物理削除を意味しない。
+When:
+
+- Read the active public Deck as the same requester.
+
+Then:
+
+- Rules allow access to the active public Deck in every requester row.
 
 <a id="firestore-rules-deck-02"></a>
 
-### FIRESTORE-RULES-DECK-02 本人による Deck の取得を許可する
+### FIRESTORE-RULES-DECK-02 Allow Deck reads by the non-anonymous owner
 
 カテゴリ: `read`
 
@@ -71,20 +74,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid", isPublic: false` を事前保存する。`deletedAt` は `null`（未削除）と `1000`（論理削除済み）の2通りで検証する。
+- The requester is the non-anonymous owner; an existing Deck belongs to uid. Independent rows use active and logically deleted states.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 論理削除の有無にかかわらず、本人による取得が許可される。
+- Rules authorize this Deck read request.
 
 <a id="firestore-rules-deck-03"></a>
 
-### FIRESTORE-RULES-DECK-03 本人による Deck の作成を許可する
+### FIRESTORE-RULES-DECK-03 Allow Deck creation by the non-anonymous owner
 
 カテゴリ: `write`
 
@@ -92,20 +94,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- 保存先は未使用の ID とする。
+- The requester is the non-anonymous owner; the proposed Deck document claims owner uid.
 
 When:
 
-- UID `uid` を指定して `setDoc` で作成する。
+- Create the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 作成が許可される。
+- Rules authorize this Deck create request.
 
 <a id="firestore-rules-deck-04"></a>
 
-### FIRESTORE-RULES-DECK-04 本人による Deck の更新を許可する
+### FIRESTORE-RULES-DECK-04 Allow Deck updates by the non-anonymous owner
 
 カテゴリ: `write`
 
@@ -113,20 +114,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid"` を事前保存する。
+- The requester is the non-anonymous owner; an existing Deck belongs to uid.
 
 When:
 
-- UID を維持して name を `update` に更新する。
+- Update the Deck document with the supplied name change.
 
 Then:
 
-- 更新が許可される。
+- Rules authorize this Deck update request.
 
 <a id="firestore-rules-deck-05"></a>
 
-### FIRESTORE-RULES-DECK-05 本人による Deck の物理削除を拒否する
+### FIRESTORE-RULES-DECK-05 Deny Deck physical deletion by the non-anonymous owner
 
 カテゴリ: `write`
 
@@ -134,20 +134,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid"` を事前保存する。
+- The requester is the non-anonymous owner; an existing Deck belongs to uid.
 
 When:
 
-- 対象 Deck に `deleteDoc` を実行する。
+- Physically delete the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 物理削除は拒否され、document は残る。
+- Rules reject this Deck physically delete request.
 
 <a id="firestore-rules-deck-06"></a>
 
-### FIRESTORE-RULES-DECK-06 他ユーザーによる Deck の非公開データの取得を拒否する
+### FIRESTORE-RULES-DECK-06 Deny Deck reads by a different authenticated user
 
 カテゴリ: `read`
 
@@ -155,20 +154,19 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- Deck に `uid: "uid"` を事前保存する。`isPublic` 未指定と `isPublic: false` の2通りで検証する。
+- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 非公開データの取得が拒否される。
+- Rules reject this Deck read request in every visibility row.
 
 <a id="firestore-rules-deck-07"></a>
 
-### FIRESTORE-RULES-DECK-07 他ユーザーによる Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-07 Allow a different authenticated user to read public Deck content
 
 カテゴリ: `read`
 
@@ -176,20 +174,19 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- UID `uid` の Deck に `isPublic: true` を保存する。
+- The requester is a different authenticated user; an existing Deck belongs to uid and is public.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the public Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 公開データの取得が許可される。
+- Rules authorize this Deck read request.
 
 <a id="firestore-rules-deck-08"></a>
 
-### FIRESTORE-RULES-DECK-08 他ユーザーによる Deck の作成を拒否する
+### FIRESTORE-RULES-DECK-08 Deny Deck creation by a different authenticated user
 
 カテゴリ: `write`
 
@@ -197,20 +194,19 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- 保存先は未使用の ID とする。
+- The requester is a different authenticated user; the proposed Deck document claims owner uid.
 
 When:
 
-- `uid: "uid"` を指定して Deck を新規作成する。
+- Create the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 作成が拒否される。
+- Rules reject this Deck create request.
 
 <a id="firestore-rules-deck-09"></a>
 
-### FIRESTORE-RULES-DECK-09 他ユーザーによる Deck の更新を拒否する
+### FIRESTORE-RULES-DECK-09 Deny Deck updates by a different authenticated user
 
 カテゴリ: `write`
 
@@ -218,20 +214,19 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- 既存 Deck の UID を `uid` のまま、name を `update` に更新する。
+- Update the Deck document with the supplied name change.
 
 Then:
 
-- 公開設定にかかわらず、更新が拒否される。
+- Rules reject this Deck update request in every visibility row.
 
 <a id="firestore-rules-deck-10"></a>
 
-### FIRESTORE-RULES-DECK-10 他ユーザーによる Deck の物理削除を拒否する
+### FIRESTORE-RULES-DECK-10 Deny Deck physical deletion by a different authenticated user
 
 カテゴリ: `write`
 
@@ -239,20 +234,19 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- 対象 Deck に `deleteDoc` を実行する。
+- Physically delete the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 公開設定にかかわらず、物理削除が拒否される。
+- Rules reject this Deck physically delete request in every visibility row.
 
 <a id="firestore-rules-deck-11"></a>
 
-### FIRESTORE-RULES-DECK-11 匿名認証による Deck の作成を拒否する
+### FIRESTORE-RULES-DECK-11 Deny Deck creation by an anonymous account with the owner UID
 
 カテゴリ: `write`
 
@@ -260,20 +254,19 @@ Then:
 
 Given:
 
-- 匿名認証の UID `uid` で操作する。
-- 本人 UID の Deck が存在し、未使用の ID に同じ UID と既存 Deck の ID を `deckId` として指定する。
+- The requester is an anonymous account with the owner UID; the proposed Deck document claims owner uid.
 
 When:
 
-- `setDoc` で新規作成する。
+- Create the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- Deck の作成が拒否される。UID の一致だけでは書き込めない。
+- Rules reject this Deck create request.
 
 <a id="firestore-rules-deck-12"></a>
 
-### FIRESTORE-RULES-DECK-12 匿名認証による Deck の更新を拒否する
+### FIRESTORE-RULES-DECK-12 Deny Deck updates by an anonymous account with the owner UID
 
 カテゴリ: `write`
 
@@ -281,20 +274,19 @@ Then:
 
 Given:
 
-- 匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- `updateDoc` で name を `guest update` に変更する。
+- Update the Deck document with the supplied name change.
 
 Then:
 
-- 公開設定や UID の一致にかかわらず、匿名認証による操作が拒否される。
+- Rules reject this Deck update request in every visibility row.
 
 <a id="firestore-rules-deck-13"></a>
 
-### FIRESTORE-RULES-DECK-13 匿名認証による Deck の物理削除を拒否する
+### FIRESTORE-RULES-DECK-13 Deny Deck physical deletion by an anonymous account with the owner UID
 
 カテゴリ: `write`
 
@@ -302,20 +294,19 @@ Then:
 
 Given:
 
-- 匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- `deleteDoc` を実行する。
+- Physically delete the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 公開設定や UID の一致にかかわらず、匿名認証による操作が拒否される。
+- Rules reject this Deck physically delete request in every visibility row.
 
 <a id="firestore-rules-deck-14"></a>
 
-### FIRESTORE-RULES-DECK-14 匿名認証による Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-14 Allow an anonymous user to read public Deck content
 
 カテゴリ: `read`
 
@@ -323,20 +314,19 @@ Then:
 
 Given:
 
-- 匿名認証の UID `uid` で操作する。
-- 別 UID `another-user` の Deck に `isPublic: true` を事前保存する。
+- The requester is an anonymous user; an existing Deck belongs to another-user and is public.
 
 When:
 
-- 公開 Deck を `getDoc` で取得する。
+- Read the public Deck document through the Rules-enabled SDK.
 
 Then:
 
-- Deck の取得が許可される。
+- Rules authorize this Deck read request.
 
 <a id="firestore-rules-deck-15"></a>
 
-### FIRESTORE-RULES-DECK-15 未認証による Deck の非公開データの取得を拒否する
+### FIRESTORE-RULES-DECK-15 Deny Deck reads by an unauthenticated visitor
 
 カテゴリ: `read`
 
@@ -344,20 +334,19 @@ Then:
 
 Given:
 
-- 認証情報を持たない SDK context で操作する。
-- Deck に `uid: "uid"` を事前保存する。`isPublic` 未指定と `isPublic: false` の2通りで検証する。
+- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 非公開データの取得が拒否される。
+- Rules reject this Deck read request in every visibility row.
 
 <a id="firestore-rules-deck-16"></a>
 
-### FIRESTORE-RULES-DECK-16 未認証による Deck の公開データの取得を許可する
+### FIRESTORE-RULES-DECK-16 Allow an unauthenticated visitor to read public Deck content
 
 カテゴリ: `read`
 
@@ -365,20 +354,19 @@ Then:
 
 Given:
 
-- 認証情報を持たない SDK context で操作する。
-- UID `uid` の Deck に `isPublic: true` を保存する。
+- The requester is an unauthenticated visitor; an existing Deck belongs to uid and is public.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the public Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 公開データの取得が許可される。
+- Rules authorize this Deck read request.
 
 <a id="firestore-rules-deck-17"></a>
 
-### FIRESTORE-RULES-DECK-17 未認証による Deck の作成を拒否する
+### FIRESTORE-RULES-DECK-17 Deny Deck creation by an unauthenticated visitor
 
 カテゴリ: `write`
 
@@ -386,20 +374,19 @@ Then:
 
 Given:
 
-- 認証情報を持たない SDK context で操作する。
-- 保存先は未使用の ID とする。
+- The requester is an unauthenticated visitor; the proposed Deck document claims owner uid.
 
 When:
 
-- `uid: "uid"` を指定して Deck を新規作成する。
+- Create the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 作成が拒否される。
+- Rules reject this Deck create request.
 
 <a id="firestore-rules-deck-18"></a>
 
-### FIRESTORE-RULES-DECK-18 未認証による Deck の更新を拒否する
+### FIRESTORE-RULES-DECK-18 Deny Deck updates by an unauthenticated visitor
 
 カテゴリ: `write`
 
@@ -407,20 +394,19 @@ Then:
 
 Given:
 
-- 認証情報を持たない SDK context で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- 既存 Deck の UID を`uid` のまま、name を `update` に更新する。
+- Update the Deck document with the supplied name change.
 
 Then:
 
-- 公開設定にかかわらず、更新が拒否される。
+- Rules reject this Deck update request in every visibility row.
 
 <a id="firestore-rules-deck-19"></a>
 
-### FIRESTORE-RULES-DECK-19 未認証による Deck の物理削除を拒否する
+### FIRESTORE-RULES-DECK-19 Deny Deck physical deletion by an unauthenticated visitor
 
 カテゴリ: `write`
 
@@ -428,20 +414,19 @@ Then:
 
 Given:
 
-- 認証情報を持たない SDK context で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` 未指定・`false`・`true` の3通りで検証する。
+- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
 
 When:
 
-- 対象 Deck に `deleteDoc` を実行する。
+- Physically delete the Deck document through the Rules-enabled SDK.
 
 Then:
 
-- 公開設定にかかわらず、物理削除が拒否される。
+- Rules reject this Deck physically delete request in every visibility row.
 
 <a id="firestore-rules-deck-20"></a>
 
-### FIRESTORE-RULES-DECK-20 本人による所有者 UID の変更・削除を拒否する
+### FIRESTORE-RULES-DECK-20 Deny owner UID changes, null, removal, and omission
 
 カテゴリ: `write`
 
@@ -449,21 +434,43 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- Deck に `uid: "uid"` を事前保存する。
+- The non-anonymous requester uid owns the saved Deck.
 
 When:
 
-- `updateDoc` で `uid` を `another-user` に変更、`null` に変更、`deleteField()` で削除する3操作をそれぞれ試す。
-- UID を含まない `{ name: "replacement" }` による `setDoc` の全体上書きも試す。
+- Change uid to another-user.
 
 Then:
 
-- 4操作すべてが拒否される。本人でも所有者 UID を変更・削除できない。
+- Rules reject ownership transfer.
+
+When:
+
+- Set uid to null.
+
+Then:
+
+- Rules reject a null owner UID.
+
+When:
+
+- Remove the uid field.
+
+Then:
+
+- Rules reject removing the owner UID.
+
+When:
+
+- Replace the document without uid.
+
+Then:
+
+- Rules reject replacement that omits ownership.
 
 <a id="firestore-rules-deck-21"></a>
 
-### FIRESTORE-RULES-DECK-21 他人の Deck の所有者を自分にする更新・上書きを拒否する
+### FIRESTORE-RULES-DECK-21 Deny taking another account's Deck through update or replacement
 
 カテゴリ: `write`
 
@@ -471,21 +478,27 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` と異なる、非匿名認証の UID `invalid` で操作する。
-- Deck に `uid: "uid", deletedAt: null` を事前保存する。`isPublic` は `false` と `true` の2通りで検証する。
+- The authenticated requester invalid accesses a Deck owned by uid; rows cover private and public visibility.
 
 When:
 
-- `updateDoc` で `uid` を操作主体の `invalid` に変更する。
-- `setDoc` で `{ uid: "invalid", name: "replacement" }` に全体を上書きする。
+- Update the foreign Deck to claim requester UID invalid.
 
 Then:
 
-- 公開・非公開のいずれも更新と上書きが拒否される。更新後の UID を自分にしても、他人の Deck の所有権を奪えない。
+- Rules reject the ownership takeover through update.
+
+When:
+
+- Replace the foreign Deck with a document claiming requester ownership.
+
+Then:
+
+- Rules reject the ownership takeover through replacement.
 
 <a id="firestore-rules-deck-22"></a>
 
-### FIRESTORE-RULES-DECK-22 本人の UID で絞った Deck 一覧取得を許可する
+### FIRESTORE-RULES-DECK-22 List active and deleted owned Decks without foreign Decks
 
 カテゴリ: `read`
 
@@ -493,22 +506,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` で操作する。
-- 本人の Deck `private`（非公開・未削除）、`public`（公開・未削除）、`deleted`（公開・`deletedAt: 1000`）を事前保存する。未削除の Deck の `deletedAt` は `null` とする。
-- 別 UID `another-user` の公開 Deck `other-public` と非公開 Deck `other-private` も保存する。両方とも `deletedAt: null` とする。
+- The requester owns active private and public Decks and a deleted public Deck; another user owns separate active private and public Decks.
 
 When:
 
-- `where("uid", "==", "uid")` を指定した `deck` コレクションの query を `getDocs` で取得する。
+- Query Decks with uid equal to the authenticated requester.
 
 Then:
 
-- 取得が許可され、返却 ID は `private`・`public`・`deleted` の3件だけである。
-- 他ユーザーの Deck は含まれず、本人の論理削除済み Deck は含まれる。これは Rules の認可であり、アプリケーションでの非表示とは区別する。
+- The exact result IDs are deleted, private, and public, excluding both other-owner Decks.
 
 <a id="firestore-rules-deck-23"></a>
 
-### FIRESTORE-RULES-DECK-23 権限を保証できない Deck 一覧取得を拒否する
+### FIRESTORE-RULES-DECK-23 Deny unrestricted and foreign-owner Deck queries
 
 カテゴリ: `read`
 
@@ -516,21 +526,27 @@ Then:
 
 Given:
 
-- 所有者 UID `uid` の公開 Deck と非公開 Deck を事前保存する。両方とも `deletedAt: null` とする。
-- 非匿名認証 UID `other-user`・匿名認証 UID `anonymous`・未認証の3通りで検証する。認証 UID は所有者 UID と一致しない。
+- Owner uid has active private and public Decks; rows use another account, an anonymous account, or no authentication.
 
 When:
 
-- 条件なしの `deck` コレクション全件取得を `getDocs` で実行する。
-- 所有者の `where("uid", "==", "uid")` だけで絞った query も `getDocs` で実行する。
+- Query the Deck collection without ownership or public constraints.
 
 Then:
 
-- 各認証主体で2種類の query がともに拒否される。読めない Deck を除外して成功する動作とは扱わない。
+- Rules reject the unrestricted collection query.
+
+When:
+
+- Query Decks restricted to the different owner uid.
+
+Then:
+
+- Rules reject the foreign-owner query because its scope can include private Decks.
 
 <a id="firestore-rules-deck-24"></a>
 
-### FIRESTORE-RULES-DECK-24 匿名認証による他人の非公開 Deck 取得を拒否する
+### FIRESTORE-RULES-DECK-24 Deny anonymous reads of another owner's private Deck
 
 カテゴリ: `read`
 
@@ -538,22 +554,19 @@ Then:
 
 Given:
 
-- 匿名認証の UID `uid` で操作する。
-- 別 UID `another-user` の Deck を事前保存する。`isPublic` 未指定と `isPublic: false` の2通りで検証する。
+- An anonymous account with uid accesses a Deck owned by another-user; rows omit isPublic or set it false.
 
 When:
 
-- 対象 Deck を `getDoc` で取得する。
+- Read the foreign private Deck.
 
 Then:
 
-- どちらの非公開 Deck も取得が拒否される。
-
-所有者と同じ UID の匿名認証に対する読取仕様は、このケースでは変更しない。
+- Rules deny the read for both visibility rows.
 
 <a id="firestore-rules-deck-25"></a>
 
-### FIRESTORE-RULES-DECK-25 本人の論理削除と削除状態を保つ更新を許可する
+### FIRESTORE-RULES-DECK-25 Allow owner tombstoning and edits that preserve Deck deletion
 
 カテゴリ: `write`
 
@@ -561,19 +574,27 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` が所有する、`deletedAt: null` の Deck がある。
+- The non-anonymous owner has an active Deck.
 
 When:
 
-- `updatedAt: serverTimestamp()` と `deletedAt: 1000` で論理削除し、その後、削除状態を保ったまま本文を更新する。
+- Set the Deck deletion time to 1000.
 
 Then:
 
-- 両方の更新が許可され、本人が取得した document は `deletedAt: 1000` と変更後の本文を保持する。
+- Rules accept the owner tombstone.
+
+When:
+
+- Edit the logically deleted Deck name to Updated without clearing deletedAt.
+
+Then:
+
+- Rules accept the edit; the saved Deck retains deletedAt 1000 and the Updated content.
 
 <a id="firestore-rules-deck-26"></a>
 
-### FIRESTORE-RULES-DECK-26 削除済み Deck の復活を拒否する
+### FIRESTORE-RULES-DECK-26 Deny clearing or omitting an existing Deck tombstone
 
 カテゴリ: `write`
 
@@ -581,20 +602,19 @@ Then:
 
 Given:
 
-- 非匿名認証の UID `uid` が所有する、`deletedAt: 1000` の Deck がある。
+- The non-anonymous owner has a saved Deck with deletedAt 1000; rows attempt null, field removal, or replacement without deletedAt.
 
 When:
 
-- `updatedAt: serverTimestamp()` を指定し、次の操作をそれぞれ独立して試す。
-- `deletedAt: null` への部分更新、`deleteField()` による削除、`deletedAt` を省略した document 全体の上書き。
+- Attempt the row's deletion-field reset, removal, or full document replacement.
 
 Then:
 
-- 全操作が拒否され、本人が取得した document は本文・削除状態・更新日時を含めて変更前と一致する。
+- Rules reject restoration and every saved Deck value remains unchanged.
 
 <a id="firestore-rules-deck-27"></a>
 
-### FIRESTORE-RULES-DECK-27 Deck の書き込みにサーバー時刻を要求する
+### FIRESTORE-RULES-DECK-27 Requires server update times for deck writes
 
 カテゴリ: `write`
 
@@ -602,12 +622,12 @@ Then:
 
 Given:
 
-- 本人の Deck と必要な参照先を用意し、有効な保存内容がある。
+- An owner write requires a trusted update time.
 
 When:
 
-- SDK から updatedAt を数値、端末生成 Timestamp、または省略した値で保存する。続いて serverTimestamp を指定する。
+- Attempt the timestamp variants through the shared write helper.
 
 Then:
 
-- 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。本文編集にも同じ制約が適用される。
+- The authorized write has a saved Timestamp.

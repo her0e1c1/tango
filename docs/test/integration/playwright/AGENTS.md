@@ -11,12 +11,12 @@
 
 ## 書式と ID
 
-- [共通規約](../../AGENTS.md) のテンプレートに従い、目的、仕様書内のケース一覧、ID の anchor と見出し、カテゴリ、区分、日本語の Given / When / Then を記述する。ケース一覧の README や実装ファイル・テスト名の対応表を加えない。
+- [共通規約](../../AGENTS.md) のテンプレートに従い、目的、仕様書内のケース一覧、ID の anchor と見出し、カテゴリ、区分、テスト側の英語 Given / When / Then を生成する。ケース一覧の README や実装ファイル・テスト名の対応表を加えない。
 - ID は `PLAYWRIGHT-<大文字の画面名>-<NN>` とし、anchor は ID の小文字とする。移設した契約では接頭辞以外の ID、旧部品名と欠番を維持する。新規ケースは対象の画面名の最大番号の次から採番する。
 - Given は画面、利用可能なデータ、認証状態、設定、外部処理の結果を明示する。When は操作または外部からの事象、Then はその境界で確認できる結果とする。
 - 表示を確認するケースは `render`、操作や入力に伴う結果は `interaction` とする。正常系・異常系はカテゴリとは別に記述する。
-- 見出しの `[TODO]` は Playwright で Given / When / Then 全体を確認する実装がない、または一部が未検証であることを示す。一部の入力例だけの成功を理由に外さない。独立した狭い契約を先に実装する場合は別 ID にし、元の契約を狭めない。
-- 実装した Playwright テストのタイトルまたは `test.step` の先頭に仕様 ID を置く。ID の存在や `[TODO]` がないことだけで、実行成功・網羅性を保証しない。
+- 生成対象ケースは Given / When / Then 全体と入力 variant を実装・実行する。一部の入力例だけに合わせて既存契約を狭めない。独立した狭い契約が必要なら別 ID とする。
+- 実装した Playwright テストのタイトル先頭に仕様 ID を置く。生成や ID の一致だけで実行成功・網羅性を保証しない。
 
 ## 状態準備と共通確認
 
@@ -28,5 +28,5 @@
 
 ## 実行
 
-- Playwright の実装は `test/integration/playwright` に置き、既存の標準 runner を使って `npm run test:playwright` で実行する。`npm run lint:test-specs` と `npm run lint:markdown` で参照・形式を確認する。参照 lint の成功を browser 実行の成功としない。
+- Playwright の実装は `test/integration/playwright` に置き、既存の標準 runner を使って `npm run test:playwright` で実行する。テスト側の変更後に `npm run generate:test-specs` で更新し、`npm run lint:test-specs` と `npm run lint:markdown` で生成物との一致・参照・形式を確認する。生成チェックの成功を browser 実行の成功としない。
 - Storybook は表示例とドキュメントに使い、実行する UI の契約は Playwright に記述する。

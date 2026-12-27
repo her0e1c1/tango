@@ -1,41 +1,41 @@
-# 学習開始画面 Playwright 結合テスト仕様書
+# Study Session Start Playwright Integration テスト仕様書
 
 ## 目的
 
-学習開始画面を入口とした Playwright テストで、対象 Deck と学習条件に基づく開始、対象なしと開始失敗の案内を確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check study eligibility, tag selection, due times, restart and save failures. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-STUDY-SESSION-START-01 | interaction | 正常系 | [学習を開始する](#playwright-study-session-start-01) |
-| PLAYWRIGHT-STUDY-SESSION-START-02 | render | 正常系 | [対象がない場合に理由を示す](#playwright-study-session-start-02) |
-| PLAYWRIGHT-STUDY-SESSION-START-03 | interaction | 異常系 | [開始に失敗した場合に復旧できる](#playwright-study-session-start-03) |
-| PLAYWRIGHT-STUDY-SESSION-START-04 | interaction | 正常系 | [学習タグと上限を開始対象へ反映する](#playwright-study-session-start-04) |
-| PLAYWRIGHT-STUDY-SESSION-START-05 | interaction | 正常系 | [開始操作時点の Card・設定・時刻で選び直す](#playwright-study-session-start-05) |
-| PLAYWRIGHT-STUDY-SESSION-START-06 | interaction | 正常系 | [復習期限・シャッフル・上限で出題を選ぶ](#playwright-study-session-start-06) |
-| PLAYWRIGHT-STUDY-SESSION-START-07 | interaction | 正常系 | [期限・画面復帰・状態変更で件数を更新する](#playwright-study-session-start-07) |
-| PLAYWRIGHT-STUDY-SESSION-START-08 | interaction | 正常系 | [学習用と閲覧用のタグ条件を混ぜない](#playwright-study-session-start-08) |
-| PLAYWRIGHT-STUDY-SESSION-START-09 | interaction | 正常系 | [アカウント変更後に元の Deck の学習を開始しない](#playwright-study-session-start-09) |
-| PLAYWRIGHT-STUDY-SESSION-START-10 | interaction | 正常系 | [開始とやり直しの保存待ち中に重ねて開始しない](#playwright-study-session-start-10) |
-| PLAYWRIGHT-STUDY-SESSION-START-11 | interaction | 正常系 | [Restart から新しい学習の先頭を表示する](#playwright-study-session-start-11) |
-| PLAYWRIGHT-STUDY-SESSION-START-12 | interaction | 異常系 | [Restart の保存失敗後も以前の学習を保持する](#playwright-study-session-start-12) |
-| PLAYWRIGHT-STUDY-SESSION-START-13 | render | 異常系 | [学習結果の取得失敗を対象0件と扱わない](#playwright-study-session-start-13) |
-| PLAYWRIGHT-STUDY-SESSION-START-14 | interaction | 正常系 | [折りたたまれた学習タグを選ぶと自動保存する](#playwright-study-session-start-14) |
-| PLAYWRIGHT-STUDY-SESSION-START-15 | interaction | 正常系 | [対象0件では開始操作を無効にする](#playwright-study-session-start-15) |
-| PLAYWRIGHT-STUDY-SESSION-START-16 | interaction | 正常系 | [開いた開始画面で復習期限を越えると件数を更新する](#playwright-study-session-start-16) |
-| PLAYWRIGHT-STUDY-SESSION-START-17 | render | 正常系 | [現在の学習オプションを表示する](#playwright-study-session-start-17) |
-| PLAYWRIGHT-STUDY-SESSION-START-18 | interaction | 正常系 | [学習オプションの変更で開始前に件数を更新する](#playwright-study-session-start-18) |
-| PLAYWRIGHT-STUDY-SESSION-START-19 | interaction | 正常系 | [変更した学習オプションで開始し設定画面にも反映する](#playwright-study-session-start-19) |
-| PLAYWRIGHT-STUDY-SESSION-START-20 | render | 正常系 | [最大カード数で対象を絞ると上限を示す](#playwright-study-session-start-20) |
-| PLAYWRIGHT-STUDY-SESSION-START-21 | interaction | 正常系 | [320幅で学習オプションに到達でき開始操作を表示し続ける](#playwright-study-session-start-21) |
-| PLAYWRIGHT-STUDY-SESSION-START-22 | interaction | 正常系 | [文字を200%に拡大しても上限と開始操作を表示する](#playwright-study-session-start-22) |
-| PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [デスクトップの日本語件数を簡潔に1行で表示する](#playwright-study-session-start-23) |
-| PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [閉じたタグ欄の下に学習オプションを表示し、開いても学習を始めない](#playwright-study-session-start-24) |
+| PLAYWRIGHT-STUDY-SESSION-START-01 | interaction | 正常系 | [Handles start](#playwright-study-session-start-01) |
+| PLAYWRIGHT-STUDY-SESSION-START-02 | render | 正常系 | [Explain why there are no eligible cards](#playwright-study-session-start-02) |
+| PLAYWRIGHT-STUDY-SESSION-START-03 | interaction | 異常系 | [Handles start-retry](#playwright-study-session-start-03) |
+| PLAYWRIGHT-STUDY-SESSION-START-04 | interaction | 正常系 | [Starts a filtered session capped by the learning limit](#playwright-study-session-start-04) |
+| PLAYWRIGHT-STUDY-SESSION-START-05 | interaction | 正常系 | [Reevaluate cards, preferences and time at Start](#playwright-study-session-start-05) |
+| PLAYWRIGHT-STUDY-SESSION-START-06 | interaction | 正常系 | [Applies review scheduling to the next study session](#playwright-study-session-start-06) |
+| PLAYWRIGHT-STUDY-SESSION-START-07 | interaction | 正常系 | [Refresh the count at deadlines and when the page or data changes](#playwright-study-session-start-07) |
+| PLAYWRIGHT-STUDY-SESSION-START-08 | interaction | 正常系 | [Keeps study and browsing tag filters independent](#playwright-study-session-start-08) |
+| PLAYWRIGHT-STUDY-SESSION-START-09 | interaction | 正常系 | [Refuses to start the previous account's Deck](#playwright-study-session-start-09) |
+| PLAYWRIGHT-STUDY-SESSION-START-10 | interaction | 正常系 | [Prevent duplicate starts and restarts during a save](#playwright-study-session-start-10) |
+| PLAYWRIGHT-STUDY-SESSION-START-11 | interaction | 正常系 | [Starts a new first Card after Restart](#playwright-study-session-start-11) |
+| PLAYWRIGHT-STUDY-SESSION-START-12 | interaction | 異常系 | [Retains previous progress after a failed Restart and permits retry](#playwright-study-session-start-12) |
+| PLAYWRIGHT-STUDY-SESSION-START-13 | render | 異常系 | [Explains unreadable saved study data instead of an empty candidate result](#playwright-study-session-start-13) |
+| PLAYWRIGHT-STUDY-SESSION-START-14 | interaction | 正常系 | [Autosaves a tag selected from expanded hidden choices](#playwright-study-session-start-14) |
+| PLAYWRIGHT-STUDY-SESSION-START-15 | interaction | 正常系 | [Prevents creating a zero-candidate session](#playwright-study-session-start-15) |
+| PLAYWRIGHT-STUDY-SESSION-START-16 | interaction | 正常系 | [Updates the open start screen across the public review minute](#playwright-study-session-start-16) |
+| PLAYWRIGHT-STUDY-SESSION-START-17 | render | 正常系 | [Shows the current shared study options](#playwright-study-session-start-17) |
+| PLAYWRIGHT-STUDY-SESSION-START-18 | interaction | 正常系 | [Updates the counts when an option changes before Start](#playwright-study-session-start-18) |
+| PLAYWRIGHT-STUDY-SESSION-START-19 | interaction | 正常系 | [Starts with the changed options and shows them in Settings](#playwright-study-session-start-19) |
+| PLAYWRIGHT-STUDY-SESSION-START-20 | render | 正常系 | [Explains the limit when Maximum cards limits the matching cards](#playwright-study-session-start-20) |
+| PLAYWRIGHT-STUDY-SESSION-START-21 | interaction | 正常系 | [Keep options reachable and Start visible at 320 pixels](#playwright-study-session-start-21) |
+| PLAYWRIGHT-STUDY-SESSION-START-22 | interaction | 正常系 | [Keep the limit and Start visible at double text size](#playwright-study-session-start-22) |
+| PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [Shows a concise Japanese count on one line at desktop width](#playwright-study-session-start-23) |
+| PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
 
 <a id="playwright-study-session-start-01"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-01 学習を開始する
+### PLAYWRIGHT-STUDY-SESSION-START-01 Handles start
 
 カテゴリ: `interaction`
 
@@ -43,19 +43,19 @@
 
 Given:
 
-- 対象 Deck に学習対象の Card があり、開始に必要な処理は成功する。
+- selected deck and configured start result
 
 When:
 
-- 学習開始画面で開始を選ぶ。
+- start the selected deck if cards match
 
 Then:
 
-- 同じ Deck の最初の学習対象が学習画面に表示される。
+- start uses the selected deck or explains the result
 
 <a id="playwright-study-session-start-02"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-02 対象がない場合に理由を示す
+### PLAYWRIGHT-STUDY-SESSION-START-02 Explain why there are no eligible cards
 
 カテゴリ: `render`
 
@@ -63,26 +63,48 @@ Then:
 
 Given:
 
-- 対象 Deck の学習対象は、次のいずれかの理由で0件である。判定時刻とタイムゾーンは固定する。
-  - 学習タグに一致する Card がない。
-  - Deck に Card がない。
-  - 学習タグは未選択で、復習スケジュールに従う ON である。Card はあるが、すべての次回復習日時が判定時刻より後である。
-- 画面は320×568とし、復習スケジュールによる0件は英語と日本語で確認する。
+- prevents an empty filtered session from starting
+- A deck whose saved study filters match no cards
 
 When:
 
-- 学習開始画面を開く。
+- Open study settings
 
 Then:
 
-- 学習対象がないことを表示し、対象のないセッションを開始したかのように表示しない。開始操作は無効である。
-- 理由ごとに異なる案内を表示する。タグの場合はフィルターに一致する Card がないこと、Card がない場合はこの端末に Card がないことを示す。
-- 復習スケジュールの場合はフィルターに一致しないとは表示せず、最も早い次回復習日時を表示言語の形式で示す。
-- 案内は省略されずに表示する。
+- Starting an empty session is disabled and creates no session
+
+Given:
+
+- explains no cards in en
+- explains review schedule in en
+- explains review schedule in ja
+- No study filter and `{reason}` leaves no card to study
+
+When:
+
+- Open Study Start
+
+Then:
+
+- The summary names the whole reason and Start stays disabled
+
+Given:
+
+- handles no-matches
+- selected deck and configured start result
+
+When:
+
+- start the selected deck if cards match
+
+Then:
+
+- start uses the selected deck or explains the result
 
 <a id="playwright-study-session-start-03"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-03 開始に失敗した場合に復旧できる
+### PLAYWRIGHT-STUDY-SESSION-START-03 Handles start-retry
 
 カテゴリ: `interaction`
 
@@ -90,19 +112,19 @@ Then:
 
 Given:
 
-- 学習対象はあるが、開始に必要な処理が失敗する。
+- selected deck and configured start result
 
 When:
 
-- 学習開始画面で開始を選ぶ。
+- start the selected deck if cards match
 
 Then:
 
-- 失敗と復旧のための操作が表示され、学習が始まったと誤認させない。
+- start uses the selected deck or explains the result
 
 <a id="playwright-study-session-start-04"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-04 学習タグと上限を開始対象へ反映する
+### PLAYWRIGHT-STUDY-SESSION-START-04 Starts a filtered session capped by the learning limit
 
 カテゴリ: `interaction`
 
@@ -110,21 +132,28 @@ Then:
 
 Given:
 
-- 学習開始画面に、タグが異なる Card と選択中の学習タグがあり、選択に一致する Card は正の上限より多い。
-- 学習上限は正の値・0・1 の各条件で確認し、開始の保存先は成功を返す。
+- A deck with eligible and excluded cards under saved study filters
+- Study uses the iteration learning limit and matching cards
 
 When:
 
-- 選択中の条件で学習を開始する。
+- Open study settings for that learning limit
 
 Then:
 
-- 選択した学習タグに一致する Card だけを出題する。正の上限では設定枚数、0では条件に合う全 Card、1では先頭の Card だけを対象にする。
-- 開始画面の件数と始まった学習の Card 数が一致し、先頭 Card の表面を表示する。
+- The eligible session count respects the limit
+
+When:
+
+- Start the filtered session
+
+Then:
+
+- Only matching cards within the limit enter the saved session
 
 <a id="playwright-study-session-start-05"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-05 [TODO] 開始操作時点の Card・設定・時刻で選び直す
+### PLAYWRIGHT-STUDY-SESSION-START-05 Reevaluate cards, preferences and time at Start
 
 カテゴリ: `interaction`
 
@@ -132,19 +161,22 @@ Then:
 
 Given:
 
-- 学習開始画面を表示した後に Card、設定、時刻のいずれかが変わり、学習対象条件が変化している。開始の保存先は成功を返す。
+- selects current cards when Start is activated
+- selects current preferences when Start is activated
+- selects current time when Start is activated
+- an open start screen whose candidates change before activation
 
 When:
 
-- 現在選択中の学習タグで開始する。
+- activate Start with the currently selected filter
 
 Then:
 
-- 表示を開いた時点の古い条件ではなく、開始した時点の Card・設定・時刻と選択中のタグで出題する。
+- the saved order and first visible prompt use current inputs
 
 <a id="playwright-study-session-start-06"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-06 復習期限・シャッフル・上限で出題を選ぶ
+### PLAYWRIGHT-STUDY-SESSION-START-06 Applies review scheduling to the next study session
 
 カテゴリ: `interaction`
 
@@ -152,22 +184,35 @@ Then:
 
 Given:
 
-- 学習開始画面に、期限が過去・現在・未来の Card と未評価 Card があり、判定時刻は既知である。
-- 間隔反復とシャッフルの ON / OFF、学習上限の各条件を選べ、開始の保存先は成功を返す。
+- Review scheduling is disabled for a deck with due, future and new cards
 
 When:
 
-- 選択した条件で新しい学習を開始する。
+- Enable respect for the review schedule
 
 Then:
 
-- 間隔反復 ON では期限が現在以前の Card を古い期限順に優先し、次に未評価 Card を選ぶ。同順位は標準順を維持し、未来期限は除外する。
-- 間隔反復 ON のシャッフルは上限内に選んだ Card だけを並べ替える。
-- 間隔反復 OFF では未来期限も含む全候補を標準順で選ぶ。シャッフル ON では全候補を並べ替えてから上限を適用する。
+- The enabled preference saves automatically
+
+When:
+
+- Reload settings
+
+Then:
+
+- Review scheduling remains enabled
+
+When:
+
+- Start the next study session
+
+Then:
+
+- Only due and unscheduled cards enter the session
 
 <a id="playwright-study-session-start-07"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-07 [TODO] 期限・画面復帰・状態変更で件数を更新する
+### PLAYWRIGHT-STUDY-SESSION-START-07 Refresh the count at deadlines and when the page or data changes
 
 カテゴリ: `interaction`
 
@@ -175,19 +220,53 @@ Then:
 
 Given:
 
-- 学習開始画面に復習期限が既知の Card と設定があり、間隔反復は ON である。匿名・通常アカウントのそれぞれで確認する。
+- refreshes deadlines and changed inputs for anonymous
+- refreshes deadlines and changed inputs for regular
+- a fixed clock and a future review alongside one new Card
 
 When:
 
-- 期限到来、画面復帰、Card または設定の変更を迎える。時計の前進・後退も確認する。
+- the review deadline arrives without leaving the screen
 
 Then:
 
-- その時点の Card・設定・時刻で対象件数を更新する。期限前は対象外の評価済み Card が期限到来時に対象に戻る。
+- the due Card returns to the candidate count
+
+When:
+
+- the wall clock moves backwards and the page regains focus
+
+Then:
+
+- eligibility is recalculated at the earlier current time
+
+When:
+
+- the clock moves forwards and the page becomes visible again
+
+Then:
+
+- current-time eligibility is restored
+
+When:
+
+- Cards and the review-schedule setting change
+
+Then:
+
+- the new future-only result is disabled
+
+When:
+
+- turn off respect for review dates
+
+Then:
+
+- the future Card is included immediately
 
 <a id="playwright-study-session-start-08"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-08 [TODO] 学習用と閲覧用のタグ条件を混ぜない
+### PLAYWRIGHT-STUDY-SESSION-START-08 Keeps study and browsing tag filters independent
 
 カテゴリ: `interaction`
 
@@ -195,19 +274,27 @@ Then:
 
 Given:
 
-- 学習開始画面にタグが異なる Card があり、学習条件と Card 一覧・Deck 閲覧の条件は異なる。
+- study selects A while browsing selects B
 
 When:
 
-- 学習対象を確認してから Card 一覧と Deck 閲覧を開く。
+- inspect the study candidates and navigate to the Card list
 
 Then:
 
-- 学習対象件数には学習条件を使い、一覧と閲覧には独立した Card フィルターを使う。画面移動で両方の条件を上書きしない。
+- the list uses B and both saved filters remain independent
+
+When:
+
+- open Deck browsing
+
+Then:
+
+- browsing begins with the B-filtered Card without overwriting study tags
 
 <a id="playwright-study-session-start-09"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-09 [TODO] アカウント変更後に元の Deck の学習を開始しない
+### PLAYWRIGHT-STUDY-SESSION-START-09 Refuses to start the previous account's Deck
 
 カテゴリ: `interaction`
 
@@ -215,19 +302,19 @@ Then:
 
 Given:
 
-- 学習開始画面を開いた後にアカウントが切り替わり、元の Deck は現在のアカウントの対象ではない。
+- a start screen followed by an account change
 
 When:
 
-- 元の Deck の開始操作を試みる。
+- attempt Start after the identity changes
 
 Then:
 
-- 元の Deck の学習画面へ進まず、元のアカウント向けの新しい学習を開始しない。
+- no session for the previous owner is saved or entered
 
 <a id="playwright-study-session-start-10"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-10 [TODO] 開始とやり直しの保存待ち中に重ねて開始しない
+### PLAYWRIGHT-STUDY-SESSION-START-10 Prevent duplicate starts and restarts during a save
 
 カテゴリ: `interaction`
 
@@ -235,19 +322,29 @@ Then:
 
 Given:
 
-- 学習開始画面に学習対象があり、開始またはやり直しの保存先は未完了の後に成功を返す。
+- locks selection and repeated start-pending
+- locks selection and repeated start-restart-pending
+- starting saves are held pending
 
 When:
 
-- 開始し、結果を待つ間に同じ開始操作を重ね、その後に成功結果が届く。
+- activate Start and repeat its keyboard shortcut while waiting
 
 Then:
 
-- 待機中は学習画面へ進まず、重ねた操作で別の学習を作り始めない。待機中は学習タグ・学習オプション・開始操作を変更できない。成功後に対象学習の先頭へ進む。
+- selection and options are disabled and a second session is not created
+
+When:
+
+- the pending save succeeds
+
+Then:
+
+- navigation starts from the new session's first front
 
 <a id="playwright-study-session-start-11"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-11 [TODO] Restart から新しい学習の先頭を表示する
+### PLAYWRIGHT-STUDY-SESSION-START-11 Starts a new first Card after Restart
 
 カテゴリ: `interaction`
 
@@ -255,19 +352,19 @@ Then:
 
 Given:
 
-- 以前の学習が途中まで進んだ Deck の Restart から学習開始画面を開き、開始の保存先は成功を返す。
+- Restart opens Start for a Deck previously at its third Card
 
 When:
 
-- 新しい学習を開始する。
+- begin a new session
 
 Then:
 
-- 以前の位置へ Continue せず、新しく選んだ対象の先頭 Card の表面を表示する。
+- its first front replaces the previous continuation position
 
 <a id="playwright-study-session-start-12"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-12 [TODO] Restart の保存失敗後も以前の学習を保持する
+### PLAYWRIGHT-STUDY-SESSION-START-12 Retains previous progress after a failed Restart and permits retry
 
 カテゴリ: `interaction`
 
@@ -275,19 +372,27 @@ Then:
 
 Given:
 
-- 以前の学習が途中まで進んだ Deck の Restart から学習開始画面を開いている。新しい学習の保存先は一度失敗し、再試行では成功する。
+- an existing third-Card session whose first restart save fails
 
 When:
 
-- 新しい学習を開始し、失敗後に再試行する。
+- attempt the new session
 
 Then:
 
-- 失敗を通知して再試行でき、失敗時点では以前の学習の Card・順序・現在位置を失わない。成功後に新しい学習へ進む。
+- failure is announced and the complete prior order and position remain
+
+When:
+
+- retry Start
+
+Then:
+
+- the successful new session begins from its first front
 
 <a id="playwright-study-session-start-13"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-13 [TODO] 学習結果の取得失敗を対象0件と扱わない
+### PLAYWRIGHT-STUDY-SESSION-START-13 Explains unreadable saved study data instead of an empty candidate result
 
 カテゴリ: `render`
 
@@ -295,19 +400,19 @@ Then:
 
 Given:
 
-- 学習開始画面の対象 Deck に Card があるが、復習予定の判定に必要な学習結果は取得失敗を返す。
+- the persisted Card's study data cannot be read
 
 When:
 
-- 学習開始画面を表示する。
+- render the study-start summary
 
 Then:
 
-- 取得できない旨を表示し、未評価または対象0件の正常な結果として表示しない。
+- unreadable data is explained and no normal empty-result explanation is shown
 
 <a id="playwright-study-session-start-14"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-14 [TODO] 折りたたまれた学習タグを選ぶと自動保存する
+### PLAYWRIGHT-STUDY-SESSION-START-14 Autosaves a tag selected from expanded hidden choices
 
 カテゴリ: `interaction`
 
@@ -315,19 +420,19 @@ Then:
 
 Given:
 
-- 学習開始画面の対象 Deck に複数のタグがあり、未選択の対象タグは折りたたまれている。タグ条件の保存先は成功を返す。
+- twenty tag choices with the target initially collapsed
 
 When:
 
-- タグ欄を開いて追加のタグを展開し、対象タグを選ぶ。
+- expand the additional tags and select the target
 
 Then:
 
-- 選んだタグと対象件数を表示し、保存ボタンを使わず条件を保存する。実保存からの再読み込みはこの境界では確認しない。
+- selection and one candidate appear and the Deck filter is saved without a Save action
 
 <a id="playwright-study-session-start-15"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-15 [TODO] 対象0件では開始操作を無効にする
+### PLAYWRIGHT-STUDY-SESSION-START-15 Prevents creating a zero-candidate session
 
 カテゴリ: `interaction`
 
@@ -335,19 +440,19 @@ Then:
 
 Given:
 
-- 学習開始画面の対象 Deck に Card はあるが、学習タグに一致する Card はない。
+- existing Cards have no matching study tags
 
 When:
 
-- 学習開始画面を表示し、開始操作を試みる。
+- attempt the disabled Start through its keyboard shortcut
 
 Then:
 
-- 対象0件を表示して開始ボタンを無効にする。新しい学習や再開対象は追加せず、学習画面へ進まない。
+- Start remains disabled with no new session or navigation
 
 <a id="playwright-study-session-start-16"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-16 開いた開始画面で復習期限を越えると件数を更新する
+### PLAYWRIGHT-STUDY-SESSION-START-16 Updates the open start screen across the public review minute
 
 カテゴリ: `interaction`
 
@@ -355,20 +460,27 @@ Then:
 
 Given:
 
-- 匿名の Deck に Easy で評価済みの Card と未評価 Card が1枚ずつある。実際の FSRS 計算で得た期限を Card の公開された分単位の Next review 表示で確認し、学習開始画面では Start 1 card を利用できる。間隔反復は ON、シャッフルと自動再生は OFF である。
+- an anonymous deck has one Easy-rated card and one unstudied card
 
 When:
 
-- 表示された復習予定の分の1分前へ時計を移し、画面へフォーカスを戻す。開始画面を開いたまま2分経過する。
+- the clock is one minute before the public review minute and the screen receives focus
 
 Then:
 
-- 期限前は Start 1 card のままとなる。
-- 期限の分全体を越えると Start 2 cards を利用でき、開始すると期限を迎えた評価済み Card を先頭に表示する。
+- the reviewed card remains excluded
+
+When:
+
+- two minutes pass while the start screen remains open
+
+Then:
+
+- both cards can start and the due card is first
 
 <a id="playwright-study-session-start-17"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-17 現在の学習オプションを表示する
+### PLAYWRIGHT-STUDY-SESSION-START-17 Shows the current shared study options
 
 カテゴリ: `render`
 
@@ -376,19 +488,19 @@ Then:
 
 Given:
 
-- 設定はシャッフル ON、最大カード数2、復習スケジュールに従う OFF である。
+- Shuffle is on, Maximum cards is 2 and the review schedule is off
 
 When:
 
-- 学習開始画面を開く。
+- Open Study Start
 
 Then:
 
-- 学習オプションにシャッフル・最大カード数・復習スケジュールの現在値を表示し、すべての Deck に適用される設定であることを示す。
+- Study options show each current value and that they apply to every deck
 
 <a id="playwright-study-session-start-18"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-18 学習オプションの変更で開始前に件数を更新する
+### PLAYWRIGHT-STUDY-SESSION-START-18 Updates the counts when an option changes before Start
 
 カテゴリ: `interaction`
 
@@ -396,19 +508,27 @@ Then:
 
 Given:
 
-- 学習開始画面の Deck に、期限が過去の Card、期限が未来の Card、未評価 Card が1枚ずつある。最大カード数10、復習スケジュールに従う OFF で、3枚を対象として表示している。
+- Three cards match, one of them is scheduled for the future, and Maximum cards is 10
 
 When:
 
-- 学習オプションで復習スケジュールに従うを ON にし、続けて最大カード数を1にする。
+- Turn on Respect review schedule
 
 Then:
 
-- 復習スケジュールに従う ON の後は未来期限の Card を除いた2枚を、最大カード数1の後は1枚を対象件数と開始操作に表示する。学習はまだ開始しない。
+- The future card leaves the counts
+
+When:
+
+- Lower Maximum cards to 1
+
+Then:
+
+- The session count follows the maximum and no session has started
 
 <a id="playwright-study-session-start-19"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-19 変更した学習オプションで開始し設定画面にも反映する
+### PLAYWRIGHT-STUDY-SESSION-START-19 Starts with the changed options and shows them in Settings
 
 カテゴリ: `interaction`
 
@@ -416,19 +536,27 @@ Then:
 
 Given:
 
-- PLAYWRIGHT-STUDY-SESSION-START-18 と同じ Deck と設定で学習開始画面を開いており、開始の保存先は成功を返す。
+- Study Start with every option at its fixture default
 
 When:
 
-- 学習オプションでシャッフルと復習スケジュールに従うを ON、最大カード数を1にして開始し、その後に設定画面を開く。
+- Turn on Shuffle and Respect review schedule, set Maximum cards to 1, and Start
 
 Then:
 
-- 始まった学習は期限が過去の Card 1枚だけを含む。設定画面はシャッフル ON、最大カード数1、復習スケジュールに従う ON を表示する。
+- The session holds only the oldest due card
+
+When:
+
+- Open Settings
+
+Then:
+
+- Settings shows the same option values
 
 <a id="playwright-study-session-start-20"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-20 最大カード数で対象を絞ると上限を示す
+### PLAYWRIGHT-STUDY-SESSION-START-20 Explains the limit when Maximum cards limits the matching cards
 
 カテゴリ: `render`
 
@@ -436,19 +564,19 @@ Then:
 
 Given:
 
-- 学習タグに一致する Card が3枚あり、最大カード数は2である。
+- Three cards match the filter and Maximum cards is 2
 
 When:
 
-- 学習開始画面を開く。
+- Open Study Start
 
 Then:
 
-- 最大カード数で3枚中2枚に絞ったことを表示し、一致件数だけの案内は表示しない。
+- The summary names the limit instead of only the matching count
 
 <a id="playwright-study-session-start-21"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-21 320幅で学習オプションに到達でき開始操作を表示し続ける
+### PLAYWRIGHT-STUDY-SESSION-START-21 Keep options reachable and Start visible at 320 pixels
 
 カテゴリ: `interaction`
 
@@ -456,21 +584,41 @@ Then:
 
 Given:
 
-- 320×568の画面で、学習タグに一致する3枚を最大カード数2で絞った学習開始画面を開く。操作は英語で確認し、文言が長く省略されやすい上限の案内は日本語でも確認する。
-- 学習開始画面の入力はチェックボックス・ラジオ・スイッチ・スライダーだけでテキスト入力がないため、ソフトウェアキーボード表示時の確認ケースは設けない。
+- keeps the options reachable and Start visible at 320 pixels
+- A 320 by 568 viewport and a session limited to 2 of 3 matching cards
 
 When:
 
-- 画面の末尾までスクロールし、学習オプションで復習スケジュールに従うを ON にする。
+- Scroll the page to its end with the mouse wheel
 
 Then:
 
-- 開始操作は常に画面内に表示し、上限の案内は省略されずに表示する。
-- 末尾までスクロールすると、3つの学習オプションはすべて固定表示のセッション概要より上にあり、操作した値が反映される。
+- Every option is on screen above the fixed session summary and Start stays visible
+
+When:
+
+- Turn on Respect review schedule
+
+Then:
+
+- The option changes and Start stays visible
+
+Given:
+
+- shows the whole Japanese limit message and Start at 320 pixels
+- A 320 by 568 viewport in Japanese and a session limited to 2 of 3 matching cards
+
+When:
+
+- Open Study Start
+
+Then:
+
+- The long limit message is not clipped and Start is visible
 
 <a id="playwright-study-session-start-22"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-22 文字を200%に拡大しても上限と開始操作を表示する
+### PLAYWRIGHT-STUDY-SESSION-START-22 Keep the limit and Start visible at double text size
 
 カテゴリ: `interaction`
 
@@ -478,21 +626,37 @@ Then:
 
 Given:
 
-- 390×844の画面で、学習タグに一致する未評価の11枚を最大カード数10で絞った学習開始画面を開く。「復習スケジュールに従う」は OFF とし、英語と日本語で確認する。
+- keeps the capped summary readable at 200% text in en
+- keeps the capped summary readable at 200% text in ja
+- A 390 by 844 screen with 11 matching cards capped at 10
 
 When:
 
-- 文字サイズを200%に拡大し、画面の末尾へスクロールして「復習スケジュールに従う」を ON にする。
+- Increase the text size to 200%
 
 Then:
 
-- 上限により11枚中10枚となる案内は、全文を省略せず画面内に表示する。
-- 件数を含む開始操作は、全文を1行で画面内に表示し、利用できる。
-- セッション概要の高さは画面の3分の1未満とし、末尾へスクロールすると最後の学習オプションが概要より上に見える。スイッチは ON になり、開始操作は引き続き画面内に表示する。
+- The full limit and single-line Start fit within a compact summary on screen
+
+When:
+
+- Scroll to the last study option
+
+Then:
+
+- The last option is reachable above the summary and Start remains visible
+
+When:
+
+- Turn on Respect review schedule
+
+Then:
+
+- The switch turns on and Start stays on screen
 
 <a id="playwright-study-session-start-23"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-23 デスクトップの日本語件数を簡潔に1行で表示する
+### PLAYWRIGHT-STUDY-SESSION-START-23 Shows a concise Japanese count on one line at desktop width
 
 カテゴリ: `render`
 
@@ -500,20 +664,19 @@ Then:
 
 Given:
 
-- 日本語の1280×800の画面で、学習タグに一致する11枚を最大カード数10で絞っている。
+- A Japanese 1280 by 800 screen with 11 matching cards capped at 10
 
 When:
 
-- 学習開始画面を開く。
+- Open Study Start
 
 Then:
 
-- セッション概要の件数見出しは「10枚」を1行で表示し、読み上げ名は「10枚をこのセッションで学習」のままとする。
-- 「10枚で開始」の操作は画面内に表示する。
+- The visible count is concise and unwrapped while its accessible name remains descriptive
 
 <a id="playwright-study-session-start-24"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-24 閉じたタグ欄の下に学習オプションを表示し、開いても学習を始めない
+### PLAYWRIGHT-STUDY-SESSION-START-24 Shows options below the closed tags and opens tags without starting
 
 カテゴリ: `interaction`
 
@@ -521,21 +684,20 @@ Then:
 
 Given:
 
-- 375×812の画面で、学習タグを1つ選択済みの Deck の学習開始画面を開いている。
+- A 375 by 812 screen and a deck with one selected study tag
 
 When:
 
-- 操作せずに画面を確認する。
+- Study Start is viewed without any input
 
 Then:
 
-- タグ欄は閉じており、選択中の件数「1 selected」を表示する。
-- スクロールしなくても、カードのシャッフルと最大カード数の操作がセッション概要より上に見える。
+- The closed tags show their count and the first options sit above the summary
 
 When:
 
-- キーボードでタグ欄にフォーカスし、Enter を押す。
+- Open the tags with Enter
 
 Then:
 
-- 選択済みのタグを含む選択肢を表示し、学習は開始しない。
+- The selected tag is shown and no session has started

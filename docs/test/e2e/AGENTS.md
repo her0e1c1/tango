@@ -4,7 +4,7 @@
 
 - Pair each specification `<name>.md` with `test/e2e/<name>.spec.ts`; the basenames must match one-to-one.
 - 各仕様書のケース ID を参照する E2E テストは、対応するテストファイルにまとめる。ケースとテストの 1:1 対応は `test/e2e/AGENTS.md` に従う。
-- Exclude `AGENTS.md`, `README.md`, fixtures, and helpers from file pairing. Keep explicit `[TODO]` cases in the specification without empty or skipped tests; a fully pending specification retains a paired test module with a TODO comment.
+- Exclude `AGENTS.md`, `README.md`, fixtures, and helpers from file pairing. Generate cases from active tests with complete contracts.
 
 - `docs/test/e2e/*.md` は `README.md` と `AGENTS.md` を除き、すべて E2E テスト仕様書とする。
 - ケース一覧の README は作成しない。各仕様書内の一覧とケースを正とする。
@@ -56,25 +56,25 @@
 ## テストケースの書式
 
 - ID の prefix は仕様ファイル名から `.md` を除いて大文字化する（例: `card-view.md` → `CARD-VIEW`）。
-- 各仕様書のケースは正常系、異常系の順に並べ、各区分内では `read` を先に、`write` と `batch` を後に置く。書き込みは操作内容に応じて Create、Update、Delete の順に並べる。CRUD に当てはめにくい操作は利用の流れに沿って並べ、同じ操作の条件違いや `[TODO]` も同じ位置にまとめる。仕様書内の一覧も本文と同じ順にする。
+- 各仕様書のケースは正常系、異常系の順に並べ、各区分内では `read` を先に、`write` と `batch` を後に置く。書き込みは操作内容に応じて Create、Update、Delete の順に並べる。CRUD に当てはめにくい操作は利用の流れに沿って並べ、同じ操作の条件違いも同じ位置にまとめる。仕様書内の一覧も本文と同じ順にする。
 - ID の番号は最低2桁のゼロ埋めとする。新規ケースはファイル内の最大番号の次から採番し、並べ替えだけでは既存の ID・anchor を変更しない。
 - ケースの移動先が別ファイルになるなど ID の変更が必要な場合は、anchor、Playwright のテスト名、unit / integration test の参照も同時に更新する。
 - 各ケース ID と Playwright test の対応は `test/e2e/AGENTS.md` の 1:1 規約に従う。
 - 各テストケースには `read`、`write`、`batch` のいずれかのカテゴリと、[共通規約](../AGENTS.md#正常系異常系の区分) に従った区分を明示する。
-- テストケースは `Given` / `When` / `Then` で記述し、それぞれ原則1ブロックとする。
-- `Given` の先頭で共有 fixture YAML を必ず1つ `Fixture: ...` として指定する。
+- テストケースはテスト側の `Given` / `When` / `Then` から生成し、繰り返す操作と確認の順序も維持する。
+- テスト側 `@case` metadata で共有 fixture YAML の basename を必ず1つ指定し、生成された `Given` の先頭に `Fixture: ...` リンクを残す。
 - `Given` には fixture 参照だけでなく、テスト開始時に必要な状態を利用者視点で具体的に記述する。
 - テストケース本文には fixture YAML に定義した具体的な値を重複して記述しない。
-- `When` → `Then` → `When` のように操作と期待結果を交互に繰り返さない。
+- 同じ利用者導線で操作と確認を繰り返す場合は、テスト内の `When` → `Then` → `When` の順序を生成物にも保つ。独立した振る舞いの結合を、この繰り返しで代用しない。
 - 複数の独立した振る舞いを確認する場合はテストケースを分割する。
 
 ## Contract
 
 - `docs/test/e2e/*.md` の仕様書に定義した test case を Playwright test がすべて網羅しなければならない。
-- Playwright 側に仕様書に存在しない E2E test case を追加してはならない。
+- すべての E2E test case に対応する metadata を持たせ、同名仕様書へ生成する。
 - 詳細仕様での E2E case ID の重複を禁止する。
-- 仕様 ID の記載漏れは `npm run lint:test-specs` で簡易チェックする。fixture は E2E の global setup で browser 起動前に検証する。
-- 別ファイルで手動管理する E2E case ID の索引を作成しない。個々の仕様書を single source of truth とする。
+- 生成物、metadata、ID 参照、E2E の1対1対応は `npm run lint:test-specs` で確認する。fixture は E2E の global setup で browser 起動前に検証する。
+- 別ファイルで手動管理する E2E case ID の索引を作成しない。テスト側 metadata から個々の仕様書と fixture の対応を生成する。
 
 ## 共通の期待結果
 
@@ -94,8 +94,8 @@
 
 ## 変更時の確認
 
-- `npm run lint:test-specs`: E2E・Firestore・Playwright の未 TODO 仕様 ID が各対象 runner のテストソース内の文字列先頭にあるかを確認する。未定義の参照、仕様 ID の重複、既存 unit テストの参照切れも確認する。テストランナーや browser / emulator は起動しない。
+- `npm run generate:test-specs` でテスト側の変更から仕様書を再生成し、`npm run lint:test-specs` で生成内容との一致、metadata、ID 参照、E2E の1対1対応を確認する。Playwright の `--list` で定義を収集するが、テスト本体・browser・emulator は実行しない。
 - `npm run lint:markdown`: Markdown の構文と形式を確認する。
 - `mise run e2e`: 全 fixture の検証後に E2E test を実行する。
 
-この lint は文字列と仕様見出しによる静的照合であり、実行テストとの1:1対応、テストタイトルの重複、コメント・skip・実行条件は判定しない。テストの網羅性やアサーションの内容・実行結果はレビューとテスト実行で確認する。
+生成チェックの成功だけでアサーションの網羅性や実行成功とはみなさない。対象ケースの振る舞いと実行結果をレビュー・E2E 実行で確認する。

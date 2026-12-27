@@ -1,26 +1,26 @@
-# アプリ起動・復旧 Playwright 結合テスト仕様書
+# Application Playwright Integration テスト仕様書
 
 ## 目的
 
-実際の App 境界と画面を結合し、外部 I/O の待機・成功・失敗に対する起動案内、共通復旧、言語と操作を確認する。実際の保存領域の削除・再読み込み・PWA cache の復元は E2E に残す。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check startup, language selection, recovery actions and data loss warnings at the application boundary. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-APPLICATION-01 | interaction | 異常系 | [共通エラーを現在の言語と元の理由で案内する](#playwright-application-01) |
-| PLAYWRIGHT-APPLICATION-02 | interaction | 異常系 | [予期しない障害では最初の理由と一つの復旧操作を保つ](#playwright-application-02) |
-| PLAYWRIGHT-APPLICATION-03 | interaction | 異常系 | [起動失敗時に手動削除と消失を案内する](#playwright-application-03) |
-| PLAYWRIGHT-APPLICATION-04 | interaction | 異常系 | [保存データの初期化失敗では消失警告と起動待ちを表示する](#playwright-application-04) |
-| PLAYWRIGHT-APPLICATION-05 | render | 異常系 | [保存済み言語を利用できない障害を英語で案内する](#playwright-application-05) |
-| PLAYWRIGHT-APPLICATION-06 | interaction | 異常系 | [個別に処理された失敗では共通復旧画面に置き換えない](#playwright-application-06) |
-| PLAYWRIGHT-APPLICATION-07 | interaction | 異常系 | [ローカルデータの削除失敗を案内して再試行を促す](#playwright-application-07) |
-| PLAYWRIGHT-APPLICATION-08 | interaction | 異常系 | [ローカルデータ削除後の起動失敗を復旧画面に表示する](#playwright-application-08) |
-| PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [初回認証の失敗を現在の言語で案内する](#playwright-application-09) |
+| PLAYWRIGHT-APPLICATION-01 | interaction | 異常系 | [Report the original error in the current language](#playwright-application-01) |
+| PLAYWRIGHT-APPLICATION-02 | interaction | 異常系 | [Retain the first unexpected error and one recovery action](#playwright-application-02) |
+| PLAYWRIGHT-APPLICATION-03 | interaction | 異常系 | [Explain manual cleanup and data loss after startup failure](#playwright-application-03) |
+| PLAYWRIGHT-APPLICATION-04 | interaction | 異常系 | [Local data reset and startup: ready](#playwright-application-04) |
+| PLAYWRIGHT-APPLICATION-05 | render | 異常系 | [Show startup recovery in English before saved language is available](#playwright-application-05) |
+| PLAYWRIGHT-APPLICATION-06 | interaction | 異常系 | [Keep handled failures local to the affected operation](#playwright-application-06) |
+| PLAYWRIGHT-APPLICATION-07 | interaction | 異常系 | [Local data reset and startup: deletion failure](#playwright-application-07) |
+| PLAYWRIGHT-APPLICATION-08 | interaction | 異常系 | [Local data reset and startup: loading failure](#playwright-application-08) |
+| PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [Describe initial authentication failure in the current language](#playwright-application-09) |
 
 <a id="playwright-application-01"></a>
 
-### PLAYWRIGHT-APPLICATION-01 [TODO] 共通エラーを現在の言語と元の理由で案内する
+### PLAYWRIGHT-APPLICATION-01 Report the original error in the current language
 
 カテゴリ: `interaction`
 
@@ -28,21 +28,30 @@
 
 Given:
 
-- 匿名ユーザーが日本語の Settings を利用できる。描画・ルート・認証の一時的な失敗を独立した状態例とし、元の失敗理由がある場合も確認する。
-- 再読み込みの外部処理は受け付けるが、この境界では実際の保存領域の復元を検証しない。
+- Japanese recovery after a render failure
+- Japanese recovery after a route failure
+- Japanese recovery after a authentication failure
+- Settings is open in Japanese
 
 When:
 
-- 障害を発生させ、共通エラー画面の Reload を選択する。
+- a temporary failure interrupts the page
 
 Then:
 
-- 見出し・説明・Reload を日本語で表示し、ページの言語も日本語にする。描画・ルート・認証の失敗にはローカルデータの削除操作を表示しない。
-- 元の失敗理由があれば再読み込みの案内とともに表示する。Reload では元の URL の再読み込みを要求し、データ削除やログアウトを要求しない。
+- the Japanese recovery screen retains the reason and offers only Reload
+
+When:
+
+- the user reloads
+
+Then:
+
+- the same URL and saved settings are retained
 
 <a id="playwright-application-02"></a>
 
-### PLAYWRIGHT-APPLICATION-02 [TODO] 予期しない障害では最初の理由と一つの復旧操作を保つ
+### PLAYWRIGHT-APPLICATION-02 Retain the first unexpected error and one recovery action
 
 カテゴリ: `interaction`
 
@@ -50,22 +59,40 @@ Then:
 
 Given:
 
-- 認証済みユーザーが Settings を利用している。予期しない実行時エラーと未処理の Promise の失敗を独立した状態例とする。
-- 失敗の詳細がある場合とない場合があり、復旧操作の外部処理は受け付ける。
+- handles native unhandled timer without deleting held data
+- handles native unhandled promise without deleting held data
+- handles native unhandled string without deleting held data
+- handles native unhandled null without deleting held data
+- handles native unhandled undefined without deleting held data
+- real application data and Settings inside the production error boundary
 
 When:
 
-- 障害と後続の障害を通知し、共通の復旧画面で Reload を選択する。
+- the browser receives the source failure
 
 Then:
 
-- 詳細の有無にかかわらず共通の復旧画面を表示し、ローカルデータの削除操作は表示しない。障害が重ねて通知されても復旧画面と操作を重複させない。
-- 最初の障害にメッセージがあれば表示し、後続の障害で上書きしない。元のブラウザー診断は保持し、それ以外の予期しない診断を残さない。
-- Reload で再読み込みを一度だけ要求する。データ削除・ログアウト・自動遷移は行わない。
+- recovery retains data and exactly the deliberate browser diagnostic
+
+When:
+
+- another error arrives during recovery
+
+Then:
+
+- the original diagnostic and the single recovery action remain
+
+When:
+
+- Reload is chosen
+
+Then:
+
+- the prepared application becomes usable again with its preferences
 
 <a id="playwright-application-03"></a>
 
-### PLAYWRIGHT-APPLICATION-03 [TODO] 起動失敗時に手動削除と消失を案内する
+### PLAYWRIGHT-APPLICATION-03 Explain manual cleanup and data loss after startup failure
 
 カテゴリ: `interaction`
 
@@ -73,20 +100,22 @@ Then:
 
 Given:
 
-- 保存データと認証を変更せずに復旧画面を表示できるが、アプリ読み込みの外部処理は失敗を返す。再読み込み後も同じ失敗を返す。
+- startup failures offer English recovery before preferences load in en-US
+- startup failures offer English recovery before preferences load in ja-JP
+- application loading fails before saved preferences are available
 
 When:
 
-- 起動を試み、起動エラー画面の Reload を選択する。
+- the application starts
+- reload is selected
 
 Then:
 
-- 共通の復旧画面を表示し、Reload の後も失敗を案内する。
-- サイト設定からの手動削除とデータ消失を案内し、ローカルデータの削除操作を表示しない。自動で保存領域や設定を消去しない。
+- English recovery explains manual deletion and data loss without changing saved data
 
 <a id="playwright-application-04"></a>
 
-### PLAYWRIGHT-APPLICATION-04 [TODO] 保存データの初期化失敗では消失警告と起動待ちを表示する
+### PLAYWRIGHT-APPLICATION-04 Local data reset and startup: ready
 
 カテゴリ: `interaction`
 
@@ -94,21 +123,36 @@ Then:
 
 Given:
 
-- 保存データの初期化または購読開始の外部処理が失敗し、ローカルデータを削除できる復旧画面を表示している。
-- ローカルデータの削除と、その後のアプリ読み込みを待機から成功へ進められる。
+- storage initialization failed and recovery warns about losing unsynced and anonymous data
 
 When:
 
-- 消失の警告を読んでローカルデータの削除を選択し、削除とアプリ読み込みの結果を順に受け取る。
+- clear local data is selected
 
 Then:
 
-- 削除前にログアウト、設定初期化、保存データと未同期変更の消失、匿名データを復元できないことを警告する。
-- 削除と読み込みを待つ間は起動中表示にし、復旧操作を重ねて実行できない。アプリ読み込み成功後にアプリの画面へ切り替える。
+- only the startup status is available during deletion
+
+When:
+
+- the deletion response arrives
+
+Then:
+
+- closing other tabs and retrying is offered without starting the application
+- the startup status remains while the application loads
+
+When:
+
+- application loading completes
+
+Then:
+
+- a successful load opens Account and a failed load returns to recovery
 
 <a id="playwright-application-05"></a>
 
-### PLAYWRIGHT-APPLICATION-05 [TODO] 保存済み言語を利用できない障害を英語で案内する
+### PLAYWRIGHT-APPLICATION-05 Show startup recovery in English before saved language is available
 
 カテゴリ: `render`
 
@@ -116,19 +160,22 @@ Then:
 
 Given:
 
-- 起動時の共通エラー画面で、保存済みの言語をまだ利用できない。
+- startup failures offer English recovery before preferences load in en-US
+- startup failures offer English recovery before preferences load in ja-JP
+- application loading fails before saved preferences are available
 
 When:
 
-- 障害が発生し、共通エラー画面を表示する。
+- the application starts
+- reload is selected
 
 Then:
 
-- 英語のエラー画面を表示する。
+- English recovery explains manual deletion and data loss without changing saved data
 
 <a id="playwright-application-06"></a>
 
-### PLAYWRIGHT-APPLICATION-06 [TODO] 個別に処理された失敗では共通復旧画面に置き換えない
+### PLAYWRIGHT-APPLICATION-06 Keep handled failures local to the affected operation
 
 カテゴリ: `interaction`
 
@@ -136,19 +183,33 @@ Then:
 
 Given:
 
-- ユーザーがアプリの画面を利用している。画像などの個別リソースと、画面内で案内する操作の外部処理が失敗する条件を独立した状態例とする。
+- ignores a resource-style error event and a handled promise rejection
+- Settings inside the real application error boundary
 
 When:
 
-- それぞれの失敗を発生させる。
+- the source resource-style event and handled rejection are delivered
 
 Then:
 
-- 画面全体を共通の復旧画面に置き換えず、利用中の画面と個別の失敗案内を維持する。
+- Settings remains usable and held data remains unchanged
+
+Given:
+
+- a handled sign-in failure stays on Account
+- Account can report a sign-in error
+
+When:
+
+- sign-in is declined
+
+Then:
+
+- local feedback and a retry remain available
 
 <a id="playwright-application-07"></a>
 
-### PLAYWRIGHT-APPLICATION-07 [TODO] ローカルデータの削除失敗を案内して再試行を促す
+### PLAYWRIGHT-APPLICATION-07 Local data reset and startup: deletion failure
 
 カテゴリ: `interaction`
 
@@ -156,20 +217,36 @@ Then:
 
 Given:
 
-- 保存データの初期化失敗による復旧画面を表示しており、削除の外部処理は待機後に失敗を返す。
+- storage initialization failed and recovery warns about losing unsynced and anonymous data
 
 When:
 
-- ローカルデータの削除を選択し、削除失敗の結果を受け取る。
+- clear local data is selected
 
 Then:
 
-- 削除を待つ間は起動中表示にし、復旧操作を重ねて実行できない。失敗後は復旧画面に戻る。
-- アプリ読み込みを始めず、他の Tango のタブを閉じて再試行するよう案内する。
+- only the startup status is available during deletion
+
+When:
+
+- the deletion response arrives
+
+Then:
+
+- closing other tabs and retrying is offered without starting the application
+- the startup status remains while the application loads
+
+When:
+
+- application loading completes
+
+Then:
+
+- a successful load opens Account and a failed load returns to recovery
 
 <a id="playwright-application-08"></a>
 
-### PLAYWRIGHT-APPLICATION-08 [TODO] ローカルデータ削除後の起動失敗を復旧画面に表示する
+### PLAYWRIGHT-APPLICATION-08 Local data reset and startup: loading failure
 
 カテゴリ: `interaction`
 
@@ -177,19 +254,36 @@ Then:
 
 Given:
 
-- 保存データの初期化失敗による復旧画面を表示している。削除の外部処理は成功し、その後のアプリ読み込みは待機後に失敗を返す。
+- storage initialization failed and recovery warns about losing unsynced and anonymous data
 
 When:
 
-- ローカルデータの削除を選択し、削除とアプリ読み込みの結果を順に受け取る。
+- clear local data is selected
 
 Then:
 
-- 削除とアプリ読み込みを待つ間は起動中表示にし、失敗後は復旧画面へ切り替える。
+- only the startup status is available during deletion
+
+When:
+
+- the deletion response arrives
+
+Then:
+
+- closing other tabs and retrying is offered without starting the application
+- the startup status remains while the application loads
+
+When:
+
+- application loading completes
+
+Then:
+
+- a successful load opens Account and a failed load returns to recovery
 
 <a id="playwright-application-09"></a>
 
-### PLAYWRIGHT-APPLICATION-09 [TODO] 初回認証の失敗を現在の言語で案内する
+### PLAYWRIGHT-APPLICATION-09 Describe initial authentication failure in the current language
 
 カテゴリ: `interaction`
 
@@ -197,13 +291,22 @@ Then:
 
 Given:
 
-- Account の URL を初期ルートにした実際の App 認証 gate の起動中で、Account 画面が描画される前に初回匿名認証が失敗する。英語・日本語を独立した言語例とする。
+- initial authentication failure uses the selected language ja
+- initial authentication failure uses the selected language en
+- the Account route is waiting for its first identity
 
 When:
 
-- 認証失敗を表示し、Reload を選択する。再読み込みの境界は外部処理として応答を用意する。
+- anonymous sign-in fails
 
 Then:
 
-- 現在の言語の見出し・説明・Reload の読み上げ名と元の失敗理由を表示し、認証・保存データの初期化で失敗し得る旨を案内する。
-- 再読み込みを要求でき、画面や操作を重複表示しない。実際のブラウザー再起動・認証成功はこの境界の結果としない。
+- one localized explanation and the original reason appear before Account loads
+
+When:
+
+- reload is selected
+
+Then:
+
+- the Account route restarts without duplicate recovery controls

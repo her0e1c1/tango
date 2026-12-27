@@ -1,23 +1,21 @@
-# FSRS 評価・状態更新 単体テスト仕様書
+# FSRS Scheduling Unit テスト仕様書
 
 ## 目的
 
-未評価または評価済みの Card に一度回答したとき、評価と学習履歴を反映した次回期限・記憶状態・評価回数を返すことを確認する。保存や画面操作ではなく、FSRS を利用するアプリケーションの入出力契約を対象にする。
-
-共通前提は [AGENTS.md](./AGENTS.md) を参照する。
+Check FSRS scheduling, state transitions and validation against the reference algorithm. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-FSRS-SCHEDULING-01 | write | 正常系 | [未評価の Card を選択した評価で学習開始する](#unit-fsrs-scheduling-01) |
-| UNIT-FSRS-SCHEDULING-02 | write | 正常系 | [学習段階に応じて状態と忘却回数を更新する](#unit-fsrs-scheduling-02) |
-| UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [復元した学習状態から同じ計算結果で学習を継続する](#unit-fsrs-scheduling-03) |
-| UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [不正な状態や回答時刻で更新結果を作らない](#unit-fsrs-scheduling-04) |
+| UNIT-FSRS-SCHEDULING-01 | write | 正常系 | [Answer again, hard, good or easy at t0](#unit-fsrs-scheduling-01) |
+| UNIT-FSRS-SCHEDULING-02 | write | 正常系 | [Apply each grade at the previous due time](#unit-fsrs-scheduling-02) |
+| UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [Apply the next rating](#unit-fsrs-scheduling-03) |
+| UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [Submit a good rating](#unit-fsrs-scheduling-04) |
 
 <a id="unit-fsrs-scheduling-01"></a>
 
-### UNIT-FSRS-SCHEDULING-01 未評価の Card を選択した評価で学習開始する
+### UNIT-FSRS-SCHEDULING-01 Answer again, hard, good or easy at t0
 
 カテゴリ: `write`
 
@@ -25,24 +23,19 @@
 
 Given:
 
-- FSRS 状態が `null` の未評価 Card と、回答時刻 `t0` がある。
-- `again`、`hard`、`good`、`easy` をそれぞれ独立した入力例とする。
+- An unrated card has no learning state.
 
 When:
 
-- 選択した評価で一度回答した後の FSRS 状態を求める。
+- Answer again, hard, good or easy at t0.
 
 Then:
 
-- 評価回数は `1`、忘却回数は `0`、最終評価日時は `t0` になる。
-- `again`・`hard`・`good` は `learning`、`easy` は `review` になる。
-- 次回期限、安定性、難易度、予定間隔、学習ステップ位置は、その評価に対応する採用版 FSRS の参照結果と一致する。異なる評価を同じ評価に読み替えない。
-- 次回期限は回答時刻より後、安定性は正、難易度は `1` 以上 `10` 以下になる。
-- 同じ未評価状態・評価・回答時刻からは同じ結果になる。
+- The first rating sets one review and zero lapses, schedules a later review and matches the reference state.
 
 <a id="unit-fsrs-scheduling-02"></a>
 
-### UNIT-FSRS-SCHEDULING-02 学習段階に応じて状態と忘却回数を更新する
+### UNIT-FSRS-SCHEDULING-02 Apply each grade at the previous due time
 
 カテゴリ: `write`
 
@@ -50,33 +43,28 @@ Then:
 
 Given:
 
-- 学習履歴から得た有効な `learning`・`review`・`relearning` の状態があり、その次回期限を回答時刻とする。
-- `learning` は未評価から `again`、`review` はそこから `easy`、`relearning` はさらに `again` と回答した履歴を持つ。各回答は直前の次回期限に行っている。
-- 下表の各行を独立した入力例とする。複数の評価を記した行は評価ごとに確認する。
+- A card is learning, reviewing or relearning.
 
-| 回答前の段階 | 今回の評価 | 回答後の段階 | 忘却回数 |
+| Before | Grade | After | Additional lapses |
 | --- | --- | --- | --- |
-| learning | again | learning | 変わらない |
-| learning | easy | review | 変わらない |
-| review | again | relearning | 1 増える |
-| review | hard / good / easy | review | 変わらない |
-| relearning | again | relearning | 変わらない |
-| relearning | good / easy | review | 変わらない |
+| learning | again | learning | 0 |
+| learning | easy | review | 0 |
+| review | again | relearning | 1 |
+| review | hard / good / easy | review | 0 |
+| relearning | again | relearning | 0 |
+| relearning | good / easy | review | 0 |
 
 When:
 
-- 直前の状態に今回の評価を一度適用した後の FSRS 状態を求める。
+- Apply each grade at the previous due time.
 
 Then:
 
-- 学習段階と忘却回数は表の結果になる。学習中・再学習中の `again` を、復習中の失敗と同じ忘却回数の増加として扱わない。
-- どの段階でも評価回数は直前の値から `1` 増え、最終評価日時は今回の回答時刻になる。
-- 次回期限と記憶状態は今回の評価と直前の状態を反映した参照結果と一致し、未評価からの計算に戻らない。
-- 入力した直前の状態は変更されない。
+- The state and lapse count follow the table, reviews increase by one and the input stays unchanged.
 
 <a id="unit-fsrs-scheduling-03"></a>
 
-### UNIT-FSRS-SCHEDULING-03 復元した学習状態から同じ計算結果で学習を継続する
+### UNIT-FSRS-SCHEDULING-03 Apply the next rating
 
 カテゴリ: `write`
 
@@ -84,31 +72,27 @@ Then:
 
 Given:
 
-- 下表の各行を独立した入力例とし、今回の回答より前の履歴を持つ学習状態が復元されている。履歴がない行は未評価状態 `null` とする。
-- 履歴の最初の回答時刻は `t0 + 1日`、以降は直前の参照結果の次回期限の `1日後` とする。
-- 比較対象は、同じ履歴を中断せず継続した採用版 FSRS の参照状態である。
+- A prior history has been restored.
 
-| 今回より前の評価履歴 | 今回の評価 | 今回の回答時刻 |
+| History | Grade | Time |
 | --- | --- | --- |
-| なし | again | `t0 + 1日` |
-| again | hard | 直前の参照結果の次回期限の `1日後` |
-| again → hard | easy | 直前の参照結果の次回期限の `1日後` |
-| again → hard → easy | again | 直前の参照結果の次回期限の `1日後` |
-| again → hard → easy → again | good | 直前の参照結果の次回期限の `1日後` |
+| None | again | t0 + 1 day |
+| again | hard | Previous due + 1 day |
+| again → hard | easy | Previous due + 1 day |
+| again → hard → easy | again | Previous due + 1 day |
+| again → hard → easy → again | good | Previous due + 1 day |
 
 When:
 
-- 復元した状態に、表の今回の評価を今回の回答時刻で一度適用する。
+- Apply the next rating.
 
 Then:
 
-- 次回期限、学習段階、安定性、難易度、最終評価日時、評価回数、忘却回数、予定間隔、学習ステップ位置が、同じ履歴を中断せず継続した参照結果と一致する。
-- 時刻の単位や精度が変わらず、復元のたびに評価回数や学習段階が初期化されない。
-- 操作前の入力状態は変わらず、同じ入力から独立に計算した場合も結果は一致する。
+- The state equals uninterrupted reference learning and the input is unchanged.
 
 <a id="unit-fsrs-scheduling-04"></a>
 
-### UNIT-FSRS-SCHEDULING-04 不正な状態や回答時刻で更新結果を作らない
+### UNIT-FSRS-SCHEDULING-04 Submit a good rating
 
 カテゴリ: `write`
 
@@ -116,21 +100,19 @@ Then:
 
 Given:
 
-- 評価は `good` とし、次のいずれか一つだけを不正にした入力を用意する。
+- A timestamp or prior state is invalid.
 
-| 不正にする入力 | 代表値 | その他の入力 |
+| Invalid input | Value | Other conditions |
 | --- | --- | --- |
-| 回答時刻 | `-1` / `NaN` / `t0 + 0.5` | 未評価状態 `null` |
-| 直前の安定性 | `0` | 共通の評価済み状態、回答時刻はその期限 |
-| 直前の難易度 | `11` | 共通の評価済み状態、回答時刻はその期限 |
-| 直前の忘却回数 | 評価回数を超える `4` | 共通の評価済み状態、回答時刻はその期限 |
+| Time | -1, NaN, t0 + 0.5 | New card |
+| Stability | 0 | Reviewed card at due time |
+| Difficulty | 11 | Reviewed card at due time |
+| Lapses | 4 for 3 reviews | Reviewed card at due time |
 
 When:
 
-- 指定した状態・評価・回答時刻から更新後の FSRS 状態を求める。
+- Submit a good rating.
 
 Then:
 
-- 入力を拒否し、更新後の状態を返さない。
-- 不正な状態を未評価に戻したり、不正な値を既定値で埋めたりして計算を続けない。
-- 入力した状態は変更されない。
+- The rating is rejected and the original state remains unchanged.

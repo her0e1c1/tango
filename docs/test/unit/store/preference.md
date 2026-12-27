@@ -1,29 +1,25 @@
-# Preference Store 単体テスト仕様書
+# Preference Store Unit テスト仕様書
 
 ## 目的
 
-設定の初期利用、部分変更、操作による切り替え、再起動後の復元、および既存設定を失わない補完・互換復元を確認する。画面への描画、ブラウザーの Storage 実装、保存 JSON の内部構造は判定対象にしない。
-
-関連仕様: [PLAYWRIGHT-STUDY-SESSION-15](../../integration/playwright/study-session.md#playwright-study-session-15)、[SETTINGS-06](../../e2e/settings.md#settings-06)、[PLAYWRIGHT-DECK-VIEW-22](../../integration/playwright/deck-view.md#playwright-deck-view-22)
-
-共通の検証前提は [AGENTS.md](./AGENTS.md) を参照する。
+Check initial settings, isolated updates, validation and restoration of older saved settings. [PLAYWRIGHT-STUDY-SESSION-15](../../integration/playwright/study-session.md#playwright-study-session-15) [SETTINGS-06](../../e2e/settings.md#settings-06) [PLAYWRIGHT-DECK-VIEW-22](../../integration/playwright/deck-view.md#playwright-deck-view-22) [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-STORE-PREF-01 | initial | 正常系 | [保存設定がない初回利用では標準の設定を提供する](#unit-store-pref-01) |
-| UNIT-STORE-PREF-02 | state-change | 正常系 | [一部の設定を変更しても未指定の設定を維持する](#unit-store-pref-02) |
-| UNIT-STORE-PREF-03 | state-change | 正常系 | [切り替え操作は対象設定だけをオン・オフする](#unit-store-pref-03) |
-| UNIT-STORE-PREF-04 | persistence | 正常系 | [変更した設定を再起動後も利用できる](#unit-store-pref-04) |
-| UNIT-STORE-PREF-05 | validation | 正常系 / 異常系 | [数値設定の境界を受け付け、不正値だけを既定値へ戻す](#unit-store-pref-05) |
-| UNIT-STORE-PREF-06 | persistence | 正常系 / 異常系 | [互換性のある保存設定は不足・不正な項目だけを補完する](#unit-store-pref-06) |
-| UNIT-STORE-PREF-07 | compatibility | 正常系 | [旧標準スワイプ配置を更新し、利用者の有効な割り当ては維持する](#unit-store-pref-07) |
-| UNIT-STORE-PREF-08 | persistence | 異常系 | [読み込めない保存設定でも初期設定で利用を開始できる](#unit-store-pref-08) |
+| UNIT-STORE-PREF-01 | initial | 正常系 | [Provides standard preferences without saved settings](#unit-store-pref-01) |
+| UNIT-STORE-PREF-02 | state-change | 正常系 | [Updates individual preferences while preserving unspecified settings](#unit-store-pref-02) |
+| UNIT-STORE-PREF-03 | state-change | 正常系 | [Toggle the selected setting](#unit-store-pref-03) |
+| UNIT-STORE-PREF-04 | persistence | 正常系 | [Restores saved preferences in fresh memory](#unit-store-pref-04) |
+| UNIT-STORE-PREF-05 | validation | 正常系 / 異常系 | [Validates study limits without discarding valid changes](#unit-store-pref-05) |
+| UNIT-STORE-PREF-06 | persistence | 正常系 / 異常系 | [Repairs malformed fields without losing valid saved settings](#unit-store-pref-06) |
+| UNIT-STORE-PREF-07 | compatibility | 正常系 | [Migrate legacy swipe defaults and retain custom choices](#unit-store-pref-07) |
+| UNIT-STORE-PREF-08 | persistence | 異常系 | [Ignore unreadable or incompatible saved preferences](#unit-store-pref-08) |
 
 <a id="unit-store-pref-01"></a>
 
-### UNIT-STORE-PREF-01 保存設定がない初回利用では標準の設定を提供する
+### UNIT-STORE-PREF-01 Provides standard preferences without saved settings
 
 カテゴリ: `initial`
 
@@ -31,19 +27,19 @@
 
 Given:
 
-保存設定が存在しない新しい実行環境である。
+- No saved settings exist.
 
 When:
 
-設定モデルを初期化して現在の設定を取得する。
+- Open preferences.
 
 Then:
 
-言語は system、サンプルデックの読み込みは有効、ダークモードとスワイプ時フィードバックはオフ、カード変更時に裏面を隠す設定はオンである。学習枚数上限は 10、カード間隔は 60 で、シャッフル・復習期日による選定・自動再生での開始はオフである。View Mode はオフで、その切り替えボタン・Help・編集リンク・スキップ・スワイプボタン・再生コントロール・カード詳細は表示する設定で、裏面テキストのスワイプオーバーレイは表示しない設定である。スワイプの上・下・左・右にはそれぞれ Easy・Hard・Again・Good が割り当てられる。
+- All settings have their standard values.
 
 <a id="unit-store-pref-02"></a>
 
-### UNIT-STORE-PREF-02 一部の設定を変更しても未指定の設定を維持する
+### UNIT-STORE-PREF-02 Updates individual preferences while preserving unspecified settings
 
 カテゴリ: `state-change`
 
@@ -51,27 +47,27 @@ Then:
 
 Given:
 
-言語 en、サンプルデック読み込み無効、ダークモードオン、学習枚数上限 25、カード間隔 15、スワイプ時フィードバックオン、Help 非表示に変更済みである。同一グループ内の対象外の設定も既定値から変更し、編集リンクは表示する設定である。
+- Each row starts with changed preferences, including settings outside the partial update.
+
+| Setting | Change |
+| --- | --- |
+| Language | system, en or ja |
+| Appearance | Disable swipe feedback |
+| Study | Limit to 20 |
+| Controls | Hide edit link |
+| Sample deck | Enable loading |
 
 When:
 
-次の部分変更を、それぞれ同じ変更前の状態から行う。
-
-| 変更対象 | 指定する内容 |
-| --- | --- |
-| 言語 | system、en、ja の各値 |
-| 外観 | スワイプ時フィードバックをオフにする |
-| 学習 | 学習枚数上限を 20 にする |
-| 操作表示 | 編集リンクを非表示にする |
-| サンプルデック | 読み込みを有効にする |
+- Apply the row's partial update.
 
 Then:
 
-指定した設定だけが変更され、同一グループ内を含めて未指定の設定は変更前の値を保つ。
+- Only the specified settings change. Unspecified settings retain their previous values.
 
 <a id="unit-store-pref-03"></a>
 
-### UNIT-STORE-PREF-03 切り替え操作は対象設定だけをオン・オフする
+### UNIT-STORE-PREF-03 Toggle the selected setting
 
 カテゴリ: `state-change`
 
@@ -79,19 +75,33 @@ Then:
 
 Given:
 
-対象設定がオンの場合とオフの場合を用意し、言語やカード間隔などの対象外の設定も既定値から変更しておく。対象は View Mode、View Mode 切り替えボタンの表示、戻るボタンの表示、編集リンク、Help、スキップ、スワイプボタン、再生コントロール、カード詳細である。
+- toggles $setting from $initial without changing other settings
+- Settings contain non-default values.
 
 When:
 
-各対象の切り替え操作を 1 回行う。ダークモードについては切り替えではなく、オン・オフの各値を指定する設定操作を行う。
+- Toggle the selected setting.
 
 Then:
 
-切り替え対象は元と反対の値になり、ダークモードは指定値になる。対象外の設定は変更されない。
+- Only changes.
+
+Given:
+
+- sets dark mode to %s without changing other settings
+- Settings contain non-default values.
+
+When:
+
+- Toggle the selected setting.
+
+Then:
+
+- Only changes.
 
 <a id="unit-store-pref-04"></a>
 
-### UNIT-STORE-PREF-04 変更した設定を再起動後も利用できる
+### UNIT-STORE-PREF-04 Restores saved preferences in fresh memory
 
 カテゴリ: `persistence`
 
@@ -99,19 +109,19 @@ Then:
 
 Given:
 
-言語、外観、学習、操作表示を既定値から変更して保存している。代表値は言語 ja、ダークモードオン、学習枚数上限 25、カード間隔 15、View Mode オン、編集リンク非表示とし、言語は system と en も確認する。
+- Save changed preferences for this language, including toggled controls, and confirm saved data exists.
 
 When:
 
-保存した内容だけを引き継いだ新しい実行環境で設定を読み込む。
+- Restart with fresh memory using only the saved preferences.
 
 Then:
 
-変更した設定と未変更の設定の値が再起動前に一致する。
+- The restored settings match their values before the restart.
 
 <a id="unit-store-pref-05"></a>
 
-### UNIT-STORE-PREF-05 数値設定の境界を受け付け、不正値だけを既定値へ戻す
+### UNIT-STORE-PREF-05 Validates study limits without discarding valid changes
 
 カテゴリ: `validation`
 
@@ -119,24 +129,38 @@ Then:
 
 Given:
 
-学習枚数上限 25、カード間隔 15、ダークモードオンである。各入力を独立して検証する。
+- validates study limit %s as %s without discarding valid changes
+- The study limit, interval and theme have non-default values.
 
-| 設定 | そのまま受け付ける値 | 不正として扱う値 | 不正時の値 |
+| Setting | Valid | Invalid | Default |
 | --- | --- | --- | --- |
-| 学習枚数上限 | 0、100 | -1、101、1.5 | 10 |
-| カード間隔 | 0、60、0.5 | -1、61 | 60 |
+| Card limit | 0, 100 | -1, 101, 1.5 | 10 |
+| Interval | 0, 60, 0.5 | -1, 61 | 60 |
 
 When:
 
-表の値と、正常な言語設定 ja を同時に設定する。
+- Change the language together with this row's numeric setting.
 
 Then:
 
-有効な入力はその値になり、不正な入力は表の既定値になる。不正値は変更前の値を維持する「無視」でも、上限・下限への丸めでもない。正常な言語変更は反映され、未指定のダークモードはオンのままである。
+- Only an invalid number falls back to its default.
+
+Given:
+
+- validates card interval %s as %s without discarding valid changes
+- The study limit, interval and theme have non-default values.
+
+When:
+
+- Change the language together with this row's numeric setting.
+
+Then:
+
+- Only an invalid number falls back to its default.
 
 <a id="unit-store-pref-06"></a>
 
-### UNIT-STORE-PREF-06 互換性のある保存設定は不足・不正な項目だけを補完する
+### UNIT-STORE-PREF-06 Repairs malformed fields without losing valid saved settings
 
 カテゴリ: `persistence`
 
@@ -144,28 +168,28 @@ Then:
 
 Given:
 
-バージョン 1 の保存設定がある。各行で不足・不正にする項目以外は、ダークモードオン、カード間隔 15、スワイプボタン非表示などの正常な変更済み設定を保存している。次の条件を独立して用意する。
+- The saved version-1 preferences contain this row's extra, missing or invalid fields.
 
-| 保存設定の状態 | 復元後の設定 |
+| Persisted settings | Restored settings |
 | --- | --- |
-| 外観と学習に廃止された項目が残っている | 廃止された項目を除き、有効な設定をすべて維持する |
-| 言語・View Mode・Help・編集リンク・スキップ・裏面オーバーレイの項目がない | 各項目の標準設定 |
-| 学習枚数上限だけが 101 | 学習枚数上限 10 |
-| 言語だけが未対応の値 | 言語 system |
-| 言語だけが空文字 | 言語 system |
-| 外観設定のグループがない | ダークモードとスワイプ時フィードバックはオフ、カード変更時に裏面を隠す設定はオン |
+| Retired appearance and study fields | Keep only supported fields |
+| Missing language, view, help, edit, skip and answer overlays | Default each missing setting |
+| Limit 101 | Limit 10 |
+| Unsupported language | System |
+| Empty language | System |
+| Missing appearance | Dark mode and swipe feedback off, hide answer on card change on |
 
 When:
 
-新しい実行環境で保存設定を読み込む。
+- Restart with the saved preferences.
 
 Then:
 
-不足・不正な項目だけが表の値で補完され、それ以外の正常な保存設定は維持される。1 項目の問題を理由に設定全体を初期化しない。
+- Only supported settings remain, with all valid values preserved.
 
 <a id="unit-store-pref-07"></a>
 
-### UNIT-STORE-PREF-07 旧標準スワイプ配置を更新し、利用者の有効な割り当ては維持する
+### UNIT-STORE-PREF-07 Migrate legacy swipe defaults and retain custom choices
 
 カテゴリ: `compatibility`
 
@@ -173,9 +197,10 @@ Then:
 
 Given:
 
-バージョン 1 の保存設定があり、言語 ja、ダークモードオン、カード間隔 15、スワイプボタン非表示も保存されている。各行を独立して用意する。
+- restores version-1 swipe mapping with up=$up while preserving other preferences
+- Versioned preferences include a saved direction mapping.
 
-| 保存された上・下・左・右 | 復元後の上・下・左・右 |
+| Saved up / down / left / right | Restored up / down / left / right |
 | --- | --- |
 | GoToNextCardMastered / GoToNextCardNotMastered / GoToPrevCard / GoToNextCard | RateEasy / RateHard / RateAgain / RateGood |
 | GoBack / GoToNextCardNotMastered / GoToPrevCard / GoToNextCard | GoBack / RateHard / RateAgain / GoToNextCard |
@@ -184,15 +209,28 @@ Given:
 
 When:
 
-保存設定を読み込む。
+- Migrate legacy swipe defaults and retain custom choices.
 
 Then:
 
-割り当ては表に一致する。旧標準の 4 方向がそろう場合だけ新標準へ一括更新し、カスタム配置では廃止された割り当てだけを既定値で補う。有効な割り当てと言語・外観・学習設定・操作表示は維持される。
+- Supported custom choices survive and legacy defaults migrate to the four current grades.
+
+Given:
+
+- preserves valid custom swipe grades and other saved preferences
+- Versioned preferences include a saved direction mapping.
+
+When:
+
+- Migrate legacy swipe defaults and retain custom choices.
+
+Then:
+
+- Supported custom choices survive and legacy defaults migrate to the four current grades.
 
 <a id="unit-store-pref-08"></a>
 
-### UNIT-STORE-PREF-08 読み込めない保存設定でも初期設定で利用を開始できる
+### UNIT-STORE-PREF-08 Ignore unreadable or incompatible saved preferences
 
 カテゴリ: `persistence`
 
@@ -200,17 +238,12 @@ Then:
 
 Given:
 
-新しい実行環境であり、保存設定が次のいずれかになっている。各条件を独立して検証する。
-
-- 未対応のバージョン 2 として保存されている。
-- JSON として読めない。
-- 設定全体が文字列などの互換性のない値である。
-- 設定として認識できない形式で保存されている。
+- Stored settings are unreadable.
 
 When:
 
-保存設定を読み込む。
+- Open preferences.
 
 Then:
 
-現在の初期設定を取得でき、読み込みの失敗が利用側へ例外として伝播しない。これは起動時の復帰を保証するケースであり、読み込み前からある変更済みの設定を必ず初期化することや、保存データの物理削除は保証しない。
+- Standard settings are available.

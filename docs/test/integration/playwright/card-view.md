@@ -1,32 +1,32 @@
-# Card 閲覧画面 Playwright 結合テスト仕様書
+# Card View Playwright Integration テスト仕様書
 
 ## 目的
 
-Card 閲覧画面を入口とした Playwright テストで、指定した一枚の Card の閲覧、編集への移動、存在しない場合の案内を確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-CARD-VIEW-01 | interaction | 正常系 | [指定した Card の両面を読む](#playwright-card-view-01) |
-| PLAYWRIGHT-CARD-VIEW-02 | interaction | 正常系 | [表示している Card を編集する](#playwright-card-view-02) |
-| PLAYWRIGHT-CARD-VIEW-03 | render | 異常系 | [存在しない Card を案内する](#playwright-card-view-03) |
-| PLAYWRIGHT-CARD-VIEW-04 | interaction | 正常系 | [Card 閲覧画面を直接開ける](#playwright-card-view-04) |
-| PLAYWRIGHT-CARD-VIEW-05 | interaction | 正常系 | [Card の閲覧 URL の変更に表示が追従する](#playwright-card-view-05) |
-| PLAYWRIGHT-CARD-VIEW-06 | render | 正常系 | [未評価の Card に推定した記憶状態を表示しない](#playwright-card-view-06) |
-| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Card の切り替え・再表示・UTC の日付変更で記憶状態を更新する](#playwright-card-view-07) |
-| PLAYWRIGHT-CARD-VIEW-08 | interaction | 正常系 | [評価済み Card の記憶状態を現在の基準時刻で表示する](#playwright-card-view-08) |
-| PLAYWRIGHT-CARD-VIEW-09 | interaction | 異常系 | [利用できない Card のリンクから警告を保って戻る](#playwright-card-view-09) |
-| PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [存在しない Card から復帰できる](#playwright-card-view-10) |
-| PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [読み込めない記憶状態を未評価として表示しない](#playwright-card-view-11) |
-| PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [短い表面の上下の余白をタップして裏面を表示する](#playwright-card-view-12) |
-| PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [解答の Markdown リストに記号と番号を表示する](#playwright-card-view-13) |
-| PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする](#playwright-card-view-14) |
-| PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [最後の行に分数がある長い math の解答をホイール 1 回で縦にスクロールする](#playwright-card-view-15) |
+| PLAYWRIGHT-CARD-VIEW-01 | interaction | 正常系 | [Reads both sides and edits the same card](#playwright-card-view-01) |
+| PLAYWRIGHT-CARD-VIEW-02 | interaction | 正常系 | [Reads both sides and edits the same card](#playwright-card-view-02) |
+| PLAYWRIGHT-CARD-VIEW-03 | render | 異常系 | [Explains a missing card and returns home](#playwright-card-view-03) |
+| PLAYWRIGHT-CARD-VIEW-04 | interaction | 正常系 | [Consumes a changed Card route inside the application shell](#playwright-card-view-04) |
+| PLAYWRIGHT-CARD-VIEW-05 | interaction | 正常系 | [Consumes a changed Card route inside the application shell](#playwright-card-view-05) |
+| PLAYWRIGHT-CARD-VIEW-06 | render | 正常系 | [An unrated card shows no invented numeric memory state](#playwright-card-view-06) |
+| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Refresh memory estimates on card changes, reopening and UTC rollover](#playwright-card-view-07) |
+| PLAYWRIGHT-CARD-VIEW-08 | interaction | 正常系 | [Show rated memory at the current time and switch chart ranges](#playwright-card-view-08) |
+| PLAYWRIGHT-CARD-VIEW-09 | interaction | 異常系 | [Retains recovery guidance on an unavailable card route view](#playwright-card-view-09) |
+| PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [Explains a missing card and returns home](#playwright-card-view-10) |
+| PLAYWRIGHT-CARD-VIEW-11 | render | 異常系 | [Distinguish unreadable memory from an unrated card](#playwright-card-view-11) |
+| PLAYWRIGHT-CARD-VIEW-12 | interaction | 正常系 | [Flips a short front from the blank area above or below it](#playwright-card-view-12) |
+| PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [Marks Markdown list items with a disc and a number](#playwright-card-view-13) |
+| PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [Shows a math answer without a blank gap and wheels a wide formula sideways inside the card](#playwright-card-view-14) |
+| PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [Scrolls a long math answer with one wheel tick when its last line has a fraction](#playwright-card-view-15) |
 
 <a id="playwright-card-view-01"></a>
 
-### PLAYWRIGHT-CARD-VIEW-01 指定した Card の両面を読む
+### PLAYWRIGHT-CARD-VIEW-01 Reads both sides and edits the same card
 
 カテゴリ: `interaction`
 
@@ -34,19 +34,35 @@ Card 閲覧画面を入口とした Playwright テストで、指定した一枚
 
 Given:
 
-- 表面 Hello、裏面 Hola の Card と、別の内容の Card がある。
+- one requested card and other unrelated cards
 
 When:
 
-- Hello の Card 閲覧画面を開き、表裏を切り替える。
+- the answer and then front are displayed
 
 Then:
 
-- Hello と Hola を確認でき、他の Card の内容は表示されない。
+- only the requested card's front appears
+
+When:
+
+- Back then Front are selected
+
+Then:
+
+- the same card's edit form has its front
+
+When:
+
+- Back is selected in the editor
+
+Then:
+
+- the same answer is available
 
 <a id="playwright-card-view-02"></a>
 
-### PLAYWRIGHT-CARD-VIEW-02 表示している Card を編集する
+### PLAYWRIGHT-CARD-VIEW-02 Reads both sides and edits the same card
 
 カテゴリ: `interaction`
 
@@ -54,19 +70,35 @@ Then:
 
 Given:
 
-- Card 閲覧画面で表面と編集操作が表示されている。
+- one requested card and other unrelated cards
 
 When:
 
-- 編集を選ぶ。
+- the answer and then front are displayed
 
 Then:
 
-- 同じ Card の表面・裏面を持つ編集画面が表示される。
+- only the requested card's front appears
+
+When:
+
+- Back then Front are selected
+
+Then:
+
+- the same card's edit form has its front
+
+When:
+
+- Back is selected in the editor
+
+Then:
+
+- the same answer is available
 
 <a id="playwright-card-view-03"></a>
 
-### PLAYWRIGHT-CARD-VIEW-03 存在しない Card を案内する
+### PLAYWRIGHT-CARD-VIEW-03 Explains a missing card and returns home
 
 カテゴリ: `render`
 
@@ -74,19 +106,27 @@ Then:
 
 Given:
 
-- 指定した Card が存在しない。
+- the requested card is missing
 
 When:
 
-- その Card の閲覧画面を開く。
+- the unavailable route renders
 
 Then:
 
-- 見つからないことと戻る操作が表示され、別の Card を代わりに表示しない。
+- the missing explanation excludes unrelated answers
+
+When:
+
+- Go home is chosen
+
+Then:
+
+- the Deck list opens
 
 <a id="playwright-card-view-04"></a>
 
-### PLAYWRIGHT-CARD-VIEW-04 Card 閲覧画面を直接開ける
+### PLAYWRIGHT-CARD-VIEW-04 Consumes a changed Card route inside the application shell
 
 カテゴリ: `interaction`
 
@@ -94,19 +134,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck に、裏面の本文を持つ Card がある。
+- the first Card route is open in the shell
 
 When:
 
-- 対象 Card の閲覧 URL を直接開く。
+- same-document browser history changes the Card id
 
 Then:
 
-- 裏面の本文を Card answer に表示し、共通ヘッダーとナビゲーションも表示する。
+- the new answer appears in the same shell
 
 <a id="playwright-card-view-05"></a>
 
-### PLAYWRIGHT-CARD-VIEW-05 Card の閲覧 URL の変更に表示が追従する
+### PLAYWRIGHT-CARD-VIEW-05 Consumes a changed Card route inside the application shell
 
 カテゴリ: `interaction`
 
@@ -114,19 +154,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck に、裏面の本文を持つ複数の Card があり、その1枚を閲覧している。
+- the first Card route is open in the shell
 
 When:
 
-- 同じ画面で別 Card の閲覧 URL を開く。
+- same-document browser history changes the Card id
 
 Then:
 
-- Card answer を遷移先の裏面の本文に更新し、共通ヘッダーとナビゲーションも表示する。
+- the new answer appears in the same shell
 
 <a id="playwright-card-view-06"></a>
 
-### PLAYWRIGHT-CARD-VIEW-06 [TODO] 未評価の Card に推定した記憶状態を表示しない
+### PLAYWRIGHT-CARD-VIEW-06 An unrated card shows no invented numeric memory state
 
 カテゴリ: `render`
 
@@ -134,19 +174,19 @@ Then:
 
 Given:
 
-- 匿名で利用中の Deck に未評価の Card がある。
+- an unrated anonymously owned card
 
 When:
 
-- 未評価の Card の閲覧画面を開く。
+- the memory section is read
 
 Then:
 
-- FSRS 未開始と表示し、以前の復習予定や閲覧回数から推定した数値は表示しない。
+- FSRS has not started and no curve or percentage is presented
 
 <a id="playwright-card-view-07"></a>
 
-### PLAYWRIGHT-CARD-VIEW-07 [TODO] Card の切り替え・再表示・UTC の日付変更で記憶状態を更新する
+### PLAYWRIGHT-CARD-VIEW-07 Refresh memory estimates on card changes, reopening and UTC rollover
 
 カテゴリ: `interaction`
 
@@ -154,19 +194,22 @@ Then:
 
 Given:
 
-- 匿名で利用中の Deck に複数の Card があり、評価済み Card の記憶状態を表示している。
+- refreshes the reference time after switch
+- refreshes the reference time after return
+- refreshes the reference time after midnight
+- a rated card displayed before UTC midnight
 
 When:
 
-- 別 Card を開くか、閲覧画面を離れて戻るか、表示したまま 00:00 UTC を迎える。
+- the reference time advances and the specified viewing event occurs
 
 Then:
 
-- 現在の基準時刻を表示し、別 Card の曲線を残さない。
+- the reference label and chart belong to the currently displayed card and UTC day
 
 <a id="playwright-card-view-08"></a>
 
-### PLAYWRIGHT-CARD-VIEW-08 [TODO] 評価済み Card の記憶状態を現在の基準時刻で表示する
+### PLAYWRIGHT-CARD-VIEW-08 Show rated memory at the current time and switch chart ranges
 
 カテゴリ: `interaction`
 
@@ -174,22 +217,57 @@ Then:
 
 Given:
 
-- 評価済みの記憶状態を持つ Card を読み込み済みで、最終復習時刻・次回の予定・目標保持率と判定時刻が固定されている。
-- 英語・日本語、モバイル・通常幅、light・dark、復習間隔 ON / OFF を独立した表示例として用意する。
+- rated memory shows both chart ranges at 375px en dark=false schedule=false
+- rated memory shows both chart ranges at 375px en dark=false schedule=true
+- rated memory shows both chart ranges at 375px en dark=true schedule=false
+- rated memory shows both chart ranges at 375px en dark=true schedule=true
+- rated memory shows both chart ranges at 1280px en dark=false schedule=false
+- rated memory shows both chart ranges at 1280px en dark=false schedule=true
+- rated memory shows both chart ranges at 1280px en dark=true schedule=false
+- rated memory shows both chart ranges at 1280px en dark=true schedule=true
+- rated memory shows both chart ranges at 375px ja dark=false schedule=false
+- rated memory shows both chart ranges at 375px ja dark=false schedule=true
+- rated memory shows both chart ranges at 375px ja dark=true schedule=false
+- rated memory shows both chart ranges at 375px ja dark=true schedule=true
+- rated memory shows both chart ranges at 1280px ja dark=false schedule=false
+- rated memory shows both chart ranges at 1280px ja dark=false schedule=true
+- rated memory shows both chart ranges at 1280px ja dark=true schedule=false
+- rated memory shows both chart ranges at 1280px ja dark=true schedule=true
+- an anonymously owned rated card at its fixed last review time
 
 When:
 
-- 対象 Card の閲覧画面を開き、分・時間の経過と短期・長期の表示範囲を切り替える。
+- memory estimates and the chart are read
 
 Then:
 
-- 「追加で復習しなかった場合の FSRS による推定」として想起率と忘却曲線を表示し、最終復習・基準時刻・次回の予定・目標保持率を区別する。
-- 最終復習直後の想起率は100%で、追加の復習をしない時間経過によって増えない。基準時刻の数値とマーカーと期限到達が一致する。
-- 同時刻のマーカーを識別でき、短期・長期の曲線を確認できる。復習間隔 OFF でも表示を失わず、各表示例で文言と読み上げ名・説明を確認できる。
+- recall, reference time, saved review time and retention target are described separately
+
+When:
+
+- the user selects long-term and short-term chart ranges
+
+Then:
+
+- changing the visible period preserves the same current estimate
+
+Given:
+
+- elapsed hours reduce recall without changing saved review metadata for memory-short
+- elapsed hours reduce recall without changing saved review metadata for memory-long
+- a rated card with a fixed last review and next due time
+
+When:
+
+- two hours pass and the viewing page regains focus
+
+Then:
+
+- current recall falls and the reference advances while saved review dates remain unchanged
 
 <a id="playwright-card-view-09"></a>
 
-### PLAYWRIGHT-CARD-VIEW-09 利用できない Card のリンクから警告を保って戻る
+### PLAYWRIGHT-CARD-VIEW-09 Retains recovery guidance on an unavailable card route view
 
 カテゴリ: `interaction`
 
@@ -197,20 +275,35 @@ Then:
 
 Given:
 
-- 対象 Deck に正常な Card が1枚と読み込めない Card が1枚あり、認証と設定は利用できる。表示リンクを利用する。
+- a healthy deck and an incoming quarantined card
 
 When:
 
-- 読み込めない Card の表示リンクを開き、復旧操作で Deck 一覧へ戻る。
+- open the quarantined card route
 
 Then:
 
-- 対象 Card が利用できない旨、読み込めない件数、保存データを変更していない警告を表示する。
-- 一覧へ戻っても警告を維持し、別の Card を代わりに表示しない。
+- missing-card guidance retains the recovery warning
+
+When:
+
+- reload the route
+
+Then:
+
+- the prepared invalid state is still explained
+
+When:
+
+- choose Go home
+
+Then:
+
+- the healthy deck remains available with the warning
 
 <a id="playwright-card-view-10"></a>
 
-### PLAYWRIGHT-CARD-VIEW-10 存在しない Card から復帰できる
+### PLAYWRIGHT-CARD-VIEW-10 Explains a missing card and returns home
 
 カテゴリ: `interaction`
 
@@ -218,19 +311,27 @@ Then:
 
 Given:
 
-- 閲覧 URL が示す Card は存在しない。
+- the requested card is missing
 
 When:
 
-- 存在しない Card の閲覧 URL を直接開き、Card が利用できない旨の画面からホームへ戻る操作を選ぶ。
+- the unavailable route renders
 
 Then:
 
-- Deck 一覧が表示される。
+- the missing explanation excludes unrelated answers
+
+When:
+
+- Go home is chosen
+
+Then:
+
+- the Deck list opens
 
 <a id="playwright-card-view-11"></a>
 
-### PLAYWRIGHT-CARD-VIEW-11 [TODO] 読み込めない記憶状態を未評価として表示しない
+### PLAYWRIGHT-CARD-VIEW-11 Distinguish unreadable memory from an unrated card
 
 カテゴリ: `render`
 
@@ -238,19 +339,21 @@ Then:
 
 Given:
 
-- 記憶状態が読み込めない Card、または取得失敗の結果を受け取っている。
+- unreadable memory is unavailable rather than unrated count=1
+- unreadable memory is unavailable rather than unrated count=2
+- card data that could not be read is excluded by the persistence boundary
 
 When:
 
-- 対象 Card の閲覧画面を開く。
+- the unavailable card route renders
 
 Then:
 
-- 読み込み不能や取得失敗を未評価として表示しない。
+- the recovery warning identifies unreadable data without showing an unrated estimate
 
 <a id="playwright-card-view-12"></a>
 
-### PLAYWRIGHT-CARD-VIEW-12 短い表面の上下の余白をタップして裏面を表示する
+### PLAYWRIGHT-CARD-VIEW-12 Flips a short front from the blank area above or below it
 
 カテゴリ: `interaction`
 
@@ -258,20 +361,20 @@ Then:
 
 Given:
 
-- 390×844 の Card 閲覧画面で、短い表面を表示している。
+- a card with a short front, at 390x844
+- the front is shown
 
 When:
 
-- 表裏の切り替え操作の下から表面の上端までの余白をタップする。
-- 表面の下端から記憶状態の上までの余白をタップする。
+- tap the blank area `{side}` the front
 
 Then:
 
-- どちらのタップでも Card が裏返り、解答を表示する。
+- the card flips to its answer
 
 <a id="playwright-card-view-13"></a>
 
-### PLAYWRIGHT-CARD-VIEW-13 解答の Markdown リストに記号と番号を表示する
+### PLAYWRIGHT-CARD-VIEW-13 Marks Markdown list items with a disc and a number
 
 カテゴリ: `render`
 
@@ -279,19 +382,19 @@ Then:
 
 Given:
 
-- math の Deck に、裏面が箇条書き（apple、banana）と番号付きリスト（first、second）の Card がある。
+- a math Deck card whose answer has an unordered and an ordered list
 
 When:
 
-- その Card の閲覧画面で解答を表示する。
+- the card view shows the answer
 
 Then:
 
-- 箇条書きの項目は黒丸（disc）、番号付きリストの項目は数字（decimal）の記号を表示する。
+- bullets mark the unordered items and numbers mark the ordered items
 
 <a id="playwright-card-view-14"></a>
 
-### PLAYWRIGHT-CARD-VIEW-14 math の解答を余白なしで表示し、幅の広い数式を Card の中でホイールで横にスクロールする
+### PLAYWRIGHT-CARD-VIEW-14 Shows a math answer without a blank gap and wheels a wide formula sideways inside the card
 
 カテゴリ: `interaction`
 
@@ -299,22 +402,19 @@ Then:
 
 Given:
 
-- 390×844 の Card 閲覧画面で、math の Deck の Card の解答を表示している。
-- 解答は画面より幅の広い行内数式を含む段落で始まる。
+- a 390x844 card view shows a math answer that opens with a wide inline formula
 
 When:
 
-- 行内数式の上で横方向にホイール操作する。
+- the pointer wheels sideways over the inline formula
 
 Then:
 
-- 行内数式が左へ移動し、隠れていた続きが見える。
-- 画面全体は横にスクロールしない。
-- 解答の最初の行の上に空行を表示しない。最初の行と Card の上端の間隔は、左端との間隔とほぼ同じである。
+- the formula scrolls inside the answer, the page stays put, and no blank line leads
 
 <a id="playwright-card-view-15"></a>
 
-### PLAYWRIGHT-CARD-VIEW-15 最後の行に分数がある長い math の解答をホイール 1 回で縦にスクロールする
+### PLAYWRIGHT-CARD-VIEW-15 Scrolls a long math answer with one wheel tick when its last line has a fraction
 
 カテゴリ: `interaction`
 
@@ -322,13 +422,12 @@ Then:
 
 Given:
 
-- 390×844 の Card 閲覧画面で、math の Deck の Card の解答を表示している。
-- 解答は画面に収まらない長さで、最後の行に行内の分数（`$\frac{a}{b}$`）を含む。
+- a 390x844 card view shows a long math answer whose last line has an inline fraction
 
 When:
 
-- 解答の中央で下方向にホイールを 1 回操作する。
+- the pointer wheels down once over the middle of the answer
 
 Then:
 
-- 解答がホイール 1 回分ほど上へ移動する。数式の領域だけが動いて解答が止まったままにならない。
+- the answer scrolls by about one wheel step

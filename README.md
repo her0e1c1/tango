@@ -71,6 +71,75 @@ existing Chromium executable.
 Firestore persistence, subscription, and security-rule contracts and case IDs are documented in the
 [Firestore integration test contracts and instructions](./docs/test/integration/firestore/AGENTS.md).
 
+### Generated Test Specifications
+
+The tests own the case descriptions. Edit their English titles, Given / When / Then descriptions, and metadata,
+then regenerate the 53 specifications under `docs/test` and the Store index. Commit the generated Markdown with
+the tests. Keep the existing E2E, Firestore, Playwright, FSRS, and Store document groups, stable IDs, categories,
+normal/error classification, fixtures, related contracts, and observable behavior.
+
+```bash
+npm run generate:test-specs
+npm run lint:test-specs
+npm run lint:markdown
+```
+
+`lint:test-specs` checks that all generated files match the tests and validates their metadata and ID references.
+It collects Playwright definitions with `--list` and reads TypeScript without executing test bodies, browsers, or
+emulators. Run the affected test suite to verify the behavior. Generation and reference checks do not prove that
+assertions cover the entire contract or that tests pass.
+
+Put metadata in `//` comments immediately before the owning `test`, `it`, or `it.each` definition. Declare each
+case exactly once, including when several Playwright or unit definitions share its ID. Declare each document once
+in a test source that contributes a case to it.
+
+```typescript
+// @document unit/fsrs/classification FSRS Classification Unit | Check learning status at a fixed reference time.
+// @case UNIT-FSRS-CLASSIFICATION-01 classification 1 read normal
+it("UNIT-FSRS-CLASSIFICATION-01 classifies an unrated card as new", () => {
+  // Given: A card has no learning state and a fixed reference time.
+  const at = Date.parse("2026-09-22T00:00:00.000Z");
+  // When: Determine its learning status.
+  const result = classifyFsrsState(null, at);
+  // Then: Its status is new.
+  expect(result).toEqual({ status: "new" });
+});
+```
+
+- `@document <area>/<slug> <title> | <purpose>` selects the existing output group and its title and purpose.
+- `@case <ID> <slug> <position> <category> <kind> [fixture]` selects the document, positive ordering position,
+  existing category, and `normal`, `error`, or `both`. The fixture is an E2E YAML basename without `.yaml`, required for E2E and omitted in other layers.
+  Positions are unique within a document. They control display order independently of stable ID numbers.
+- Playwright uses named `test.step` blocks. Vitest uses English phase comments within each test body. Describe the
+  actual inputs, action, and observable assertions, including repeated When / Then phases in execution order.
+- `@title <behavior>` supplies a shared heading for grouped or parameterized tests. Otherwise the first collected
+  title supplies the heading. Use `@when <display event>` only for an existing display-only test with Given and Then
+  steps and no explicit When. New tests should describe all three phases directly.
+- `@related <Markdown links>` preserves case-level contract links. `@anchor <existing-anchor>` preserves an existing
+  additional anchor alongside the generated lowercase ID anchor. Resolve relative links from the output document.
+- Consecutive `// | ... |` Markdown table rows immediately after the case metadata preserve input and expected-result
+  matrices in Given. Vitest comments can also include table rows after a phase description. Keep the rows aligned
+  with the executed parameterized inputs and assertions.
+- Playwright step variables appear as placeholders such as `{side}`. Include the actual variant names in the
+  parameterized titles so readers can see which inputs the runner collects.
+
+For example, grouped Store cases can keep their shared description and input matrix with the definition.
+
+```typescript
+// @case UNIT-STORE-AUTH-02 auth 2 state-change both
+// @title Publish only the identity from the latest authentication result
+// | Previous identity | New result |
+// | --- | --- |
+// | Named user A | Anonymous user B without a name |
+// | Authentication pending | Linked user A named Alice |
+```
+
+The generated documents retain the current title, purpose, case table, category, classification, anchors, and
+Given / When / Then format. Their structural labels remain Japanese and their test descriptions may be English.
+Maintain shared execution prerequisites in the existing `AGENTS.md` files. Preserve complete contract intent
+when revising descriptions, including boundaries and failure cases. Implement and run newly documented cases
+instead of adding skipped or empty tests to make generation succeed.
+
 ### Vitest Coverage
 
 Run the TypeScript and React unit specs in one Vitest invocation:
@@ -119,7 +188,7 @@ Actions artifacts.
 ### E2E Test
 
 Playwright runs the browser-level acceptance suite documented in `docs/test/e2e/`. `mise run e2e` starts isolated
-Firestore and Firebase Auth emulators, a healthy Vite dev server from the project image, and the official Playwright
+Firestore and Firebase Auth emulators, a healthy Vite preview server from the E2E build, and the official Playwright
 Docker image as a remote browser server before running the complete suite. The tests use emulator-backed remote data,
 local-only browser data, offline cache behavior, and the Auth emulator's local identity-provider flow; they do not
 connect to a real Firebase project or external identity provider.
