@@ -1,10 +1,9 @@
 import type * as React from "react";
-import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { useFormState } from "react-hook-form";
 
 import type { CardId } from "@/entities/card";
-import { CardFields, type CardFieldsProps } from "@/features/card-form";
+import { CardFields, CardFormHeader, type CardFieldsProps } from "@/features/card-form";
 import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
@@ -31,21 +30,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
 
   return (
     <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
-      <header className="mb-3">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            disabled={isSaving}
-            aria-label={t("cardForm.back")}
-            title={t("cardForm.back")}
-            className="-ml-3 inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={onCancel}
-          >
-            <AiOutlineArrowLeft aria-hidden="true" />
-          </button>
-          <h1 className="min-w-0 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
-        </div>
-      </header>
+      <CardFormHeader title={t("cardForm.edit.title")} disabled={isSaving} onBack={onCancel} />
       <form
         className="flex w-full flex-col gap-3"
         onSubmit={(event) => void onSubmit(event)}
