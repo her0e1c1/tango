@@ -501,6 +501,7 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
   await test.step("When: A is selected", () =>
     page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click());
   await test.step("Then: exactly two rows and one selected chip remain", async () => {
+    await expect(page.getByRole("button", { name: /^Filters/ })).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
     await expect(page.getByRole("button", { name: "Remove A filter" })).toHaveCount(1);
     await expect(page.getByRole("article")).toHaveCount(2);

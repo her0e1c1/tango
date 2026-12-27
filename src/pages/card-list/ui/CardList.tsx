@@ -240,11 +240,11 @@ export const CardList: React.FC<CardListProps> = (props) => {
         )}
       </div>
 
-      <fieldset className="contents" disabled={props.filterDisabled ?? props.disabled}>
-        <div id={filterPanelId} hidden={!filterOpen}>
-          {props.filterSlot}
-        </div>
-        {filter.selectedTags.length > 0 && (
+      <div id={filterPanelId} hidden={!filterOpen}>
+        {props.filterSlot}
+      </div>
+      {filter.selectedTags.length > 0 && (
+        <fieldset className="min-w-0" disabled={props.filterDisabled ?? props.disabled}>
           <ul
             aria-label={t("cardList.filters.selectedTags")}
             className="flex max-h-48 min-w-0 max-w-full list-none flex-wrap gap-2 overflow-y-auto px-1"
@@ -265,8 +265,8 @@ export const CardList: React.FC<CardListProps> = (props) => {
               </li>
             ))}
           </ul>
-        )}
-      </fieldset>
+        </fieldset>
+      )}
 
       {props.cards.length > 0 ? (
         <CardListRows
