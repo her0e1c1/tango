@@ -132,18 +132,18 @@ const touchGesture = async (page: Page, surface: Locator, direction?: "left" | "
   await session.detach();
 };
 
-// Holds every study answer write until the returned release runs, so the dock shows its saving state.
-const holdStudyAnswers = async (page: Page) => {
-  await page.evaluate(async () => {
+// Holds every matching study write until the returned release runs, so the dock shows its saving state.
+const holdStudyWrites = async (page: Page, name: "writeStudyAnswer" | "setStudySessionIndex") => {
+  await page.evaluate(async (writeName) => {
     const path = "/io.ts";
-    const { io } = (await import(path)) as { io: { writeStudyAnswer: (...args: unknown[]) => Promise<void> } };
-    const write = io.writeStudyAnswer;
-    io.writeStudyAnswer = (...args) =>
+    const { io } = (await import(path)) as { io: Record<typeof name, (...args: unknown[]) => Promise<unknown>> };
+    const write = io[writeName];
+    io[writeName] = (...args) =>
       new Promise((resolve, reject) => {
-        Reflect.set(window, "releaseStudyAnswers", () => write(...args).then(resolve, reject));
+        Reflect.set(window, "releaseStudyWrite", () => write(...args).then(resolve, reject));
       });
-  });
-  return () => page.evaluate(() => (Reflect.get(window, "releaseStudyAnswers") as () => void)());
+  }, name);
+  return () => page.evaluate(() => (Reflect.get(window, "releaseStudyWrite") as () => void)());
 };
 
 const frontLines = (page: Page) =>
@@ -735,7 +735,7 @@ test.describe("study-controls conditions", () => {
           });
           await goto(page, `/deck/${deck.id}/study`);
           await expect(front).toHaveText(fixture.card("card-1").frontText);
-          return holdStudyAnswers(page);
+          return holdStudyWrites(page, "writeStudyAnswer");
         });
       await test.step("When: Swipe the front up with touch", async () => {
         await touchGesture(page, front, "up");
@@ -2848,6 +2848,50 @@ test.describe("study-actions conditions", () => {
         .poll(async () => (await readSession(page, fixture.user().uid, deck.id))?.currentIndex)
         .toBe(session.currentIndex);
       await expect(page.getByTestId("swipe-feedback-direction")).toHaveCount(0);
+    });
+  });
+
+  test("PLAYWRIGHT-STUDY-SESSION-62 moves the position without rating a Card on repeated progress slider keys", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-session-start", false);
+    const deck = fixture.deck();
+    const front = page.locator("#frontText");
+    const saving = page.getByText("Saving…", { exact: true });
+    const slider = page.getByRole("slider", { name: "Study progress" });
+
+    const release = await test.step("Given: A focused slider on an unrated card, with saving on hold", async () => {
+      await fixture.apply(page);
+      await goto(page, `/deck/${deck.id}/study`);
+      await expect(front).toHaveText(fixture.card("card-1").frontText);
+      await slider.focus();
+      return holdStudyWrites(page, "setStudySessionIndex");
+    });
+    await test.step("When: Press Right Arrow, then press it again while the position is saving", async () => {
+      await page.keyboard.press("ArrowRight");
+      await expect(saving).toBeVisible();
+      await page.keyboard.press("ArrowRight");
+    });
+    await test.step("Then: The slider keeps focus and the position until saving finishes", async () => {
+      await expect(slider).toBeFocused();
+      await expect(slider).toHaveAttribute("aria-disabled", "true");
+      await expect(slider).toHaveValue("0");
+    });
+    await test.step("When: Saving finishes and Right Arrow is pressed once more", async () => {
+      await release();
+      await expect(front).toHaveText(fixture.card("card-2").frontText);
+      await expect(saving).toHaveCount(0);
+      await page.keyboard.press("ArrowRight");
+      await expect(saving).toBeVisible();
+      await release();
+    });
+    await test.step("Then: The third card is shown and no card is rated", async () => {
+      await expect(front).toHaveText(fixture.card("card-3").frontText);
+      await expect(slider).toBeFocused();
+      await expect(slider).toHaveValue("2");
+      expect(await readAnswers(page, fixture.session().sessionId)).toHaveLength(0);
+      for (const id of ["card-1", "card-2", "card-3"])
+        expect(await readProgress(page, fixture.card(id).id)).toEqual({ reps: 0 });
     });
   });
 });
