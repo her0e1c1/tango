@@ -18,6 +18,7 @@
 | PERSISTENCE-13 | batch | 正常系 | [匿名でオフラインインポートした Card を再読み込み後も保持する](#persistence-13) |
 | PERSISTENCE-02 | batch | 正常系 | [オフラインの変更を再接続後に同期できる](#persistence-02) |
 | PERSISTENCE-03 | write | 正常系 | [別のブラウザーに Card の変更を再読み込みなしで反映できる](#persistence-03) |
+| PERSISTENCE-19 | write | 正常系 | [開いていた編集画面の保存で別のブラウザーの Card の変更を戻さない](#persistence-19) |
 | PERSISTENCE-04 | batch | 正常系 | [匿名の Deck と Card の編集内容を再読み込み後も利用できる](#persistence-04) |
 | PERSISTENCE-06 | batch | 正常系 | [オフラインで進めた学習を同期後に別ブラウザーで再開できる](#persistence-06) |
 | PERSISTENCE-09 | batch | 正常系 | [画面を閉じた間の編集と削除を再開後に反映できる](#persistence-09) |
@@ -163,6 +164,27 @@ When:
 Then:
 
 - 確認用ブラウザーの front text が新しい内容に置き換わる。Card は追加されず、件数も変わらない。
+
+<a id="persistence-19"></a>
+
+### PERSISTENCE-19 開いていた編集画面の保存で別のブラウザーの Card の変更を戻さない
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`remote-deck-with-cards`](./fixture/remote-deck-with-cards.yaml)
+- 同じ Google アカウントでログインした独立した2つのブラウザーがある。編集用ブラウザーは対象 Card の編集画面を開き、もう一方のブラウザーは同じ Deck の Card 一覧を開いている。
+
+When:
+
+- もう一方のブラウザーで対象 Card の front text だけを変更して保存し、保存の完了後に、開いたままの編集画面で back text だけを変更して保存する。
+
+Then:
+
+- 両方のブラウザーの Card 一覧が、もう一方のブラウザーで保存した front text を表示し、変更前の front text に戻らない。対象 Card は両方の変更を保持する。
 
 <a id="persistence-04"></a>
 

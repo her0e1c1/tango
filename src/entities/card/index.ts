@@ -13,6 +13,7 @@ export type {
 export {
   filterCardsByDeckId,
   filterCardsByTags,
+  getCardContentChanges,
   getCardContentValidationErrors,
   mustFindCardById,
 } from "./model/rules";

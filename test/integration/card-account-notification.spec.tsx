@@ -79,7 +79,7 @@ describe("PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-13 ACCOUNT-03 composed Ca
           { initialEntries: [path] }
         );
         render(<App router={router} />);
-        const saved = submit({ cardId: card.id, values });
+        const saved = submit({ cardId: card.id, opening: card, values });
         fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
 
         // When: Leave if requested, then temporarily hide all routes during the auth check.

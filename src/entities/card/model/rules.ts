@@ -1,6 +1,6 @@
 import { type CardFilter, isDeckTagSelectionMatching } from "@/entities/deck/@x/card";
 import { cardContentSchema } from "./schema";
-import type { Card, CardId, CardRaw } from "./types";
+import type { Card, CardContentInput, CardId, CardRaw } from "./types";
 
 const cardContentFields: ReadonlySet<string> = new Set(["frontText", "backText", "tags", "uniqueKey"]);
 // Narrows an arbitrary validation path segment to a Card content field that callers can display safely.
@@ -50,3 +50,22 @@ export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
   if (filter.selectedTags.length === 0) return cards;
   return cards.filter((card) => isDeckTagSelectionMatching(card.tags, filter.selectedTags, filter.tagAndFilter));
 }
+
+const hasSameTags = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && left.every((tag, index) => tag === right[index]);
+
+// Keeps only the fields that differ, so saving them leaves other fields as another client last saved them.
+export const getCardContentChanges = (
+  opening: CardContentInput,
+  values: CardContentInput
+): Partial<CardContentInput> => ({
+  ...(values.frontText === opening.frontText ? {} : { frontText: values.frontText }),
+  ...(values.backText === opening.backText ? {} : { backText: values.backText }),
+  ...(hasSameTags(values.tags, opening.tags) ? {} : { tags: [...values.tags] }),
+});
+
+// Reports whether the Card holds every given field; omitted fields may hold any value.
+export const hasCardContent = (card: CardContentInput, content: Partial<CardContentInput>): boolean =>
+  (content.frontText === undefined || card.frontText === content.frontText) &&
+  (content.backText === undefined || card.backText === content.backText) &&
+  (content.tags === undefined || hasSameTags(card.tags, content.tags));

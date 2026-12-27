@@ -15,6 +15,7 @@ export {
   getCards,
   filterCardsByDeckId,
   filterCardsByTags,
+  getCardContentChanges,
   getCardContentValidationErrors,
   mustFindCardById,
   BackText,

@@ -1,4 +1,4 @@
-import type { CardId, CardCreateCommand, CardEditInput, CardContentInput } from "../model/types";
+import type { Card, CardId, CardCreateCommand, CardEditInput, CardContentInput } from "../model/types";
 import { FirebaseError } from "firebase/app";
 import {
   getDocFromCache,
@@ -18,6 +18,7 @@ import { waitForLocalWrite } from "@/shared/api";
 import { auth, db } from "@/shared/firebase";
 import { omitUndefined } from "@/shared/lib/omitUndefined";
 import { mapCardDocument, parseCardDocument, parseLocalCardDocuments } from "./document";
+import { hasCardContent } from "../model/rules";
 import { createCardSchema, deleteCardSchema, editCardSchema } from "../model/schema";
 import { applyCardChanges, cardStore, clearRemoteCards, findCardById } from "../model/store";
 
@@ -208,26 +209,22 @@ function requireOwnedCard(uid: string, id: CardId) {
 }
 
 // Wait for the existing read model, not a second Firestore listener. The caller owns navigation.
+// Resolves the Card once it holds the given fields, or undefined when it becomes unavailable or the wait aborts.
 export function waitForCardContent(
   uid: string,
   id: CardId,
-  content: CardContentInput,
+  content: Partial<CardContentInput>,
   signal: AbortSignal
-): Promise<boolean> {
+): Promise<Card | undefined> {
   return new Promise((resolve) => {
     function check() {
       const card = findCardById(id);
       const available = card !== undefined && card.uid === uid;
-      const matches =
-        available &&
-        card.frontText === content.frontText &&
-        card.backText === content.backText &&
-        card.tags.length === content.tags.length &&
-        card.tags.every((tag, index) => tag === content.tags[index]);
+      const matches = available && hasCardContent(card, content);
       if (signal.aborted || !available || matches) {
         stop();
         signal.removeEventListener("abort", check);
-        resolve(!signal.aborted && matches);
+        resolve(!signal.aborted && matches ? card : undefined);
       }
     }
     const stop = cardStore.subscribe(check);
