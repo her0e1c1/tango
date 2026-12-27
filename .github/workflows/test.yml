@@ -94,22 +94,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      BASE_REF: ${{ github.base_ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Fetch base branch
-        run: git fetch --depth=1 origin "$BASE_REF"
+        # The merge commit's first parent includes the preceding PRs in a stack.
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.15.0
 
-      - name: Check the version against the base branch
+      - name: Check the version against the merge commit's first parent
         # Dependabot cannot bump the version, so its pull requests are exempt.
         if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
-        run: npm run lint:version -- "origin/$BASE_REF"
+        run: npm run lint:version -- HEAD^1
 
   e2e:
     name: E2E
