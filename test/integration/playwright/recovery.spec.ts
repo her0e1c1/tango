@@ -10,6 +10,39 @@ function expectStartupError(errors: string[], reason: string) {
   errors.shift();
 }
 
+async function prepareLocalDataReset(page: Page, failLoading = false) {
+  const loading = Promise.withResolvers<void>();
+  await open(page, "recovery", "storage");
+  await expect(page.getByRole("alert")).toContainText("signs you out, resets settings");
+  await expect(page.getByRole("alert")).toContainText("unsynced changes. Anonymous data cannot be recovered");
+  await page.addInitScript(() => {
+    const deletion = Promise.withResolvers<IDBDatabaseInfo[]>();
+    indexedDB.databases = () => deletion.promise;
+    window.addEventListener("finish-reset", (event) => {
+      if ((event as CustomEvent<boolean>).detail) deletion.reject(new Error("Deletion blocked"));
+      else deletion.resolve([]);
+    });
+  });
+  await page.route("**/firebase.ts*", async (route) => {
+    await loading.promise;
+    if (failLoading) {
+      await route.fulfill({ contentType: "text/javascript", body: 'throw new Error("Boot after reset failed")' });
+    } else {
+      await route.continue();
+    }
+  });
+  return loading;
+}
+
+async function clearLocalData(page: Page) {
+  await Promise.all([page.waitForEvent("load"), clear(page).click()]);
+}
+
+async function expectStartupPending(page: Page) {
+  await expect(page.getByRole("status")).toHaveText("Starting Tango…");
+  await expect(page.getByRole("button")).toHaveCount(0);
+}
+
 for (const locale of ["en-US", "ja-JP"]) {
   // @case PLAYWRIGHT-APPLICATION-05 application 5 render error
   // @title Show startup recovery in English before saved language is available
@@ -34,11 +67,11 @@ for (const locale of ["en-US", "ja-JP"]) {
     await test.step("When: the application starts", () => page.goto("/?startup"));
     for (const attempt of ["initial", "retry"]) {
       if (attempt === "retry") {
-        await test.step("When: reload is selected", async () => {
+        await test.step("When: on the retry attempt, reload is selected", async () => {
           await Promise.all([page.waitForEvent("load"), reload(page).click()]);
         });
       }
-      await test.step("Then: English recovery explains manual deletion and data loss without changing saved data", async () => {
+      await test.step("Then: the initial and retry failures explain manual deletion and data loss in English without changing saved data", async () => {
         const alert = page.getByRole("alert");
         await expect(alert).toContainText("Something went wrong");
         await expect(alert).toContainText("delete Tango's site data in your browser's site settings");
@@ -54,77 +87,66 @@ for (const locale of ["en-US", "ja-JP"]) {
   });
 }
 
-for (const [id, result] of [
-  ["PLAYWRIGHT-APPLICATION-04", "ready"],
-  ["PLAYWRIGHT-APPLICATION-07", "deletion failure"],
-  ["PLAYWRIGHT-APPLICATION-08", "loading failure"],
-] as const) {
-  // @case PLAYWRIGHT-APPLICATION-04 application 4 interaction error
-  // @case PLAYWRIGHT-APPLICATION-07 application 7 interaction error
-  // @case PLAYWRIGHT-APPLICATION-08 application 8 interaction error
-  test(`${id} local data reset and startup: ${result}`, async ({ page, browserErrors }) => {
-    const loading = Promise.withResolvers<void>();
-    await test.step("Given: storage initialization failed and recovery warns about losing unsynced and anonymous data", async () => {
-      await open(page, "recovery", "storage");
-      await expect(page.getByRole("alert")).toContainText("signs you out, resets settings");
-      await expect(page.getByRole("alert")).toContainText("unsynced changes. Anonymous data cannot be recovered");
-
-      await page.addInitScript(() => {
-        const deletion = Promise.withResolvers<IDBDatabaseInfo[]>();
-        indexedDB.databases = () => deletion.promise;
-        window.addEventListener("finish-reset", (event) => {
-          if ((event as CustomEvent<boolean>).detail) deletion.reject(new Error("Deletion blocked"));
-          else deletion.resolve([]);
-        });
-      });
-      await page.route("**/firebase.ts*", async (route) => {
-        await loading.promise;
-        if (result === "loading failure")
-          await route.fulfill({ contentType: "text/javascript", body: 'throw new Error("Boot after reset failed")' });
-        else await route.continue();
-      });
-    });
-    await test.step("When: clear local data is selected", async () => {
-      await Promise.all([page.waitForEvent("load"), clear(page).click()]);
-    });
-    await test.step("Then: only the startup status is available during deletion", async () => {
-      await expect(page.getByRole("status")).toHaveText("Starting Tango…");
-      await expect(page.getByRole("button")).toHaveCount(0);
-    });
-    await test.step("When: the deletion response arrives", () =>
-      page.evaluate(
-        (fail) => window.dispatchEvent(new CustomEvent("finish-reset", { detail: fail })),
-        result === "deletion failure"
-      ));
-    if (result === "deletion failure") {
-      await test.step("Then: closing other tabs and retrying is offered without starting the application", async () => {
-        await expect(page.getByRole("alert")).toContainText("Close other Tango tabs or windows and try again");
-        await expect(clear(page)).toBeEnabled();
-        expectStartupError(browserErrors, "Deletion blocked");
-      });
-      return;
-    }
-    await test.step("Then: the startup status remains while the application loads", async () => {
-      await expect.poll(() => page.evaluate(() => sessionStorage.getItem("tango-clear-local-data"))).toBeNull();
-      await expect(page.getByRole("status")).toHaveText("Starting Tango…");
-      await expect(page.getByRole("button")).toHaveCount(0);
-    });
-    await test.step("When: application loading completes", async () => {
-      loading.resolve();
-    });
-    await test.step("Then: a successful load opens Account and a failed load returns to recovery", async () => {
-      if (result === "loading failure") {
-        await expect(page.getByRole("alert")).toContainText("Boot after reset failed");
-        await expect(reload(page)).toBeVisible();
-        expectStartupError(browserErrors, "Boot after reset failed");
-      } else {
-        await expect(page.getByText("Preparing your decks and study progress.")).toBeVisible();
-        await callScenario(page, "app", "authenticate");
-        await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
-      }
-    });
+// @case PLAYWRIGHT-APPLICATION-04 application 4 interaction error
+test("PLAYWRIGHT-APPLICATION-04 local data reset and startup: ready", async ({ page }) => {
+  const loading =
+    await test.step("Given: storage initialization failed and recovery warns about losing unsynced and anonymous data", () =>
+      prepareLocalDataReset(page));
+  await test.step("When: clear local data is selected", () => clearLocalData(page));
+  await test.step("Then: only the startup status is available during deletion", () => expectStartupPending(page));
+  await test.step("When: the deletion response arrives", () =>
+    page.evaluate((fail) => window.dispatchEvent(new CustomEvent("finish-reset", { detail: fail })), false));
+  await test.step("Then: the startup status remains while the application loads", async () => {
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("tango-clear-local-data"))).toBeNull();
+    await expectStartupPending(page);
   });
-}
+  await test.step("When: application loading completes", async () => {
+    loading.resolve();
+  });
+  await test.step("Then: successful application loading restores Account after authentication", async () => {
+    await expect(page.getByText("Preparing your decks and study progress.")).toBeVisible();
+    await callScenario(page, "app", "authenticate");
+    await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+  });
+});
+
+// @case PLAYWRIGHT-APPLICATION-07 application 7 interaction error
+test("PLAYWRIGHT-APPLICATION-07 local data reset and startup: deletion failure", async ({ page, browserErrors }) => {
+  await test.step("Given: storage initialization failed and recovery warns about losing unsynced and anonymous data", () =>
+    prepareLocalDataReset(page));
+  await test.step("When: clear local data is selected", () => clearLocalData(page));
+  await test.step("Then: only the startup status is available during deletion", () => expectStartupPending(page));
+  await test.step("When: the deletion response arrives", () =>
+    page.evaluate((fail) => window.dispatchEvent(new CustomEvent("finish-reset", { detail: fail })), true));
+  await test.step("Then: closing other tabs and retrying is offered without starting the application", async () => {
+    await expect(page.getByRole("alert")).toContainText("Close other Tango tabs or windows and try again");
+    await expect(clear(page)).toBeEnabled();
+    expectStartupError(browserErrors, "Deletion blocked");
+  });
+});
+
+// @case PLAYWRIGHT-APPLICATION-08 application 8 interaction error
+test("PLAYWRIGHT-APPLICATION-08 local data reset and startup: loading failure", async ({ page, browserErrors }) => {
+  const loading =
+    await test.step("Given: storage initialization failed and recovery warns about losing unsynced and anonymous data", () =>
+      prepareLocalDataReset(page, true));
+  await test.step("When: clear local data is selected", () => clearLocalData(page));
+  await test.step("Then: only the startup status is available during deletion", () => expectStartupPending(page));
+  await test.step("When: the deletion response arrives", () =>
+    page.evaluate((fail) => window.dispatchEvent(new CustomEvent("finish-reset", { detail: fail })), false));
+  await test.step("Then: the startup status remains while the application loads", async () => {
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("tango-clear-local-data"))).toBeNull();
+    await expectStartupPending(page);
+  });
+  await test.step("When: application loading completes", async () => {
+    loading.resolve();
+  });
+  await test.step("Then: failed application loading returns to recovery with its original reason", async () => {
+    await expect(page.getByRole("alert")).toContainText("Boot after reset failed");
+    await expect(reload(page)).toBeVisible();
+    expectStartupError(browserErrors, "Boot after reset failed");
+  });
+});
 
 for (const locale of ["ja", "en"]) {
   // @case PLAYWRIGHT-APPLICATION-09 application 9 interaction error
@@ -152,7 +174,7 @@ for (const locale of ["ja", "en"]) {
       await expect(alert).toContainText("Identity refused");
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
     });
-    await test.step("When: reload is selected", async () => {
+    await test.step("When: on the retry attempt, reload is selected", async () => {
       await Promise.all([
         page.waitForEvent("load"),
         page.getByRole("button", { name: locale === "ja" ? "再読み込み" : "Reload", exact: true }).click(),

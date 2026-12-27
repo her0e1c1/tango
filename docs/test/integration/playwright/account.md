@@ -545,7 +545,7 @@ When:
 
 Then:
 
-- the button releases, the anonymous identity stays, and only a failure is announced
+- sign-in becomes available again, the anonymous identity is retained, and cancellation produces no notification
 
 When:
 
@@ -554,14 +554,6 @@ When:
 Then:
 
 - the Card is displayed
-
-When:
-
-- Account is reopened and sign-in is retried
-
-Then:
-
-- the retry succeeds
 
 <a id="playwright-account-20"></a>
 
@@ -587,11 +579,11 @@ Then:
 
 When:
 
-- the original four seconds elapse before success
+- for the late-success variant, the original four seconds elapse before success
 
 Then:
 
-- the error expires while sign-in remains pending
+- for the late-success variant, the error expires while sign-in remains pending
 
 When:
 
@@ -724,11 +716,11 @@ Given:
 
 When:
 
-- Google sign-in ends with `{code}`
+- Google sign-in ends with auth/internal-error
 
 Then:
 
-- the button releases, the anonymous identity stays, and only a failure is announced
+- sign-in becomes available again, the anonymous identity is retained, and the failure is announced
 
 When:
 

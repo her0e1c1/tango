@@ -269,11 +269,9 @@ for (const outcome of [
   { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/popup-closed-by-user", failure: null },
   { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/user-cancelled", failure: null },
   { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/cancelled-popup-request", failure: null },
-  { id: "PLAYWRIGHT-ACCOUNT-26", code: "auth/internal-error", failure: "Unable to sign in." },
 ]) {
   // @case PLAYWRIGHT-ACCOUNT-19 account 19 interaction normal
   // @title Retain anonymous data after cancelling sign-in
-  // @case PLAYWRIGHT-ACCOUNT-26 account 25 interaction error
   test(`${outcome.id} anonymous data stays usable after ${outcome.code}`, async ({ page }) => {
     const button = page.getByRole("button", { name: "Sign in with Google" });
     await test.step("Given: an anonymous account with a Deck and Card awaits the Google response", async () => {
@@ -283,15 +281,13 @@ for (const outcome of [
     });
     await test.step(`When: Google sign-in ends with ${outcome.code}`, () =>
       callScenario(page, "app", "finishAuth", { operation: "in", code: outcome.code }));
-    await test.step("Then: the button releases, the anonymous identity stays, and only a failure is announced", async () => {
+    await test.step("Then: sign-in becomes available again, the anonymous identity is retained, and cancellation produces no notification", async () => {
       await expect(button).toBeEnabled();
       await expect(page.getByText("anonymous-user", { exact: true })).toBeVisible();
       await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
-      if (outcome.failure === null) {
-        // Toasts close after 4 s, before the default 5 s timeout, so the absence check must give up sooner to catch one.
-        await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1_000 });
-        await expect(notify(page)).toBeEmpty({ timeout: 1_000 });
-      } else await expect(page.getByRole("alert")).toContainText(outcome.failure);
+      // Toasts close after 4 s, before the default 5 s timeout, so the absence check must give up sooner to catch one.
+      await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1000 });
+      await expect(notify(page)).toBeEmpty({ timeout: 1000 });
     });
     await test.step("When: the original Deck and Card are opened from Home", async () => {
       await page.keyboard.press("t");
@@ -301,23 +297,44 @@ for (const outcome of [
     await test.step("Then: the Card is displayed", async () => {
       await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
     });
-    if (outcome.failure !== null) {
-      await test.step("When: Account is reopened and sign-in is retried", async () => {
-        await callScenario(page, "app", "prepareRetry");
-        await page
-          .getByRole("dialog", { name: "Hello", exact: true })
-          .getByRole("button", { name: "Close card" })
-          .click();
-        await page.keyboard.press("t");
-        await page.getByRole("button", { name: "Open account" }).click();
-        await button.click();
-      });
-      await test.step("Then: the retry succeeds", async () => {
-        await expect(notify(page)).toContainText("Signed in.");
-      });
-    }
   });
 }
+
+// @case PLAYWRIGHT-ACCOUNT-26 account 25 interaction error
+test("PLAYWRIGHT-ACCOUNT-26 anonymous data stays usable after auth/internal-error", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Sign in with Google" });
+  await test.step("Given: an anonymous account with a Deck and Card awaits the Google response", async () => {
+    await account(page, { mode: "pending" });
+    await button.click();
+    await expect(button).toBeDisabled();
+  });
+  await test.step("When: Google sign-in ends with auth/internal-error", () =>
+    callScenario(page, "app", "finishAuth", { operation: "in", code: "auth/internal-error" }));
+  await test.step("Then: sign-in becomes available again, the anonymous identity is retained, and the failure is announced", async () => {
+    await expect(button).toBeEnabled();
+    await expect(page.getByText("anonymous-user", { exact: true })).toBeVisible();
+    await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText("Unable to sign in.");
+  });
+  await test.step("When: the original Deck and Card are opened from Home", async () => {
+    await page.keyboard.press("t");
+    await page.getByRole("button", { name: "Open cards in Japanese verbs" }).click();
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+  });
+  await test.step("Then: the Card is displayed", async () => {
+    await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
+  });
+  await test.step("When: Account is reopened and sign-in is retried", async () => {
+    await callScenario(page, "app", "prepareRetry");
+    await page.getByRole("dialog", { name: "Hello", exact: true }).getByRole("button", { name: "Close card" }).click();
+    await page.keyboard.press("t");
+    await page.getByRole("button", { name: "Open account" }).click();
+    await button.click();
+  });
+  await test.step("Then: the retry succeeds", async () => {
+    await expect(notify(page)).toContainText("Signed in.");
+  });
+});
 const blockedPopup = {
   en: "Unable to sign in. Allow popups for Tango in your browser and try again.",
   ja: "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
@@ -1217,8 +1234,9 @@ for (const early of [false, true]) {
       await expect(page.getByText(failure(false), { exact: true })).toBeVisible();
     });
     if (!early) {
-      await test.step("When: the original four seconds elapse before success", () => page.clock.runFor(2050));
-      await test.step("Then: the error expires while sign-in remains pending", async () => {
+      await test.step("When: for the late-success variant, the original four seconds elapse before success", () =>
+        page.clock.runFor(2050));
+      await test.step("Then: for the late-success variant, the error expires while sign-in remains pending", async () => {
         await expect(page.getByRole("alert")).toHaveCount(0);
         await expect(button).toBeDisabled();
       });

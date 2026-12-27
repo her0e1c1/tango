@@ -3122,14 +3122,6 @@ When:
 
 Then:
 
-- rejected deletion leaves the same card available
-
-When:
-
-- deletion is reopened and retried
-
-Then:
-
 - success closes confirmation and the card list becomes empty
 
 <a id="playwright-card-list-46"></a>

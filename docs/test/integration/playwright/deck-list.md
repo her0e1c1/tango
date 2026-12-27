@@ -1262,14 +1262,6 @@ When:
 
 Then:
 
-- failure restores explicit retry without queued navigation
-
-When:
-
-- the other deck is explicitly retried
-
-Then:
-
 - only the accepted deck resumes at its saved card
 
 <a id="playwright-deck-list-39"></a>

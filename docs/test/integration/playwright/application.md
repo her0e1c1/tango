@@ -107,11 +107,11 @@ Given:
 When:
 
 - the application starts
-- reload is selected
+- on the retry attempt, reload is selected
 
 Then:
 
-- English recovery explains manual deletion and data loss without changing saved data
+- the initial and retry failures explain manual deletion and data loss in English without changing saved data
 
 <a id="playwright-application-04"></a>
 
@@ -139,7 +139,6 @@ When:
 
 Then:
 
-- closing other tabs and retrying is offered without starting the application
 - the startup status remains while the application loads
 
 When:
@@ -148,7 +147,7 @@ When:
 
 Then:
 
-- a successful load opens Account and a failed load returns to recovery
+- successful application loading restores Account after authentication
 
 <a id="playwright-application-05"></a>
 
@@ -167,11 +166,11 @@ Given:
 When:
 
 - the application starts
-- reload is selected
+- on the retry attempt, reload is selected
 
 Then:
 
-- English recovery explains manual deletion and data loss without changing saved data
+- the initial and retry failures explain manual deletion and data loss in English without changing saved data
 
 <a id="playwright-application-06"></a>
 
@@ -234,15 +233,6 @@ When:
 Then:
 
 - closing other tabs and retrying is offered without starting the application
-- the startup status remains while the application loads
-
-When:
-
-- application loading completes
-
-Then:
-
-- a successful load opens Account and a failed load returns to recovery
 
 <a id="playwright-application-08"></a>
 
@@ -270,7 +260,6 @@ When:
 
 Then:
 
-- closing other tabs and retrying is offered without starting the application
 - the startup status remains while the application loads
 
 When:
@@ -279,7 +268,7 @@ When:
 
 Then:
 
-- a successful load opens Account and a failed load returns to recovery
+- failed application loading returns to recovery with its original reason
 
 <a id="playwright-application-09"></a>
 
@@ -305,7 +294,7 @@ Then:
 
 When:
 
-- reload is selected
+- on the retry attempt, reload is selected
 
 Then:
 

@@ -16,6 +16,21 @@ const csvFile = (text = "front,back,,key-1\n", name = "deck.csv") => ({
   buffer: Buffer.from(text),
 });
 
+async function expectContinuePending(page: Page) {
+  const first = page.getByRole("button", { name: `Continue ${deckName}`, exact: true });
+  const other = page.getByRole("button", { name: `Continue ${otherName}`, exact: true });
+  await expect(first).toBeDisabled();
+  await expect(first).toHaveAttribute("aria-busy", "true");
+  await expect(first).toHaveAccessibleDescription("Resuming study…");
+  await expect(other).toBeDisabled();
+  await expect(page.getByRole("button", { name: `Open cards in ${deckName}`, exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: `Open cards in ${otherName}`, exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  expect((await inspect(page)) as unknown).toMatchObject({ touchedDecks: ["contract-deck"] });
+}
+
 // @case PLAYWRIGHT-DECK-LIST-01 deck-list 1 interaction normal
 // @case PLAYWRIGHT-DECK-LIST-02 deck-list 2 interaction normal
 // @case PLAYWRIGHT-DECK-LIST-11 deck-list 11 interaction normal
@@ -1594,67 +1609,76 @@ test("PLAYWRIGHT-DECK-LIST-29 Review deadlines update counts without writes", as
   });
 });
 
-for (const [rejected, caseId] of [
-  [false, "PLAYWRIGHT-DECK-LIST-38"],
-  [true, "PLAYWRIGHT-DECK-LIST-39"],
-] as const) {
-  // @case PLAYWRIGHT-DECK-LIST-38 deck-list 40 interaction normal
-  // @case PLAYWRIGHT-DECK-LIST-39 deck-list 41 interaction error
-  test(`${caseId} Continue accepts only the first activation: rejection=${rejected}`, async ({ page }) => {
-    await test.step("Given: two resumable decks and a delayed external touch operation", async () => {
-      await launch(page, rejected ? "continue-failure" : "continue-success", { account: "linked" });
-    });
-    const first = page.getByRole("button", { name: `Continue ${deckName}`, exact: true });
-    const other = page.getByRole("button", { name: `Continue ${otherName}`, exact: true });
-    await test.step("When: Continue is activated and both buttons receive repeated activation", async () => {
-      if (rejected) await first.click();
-      else await first.press("Enter");
-      await expect(first).toBeDisabled();
-      await first.dispatchEvent("click");
-      await other.dispatchEvent("click");
-    });
-    await test.step("Then: only the selected deck has pending feedback and all Continue buttons are locked", async () => {
-      await expect(first).toBeDisabled();
-      await expect(first).toHaveAttribute("aria-busy", "true");
-      await expect(first).toHaveAccessibleDescription("Resuming study…");
-      await expect(other).toBeDisabled();
-      await expect(page.getByRole("button", { name: `Open cards in ${deckName}`, exact: true })).toBeDisabled();
-      await expect(page.getByRole("button", { name: `Open cards in ${otherName}`, exact: true })).toBeEnabled();
-      await expect(page.getByRole("button", { name: "Add", exact: true })).toBeEnabled();
-      await expect(page.getByRole("alert")).toHaveCount(0);
-      await expect(page).toHaveURL(/\/$/);
-      expect((await inspect(page)) as unknown).toMatchObject({ touchedDecks: ["contract-deck"] });
-    });
-    await test.step("When: the original operation settles", async () => {
-      await callScenario(page, "decks", "finish");
-    });
-    if (rejected) {
-      await test.step("Then: failure restores explicit retry without queued navigation", async () => {
-        await expect(page).toHaveURL(/\/$/);
-        await expect(page.getByRole("alert")).toHaveCount(1);
-        await expect(first).toBeEnabled();
-        await expect(other).toBeEnabled();
-        await expect(page.getByText("Resuming study…", { exact: true })).toHaveCount(0);
-        expect((await inspect(page)) as unknown).toMatchObject({ touchedDecks: ["contract-deck"], studyRequests: [] });
-      });
-      await test.step("When: the other deck is explicitly retried", async () => {
-        await other.click();
-      });
-    }
-    await test.step("Then: only the accepted deck resumes at its saved card", async () => {
-      await expect(page).toHaveURL(new RegExp(`/deck/${rejected ? "other-deck" : "contract-deck"}/study$`));
-      await expect(
-        page.getByRole("button", { name: rejected ? "Other second prompt" : "Hello", exact: true })
-      ).toBeVisible();
-      await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue(rejected ? "1" : "0");
-      expect((await inspect(page)) as unknown).toMatchObject({
-        touchedDecks: rejected ? ["contract-deck", "other-deck", "other-deck"] : ["contract-deck", "contract-deck"],
-        studyRequests: [],
-        deckWrites: [],
-      });
+// @case PLAYWRIGHT-DECK-LIST-38 deck-list 40 interaction normal
+test("PLAYWRIGHT-DECK-LIST-38 Continue accepts only the first activation: rejection=false", async ({ page }) => {
+  await test.step("Given: two resumable decks and a delayed external touch operation", async () => {
+    await launch(page, "continue-success", { account: "linked" });
+  });
+  const first = page.getByRole("button", { name: `Continue ${deckName}`, exact: true });
+  const other = page.getByRole("button", { name: `Continue ${otherName}`, exact: true });
+  await test.step("When: Continue is activated and both buttons receive repeated activation", async () => {
+    await first.press("Enter");
+    await expect(first).toBeDisabled();
+    await first.dispatchEvent("click");
+    await other.dispatchEvent("click");
+  });
+  await test.step("Then: only the selected deck has pending feedback and all Continue buttons are locked", () =>
+    expectContinuePending(page));
+  await test.step("When: the original operation settles", async () => {
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: only the accepted deck resumes at its saved card", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck\/study$/);
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue("0");
+    expect((await inspect(page)) as unknown).toMatchObject({
+      touchedDecks: ["contract-deck", "contract-deck"],
+      studyRequests: [],
+      deckWrites: [],
     });
   });
-}
+});
+
+// @case PLAYWRIGHT-DECK-LIST-39 deck-list 41 interaction error
+test("PLAYWRIGHT-DECK-LIST-39 Continue accepts only the first activation: rejection=true", async ({ page }) => {
+  await test.step("Given: two resumable decks and a delayed external touch operation", async () => {
+    await launch(page, "continue-failure", { account: "linked" });
+  });
+  const first = page.getByRole("button", { name: `Continue ${deckName}`, exact: true });
+  const other = page.getByRole("button", { name: `Continue ${otherName}`, exact: true });
+  await test.step("When: Continue is activated and both buttons receive repeated activation", async () => {
+    await first.click();
+    await expect(first).toBeDisabled();
+    await first.dispatchEvent("click");
+    await other.dispatchEvent("click");
+  });
+  await test.step("Then: only the selected deck has pending feedback and all Continue buttons are locked", () =>
+    expectContinuePending(page));
+  await test.step("When: the original operation settles", async () => {
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: failure restores explicit retry without queued navigation", async () => {
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("alert")).toHaveCount(1);
+    await expect(first).toBeEnabled();
+    await expect(other).toBeEnabled();
+    await expect(page.getByText("Resuming study…", { exact: true })).toHaveCount(0);
+    expect((await inspect(page)) as unknown).toMatchObject({ touchedDecks: ["contract-deck"], studyRequests: [] });
+  });
+  await test.step("When: the other deck is explicitly retried", async () => {
+    await other.click();
+  });
+  await test.step("Then: only the accepted deck resumes at its saved card", async () => {
+    await expect(page).toHaveURL(/\/deck\/other-deck\/study$/);
+    await expect(page.getByRole("button", { name: "Other second prompt", exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue("1");
+    expect((await inspect(page)) as unknown).toMatchObject({
+      touchedDecks: ["contract-deck", "other-deck", "other-deck"],
+      studyRequests: [],
+      deckWrites: [],
+    });
+  });
+});
 
 for (const height of [360, 640]) {
   // @case PLAYWRIGHT-DECK-LIST-40 deck-list 42 interaction normal

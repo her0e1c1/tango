@@ -5,6 +5,21 @@ const launch = (page: Page, variant = "list", params: Record<string, string> = {
 const command = (page: Page, name: string, arg?: unknown) => callScenario(page, "browse", name, arg);
 const filters = (page: Page) => page.getByRole("button", { name: /Filters/ });
 
+async function confirmHelloDeletion(page: Page) {
+  await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true }).click();
+}
+
+async function expectOnlyOtherDeckCard(page: Page) {
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Deleted card");
+  await page.getByRole("button", { name: "tango", exact: true }).click();
+  await page.getByRole("button", { name: "Open cards in Other deck", exact: true }).click();
+  await expect(page.getByRole("button", { name: "View Other prompt", exact: true })).toBeVisible();
+}
+
 for (const count of [1, 2]) {
   // @case PLAYWRIGHT-CARD-LIST-47 card-list 77 interaction error
   // @title Explain unreadable card counts and recovery
@@ -160,39 +175,31 @@ test("PLAYWRIGHT-CARD-LIST-33 language and zero-result filters preserve the sele
   });
 });
 
-for (const retry of [false, true]) {
-  // @case PLAYWRIGHT-CARD-LIST-45 card-list 75 interaction normal
-  // @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
-  test(`${retry ? "PLAYWRIGHT-CARD-LIST-46" : "PLAYWRIGHT-CARD-LIST-45"} deleting the last card ${retry ? "recovers from rejection" : "shows the empty list"}`, async ({
-    page,
-  }) => {
-    await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
-      await launch(page, "single");
-      if (retry) await command(page, "prepareDeleteFailure");
-    });
-    const remove = async () => {
-      await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
-      await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
-      await page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true }).click();
-    };
-    await test.step("When: deletion is confirmed", remove);
-    if (retry) {
-      await test.step("Then: rejected deletion leaves the same card available", async () => {
-        await expect(page.getByRole("alert")).toBeVisible();
-        await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeEnabled();
-      });
-      await test.step("When: deletion is reopened and retried", remove);
-    }
-    await test.step("Then: success closes confirmation and the card list becomes empty", async () => {
-      await expect(page.getByRole("alertdialog")).toHaveCount(0);
-      await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
-      await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Deleted card");
-      await page.getByRole("button", { name: "tango", exact: true }).click();
-      await page.getByRole("button", { name: "Open cards in Other deck", exact: true }).click();
-      await expect(page.getByRole("button", { name: "View Other prompt", exact: true })).toBeVisible();
-    });
+// @case PLAYWRIGHT-CARD-LIST-45 card-list 75 interaction normal
+test("PLAYWRIGHT-CARD-LIST-45 deleting the last card shows the empty list", async ({ page }) => {
+  await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
+    await launch(page, "single");
   });
-}
+  await test.step("When: deletion is confirmed", () => confirmHelloDeletion(page));
+  await test.step("Then: success closes confirmation and the card list becomes empty", () =>
+    expectOnlyOtherDeckCard(page));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
+test("PLAYWRIGHT-CARD-LIST-46 deleting the last card recovers from rejection", async ({ page }) => {
+  await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
+    await launch(page, "single");
+    await command(page, "prepareDeleteFailure");
+  });
+  await test.step("When: deletion is confirmed", () => confirmHelloDeletion(page));
+  await test.step("Then: rejected deletion leaves the same card available", async () => {
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeEnabled();
+  });
+  await test.step("When: deletion is reopened and retried", () => confirmHelloDeletion(page));
+  await test.step("Then: success closes confirmation and the card list becomes empty", () =>
+    expectOnlyOtherDeckCard(page));
+});
 
 for (const account of ["anonymous", "linked"]) {
   // @document integration/playwright/deck-view Deck View Playwright Integration | Check deck reading, filters, playback and navigation across cards. [AGENTS](./AGENTS.md)
