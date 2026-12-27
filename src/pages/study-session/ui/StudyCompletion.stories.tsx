@@ -14,6 +14,7 @@ const meta = {
   decorators: [withPageLayout],
   args: {
     cardCount: 12,
+    ratings: { again: 2, hard: 1, good: 7, easy: 1 },
     next: { status: "review", due: 3, new: 16 },
     onClickBack: () => undefined,
     onClickStudyNext: () => undefined,
@@ -26,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const SingleCard: Story = {
-  args: { cardCount: 1 },
+  args: { cardCount: 1, ratings: { again: 0, hard: 0, good: 1, easy: 0 } },
 };
 
 export const WithoutReviewSchedule: Story = {
@@ -35,6 +36,10 @@ export const WithoutReviewSchedule: Story = {
 
 export const NothingLeft: Story = {
   args: { next: { status: "done" } },
+};
+
+export const RatingsUnknown: Story = {
+  args: { ratings: undefined },
 };
 
 export const Mobile: Story = {

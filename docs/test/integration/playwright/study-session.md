@@ -86,6 +86,8 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Preserve Space after revealing the answer](#playwright-study-session-60) |
 | PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [Hides and restores the Back button through card actions](#playwright-study-session-61) |
 | PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [Moves the position without rating a Card on repeated progress slider keys](#playwright-study-session-62) |
+| PLAYWRIGHT-STUDY-SESSION-63 | interaction | 正常系 | [Counts every rating of a resumed session without skipped cards](#playwright-study-session-63) |
+| PLAYWRIGHT-STUDY-SESSION-64 | interaction | 異常系 | [Keeps the next actions when the answers cannot be read](#playwright-study-session-64) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2465,3 +2467,55 @@ When:
 Then:
 
 - The third card is shown and no card is rated
+
+<a id="playwright-study-session-63"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-63 Counts every rating of a resumed session without skipped cards
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a 320x568 screen shows the last of three cards after one Easy and one skipped, and another session has a Hard answer
+
+When:
+
+- rate the last card Again
+
+Then:
+
+- three cards show as Again 1, Hard 0, Good 0 and Easy 1 within the screen width
+
+When:
+
+- the text size is raised to 200%
+
+Then:
+
+- every rating name still fits its tile on one line
+
+<a id="playwright-study-session-64"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-64 Keeps the next actions when the answers cannot be read
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the schedule is off and a two-card session completed, but its saved answers cannot be read
+
+Then:
+
+- every rating shows a dash that is read as unknown, without an error notice
+
+When:
+
+- select Keep studying
+
+Then:
+
+- Study Start opens for the same deck
