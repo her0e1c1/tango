@@ -538,9 +538,8 @@ const BackTextOverlays: React.FC<{
   if (overlay?.onClickLeft === undefined && overlay?.onClickRight === undefined) return null;
 
   return (
-    // Anchor edge actions to the scrolling answer so vertical pans target its scroll container.
-    <div className="pointer-events-none absolute inset-0 z-30">
-      {/* Edge taps stay explicit actions, while vertical touch pans remain native answer scrolling gestures. */}
+    // Sticky edges stay within the scroll container for native pans. Overlap the answer without taking its space.
+    <div className="pointer-events-none sticky top-0 z-30 -mr-[100%] h-[100cqh] w-full shrink-0">
       {overlay.onClickLeft !== undefined ? (
         <BackTextEdgeOverlay
           className="left-0 w-20"
@@ -581,7 +580,7 @@ const CardContent: React.FC<{
 }) => {
   if (showBackText && backTextSlot != null) {
     return (
-      <div data-study-answer-content="" className="relative flex min-h-full w-full">
+      <div data-study-answer-content="" className="flex min-h-full w-full">
         <BackTextOverlays overlay={backTextOverlay} />
         {backTextSlot}
       </div>
@@ -668,7 +667,7 @@ function getReadingSurface(
     return {
       ...answerSurfaceProps,
       "aria-label": answerLabel,
-      className: "relative min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]",
+      className: "relative min-h-0 flex-1 overflow-y-auto pt-[env(safe-area-inset-top)] [container-type:size]",
     };
   if (viewMode)
     return {

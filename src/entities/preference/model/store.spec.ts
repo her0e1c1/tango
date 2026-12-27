@@ -200,7 +200,8 @@ describe("preferences store", () => {
   )(
     "UNIT-STORE-PREF-03 toggles $setting from $initial without changing other settings",
     ({ setting, action, initial }) => {
-      // Given: Settings contain non-default values.
+      // Given: View mode and each display control start both enabled and disabled in separate rows.
+      // Given: Controls include view mode visibility, back, edit, help, skip, swipe buttons, playback and card details.
       model.updatePreferences({
         ...changedPreferences,
         controls: { ...changedPreferences.controls, [setting]: initial },
@@ -209,7 +210,7 @@ describe("preferences store", () => {
       // When: Toggle the selected setting.
       model[action]();
 
-      // Then: Only changes.
+      // Then: The selected setting is inverted and every other preference keeps its value.
       expect(model.getPreferences()).toEqual({
         ...changedPreferences,
         controls: { ...changedPreferences.controls, [setting]: !initial },
@@ -218,16 +219,16 @@ describe("preferences store", () => {
   );
 
   it.each([true, false])("UNIT-STORE-PREF-03 sets dark mode to %s without changing other settings", (darkMode) => {
-    // Given: Settings contain non-default values.
+    // Given: Dark mode starts enabled or disabled and other settings have non-default values.
     model.updatePreferences({
       ...changedPreferences,
       appearance: { ...changedPreferences.appearance, darkMode: !darkMode },
     });
 
-    // When: Toggle the selected setting.
+    // When: Set dark mode to the opposite value.
     model.setDarkMode(darkMode);
 
-    // Then: Only changes.
+    // Then: Only dark mode changes.
     expect(model.getPreferences()).toEqual({
       ...changedPreferences,
       appearance: { ...changedPreferences.appearance, darkMode },
@@ -239,7 +240,7 @@ describe("preferences store", () => {
   it.each(["system", "en", "ja"] as const)(
     "UNIT-STORE-PREF-04 restores saved %s preferences in fresh memory",
     async (language) => {
-      // Given: Save changed preferences for this language, including toggled controls, and confirm saved data exists.
+      // Given: Save preferences with system, English or Japanese language and toggled controls, and confirm saved data exists.
       model.updatePreferences({
         ...changedPreferences,
         language,
@@ -278,7 +279,7 @@ describe("preferences store", () => {
     // Given: The study limit, interval and theme have non-default values.
     model.updatePreferences(changedPreferences);
 
-    // When: Change the language together with this row's numeric setting.
+    // When: Set the language to Japanese together with the card limit in this row.
     model.updatePreferences({ language: "ja", study: { maxNumberOfCardsToLearn: value } });
 
     // Then: Only an invalid number falls back to its default.
@@ -299,7 +300,7 @@ describe("preferences store", () => {
     // Given: The study limit, interval and theme have non-default values.
     model.updatePreferences(changedPreferences);
 
-    // When: Change the language together with this row's numeric setting.
+    // When: Set the language to Japanese together with the card interval in this row.
     model.updatePreferences({ language: "ja", study: { cardInterval: value } });
 
     // Then: Only an invalid number falls back to its default.

@@ -135,13 +135,12 @@ function collectHeaders() {
 function examples(entry: Entry, titles: string[], initial: boolean) {
   const lines: string[] = [];
   if (initial && entry.fixture) lines.push(`- Fixture: [\`${entry.fixture}\`](./fixture/${entry.fixture}.yaml)`);
-  if (titles.length > 1 || entry.scenarios.length > 1)
+  if (titles.length > 1 || (entry.scenarios.length > 1 && entry.id.startsWith("PLAYWRIGHT-")))
     lines.push(...titles.map((value) => `- ${value.replaceAll("\n", " ")}`));
   return lines;
 }
 
-function scenarioText(scenario: Scenario, entry: Entry, initial: boolean) {
-  const { id, titles } = scenario;
+function scenarioSteps(scenario: Scenario, entry: Entry) {
   const steps = [...scenario.steps];
   const when = entry.extra.match(/^@when (.+)$/mu)?.[1];
   if (when && !steps.some((step) => step.startsWith("When:")))
@@ -150,8 +149,17 @@ function scenarioText(scenario: Scenario, entry: Entry, initial: boolean) {
       0,
       `When: ${when}`
     );
+  if (
+    !steps[0]?.startsWith("Given:") ||
+    !steps.some((step) => step.startsWith("When:")) ||
+    !steps.at(-1)?.startsWith("Then:")
+  )
+    problems.push(`${scenario.file}:${scenario.line} ${scenario.id} incomplete scenario`);
+  return steps;
+}
+
+function phaseLines(scenario: Scenario, steps: string[], inputs: string[]) {
   const lines: string[] = [];
-  const phases = new Set<string>();
   let previous = "";
   for (const step of steps) {
     if (step.startsWith("| ")) {
@@ -160,15 +168,17 @@ function scenarioText(scenario: Scenario, entry: Entry, initial: boolean) {
       continue;
     }
     const [, phase, text] = /^(Given|When|Then): (.+)$/u.exec(step) ?? [];
-    if (!phase || !text) throw new Error(`${id}: expected Given, When or Then in ${step}`);
+    if (!phase || !text) throw new Error(`${scenario.id}: expected Given, When or Then in ${step}`);
     if (phase !== previous) lines.push("", `${phase}:`, "");
-    if (!previous) lines.push(...examples(entry, titles, initial));
-    phases.add(phase);
+    if (!previous) lines.push(...inputs);
     lines.push(`- ${text}`);
     previous = phase;
   }
-  if (phases.size !== 3 || !steps[0]?.startsWith("Given:"))
-    problems.push(`${scenario.file}:${scenario.line} ${id} incomplete scenario`);
+  return lines;
+}
+
+function scenarioText(scenario: Scenario, entry: Entry, initial: boolean) {
+  const lines = phaseLines(scenario, scenarioSteps(scenario, entry), examples(entry, scenario.titles, initial));
   const rows = entry.extra.match(/^\|.+$/gmu);
   if (initial && rows) lines.splice(lines.indexOf("When:") - 1, 0, "", ...rows);
   return lines.join("\n");

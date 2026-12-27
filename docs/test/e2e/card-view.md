@@ -66,3 +66,7 @@ Then:
 When:
 
 - Reconnect the browser
+
+Then:
+
+- The same rated card still displays its memory estimate

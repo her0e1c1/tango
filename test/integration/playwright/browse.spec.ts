@@ -1503,6 +1503,10 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
     await expect(page.getByRole("dialog", { name: "Viewing controls" })).toBeVisible();
   });
   await test.step("When: Escape closes the help dialog", () => page.keyboard.press("Escape"));
+  await test.step("Then: the dialog disappears and the same card remains visible", async () => {
+    await expect(page.getByRole("dialog", { name: "Viewing controls" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+  });
 });
 
 // @case PLAYWRIGHT-CARD-PLAYER-12 deck-view 12 interaction normal

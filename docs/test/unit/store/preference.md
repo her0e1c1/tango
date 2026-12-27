@@ -75,8 +75,8 @@ Then:
 
 Given:
 
-- toggles $setting from $initial without changing other settings
-- Settings contain non-default values.
+- View mode and each display control start both enabled and disabled in separate rows.
+- Controls include view mode visibility, back, edit, help, skip, swipe buttons, playback and card details.
 
 When:
 
@@ -84,20 +84,19 @@ When:
 
 Then:
 
-- Only changes.
+- The selected setting is inverted and every other preference keeps its value.
 
 Given:
 
-- sets dark mode to %s without changing other settings
-- Settings contain non-default values.
+- Dark mode starts enabled or disabled and other settings have non-default values.
 
 When:
 
-- Toggle the selected setting.
+- Set dark mode to the opposite value.
 
 Then:
 
-- Only changes.
+- Only dark mode changes.
 
 <a id="unit-store-pref-04"></a>
 
@@ -109,7 +108,7 @@ Then:
 
 Given:
 
-- Save changed preferences for this language, including toggled controls, and confirm saved data exists.
+- Save preferences with system, English or Japanese language and toggled controls, and confirm saved data exists.
 
 When:
 
@@ -129,7 +128,6 @@ Then:
 
 Given:
 
-- validates study limit %s as %s without discarding valid changes
 - The study limit, interval and theme have non-default values.
 
 | Setting | Valid | Invalid | Default |
@@ -139,7 +137,7 @@ Given:
 
 When:
 
-- Change the language together with this row's numeric setting.
+- Set the language to Japanese together with the card limit in this row.
 
 Then:
 
@@ -147,12 +145,11 @@ Then:
 
 Given:
 
-- validates card interval %s as %s without discarding valid changes
 - The study limit, interval and theme have non-default values.
 
 When:
 
-- Change the language together with this row's numeric setting.
+- Set the language to Japanese together with the card interval in this row.
 
 Then:
 
@@ -197,7 +194,6 @@ Then:
 
 Given:
 
-- restores version-1 swipe mapping with up=$up while preserving other preferences
 - Versioned preferences include a saved direction mapping.
 
 | Saved up / down / left / right | Restored up / down / left / right |
@@ -217,7 +213,6 @@ Then:
 
 Given:
 
-- preserves valid custom swipe grades and other saved preferences
 - Versioned preferences include a saved direction mapping.
 
 When:

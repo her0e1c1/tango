@@ -336,6 +336,10 @@ When:
 
 - Escape closes the help dialog
 
+Then:
+
+- the dialog disappears and the same card remains visible
+
 <a id="playwright-card-player-06"></a>
 
 ### PLAYWRIGHT-CARD-PLAYER-06 Keeps answer chrome and edge navigation independent
@@ -628,6 +632,10 @@ When:
 
 - Escape closes the help dialog
 
+Then:
+
+- the dialog disappears and the same card remains visible
+
 <a id="playwright-card-player-11"></a>
 
 ### PLAYWRIGHT-CARD-PLAYER-11 Toggles individual viewing settings and restores help
@@ -699,6 +707,10 @@ Then:
 When:
 
 - Escape closes the help dialog
+
+Then:
+
+- the dialog disappears and the same card remains visible
 
 <a id="playwright-card-player-12"></a>
 
@@ -863,6 +875,10 @@ Then:
 When:
 
 - Escape closes the help dialog
+
+Then:
+
+- the dialog disappears and the same card remains visible
 
 <a id="playwright-card-player-16"></a>
 

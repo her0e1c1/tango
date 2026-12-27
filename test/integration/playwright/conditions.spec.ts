@@ -546,7 +546,11 @@ test.describe("study-controls conditions", () => {
         expect(await readProgress(page, card.id)).toEqual(before);
       });
       await test.step("When: Toggle reading controls, switch between Study and View, and open Help", async () => {
-        if (scenario.route === "study") await verifyStudyViewModeControls(page, fixture.user().uid, deck.id);
+        await verifyStudyViewModeControls(page, fixture.user().uid, deck.id);
+      });
+      await test.step("Then: Help describes reading shortcuts and the current card retains its progress", async () => {
+        await expect(page.getByRole("dialog")).toContainText("Space scrolls the front text");
+        expect(await readProgress(page, card.id)).toEqual(before);
       });
     });
   });

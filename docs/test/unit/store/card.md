@@ -72,7 +72,6 @@ Then:
 
 Given:
 
-- updates Card references when the available Deck or owner changes
 - Available decks and card owners can change.
 - The visible deck is owned by a, owned by b or absent.
 
@@ -92,7 +91,6 @@ Then:
 
 Given:
 
-- scopes the Card-availability hint to visible owners
 - Only a foreign-owner Card exists in the visible Deck.
 
 When:

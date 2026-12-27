@@ -64,4 +64,8 @@ test("CARD-VIEW-06 shows FSRS memory after a rating, reload, and offline navigat
   await test.step("When: Reconnect the browser", async () => {
     await context.setOffline(false);
   });
+  await test.step("Then: The same rated card still displays its memory estimate", async () => {
+    await expect(page).toHaveURL(`/card/${ratedId}`);
+    await expect(page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
+  });
 });

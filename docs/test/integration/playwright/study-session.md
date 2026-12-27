@@ -513,6 +513,10 @@ When:
 
 - Toggle reading controls, switch between Study and View, and open Help
 
+Then:
+
+- Help describes reading shortcuts and the current card retains its progress
+
 <a id="playwright-study-session-09"></a>
 
 ### PLAYWRIGHT-STUDY-SESSION-09 Toggles playback and swipe controls only on fresh presses
