@@ -194,10 +194,4 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     expect(deleted.exists()).toBe(true);
     expect(deleted.data()).toEqual({ ...before, deletedAt: expect.any(Number), updatedAt: expect.any(Timestamp) });
   });
-
-  // Child tombstoning is not implemented by the current parent-only deletion operation.
-  // Given: This specification case is pending implementation.
-  // When: The TODO placeholder executes no test operation.
-  // Then: No assertions are claimed for this pending case.
-  it.todo("[FIRESTORE-DECK-06] leaves the Deck and all child Cards unchanged when the delete batch is rejected");
 });
