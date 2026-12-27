@@ -18,6 +18,12 @@ import type { Page } from "@playwright/test";
 
 // @document e2e/deck-import Deck Import E2E | Check CSV and example imports, previews, failures, retries and the availability of saved cards.
 // @case DECK-IMPORT-21 deck-import 7 batch normal empty
+// | Example label | Deck | Expected cards |
+// | --- | --- | --- |
+// | Basic | basic-sample.csv | 3 |
+// | Math | math-sample.csv | 2 |
+// | Markdown | markdown-sample.csv | 2 |
+// | Sample deck | deck-sample.csv | Every sample card |
 test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous browser after reload", async ({
   fixture,
   page,
@@ -40,7 +46,7 @@ test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous bro
       await expect(page.getByText(`${String(example.count)} valid`, { exact: true })).toBeVisible();
       await page.getByRole("button", { name: `Add ${String(example.count)} cards`, exact: true }).click();
     });
-    await test.step(`Then: The ${example.label} Deck and all its Cards survive reload without cloud writes`, async () => {
+    await test.step(`Then: The ${example.label} Deck survives reload with unique card keys, both sides populated and no cloud writes`, async () => {
       await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true })).toBeVisible();
       await page.reload();
@@ -205,8 +211,9 @@ test.describe("import-sample", () => {
       await previewSample(page);
       await confirmSample(page);
     });
-    await test.step("Then: The imported deck appears with success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: The linked import finishes on the Decks page with success feedback", async () => {
+      // The route changes only after all card writes and their subscription results have arrived.
+      await page.waitForURL("/");
       await expect(page.getByRole("status").filter({ hasText: `Imported ${sampleCards.length} cards.` })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true })).toBeVisible();

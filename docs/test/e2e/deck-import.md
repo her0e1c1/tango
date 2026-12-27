@@ -192,7 +192,7 @@ When:
 
 Then:
 
-- The imported deck appears with success feedback
+- The linked import finishes on the Decks page with success feedback
 
 When:
 
@@ -260,13 +260,20 @@ Given:
 - Fixture: [`empty`](./fixture/empty.yaml)
 - An anonymous browser has none of the example Decks
 
+| Example label | Deck | Expected cards |
+| --- | --- | --- |
+| Basic | basic-sample.csv | 3 |
+| Math | math-sample.csv | 2 |
+| Markdown | markdown-sample.csv | 2 |
+| Sample deck | deck-sample.csv | Every sample card |
+
 When:
 
 - Preview and import the `{label}` example
 
 Then:
 
-- The `{label}` Deck and all its Cards survive reload without cloud writes
+- The `{label}` Deck survives reload with unique card keys, both sides populated and no cloud writes
 
 <a id="deck-import-05"></a>
 

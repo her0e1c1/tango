@@ -352,6 +352,12 @@ test("ACCOUNT-16 hides the old account's data throughout a delayed sign-out tran
 });
 
 // @case ACCOUNT-17 account 15 batch error google-study-session-middle
+// | Interruption | Expected behavior |
+// | --- | --- |
+// | Later authentication callback rejects sign-out | Show retry guidance, retain the Google UID and synchronize another edit |
+// | Network shutdown fails | Keep the original account usable for reading, editing and synchronization |
+// | A new identity arrives before failure | Keep the anonymous UID and hide the former account's deck |
+// | The authentication lifecycle ends before failure | Keep recovery visible without showing the previous account |
 test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures after identity changes or cleanup", async ({
   baseURL,
   browser,
@@ -396,7 +402,7 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
           await client.page.evaluate(() => window.__tangoE2ESdk.failNetworkStop());
         }
       });
-      await test.step(`Then: ${interruption} preserves the current identity and its usable data`, async () => {
+      await test.step(`Then: After ${interruption}, only the current account or recovery screen remains available`, async () => {
         if (interruption === "new identity") {
           await expect(client.page.getByText("Anonymous account", { exact: true })).toBeVisible();
           expect(await accountUid(client.page)).not.toBe(fixture.user().uid);

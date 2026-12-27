@@ -355,10 +355,17 @@ Given:
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
 - A synchronized Google account can read data before `{interruption}`
 
+| Interruption | Expected behavior |
+| --- | --- |
+| Later authentication callback rejects sign-out | Show retry guidance, retain the Google UID and synchronize another edit |
+| Network shutdown fails | Keep the original account usable for reading, editing and synchronization |
+| A new identity arrives before failure | Keep the anonymous UID and hide the former account's deck |
+| The authentication lifecycle ends before failure | Keep recovery visible without showing the previous account |
+
 When:
 
 - Interrupt sign-out through `{interruption}`
 
 Then:
 
-- `{interruption}` preserves the current identity and its usable data
+- After `{interruption}`, only the current account or recovery screen remains available
