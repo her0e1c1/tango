@@ -35,7 +35,7 @@ const meta = {
     cardId: "card",
     title: "Card question",
     tags: ["Grammar", "Review"],
-    children: <BackText category="raw" text="A selectable answer." />,
+    children: <BackText category="raw" large text="A selectable answer." />,
     onEdit: fn(),
     onClose: fn(),
     position: { current: 1, total: 8, previousId: undefined, nextId: "next" },

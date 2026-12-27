@@ -69,6 +69,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [スマートフォンで短い Card をスクロールなしで読める](#playwright-card-list-61) |
 | PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [解答プレビューを閉じずに前後の Card へ進む](#playwright-card-list-62) |
 | PLAYWRIGHT-CARD-LIST-66 | interaction | 正常系 | [解答プレビューの下端から Card の面を切り替える](#playwright-card-list-66) |
+| PLAYWRIGHT-CARD-LIST-67 | render | 正常系 | [短い裏面を表面と同じ文字の大きさで読める](#playwright-card-list-67) |
 | PLAYWRIGHT-CARD-LIST-63 | render | 正常系 | [解答プレビューで Card のタグをすべて表示する](#playwright-card-list-63) |
 | PLAYWRIGHT-CARD-LIST-65 | interaction | 正常系 | [横向きのスマートフォンで本文とタグを一緒にスクロールする](#playwright-card-list-65) |
 | PLAYWRIGHT-CARD-LIST-64 | interaction | 正常系 | [解答プレビューで Card の学習状態を確かめる](#playwright-card-list-64) |
@@ -1354,6 +1355,27 @@ Then:
 
 - 裏面だけを表示し、続けて表面だけを表示する。面のタブの選択も合わせて変わる。
 - 切り替える操作は高さが 44px 以上あり、前後の Card へ進む操作と1行に並ぶ。切り替えてもフォーカスはその操作に残る。
+
+<a id="playwright-card-list-67"></a>
+
+### PLAYWRIGHT-CARD-LIST-67 短い裏面を表面と同じ文字の大きさで読める
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 320x568 と 375x812 の各 viewport で、裏面が60文字の Card、65文字の Card、5行の Card をこの順で一覧に表示している。どの裏面もコードや数式ではない。
+
+When:
+
+- 60文字の Card の解答プレビューを開き、続けて残りの Card へ順に進んで裏面を表示する。
+
+Then:
+
+- 60文字の裏面は、表面と同じ文字の大きさで縦にスクロールせずに読める。
+- 60文字または4行を超える裏面は、通常の本文の大きさで表示する。
 
 <a id="playwright-card-list-63"></a>
 

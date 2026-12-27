@@ -16,6 +16,8 @@ export const useCardAnswerQuery = (deck: Deck, shownCard: CardListState["shownCa
       category,
       code: isHighlightLanguage(category),
       dark: preferences.appearance.darkMode,
+      // Roughly what a small phone shows without scrolling at the front's text size.
+      large: Array.from(shownCard.backText).length <= 60 && shownCard.backText.split("\n").length <= 4,
     },
   };
 };

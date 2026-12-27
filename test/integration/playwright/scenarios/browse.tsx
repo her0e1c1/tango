@@ -332,6 +332,12 @@ function cardValues(variant: string) {
             "Could you walk us through the proposal and explain how it changes the schedule, the budget and the team we agreed on last month?",
         },
       ];
+    case "plain-backs":
+      return ["短い答え。".repeat(12), "長い答え。".repeat(13), "長い\n答え\nが\n五行\nある"].map((backText, i) => ({
+        ...cards[i]!,
+        backText,
+        tags: ["raw"],
+      }));
     case "row-long-tags":
       return [
         {
