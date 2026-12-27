@@ -1757,6 +1757,38 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  test(`PLAYWRIGHT-CARD-LIST-67 enlarges only a short back at ${width}x${height}`, async ({ page }) => {
+    const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+    const fontSize = (target: Locator) => target.evaluate((element) => getComputedStyle(element).fontSize);
+    const short = dialog("Hello").getByRole("tabpanel", { name: "Back", exact: true });
+    await test.step("Given: a short back, a back over 60 characters and a back over four lines are listed", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "plain-backs");
+    });
+    await test.step("When: the Card with the short back is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    let shortSize = "";
+    await test.step("Then: its back needs no scrolling", async () => {
+      shortSize = await fontSize(short.getByText(/^短い答え。/));
+      expect(await short.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(0);
+    });
+    for (const name of ["Second", "Third"]) {
+      await test.step(`When: the reader moves on to ${name}`, () =>
+        page.getByRole("button", { name: "Next card", exact: true }).click());
+      await test.step("Then: its front has the size of the short back", async () =>
+        expect(await fontSize(dialog(name).getByRole("tabpanel").getByText(name, { exact: true }))).toBe(shortSize));
+      await test.step("When: its back is shown", () =>
+        page.getByRole("button", { name: "Show back", exact: true }).click());
+      await test.step("Then: the long back keeps the body size", () =>
+        expect(dialog(name).getByText(/^長い/)).toHaveCSS("font-size", "16px"));
+    }
+  });
+}
+
 test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async ({ page }) => {
   const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
   const next = page.getByRole("button", { name: "Next card", exact: true });
