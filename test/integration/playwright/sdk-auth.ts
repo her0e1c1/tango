@@ -16,18 +16,18 @@ export type {
 
 type Preparation = Parameters<typeof import("@firebase/auth").beforeAuthStateChanged>[1];
 export const provider: {
-  prepare?: Preparation;
-  receive?: (user: User | null) => void;
-} = {};
+  prepare: Preparation | undefined;
+  receive: ((user: User | null) => void) | undefined;
+} = { prepare: undefined, receive: undefined };
 export const beforeAuthStateChanged: typeof import("@firebase/auth").beforeAuthStateChanged = (_auth, callback) => {
   provider.prepare = callback;
   return () => {
-    delete provider.prepare;
+    provider.prepare = undefined;
   };
 };
 export const onIdTokenChanged: typeof import("@firebase/auth").onIdTokenChanged = (_auth, callback) => {
   if (typeof callback === "function") provider.receive = callback;
   return () => {
-    delete provider.receive;
+    provider.receive = undefined;
   };
 };

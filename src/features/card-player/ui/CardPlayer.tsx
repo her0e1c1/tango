@@ -538,8 +538,8 @@ const BackTextOverlays: React.FC<{
   if (overlay?.onClickLeft === undefined && overlay?.onClickRight === undefined) return null;
 
   return (
-    // The fixed wrapper stays nested under the answer so scroll drags still suppress their trailing click.
-    <div className="pointer-events-none fixed inset-0 z-30">
+    // Anchor edge actions to the scrolling answer so vertical pans target its scroll container.
+    <div className="pointer-events-none absolute inset-0 z-30">
       {/* Edge taps stay explicit actions, while vertical touch pans remain native answer scrolling gestures. */}
       {overlay.onClickLeft !== undefined ? (
         <BackTextEdgeOverlay
@@ -581,13 +581,10 @@ const CardContent: React.FC<{
 }) => {
   if (showBackText && backTextSlot != null) {
     return (
-      <>
+      <div data-study-answer-content="" className="relative flex min-h-full w-full">
         <BackTextOverlays overlay={backTextOverlay} />
-        {/* Edge actions float above the full-width answer so enabling them never changes the Card layout. */}
-        <div data-study-answer-content="" className="flex min-h-full w-full">
-          {backTextSlot}
-        </div>
-      </>
+        {backTextSlot}
+      </div>
     );
   }
   if (viewMode) return <div data-study-front-content="">{frontTextSlot}</div>;

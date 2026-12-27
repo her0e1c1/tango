@@ -306,25 +306,26 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
       name,
       ...(index === 7 ? { studyFilter: { selectedTags: ["missing"], tagAndFilter: true } } : {}),
     }));
-    const values = decks.flatMap((item, index) =>
-      index === 6
-        ? []
-        : [
-            createCard({
-              ...cards[0]!,
-              id: `${item.id}-card`,
-              uniqueKey: item.id,
-              deckId: item.id,
-              fsrs:
-                index === 3 || index === 4 || index === 8
-                  ? {
-                      ...calculateFsrsState(null, "good", now - 86_400_000),
-                      dueAt: now + (index === 8 ? 1000 : index === 3 ? -2000 : -1000),
-                    }
-                  : null,
-            }),
-          ]
-    );
+    const reviewOffsets = new Map([
+      ["Review first", -2000],
+      ["Review later", -1000],
+      ["Future", 1000],
+    ]);
+    const values = decks
+      .filter((item) => item.name !== "Empty")
+      .map((item) => {
+        const offset = reviewOffsets.get(item.name);
+        return createCard({
+          ...cards[0]!,
+          id: `${item.id}-card`,
+          uniqueKey: item.id,
+          deckId: item.id,
+          fsrs:
+            offset === undefined
+              ? null
+              : { ...calculateFsrsState(null, "good", now - 86_400_000), dueAt: now + offset },
+        });
+      });
     configuration = {
       ...configuration,
       decks,

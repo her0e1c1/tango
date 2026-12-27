@@ -6,6 +6,8 @@ import { fixtureAliases } from "./fixtureAliases.ts";
 
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  // Test helpers import the same scenario module as the page. Hot reload would create a second instance.
+  server: { hmr: false, watch: null },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   resolve: {
     tsconfigPaths: true,
