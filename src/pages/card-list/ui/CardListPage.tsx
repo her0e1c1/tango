@@ -74,7 +74,15 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         onDelete: list.requestDeletion,
       }}
       {...(answer != null
-        ? { preview: { title: answer.frontText, content: <BackText {...answer} />, onClose: close } }
+        ? {
+            preview: {
+              title: answer.frontText,
+              children: <BackText {...answer.content} />,
+              editDisabled: list.busy,
+              onEdit: () => list.goToCardEdit(answer.id),
+              onClose: close,
+            },
+          }
         : {})}
       onShowCard={show}
     />

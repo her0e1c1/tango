@@ -15,7 +15,8 @@ const longUnbrokenCards = fixture.cards.long.map((card, index) =>
 );
 const cardViewPreview = (dark: boolean) => ({
   title: "Code answer",
-  content: <BackText text={fixture.code.default} category="python" code dark={dark} />,
+  children: <BackText text={fixture.code.default} category="python" code dark={dark} />,
+  onEdit: fn(),
   onClose: fn(),
 });
 

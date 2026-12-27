@@ -351,7 +351,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "View Front" }));
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("Back")).toBeVisible();
+    expect(screen.getByRole("tabpanel", { name: "Back" })).toHaveTextContent("Back");
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Close card" }));
 

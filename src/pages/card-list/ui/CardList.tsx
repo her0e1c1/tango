@@ -14,7 +14,7 @@ import { RemovableTag } from "@/shared/ui/content";
 import { Select } from "@/shared/ui/forms";
 
 import { Card, type CardActionsProps } from "./Card";
-import { CardAnswerPreview } from "./CardAnswerPreview";
+import { CardAnswerPreview, type CardAnswerPreviewProps } from "./CardAnswerPreview";
 
 interface CardListItem {
   id: CardId;
@@ -22,11 +22,7 @@ interface CardListItem {
   tags: string[];
 }
 
-interface CardListPreviewProps {
-  title: string;
-  content: React.ReactNode;
-  onClose: () => void;
-}
+type CardListPreviewProps = Omit<CardAnswerPreviewProps, "restoreTriggerFocus">;
 
 interface CardListFilterState {
   selectedTags: string[];
@@ -183,15 +179,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {props.preview != null && (
-        <CardAnswerPreview
-          title={props.preview.title}
-          onClose={props.preview.onClose}
-          restoreTriggerFocus={restorePreviewFocus}
-        >
-          {props.preview.content}
-        </CardAnswerPreview>
-      )}
+      {props.preview != null && <CardAnswerPreview {...props.preview} restoreTriggerFocus={restorePreviewFocus} />}
 
       <div>
         {/* Three lines keep a long name from pushing the list down. */}
