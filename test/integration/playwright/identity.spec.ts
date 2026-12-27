@@ -5,6 +5,8 @@ const deliver = (page: Page, name: string, arg?: string) => callScenario(page, "
 const waiting = (page: Page) => page.getByText("Starting Tango…", { exact: true });
 const previous = (page: Page) => page.getByText(/Japanese verbs|Hello|Second|playwright-user/);
 for (const linked of [false, true]) {
+  // @case PLAYWRIGHT-ACCOUNT-24 account 23 interaction normal
+  // @title Block previous data during an account switch
   test(`PLAYWRIGHT-ACCOUNT-24 ${linked ? "sign-out" : "sign-in"} blocks old routes through identity and initial data changes`, async ({
     page,
   }) => {
@@ -53,6 +55,8 @@ for (const linked of [false, true]) {
   });
 }
 for (const outcome of ["same owner", "different owner", "stopped"]) {
+  // @case PLAYWRIGHT-ACCOUNT-25 account 24 interaction error
+  // @title Restore editing only for the current owner after a failed switch
   test(`PLAYWRIGHT-ACCOUNT-25 failed switch preparation with ${outcome}`, async ({ page }) => {
     await test.step("Given: the linked owner has an editable deck and cards, and the pending-write check is delayed", () =>
       open(page, "identity", "linked"));

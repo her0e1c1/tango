@@ -1,6 +1,8 @@
 import { expect, test } from "./utils/fixtures";
 import { createAnonymousDeck } from "./utils/ui-helpers";
 
+// @document e2e/card-view Card View E2E | Check reading both sides of a card and its memory state, including offline access.
+// @case CARD-VIEW-06 card-view 1 write normal local-deck-with-cards
 test("CARD-VIEW-06 shows FSRS memory after a rating, reload, and offline navigation", async ({
   fixture,
   page,

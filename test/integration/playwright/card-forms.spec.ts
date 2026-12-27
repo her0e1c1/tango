@@ -32,6 +32,7 @@ async function fill(page: Page, front = "Hello", back = "Hola") {
   await page.getByRole("textbox", { name: "Back text", exact: true }).fill(back);
 }
 
+// @case PLAYWRIGHT-CARD-FORM-05 card-create 1 interaction normal
 test("PLAYWRIGHT-CARD-FORM-05 creates both sides and a trimmed custom tag", async ({ page }) => {
   await test.step("Given: an empty target deck", () => open(page, domain, "create"));
   await test.step("When: enter both sides and remove then re-add an unblurred tag", async () => {
@@ -68,6 +69,7 @@ test("PLAYWRIGHT-CARD-FORM-05 creates both sides and a trimmed custom tag", asyn
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-17 card-create 2 interaction normal
 test("PLAYWRIGHT-CARD-FORM-17 announces the submitted creation content", async ({ page }) => {
   await test.step("Given: a ready card creation screen", () => open(page, domain, "create"));
   await test.step("When: create the entered content", async () => {
@@ -84,6 +86,7 @@ test("PLAYWRIGHT-CARD-FORM-17 announces the submitted creation content", async (
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-18 card-create 3 interaction error
 test("PLAYWRIGHT-CARD-FORM-18 retains both creation inputs after failure and retries", async ({ page }) => {
   await test.step("Given: a rejected first external write", () => open(page, domain, "create-retry"));
   await test.step("When: create a card", async () => {
@@ -146,6 +149,8 @@ for (const stage of ["immediate", "validation", "persistence"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-FORM-19 card-create 4 interaction normal
+// @title Prevent duplicate card creation while saving
 test("PLAYWRIGHT-CARD-FORM-19 creates one card after a pending Page submission", async ({ page }) => {
   await test.step("Given: a Page with pending persistence", () => open(page, domain, "create-pending"));
   await test.step("When: double click Create card", async () => {
@@ -164,6 +169,7 @@ test("PLAYWRIGHT-CARD-FORM-19 creates one card after a pending Page submission",
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-01 card-create 5 interaction error
 test("PLAYWRIGHT-CARD-CREATE-01 rejects empty sides without a success toast", async ({ page }) => {
   await test.step("Given: empty card creation", () => open(page, domain, "create"));
   await test.step("When: submit no values", () =>
@@ -177,6 +183,7 @@ test("PLAYWRIGHT-CARD-CREATE-01 rejects empty sides without a success toast", as
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-02 card-create 6 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-02 previews the unsaved answer and retains the draft", async ({ page }) => {
   const back = "**Strong answer** $x^2$";
   await test.step("Given: an unsaved math answer", async () => {
@@ -199,6 +206,7 @@ test("PLAYWRIGHT-CARD-CREATE-02 previews the unsaved answer and retains the draf
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-01 card-edit 1 interaction normal
 test("PLAYWRIGHT-CARD-FORM-01 retains the front draft across tabs", async ({ page }) => {
   await test.step("Given: an existing card edit", () => open(page, domain, "edit"));
   await test.step("When: replace the prompt and switch away and back", async () => {
@@ -211,6 +219,7 @@ test("PLAYWRIGHT-CARD-FORM-01 retains the front draft across tabs", async ({ pag
     expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Updated prompt"));
 });
 
+// @case PLAYWRIGHT-CARD-FORM-02 card-edit 2 interaction normal
 test("PLAYWRIGHT-CARD-FORM-02 selects an unchecked raw tag and updates its summary", async ({ page }) => {
   await test.step("Given: a raw candidate not selected by the existing card", () => open(page, domain, "edit"));
   await test.step("When: open tag editing and select raw", async () => {
@@ -227,6 +236,7 @@ test("PLAYWRIGHT-CARD-FORM-02 selects an unchecked raw tag and updates its summa
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-03 card-edit 3 interaction error
 test("PLAYWRIGHT-CARD-FORM-03 associates Japanese validation and document language", async ({ page }) => {
   await test.step("Given: Japanese edit with an empty front", () => open(page, domain, "japanese-error"));
   await test.step("When: save", () => page.getByRole("button", { name: "変更を保存", exact: true }).click());
@@ -243,6 +253,8 @@ for (const viewport of [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
 ]) {
+  // @case PLAYWRIGHT-CARD-FORM-04 card-edit 4 interaction normal
+  // @title Open the answer preview
   test(`PLAYWRIGHT-CARD-FORM-04 renders bold math at width ${viewport.width}`, async ({ page }) => {
     await test.step("Given: a math answer", async () => {
       await page.setViewportSize(viewport);
@@ -261,6 +273,7 @@ for (const viewport of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-FORM-06 card-edit 5 interaction normal
 test("PLAYWRIGHT-CARD-FORM-06 retains both expanded drafts and restores focus", async ({ page }) => {
   await test.step("Given: both sides ready to edit", () => open(page, domain, "edit"));
   await test.step("When: edit the front and expand then edit the back", async () => {
@@ -278,6 +291,7 @@ test("PLAYWRIGHT-CARD-FORM-06 retains both expanded drafts and restores focus", 
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-07 card-edit 6 interaction normal
 test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, and saved tags", async ({ page }) => {
   await test.step("Given: custom and language selected", () => open(page, domain, "edit"));
   await test.step("When: deselect and reselect custom, add math, and reopen", async () => {
@@ -314,6 +328,7 @@ test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, a
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-08 card-edit 7 interaction normal
 test("PLAYWRIGHT-CARD-FORM-08 switches selected side and tab focus with all navigation keys", async ({ page }) => {
   await test.step("Given: front tab focused", async () => {
     await open(page, domain, "edit");
@@ -334,6 +349,7 @@ test("PLAYWRIGHT-CARD-FORM-08 switches selected side and tab focus with all navi
   }
 });
 
+// @case PLAYWRIGHT-CARD-FORM-09 card-edit 8 interaction error
 test("PLAYWRIGHT-CARD-FORM-09 reveals and describes invalid back in ordinary and expanded editing", async ({
   page,
 }) => {
@@ -364,6 +380,7 @@ test("PLAYWRIGHT-CARD-FORM-09 reveals and describes invalid back in ordinary and
     expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Front"));
 });
 
+// @case PLAYWRIGHT-CARD-FORM-10 card-edit 9 interaction error
 test("PLAYWRIGHT-CARD-FORM-10 translates unknown RHF errors without leaking diagnostics", async ({ page }) => {
   await test.step("Given: a real editor model with a public RHF unknown error", () =>
     open(page, domain, "unknown-error"));
@@ -388,6 +405,7 @@ test("PLAYWRIGHT-CARD-FORM-10 translates unknown RHF errors without leaking diag
     ));
 });
 
+// @case PLAYWRIGHT-CARD-FORM-11 card-edit 10 interaction error
 test("PLAYWRIGHT-CARD-FORM-11 corrects a translated error without losing drafts or tags", async ({ page }) => {
   await test.step("Given: an empty front and unsaved Japanese back", () => open(page, domain, "localized"));
   await test.step("When: validate and change language", async () => {
@@ -421,6 +439,7 @@ test("PLAYWRIGHT-CARD-FORM-11 corrects a translated error without losing drafts 
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-12 card-edit 11 interaction normal
 test("PLAYWRIGHT-CARD-FORM-12 previews incomplete raw content without saving or validation", async ({ page }) => {
   await test.step("Given: an incomplete raw draft", () => open(page, domain, "incomplete"));
   await test.step("When: open Back preview", async () => {
@@ -448,6 +467,7 @@ test("PLAYWRIGHT-CARD-FORM-12 previews incomplete raw content without saving or 
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-13 card-edit 12 interaction error
 test("PLAYWRIGHT-CARD-FORM-13 updates expanded math preview and retains the front error", async ({ page }) => {
   await test.step("Given: a front validation error", async () => {
     await open(page, domain, "front-error");
@@ -490,6 +510,8 @@ for (const [category, tags, language, dark] of [
   ["math", ["custom", "typescript", "python"], "typescript", true],
   ["math", ["md"], "md", false],
 ] as const) {
+  // @case PLAYWRIGHT-CARD-FORM-14 card-edit 13 interaction normal
+  // @title Match code presentation to the selected format
   test(`PLAYWRIGHT-CARD-FORM-14 chooses ${language} with initial dark ${dark}`, async ({ page }) => {
     await test.step("Given: a deck category, ordered tags, and theme", () =>
       open(page, domain, "code", { category, tags: JSON.stringify(tags), dark: String(dark) }));
@@ -514,6 +536,7 @@ for (const [category, tags, language, dark] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-FORM-15 card-edit 14 interaction normal
 test("PLAYWRIGHT-CARD-FORM-15 updates open preview after format tag changes", async ({ page }) => {
   await test.step("Given: a python-tagged math deck draft", () => open(page, domain, "preview-tags"));
   await test.step("When: preview Back", async () => {
@@ -545,6 +568,8 @@ test("PLAYWRIGHT-CARD-FORM-15 updates open preview after format tag changes", as
 });
 
 for (const width of [1280, 375]) {
+  // @case PLAYWRIGHT-CARD-FORM-16 card-edit 15 interaction normal
+  // @title Preserve preview when the language changes
   test(`PLAYWRIGHT-CARD-FORM-16 keeps the preview open during language changes at width ${width}`, async ({ page }) => {
     await test.step("Given: an open answer preview", async () => {
       await page.setViewportSize({ width, height: 812 });
@@ -563,6 +588,7 @@ for (const width of [1280, 375]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-FORM-20 card-edit 16 interaction normal
 test("PLAYWRIGHT-CARD-FORM-20 disables editing and departure during a pending save", async ({ page }) => {
   await test.step("Given: an external write held pending", () => open(page, domain, "edit-pending"));
   await test.step("When: change and save the front", async () => {
@@ -582,6 +608,7 @@ test("PLAYWRIGHT-CARD-FORM-20 disables editing and departure during a pending sa
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-21 card-edit 17 interaction normal
 test("PLAYWRIGHT-CARD-FORM-21 retains the opening snapshot after external store updates", async ({ page }) => {
   await test.step("Given: Front text and Back text opened for editing", () => open(page, domain, "external"));
   await test.step("When: edit front and receive different remote content", async () => {
@@ -595,6 +622,7 @@ test("PLAYWRIGHT-CARD-FORM-21 retains the opening snapshot after external store 
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-22 card-edit 18 interaction error
 test("PLAYWRIGHT-CARD-FORM-22 focuses the invalid front before the invalid back", async ({ page }) => {
   await test.step("Given: both sides cleared while Back is active", async () => {
     await open(page, domain, "edit");
@@ -616,6 +644,7 @@ test("PLAYWRIGHT-CARD-FORM-22 focuses the invalid front before the invalid back"
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-23 card-edit 19 interaction error
 test("PLAYWRIGHT-CARD-FORM-23 preserves a failed edit and explicitly retries the same content", async ({ page }) => {
   await test.step("Given: a failing first save", () => open(page, domain, "edit-retry"));
   await test.step("When: save an edited front", async () => {
@@ -640,6 +669,7 @@ test("PLAYWRIGHT-CARD-FORM-23 preserves a failed edit and explicitly retries the
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-24 card-edit 20 interaction normal
 test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", async ({ page }) => {
   await test.step("Given: two selected tags", () => open(page, domain, "edit"));
   await test.step("When: rename the first and remove the second", async () => {
@@ -685,6 +715,8 @@ test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", a
 });
 
 for (const corrected of ["new", " new tag "]) {
+  // @case PLAYWRIGHT-CARD-FORM-25 card-edit 21 interaction error
+  // @title Reject blank and duplicate tags
   test(`PLAYWRIGHT-CARD-FORM-25 rejects blank and duplicate tags until ${JSON.stringify(corrected)} correction`, async ({
     page,
   }) => {
@@ -732,6 +764,7 @@ for (const corrected of ["new", " new tag "]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-01 card-edit 22 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-01 reaches overflowing preview before other controls", async ({ page }) => {
   await test.step("Given: a long raw answer", () => open(page, domain, "long"));
   await test.step("When: open Back preview and press Tab", async () => {
@@ -747,6 +780,8 @@ test("PLAYWRIGHT-CARD-EDIT-01 reaches overflowing preview before other controls"
 });
 
 for (const width of [1280, 812]) {
+  // @case PLAYWRIGHT-CARD-EDIT-02 card-edit 23 interaction normal
+  // @title Keep focus in the expanded editor after closing preview
   test(`PLAYWRIGHT-CARD-EDIT-02 keeps focus in expanded editing at width ${width}`, async ({ page }) => {
     await test.step("Given: expanded Back with preview closed", async () => {
       await page.setViewportSize({ width, height: 800 });
@@ -770,6 +805,7 @@ for (const width of [1280, 812]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-03 card-edit 24 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", async ({ page }) => {
   await test.step("Given: a dirty existing card", async () => {
     await open(page, domain, "edit");
@@ -818,6 +854,7 @@ test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", 
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-03 card-create 7 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-03 confirms dirty cancellation and discards only the draft", async ({ page }) => {
   await test.step("Given: a changed creation form", async () => {
     await open(page, domain, "create");
@@ -840,6 +877,7 @@ test("PLAYWRIGHT-CARD-CREATE-03 confirms dirty cancellation and discards only th
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-04 card-create 8 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-04 cancels a clean creation without confirmation", async ({ page }) => {
   await test.step("Given: an unchanged creation form", () => open(page, domain, "create"));
   await test.step("When: cancel", () => page.getByRole("button", { name: "Cancel", exact: true }).click());
@@ -850,6 +888,7 @@ test("PLAYWRIGHT-CARD-CREATE-04 cancels a clean creation without confirmation", 
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-08 card-create 13 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-08 completes a pending creation over an unanswered leave confirmation", async ({
   page,
 }) => {
@@ -887,6 +926,7 @@ test("PLAYWRIGHT-CARD-CREATE-08 completes a pending creation over an unanswered 
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-09 card-create 14 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-09 keeps the current screen after a background creation succeeds", async ({ page }) => {
   await test.step("Given: a pending creation", async () => {
     await open(page, domain, "create-pending");
@@ -919,6 +959,7 @@ test("PLAYWRIGHT-CARD-CREATE-09 keeps the current screen after a background crea
     expect(page.getByRole("button", { name: "View Background front", exact: true })).toHaveCount(1));
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-10 card-create 15 interaction error
 test("PLAYWRIGHT-CARD-CREATE-10 retains a pending leave dialog through rejection and retry", async ({ page }) => {
   await test.step("Given: both creation sides with a held first response", async () => {
     await open(page, domain, "create-pending-retry");
@@ -954,6 +995,7 @@ test("PLAYWRIGHT-CARD-CREATE-10 retains a pending leave dialog through rejection
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-16 card-edit 37 interaction error
 test("PLAYWRIGHT-CARD-EDIT-16 shows tab and expanded errors while preserving saved data", async ({ page }) => {
   let before: unknown;
   await test.step("Given: an existing card", async () => {
@@ -994,6 +1036,7 @@ test("PLAYWRIGHT-CARD-EDIT-16 shows tab and expanded errors while preserving sav
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-17 card-edit 38 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-17 discards tag drafts and restores the original names on reopening", async ({ page }) => {
   let before: unknown;
   await test.step("Given: a saved card with two tags", async () => {
@@ -1066,6 +1109,8 @@ for (const invalid of [" ", "kept", " kept "]) {
 }
 
 for (const unknown of [false, true]) {
+  // @case PLAYWRIGHT-CARD-EDIT-18 card-edit 39 interaction error
+  // @title Keep validation and draft text across system language changes
   test(`PLAYWRIGHT-CARD-EDIT-18 updates ${unknown ? "unknown" : "required"} errors on a system language event`, async ({
     page,
   }) => {
@@ -1112,6 +1157,7 @@ for (const unknown of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-CREATE-05 card-create 9 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-05 previews an incomplete mobile draft without saving and preserves native undo", async ({
   page,
 }) => {
@@ -1183,6 +1229,7 @@ test("PLAYWRIGHT-CARD-CREATE-05 previews an incomplete mobile draft without savi
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-04 card-edit 25 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-04 previews changing language tags and preserves expanded native undo", async ({ page }) => {
   let before: unknown;
   let url: string;
@@ -1280,6 +1327,9 @@ test("PLAYWRIGHT-CARD-EDIT-04 previews changing language tags and preserves expa
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-06 card-edit 27 interaction normal
+// @case PLAYWRIGHT-CARD-EDIT-07 card-edit 28 interaction normal
+// @case PLAYWRIGHT-CARD-EDIT-08 card-edit 29 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-06 PLAYWRIGHT-CARD-EDIT-07 PLAYWRIGHT-CARD-EDIT-08 preserves raw tag drafts until save and removes unblurred candidates", async ({
   page,
 }) => {
@@ -1371,6 +1421,7 @@ test("PLAYWRIGHT-CARD-EDIT-06 PLAYWRIGHT-CARD-EDIT-07 PLAYWRIGHT-CARD-EDIT-08 pr
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-06 card-create 10 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors and scopes tag candidates in create and edit", async ({
   page,
 }) => {
@@ -1464,6 +1515,8 @@ test("PLAYWRIGHT-CARD-CREATE-06 PLAYWRIGHT-CARD-EDIT-05 fits expanded editors an
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-14 card-create 11 interaction normal
+// @title Distinguish the selected side
 for (const dark of [false, true])
   test(`PLAYWRIGHT-CARD-CREATE-14 the selected Front side stands out from the unselected Back dark=${dark}`, async ({
     page,
@@ -1484,6 +1537,7 @@ for (const dark of [false, true])
     });
   });
 
+// @case PLAYWRIGHT-CARD-CREATE-07 card-create 12 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and returns dismiss focus to main", async ({
   page,
 }) => {
@@ -1581,6 +1635,8 @@ const saveShortcutKeydown = (element: HTMLElement, init: KeyboardEventInit) =>
   );
 
 for (const modifier of ["Control", "Meta"] as const) {
+  // @case PLAYWRIGHT-CARD-CREATE-13 card-create 18 interaction normal
+  // @title Save with the platform keyboard shortcut
   test(`PLAYWRIGHT-CARD-CREATE-13 creates once with a held ${modifier}+Enter from Back`, async ({ page }) => {
     const back = page.getByRole("textbox", { name: "Back text", exact: true });
     await test.step("Given: Front entered and Back focused with one line", async () => {
@@ -1620,6 +1676,7 @@ for (const modifier of ["Control", "Meta"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-20 card-edit 41 interaction error
 test("PLAYWRIGHT-CARD-EDIT-20 shows the same errors and focus as Save changes for Control+Enter", async ({ page }) => {
   await test.step("Given: both sides cleared while Back is active and focused", async () => {
     await open(page, domain, "edit");
@@ -1642,6 +1699,7 @@ test("PLAYWRIGHT-CARD-EDIT-20 shows the same errors and focus as Save changes fo
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-21 card-edit 42 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-21 ignores the save shortcut during composition, in a dialog, and while saving", async ({
   page,
 }) => {
@@ -1685,6 +1743,8 @@ test("PLAYWRIGHT-CARD-EDIT-21 ignores the save shortcut during composition, in a
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-15 card-create 19 render normal
+// @case PLAYWRIGHT-CARD-EDIT-22 card-edit 43 render normal
 for (const { id, scenario, submit } of [
   { id: "PLAYWRIGHT-CARD-CREATE-15", scenario: "create", submit: "Create card" },
   { id: "PLAYWRIGHT-CARD-EDIT-22", scenario: "edit", submit: "Save changes" },

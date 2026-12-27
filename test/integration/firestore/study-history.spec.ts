@@ -31,9 +31,17 @@ afterAll(async () => {
 });
 
 describe("Firestore history reads", () => {
+  // @case FIRESTORE-STUDY-HISTORY-01 study-history 1 batch both
+  // | Deck | Count | startedAt | endedAt | endReason |
+  // | --- | --- | --- | --- | --- |
+  // | Selected | 130 | start | null | null |
+  // | Other | 1 | start | start | completed |
+  // | Selected | 1 | start - 1 | start | completed |
+  // | Selected | 1 | start - 1 | start | abandoned |
+  // | Selected | 1 | start + 1 | start + 1 | completed |
   it("[FIRESTORE-STUDY-HISTORY-01] reads period and Deck filters online and from cache", async () => {
     // A unique narrow interval isolates this query from other emulator tests without limiting record count.
-    // Given: Prepare `start`, `period`, `deckId` and any shared test state below.
+    // Given: Each one-card session has a unique ID. The requested period is [start, start + 1) in Unix milliseconds.
     const start = Date.now() + 1_000_000_000;
     const period = { start, end: start + 1 };
     const deckId = crypto.randomUUID();
@@ -96,10 +104,16 @@ describe("Firestore history reads", () => {
         stop();
       }
     }
-    // When: Read the parameterized server history scopes through the helper.
+    // When: Read starts and completions across both decks, then for the selected deck alone.
     const stopSessions = subscribeStudySessions("uid", () => undefined);
     onTestFinished(stopSessions);
-    // Then: Verify boundaries, Deck filtering, and independent start/completion records.
+    // Then: Starts use the start time and completions use the end time. Abandoned sessions do not count as completed.
+    // | Metric | Deck | Expected server records |
+    // | --- | --- | --- |
+    // | Started | All | 131 |
+    // | Completed | All | One from each deck |
+    // | Started | Selected | 130 active sessions started at start |
+    // | Completed | Selected | One session started at start - 1 and completed at start |
     expect((await read(null, "started")).records).toHaveLength(131);
     expect((await read(null, "completed")).records.map((record) => record.deckId).sort()).toEqual(
       [deckId, otherDeck].sort()
@@ -128,12 +142,12 @@ describe("Firestore history reads", () => {
         cardCount: 1,
       }),
     ]);
-    // When: Exercise `disableNetwork` with the prepared inputs.
+    // When: Disconnect the synchronized client.
     await disableNetwork(testDb);
     try {
-      // When: Read the saved start history while offline.
+      // When: Read starts and completions for the selected deck offline.
       const cached = await read(deckId, "started", true);
-      // Then: Verify the expected result in the assertions below.
+      // Then: The cache supplies 130 starts and one completion.
       expect(cached.fromCache).toBe(true);
       expect(cached.records).toHaveLength(130);
       expect((await read(deckId, "completed", true)).records).toHaveLength(1);
@@ -159,7 +173,7 @@ describe("Firestore history reads", () => {
         }
       );
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The rejected history subscription reports permission-denied.
     expect(denied).toMatchObject({ code: "permission-denied" });
   }, 30_000);
 });
@@ -189,8 +203,15 @@ async function readAnswerHistory(input: Parameters<typeof subscribeStudyAnswerHi
 }
 
 describe("Bounded answer history", () => {
+  // @case FIRESTORE-STUDY-HISTORY-02 study-history 2 read both
+  // | Source | Conditions |
+  // | --- | --- |
+  // | Server | All decks or one, limits of 2 and 10 |
+  // | Signed-in offline | History cached for the requested dates |
+  // | Anonymous | Personal history cached |
+  // | Uncached dates | Offline, no local records |
   it("[FIRESTORE-STUDY-HISTORY-02] reads bounded answers in stable order with source metadata", async () => {
-    // Given: Prepare `from`, `deckId`, `prefix` and any shared test state below.
+    // Given: The requested period has several answers including ties.
     const from = Date.now() + 2_000_000_000;
     const deckId = crypto.randomUUID();
     const prefix = crypto.randomUUID();
@@ -234,7 +255,7 @@ describe("Bounded answer history", () => {
     const input = { uid: "uid", from, to: from + 1, deckId, limit: 10 };
     // When: Read answer history from the prepared server fixtures.
     const online = await readAnswerHistory(input);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The server returns d, c, b and a in order, one invalid record, no pending writes and no truncation.
     expect(online).toMatchObject({ source: "server", truncated: false, invalidCount: 1, hasPendingWrites: false });
     expect(online.records.map((record) => record.id)).toEqual(["d", "c", "b", "a"].map((id) => `${prefix}-${id}`));
     // When: Query without a Deck constraint inside the following assertion.
@@ -257,7 +278,7 @@ describe("Bounded answer history", () => {
         rating: "good",
       },
     ]);
-    // When: Exercise `disableNetwork` with the prepared inputs.
+    // When: Read the bounded history for each source.
     await disableNetwork(testDb);
     try {
       // When: Read answer history from cache while offline.
@@ -283,8 +304,15 @@ describe("Bounded answer history", () => {
     }
   });
 
+  // @case FIRESTORE-STUDY-HISTORY-03 study-history 3 read error
+  // | Invalid filter | Examples |
+  // | --- | --- |
+  // | Owner | Empty or different UID |
+  // | Deck | Empty ID |
+  // | Period | Reversed, equal or non-finite bounds |
+  // | Limit | 0, fractional or 1001 |
   it("[FIRESTORE-STUDY-HISTORY-03] rejects invalid bounds and foreign owners before subscribing", () => {
-    // Given: Prepare `input` and any shared test state below.
+    // Given: The requested scope has an invalid filter or owner.
     const input = { uid: "uid", from: 100, to: 200, deckId: null, limit: 10 };
     for (const invalid of [
       { uid: "" },
@@ -298,14 +326,14 @@ describe("Bounded answer history", () => {
       { limit: 1.5 },
       { limit: 1001 },
     ]) {
-      // Given: Use the current iteration or branch inputs from the enclosing case.
-      // When: Evaluate `subscribeStudyAnswerHistory` as part of the following checks.
-      // Then: Verify the expected result in the assertions below.
+      // When: Start the history subscription.
+      // Then: Invalid requests are rejected before delivery.
       expect(() => subscribeStudyAnswerHistory({ ...input, ...invalid }, vi.fn(), vi.fn())).toThrow();
     }
   });
+  // @case FIRESTORE-STUDY-HISTORY-04 study-history 4 batch normal
   it("[FIRESTORE-STUDY-HISTORY-04] streams local writes, acknowledgements and remote changes until stopped", async () => {
-    // Given: Prepare `from`, `deckId`, `input` and any shared test state below.
+    // Given: Two clients share a single deck and a one-millisecond history range.
     const from = Date.now() + 3_000_000_000;
     const deckId = crypto.randomUUID();
     const input = { uid: "uid", from, to: from + 1, deckId, limit: 10 };
@@ -326,7 +354,7 @@ describe("Bounded answer history", () => {
     try {
       // Given: Confirm the receiving subscription has synchronized with the empty server result.
       await vi.waitFor(() => expect(snapshots.at(-1)).toMatchObject({ source: "server", records: [] }));
-      // When: Exercise `disableNetwork` with the prepared inputs.
+      // When: Disconnect the receiving client.
       await disableNetwork(testDb);
       // When: Save a new answer while offline.
       const committed = writeStudyAnswer({
@@ -338,7 +366,7 @@ describe("Bounded answer history", () => {
         rating: "good",
         answeredAt: from,
       });
-      // Then: Verify the expected result in the assertions below.
+      // Then: The cache shows a pending Good answer.
       await vi.waitFor(() =>
         expect(snapshots.at(-1)).toMatchObject({
           source: "cache",
@@ -346,10 +374,10 @@ describe("Bounded answer history", () => {
           records: [expect.objectContaining({ rating: "good" })],
         })
       );
-      // When: Exercise `enableNetwork` with the prepared inputs.
+      // When: Reconnect and wait for the write to commit.
       await enableNetwork(testDb);
       await committed;
-      // Then: Verify the expected result in the assertions below.
+      // Then: The server confirms the Good answer with no pending writes.
       await vi.waitFor(() =>
         expect(snapshots.at(-1)).toMatchObject({
           source: "server",
@@ -359,7 +387,7 @@ describe("Bounded answer history", () => {
       );
       const remoteId = crypto.randomUUID();
       const timestamp = Timestamp.fromMillis(from);
-      // When: Exercise `setDoc` with the prepared inputs.
+      // When: Add an Easy answer from the second client.
       await setDoc(doc(remote, "studyAnswer", remoteId), {
         uid: "uid",
         deckId,
@@ -370,13 +398,13 @@ describe("Bounded answer history", () => {
         createdAt: timestamp,
         updatedAt: serverTimestamp(),
       });
-      // Then: Verify the expected result in the assertions below.
+      // Then: The server reports both answers including the new Easy rating.
       await vi.waitFor(() => {
         expect(snapshots.at(-1)?.source).toBe("server");
         expect(snapshots.at(-1)?.records).toHaveLength(2);
         expect(snapshots.at(-1)?.records).toContainEqual(expect.objectContaining({ id: remoteId, rating: "easy" }));
       });
-      // When: Exercise `stop` with the prepared inputs.
+      // When: Unsubscribe and save an Again answer on the second client.
       stop();
       const count = snapshots.length;
       const laterId = crypto.randomUUID();
@@ -399,7 +427,7 @@ describe("Bounded answer history", () => {
         createdAt: timestamp,
         updatedAt: serverTimestamp(),
       });
-      // Then: Verify the expected result in the assertions below.
+      // Then: An independent listener sees the new answer, while the stopped listener keeps its two results and receives no errors.
       await vi.waitFor(() => expect(observed).toBe(true));
       expect(snapshots).toHaveLength(count);
       expect(snapshots.at(-1)?.records).toHaveLength(2);

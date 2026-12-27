@@ -16,6 +16,8 @@ import {
 import { downloadDeckCards } from "./utils/ui-helpers";
 import type { Page } from "@playwright/test";
 
+// @document e2e/deck-import Deck Import E2E | Check CSV and example imports, previews, failures, retries and the availability of saved cards.
+// @case DECK-IMPORT-21 deck-import 7 batch normal empty
 test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous browser after reload", async ({
   fixture,
   page,
@@ -83,6 +85,7 @@ test.describe("import-sample", () => {
   const confirmSample = (page: Page) =>
     page.getByRole("button", { name: `Add ${sampleCards.length} cards`, exact: true }).click();
 
+  // @case DECK-IMPORT-10 deck-import 6 batch normal empty
   test("DECK-IMPORT-10 A fresh anonymous session keeps the imported Sample deck local", async ({ fixture, page }) => {
     await test.step("Given: A fresh browser without an authenticated account", async () => {
       await fixture.apply(page, { auth: false });
@@ -130,6 +133,7 @@ test.describe("import-sample", () => {
     });
   });
 
+  // @case DECK-IMPORT-08 deck-import 4 batch normal empty
   test("DECK-IMPORT-08 A local Sample deck preserves every card and can be studied after reload", async ({
     fixture,
     page,
@@ -190,6 +194,7 @@ test.describe("import-sample", () => {
     });
   });
 
+  // @case DECK-IMPORT-09 deck-import 5 batch normal empty
   test("DECK-IMPORT-09 A linked account syncs every Sample deck card without duplicates", async ({ fixture, page }) => {
     const { uid } = await test.step("Given: A linked account ready to import the Sample deck", async () => {
       const { uid } = fixture.user();
@@ -262,6 +267,7 @@ test.describe("import", () => {
       `"front ${namespace} two","back ${namespace} two","","${namespace}-key-2"`,
     ]);
 
+  // @case DECK-IMPORT-03 deck-import 1 batch normal empty
   test("DECK-IMPORT-03 A remote CSV import survives reload", async ({ fixture, page, namespace }) => {
     const { uid, csvNamespace, file } =
       await test.step("Given: A linked account with a valid CSV ready to import", async () => {
@@ -307,6 +313,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-04 deck-import 2 batch normal empty
   test("DECK-IMPORT-04 A local-only CSV import survives reload and can be studied", async ({
     fixture,
     page,
@@ -365,6 +372,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-07 deck-import 3 batch normal sample-bootstrap
   test("DECK-IMPORT-07 Sample Deck is initialized once", async ({ fixture, page }) => {
     const { sampleDeckId, initialSample } =
       await test.step("Given: Sample Deck initialization is enabled with its initial cards loaded", async () => {
@@ -392,6 +400,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-05 deck-import 8 batch error empty
   test("DECK-IMPORT-05 A rejected queued import rolls back without automatic replay", async ({
     browserErrors,
     fixture,

@@ -14,6 +14,8 @@ import { setCachedCardFsrs } from "./utils/corrupt-card-cache";
 import { allowOfflineDiagnostics } from "./utils/offline";
 import { readProgress, readSession } from "./utils/study-helpers";
 
+// @document e2e/persistence Persistence E2E | Check reloads, offline edits and eventual synchronization between independent browsers. [FIRESTORE-RULES-STUDY-SESSION-02](../integration/firestore/rules-study-session.md#firestore-rules-study-session-02) [FIRESTORE-RULES-DECK-01](../integration/firestore/rules-deck.md#firestore-rules-deck-01) [FIRESTORE-RULES-CARD-01](../integration/firestore/rules-card.md#firestore-rules-card-01) [STUDY-SESSION-07](./study-session.md#study-session-07) [STUDY-SESSION-12](./study-session.md#study-session-12) [AGENTS](./AGENTS.md#保存先の用語) [FIRESTORE-INCREMENTAL-SYNC-02](../integration/firestore/incremental-sync.md#firestore-incremental-sync-02) [FIRESTORE-CARD-07](../integration/firestore/card.md#firestore-card-07) [FIRESTORE-DECK-04](../integration/firestore/deck.md#firestore-deck-04)
+// @case PERSISTENCE-05 persistence 3 batch normal local-deck-with-cards
 test("PERSISTENCE-05 retains one anonymously created Card after an offline reload", async ({
   baseURL,
   browserErrors,
@@ -64,6 +66,7 @@ test("PERSISTENCE-05 retains one anonymously created Card after an offline reloa
   });
 });
 
+// @case PERSISTENCE-13 persistence 4 batch normal local-deck-with-cards
 test("PERSISTENCE-13 retains an anonymous CSV import after an offline reload without changing existing Cards", async ({
   baseURL,
   browserErrors,
@@ -124,6 +127,7 @@ test("PERSISTENCE-13 retains an anonymous CSV import after an offline reload wit
   });
 });
 
+// @case PERSISTENCE-12 persistence 11 batch normal local-deck-with-cards
 test("PERSISTENCE-12 retains an anonymous offline Card deletion after reload and preserves the other Card", async ({
   baseURL,
   browserErrors,
@@ -169,6 +173,7 @@ test("PERSISTENCE-12 retains an anonymous offline Card deletion after reload and
   });
 });
 
+// @case PERSISTENCE-06 persistence 9 batch normal google-study-session-middle
 test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes its next Card in another browser", async ({
   baseURL,
   browser,
@@ -184,6 +189,13 @@ test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes it
       const session = fixture.session();
       const currentCard = fixture.card("card-2");
       const nextCard = fixture.card("card-3");
+      // The offline exit returns to Home, whose header assets must be available on the first client.
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+      const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+      await page.reload();
+      await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+      await stopServingWorker();
       await page.goto(`/deck/${deck.id}/study`);
       await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
       const otherContext = await browser.newContext();
@@ -239,6 +251,7 @@ test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes it
   }
 });
 
+// @case PERSISTENCE-03 persistence 6 write normal remote-deck-with-cards
 test("PERSISTENCE-03 reflects a remote Card edit in another open client without reload", async ({
   baseURL,
   browser,
@@ -297,6 +310,7 @@ test("PERSISTENCE-03 reflects a remote Card edit in another open client without 
   }
 });
 
+// @case PERSISTENCE-19 persistence 7 write normal remote-deck-with-cards
 test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves a different field", async ({
   baseURL,
   browser,
@@ -358,6 +372,7 @@ test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves 
   }
 });
 
+// @case PERSISTENCE-01 persistence 1 read normal two-users
 test("PERSISTENCE-01 keeps remote Decks and Cards isolated by UID across reloads", async ({
   baseURL,
   browser,
@@ -416,6 +431,7 @@ test("PERSISTENCE-01 keeps remote Decks and Cards isolated by UID across reloads
   });
 });
 
+// @case PERSISTENCE-02 persistence 5 batch normal remote-deck-with-cards
 test("PERSISTENCE-02 syncs an offline cached Card edit after reconnecting", async ({
   baseURL,
   browser,
@@ -514,6 +530,7 @@ test("PERSISTENCE-02 syncs an offline cached Card edit after reconnecting", asyn
   });
 });
 
+// @case PERSISTENCE-04 persistence 8 batch normal local-deck-with-cards
 test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async ({ fixture, page, namespace }) => {
   const { updatedName, updatedFrontText, deck, card } =
     await test.step("Given: An anonymous deck and card ready for local edits", async () => {
@@ -561,6 +578,7 @@ test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async
   });
 });
 
+// @case PERSISTENCE-18 persistence 12 read error empty
 test("PERSISTENCE-18 tells an anonymous second tab that it cannot save", async ({ fixture, page, context }) => {
   const secondTab = await test.step("Given: An anonymous tab shows the deck list", async () => {
     await fixture.apply(page);
@@ -604,6 +622,7 @@ async function openStorageMaintenance(page: import("@playwright/test").Page) {
   });
 }
 
+// @case PERSISTENCE-07 persistence 13 batch error remote-deck-with-cards
 test("PERSISTENCE-07 reloads server data after the SDK cache and Card replica are evicted", async ({
   fixture,
   page,
@@ -626,6 +645,7 @@ test("PERSISTENCE-07 reloads server data after the SDK cache and Card replica ar
   });
 });
 
+// @case PERSISTENCE-08 persistence 2 read normal google-study-session-middle
 test("PERSISTENCE-08 restores study progress from the SDK cache offline", async ({ fixture, page, browserErrors }) => {
   const { session, currentCard } =
     await test.step("Given: The current study card is cached before Firestore becomes unreachable", async () => {
@@ -651,6 +671,7 @@ test("PERSISTENCE-08 restores study progress from the SDK cache offline", async 
   });
 });
 
+// @case PERSISTENCE-09 persistence 10 batch normal remote-deck-with-cards
 test("PERSISTENCE-09 receives remote edits and tombstones after reopening", async ({ fixture, page }) => {
   const { deck, edited, deleted, unchanged } =
     await test.step("Given: A remote deck with all cards loaded before closing the application", async () => {
@@ -706,6 +727,8 @@ test("PERSISTENCE-09 receives remote edits and tombstones after reopening", asyn
 });
 
 for (const allInvalid of [false, true]) {
+  // @case PERSISTENCE-10 persistence 14 batch error local-deck-with-cards
+  // @case PERSISTENCE-17 persistence 15 batch error local-deck-with-cards
   test(`${allInvalid ? "PERSISTENCE-17" : "PERSISTENCE-10"} starts after reopening ${allInvalid ? "all" : "one"} malformed local Cards`, async ({
     fixture,
     page,

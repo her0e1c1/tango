@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { test, expect, open, readEvents, callScenario } from "./fixtures";
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-01 study-session 1 interaction normal
+// @case PLAYWRIGHT-STUDY-CONTROLS-03 study-session 3 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-01 PLAYWRIGHT-STUDY-CONTROLS-03 plays the fourth card and supports Enter playback", async ({
   page,
 }) => {
@@ -20,6 +22,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-01 PLAYWRIGHT-STUDY-CONTROLS-03 plays the fourth
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-02 study-session 2 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-02 skips without a recall grade", async ({ page }) => {
   await test.step("Given: a ready session and Skip control", async () => {
     await open(page, "study", "skip");
@@ -35,6 +38,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-02 skips without a recall grade", async ({ page 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-04 study-session 4 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-04 keeps slider, progress and card aligned", async ({ page }) => {
   await test.step("Given: the first of five cards", async () => {
     await open(page, "study", "session");
@@ -50,6 +54,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-04 keeps slider, progress and card aligned", asy
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-05 study-session 5 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-05 omits disabled directions from Tab navigation", async ({ page }) => {
   await test.step("Given: disabled left action", async () => {
     await open(page, "study", "disabled");
@@ -66,6 +71,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-05 omits disabled directions from Tab navigation
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-06 study-session 6 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-06 runs the configured direction once with Enter", async ({ page }) => {
   await test.step("Given: left is Skip and focused", async () => {
     await open(page, "study", "direction");
@@ -90,6 +96,9 @@ for (const [variant, modalId, notificationId] of [
   ],
   ["widget-default", "PLAYWRIGHT-CARD-PLAYER-49", "PLAYWRIGHT-CARD-PLAYER-50"],
 ] as const) {
+  // @case PLAYWRIGHT-STUDY-CONTROLS-07 study-session 7 interaction normal
+  // @case PLAYWRIGHT-STUDY-CONTROLS-08 study-session 8 interaction normal
+  // @case PLAYWRIGHT-CARD-PLAYER-49 deck-view 49 interaction normal
   test(`${modalId} contains help focus and returns it on Escape ${variant}`, async ({ page }) => {
     await test.step("Given: help is closed and a Good action is configured", async () => {
       await open(page, "study", variant);
@@ -117,6 +126,9 @@ for (const [variant, modalId, notificationId] of [
       await expect(page.getByRole("button", { name: "Open study help" })).toBeFocused();
     });
   });
+  // @case PLAYWRIGHT-STUDY-CONTROLS-09 study-session 9 interaction normal
+  // @case PLAYWRIGHT-STUDY-CONTROLS-10 study-session 10 interaction normal
+  // @case PLAYWRIGHT-CARD-PLAYER-50 deck-view 50 interaction normal
   test(`${notificationId} preserves modal focus through background notification changes ${variant}`, async ({
     page,
   }) => {
@@ -144,6 +156,8 @@ for (const [variant, modalId, notificationId] of [
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-01 study-session 11 interaction normal
+// @case PLAYWRIGHT-STUDY-SESSION-02 study-session 12 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-01 PLAYWRIGHT-STUDY-SESSION-02 reveals and rates the first card, then completes the last", async ({
   page,
 }) => {
@@ -196,6 +210,8 @@ for (const [language, showAnswer, answer] of [
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-59 study-session 75 interaction normal
+// @title Reveal the answer with a visible front control
 test("PLAYWRIGHT-STUDY-SESSION-59 offers Show answer only outside view mode and beside another dock control", async ({
   page,
 }) => {
@@ -234,6 +250,7 @@ test("PLAYWRIGHT-STUDY-SESSION-59 offers Show answer only outside view mode and 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-03 study-session 13 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without completing", async ({ page }) => {
   await test.step("Given: answer saving fails", async () => {
     await open(page, "study", "failure");
@@ -248,6 +265,7 @@ test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without complet
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-04 study-session 14 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-04 updates direction names without moving focus or answering", async ({ page }) => {
   await test.step("Given: four default rating controls", async () => {
     await open(page, "study", "session");
@@ -291,6 +309,8 @@ for (const [id, variant] of [
   ["PLAYWRIGHT-STUDY-SESSION-START-03", "start-retry"],
   ["PLAYWRIGHT-STUDY-SESSION-START-02", "no-matches"],
 ] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-01 study-session-start 1 interaction normal
+  // @case PLAYWRIGHT-STUDY-SESSION-START-03 study-session-start 3 interaction error
   test(`${id} handles ${variant}`, async ({ page }) => {
     await test.step("Given: selected deck and configured start result", async () => {
       await open(page, "study", variant);
@@ -319,6 +339,8 @@ for (const [id, variant] of [
 }
 
 for (const controls of ["off", "on"]) {
+  // @case PLAYWRIGHT-STUDY-SESSION-40 study-session 50 interaction normal
+  // @title Ignore modified right and accept ordinary right once
   test(`PLAYWRIGHT-STUDY-SESSION-40 ignores modified ArrowRight then rates normally with controls ${controls}`, async ({
     page,
   }) => {
@@ -376,6 +398,7 @@ for (const controls of ["off", "on"]) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-42 study-session 58 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it within two seconds", async ({
   page,
 }) => {
@@ -411,6 +434,7 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-43 study-session 59 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the next card front", async ({ page }) => {
   await test.step("Given: first of three unrated cards with direction buttons, Skip, and no answer overlays", async () => {
     await open(page, "study", "pilot", { controls: "on", skip: "on" });
@@ -442,6 +466,7 @@ test("PLAYWRIGHT-STUDY-SESSION-43 rates Good from the answer and advances to the
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-44 study-session 60 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-44 ignores taps beside the answer dock instead of running answer overlays", async ({
   page,
 }) => {
@@ -465,6 +490,7 @@ test("PLAYWRIGHT-STUDY-SESSION-44 ignores taps beside the answer dock instead of
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-16 study-session-start 16 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-16 updates the open start screen across the public review minute", async ({
   page,
 }) => {
@@ -516,6 +542,7 @@ async function expectIntervals(page: Page, intervals: readonly string[]) {
   }
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-45 study-session 61 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-45 shows each rating's interval and saves the previewed review interval", async ({
   page,
 }) => {
@@ -549,6 +576,8 @@ test("PLAYWRIGHT-STUDY-SESSION-45 shows each rating's interval and saves the pre
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-46 study-session 62 render normal
+// @when Display the study session view.
 test("PLAYWRIGHT-STUDY-SESSION-46 shows no interval for directions that do not rate", async ({ page }) => {
   await test.step("Given: the schedule is on and only right rates a card", async () => {
     await open(page, "study", "intervals", { directions: "mixed" });
@@ -570,6 +599,8 @@ test("PLAYWRIGHT-STUDY-SESSION-46 shows no interval for directions that do not r
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-47 study-session 63 render normal
+// @when Display the study session view.
 test("PLAYWRIGHT-STUDY-SESSION-47 shows no interval when the session ignores the review schedule", async ({ page }) => {
   await test.step("Given: the schedule is off with the default rating directions", async () => {
     await open(page, "study", "session");
@@ -588,6 +619,8 @@ for (const viewport of [
   { width: 320, height: 568 },
   { width: 812, height: 375 },
 ]) {
+  // @case PLAYWRIGHT-STUDY-SESSION-49 study-session 65 render normal
+  // @title Keep grades, intervals and answers visible on narrow screens
   test(`PLAYWRIGHT-STUDY-SESSION-49 fits the rating intervals beside a visible answer at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
@@ -628,6 +661,7 @@ for (const viewport of [
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-50 study-session 66 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals when the shown card was rated on a later UTC day", async ({
   page,
 }) => {
@@ -653,6 +687,7 @@ async function completeTwoCardSession(page: Page, variant: string) {
   await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeFocused();
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-52 study-session 68 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-52 shows what remains and opens Study Start for the same deck by keyboard", async ({
   page,
 }) => {
@@ -676,6 +711,8 @@ test("PLAYWRIGHT-STUDY-SESSION-52 shows what remains and opens Study Start for t
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-53 study-session 69 interaction normal
+// @related [PLAYWRIGHT-STUDY-SESSION-52](#playwright-study-session-52)
 test("PLAYWRIGHT-STUDY-SESSION-53 updates the remaining counts when a card becomes due on the open screen", async ({
   page,
 }) => {
@@ -692,6 +729,7 @@ test("PLAYWRIGHT-STUDY-SESSION-53 updates the remaining counts when a card becom
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-54 study-session 70 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-54 says nothing remains and offers only the way back", async ({ page }) => {
   await test.step("Given: the schedule is on and the session studied every card in the deck", async () => {
     await completeTwoCardSession(page, "next-done");
@@ -712,6 +750,7 @@ test("PLAYWRIGHT-STUDY-SESSION-54 says nothing remains and offers only the way b
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-55 study-session 71 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-55 offers Study Start without counts when the schedule is off", async ({ page }) => {
   await test.step("Given: the schedule is off and the session studied both cards", async () => {
     await completeTwoCardSession(page, "next-unscheduled");

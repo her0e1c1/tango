@@ -45,6 +45,7 @@ for (const language of ["en", "ja"])
         });
       }
 
+// @case PLAYWRIGHT-CARD-VIEW-06 card-view 6 render normal
 test("PLAYWRIGHT-CARD-VIEW-06 an unrated card shows no invented numeric memory state", async ({ page }) => {
   await test.step("Given: an unrated anonymously owned card", async () => {
     await open(page, "browse", "list", { page: "card" });
@@ -61,6 +62,8 @@ test("PLAYWRIGHT-CARD-VIEW-06 an unrated card shows no invented numeric memory s
 });
 
 for (const operation of ["switch", "return", "midnight"]) {
+  // @case PLAYWRIGHT-CARD-VIEW-07 card-view 7 interaction normal
+  // @title Refresh memory estimates on card changes, reopening and UTC rollover
   test(`PLAYWRIGHT-CARD-VIEW-07 refreshes the reference time after ${operation}`, async ({ page }) => {
     await test.step("Given: a rated card displayed before UTC midnight", async () => {
       await page.clock.install({ time: Date.UTC(2026, 6, 1, 23, 59, 59) });
@@ -86,6 +89,8 @@ for (const operation of ["switch", "return", "midnight"]) {
 }
 
 for (const count of [1, 2]) {
+  // @case PLAYWRIGHT-CARD-VIEW-11 card-view 11 render error
+  // @title Distinguish unreadable memory from an unrated card
   test(`PLAYWRIGHT-CARD-VIEW-11 unreadable memory is unavailable rather than unrated count=${count}`, async ({
     page,
   }) => {
@@ -104,6 +109,8 @@ for (const count of [1, 2]) {
 }
 
 for (const variant of ["memory-short", "memory-long"]) {
+  // @case PLAYWRIGHT-CARD-VIEW-08 card-view 8 interaction normal
+  // @title Show rated memory at the current time and switch chart ranges
   test(`PLAYWRIGHT-CARD-VIEW-08 elapsed hours reduce recall without changing saved review metadata for ${variant}`, async ({
     page,
   }) => {

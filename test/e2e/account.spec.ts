@@ -58,6 +58,8 @@ const closeGooglePopup = async (page: Page) => {
   await popup.close();
 };
 
+// @document e2e/account Account E2E | Check Google linking, cancellation, sign-out and account isolation while keeping the correct decks and study progress.
+// @case ACCOUNT-08 account 5 batch normal study-session-start-local
 test("ACCOUNT-08 retains anonymous learning results after Google linking and synchronization", async ({
   baseURL,
   browser,
@@ -121,6 +123,7 @@ test("ACCOUNT-08 retains anonymous learning results after Google linking and syn
   }
 });
 
+// @case ACCOUNT-10 account 6 batch normal study-session-start-local
 test("ACCOUNT-10 shows only the existing Google account's data when anonymous linking switches identity", async ({
   browserErrors,
   fixture,
@@ -207,6 +210,7 @@ test("ACCOUNT-10 shows only the existing Google account's data when anonymous li
   });
 });
 
+// @case ACCOUNT-11 account 7 batch normal study-session-start-local
 test("ACCOUNT-11 keeps anonymous Cards available after cancelling Google sign-in", async ({ fixture, page }) => {
   const local =
     await test.step("Given: An anonymous account owns a Deck and Cards before starting Google sign-in", async () => {
@@ -231,6 +235,7 @@ test("ACCOUNT-11 keeps anonymous Cards available after cancelling Google sign-in
   });
 });
 
+// @case ACCOUNT-12 account 13 batch error study-session-start-local
 test("ACCOUNT-12 keeps anonymous Cards available when Google sign-in fails", async ({
   browserErrors,
   context,
@@ -261,6 +266,7 @@ test("ACCOUNT-12 keeps anonymous Cards available when Google sign-in fails", asy
   });
 });
 
+// @case ACCOUNT-15 account 14 batch error google-study-session-middle
 test("ACCOUNT-15 refuses sign-out while an offline answer is pending and advises synchronization", async ({
   baseURL,
   browserErrors,
@@ -306,6 +312,7 @@ test("ACCOUNT-15 refuses sign-out while an offline answer is pending and advises
   });
 });
 
+// @case ACCOUNT-16 account 9 batch normal google-study-session-middle
 test("ACCOUNT-16 hides the old account's data throughout a delayed sign-out transition", async ({ fixture, page }) => {
   const deck = await test.step("Given: A synchronized Google account can view its Deck and Cards", async () => {
     await fixture.apply(page);
@@ -344,6 +351,7 @@ test("ACCOUNT-16 hides the old account's data throughout a delayed sign-out tran
   }
 });
 
+// @case ACCOUNT-17 account 15 batch error google-study-session-middle
 test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures after identity changes or cleanup", async ({
   baseURL,
   browser,
@@ -427,6 +435,7 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
   }
 });
 
+// @case ACCOUNT-01 account 1 batch normal study-session-start-local
 test("ACCOUNT-01 Google linking retains the anonymous UID and announces the linked identity", async ({
   fixture,
   page,
@@ -450,6 +459,7 @@ test("ACCOUNT-01 Google linking retains the anonymous UID and announces the link
   });
 });
 
+// @case ACCOUNT-18 account 10 write normal empty
 test("ACCOUNT-18 Closing the Google popup ends sign-in silently and a retry succeeds", async ({
   fixture,
   page,
@@ -482,6 +492,7 @@ test("ACCOUNT-18 Closing the Google popup ends sign-in silently and a retry succ
   });
 });
 
+// @case ACCOUNT-02 account 12 write error empty
 test("ACCOUNT-02 A failed Google sign-in can be retried successfully", async ({
   browserErrors,
   context,
@@ -512,6 +523,7 @@ test("ACCOUNT-02 A failed Google sign-in can be retried successfully", async ({
   });
 });
 
+// @case ACCOUNT-03 account 2 batch normal google-study-session-middle
 test("ACCOUNT-03 Sign-out announces a new anonymous identity", async ({ fixture, page }) => {
   const originalUid = await test.step("Given: A linked account can sign out", async () => {
     const { uid } = fixture.user();
@@ -535,6 +547,7 @@ test("ACCOUNT-03 Sign-out announces a new anonymous identity", async ({ fixture,
   });
 });
 
+// @case ACCOUNT-04 account 11 read error empty
 test("ACCOUNT-04 Authentication initialization recovers after Reload", async ({ browserErrors, fixture, page }) => {
   await test.step("Given: Authentication initialization has failed and offers Reload", async () => {
     browserErrors.allow(/console error: .*E2E_AUTH_BOOTSTRAP_FAILURE/u);
@@ -562,6 +575,7 @@ test("ACCOUNT-04 Authentication initialization recovers after Reload", async ({ 
   });
 });
 
+// @case ACCOUNT-06 account 3 batch normal study-session-start-local
 test("ACCOUNT-06 Google linking preserves Decks and Cards after reload and synchronization", async ({
   fixture,
   page,
@@ -620,6 +634,7 @@ test("ACCOUNT-06 Google linking preserves Decks and Cards after reload and synch
   });
 });
 
+// @case ACCOUNT-07 account 4 batch normal study-session-start-local
 test("ACCOUNT-07 Google linking preserves the current study card and resume position", async ({
   fixture,
   page,
@@ -668,6 +683,7 @@ test("ACCOUNT-07 Google linking preserves the current study card and resume posi
   });
 });
 
+// @case ACCOUNT-14 account 8 batch normal google-study-session-middle
 test("ACCOUNT-14 Sign-out isolates the previous account's Decks, Cards, and study session", async ({
   fixture,
   page,

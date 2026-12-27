@@ -1,16 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { deleteApp, getApp } from "firebase/app";
 import { Timestamp, type QuerySnapshot } from "firebase/firestore";
-import {
-  createCard,
-  editCard,
-  deleteCard,
-  subscribeCards,
-  getCards,
-  findCardById,
-  clearRemoteCards,
-} from "@/entities/card";
-import { setRemoteDecks } from "@/entities/deck/model/store";
+import { createCard, editCard, deleteCard, subscribeCards } from "../api/firestore";
+import { getCards, findCardById, clearRemoteCards } from "./store";
+import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { createCard as cardFixture, createDeck } from "@/test/factories";
 import type { RemoteCard } from "./types";
 
@@ -43,7 +36,7 @@ vi.mock("@/shared/firebase", async () => {
 afterAll(() => deleteApp(getApp("unit-card-store")));
 beforeEach(() => {
   clearRemoteCards();
-  setRemoteDecks([createDeck({ id: "deck", uid: "uid" })]);
+  replaceRemoteDecks([createDeck({ id: "deck", uid: "uid" })]);
 });
 const cardA = cardFixture({
   id: "a",
@@ -86,6 +79,12 @@ async function receive(cards: RemoteCard[], ready: ReturnType<typeof vi.fn>) {
 }
 
 describe("Card Store contracts", () => {
+  // @case UNIT-STORE-CARD-01 card 1 state-change normal
+  // | Prior cards | New result |
+  // | --- | --- |
+  // | None | A, B |
+  // | A with old front, B | A with new front, C |
+  // | A, B | None |
   it.each([
     { previous: [], incoming: [cardA, cardB] },
     {
@@ -107,6 +106,7 @@ describe("Card Store contracts", () => {
     }
   );
 
+  // @case UNIT-STORE-CARD-02 card 2 scope-reset normal
   it.each([{ cards: [] }, { cards: [cardA, cardB] }])(
     "UNIT-STORE-CARD-02 clears populated and empty received Card lists",
     async ({ cards }) => {
@@ -123,6 +123,7 @@ describe("Card Store contracts", () => {
     }
   );
 
+  // @case UNIT-STORE-CARD-04 card 4 state-change normal
   it("UNIT-STORE-CARD-04 waits for creation notification and preserves another Card", async () => {
     // Given: Only B has been received, with customized question, answer, and tags.
     const observer = await start();
@@ -137,6 +138,7 @@ describe("Card Store contracts", () => {
     expect(getCards()).toEqual([cardA, cardB]);
   });
 
+  // @case UNIT-STORE-CARD-05 card 5 state-change error
   it("UNIT-STORE-CARD-05 preserves received Cards after a subscription failure", async () => {
     // Given: A and B have distinct customized content and tags.
     const observer = await start();
@@ -151,6 +153,7 @@ describe("Card Store contracts", () => {
     expect(observer.ready).not.toHaveBeenCalled();
   });
 
+  // @case UNIT-STORE-CARD-06 card 6 state-change normal
   it("UNIT-STORE-CARD-06 replaces edited Card content only after its notification", async () => {
     // Given: A and B have been received with distinct non-default content and tags.
     const observer = await start();
@@ -166,6 +169,7 @@ describe("Card Store contracts", () => {
     expect(getCards()).toEqual([changed, cardB]);
   });
 
+  // @case UNIT-STORE-CARD-07 card 7 state-change normal
   it("UNIT-STORE-CARD-07 removes a deleted Card after its tombstone notification", async () => {
     // Given: A and B have distinct content and both belong to the visible Deck.
     const observer = await start();

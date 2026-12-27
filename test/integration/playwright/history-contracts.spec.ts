@@ -49,6 +49,8 @@ async function expectCounts(page: Page, started: number, completed: number) {
 }
 
 for (const anonymous of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-12 study-history 13 render normal
+  // @title Distinguish cached results from complete history
   test(`PLAYWRIGHT-STUDY-HISTORY-12 cached history has the correct storage notice for anonymous=${String(anonymous)}`, async ({
     page,
   }) => {
@@ -77,6 +79,8 @@ for (const anonymous of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-HISTORY-13 study-history 16 interaction normal
+// @title Include both calendar dates and the selected deck
 test("PLAYWRIGHT-STUDY-HISTORY-13 includes both local calendar dates across day, month, and year boundaries", async ({
   page,
 }) => {
@@ -151,6 +155,8 @@ test.describe("Santiago daylight-saving calendar dates", () => {
 });
 
 for (const condition of ["Deck", "account", "period"] as const) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-14 study-history 17 interaction normal
+  // @title Discard late history results after a filter change
   test(`PLAYWRIGHT-STUDY-HISTORY-14 ignores results from the previous ${condition} after a filter change`, async ({
     page,
   }) => {
@@ -183,11 +189,14 @@ for (const condition of ["Deck", "account", "period"] as const) {
 }
 
 for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-15 study-history 18 interaction normal
+  // @title Refresh relative periods at midnight
   test(`PLAYWRIGHT-STUDY-HISTORY-15 midnight updates relative periods while preserving explicit dates custom=${String(custom)}`, async ({
     page,
   }) => {
     await test.step("Given: The history range is displayed immediately before local midnight", async () => {
-      await page.clock.install({ time: new Date(Date.UTC(2026, 6, 1, 23, 59, 59)) });
+      await page.clock.install({ time: referenceTime });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 23, 59, 59));
       await open(page, "history-contracts", "rollover", {
         query: custom ? "start=2026-06-25&end=2026-07-01" : "days=7",
       });
@@ -206,6 +215,7 @@ for (const custom of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-HISTORY-16 study-history 19 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-16 shows one completed run consistently across thirty daily counts", async ({
   page,
 }) => {
@@ -236,6 +246,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-16 shows one completed run consistently across th
   });
 });
 
+// @case PLAYWRIGHT-STUDY-HISTORY-17 study-history 20 render normal
 test("PLAYWRIGHT-STUDY-HISTORY-17 excludes abandoned study and deleted Decks from completion counts", async ({
   page,
 }) => {
@@ -258,6 +269,8 @@ test("PLAYWRIGHT-STUDY-HISTORY-17 excludes abandoned study and deleted Decks fro
 });
 
 for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-18 study-history 21 interaction error
+  // @title Retry failures without partial totals
   test(`PLAYWRIGHT-STUDY-HISTORY-18 retries a partial failure without displaying a partial aggregate custom=${String(custom)}`, async ({
     page,
   }) => {
@@ -296,6 +309,8 @@ for (const invalid of [
   },
   { name: "future end", start: "2026-07-01", end: "2026-07-02", message: "End date must be today or earlier." },
 ]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-19 study-history 22 interaction error
+  // @title Keep the current period after an invalid date
   test(`PLAYWRIGHT-STUDY-HISTORY-19 retains the active range after ${invalid.name} is submitted`, async ({ page }) => {
     await test.step("Given: A valid period and its completed history are displayed", async () => {
       await start(page, "completed", { query: "days=7" });
@@ -333,6 +348,8 @@ for (const query of [
   "start=2026-07-01&end=2026-06-30",
   "start=2026-07-01&end=2026-07-02",
 ]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-20 study-history 23 interaction error
+  // @title Recover from an invalid URL period
   test(`PLAYWRIGHT-STUDY-HISTORY-20 recovers from invalid URL range ${query}`, async ({ page }) => {
     await test.step("Given: The history URL specifies an invalid date range", () =>
       start(page, "completed", { query }));

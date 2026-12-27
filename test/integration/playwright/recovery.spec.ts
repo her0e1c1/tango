@@ -11,6 +11,10 @@ function expectStartupError(errors: string[], reason: string) {
 }
 
 for (const locale of ["en-US", "ja-JP"]) {
+  // @case PLAYWRIGHT-APPLICATION-05 application 5 render error
+  // @title Show startup recovery in English before saved language is available
+  // @case PLAYWRIGHT-APPLICATION-03 application 3 interaction error
+  // @title Explain manual cleanup and data loss after startup failure
   test(`PLAYWRIGHT-APPLICATION-05 PLAYWRIGHT-APPLICATION-03 startup failures offer English recovery before preferences load in ${locale}`, async ({
     page,
     browserErrors,
@@ -55,6 +59,9 @@ for (const [id, result] of [
   ["PLAYWRIGHT-APPLICATION-07", "deletion failure"],
   ["PLAYWRIGHT-APPLICATION-08", "loading failure"],
 ] as const) {
+  // @case PLAYWRIGHT-APPLICATION-04 application 4 interaction error
+  // @case PLAYWRIGHT-APPLICATION-07 application 7 interaction error
+  // @case PLAYWRIGHT-APPLICATION-08 application 8 interaction error
   test(`${id} local data reset and startup: ${result}`, async ({ page, browserErrors }) => {
     const loading = Promise.withResolvers<void>();
     await test.step("Given: storage initialization failed and recovery warns about losing unsynced and anonymous data", async () => {
@@ -120,6 +127,8 @@ for (const [id, result] of [
 }
 
 for (const locale of ["ja", "en"]) {
+  // @case PLAYWRIGHT-APPLICATION-09 application 9 interaction error
+  // @title Describe initial authentication failure in the current language
   test(`PLAYWRIGHT-APPLICATION-09 initial authentication failure uses the selected language ${locale}`, async ({
     page,
   }) => {
@@ -156,6 +165,8 @@ for (const locale of ["ja", "en"]) {
   });
 }
 for (const reason of ["render", "route", "authentication"]) {
+  // @case PLAYWRIGHT-APPLICATION-01 application 1 interaction error
+  // @title Report the original error in the current language
   test(`PLAYWRIGHT-APPLICATION-01 Japanese recovery after a ${reason} failure`, async ({ page, browserErrors }) => {
     await test.step("Given: Settings is open in Japanese", async () => {
       await open(page, "recovery", "settings", { locale: "ja" });

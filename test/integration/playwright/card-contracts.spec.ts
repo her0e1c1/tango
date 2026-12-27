@@ -11,6 +11,8 @@ const fill = async (page: Page, front: string, back: string) => {
 };
 
 for (const destination of ["/", "/card/form-candidate/edit"]) {
+  // @case PLAYWRIGHT-CARD-EDIT-10 card-edit 31 interaction normal
+  // @title Keep the current route when a save completes after navigation
   test(`PLAYWRIGHT-CARD-EDIT-10 an old edit announces completion without leaving ${destination}`, async ({ page }) => {
     await test.step("Given: a linked account is saving an edited card with a delayed response", async () => {
       await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
@@ -39,6 +41,7 @@ for (const destination of ["/", "/card/form-candidate/edit"]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-12 card-edit 33 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-12 a removed deck discards the old save notification and releases later work", async ({
   page,
 }) => {
@@ -62,6 +65,8 @@ test("PLAYWRIGHT-CARD-EDIT-12 a removed deck discards the old save notification 
 });
 
 for (const change of ["dismiss", "replace"]) {
+  // @case PLAYWRIGHT-CARD-EDIT-14 card-edit 35 interaction normal
+  // @title Preserve the unsaved changes dialog across notifications
   test(`PLAYWRIGHT-CARD-EDIT-14 keeps the leave dialog interactive when a notification ${change}`, async ({ page }) => {
     await test.step("Given: a dirty editor and a background notification", async () => {
       await launch(page, "edit");
@@ -83,6 +88,7 @@ for (const change of ["dismiss", "replace"]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-15 card-edit 36 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-15 saving an edited card prevents repeated submission and conflicting actions", async ({
   page,
 }) => {
@@ -109,6 +115,7 @@ test("PLAYWRIGHT-CARD-EDIT-15 saving an edited card prevents repeated submission
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-09 card-edit 30 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-09 saves both sides and tags while preserving unrelated cards", async ({ page }) => {
   await test.step("Given: a card with custom tags and another card in the same deck", async () => {
     await launch(page, "edit-contract");
@@ -152,6 +159,8 @@ test("PLAYWRIGHT-CARD-EDIT-09 saves both sides and tags while preserving unrelat
   });
 });
 
+// @document integration/playwright/card-create Card Create Playwright Integration | Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-CARD-CREATE-11 card-create 16 interaction error
 test("PLAYWRIGHT-CARD-CREATE-11 a rejected background creation announces failure on the current screen", async ({
   page,
 }) => {
@@ -174,6 +183,8 @@ test("PLAYWRIGHT-CARD-CREATE-11 a rejected background creation announces failure
 });
 
 for (const empty of [false, true]) {
+  // @case PLAYWRIGHT-CARD-EDIT-05 card-edit 26 interaction normal
+  // @title Apply suggested tags to the draft
   test(`PLAYWRIGHT-CARD-EDIT-05 scopes tag candidates and retains custom tags when other tags are empty=${empty}`, async ({
     page,
   }) => {
@@ -203,6 +214,8 @@ for (const empty of [false, true]) {
 
 for (const tagged of [false, true])
   for (const addTag of [false, true]) {
+    // @case PLAYWRIGHT-CARD-CREATE-12 card-create 17 interaction normal
+    // @title Select existing tags and add new tags
     test(`PLAYWRIGHT-CARD-CREATE-12 creates with deck-scoped tags tagged=${tagged} new=${addTag}`, async ({ page }) => {
       await test.step("Given: a new card and the specified candidate availability", async () => {
         await launch(page, tagged ? "create-mobile" : "create-pending");

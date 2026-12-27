@@ -17,6 +17,8 @@ const csv = (
 ) => ({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 
 for (const account of ["anonymous", "linked"]) {
+  // @document integration/playwright/deck-create Deck Create Playwright Integration | Check creating a deck, validation and navigation after saving. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-DECK-CREATE-05 deck-create 7 interaction normal
   test(`PLAYWRIGHT-DECK-CREATE-05 creates an empty deck and restores its fields for ${account}`, async ({ page }) => {
     await test.step("Given: the account can create a deck with a new name and format", async () => {
       await launch(page, "create", { account });
@@ -46,6 +48,7 @@ for (const account of ["anonymous", "linked"]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-CREATE-06 deck-create 8 interaction error
 test("PLAYWRIGHT-DECK-CREATE-06 retains input after a delayed create rejection without reporting success", async ({
   page,
 }) => {
@@ -73,6 +76,8 @@ test("PLAYWRIGHT-DECK-CREATE-06 retains input after a delayed create rejection w
   });
 });
 
+// @document integration/playwright/deck-edit Deck Edit Playwright Integration | Check editing deck details while retaining unrelated preferences. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-DECK-EDIT-08 deck-edit 11 interaction normal
 test("PLAYWRIGHT-DECK-EDIT-08 saves editable fields while keeping card content and legacy metadata", async ({
   page,
 }) => {
@@ -97,6 +102,7 @@ test("PLAYWRIGHT-DECK-EDIT-08 saves editable fields while keeping card content a
 });
 
 for (const change of ["dismiss", "replace"]) {
+  // @case PLAYWRIGHT-DECK-EDIT-06 deck-edit 9 interaction normal
   test(`PLAYWRIGHT-DECK-EDIT-06 keeps the navigation dialog focused when notifications ${change}`, async ({ page }) => {
     await test.step("Given: an unsaved deck name and a visible background notification", async () => {
       await launch(page, "edit");
@@ -120,6 +126,9 @@ for (const change of ["dismiss", "replace"]) {
 }
 
 for (const action of ["Create deck", "Import decks"]) {
+  // @document integration/playwright/deck-list Deck List Playwright Integration | Check deck actions, counts, study availability, keyboard navigation and recovery. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-DECK-LIST-36 deck-list 38 interaction normal
+  // @title Create or import through an empty list
   test(`PLAYWRIGHT-DECK-LIST-36 empty lists offer ${action} through Add`, async ({ page }) => {
     await test.step("Given: no decks and sample creation disabled", async () => {
       await launch(page, "empty");
@@ -138,6 +147,8 @@ for (const action of ["Create deck", "Import decks"]) {
 }
 
 for (const exit of ["navigation", "account"]) {
+  // @case PLAYWRIGHT-DECK-LIST-46 deck-list 48 interaction normal
+  // @title Ignore late Continue results after navigation or account changes
   test(`PLAYWRIGHT-DECK-LIST-46 delayed Continue cannot leave the current ${exit} destination`, async ({ page }) => {
     await test.step("Given: Continue is waiting for a linked account's saved session", async () => {
       await launch(page, "continue-success", { account: "linked" });
@@ -159,6 +170,8 @@ for (const exit of ["navigation", "account"]) {
 }
 
 for (const variant of ["no-held", "no-matches", "future"]) {
+  // @case PLAYWRIGHT-DECK-LIST-33 deck-list 35 interaction normal
+  // @title Distinguish empty data from synchronization and completion
   test(`PLAYWRIGHT-DECK-LIST-33 distinguishes zero-review reason ${variant} without declaring completion`, async ({
     page,
   }) => {
@@ -191,6 +204,10 @@ for (const variant of ["no-held", "no-matches", "future"]) {
 }
 
 for (const kind of ["disabled", "cards", "filter", "deck"]) {
+  // @case PLAYWRIGHT-DECK-LIST-35 deck-list 37 interaction normal
+  // @title Refresh review counts on state changes and page return
+  // @case PLAYWRIGHT-DECK-LIST-34 deck-list 36 render normal
+  // @title Hide counts while preserving actions with scheduling off
   test(`PLAYWRIGHT-DECK-LIST-35 PLAYWRIGHT-DECK-LIST-34 recomputes review information after ${kind} changes`, async ({
     page,
   }) => {
@@ -219,6 +236,9 @@ for (const kind of ["disabled", "cards", "filter", "deck"]) {
 }
 
 for (const account of ["anonymous", "linked"]) {
+  // @document integration/playwright/deck-import Deck Import Playwright Integration | Check file and example previews, validation, accessible controls, saving and retry. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-DECK-IMPORT-05 deck-import 17 interaction normal
+  // @title Import CSV and example decks with accurate counts
   test(`PLAYWRIGHT-DECK-IMPORT-05 imports CSV fields and exposes the result for ${account}`, async ({ page }) => {
     await test.step("Given: a valid CSV containing Japanese, quotes, a newline, two tags and a literal replacement character", async () => {
       await launch(page, "import", { account });
@@ -248,6 +268,10 @@ for (const account of ["anonymous", "linked"]) {
 }
 
 for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-04 deck-import 16 interaction normal
+  // @title Require confirmation before saving an example
+  // @case PLAYWRIGHT-DECK-IMPORT-06 deck-import 18 interaction normal
+  // @title Treat repeated selections as separate decks
   test(`PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-06 previews and repeatedly imports ${example} as separate decks`, async ({
     page,
   }) => {
@@ -284,6 +308,8 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
 }
 
 for (const invalid of [false, true]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-02 deck-import 14 interaction normal
+  // @title Preserve preview and diagnostics when cancelling file selection
   test(`PLAYWRIGHT-DECK-IMPORT-02 cancelling the file picker preserves ${invalid ? "diagnostics" : "preview"}`, async ({
     page,
   }) => {
@@ -314,6 +340,8 @@ for (const invalid of [false, true]) {
 }
 
 for (const reading of [false, true]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-07 deck-import 19 interaction normal
+  // @title Invalidate a selection when the account changes
   test(`PLAYWRIGHT-DECK-IMPORT-07 account changes discard the old selection while reading=${reading}`, async ({
     page,
   }) => {
@@ -339,6 +367,7 @@ for (const reading of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-IMPORT-09 deck-import 21 interaction error
 test("PLAYWRIGHT-DECK-IMPORT-09 reports logical record numbers and original column values", async ({ page }) => {
   await test.step("Given: multiline CSV with an empty record, a short record and duplicate whitespace fields", async () => {
     await launch(page, "import");
@@ -366,6 +395,8 @@ test("PLAYWRIGHT-DECK-IMPORT-09 reports logical record numbers and original colu
 });
 
 for (const text of ['"unterminated', '"bad"tail,back,,key']) {
+  // @case PLAYWRIGHT-DECK-IMPORT-10 deck-import 22 interaction error
+  // @title Preserve logical record numbers and values in quoting errors
   test(`PLAYWRIGHT-DECK-IMPORT-10 reports an invalid quote in logical record three for ${JSON.stringify(text)}`, async ({
     page,
   }) => {
@@ -385,6 +416,7 @@ for (const text of ['"unterminated', '"bad"tail,back,,key']) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-IMPORT-11 deck-import 23 interaction error
 test("PLAYWRIGHT-DECK-IMPORT-11 treats a whitespace-only file as a whole-file failure", async ({ page }) => {
   await test.step("Given: an import screen with no pending writes", async () => {
     await launch(page, "import");
@@ -402,6 +434,8 @@ test("PLAYWRIGHT-DECK-IMPORT-11 treats a whitespace-only file as a whole-file fa
 });
 
 for (const example of [false, true]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-12 deck-import 24 interaction error
+  // @title Retry the same preview after a failed save
   test(`PLAYWRIGHT-DECK-IMPORT-12 retries a partly saved ${example ? "example" : "CSV"} using the same import identity`, async ({
     page,
   }) => {
@@ -435,6 +469,7 @@ for (const example of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-IMPORT-15 deck-import 27 interaction normal
 test("PLAYWRIGHT-DECK-IMPORT-15 System language changes retain valid unsaved CSV content", async ({ page }) => {
   await test.step("Given: a valid English preview under System language", async () => {
     await launch(page, "import", { language: "system" });
@@ -453,6 +488,7 @@ test("PLAYWRIGHT-DECK-IMPORT-15 System language changes retain valid unsaved CSV
 });
 
 for (const source of ["CSV", "Basic"]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-17 deck-import 29 interaction normal
   test(`PLAYWRIGHT-DECK-IMPORT-17 a pending ${source} import stays locked across departure and reentry without stale navigation`, async ({
     page,
   }) => {
@@ -489,6 +525,10 @@ for (const source of ["CSV", "Basic"]) {
 for (const language of ["en", "ja"])
   for (const dark of [false, true])
     for (const width of [375, 1280]) {
+      // @case PLAYWRIGHT-DECK-LIST-31 deck-list 33 interaction normal
+      // @title Keep all study groups usable across viewports
+      // @case PLAYWRIGHT-DECK-LIST-32 deck-list 34 render normal
+      // @title Sort by study state and review deadline
       test(`PLAYWRIGHT-DECK-LIST-31 PLAYWRIGHT-DECK-LIST-32 groups every deck once with stable order at ${width}px ${language} dark=${dark}`, async ({
         page,
       }) => {
@@ -537,6 +577,7 @@ for (const language of ["en", "ja"])
       });
     }
 
+// @case PLAYWRIGHT-DECK-LIST-28 deck-list 30 interaction normal
 test("PLAYWRIGHT-DECK-LIST-28 totals include active decks exactly once and ignore maximum and shuffle", async ({
   page,
 }) => {
@@ -559,6 +600,8 @@ test("PLAYWRIGHT-DECK-LIST-28 totals include active decks exactly once and ignor
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-29 deck-list 31 interaction normal
+// @title Recompute counts and order when reviews become due
 test("PLAYWRIGHT-DECK-LIST-29 deadline arrival changes the eligible section and preserves study content", async ({
   page,
 }) => {
@@ -591,6 +634,8 @@ test("PLAYWRIGHT-DECK-LIST-29 deadline arrival changes the eligible section and 
 });
 
 for (const unreadable of [false, true]) {
+  // @case PLAYWRIGHT-DECK-LIST-47 deck-list 49 interaction normal
+  // @case PLAYWRIGHT-DECK-LIST-48 deck-list 50 interaction error
   test(`${unreadable ? "PLAYWRIGHT-DECK-LIST-48" : "PLAYWRIGHT-DECK-LIST-47"} resumes the available session despite ${unreadable ? "unreadable history" : "an ended session with a future client clock"}`, async ({
     page,
   }) => {
@@ -610,6 +655,7 @@ for (const unreadable of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-LIST-45 deck-list 47 interaction normal
 test("PLAYWRIGHT-DECK-LIST-45 automatic sample creation survives returning to the list without duplication", async ({
   page,
 }) => {
@@ -636,6 +682,8 @@ test("PLAYWRIGHT-DECK-LIST-45 automatic sample creation survives returning to th
 for (const width of [375, 1280])
   for (const close of ["Escape", "Close menu", "background"]) {
     if (width === 1280 && close !== "Escape") continue;
+    // @case PLAYWRIGHT-DECK-LIST-30 deck-list 32 interaction normal
+    // @title Close the add menu and restore focus
     test(`PLAYWRIGHT-DECK-LIST-30 Add dismisses through ${close} and restores focus at ${width}px`, async ({
       page,
     }) => {
@@ -670,6 +718,7 @@ for (const width of [375, 1280])
     });
   }
 
+// @case PLAYWRIGHT-DECK-LIST-37 deck-list 39 interaction normal
 test("PLAYWRIGHT-DECK-LIST-37 multiple decks resume their independent existing card order and position", async ({
   page,
 }) => {
@@ -700,6 +749,7 @@ test("PLAYWRIGHT-DECK-LIST-37 multiple decks resume their independent existing c
   }
 });
 
+// @case PLAYWRIGHT-DECK-LIST-41 deck-list 43 interaction normal
 test("PLAYWRIGHT-DECK-LIST-41 deleting a deck closes confirmation and ends that deck's visible availability", async ({
   page,
 }) => {
@@ -720,6 +770,7 @@ test("PLAYWRIGHT-DECK-LIST-41 deleting a deck closes confirmation and ends that 
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-42 deck-list 44 interaction error
 test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried for the same deck", async ({ page }) => {
   await test.step("Given: the first delete is rejected and the next explicit request can succeed", async () => {
     await launch(page, "active");
@@ -745,6 +796,8 @@ test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried fo
 });
 
 for (const kind of ["authentication", "permission", "network", "storage", "unknown"]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-16 deck-import 28 interaction error
+  // @title Preserve retry data and notification deadlines during language changes
   test(`PLAYWRIGHT-DECK-IMPORT-16 System language updates safe ${kind} failure without extending its toast`, async ({
     page,
   }) => {
@@ -834,6 +887,8 @@ for (const variant of ["import-all-diagnostics", "import-unknown-diagnostic"]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-IMPORT-08 deck-import 20 interaction error
+// @title Reject invalid UTF-8 and recheck a corrected file of the same name
 test("PLAYWRIGHT-DECK-IMPORT-08 invalid UTF-8 explains recovery in Japanese without retaining an earlier preview", async ({
   page,
 }) => {

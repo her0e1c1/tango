@@ -34,6 +34,8 @@ async function navigate(page: Page, path: string) {
 }
 
 for (const changed of ["cards", "preferences", "time"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-05 study-session-start 5 interaction normal
+  // @title Reevaluate cards, preferences and time at Start
   test(`PLAYWRIGHT-STUDY-SESSION-START-05 selects current ${changed} when Start is activated`, async ({ page }) => {
     await test.step("Given: an open start screen whose candidates change before activation", async () => {
       await open(page, domain, changed === "time" ? "start-expired" : "start");
@@ -56,6 +58,8 @@ for (const changed of ["cards", "preferences", "time"] as const) {
 }
 
 for (const account of ["anonymous", "regular"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-07 study-session-start 7 interaction normal
+  // @title Refresh the count at deadlines and when the page or data changes
   test(`PLAYWRIGHT-STUDY-SESSION-START-07 refreshes deadlines and changed inputs for ${account}`, async ({ page }) => {
     await test.step("Given: a fixed clock and a future review alongside one new Card", async () => {
       await page.clock.install({ time: now });
@@ -98,6 +102,7 @@ for (const account of ["anonymous", "regular"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-08 study-session-start 8 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-08 keeps study and browsing tag filters independent", async ({ page }) => {
   await test.step("Given: study selects A while browsing selects B", async () => {
     await open(page, domain, "start-independent");
@@ -127,6 +132,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-08 keeps study and browsing tag filters ind
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-09 study-session-start 9 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-09 refuses to start the previous account's Deck", async ({ page }) => {
   await test.step("Given: a start screen followed by an account change", async () => {
     await open(page, domain, "start");
@@ -143,6 +149,8 @@ test("PLAYWRIGHT-STUDY-SESSION-START-09 refuses to start the previous account's 
 });
 
 for (const variant of ["start-pending", "start-restart-pending"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-10 study-session-start 10 interaction normal
+  // @title Prevent duplicate starts and restarts during a save
   test(`PLAYWRIGHT-STUDY-SESSION-START-10 locks selection and repeated ${variant}`, async ({ page }) => {
     await test.step("Given: starting saves are held pending", async () => {
       await open(page, domain, variant);
@@ -168,6 +176,7 @@ for (const variant of ["start-pending", "start-restart-pending"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-11 study-session-start 11 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-11 starts a new first Card after Restart", async ({ page }) => {
   await test.step("Given: Restart opens Start for a Deck previously at its third Card", async () => {
     await open(page, domain, "session", { index: "2" });
@@ -184,6 +193,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-11 starts a new first Card after Restart", 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-12 study-session-start 12 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-START-12 retains previous progress after a failed Restart and permits retry", async ({
   page,
 }) => {
@@ -208,6 +218,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-12 retains previous progress after a failed
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-13 study-session-start 13 render error
 test("PLAYWRIGHT-STUDY-SESSION-START-13 explains unreadable saved study data instead of an empty candidate result", async ({
   page,
 }) => {
@@ -225,6 +236,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-13 explains unreadable saved study data ins
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-14 study-session-start 14 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded hidden choices", async ({ page }) => {
   await test.step("Given: twenty tag choices with the target initially collapsed", async () => {
     await open(page, domain, "start-many-tags");
@@ -245,6 +257,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded h
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-15 study-session-start 15 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-15 prevents creating a zero-candidate session", async ({ page }) => {
   await test.step("Given: existing Cards have no matching study tags", async () => {
     await open(page, domain, "start-empty");
@@ -261,6 +274,7 @@ test("PLAYWRIGHT-STUDY-SESSION-START-15 prevents creating a zero-candidate sessi
 });
 
 // Session contracts use the real Page and actions with controlled external save responses.
+// @case PLAYWRIGHT-STUDY-SESSION-10 study-session 20 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-10 confines input and notification focus to Help", async ({ page }) => {
   let before: Snapshot;
   await test.step("Given: Help is open over a dismissible notification", async () => {
@@ -296,6 +310,8 @@ test("PLAYWRIGHT-STUDY-SESSION-10 confines input and notification focus to Help"
 });
 
 for (const change of ["card", "side", "mode"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-20 study-session 30 interaction normal
+  // @title Reset scroll position on card, side and mode changes
   test(`PLAYWRIGHT-STUDY-SESSION-20 resets long-text scrolling after changing ${change}`, async ({ page }) => {
     await test.step("Given: a long answer scrolled away from its beginning", async () => {
       await open(page, domain, "long");
@@ -456,6 +472,8 @@ for (const operation of ["answer", "position", "abandon"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-27 study-session 37 interaction normal
+// @title Block conflicting actions during a pending save
 test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until success", async ({ page }) => {
   await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
     await open(page, domain, "pending-answer", { count: "1" });
@@ -477,6 +495,8 @@ test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until
 });
 
 for (const change of ["account", "session"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-28 study-session 38 interaction normal
+  // @title Ignore stale session completions
   test(`PLAYWRIGHT-STUDY-SESSION-28 ignores a delayed old save after changing ${change}`, async ({ page }) => {
     await test.step("Given: an answer is pending before a new account or session arrives", async () => {
       await open(page, domain, "stale");
@@ -501,6 +521,7 @@ for (const change of ["account", "session"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-29 study-session 39 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-29 returns to Decks after explicit session abandonment", async ({ page }) => {
   await test.step("Given: an unfinished session with an End session direction", async () => {
     await open(page, domain, "session", { abandon: "true" });
@@ -515,6 +536,7 @@ test("PLAYWRIGHT-STUDY-SESSION-29 returns to Decks after explicit session abando
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-30 study-session 40 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-30 continues after a partial answer-history failure", async ({ page }) => {
   await test.step("Given: history fails once while memory and position saves succeed", async () => {
     await open(page, domain, "partial");
@@ -541,6 +563,7 @@ test("PLAYWRIGHT-STUDY-SESSION-30 continues after a partial answer-history failu
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-31 study-session 41 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-31 preserves the next operation through a late anonymous diagnostic", async ({
   page,
 }) => {
@@ -566,6 +589,7 @@ test("PLAYWRIGHT-STUDY-SESSION-31 preserves the next operation through a late an
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-32 study-session 42 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-32 displays a restored position after saving memory and history", async ({ page }) => {
   await test.step("Given: memory and history succeed while position saving fails", async () => {
     await open(page, domain, "position-failure");
@@ -585,6 +609,8 @@ test("PLAYWRIGHT-STUDY-SESSION-32 displays a restored position after saving memo
 
 for (const locale of ["en", "ja"] as const)
   for (const movement of ["single", "skip", "slider"] as const) {
+    // @case PLAYWRIGHT-STUDY-SESSION-33 study-session 43 interaction normal
+    // @title Report total cards on completion regardless of answer count
     test(`PLAYWRIGHT-STUDY-SESSION-33 shows total target Cards after ${movement} completion in ${locale}`, async ({
       page,
     }) => {
@@ -629,6 +655,7 @@ for (const locale of ["en", "ja"] as const)
     });
   }
 
+// @case PLAYWRIGHT-STUDY-SESSION-34 study-session 44 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-34 retains the direct study URL during loading and displays late progress", async ({
   page,
 }) => {
@@ -653,6 +680,7 @@ test("PLAYWRIGHT-STUDY-SESSION-34 retains the direct study URL during loading an
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-35 study-session 45 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preserving manual learning", async ({
   page,
 }) => {
@@ -690,6 +718,8 @@ test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preservi
 });
 
 for (const operation of ["answer", "position", "abandon"] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-38 study-session 48 interaction error
+  // @title Release the interaction lock on failure before rollback
   test(`PLAYWRIGHT-STUDY-SESSION-38 unlocks after failed ${operation} before rollback arrives`, async ({ page }) => {
     await test.step("Given: a regular-account save is held pending", async () => {
       await open(page, domain, `pending-${operation}`, { abandon: operation === "abandon" ? "true" : "false" });
@@ -714,6 +744,7 @@ for (const operation of ["answer", "position", "abandon"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-39 study-session 49 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-39 explains an absent session and displays late session delivery", async ({ page }) => {
   await test.step("Given: loading has finished with no session for this URL", async () => {
     await open(page, domain, "absent");
@@ -734,6 +765,7 @@ test("PLAYWRIGHT-STUDY-SESSION-39 explains an absent session and displays late s
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-41 study-session 51 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-41 rejects answers for the prior identity after an account change", async ({ page }) => {
   await test.step("Given: a session was opened before authentication changes", async () => {
     await open(page, domain, "session");
@@ -759,6 +791,15 @@ for (const locale of ["en", "ja"] as const)
     },
     { stability: 1000, en: ["10 min", "2.8 yrs", "2.8 yrs", "2.8 yrs"], ja: ["10 分", "2.8 年", "2.8 年", "2.8 年"] },
   ]) {
+    // @case PLAYWRIGHT-STUDY-SESSION-48 study-session 64 render normal
+    // @title Localize review intervals from minutes through years
+    // | Unit | Length | Upper bound | Precision |
+    // | --- | --- | --- | --- |
+    // | Minute | 1 minute | 60 | Integer, minimum 1 |
+    // | Hour | 60 minutes | 24 | Integer |
+    // | Day | 24 hours | 30 | Integer |
+    // | Month | 30.4375 days | 12 | One decimal |
+    // | Year | 365.25 days | None | One decimal |
     test(`PLAYWRIGHT-STUDY-SESSION-48 localizes scheduled rating intervals for stability ${sample.stability} in ${locale}`, async ({
       page,
     }) => {
@@ -789,6 +830,7 @@ for (const locale of ["en", "ja"] as const)
     });
   }
 
+// @case PLAYWRIGHT-STUDY-SESSION-51 study-session 67 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC midnights", async ({ page }) => {
   await test.step("Given: a reviewed Card remains visible immediately before UTC midnight", async () => {
     const beforeMidnight = Date.UTC(2026, 6, 1, 23, 59, 59);

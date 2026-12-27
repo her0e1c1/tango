@@ -175,8 +175,10 @@ describe("Card replica and Store deltas", () => {
   });
   afterAll(async () => environment.cleanup());
 
+  // @document integration/firestore/card-replica Card Replica Firestore Integration | Check that regular accounts restore confirmed card data and anonymous accounts use local data with invalid cards isolated. [AGENTS](./AGENTS.md#共通前提)
+  // @case FIRESTORE-CARD-REPLICA-01 card-replica 1 read normal
   it("[FIRESTORE-CARD-REPLICA-01] regular: resumes inclusively with stopped edits, creates and tombstones", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: A regular account has a confirmed local copy.
     await seed([card("a"), card("b"), card("unchanged"), card("boundary", 2000)]);
     start();
     await loaded(["a", "b", "boundary", "unchanged"]);
@@ -198,10 +200,12 @@ describe("Card replica and Store deltas", () => {
     expect(errors).toEqual([]);
   });
 
+  // @case FIRESTORE-CARD-REPLICA-02 card-replica 2 read error
+  // @title Rebuilds missing, damaged or incompatible local replicas from confirmed Cards
   it.each(["missing", "lost-card", "corrupt", "version", "uid", "checkpoint"])(
     "[FIRESTORE-CARD-REPLICA-02] regular: full-syncs an unusable replica: %s",
     async (damage) => {
-      // Given: Use this case's inputs and any shared test setup.
+      // Given: The local copy is missing, corrupt or incompatible.
       await seed([card("old"), card("new", 2000)]);
       start();
       await loaded(["new", "old"]);
@@ -231,7 +235,7 @@ describe("Card replica and Store deltas", () => {
         });
         database.close();
       }
-      // When: Exercise `clearRemoteCards` with the prepared inputs.
+      // When: Subscribe again.
       clearRemoteCards();
       start();
       // Then: Recover both Cards and their confirmed checkpoint despite this row's replica damage.
@@ -241,10 +245,12 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-03 card-replica 3 read error
+  // @title Preserves confirmed Cards across pending and rejected creates, edits and deletions
   it.each(["edit", "create", "tombstone"])(
     "[FIRESTORE-CARD-REPLICA-03] regular: ignores a pending and rejected %s",
     async (kind) => {
-      // Given: Prepare `pending` and any shared test state below.
+      // Given: A regular account has a confirmed card.
       await seed([card("old"), card("boundary", 2000)]);
       start();
       await loaded(["boundary", "old"]);
@@ -269,18 +275,18 @@ describe("Card replica and Store deltas", () => {
             });
       const rejected = pending.catch((error: unknown) => error);
       await localPending();
-      // Then: Verify the expected result in the assertions below.
+      // Then: Neither the pending nor rejected state replaces confirmed data.
       expect(getCards().map(({ frontText }) => frontText)).toEqual(["boundary", "old"]);
       expect((await readReplica()).cards.map(({ frontText }) => frontText).sort()).toEqual(["boundary", "old"]);
-      // When: Exercise `enableNetwork` with the prepared inputs.
+      // When: Reconnect so Rules evaluate the pending write.
       await enableNetwork(connection.db);
-      // Then: Verify the expected result in the assertions below.
+      // Then: Rules reject the write and both original Cards remain loaded.
       await expect(rejected).resolves.toMatchObject({ code: "permission-denied" });
       await waitForPendingWrites(connection.db);
       await loaded(["boundary", "old"]);
-      // When: Exercise `stop` with the prepared inputs.
+      // When: Stop the subscription and restore its confirmed replica.
       stop();
-      // Then: Verify the expected result in the assertions below.
+      // Then: The restored replica contains only the original confirmed Cards.
       expect((await restoreCardReplica(uid))?.cards.map(({ frontText }) => frontText).sort()).toEqual([
         "boundary",
         "old",
@@ -288,8 +294,9 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-04 card-replica 4 read error
   it("[FIRESTORE-CARD-REPLICA-04] regular: restores confirmed state after pending, stop, reject, restart", async () => {
-    // Given: Prepare `rejected` and any shared test state below.
+    // Given: A change is awaiting server confirmation.
     await seed([card("old"), card("boundary", 2000)]);
     start();
     await loaded(["boundary", "old"]);
@@ -301,10 +308,10 @@ describe("Card replica and Store deltas", () => {
       updatedAt: serverTimestamp(),
     }).catch((error: unknown) => error);
     await localPending();
-    // When: Stop with a pending edit, reconnect for rejection, then clear memory and resume.
+    // When: Stop the subscription and reconnect while the invalid edit is pending.
     stop();
     await enableNetwork(connection.db);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Rules reject the edit before the subscription restarts.
     await expect(rejected).resolves.toMatchObject({ code: "permission-denied" });
     // When: Resume after discarding the in-memory Cards.
     clearRemoteCards();
@@ -315,10 +322,12 @@ describe("Card replica and Store deltas", () => {
     expect((await readReplica()).cards.find(({ id }) => id === "old")?.frontText).toBe("old");
   });
 
+  // @case FIRESTORE-CARD-REPLICA-05 card-replica 5 read error
+  // @title Recovers the complete unapplied Card window after malformed data is repaired
   it.each(["repair", "live", "cached"])(
     "[FIRESTORE-CARD-REPLICA-05] regular: retries the complete unapplied window: %s",
     async (source) => {
-      // Given: Prepare `changes` and any shared test state below.
+      // Given: An update includes an invalid card.
       await seed([card("old")]);
       start();
       await loaded(["old"]);
@@ -341,7 +350,7 @@ describe("Card replica and Store deltas", () => {
         );
         await enableNetwork(connection.db);
       }
-      // Then: Verify the expected result in the assertions below.
+      // Then: Validation reports the malformed Card while the preceding data and checkpoint remain intact.
       await vi.waitFor(() => expect(errors.length).toBeGreaterThan(0));
       changes.mockRestore();
       expect(getCards().map(({ frontText }) => frontText)).toEqual(["old"]);
@@ -364,7 +373,7 @@ describe("Card replica and Store deltas", () => {
         rejection = await rejected;
       }
       const denied = expect.objectContaining({ code: "permission-denied" });
-      // Then: Verify the expected result in the assertions below.
+      // Then: All previously unapplied changes become visible together.
       expect(rejection).toEqual(source === "repair" ? undefined : denied);
       await loaded(["invalid", "old"]);
       await vi.waitFor(() => expect(getCards().find(({ id }) => id === "old")?.frontText).toBe("edited"));
@@ -372,8 +381,9 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-06 card-replica 6 read normal
   it("[FIRESTORE-CARD-REPLICA-06] regular: cancels a restoring owner before switching UID", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: A previous owner's card data is still being restored.
     await seed([card("a")]);
     start();
     await loaded(["a"]);
@@ -396,8 +406,9 @@ describe("Card replica and Store deltas", () => {
     expect((await readReplica()).metadata.uid).toBe(uid);
   });
 
+  // @case FIRESTORE-CARD-REPLICA-07 card-replica 7 read error
   it("[FIRESTORE-CARD-REPLICA-07] regular: aborts Card and checkpoint changes together", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: Confirmed cards and their last update time are saved together.
     await seed([card("old")]);
     start();
     await loaded(["old"]);
@@ -422,21 +433,23 @@ describe("Card replica and Store deltas", () => {
       })
     ).rejects.toBeDefined();
     failure.mockRestore();
-    // When: Exercise `clearRemoteCards` with the prepared inputs.
+    // When: Clear memory and restore the replica after the aborted transaction.
     clearRemoteCards();
     const restored = await restoreCardReplica(uid);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The previous data and timestamp remain consistent.
     expect(restored?.metadata).toMatchObject({ lastUpdatedAt: 1000 });
     expect(restored?.cards.map(({ frontText }) => frontText)).toEqual(["old"]);
   });
 
+  // @case FIRESTORE-CARD-REPLICA-08 card-replica 8 read normal
+  // @title Processes one changed Card while preserving the other 999 Cards
   it.each([
     { account: "regular", isAnonymous: false },
     { account: "anonymous", isAnonymous: true },
   ])(
     "[FIRESTORE-CARD-REPLICA-08] $account: processes only Card A's change among 1000 Cards",
     async ({ isAnonymous }) => {
-      // Given: Prepare `cardA`, `cardB`, `values` and any shared test state below.
+      // Given: Two named cards and 998 other cards are loaded.
       connection.isAnonymous = isAnonymous;
       const cardA = card("card-a");
       const cardB = card("card-b");
@@ -449,7 +462,6 @@ describe("Card replica and Store deltas", () => {
       start();
       await loaded(values.map(({ id }) => id));
       if (!isAnonymous) await checkpoint(1000);
-      // Given: Capture unchanged Cards and observe the following remote update.
       const unchanged = getCards().slice(1);
       const parse = vi.spyOn(documents, "parseCardDocument");
       const parseLocal = vi.spyOn(documents, "parseLocalCardDocuments");
@@ -462,7 +474,7 @@ describe("Card replica and Store deltas", () => {
           updatedAt: serverTimestamp(),
         });
       });
-      // Then: Verify the expected result in the assertions below.
+      // Then: Only Card A is parsed and applied while the other 999 Cards retain their identities.
       await vi.waitFor(() => expect(getCards().find(({ id }) => id === cardA.id)?.frontText).toBe("changed"));
       expect(
         isAnonymous
@@ -473,9 +485,7 @@ describe("Card replica and Store deltas", () => {
       expect(put.mock.calls.filter(([value]) => "id" in value).map(([value]) => value.id)).toEqual(
         isAnonymous ? [] : [cardA.id]
       );
-      // Then: Read the updated store and preserve the other 999 Card identities.
       const updated = getCards();
-      // Then: Verify the expected result in the assertions below.
       expect(updated).toHaveLength(1000);
       for (const [index, card] of unchanged.entries()) expect(updated[index + 1]).toBe(card);
       expect((await indexedDB.databases()).map(({ name }) => name)).toEqual(isAnonymous ? [] : ["tango-card-replica"]);
@@ -483,8 +493,9 @@ describe("Card replica and Store deltas", () => {
     20000
   );
 
+  // @case FIRESTORE-CARD-REPLICA-09 card-replica 9 read normal
   it("[FIRESTORE-CARD-REPLICA-09] regular: keeps the checkpoint unchanged for cached and pending snapshots", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: A confirmed update time exists.
     await seed([card("old")]);
     start();
     await loaded(["old"]);
@@ -500,15 +511,16 @@ describe("Card replica and Store deltas", () => {
     await checkpoint(1000);
     expect(getCards()[0]?.frontText).toBe("old");
     expect((await readReplica()).cards[0]?.frontText).toBe("old");
-    // When: Exercise `enableNetwork` with the prepared inputs.
+    // When: Reconnect and await confirmation of the offline edit.
     await enableNetwork(connection.db);
     await write;
-    // Then: Verify the expected result in the assertions below.
+    // Then: The newly confirmed edit becomes visible.
     await vi.waitFor(() => expect(getCards()[0]?.frontText).toBe("pending"));
   });
 
+  // @case FIRESTORE-CARD-REPLICA-10 card-replica 10 read normal
   it("[FIRESTORE-CARD-REPLICA-10] regular: applies FSRS only after the server acknowledgement", async () => {
-    // Given: Prepare `fsrs` and any shared test state below.
+    // Given: A regular account has an unrated Card and a confirmed local checkpoint.
     await seed([card("old")]);
     start();
     await loaded(["old"]);
@@ -518,62 +530,64 @@ describe("Card replica and Store deltas", () => {
     const fsrs = calculateFsrsState(null, "good", 1000);
     const write = updateDoc(doc(connection.db, "card", "old"), { fsrs, updatedAt: serverTimestamp() });
     await localPending();
-    // Then: Verify the expected result in the assertions below.
+    // Then: Memory and replica retain the unrated confirmed state while the write is pending.
     expect(getCards()[0]?.fsrs).toBeNull();
     expect((await readReplica()).cards[0]?.fsrs).toBeNull();
-    // When: Exercise `enableNetwork` with the prepared inputs.
+    // When: Reconnect and await acknowledgment of the FSRS write.
     await enableNetwork(connection.db);
     await write;
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only the confirmed rating changes the card's learning state.
     await vi.waitFor(() => expect(getCards()[0]?.fsrs).toEqual(fsrs));
     expect((await readReplica()).cards[0]?.fsrs).toEqual(fsrs);
   });
+  // @case FIRESTORE-CARD-REPLICA-11 card-replica 11 batch normal
   it("[FIRESTORE-CARD-REPLICA-11] anonymous: creates, edits, restores and tombstones Card A offline without a replica", async () => {
-    // Given: Prepare `cardA` and any shared test state below.
+    // Given: An anonymous user is offline.
     connection.isAnonymous = true;
     const cardA = createCard({ id: "card-a", uid, deckId: "deck", frontText: "created" });
-    // Given: Keep the anonymous-account SDK offline with no existing Card or replica.
     await disableNetwork(connection.db);
     // When: Start the Card subscription and wait for initial readiness.
     await new Promise<void>((resolve, reject) => stops.push(subscribeCards(uid, reject, resolve)));
     // Then: The initial subscription contains no Cards.
     expect(getCards()).toEqual([]);
 
-    // When: Exercise `saveCard` with the prepared inputs.
+    // When: Create Card A while the anonymous SDK is offline.
     await saveCard(uid, cardA);
     // Then: Display Card A with the created text.
     await loaded([cardA.id]);
     expect(getCards()[0]?.frontText).toBe("created");
 
-    // When: Exercise `editCard` with the prepared inputs.
+    // When: Edit Card A without reconnecting.
     await editCard(uid, { id: cardA.id, frontText: "edited" });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Card A displays its edited local text.
     await vi.waitFor(() => expect(getCards()[0]?.frontText).toBe("edited"));
 
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop the subscription, clear memory and restore from the anonymous SDK cache.
     stop();
     clearRemoteCards();
     await new Promise<void>((resolve, reject) => stops.push(subscribeCards(uid, reject, resolve)));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The anonymous SDK cache restores the edited Card text.
     expect(getCards()[0]?.frontText).toBe("edited");
 
-    // When: Exercise `deleteCard` with the prepared inputs.
+    // When: Logically delete Card A offline.
     await deleteCard(uid, cardA.id);
     // Then: Hide Card A without creating a replica database.
     await loaded([]);
     expect(await indexedDB.databases()).toEqual([]);
   });
 
+  // @case FIRESTORE-CARD-REPLICA-12 card-replica 12 read error
+  // @title Completes anonymous readiness while isolating all unreadable Cards
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-12] anonymous: completes initial readiness with zero valid Cards and %s FSRS",
     async (damage) => {
-      // Given: Prepare `cardA` and any shared test state below.
+      // Given: Every cached anonymous card has invalid learning data.
       const cardA = cardWithDamagedFsrs("card-a", damage);
       await seed([cardA]);
-      // When: Exercise `subscribeCachedAnonymousCards` with the prepared inputs.
+      // When: Load the initial result.
       await subscribeCachedAnonymousCards();
 
-      // Then: Verify the expected result in the assertions below.
+      // Then: Loading completes with no valid cards and reports the invalid data.
       expect(getCards()).toEqual([]);
       expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
       expect((await getDocFromCache(doc(connection.db, "card", cardA.id))).data()?.fsrs).toEqual(cardA.fsrs);
@@ -582,18 +596,18 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-13 card-replica 13 batch error
+  // @title Repairs and re-isolates anonymous Card data without reverting another Card
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-13] anonymous: repairs, re-isolates and repairs Card A with %s FSRS while updating Card B",
     async (damage) => {
-      // Given: Prepare `cardA`, `damagedCardA`, `cardB` and any shared test state below.
+      // Given: One anonymous card has unreadable learning data.
       const cardA = card("card-a");
       const damagedCardA = cardWithDamagedFsrs(cardA.id, damage);
       const cardB = card("card-b");
       await seed([damagedCardA]);
-      // Given: Complete initial anonymous readiness with only Card A diagnosed as invalid.
       await subscribeCachedAnonymousCards();
       expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
-      // When: Exercise `enableNetwork` with the prepared inputs.
       await enableNetwork(connection.db);
 
       // When: Repair Card A and add Card B in the same notification.
@@ -621,19 +635,19 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-14 card-replica 14 batch error
+  // @title Clears unreadable-Card diagnostics when repaired Cards are logically deleted
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-14] anonymous: applies Card B's tombstone and clears Card A's %s FSRS diagnostic after a valid tombstone",
     async (damage) => {
-      // Given: Prepare `cardA`, `damagedCardA`, `cardB` and any shared test state below.
+      // Given: An anonymous card has invalid learning data and another is valid.
       const cardA = card("card-a");
       const damagedCardA = cardWithDamagedFsrs(cardA.id, damage);
       const cardB = card("card-b");
       await seed([damagedCardA, cardB]);
-      // Given: Complete initial readiness with only valid B displayed and only A diagnosed.
       await subscribeCachedAnonymousCards();
       expect(getCards().map(({ id }) => id)).toEqual([cardB.id]);
       expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
-      // When: Exercise `enableNetwork` with the prepared inputs.
       await enableNetwork(connection.db);
 
       // When: Logically delete Card B.
@@ -666,18 +680,18 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-15 card-replica 15 batch error
+  // @title Clears anonymous Cards and unreadable-data diagnostics after physical deletion
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-15] anonymous: removes Card A's %s FSRS diagnostic and Card B after physical deletion",
     async (damage) => {
-      // Given: Prepare `cardA`, `cardB` and any shared test state below.
+      // Given: Anonymous cards include one invalid learning state.
       const cardA = cardWithDamagedFsrs("card-a", damage);
       const cardB = card("card-b");
       await seed([cardA, cardB]);
-      // Given: Complete initial readiness with only valid B displayed and only A diagnosed.
       await subscribeCachedAnonymousCards();
       expect(getCards().map(({ id }) => id)).toEqual([cardB.id]);
       expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
-      // When: Exercise `enableNetwork` with the prepared inputs.
       await enableNetwork(connection.db);
 
       // When: Physically delete A and B together through the external Rules-disabled setup context.
@@ -687,7 +701,7 @@ describe("Card replica and Store deltas", () => {
         batch.delete(doc(context.firestore(), "card", cardB.id));
         await batch.commit();
       });
-      // Then: Verify the expected result in the assertions below.
+      // Then: The removed cards and their diagnostics disappear.
       await vi.waitFor(() => {
         expect(getCards()).toEqual([]);
         expect(store.cardStore.getState().invalidCardIds).toEqual([]);
@@ -697,8 +711,9 @@ describe("Card replica and Store deltas", () => {
     }
   );
 
+  // @case FIRESTORE-CARD-REPLICA-16 card-replica 16 read normal
   it("[FIRESTORE-CARD-REPLICA-16] anonymous: switches from UID A to UID B without old Cards, diagnostics or notifications", async () => {
-    // Given: Prepare `uidA`, `uidB`, `receivingDbA` and any shared test state below.
+    // Given: Two anonymous users have different cached cards.
     connection.isAnonymous = true;
     const uidA = uid;
     const uidB = crypto.randomUUID();
@@ -706,11 +721,10 @@ describe("Card replica and Store deltas", () => {
     await getDocs(query(collection(connection.db, "card"), where("uid", "==", uid)));
     const receivingDbA = connection.db;
     const ready = vi.fn();
-    // Given: Receive UID A's valid Card A and invalid Card B before switching owners.
     stops.push(subscribeCards(uid, (error) => errors.push(error), ready));
     await loaded(["card-a"]);
     await vi.waitFor(() => expect(store.cardStore.getState().invalidCardIds).toEqual(["card-b"]));
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Change the active user.
     stop();
     const readyCount = ready.mock.calls.length;
     uid = uidB;
@@ -738,28 +752,28 @@ describe("Card replica and Store deltas", () => {
     // When: Deliver a late update for UID A and wait for arrival on its old receiving SDK.
     await seed([{ ...card("card-a"), uid: uidA, frontText: "late" }]);
     await received;
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only the new account's cards and warnings remain.
     expect(store.cardStore.getState()).toBe(state);
     expect(ready).toHaveBeenCalledTimes(readyCount);
     expect(errors).toEqual([]);
   });
 
+  // @case FIRESTORE-CARD-REPLICA-17 card-replica 17 read normal
   it("[FIRESTORE-CARD-REPLICA-17] anonymous: calls ready without reprocessing Card A on metadata-only notifications", async () => {
-    // Given: Prepare `ready` and any shared test state below.
+    // Given: A valid anonymous card is already visible.
     connection.isAnonymous = true;
     await seed([card("card-a")]);
     await getDocs(query(collection(connection.db, "card"), where("uid", "==", uid)));
     await disableNetwork(connection.db);
     const ready = vi.fn();
-    // Given: Complete initial readiness with Card A cached while offline.
     stops.push(subscribeCards(uid, (error) => errors.push(error), ready));
     await vi.waitFor(() => expect(ready).toHaveBeenCalled());
     const readyCount = ready.mock.calls.length;
     const state = store.cardStore.getState();
     const parse = vi.spyOn(documents, "parseLocalCardDocuments");
-    // When: Exercise `enableNetwork` with the prepared inputs.
+    // When: Receive a metadata-only update.
     await enableNetwork(connection.db);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Readiness is signaled and card content remains unchanged.
     await vi.waitFor(() => expect(ready.mock.calls.length).toBeGreaterThan(readyCount));
     expect(store.cardStore.getState()).toBe(state);
     expect(parse.mock.calls.flatMap(([values]) => values)).toEqual([]);

@@ -8,6 +8,8 @@ import {
 import { readProgress, readSession } from "./utils/study-helpers";
 import { allowOfflineDiagnostics } from "./utils/offline";
 
+// @document e2e/study-actions Study Actions E2E | Check grading, skipping and saving answers during connected and offline study.
+// @case STUDY-ACTIONS-11 study-actions 2 write normal study-session-start
 test("STUDY-ACTIONS-11 saves one answer after reconnecting and rejects additional offline ratings", async ({
   browserErrors,
   context,
@@ -56,6 +58,7 @@ test("STUDY-ACTIONS-11 saves one answer after reconnecting and rejects additiona
   });
 });
 
+// @case STUDY-ACTIONS-01 study-actions 1 write normal study-session-start
 test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next Card", async ({ fixture, page }) => {
   const { deck, session, currentCard, nextCard, beforeAnswer } =
     await test.step("Given: A remote study session with an unanswered current card", async () => {
@@ -89,6 +92,7 @@ test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next
   });
 });
 
+// @case STUDY-ACTIONS-05 study-actions 3 write error study-session-start
 test("STUDY-ACTIONS-05 keeps saved progress and continues after an answer history failure", async ({
   browserErrors,
   fixture,

@@ -28,6 +28,8 @@ describe("Deck deletion authorization", () => {
   });
   afterAll(async () => environment.cleanup());
 
+  // @document integration/firestore/deck Deck Firestore Integration | Check deck creation, partial updates and parent-only deletion while preserving child cards. [DECK-MANAGEMENT-01](../../e2e/deck-management.md#deck-management-01) [DECK-MANAGEMENT-02](../../e2e/deck-management.md#deck-management-02) [DECK-MANAGEMENT-05](../../e2e/deck-management.md#deck-management-05) [AGENTS](./AGENTS.md#共通前提)
+  // @case FIRESTORE-DECK-06 deck 6 write error
   it("FIRESTORE-DECK-06 leaves the parent and children unchanged when deleting the parent is forbidden", async () => {
     // Given: Another account owns the active Deck and two active Cards, with every saved value recorded.
     await environment.clearFirestore();

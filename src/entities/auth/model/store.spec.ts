@@ -90,6 +90,8 @@ describe("getAuthUid [ACCOUNT-01] [ACCOUNT-03] [ACCOUNT-04] [DECK-MANAGEMENT-07]
 });
 
 describe("Auth Store contracts", () => {
+  // @document unit/store/auth Auth Store Unit | Check which identity and authentication state are available before and after a change. [ACCOUNT-03](../../e2e/account.md#account-03) [ACCOUNT-04](../../e2e/account.md#account-04) [AGENTS](./AGENTS.md)
+  // @case UNIT-STORE-AUTH-01 auth 1 initial normal
   it("UNIT-STORE-AUTH-01 starts a fresh runtime without an identity", async () => {
     // Given: A newly loaded authentication model has received no authentication result.
     vi.resetModules();
@@ -107,6 +109,13 @@ describe("Auth Store contracts", () => {
     expect(session).not.toHaveProperty("isAnonymous");
   });
 
+  // @case UNIT-STORE-AUTH-02 auth 2 state-change both
+  // @title replaces a previous session with the current identity
+  // | Before | Identity received |
+  // | --- | --- |
+  // | Signed-in user A with a name | Anonymous B without a name |
+  // | Anonymous sign-in pending | Linked user A, Alice |
+  // | Sign-in failed | Linked user A, Alice |
   it.each([
     {
       previous: { status: "authenticated", uid: "old", displayName: "Old", isAnonymous: false },
@@ -133,6 +142,13 @@ describe("Auth Store contracts", () => {
     expect(getAuthSession()).not.toHaveProperty("error");
   });
 
+  // @case UNIT-STORE-AUTH-03 auth 3 state-change both
+  // @title clears identity when authentication becomes unavailable
+  // | Before | New state | Allowed details |
+  // | --- | --- | --- |
+  // | Authenticated A | Initializing | None |
+  // | Authenticated A | Authenticating | None |
+  // | Authenticating | Failure | Current failure only |
   it.each([
     {
       previous: { status: "authenticated", uid: "old", displayName: "Old", isAnonymous: true },

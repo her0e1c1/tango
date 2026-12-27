@@ -1,6 +1,7 @@
 import type { Preferences } from "@/entities/preference";
 import { expect, open, test, callScenario } from "./fixtures";
 
+// @case PLAYWRIGHT-SETTINGS-13 settings 13 interaction normal
 test("PLAYWRIGHT-SETTINGS-13 switching the palette preserves all study settings", async ({ page }) => {
   const dark = page.getByRole("checkbox", { name: "Dark mode" });
   const before = await test.step("Given: light mode, no maximum and an interval of three seconds", async () => {
@@ -23,6 +24,8 @@ test("PLAYWRIGHT-SETTINGS-13 switching the palette preserves all study settings"
 for (const maximum of [2, 1, 0]) {
   for (const scheduled of [true, false]) {
     const count = maximum || (scheduled ? 3 : 4);
+    // @case PLAYWRIGHT-SETTINGS-15 settings 15 interaction normal
+    // @title Carry study options into the next session without changing existing progress
     test(`PLAYWRIGHT-SETTINGS-15 maximum ${maximum}, schedule ${scheduled} offers ${count} matching cards`, async ({
       page,
     }) => {
@@ -53,6 +56,8 @@ for (const maximum of [2, 1, 0]) {
   }
 }
 for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-SETTINGS-17 settings 17 interaction normal
+  // @title Migrate only the former default swipe assignments
   test(`PLAYWRIGHT-SETTINGS-17 reload ${custom ? "custom" : "legacy default"} swipe assignments`, async ({ page }) => {
     const expected =
       await test.step("Given: a user without decks has version-one preferences and a saved swipe mapping", async () => {

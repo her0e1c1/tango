@@ -6,6 +6,8 @@ const command = (page: Page, name: string, arg?: unknown) => callScenario(page, 
 const filters = (page: Page) => page.getByRole("button", { name: /Filters/ });
 
 for (const count of [1, 2]) {
+  // @case PLAYWRIGHT-CARD-LIST-47 card-list 77 interaction error
+  // @title Explain unreadable card counts and recovery
   test(`PLAYWRIGHT-CARD-LIST-47 unreadable cards recover progressively from ${count} excluded records`, async ({
     page,
   }) => {
@@ -35,6 +37,7 @@ for (const count of [1, 2]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-42 card-list 72 render normal
 test("PLAYWRIGHT-CARD-LIST-42 displays the selected deck's card text and tags", async ({ page }) => {
   await test.step("Given: tagged cards belong to the current and another deck", async () => {
     await launch(page);
@@ -53,6 +56,8 @@ test("PLAYWRIGHT-CARD-LIST-42 displays the selected deck's card text and tags", 
 });
 
 for (const kind of ["add", "update-second", "remove-second", "remove-first"]) {
+  // @case PLAYWRIGHT-CARD-LIST-29 card-list 50 interaction normal
+  // @title Preserve the focused menu when another card changes
   test(`PLAYWRIGHT-CARD-LIST-29 row menus remain stable after ${kind}`, async ({ page }) => {
     await test.step("Given: the newest-first list has the first card's menu open", async () => {
       await launch(page);
@@ -76,6 +81,8 @@ for (const kind of ["add", "update-second", "remove-second", "remove-first"]) {
 }
 
 for (const failure of [false, true]) {
+  // @case PLAYWRIGHT-CARD-LIST-32 card-list 53 interaction normal
+  // @case PLAYWRIGHT-CARD-LIST-34 card-list 55 interaction error
   test(`${failure ? "PLAYWRIGHT-CARD-LIST-34" : "PLAYWRIGHT-CARD-LIST-32"} filter changes retain the latest choice after pending save failure=${failure}`, async ({
     page,
   }) => {
@@ -109,6 +116,7 @@ for (const failure of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-30 card-list 51 interaction normal
 test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting available while row deletion stays guarded", async ({
   page,
 }) => {
@@ -127,6 +135,7 @@ test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting available while 
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-33 card-list 54 interaction normal
 test("PLAYWRIGHT-CARD-LIST-33 language and zero-result filters preserve the selected sort order", async ({ page }) => {
   await test.step("Given: newest-first sorting and tagged cards", async () => {
     await launch(page, "exclusive");
@@ -152,6 +161,8 @@ test("PLAYWRIGHT-CARD-LIST-33 language and zero-result filters preserve the sele
 });
 
 for (const retry of [false, true]) {
+  // @case PLAYWRIGHT-CARD-LIST-45 card-list 75 interaction normal
+  // @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
   test(`${retry ? "PLAYWRIGHT-CARD-LIST-46" : "PLAYWRIGHT-CARD-LIST-45"} deleting the last card ${retry ? "recovers from rejection" : "shows the empty list"}`, async ({
     page,
   }) => {
@@ -184,6 +195,9 @@ for (const retry of [false, true]) {
 }
 
 for (const account of ["anonymous", "linked"]) {
+  // @document integration/playwright/deck-view Deck View Playwright Integration | Check deck reading, filters, playback and navigation across cards. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-DECK-VIEW-19 deck-view 71 interaction normal
+  // @title Do not start autoplay with a zero interval
   test(`PLAYWRIGHT-DECK-VIEW-19 zero-interval viewing never auto-advances for ${account}`, async ({ page }) => {
     await test.step("Given: viewing with a zero card interval", async () => {
       await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
@@ -202,6 +216,8 @@ for (const account of ["anonymous", "linked"]) {
       await expect(page.getByRole("button", { name: "Play", exact: true })).toHaveCount(0);
     });
   });
+  // @case PLAYWRIGHT-DECK-VIEW-20 deck-view 72 interaction normal
+  // @title Pause autoplay while Help is open
   test(`PLAYWRIGHT-DECK-VIEW-20 Help suspends automatic viewing and resumes the interval for ${account}`, async ({
     page,
   }) => {
@@ -230,6 +246,7 @@ for (const account of ["anonymous", "linked"]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-VIEW-17 deck-view 69 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-17 Help describes viewing actions and blocks background shortcuts", async ({ page }) => {
   await test.step("Given: the first card is open in Deck View", async () => {
     await launch(page, "list", { page: "deck" });
@@ -251,6 +268,8 @@ test("PLAYWRIGHT-DECK-VIEW-17 Help describes viewing actions and blocks backgrou
 });
 
 for (const language of ["en", "ja"]) {
+  // @case PLAYWRIGHT-DECK-VIEW-18 deck-view 70 interaction normal
+  // @title Edit the card currently in view
   test(`PLAYWRIGHT-DECK-VIEW-18 the current edit link is keyboard accessible on a narrow ${language} screen`, async ({
     page,
   }) => {
@@ -269,6 +288,7 @@ for (const language of ["en", "ja"]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-VIEW-11 deck-view 63 interaction error
 test("PLAYWRIGHT-DECK-VIEW-11 a missing deck offers recovery without any card controls", async ({ page }) => {
   await test.step("Given: a URL identifying an unavailable deck", async () => {
     await launch(page, "list", { page: "deck", missing: "true" });
@@ -285,6 +305,8 @@ test("PLAYWRIGHT-DECK-VIEW-11 a missing deck offers recovery without any card co
 });
 
 for (const back of [false, true]) {
+  // @case PLAYWRIGHT-DECK-VIEW-16 deck-view 68 interaction normal
+  // @title Ignore vertical keys and drags while browsing
   test(`PLAYWRIGHT-DECK-VIEW-16 vertical arrows and gestures do not rate or move the ${back ? "answer" : "front"}`, async ({
     page,
   }) => {
@@ -316,6 +338,7 @@ for (const back of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-VIEW-15 deck-view 67 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current side", async ({ page }) => {
   await test.step("Given: a card answer containing a reference link and a task checkbox", async () => {
     await launch(page, "interactive", { page: "deck" });
@@ -335,6 +358,7 @@ test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current 
   });
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-25 deck-view 77 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-25 body shortcuts preserve native toolbar and answer scrolling actions", async ({
   page,
 }) => {

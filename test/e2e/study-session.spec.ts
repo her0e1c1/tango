@@ -21,6 +21,8 @@ const readSelectedTags = async (deckId: string): Promise<string[]> =>
 
 const openTags = (page: Page) => page.locator("summary").getByText("Tags", { exact: true }).click();
 
+// @document e2e/study-session Study Session E2E | Check starting, continuing, restarting and ending sessions and their effect on study history.
+// @case STUDY-SESSION-08 study-session 9 batch normal study-tag-disclosure
 test("STUDY-SESSION-08 reveals, persists, and applies an additional Study tag", async ({ fixture, page }) => {
   const { deck, targetCard, targetTag } =
     await test.step("Given: Study settings with additional tags initially hidden", async () => {
@@ -96,6 +98,7 @@ async function expectCompletedHistory(page: Page, deck: { name: string }, cards:
   await expect(recent.locator("dd").nth(1)).not.toHaveText("—");
 }
 
+// @case STUDY-SESSION-09 study-session 10 write normal remote-deck-with-cards
 test("STUDY-SESSION-09 shows independent starts and completions after studying", async ({ fixture, page }) => {
   await test.step("Given: A remote deck ready for a complete study session", async () => {
     await fixture.apply(page);
@@ -108,6 +111,7 @@ test("STUDY-SESSION-09 shows independent starts and completions after studying",
   });
 });
 
+// @case STUDY-SESSION-12 study-session 11 write normal local-deck-with-cards
 test("STUDY-SESSION-12 restores anonymous study history from the device cache", async ({ fixture, page }) => {
   const { deck, cards } =
     await test.step("Given: An anonymous deck with completed study history in its cache", async () => {
@@ -149,6 +153,7 @@ const returnToDeckList = async (page: Page) => {
   await page.getByRole("button", { name: "Back to deck list" }).click();
 };
 
+// @case STUDY-SESSION-22 study-session 1 read normal study-session-middle
 test("STUDY-SESSION-22 resumes cached study offline and in another browser after reopening", async ({
   baseURL,
   browser,
@@ -216,6 +221,7 @@ test("STUDY-SESSION-22 resumes cached study offline and in another browser after
   }
 });
 
+// @case STUDY-SESSION-24 study-session 2 read normal study-session-middle
 test("STUDY-SESSION-24 opens the saved study URL directly without returning to the deck list", async ({
   fixture,
   page,
@@ -242,6 +248,7 @@ test("STUDY-SESSION-24 opens the saved study URL directly without returning to t
   });
 });
 
+// @case STUDY-SESSION-34 study-session 3 read normal remote-deck-with-cards
 test("STUDY-SESSION-34 displays cached study history during a network outage", async ({
   baseURL,
   browserErrors,
@@ -272,6 +279,7 @@ test("STUDY-SESSION-34 displays cached study history during a network outage", a
   });
 });
 
+// @case STUDY-SESSION-25 study-session 12 write normal study-session-middle
 test("STUDY-SESSION-25 resumes the newer active session despite clock skew on an ended session", async ({
   fixture,
   page,
@@ -319,6 +327,7 @@ test("STUDY-SESSION-25 resumes the newer active session despite clock skew on an
   });
 });
 
+// @case STUDY-SESSION-28 study-session 13 write normal study-session-middle
 test("STUDY-SESSION-28 excludes an explicitly ended unfinished session from completions", async ({ fixture, page }) => {
   const deck = await test.step("Given: An account is studying an unfinished session", async () => {
     await fixture.apply(page, { preferences: { controls: { cardSwipeUp: "GoBack" } } });
@@ -340,6 +349,7 @@ test("STUDY-SESSION-28 excludes an explicitly ended unfinished session from comp
   });
 });
 
+// @case STUDY-SESSION-29 study-session 14 batch normal study-session-middle
 test("STUDY-SESSION-29 excludes unfinished study of a deleted deck from completions", async ({ fixture, page }) => {
   const deck = await test.step("Given: A deck has an unfinished study session", async () => {
     await fixture.apply(page);
@@ -365,6 +375,7 @@ test("STUDY-SESSION-29 excludes unfinished study of a deleted deck from completi
   });
 });
 
+// @case STUDY-SESSION-27 study-session 15 write error study-session-middle
 test("STUDY-SESSION-27 retains the previous position after a failed Restart and permits retry", async ({
   browserErrors,
   fixture,
@@ -420,6 +431,7 @@ test("STUDY-SESSION-27 retains the previous position after a failed Restart and 
   }
 });
 
+// @case STUDY-SESSION-03 study-session 5 write normal study-session-middle
 test("STUDY-SESSION-03 returns and continues from the same Card", async ({ fixture, page }) => {
   const { deck, session, currentCard, beforeContinue } =
     await test.step("Given: An active session left at its current card on the deck list", async () => {
@@ -450,6 +462,7 @@ test("STUDY-SESSION-03 returns and continues from the same Card", async ({ fixtu
   });
 });
 
+// @case STUDY-SESSION-04 study-session 4 write normal study-session-middle
 test("STUDY-SESSION-04 restarts an in-progress Deck from a new session", async ({ fixture, page }) => {
   const { deck, cards, previous } = await test.step("Given: A deck with a previous in-progress session", async () => {
     const deck = fixture.deck();
@@ -476,6 +489,7 @@ test("STUDY-SESSION-04 restarts an in-progress Deck from a new session", async (
   });
 });
 
+// @case STUDY-SESSION-05 study-session 7 write normal study-session-last
 test("STUDY-SESSION-05 finishes the final Card and shows the completion screen", async ({ fixture, page }) => {
   const { deck, session, finalCard } = await test.step("Given: A study session at its final card", async () => {
     const deck = fixture.deck();
@@ -511,6 +525,7 @@ test("STUDY-SESSION-05 finishes the final Card and shows the completion screen",
   });
 });
 
+// @case STUDY-SESSION-06 study-session 6 batch normal multi-study-sessions
 test("STUDY-SESSION-06 keeps multiple Deck sessions independent", async ({ fixture, page }) => {
   const { deckA, deckB, sessionA, sessionB, currentCardA, currentCardB } =
     await test.step("Given: Two decks with independent active sessions", async () => {
@@ -548,6 +563,7 @@ test("STUDY-SESSION-06 keeps multiple Deck sessions independent", async ({ fixtu
   });
 });
 
+// @case STUDY-SESSION-07 study-session 8 write normal study-session-start-local
 test("STUDY-SESSION-07 preserves local-only progress and session position across reload", async ({ fixture, page }) => {
   const { deck, currentCard, nextCard } =
     await test.step("Given: An anonymous session advanced once with review scheduling enabled", async () => {

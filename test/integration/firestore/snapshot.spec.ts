@@ -131,9 +131,12 @@ describe("Firestore snapshot contracts", () => {
   });
   afterAll(async () => environment.cleanup());
 
+  // @case FIRESTORE-SNAPSHOT-01 snapshot 1 read normal
+  // @title replaces stale state with an empty initial result
+  // @anchor empty-initial-snapshot
   it.each(kinds)("FIRESTORE-SNAPSHOT-01 replaces stale %s state with an empty initial result", async (kind) => {
-    await prepare(kind);
     // Given: No owned target documents exist, while stale received content remains in memory.
+    await prepare(kind);
     if (kind === "deck") {
       await environment.withSecurityRulesDisabled(async (context) => {
         const { deleteDoc } = await import("firebase/firestore");
@@ -149,9 +152,12 @@ describe("Firestore snapshot contracts", () => {
     expect(observer.error).not.toHaveBeenCalled();
   });
 
+  // @case FIRESTORE-SNAPSHOT-02 snapshot 2 read normal
+  // @title initially exposes only active documents
+  // @anchor active-initial-snapshot
   it.each(kinds)("FIRESTORE-SNAPSHOT-02 initially exposes only active %s documents", async (kind) => {
-    await prepare(kind);
     // Given: Owned A and B are active while C is logically deleted.
+    await prepare(kind);
     await seed(kind, "a", data(kind, "a", "A"));
     await seed(kind, "b", data(kind, "b", "B"));
     await seed(kind, "c", { ...data(kind, "c", "C"), deletedAt: 100 });
@@ -167,11 +173,14 @@ describe("Firestore snapshot contracts", () => {
     expect(observer.error).not.toHaveBeenCalled();
   });
 
+  // @case FIRESTORE-SNAPSHOT-03 snapshot 3 read normal
+  // @title excludes publicly readable documents owned by someone else
+  // @anchor owner-isolation
   it.each(kinds)(
     "FIRESTORE-SNAPSHOT-03 excludes publicly readable %s documents owned by someone else",
     async (kind) => {
-      await prepare(kind);
       // Given: A belongs to this owner and publicly readable B belongs to another owner.
+      await prepare(kind);
       await seed("deck", "other-parent", { ...data("deck", "other-parent", "Other", "other"), isPublic: true });
       await seed(kind, "a", data(kind, "a", "A"));
       await seed(kind, "b", { ...data(kind, "b", "B", "other"), ...(kind === "deck" ? { isPublic: true } : {}) });
@@ -185,11 +194,18 @@ describe("Firestore snapshot contracts", () => {
     }
   );
 
+  // @case FIRESTORE-SNAPSHOT-04 snapshot 4 batch normal
+  // @title removes a deleted document without affecting other items
+  // @anchor physical-deletion
+  // | Initial data | Deleted | Remaining |
+  // | --- | --- | --- |
+  // | A and B | A | B |
+  // | A | A | None |
   it.each(kinds.flatMap((kind) => [true, false].map((keepB) => ({ kind, keepB }))))(
     "FIRESTORE-SNAPSHOT-04 removes a tombstoned $kind and preserves another item (keepB=$keepB)",
     async ({ kind, keepB }) => {
-      await prepare(kind);
       // Given: The owner has received A and optionally B from the real subscription.
+      await prepare(kind);
       await seed(kind, "a", data(kind, "a", "A"));
       if (keepB) await seed(kind, "b", data(kind, "b", "B"));
       const observer = start(kind);
@@ -207,11 +223,18 @@ describe("Firestore snapshot contracts", () => {
     }
   );
 
+  // @case FIRESTORE-SNAPSHOT-05 snapshot 5 batch normal
+  // @title receives remote creation and editing through one subscription
+  // @anchor remote-client-updates
+  // | Initial data | Remote operation | Expected result |
+  // | --- | --- | --- |
+  // | Missing A | Create A with Before | A with Before |
+  // | A with Before | Update A to After | A with After only |
   it.each(kinds)(
     "FIRESTORE-SNAPSHOT-05 receives remote %s creation and editing through one subscription",
     async (kind) => {
-      await prepare(kind);
       // Given: The initial subscription has completed before A exists.
+      await prepare(kind);
       const observer = start(kind);
       await ready(observer);
       const baseline: { id: string; display: string }[] = [];
@@ -231,11 +254,14 @@ describe("Firestore snapshot contracts", () => {
     }
   );
 
+  // @case FIRESTORE-SNAPSHOT-06 snapshot 6 read error
+  // @title preserves the complete previous result after an invalid batch
+  // @anchor invalid-document
   it.each(kinds)(
     "FIRESTORE-SNAPSHOT-06 preserves the complete previous %s result after an invalid batch",
     async (kind) => {
-      await prepare(kind);
       // Given: A with Before content has been received and the subscription remains active.
+      await prepare(kind);
       await seed(kind, "a", data(kind, "a", "Before"));
       const observer = start(kind);
       await ready(observer);
@@ -263,9 +289,12 @@ describe("Firestore snapshot contracts", () => {
     }
   );
 
+  // @case FIRESTORE-SNAPSHOT-07 snapshot 7 read error
+  // @title recovers malformed content without resubscribing
+  // @anchor validation-recovery
   it.each(kinds)("FIRESTORE-SNAPSHOT-07 recovers malformed %s content without resubscribing", async (kind) => {
-    await prepare(kind);
     // Given: The live subscription has rejected B's malformed stored content.
+    await prepare(kind);
     await seed(kind, "b", { ...data(kind, "b"), [kind === "card" ? "tags" : "name"]: null });
     const observer = start(kind);
     await vi.waitFor(() => expect(observer.error).toHaveBeenCalled(), { timeout: 10000 });
@@ -281,9 +310,12 @@ describe("Firestore snapshot contracts", () => {
     expect(observer.error).toHaveBeenCalledTimes(previousErrors);
   });
 
+  // @case FIRESTORE-SNAPSHOT-08 snapshot 8 read error
+  // @title reports forbidden private access without exposing data
+  // @anchor permission-denied
   it.each(kinds)("FIRESTORE-SNAPSHOT-08 reports forbidden private %s access without exposing data", async (kind) => {
-    await prepare(kind);
     // Given: Another owner has private data that this fresh receiving client has never cached.
+    await prepare(kind);
     await seed("deck", "other-parent", data("deck", "other-parent", "Private", "other"));
     await seed(kind, "private", data(kind, "private", "Secret", "other"));
     if (kind === "deck") clearRemoteDecks();
@@ -297,9 +329,13 @@ describe("Firestore snapshot contracts", () => {
     expect(view(kind)).toEqual([]);
   });
 
+  // @case FIRESTORE-SNAPSHOT-09 snapshot 9 read normal
+  // @title ignores delivered remote changes after stopping
+  // @anchor unsubscribe
+  // @related [FIRESTORE-SUBSCRIPTIONS-03](./subscriptions.md#firestore-subscriptions-03)
   it.each(kinds)("FIRESTORE-SNAPSHOT-09 ignores delivered remote %s changes after stopping", async (kind) => {
-    await prepare(kind);
     // Given: A Before result has been received and its subscription is then stopped.
+    await prepare(kind);
     await seed(kind, "a", data(kind, "a", "Before"));
     const observer = start(kind);
     await ready(observer);
@@ -321,9 +357,12 @@ describe("Firestore snapshot contracts", () => {
     expect(observer.error).toHaveBeenCalledTimes(failed);
   });
 
+  // @case FIRESTORE-SNAPSHOT-10 snapshot 10 read normal
+  // @title receives stopped changes after resubscribing
+  // @anchor resubscribe
   it.each(kinds)("FIRESTORE-SNAPSHOT-10 receives stopped %s changes after resubscribing", async (kind) => {
-    await prepare(kind);
     // Given: A and B have been received before stopping the subscription.
+    await prepare(kind);
     await seed(kind, "a", data(kind, "a", "Before"));
     await seed(kind, "b", data(kind, "b", "B"));
     const observer = start(kind);
@@ -352,11 +391,13 @@ describe("Firestore snapshot contracts", () => {
     expect(resumed.error).not.toHaveBeenCalled();
   });
 
+  // @case FIRESTORE-SNAPSHOT-11 snapshot 11 read error
+  // @title rejects an invalid initial result without partial completion
   it.each(kinds)(
     "FIRESTORE-SNAPSHOT-11 rejects an invalid initial %s result without partial completion",
     async (kind) => {
-      await prepare(kind);
       // Given: Valid A and malformed B exist, with no previously received successful result.
+      await prepare(kind);
       await seed(kind, "a", data(kind, "a", "A"));
       await seed(kind, "b", { ...data(kind, "b"), [kind === "card" ? "tags" : "name"]: null });
       if (kind === "deck") clearRemoteDecks();

@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { deleteApp, getApp } from "firebase/app";
 import { Timestamp, type QuerySnapshot } from "firebase/firestore";
-import { createDeck, editDeck, deleteDeck, subscribeDecks, getDecks, clearRemoteDecks } from "@/entities/deck";
+import { createDeck, editDeck, deleteDeck, subscribeDecks } from "../api/firestore";
+import { getDecks, clearRemoteDecks } from "./store";
 import { createDeck as deckFixture } from "@/test/factories";
 import type { Deck } from "./types";
 
@@ -63,6 +64,13 @@ function subscribe() {
 }
 
 describe("Deck Store contracts", () => {
+  // @document unit/store/deck Deck Store Unit | Check which deck changes readers can observe before and after a subscription update. [CARD-LIST-ACTIONS-01](../../e2e/card-list-actions.md#card-list-actions-01) [ACCOUNT-04](../../e2e/account.md#account-04) [AGENTS](./AGENTS.md) [incremental-sync](../../integration/firestore/incremental-sync.md) [persistence](../../e2e/persistence.md)
+  // @case UNIT-STORE-DECK-01 deck 1 state-change normal
+  // | Prior decks | New result |
+  // | --- | --- |
+  // | None | A, B |
+  // | A with old name, B | Renamed A, C |
+  // | A, B | None |
   it.each([
     { previous: [], incoming: [first, second] },
     { previous: [first, second], incoming: [{ ...first, name: "Changed" }, deckFixture({ id: "c", uid: "uid" })] },
@@ -77,6 +85,7 @@ describe("Deck Store contracts", () => {
     expect(getDecks()).toEqual(incoming);
   });
 
+  // @case UNIT-STORE-DECK-02 deck 2 scope-reset normal
   it.each([{ decks: [] }, { decks: [first, second] }])(
     "UNIT-STORE-DECK-02 clears an empty or populated Deck list",
     ({ decks }) => {
@@ -91,6 +100,7 @@ describe("Deck Store contracts", () => {
     }
   );
 
+  // @case UNIT-STORE-DECK-03 deck 3 state-change normal
   it("UNIT-STORE-DECK-03 waits for the creation notification while preserving another Deck", async () => {
     // Given: Only B has been received, with customized name and filtering conditions.
     subscribe();
@@ -105,6 +115,7 @@ describe("Deck Store contracts", () => {
     expect(getDecks()).toEqual([first, second]);
   });
 
+  // @case UNIT-STORE-DECK-04 deck 4 state-change error
   it("UNIT-STORE-DECK-04 retains received Decks when the subscription reports an error", () => {
     // Given: A and B have different customized names and filters.
     const observer = subscribe();
@@ -119,6 +130,7 @@ describe("Deck Store contracts", () => {
     expect(observer.ready).not.toHaveBeenCalled();
   });
 
+  // @case UNIT-STORE-DECK-05 deck 5 state-change normal
   it("UNIT-STORE-DECK-05 waits for edited Deck content before replacing the received value", async () => {
     // Given: A and B have already been received with different customized filters.
     subscribe();
@@ -139,6 +151,7 @@ describe("Deck Store contracts", () => {
     expect(getDecks()).toEqual([changed, second]);
   });
 
+  // @case UNIT-STORE-DECK-06 deck 6 state-change normal
   it("UNIT-STORE-DECK-06 removes a deleted Deck only after its notification", async () => {
     // Given: A and B have been received with distinct names and filters.
     subscribe();

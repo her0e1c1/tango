@@ -15,6 +15,9 @@ const notify = (page: Page) => page.getByRole("status", { name: "Toast notificat
 for (const linked of [false, true]) {
   const successId = linked ? "PLAYWRIGHT-ACCOUNT-02" : "PLAYWRIGHT-ACCOUNT-01";
   const pendingId = linked ? "PLAYWRIGHT-ACCOUNT-04" : "PLAYWRIGHT-ACCOUNT-03";
+  // @document integration/playwright/account Account Playwright Integration | Check account identity, authentication outcomes and notifications across changes of account and route. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-ACCOUNT-01 account 1 interaction normal
+  // @case PLAYWRIGHT-ACCOUNT-02 account 2 interaction normal
   test(`${successId} authentication success and received identity`, async ({ page }) => {
     await test.step("Given: the account and a successful external operation", () =>
       account(page, { linked: String(linked) }));
@@ -31,6 +34,8 @@ for (const linked of [false, true]) {
       await expect(page.getByRole("button", { name: operation(!linked), exact: true })).toBeEnabled();
     });
   });
+  // @case PLAYWRIGHT-ACCOUNT-03 account 3 interaction normal
+  // @case PLAYWRIGHT-ACCOUNT-04 account 4 interaction normal
   test(`${pendingId} pending authentication is busy and releases on completion`, async ({ page }) => {
     await test.step("Given: a deferred authentication response", () =>
       account(page, { linked: String(linked), mode: "pending" }));
@@ -45,6 +50,9 @@ for (const linked of [false, true]) {
       await expect(button).toBeEnabled();
     });
   });
+  // @case PLAYWRIGHT-ACCOUNT-06 account 6 render normal
+  // @title Show the current account type and UID
+  // @when Display the account view.
   test(`PLAYWRIGHT-ACCOUNT-06 ${linked ? "linked" : "anonymous"} identity`, async ({ page }) => {
     await test.step("Given: the prepared identity", () => account(page, { linked: String(linked) }));
     await test.step("Then: identity fields and only the relevant operation are displayed", async () => {
@@ -56,6 +64,8 @@ for (const linked of [false, true]) {
       await expect(page.getByRole("button", { name: operation(!linked), exact: true })).toHaveCount(0);
     });
   });
+  // @case PLAYWRIGHT-ACCOUNT-10 account 10 interaction error
+  // @title Retry a failed authentication attempt
   test(`PLAYWRIGHT-ACCOUNT-10 failed ${linked ? "sign-out" : "sign-in"} can be retried`, async ({ page }) => {
     await test.step("Given: failure followed by external success", () =>
       account(page, { linked: String(linked), mode: "retry" }));
@@ -71,6 +81,8 @@ for (const linked of [false, true]) {
       await expect(notify(page)).toContainText(success(linked));
     });
   });
+  // @case PLAYWRIGHT-ACCOUNT-12 account 12 interaction error
+  // @title Announce authentication failure after leaving Account
   test(`PLAYWRIGHT-ACCOUNT-12 late ${linked ? "sign-out" : "sign-in"} failure stays on Home`, async ({ page }) => {
     await test.step("Given: authentication awaits a response", () =>
       account(page, { linked: String(linked), mode: "pending" }));
@@ -88,6 +100,8 @@ for (const linked of [false, true]) {
     });
   });
   for (const failed of [false, true]) {
+    // @case PLAYWRIGHT-ACCOUNT-14 account 14 interaction both
+    // @title Preserve a pending request across navigation
     test(`PLAYWRIGHT-ACCOUNT-14 ${linked ? "sign-out" : "sign-in"} ${failed ? "failure" : "success"} survives reentry`, async ({
       page,
     }) => {
@@ -124,6 +138,8 @@ for (const [locale, description, label] of [
   ["en", "Identity and Google sign-in", "Sign in with Google"],
   ["ja", "アカウント情報とGoogleログイン", "Googleでログイン"],
 ] as const) {
+  // @case PLAYWRIGHT-ACCOUNT-28 account 27 interaction normal
+  // @title Keep the profile and authentication actions visible on narrow screens
   test(`PLAYWRIGHT-ACCOUNT-28 sign-in fits below the profile on a narrow screen in ${locale}`, async ({ page }) => {
     const button = page.getByRole("button", { name: label, exact: true });
     const checkLayout = async () => {
@@ -164,11 +180,17 @@ for (const { locale, notice, risk, newAccount, usedAccount } of [
     usedAccount: ["すでにTangoで使っているアカウント", "今のデータは引き継がれません"],
   },
 ]) {
+  // @case PLAYWRIGHT-ACCOUNT-16 account 16 render normal
+  // @title Explain how Google sign-in affects anonymous data
   test(`PLAYWRIGHT-ACCOUNT-16 explains what happens to anonymous data in ${locale}`, async ({ page }) => {
     const region = page.getByRole("region", { name: notice, exact: true });
-    await test.step("Given: a compact phone", () => page.setViewportSize({ width: 320, height: 568 }));
+    await test.step("Given: an anonymous account with local data on a 320×568 phone", () =>
+      page.setViewportSize({ width: 320, height: 568 }));
     await test.step("When: the anonymous Account opens", () => account(page, { locale }));
-    await test.step("Then: the current risk and both sign-in outcomes fit the screen", async () => {
+    await test.step("Then: the notice fits the screen and explains local data loss, sync for a new account and no transfer for an existing account", async () => {
+      await expect(
+        page.getByRole("button", { name: locale === "ja" ? "Googleでログイン" : operation(false) })
+      ).toBeEnabled();
       await expect(region.getByText(risk, { exact: true })).toBeVisible();
       await expect(region.getByRole("listitem")).toHaveText([newAccount.join(""), usedAccount.join("")]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -178,6 +200,8 @@ for (const { locale, notice, risk, newAccount, usedAccount } of [
   });
 }
 
+// @case PLAYWRIGHT-ACCOUNT-05 account 5 render normal
+// @when Display the account view.
 test("PLAYWRIGHT-ACCOUNT-05 Japanese Account retains its profile", async ({ page }) => {
   await test.step("Given: Japanese and a linked identity", () => account(page, { linked: "true", locale: "ja" }));
   await test.step("Then: the heading and operation are translated", async () => {
@@ -186,6 +210,7 @@ test("PLAYWRIGHT-ACCOUNT-05 Japanese Account retains its profile", async ({ page
     await expect(page.getByText("Test User", { exact: true })).toBeVisible();
   });
 });
+// @case PLAYWRIGHT-ACCOUNT-08 account 8 interaction normal
 test("PLAYWRIGHT-ACCOUNT-08 changing language preserves profile fields", async ({ page }) => {
   await test.step("Given: the linked English Account", () => account(page, { linked: "true" }));
   await test.step("When: Japanese is selected", () => callScenario(page, "app", "language", "ja"));
@@ -196,6 +221,7 @@ test("PLAYWRIGHT-ACCOUNT-08 changing language preserves profile fields", async (
     await expect(page.getByRole("button", { name: "ログアウト" })).toBeEnabled();
   });
 });
+// @case PLAYWRIGHT-ACCOUNT-07 account 7 interaction normal
 test("PLAYWRIGHT-ACCOUNT-07 concurrent authentication has independent pending state", async ({ page }) => {
   await test.step("Given: both responses are deferred", () => account(page, { mode: "pending" }));
   await test.step("When: sign-in starts, linked identity arrives, then sign-out starts", async () => {
@@ -218,6 +244,7 @@ test("PLAYWRIGHT-ACCOUNT-07 concurrent authentication has independent pending st
     await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeEnabled();
   });
 });
+// @case PLAYWRIGHT-ACCOUNT-11 account 11 interaction error
 test("PLAYWRIGHT-ACCOUNT-11 a visible sign-in failure survives leaving Account", async ({ page }) => {
   await test.step("Given: failed sign-in", async () => {
     await account(page, { mode: "failure" });
@@ -230,6 +257,7 @@ test("PLAYWRIGHT-ACCOUNT-11 a visible sign-in failure survives leaving Account",
     await expect(page.getByRole("alert")).toContainText("Unable to sign in.");
   });
 });
+// @case PLAYWRIGHT-ACCOUNT-13 account 13 interaction normal
 test("PLAYWRIGHT-ACCOUNT-13 Japanese authentication result", async ({ page }) => {
   await test.step("Given: Japanese Account", () => account(page, { locale: "ja" }));
   await test.step("When: sign-in succeeds", () => page.getByRole("button", { name: "Googleでログイン" }).click());
@@ -243,6 +271,9 @@ for (const outcome of [
   { id: "PLAYWRIGHT-ACCOUNT-19", code: "auth/cancelled-popup-request", failure: null },
   { id: "PLAYWRIGHT-ACCOUNT-26", code: "auth/internal-error", failure: "Unable to sign in." },
 ]) {
+  // @case PLAYWRIGHT-ACCOUNT-19 account 19 interaction normal
+  // @title Retain anonymous data after cancelling sign-in
+  // @case PLAYWRIGHT-ACCOUNT-26 account 25 interaction error
   test(`${outcome.id} anonymous data stays usable after ${outcome.code}`, async ({ page }) => {
     const button = page.getByRole("button", { name: "Sign in with Google" });
     await test.step("Given: an anonymous account with a Deck and Card awaits the Google response", async () => {
@@ -306,6 +337,8 @@ const signInFailures = [
 for (const failure of signInFailures) {
   const { locale } = failure;
   const network = failure.offline ? "offline" : "online";
+  // @case PLAYWRIGHT-ACCOUNT-27 account 26 interaction error
+  // @title Explain each sign-in failure and how to retry
   test(`PLAYWRIGHT-ACCOUNT-27 ${locale} ${network} sign-in failure ${failure.code} is explained`, async ({ page }) => {
     const button = page.getByRole("button", { name: locale === "ja" ? "Googleでログイン" : "Sign in with Google" });
     await test.step(`Given: anonymous ${locale} ${network} Account and Google sign-in failing with ${failure.code}`, async () => {
@@ -377,6 +410,8 @@ for (const leave of [false, true])
     });
   }
 for (const boundary of ["visit", "identity"]) {
+  // @case PLAYWRIGHT-ACCOUNT-15 account 15 interaction error
+  // @title Keep card save and sign-out results independent
   test(`PLAYWRIGHT-ACCOUNT-15 inline refusal is limited to its ${boundary}`, async ({ page }) => {
     await test.step("Given: inline sign-out refusal", async () => {
       await account(page, { linked: "true", mode: "failure" });
@@ -403,6 +438,9 @@ for (const boundary of ["visit", "identity"]) {
 
 for (const variant of ["account", "settings"]) {
   const id = variant === "account" ? "PLAYWRIGHT-ACCOUNT-09" : "PLAYWRIGHT-SETTINGS-11";
+  // @case PLAYWRIGHT-ACCOUNT-09 account 9 interaction normal
+  // @document integration/playwright/settings Settings Playwright Integration | Check preference editing, persistence and application to later study sessions. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-SETTINGS-11 settings 11 interaction normal
   test(`${id} home shortcut`, async ({ page }) => {
     await test.step("Given: the real page", () => open(page, "app", variant));
     await test.step("When: t is pressed", () => page.keyboard.press("t"));
@@ -411,6 +449,9 @@ for (const variant of ["account", "settings"]) {
     });
   });
 }
+// @document integration/playwright/card-list Card List Playwright Integration | Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-CARD-LIST-10 card-list 14 render normal
+// @title Avoid premature empty-state instructions
 test("PLAYWRIGHT-CARD-LIST-10 real AuthProvider hides unconfirmed data", async ({ page }) => {
   await test.step("Given: a real app authentication gate with a ready Card fixture behind it", () =>
     open(page, "app", "gate"));
@@ -424,6 +465,9 @@ test("PLAYWRIGHT-CARD-LIST-10 real AuthProvider hides unconfirmed data", async (
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
   });
 });
+// @document integration/playwright/not-found Not Found Playwright Integration | Check the explanation and available routes when a page cannot be found. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-NOT-FOUND-01 not-found 1 render error
+// @when Display the not found view.
 test("PLAYWRIGHT-NOT-FOUND-01 unknown route is explained", async ({ page }) => {
   await test.step("Given: an unknown application route", () => open(page, "app", "not-found"));
   await test.step("Then: recovery is available", async () => {
@@ -431,6 +475,7 @@ test("PLAYWRIGHT-NOT-FOUND-01 unknown route is explained", async ({ page }) => {
     await expect(page.getByRole("button", { name: "Go home" })).toBeEnabled();
   });
 });
+// @case PLAYWRIGHT-NOT-FOUND-02 not-found 2 interaction error
 test("PLAYWRIGHT-NOT-FOUND-02 unknown route can return to a usable Deck list", async ({ page }) => {
   await test.step("Given: an unknown application route", () => open(page, "app", "not-found"));
   await test.step("When: Go home is selected", () => page.getByRole("button", { name: "Go home" }).click());
@@ -442,6 +487,8 @@ test("PLAYWRIGHT-NOT-FOUND-02 unknown route can return to a usable Deck list", a
   });
 });
 
+// @case PLAYWRIGHT-SETTINGS-01 settings 1 render normal
+// @when Display the settings view.
 test("PLAYWRIGHT-SETTINGS-01 system language follows the Japanese browser", async ({ page }) => {
   await test.step("Given: system language and Japanese browser locale", () =>
     open(page, "app", "settings", { locale: "ja", system: "true" }));
@@ -451,6 +498,7 @@ test("PLAYWRIGHT-SETTINGS-01 system language follows the Japanese browser", asyn
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   });
 });
+// @case PLAYWRIGHT-SETTINGS-02 settings 2 interaction normal
 test("PLAYWRIGHT-SETTINGS-02 playback can toggle in both directions", async ({ page }) => {
   await test.step("Given: playback controls are enabled", async () => {
     await open(page, "app", "settings");
@@ -466,6 +514,7 @@ test("PLAYWRIGHT-SETTINGS-02 playback can toggle in both directions", async ({ p
     await expect(checkbox).toBeChecked();
   });
 });
+// @case PLAYWRIGHT-SETTINGS-03 settings 3 interaction normal
 test("PLAYWRIGHT-SETTINGS-03 swipe visibility changes independently", async ({ page }) => {
   await test.step("Given: swipe, playback and details are enabled", async () => {
     await open(page, "app", "settings");
@@ -479,6 +528,8 @@ test("PLAYWRIGHT-SETTINGS-03 swipe visibility changes independently", async ({ p
     await expect(page.getByRole("checkbox", { name: "Show card details" })).toBeChecked();
   });
 });
+// @case PLAYWRIGHT-SETTINGS-04 settings 4 render normal
+// @when Display the settings view.
 test("PLAYWRIGHT-SETTINGS-04 settings owns preferences rather than account operations", async ({ page }) => {
   await test.step("Given: Settings", () => open(page, "app", "settings"));
   await test.step("Then: sections and automatic-save guidance are visible without account fields", async () => {
@@ -493,6 +544,7 @@ test("PLAYWRIGHT-SETTINGS-04 settings owns preferences rather than account opera
     await expect(page.getByRole("button", { name: /log in|log out|sign in|sign out/i })).toHaveCount(0);
   });
 });
+// @case PLAYWRIGHT-SETTINGS-05 settings 5 interaction normal
 test("PLAYWRIGHT-SETTINGS-05 edited values update the actual Page", async ({ page }) => {
   await test.step("Given: the settings fixture", () => open(page, "app", "settings"));
   await test.step("When: Japanese is selected", () =>
@@ -526,6 +578,7 @@ test("PLAYWRIGHT-SETTINGS-05 edited values update the actual Page", async ({ pag
     await expect(page.getByText("31", { exact: true })).toBeVisible();
   });
 });
+// @case PLAYWRIGHT-SETTINGS-06 settings 6 render normal
 test("PLAYWRIGHT-SETTINGS-06 review guidance and version metadata", async ({ page }) => {
   await test.step("Given: Settings with review scheduling enabled", () => open(page, "app", "settings"));
   await test.step("Then: review and interval are explained", async () => {
@@ -548,6 +601,8 @@ test("PLAYWRIGHT-SETTINGS-06 review guidance and version metadata", async ({ pag
     await expect(page.getByText("Main branch", { exact: true })).toHaveCount(0);
   });
 });
+// @case PLAYWRIGHT-SETTINGS-07 settings 7 render normal
+// @when Display the settings view.
 test("PLAYWRIGHT-SETTINGS-07 headings, labels and explanations remain associated", async ({ page }) => {
   await test.step("Given: Settings", () => open(page, "app", "settings"));
   await test.step("Then: each section owns its heading and hidden icons", async () => {
@@ -568,6 +623,8 @@ test("PLAYWRIGHT-SETTINGS-07 headings, labels and explanations remain associated
     );
   });
 });
+// @case PLAYWRIGHT-SETTINGS-08 settings 8 render normal
+// @when Display the settings view.
 test("PLAYWRIGHT-SETTINGS-08 Japanese labels and spoken values", async ({ page }) => {
   await test.step("Given: Japanese Settings", () => open(page, "app", "settings", { locale: "ja" }));
   await test.step("Then: controls have Japanese names and units", async () => {
@@ -578,6 +635,8 @@ test("PLAYWRIGHT-SETTINGS-08 Japanese labels and spoken values", async ({ page }
   });
 });
 for (const locale of ["en", "ja"]) {
+  // @case PLAYWRIGHT-SETTINGS-09 settings 9 interaction normal
+  // @title Explain a zero card limit as all matches
   test(`PLAYWRIGHT-SETTINGS-09 maximum card boundaries ${locale}`, async ({ page }) => {
     await test.step("Given: all matching cards in Settings", () => open(page, "app", "settings-maximum", { locale }));
     const slider = page.getByRole("slider", { name: locale === "ja" ? "最大カード数" : "Maximum cards" });
@@ -606,6 +665,10 @@ for (const locale of ["en", "ja"]) {
   });
   for (const autoplay of [false, true])
     for (const playback of [false, true]) {
+      // @case PLAYWRIGHT-SETTINGS-10 settings 10 interaction normal
+      // @title Explain autoplay interval boundaries
+      // @case PLAYWRIGHT-SETTINGS-16 settings 16 interaction normal
+      // @title Preserve other preferences at both keyboard slider limits
       test(`PLAYWRIGHT-SETTINGS-10 PLAYWRIGHT-SETTINGS-16 interval boundaries ${locale} autoplay=${autoplay} playback=${playback}`, async ({
         page,
       }) => {
@@ -680,6 +743,9 @@ const historyTotal = (page: Page, name: "Started" | "Completed") =>
     .locator("..")
     .getByRole("definition");
 
+// @document integration/playwright/study-history Study History Playwright Integration | Check study totals, date ranges, time zones, source warnings and history updates. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-STUDY-HISTORY-08 study-history 8 render normal
+// @when Display the study history view.
 test("PLAYWRIGHT-STUDY-HISTORY-08 30-day graph describes its period, scale and aggregate", async ({ page }) => {
   await test.step("Given: records inside and outside the 30-day period", () => open(page, "app", "history"));
   await test.step("Then: graph, period, scale and ten starts are displayed", async () => {
@@ -691,6 +757,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-08 30-day graph describes its period, scale and a
     await expect(historyTotal(page, "Started")).toHaveText("10");
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-01 study-history 1 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-01 a preset updates its period and aggregate", async ({ page }) => {
   await test.step("Given: the 30-day history", () => open(page, "app", "history"));
   await test.step("When: 7 days is selected", () => page.getByRole("button", { name: "7 days", exact: true }).click());
@@ -701,6 +768,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-01 a preset updates its period and aggregate", as
     await expect(historyTotal(page, "Completed")).toHaveText("3");
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-02 study-history 2 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-02 explicit inclusive dates update history", async ({ page }) => {
   await test.step("Given: history period presets", () => open(page, "app", "history"));
   await test.step("When: June 29–30 is applied", async () => {
@@ -715,6 +783,8 @@ test("PLAYWRIGHT-STUDY-HISTORY-02 explicit inclusive dates update history", asyn
     await expect(historyTotal(page, "Started")).toHaveText("2");
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-09 study-history 9 render normal
+// @when Display the study history view.
 test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async ({ page }) => {
   await test.step("Given: history across 90 days", () => open(page, "app", "history", { days: "90" }));
   await test.step("Then: seven-day grouping and eleven starts are shown", async () => {
@@ -723,6 +793,8 @@ test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async
     await expect(historyTotal(page, "Started")).toHaveText("11");
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-23 study-history 10 render normal
+// @title Distinguish starts and completions from the chart background
 for (const dark of [false, true])
   test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark}`, async ({ page }) => {
     const today = page.getByRole("img", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
@@ -739,6 +811,8 @@ for (const dark of [false, true])
       expect(completed).toBeGreaterThanOrEqual(3);
     });
   });
+// @case PLAYWRIGHT-STUDY-HISTORY-22 study-history 14 render normal
+// @when Display the study history view.
 test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the warning first", async ({ page }) => {
   await test.step("Given: an anonymous history read from this browser on a 390x844 screen", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -755,6 +829,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the w
     );
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-24 study-history 15 render normal
 test("PLAYWRIGHT-STUDY-HISTORY-24 a phone shows both dates and both totals side by side", async ({ page }) => {
   const box = async (target: Locator) => (await target.boundingBox())!;
   await test.step("Given: the study history on a 375x812 screen", async () => {
@@ -780,6 +855,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-24 a phone shows both dates and both totals side 
     }
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-03 study-history 3 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ page }) => {
   await test.step("Given: collapsed 90-day history", async () => {
     await open(page, "app", "history", { days: "90" });
@@ -795,6 +871,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ 
     await expect(table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true })).toBeVisible();
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-04 study-history 4 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts", async ({ page }) => {
   await test.step("Given: the first thirty days are expanded", async () => {
     await open(page, "app", "history", { days: "90" });
@@ -811,6 +888,10 @@ test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts"
 });
 for (const locale of ["en", "ja"]) {
   const id = locale === "ja" ? "PLAYWRIGHT-STUDY-HISTORY-06" : "PLAYWRIGHT-STUDY-HISTORY-05";
+  // @case PLAYWRIGHT-STUDY-HISTORY-05 study-history 5 render normal
+  // @when Display the study history view.
+  // @case PLAYWRIGHT-STUDY-HISTORY-06 study-history 6 render normal
+  // @when Display the study history view.
   test(`${id} session outcomes ${locale}`, async ({ page }) => {
     await test.step("Given: completed, abandoned and unfinished history", () =>
       open(page, "app", "history", { locale }));
@@ -823,6 +904,7 @@ for (const locale of ["en", "ja"]) {
     });
   });
 }
+// @case PLAYWRIGHT-STUDY-HISTORY-07 study-history 7 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-07 every recent session can be expanded", async ({ page }) => {
   await test.step("Given: ten recent sessions", () => open(page, "app", "history"));
   await test.step("When: all ten are requested", () =>
@@ -843,6 +925,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-07 every recent session can be expanded", async (
   });
 });
 
+// @case PLAYWRIGHT-ACCOUNT-18 account 18 interaction normal
 test("PLAYWRIGHT-ACCOUNT-18 pending sign-in uses the language at completion", async ({ page }) => {
   await test.step("Given: pending sign-in in English", async () => {
     await account(page, { mode: "pending" });
@@ -859,6 +942,7 @@ test("PLAYWRIGHT-ACCOUNT-18 pending sign-in uses the language at completion", as
     await expect(page.getByText("ログインしました。", { exact: true })).toBeVisible();
   });
 });
+// @case PLAYWRIGHT-ACCOUNT-22 account 22 interaction normal
 test("PLAYWRIGHT-ACCOUNT-22 visible notification retains focus and its original deadline across a language change", async ({
   page,
 }) => {
@@ -892,6 +976,8 @@ for (const viewport of [
   { width: 360, height: 640 },
 ])
   for (const dark of [false, true]) {
+    // @case PLAYWRIGHT-SETTINGS-12 settings 12 interaction normal
+    // @title Navigate Advanced by keyboard with and without a commit link
     for (const known of [false, true])
       test(`PLAYWRIGHT-SETTINGS-12 Advanced keyboard focus ${viewport.width}px dark=${dark} commit=${known}`, async ({
         page,
@@ -991,6 +1077,8 @@ for (const viewport of [
       });
   }
 
+// @case PLAYWRIGHT-SETTINGS-18 settings 18 interaction normal
+// @title Scroll only the application shell
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
@@ -1018,6 +1106,8 @@ for (const viewport of [
 test.describe("Japanese browser language", () => {
   test.use({ locale: "ja-JP" });
   for (const selected of ["ja", "system"]) {
+    // @case PLAYWRIGHT-SETTINGS-14 settings 14 interaction normal
+    // @title Apply language selection to the screen and document
     test(`PLAYWRIGHT-SETTINGS-14 ${selected} resolves Japanese and survives a real preference rehydration`, async ({
       page,
     }) => {
@@ -1053,6 +1143,8 @@ test.describe("Japanese browser language", () => {
   }
 });
 
+// @case PLAYWRIGHT-SETTINGS-19 settings 19 render normal
+// @title Distinguish fields, sliders and switches from their surroundings
 for (const dark of [false, true])
   test(`PLAYWRIGHT-SETTINGS-19 control edges and the off switch thumb stand out dark=${dark}`, async ({ page }) => {
     const language = page.getByRole("combobox", { name: "Language", exact: true });
@@ -1079,20 +1171,9 @@ for (const dark of [false, true])
     });
   });
 
-test("PLAYWRIGHT-ACCOUNT-16 explains anonymous data ownership before sign-in", async ({ page }) => {
-  await test.step("Given: an anonymous owner with a deck and cards", () => account(page));
-  await test.step("When: the owner reads Account before starting Google sign-in", async () => {
-    await expect(page.getByRole("button", { name: operation(false) })).toBeEnabled();
-  });
-  await test.step("Then: registration keeps the UID and syncs data, signing in to another account does not transfer it", async () => {
-    await expect(
-      page.getByText(
-        /Registering a new account keeps your UID and syncs this data\. Signing in to an existing account does not transfer anonymous data\./
-      )
-    ).toBeVisible();
-  });
-});
 for (const linked of [true, false]) {
+  // @case PLAYWRIGHT-ACCOUNT-17 account 17 interaction normal
+  // @title Show Google linking and sign-out identity changes
   test(`PLAYWRIGHT-ACCOUNT-17 ${linked ? "sign-out creates a new anonymous identity" : "linking Google preserves the anonymous UID"}`, async ({
     page,
   }) => {
@@ -1116,6 +1197,8 @@ for (const linked of [true, false]) {
   });
 }
 for (const early of [false, true]) {
+  // @case PLAYWRIGHT-ACCOUNT-20 account 20 interaction error
+  // @title Keep the original error deadline during sign-in retry
   test(`PLAYWRIGHT-ACCOUNT-20 retry succeeds ${early ? "before" : "after"} the sign-in error deadline`, async ({
     page,
   }) => {
@@ -1147,6 +1230,7 @@ for (const early of [false, true]) {
     });
   });
 }
+// @case PLAYWRIGHT-ACCOUNT-21 account 21 interaction error
 test("PLAYWRIGHT-ACCOUNT-21 refused sign-out keeps the linked account editable", async ({ page }) => {
   const button = page.getByRole("button", { name: operation(true), exact: true });
   await test.step("Given: unsynced changes block sign-out for the linked account", () =>
@@ -1165,6 +1249,11 @@ for (const failed of [false, true]) {
   for (const timing of ["checking", "after", ...(failed ? ["check", "deck", "owner", "retry"] : [])]) {
     for (const home of [true, false]) {
       const id = failed ? "PLAYWRIGHT-CARD-EDIT-13" : "PLAYWRIGHT-CARD-EDIT-11";
+      // @document integration/playwright/card-edit Card Edit Playwright Integration | Check editing, preview, keyboard use and delayed save results when leaving the editor. [AGENTS](./AGENTS.md)
+      // @case PLAYWRIGHT-CARD-EDIT-11 card-edit 32 interaction normal
+      // @title Announce success once after a refused sign-out
+      // @case PLAYWRIGHT-CARD-EDIT-13 card-edit 34 interaction error
+      // @title Defer card errors until the current owner returns and discard stale failures
       test(`${id} card save ${failed ? "failure" : "success"} during cancelled sign-out (${timing}, ${home ? "Home" : "Account"})`, async ({
         page,
       }) => {
