@@ -3733,6 +3733,42 @@ test.describe("study start options", () => {
       await expect(page.getByRole("button", { name: "10枚で開始", exact: true })).toBeInViewport({ ratio: 1 });
     });
   });
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-24 shows options below the closed tags and opens tags without starting", async ({
+    page,
+  }) => {
+    const fixture = createFixture("study-filter");
+    const tags = page.locator("summary");
+    const target = page.getByRole("checkbox", { name: "target", exact: true });
+    await test.step("Given: A 375 by 812 screen and a deck with one selected study tag", async () => {
+      await fixture.apply(page);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+    });
+    await test.step("When: Study Start is viewed without any input", async () => {
+      await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
+    });
+    await test.step("Then: The closed tags show their count and the first options sit above the summary", async () => {
+      await expect(tags.getByText("1 selected", { exact: true })).toBeVisible();
+      await expect(target).toHaveCount(0);
+      const slider = options(page).getByRole("slider", { name: "Maximum cards" });
+      const summary = page.getByRole("region", { name: "2 cards in this session", exact: true });
+      await expect(
+        options(page).getByRole("checkbox", { name: "Shuffle cards" }).locator("xpath=parent::label")
+      ).toBeInViewport({ ratio: 1 });
+      const sliderBounds = (await slider.boundingBox())!;
+      expect(sliderBounds.y + sliderBounds.height).toBeLessThanOrEqual((await summary.boundingBox())!.y);
+    });
+    await test.step("When: Open the tags with Enter", async () => {
+      await tags.focus();
+      await page.keyboard.press("Enter");
+    });
+    await test.step("Then: The selected tag is shown and no session has started", async () => {
+      await expect(target).toBeChecked();
+      await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
+      expect(await readSession(page, fixture.user().uid, fixture.deck().id)).toBeUndefined();
+    });
+  });
 });
 
 test.describe("Native global error handling", () => {
