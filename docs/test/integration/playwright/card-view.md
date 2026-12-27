@@ -265,6 +265,27 @@ Then:
 
 - current recall falls and the reference advances while saved review dates remain unchanged
 
+Given:
+
+- expands the long-term curve for a mature 180-day review interval
+- a mature rated Card whose next review is 180 days after the fixed current review time
+
+When:
+
+- read the short-term chart and saved review dates
+
+Then:
+
+- the short-term chart includes the last-review, current-time, next-review, and target markers
+
+When:
+
+- select the long-term range for the same mature Card
+
+Then:
+
+- the visible curve extends beyond the short-term period while retaining review markers and saved values
+
 <a id="playwright-card-view-09"></a>
 
 ### PLAYWRIGHT-CARD-VIEW-09 Retains recovery guidance on an unavailable card route view

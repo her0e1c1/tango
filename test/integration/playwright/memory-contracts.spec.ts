@@ -135,3 +135,37 @@ for (const variant of ["memory-short", "memory-long"]) {
     });
   });
 }
+
+test("PLAYWRIGHT-CARD-VIEW-08 expands the long-term curve for a mature 180-day review interval", async ({ page }) => {
+  await test.step("Given: a mature rated Card whose next review is 180 days after the fixed current review time", async () => {
+    await open(page, "browse", "memory-mature", { page: "card" });
+  });
+  const memory = page.getByRole("region", { name: "Memory state", exact: true });
+  const chart = memory.getByRole("img");
+  let shortPath = "";
+  let reviewDates: string[];
+  await test.step("When: read the short-term chart and saved review dates", async () => {
+    await memory.scrollIntoViewIfNeeded();
+    shortPath = (await chart.locator("path").getAttribute("d")) ?? "";
+    reviewDates = await memory.locator("dd").allTextContents();
+  });
+  await test.step("Then: the short-term chart includes the last-review, current-time, next-review, and target markers", async () => {
+    expect(shortPath).toBeTruthy();
+    await expect(chart.locator("circle")).toHaveCount(2);
+    await expect(chart.locator("rect")).toHaveCount(1);
+    await expect(chart.locator('line[stroke-dasharray="5 4"]')).toHaveCount(1);
+    await expect(chart.getByText("Next review", { exact: true })).toBeVisible();
+  });
+  await test.step("When: select the long-term range for the same mature Card", async () => {
+    await memory.getByRole("combobox", { name: "Chart range", exact: true }).selectOption("long");
+  });
+  await test.step("Then: the visible curve extends beyond the short-term period while retaining review markers and saved values", async () => {
+    await expect(chart.locator("path")).not.toHaveAttribute("d", shortPath);
+    await expect(chart.locator("circle")).toHaveCount(2);
+    await expect(chart.locator("rect")).toHaveCount(1);
+    await expect(chart.locator('line[stroke-dasharray="5 4"]')).toHaveCount(1);
+    await expect(chart.getByText("Next review", { exact: true })).toBeVisible();
+    await expect(memory.locator("dd")).toHaveText(reviewDates);
+    await expect(memory.getByText("Estimated recall: 100%", { exact: true })).toBeVisible();
+  });
+});

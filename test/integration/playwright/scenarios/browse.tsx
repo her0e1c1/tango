@@ -341,6 +341,21 @@ function specialCards(variant: string) {
       ...card,
       fsrs: calculateFsrsState(null, index === 0 ? "good" : "easy", now - (variant === "memory-long" ? 86400000 : 0)),
     }));
+  if (variant === "memory-mature")
+    return cards.slice(0, 1).map((card) => ({
+      ...card,
+      fsrs: {
+        state: "review" as const,
+        lastReviewedAt: now,
+        dueAt: now + 180 * 86_400_000,
+        stability: 180,
+        difficulty: 5,
+        reps: 5,
+        lapses: 0,
+        scheduledDays: 180,
+        learningSteps: 0,
+      },
+    }));
   if (variant === "single") return [cards[0]!, otherCard];
   if (variant === "interactive")
     return [{ ...cards[0]!, backText: "[Reference](#reference)\n\n- [ ] Read-only task\n\n" + longAnswer }];
