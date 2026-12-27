@@ -285,10 +285,16 @@ test("PLAYWRIGHT-CARD-LIST-24 restores Sort when the opener disappears", async (
     await start(page);
     await page.getByRole("button", { name: "View Hello", exact: true }).click();
   });
-  await test.step("When: incoming data removes every card", () => call(page, "updateCards", "empty"));
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("When: incoming data removes every card while Next has focus", async () => {
+    await next.focus();
+    await call(page, "updateCards", "empty");
+  });
   await test.step("Then: its answer remains readable without the original row", async () => {
     await expect(page.getByRole("button", { name: "View Hello", includeHidden: true })).toHaveCount(0);
     await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
   });
   await test.step("When: the retained answer is closed", () =>
     page.getByRole("button", { name: "Close card" }).click());
@@ -1557,14 +1563,16 @@ for (const input of ["Enter", "Space", "pointer"]) {
         .evaluate((element) => (element as HTMLElement).focus()));
     await test.step("Then: the answer still owns focus", () => expect(answer).toBeFocused());
     for (const [key, target] of [
+      ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
       ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Edit", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Close card" })],
       ["Tab", answer],
-      ["Shift+Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Shift+Tab", preview.getByRole("button", { name: "Edit", exact: true })],
-      ["Shift+Tab", preview.getByRole("tab", { name: "Back", exact: true })],
-      ["Shift+Tab", answer],
+      ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
+      ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
+      ["Shift+Tab", preview.getByRole("button", { name: "Next card", exact: true })],
     ] as const) {
       await test.step(`When: ${key} traverses the modal`, () => page.keyboard.press(key));
       await test.step("Then: focus stays on the next modal control", () => expect(target).toBeFocused());
@@ -1631,6 +1639,46 @@ test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row"
   await test.step("Then: Second opens in the editor without the preview", async () => {
     await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and keeps the selected side", async ({ page }) => {
+  const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+  const previous = page.getByRole("button", { name: "Previous card", exact: true });
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("Given: the first Card of the newest order is open on its front", async () => {
+    await start(page);
+    await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
+    await page.getByRole("button", { name: "View Fifth", exact: true }).click();
+    await page.getByRole("tab", { name: "Front", exact: true }).click();
+    await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
+    await expect(previous).toBeDisabled();
+  });
+  await test.step("When: Next is pressed", () => next.press("Enter"));
+  await test.step("Then: the following Card shows its front and Next keeps focus", async () => {
+    await expect(dialog("Fourth").getByRole("tabpanel", { name: "Front", exact: true })).toHaveText("Fourth");
+    await expect(page.getByText("2 / 5", { exact: true })).toBeVisible();
+    await expect(next).toBeFocused();
+  });
+  await test.step("When: Next reaches the last Card", async () => {
+    for (let count = 0; count < 3; count += 1) await next.press("Enter");
+  });
+  await test.step("Then: Next is unavailable without losing focus", async () => {
+    await expect(dialog("Hello")).toBeVisible();
+    await expect(page.getByText("5 / 5", { exact: true })).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+  await test.step("When: the unavailable Next and then Previous are pressed", async () => {
+    await next.press("Enter");
+    await previous.press("Enter");
+  });
+  await test.step("Then: only Previous moves", () => expect(dialog("Second")).toBeVisible());
+  await test.step("When: the preview is closed", () => page.keyboard.press("Escape"));
+  await test.step("Then: focus is on the visible row of the Card shown last", async () => {
+    const row = page.getByRole("button", { name: "View Second", exact: true });
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
   });
 });
 

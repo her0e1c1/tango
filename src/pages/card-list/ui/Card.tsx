@@ -35,9 +35,10 @@ interface CardRowMenuProps {
 export interface CardProps extends CardActionsProps, CardRowMenuProps {
   className?: string;
   card: CardItem;
+  viewRef?: React.Ref<HTMLButtonElement>;
 }
 
-export const Card: React.FC<CardProps> = (props) => {
+export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
   const { t } = useTranslation();
   const { id, tags } = props.card;
   const disabled = Boolean(props.disabled);
@@ -61,6 +62,7 @@ export const Card: React.FC<CardProps> = (props) => {
     >
       <div className="relative flex min-h-touch min-w-0 flex-1 flex-col justify-center rounded-control">
         <button
+          ref={viewRef}
           type="button"
           disabled={disabled}
           aria-label={t("cardList.card.view", { cardText: props.card.frontText })}

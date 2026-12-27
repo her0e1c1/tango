@@ -206,9 +206,11 @@ function ComponentList({ variant }: { variant: string }) {
         {...(previewOpen
           ? {
               preview: {
+                cardId: "browse-card-0",
                 title: "Code answer",
                 children: "Preview content",
                 onEdit: () => record("edit-preview"),
+                onShowCard: (id) => record("view", id),
                 onClose: () => {
                   record("close");
                   setPreviewOpen(false);

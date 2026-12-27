@@ -44,7 +44,7 @@ const CardDeletionDialog: React.FC = () => {
 const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
   const filter = useCardListFilterModel(deck);
   const list = useCardListModel(deck, { values: filter.values, saving: filter.saving, clear: filter.clear });
-  const { answer, show, close } = useCardAnswerModel(deck);
+  const { answer, position, show, close } = useCardAnswerModel(deck, list.cards);
 
   return (
     <CardList
@@ -76,11 +76,14 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       {...(answer != null
         ? {
             preview: {
+              cardId: answer.id,
               title: answer.frontText,
               children: <BackText {...answer.content} />,
               editDisabled: list.busy,
               onEdit: () => list.goToCardEdit(answer.id),
               onClose: close,
+              position,
+              onShowCard: show,
             },
           }
         : {})}
