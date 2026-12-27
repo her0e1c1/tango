@@ -14,7 +14,7 @@ export async function importDeckPreview(settings: DeckFormFields): Promise<boole
   const { destination } = selection.preparedImport;
   const preparedImport = { ...selection.preparedImport, destination: { ...destination, ...settings } };
   const source = { ...selection, preparedImport };
-  deckImportStore.setState({ status: "importing", source });
+  deckImportStore.setState({ status: "importing", source, persistenceConfirmed: false });
   try {
     await executePreparedDeckImport(preparedImport);
     if (getAuthUid() !== uid) {
@@ -22,6 +22,7 @@ export async function importDeckPreview(settings: DeckFormFields): Promise<boole
         deckImportStore.setState({ status: "idle", source: { kind: "empty" } });
       return false;
     }
+    if (deckImportStore.getState().source === source) deckImportStore.setState({ persistenceConfirmed: true });
     return true;
   } catch (error: unknown) {
     if (getAuthUid() === uid)

@@ -1,0 +1,130 @@
+import { callScenario, expect, open, test } from "./fixtures";
+
+for (const language of ["en", "ja"])
+  for (const width of [375, 1280])
+    for (const dark of [false, true])
+      for (const schedule of [false, true]) {
+        test(`PLAYWRIGHT-CARD-VIEW-08 rated memory shows both chart ranges at ${width}px ${language} dark=${dark} schedule=${schedule}`, async ({
+          page,
+        }) => {
+          await test.step("Given: an anonymously owned rated card at its fixed last review time", async () => {
+            await page.setViewportSize({ width, height: 812 });
+            await open(page, "browse", "memory-short", {
+              page: "card",
+              language,
+              dark: String(dark),
+              schedule: String(schedule),
+            });
+          });
+          const memory = page.getByRole("region", {
+            name: language === "en" ? "Memory state" : "記憶状態",
+            exact: true,
+          });
+          await test.step("When: memory estimates and the chart are read", async () => {
+            await memory.scrollIntoViewIfNeeded();
+          });
+          await test.step("Then: recall, reference time, saved review time and retention target are described separately", async () => {
+            await expect(
+              memory.getByText(language === "en" ? "Estimated recall: 100%" : "推定想起率: 100%", { exact: true })
+            ).toBeVisible();
+            await expect(memory.getByRole("img")).toHaveAccessibleName(/Forgetting curve|忘却曲線/);
+            await expect(memory.getByRole("img")).toHaveAccessibleDescription(/FSRS/);
+            expect(await page.locator("html").evaluate((element) => element.scrollWidth <= innerWidth)).toBe(true);
+          });
+          await test.step("When: the user selects long-term and short-term chart ranges", async () => {
+            await memory
+              .getByRole("combobox", { name: language === "en" ? "Chart range" : "グラフの期間", exact: true })
+              .selectOption("long");
+          });
+          const longPath = await memory.locator("svg path").getAttribute("d");
+          await test.step("Then: changing the visible period preserves the same current estimate", async () => {
+            await memory.getByRole("combobox").selectOption("short");
+            await expect(memory.locator("svg path")).not.toHaveAttribute("d", longPath!);
+            await expect(memory.getByText(/100%/, { exact: false }).first()).toBeVisible();
+          });
+        });
+      }
+
+test("PLAYWRIGHT-CARD-VIEW-06 an unrated card shows no invented numeric memory state", async ({ page }) => {
+  await test.step("Given: an unrated anonymously owned card", async () => {
+    await open(page, "browse", "list", { page: "card" });
+  });
+  await test.step("When: the memory section is read", async () => {
+    await page.getByRole("region", { name: "Memory state", exact: true }).scrollIntoViewIfNeeded();
+  });
+  await test.step("Then: FSRS has not started and no curve or percentage is presented", async () => {
+    const memory = page.getByRole("region", { name: "Memory state", exact: true });
+    await expect(memory).toContainText("No FSRS memory state yet.");
+    await expect(memory.getByRole("img")).toHaveCount(0);
+    await expect(memory).not.toContainText("%");
+  });
+});
+
+for (const operation of ["switch", "return", "midnight"]) {
+  test(`PLAYWRIGHT-CARD-VIEW-07 refreshes the reference time after ${operation}`, async ({ page }) => {
+    await test.step("Given: a rated card displayed before UTC midnight", async () => {
+      await page.clock.install({ time: Date.UTC(2026, 6, 1, 23, 59, 59) });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 23, 59, 59));
+      await open(page, "browse", "memory-short", { page: "card" });
+      await expect(page.getByText("As of Jul 1, 2026, 11:59 PM", { exact: true })).toBeVisible();
+    });
+    await test.step("When: the reference time advances and the specified viewing event occurs", async () => {
+      await page.clock.runFor(1000);
+      if (operation === "switch") await callScenario(page, "browse", "navigate", "/card/browse-card-1");
+      if (operation === "return") {
+        await callScenario(page, "browse", "navigate", "/deck/browse-deck");
+        await callScenario(page, "browse", "navigate", "/card/browse-card-0");
+      }
+    });
+    await test.step("Then: the reference label and chart belong to the currently displayed card and UTC day", async () => {
+      await expect(page.getByText("As of Jul 2, 2026, 12:00 AM", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Memory state", exact: true }).getByRole("img")).toBeVisible();
+      if (operation === "switch")
+        await expect(page.getByRole("region", { name: "Card answer", exact: true })).toContainText("Second answer");
+    });
+  });
+}
+
+for (const count of [1, 2]) {
+  test(`PLAYWRIGHT-CARD-VIEW-11 unreadable memory is unavailable rather than unrated count=${count}`, async ({
+    page,
+  }) => {
+    await test.step("Given: card data that could not be read is excluded by the persistence boundary", async () => {
+      await open(page, "browse", "list", { page: "card" });
+      await callScenario(page, "browse", "invalidCards", count);
+    });
+    await test.step("When: the unavailable card route renders", async () => {
+      await expect(page.getByRole("heading", { name: "Card not found", exact: true })).toBeVisible();
+    });
+    await test.step("Then: the recovery warning identifies unreadable data without showing an unrated estimate", async () => {
+      await expect(page.getByText(/saved cards could not be loaded/)).toContainText(`(${count})`);
+      await expect(page.getByText(/No FSRS memory state yet/)).toHaveCount(0);
+    });
+  });
+}
+
+for (const variant of ["memory-short", "memory-long"]) {
+  test(`PLAYWRIGHT-CARD-VIEW-08 elapsed hours reduce recall without changing saved review metadata for ${variant}`, async ({
+    page,
+  }) => {
+    await test.step("Given: a rated card with a fixed last review and next due time", async () => {
+      await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 12));
+      await open(page, "browse", variant, { page: "card" });
+    });
+    const memory = page.getByRole("region", { name: "Memory state", exact: true });
+    const before = await memory.getByText(/^Estimated recall:/).innerText();
+    const lastReview = await memory.locator("dd").nth(0).innerText();
+    const nextReview = await memory.locator("dd").nth(1).innerText();
+    await test.step("When: two hours pass and the viewing page regains focus", async () => {
+      await page.clock.runFor(7200000);
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    });
+    await test.step("Then: current recall falls and the reference advances while saved review dates remain unchanged", async () => {
+      await expect(memory.getByText(/^Estimated recall:/)).not.toHaveText(before);
+      await expect(memory.getByText("As of Jul 1, 2026, 2:00 PM", { exact: true })).toBeVisible();
+      await expect(memory.locator("dd").nth(0)).toHaveText(lastReview);
+      await expect(memory.locator("dd").nth(1)).toContainText(nextReview);
+    });
+  });
+}

@@ -1,3 +1,4 @@
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { calculateFsrsState } from "@/entities/card";
 import { getMemoryState } from "../model/queries/getMemoryState";
@@ -13,7 +14,7 @@ const meta = {
   title: "Pages/CardView/MemoryState",
   component: MemoryState,
   tags: ["autodocs"],
-  args: { memory: getMemoryState(short, at + 60_000) },
+  args: { memory: getMemoryState(short, at + 60_000), range: "short", onRangeChange: fn() },
 } satisfies Meta<typeof MemoryState>;
 export default meta;
 type Story = StoryObj<typeof meta>;

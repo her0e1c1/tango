@@ -22,6 +22,7 @@ const controls = vi.hoisted(() => ({
 vi.mock("@/entities/auth", () => ({
   getAuthSession: () => ({ status: "anonymous" }),
   getAuthUid: () => "user-id",
+  useAuthSession: () => ({ status: "authenticated", uid: "user-id", isAnonymous: true, displayName: null }),
   useAuth: () => ({ isAnonymous: true }),
 }));
 vi.mock("@/entities/card", async (importOriginal) => {

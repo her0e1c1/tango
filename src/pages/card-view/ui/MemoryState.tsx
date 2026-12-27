@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 
 interface MemoryStateProps {
+  range: "short" | "long";
+  onRangeChange: (range: "short" | "long") => void;
   memory:
     | {
         at: number;
@@ -19,7 +21,7 @@ interface MemoryStateProps {
     | undefined;
 }
 
-export function MemoryState({ memory }: MemoryStateProps) {
+export function MemoryState({ memory, range, onRangeChange }: MemoryStateProps) {
   const { t, i18n } = useTranslation();
   const id = useId();
   if (memory === undefined) {
@@ -63,10 +65,22 @@ export function MemoryState({ memory }: MemoryStateProps) {
         {t("memory.retrievability")}: {percent.format(retrievability)}
       </p>
       <p>{t("memory.asOf", { time: date.format(at) })}</p>
+      <label className="mt-3 flex flex-wrap items-center gap-2 text-caption">
+        {t("memory.range")}
+        <select
+          value={range}
+          onChange={(event) => onRangeChange(event.target.value === "long" ? "long" : "short")}
+          className="min-h-touch rounded-control border border-border bg-surface px-3 text-ink"
+        >
+          <option value="short">{t("memory.shortRange")}</option>
+          <option value="long">{t("memory.longRange")}</option>
+        </select>
+      </label>
       <svg
         viewBox="0 0 360 260"
         role="img"
-        aria-labelledby={`${id}-title ${id}-description`}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-description`}
         className="mx-auto mt-3 w-full max-w-2xl text-ink"
       >
         <title id={`${id}-title`}>{t("memory.chart")}</title>

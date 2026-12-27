@@ -14,7 +14,10 @@ import { selectDeckImportExample } from "./actions/selectDeckImportExample";
 
 const controls = vi.hoisted(() => ({ uid: "anonymous-uid", navigate: vi.fn() }));
 vi.mock("@/shared/firebase", () => ({ db: {}, auth: {} }));
-vi.mock("@/entities/auth", () => ({ getAuthUid: () => controls.uid }));
+vi.mock("@/entities/auth", () => ({
+  getAuthUid: () => controls.uid,
+  useAuthSession: () => ({ status: "authenticated", uid: controls.uid, isAnonymous: true, displayName: null }),
+}));
 vi.mock("react-router-dom", () => ({ useNavigate: () => controls.navigate }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
 vi.mock("@/entities/deck", async (original) => ({

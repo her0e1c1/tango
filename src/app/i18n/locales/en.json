@@ -16,7 +16,10 @@
     "due": "Review due",
     "atDue": "Estimated recall at next review",
     "target": "Target retention",
-    "targetHelp": "Dashed guide; the saved review time can differ from its intersection with the curve."
+    "targetHelp": "Dashed guide; the saved review time can differ from its intersection with the curve.",
+    "range": "Chart range",
+    "shortRange": "Short term",
+    "longRange": "Long term"
   },
   "validation": {
     "required": {
@@ -225,7 +228,8 @@
       "download": "Download",
       "edit": "Edit",
       "delete": "Delete"
-    }
+    },
+    "countsSettingsNote": "Maximum cards and shuffle do not change these counts."
   },
   "deckView": {
     "title": "View",

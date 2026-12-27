@@ -162,7 +162,9 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
           <p>{t("deckList.reviewCounts", props.sections.totals)}</p>
           <details className="text-ink-muted">
             <summary className="cursor-pointer rounded-control">{t("deckList.aboutCounts")}</summary>
-            <p className="mt-2 max-w-reading">{t("deckList.localCountsNote")}</p>
+            <p className="mt-2 max-w-reading">
+              {t("deckList.localCountsNote")} {t("deckList.countsSettingsNote")}
+            </p>
           </details>
         </div>
       )}
