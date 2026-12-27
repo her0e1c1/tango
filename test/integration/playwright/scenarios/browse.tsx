@@ -207,7 +207,7 @@ function ComponentList({ variant }: { variant: string }) {
           ? {
               preview: {
                 title: "Code answer",
-                content: "Preview content",
+                children: "Preview content",
                 onEdit: () => record("edit-preview"),
                 onClose: () => {
                   record("close");

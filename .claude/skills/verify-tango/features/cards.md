@@ -13,7 +13,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 - Create: open a deck and click **Add card** (shown as **Add**) beside the sort order and **Filters**. An empty deck also shows **Add card** in **No cards yet**.
 - Preview: `View <front text>` in the deck's card list.
-- Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`.
+- Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`. The preview also has **Edit**.
 
 ## Driving it with Playwright
 
@@ -24,7 +24,7 @@ Preconditions: a deck created in this scenario (see [Decks](./decks.md)), with i
   Select the **Back** tab, fill **Back text** with `answer`, and click **Create card**.
   A status reads ``Created card “${front}”.`` and `View ${front}` is listed.
 - **Preview.** Click `View ${front}`. Verify that the dialog is named for the card's front text.
-  Inside its **Answer** region, verify that the heading named `front` has focus and that `answer` is visible.
+  Verify that its **Back** tab panel has focus and shows `answer`. Select the **Front** tab and verify that only `front` is shown.
   Click **Close card** and verify that focus returns to `View ${front}`.
 - **Edit.** `` await page.getByRole("button", { name: `Open actions for ${front}` }).click(); await page.getByRole("menuitem", { name: "Edit" }).click(); await page.getByRole("textbox", { name: "Front text" }).fill(front + " edited"); await page.getByRole("button", { name: "Save changes" }).click(); `` A status reads ``Updated card “${front} edited”.``.
 - **Persist.** `await page.reload();` `View ${front} edited` is still listed.

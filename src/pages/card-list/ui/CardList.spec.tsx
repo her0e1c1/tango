@@ -236,7 +236,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
         deckName="Deck"
         cards={[card]}
         onShowCard={onShowCard}
-        preview={{ title: "Front", content: <div>Overlay back</div>, onEdit: vi.fn(), onClose }}
+        preview={{ title: "Front", children: <div>Overlay back</div>, onEdit: vi.fn(), onClose }}
       />
     );
 

@@ -77,7 +77,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         ? {
             preview: {
               title: answer.frontText,
-              content: <BackText {...answer.content} />,
+              children: <BackText {...answer.content} />,
               editDisabled: list.busy,
               onEdit: () => list.goToCardEdit(answer.id),
               onClose: close,
