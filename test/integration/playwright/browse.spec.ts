@@ -197,10 +197,10 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
     await opener.focus();
   });
   await test.step("When: the chosen answer is opened with Enter", () => opener.press("Enter"));
-  await test.step("Then: its title owns focus and its answer is isolated", async () => {
-    const title = preview.getByRole("heading", { name: "Second", exact: true });
-    await expect(title).toBeFocused();
-    await expect(preview).toContainText("Second answer");
+  const answer = preview.getByRole("tabpanel", { name: "Back", exact: true });
+  await test.step("Then: its answer owns focus and is isolated", async () => {
+    await expect(answer).toBeFocused();
+    await expect(answer).toContainText("Second answer");
     await expect(preview.getByText("Hola", { exact: true })).toHaveCount(0);
   });
   await test.step("When: focus is requested on the inert background", async () => {
@@ -208,8 +208,7 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
       .getByRole("combobox", { name: "Sort order", includeHidden: true })
       .evaluate((element) => (element as HTMLElement).focus());
   });
-  await test.step("Then: focus remains on the preview title", () =>
-    expect(preview.getByRole("heading", { name: "Second", exact: true })).toBeFocused());
+  await test.step("Then: focus remains on the answer", () => expect(answer).toBeFocused());
   await test.step("When: page shortcuts are pressed while the preview is open", async () => {
     await page.keyboard.press("s");
     await page.keyboard.press("t");
@@ -241,7 +240,7 @@ test("PLAYWRIGHT-CARD-LIST-23 preserves opening snapshot, renderer, scroll, focu
   let before: unknown;
   let updated: unknown;
   const preview = page.getByRole("dialog", { name: "Hello", exact: true });
-  const reader = preview.getByRole("region", { name: "Answer", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
   await test.step("Given: a long answer and a running session exist", async () => {
     await start(page, "snapshot");
     before = await call(page, "getPreviewState");
@@ -308,13 +307,13 @@ test("PLAYWRIGHT-CARD-LIST-25 keeps one notification inside and after the modal"
     await opener.click();
   });
   await test.step("When: a persistent warning arrives", () => call(page, "notify"));
-  await test.step("Then: one live region is inside the modal and focus stays on its title", async () => {
+  await test.step("Then: one live region is inside the modal and focus stays on its answer", async () => {
     await expect(preview.getByRole("status")).toBeVisible();
     await expect(preview.getByRole("status")).toContainText("Unable to save changes. Try again.");
     await expect(preview.getByText("Unable to save changes. Try again.", { exact: true })).toBeVisible();
     await expect(page.getByRole("status", { includeHidden: true })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Dismiss notification" })).toHaveCount(0);
-    await expect(preview.getByRole("heading", { name: "Hello", exact: true })).toBeFocused();
+    await expect(preview.getByRole("tabpanel", { name: "Back", exact: true })).toBeFocused();
   });
   await test.step("When: the user closes the answer", () =>
     preview.getByRole("button", { name: "Close card" }).click());
@@ -1547,22 +1546,25 @@ for (const input of ["Enter", "Space", "pointer"]) {
       if (input === "pointer") await opener.click();
       else await page.keyboard.press(input);
     });
-    const title = preview.getByRole("heading", { name: "Hello", exact: true });
+    const answer = preview.getByRole("tabpanel", { name: "Back", exact: true });
     await test.step("Then: the named preview owns focus", async () => {
-      await expect(preview).toContainText("Hola");
-      await expect(title).toBeFocused();
+      await expect(answer).toContainText("Hola");
+      await expect(answer).toBeFocused();
     });
     await test.step("When: focus is requested on the inert background", () =>
       page
         .getByRole("combobox", { name: "Sort order", includeHidden: true })
         .evaluate((element) => (element as HTMLElement).focus()));
-    await test.step("Then: the title still owns focus", () => expect(title).toBeFocused());
+    await test.step("Then: the answer still owns focus", () => expect(answer).toBeFocused());
     for (const [key, target] of [
+      ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Edit", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Shift+Tab", preview.getByRole("region", { name: "Answer", exact: true })],
+      ["Tab", answer],
       ["Shift+Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Tab", preview.getByRole("region", { name: "Answer", exact: true })],
-      ["Tab", preview.getByRole("button", { name: "Close card" })],
+      ["Shift+Tab", preview.getByRole("button", { name: "Edit", exact: true })],
+      ["Shift+Tab", preview.getByRole("tab", { name: "Back", exact: true })],
+      ["Shift+Tab", answer],
     ] as const) {
       await test.step(`When: ${key} traverses the modal`, () => page.keyboard.press(key));
       await test.step("Then: focus stays on the next modal control", () => expect(target).toBeFocused());
@@ -1575,6 +1577,94 @@ for (const input of ["Enter", "Space", "pointer"]) {
       await expect(preview).toBeVisible();
       await expect(page).toHaveURL(/\/deck\/browse-deck$/);
     });
+  });
+}
+
+test("PLAYWRIGHT-CARD-LIST-59 shows one side at a time from pointer and keyboard", async ({ page }) => {
+  const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+  const front = preview.getByRole("tab", { name: "Front", exact: true });
+  const back = preview.getByRole("tab", { name: "Back", exact: true });
+  const panel = preview.getByRole("tabpanel");
+  await test.step("Given: a Card is open on its back", async () => {
+    await start(page);
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(back).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toHaveText("Hola");
+  });
+  await test.step("When: Front is selected with the pointer", () => front.click());
+  await test.step("Then: only the front is shown", async () => {
+    await expect(front).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toHaveText("Hello");
+  });
+  for (const [key, tab, text] of [
+    ["ArrowRight", back, "Hola"],
+    ["ArrowLeft", front, "Hello"],
+    ["End", back, "Hola"],
+    ["Home", front, "Hello"],
+  ] as const) {
+    await test.step(`When: ${key} is pressed on the selected tab`, () => page.keyboard.press(key));
+    await test.step("Then: focus and the shown side move together", async () => {
+      await expect(tab).toBeFocused();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText(text);
+    });
+  }
+  await test.step("When: the Card is closed and reopened", async () => {
+    await preview.getByRole("button", { name: "Close card" }).click();
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+  });
+  await test.step("Then: it starts on its back again", () => expect(panel).toHaveText("Hola"));
+});
+
+test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row", async ({ page }) => {
+  await test.step("Given: Second is open", async () => {
+    await start(page);
+    await page.getByRole("button", { name: "View Second", exact: true }).click();
+  });
+  await test.step("When: Edit is selected", () =>
+    page
+      .getByRole("dialog", { name: "Second", exact: true })
+      .getByRole("button", { name: "Edit", exact: true })
+      .click());
+  await test.step("Then: Second opens in the editor without the preview", async () => {
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  test(`PLAYWRIGHT-CARD-LIST-61 fits a short Card without scrolling at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+    await test.step("Given: a phone-sized Card List", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page);
+    });
+    await test.step("When: a Card with a short back is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    await test.step("Then: the header stays on one line", async () => {
+      const boxes = await Promise.all(
+        [
+          preview.getByRole("tab", { name: "Back", exact: true }),
+          preview.getByRole("button", { name: "Edit", exact: true }),
+          preview.getByRole("button", { name: "Close card" }),
+        ].map((control) => control.boundingBox())
+      );
+      const centers = boxes.map((box) => box!.y + box!.height / 2);
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+      for (const box of boxes) expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+    for (const side of ["Back", "Front"]) {
+      await test.step(`When: ${side} is selected`, () => preview.getByRole("tab", { name: side, exact: true }).click());
+      await test.step("Then: there is nothing to scroll", async () =>
+        expect(
+          await preview.getByRole("tabpanel").evaluate((element) => element.scrollHeight - element.clientHeight)
+        ).toBeLessThanOrEqual(0));
+    }
   });
 }
 
@@ -1605,7 +1695,7 @@ async function richPreview(page: Page) {
   await start(page, "preview-rich");
   await page.getByRole("button", { name: "View Reading card", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "Reading card", exact: true });
-  const reader = preview.getByRole("region", { name: "Answer", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
   await expect(reader).toBeVisible();
   return { preview, reader };
 }

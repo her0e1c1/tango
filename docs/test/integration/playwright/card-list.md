@@ -64,6 +64,9 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-33 | interaction | 正常系 | [言語やフィルターを変更しても並び順を保持できる](#playwright-card-list-33) |
 | PLAYWRIGHT-CARD-LIST-34 | interaction | 異常系 | [フィルター保存失敗後も選択を維持して次の変更を保存できる](#playwright-card-list-34) |
 | PLAYWRIGHT-CARD-LIST-35 | interaction | 正常系 | [Card の解答プレビューを開ける](#playwright-card-list-35) |
+| PLAYWRIGHT-CARD-LIST-59 | interaction | 正常系 | [Card の表面と裏面を切り替えて片方だけを表示する](#playwright-card-list-59) |
+| PLAYWRIGHT-CARD-LIST-60 | interaction | 正常系 | [解答プレビューから Card を編集する](#playwright-card-list-60) |
+| PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [スマートフォンで短い Card をスクロールなしで読める](#playwright-card-list-61) |
 | PLAYWRIGHT-CARD-LIST-36 | interaction | 正常系 | [Card の解答プレビューを閉じて一覧へ戻れる](#playwright-card-list-36) |
 | PLAYWRIGHT-CARD-LIST-37 | interaction | 正常系 | [解答の文章を選択できる](#playwright-card-list-37) |
 | PLAYWRIGHT-CARD-LIST-38 | interaction | 正常系 | [解答のリンクと脚注をたどれる](#playwright-card-list-38) |
@@ -274,7 +277,7 @@ When:
 
 Then:
 
-- 選んだ Card の名前付きプレビューに表面と解答を表示し、もう片方の内容と取り違えない。
+- 選んだ Card の名前付きプレビューを裏面から表示し、もう片方の Card の内容と取り違えない。
 - プレビュー内へフォーカスが移り、背景操作と画面移動のショートカットは利用できない。
 
 <a id="playwright-card-list-06"></a>
@@ -1236,9 +1239,72 @@ When:
 
 Then:
 
-- 対象 Card の名前付き解答プレビューを表示し、タイトルに初期フォーカスを置く。
-- 閉じる操作と本文へキーボードで移動でき、Tab と Shift+Tab はプレビュー内を循環する。長いタイトルも本文と一緒にキーボードでスクロールできる。
+- 対象 Card の名前付き解答プレビューを裏面から表示し、裏面の本文に初期フォーカスを置く。
+- 選択中の面のタブ、編集、閉じる操作、本文へキーボードで移動でき、Tab と Shift+Tab はプレビュー内を循環する。長い表面も自身のタブの中でキーボードでスクロールできる。
 - 本文を読む間は背景の一覧・フィルター・並び順・画面移動の操作へ移らない。
+
+<a id="playwright-card-list-59"></a>
+
+### PLAYWRIGHT-CARD-LIST-59 Card の表面と裏面を切り替えて片方だけを表示する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 両面の本文を持つ Card の解答プレビューを開き、裏面を表示している。
+
+When:
+
+- 表面のタブを選び、続けて選択中のタブで左右の矢印キー、End、Home を押す。最後にプレビューを閉じて開き直す。
+
+Then:
+
+- 選んだ面の本文だけを表示し、もう片方の面を同時に表示しない。
+- キーで切り替えると、フォーカスも選んだ面のタブへ移る。
+- 開き直すと裏面から表示する。
+
+<a id="playwright-card-list-60"></a>
+
+### PLAYWRIGHT-CARD-LIST-60 解答プレビューから Card を編集する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 複数の Card がある一覧で、2件目の Card の解答プレビューを開いている。
+
+When:
+
+- プレビューの編集操作を選ぶ。
+
+Then:
+
+- 表示していた Card の編集画面へ移り、別の Card の内容を表示しない。プレビューは残らない。
+
+<a id="playwright-card-list-61"></a>
+
+### PLAYWRIGHT-CARD-LIST-61 スマートフォンで短い Card をスクロールなしで読める
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 320x568 と 375x812 の各 viewport で Card 一覧を表示している。
+
+When:
+
+- 両面とも短い Card の解答プレビューを開き、裏面と表面を順に表示する。
+
+Then:
+
+- 面のタブ、編集、閉じる操作が1行に並び、それぞれの高さが 44px 以上ある。
+- どちらの面にも縦スクロールが生じない。
 
 <a id="playwright-card-list-36"></a>
 

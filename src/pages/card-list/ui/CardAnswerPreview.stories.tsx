@@ -34,6 +34,7 @@ const meta = {
   args: {
     title: "Card question",
     children: <BackText category="raw" text="A selectable answer." />,
+    onEdit: fn(),
     onClose: fn(),
     restoreTriggerFocus: fn(),
   },

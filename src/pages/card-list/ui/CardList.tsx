@@ -25,6 +25,8 @@ interface CardListItem {
 interface CardListPreviewProps {
   title: string;
   content: React.ReactNode;
+  editDisabled?: boolean;
+  onEdit: () => void;
   onClose: () => void;
 }
 
@@ -186,6 +188,8 @@ export const CardList: React.FC<CardListProps> = (props) => {
       {props.preview != null && (
         <CardAnswerPreview
           title={props.preview.title}
+          editDisabled={props.preview.editDisabled}
+          onEdit={props.preview.onEdit}
           onClose={props.preview.onClose}
           restoreTriggerFocus={restorePreviewFocus}
         >
