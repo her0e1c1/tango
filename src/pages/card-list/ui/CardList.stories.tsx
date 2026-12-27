@@ -107,16 +107,6 @@ export const FilterZero: Story = {
   },
 };
 
-export const IntervalZero: Story = {
-  args: {
-    cards: [],
-    empty: {
-      reason: "interval-zero",
-    },
-    filter: { selectedTags: [] },
-  },
-};
-
 export const ViewCard: Story = {
   args: { onShowCard: fn() },
 };

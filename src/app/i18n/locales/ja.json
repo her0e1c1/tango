@@ -370,9 +370,7 @@
       "noCardsDescription": "カードを追加してこのデッキの学習を始めましょう。",
       "filterZeroTitle": "フィルターに一致するカードがありません",
       "filterZeroDescription": "フィルター条件を変更するか解除してカードを表示してください。",
-      "clearFilters": "フィルターを解除",
-      "intervalZeroTitle": "復習待ちのカードはありません",
-      "intervalZeroDescription": "一致するすべてのカードは次回の復習待ちです。"
+      "clearFilters": "フィルターを解除"
     },
     "closeCard": "カードを閉じる",
     "answer": "解答",

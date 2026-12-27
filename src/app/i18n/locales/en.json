@@ -370,9 +370,7 @@
       "noCardsDescription": "Add cards to start studying this deck.",
       "filterZeroTitle": "No cards match the active filters",
       "filterZeroDescription": "Adjust or clear your filters to view cards in this deck.",
-      "clearFilters": "Clear filters",
-      "intervalZeroTitle": "No cards due for review",
-      "intervalZeroDescription": "All matching cards are scheduled for future review."
+      "clearFilters": "Clear filters"
     },
     "closeCard": "Close card",
     "answer": "Answer",

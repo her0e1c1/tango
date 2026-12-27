@@ -78,7 +78,6 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-49 | interaction | 正常系 | [フィルター不一致の0件から条件を確認して変更する](#playwright-card-list-49) |
 | PLAYWRIGHT-CARD-LIST-50 | render | 正常系 | [同じ Deck のタグだけを重複なく候補にする](#playwright-card-list-50) |
 | PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [割り当てがなくなった選択済みタグだけを解除して閲覧する](#playwright-card-list-51) |
-| PLAYWRIGHT-CARD-LIST-52 | render | 正常系 | [表示境界で復習対象0件の理由を区別する](#playwright-card-list-52) |
 | PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [削除の確認モーダルを画面の中央に表示する](#playwright-card-list-53) |
 | PLAYWRIGHT-CARD-LIST-56 | render | 正常系 | [狭い画面でタグの枠と残り件数を欠けずに表示する](#playwright-card-list-56) |
 
@@ -1525,26 +1524,6 @@ Then:
 
 - 割り当てが0枚でも、選択中はそのタグを解除できる。チェックを外すと選択が解除され、割り当てがないタグは候補から消える。
 - Card 一覧では2枚を表示し、Deck 閲覧でも同じ条件で先頭の Card と「1 of 2」の位置を表示する。
-
-<a id="playwright-card-list-52"></a>
-
-### PLAYWRIGHT-CARD-LIST-52 表示境界で復習対象0件の理由を区別する
-
-カテゴリ: `render`
-
-区分: 正常系
-
-Given:
-
-- Card 一覧の表示境界に、空の Card 群と、復習対象がないことが確定した空状態の理由を渡している。
-
-When:
-
-- 空状態の表示を確認する。
-
-Then:
-
-- 復習対象が0件である案内を表示し、フィルターを解除する操作は表示しない。
 
 <a id="playwright-card-list-53"></a>
 
