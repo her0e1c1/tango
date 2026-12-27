@@ -13,6 +13,7 @@ export interface StudySessionStartProps {
   maxNumberOfCardsToLearn: number;
   cardsLength: number;
   hasHeldCards: boolean;
+  unreadableCardCount?: number;
   /** Earliest review time of a tag-matching Card the review schedule holds back. */
   nextDueAt: number | undefined;
   disabled?: boolean;
@@ -109,13 +110,18 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
 
 export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
   const { t, i18n } = useTranslation();
-  const emptyCopy = !props.hasHeldCards
-    ? t("studyStart.noCards")
-    : props.nextDueAt === undefined
-      ? t("studyStart.noMatchingCards")
-      : t("studyStart.nextReview", {
-          date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(props.nextDueAt),
-        });
+  const emptyCopy =
+    (props.unreadableCardCount ?? 0) > 0
+      ? t("savedCards.invalid", { count: props.unreadableCardCount })
+      : !props.hasHeldCards
+        ? t("studyStart.noCards")
+        : props.nextDueAt === undefined
+          ? t("studyStart.noMatchingCards")
+          : t("studyStart.nextReview", {
+              date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
+                props.nextDueAt
+              ),
+            });
   const sessionCardsLength =
     props.maxNumberOfCardsToLearn <= 0 ? props.cardsLength : Math.min(props.cardsLength, props.maxNumberOfCardsToLearn);
   const hasCards = props.cardsLength > 0;

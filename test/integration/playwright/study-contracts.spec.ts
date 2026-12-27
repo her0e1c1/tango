@@ -1,0 +1,821 @@
+import type { Page } from "@playwright/test";
+import { test, expect, open, readEvents, callScenario } from "./fixtures";
+
+const domain = "study-contracts";
+const now = Date.UTC(2026, 6, 1, 12);
+const deckId = "contract-deck";
+const startPath = `/deck/${deckId}/start`;
+const studyPath = `/deck/${deckId}/study`;
+const cardIds = Array.from({ length: 5 }, (_, index) => `contract-card-${index}`);
+type Snapshot = {
+  cards: {
+    id: string;
+    fsrs: unknown;
+    frontText: string;
+    backText: string;
+    tags: string[];
+    uid: string;
+    deckId: string;
+    createdAt: number;
+  }[];
+  session?: { sessionId: string; currentIndex: number; cardOrderIds: string[] };
+  preferences: { controls: Record<string, unknown>; study: Record<string, unknown> };
+  decks: { studyFilter?: unknown; cardFilter?: unknown }[];
+};
+const inspect = (page: Page) => callScenario<Snapshot>(page, domain, "snapshot");
+const events = async (page: Page, name: string) => (await readEvents(page)).filter((event) => event.name === name);
+const direction = (page: Page, name = "right") => page.getByRole("button", { name: new RegExp(`^Swipe ${name}:`) });
+const nextCard = (page: Page, name = "Second") => expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+async function start(page: Page) {
+  await page.getByRole("button", { name: /^Start \d+ cards?$/, exact: true }).click();
+}
+async function navigate(page: Page, path: string) {
+  await callScenario(page, domain, "navigate", path);
+}
+
+for (const changed of ["cards", "preferences", "time"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-START-05 selects current ${changed} when Start is activated`, async ({ page }) => {
+    await test.step("Given: an open start screen whose candidates change before activation", async () => {
+      await open(page, domain, changed === "time" ? "start-expired" : "start");
+      if (changed === "cards") await callScenario(page, domain, "updateCards", "new");
+      if (changed === "preferences")
+        await callScenario(page, domain, "setOptions", { study: { maxNumberOfCardsToLearn: 1 } });
+      if (changed === "time") await page.clock.setFixedTime(now + 60_000);
+    });
+    await test.step("When: activate Start with the currently selected filter", async () => {
+      await start(page);
+    });
+    await test.step("Then: the saved order and first visible prompt use current inputs", async () => {
+      const expected =
+        changed === "cards" ? [cardIds[1]] : changed === "preferences" ? [cardIds[0]] : [cardIds[0], cardIds[1]];
+      expect((await events(page, "startStudy"))[0]?.args[0]).toMatchObject({ cardOrderIds: expected });
+      await nextCard(page, changed === "cards" ? "New candidate" : "Hello");
+      expect((await inspect(page)).session?.cardOrderIds).toEqual(expected);
+    });
+  });
+}
+
+for (const account of ["anonymous", "regular"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-START-07 refreshes deadlines and changed inputs for ${account}`, async ({ page }) => {
+    await test.step("Given: a fixed clock and a future review alongside one new Card", async () => {
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now);
+      await open(page, domain, "start-clock", { account });
+      await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeVisible();
+    });
+    await test.step("When: the review deadline arrives without leaving the screen", async () => {
+      await page.clock.runFor(60_001);
+    });
+    await test.step("Then: the due Card returns to the candidate count", async () => {
+      await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeVisible();
+    });
+    await test.step("When: the wall clock moves backwards and the page regains focus", async () => {
+      await page.clock.setSystemTime(now);
+      await callScenario(page, domain, "focusWindow");
+    });
+    await test.step("Then: eligibility is recalculated at the earlier current time", async () => {
+      await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeVisible();
+    });
+    await test.step("When: the clock moves forwards and the page becomes visible again", async () => {
+      await page.clock.setSystemTime(now + 120_000);
+      await callScenario(page, domain, "visibleDocument");
+    });
+    await test.step("Then: current-time eligibility is restored", async () => {
+      await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeVisible();
+    });
+    await test.step("When: Cards and the review-schedule setting change", async () => {
+      await callScenario(page, domain, "updateCards", "future");
+    });
+    await test.step("Then: the new future-only result is disabled", async () => {
+      await expect(page.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
+    });
+    await test.step("When: turn off respect for review dates", async () => {
+      await page.getByText("Respect review schedule", { exact: true }).click();
+    });
+    await test.step("Then: the future Card is included immediately", async () => {
+      await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeEnabled();
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-START-08 keeps study and browsing tag filters independent", async ({ page }) => {
+  await test.step("Given: study selects A while browsing selects B", async () => {
+    await open(page, domain, "start-independent");
+  });
+  await test.step("When: inspect the study candidates and navigate to the Card list", async () => {
+    await expect(page.getByRole("button", { name: "Start 4 cards", exact: true })).toBeEnabled();
+    await navigate(page, `/deck/${deckId}`);
+  });
+  await test.step("Then: the list uses B and both saved filters remain independent", async () => {
+    await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByText("Second", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Hello", { exact: true })).toHaveCount(0);
+    expect((await inspect(page)).decks[0]).toMatchObject({
+      studyFilter: { selectedTags: ["A"] },
+      cardFilter: { selectedTags: ["B"] },
+    });
+  });
+  await test.step("When: open Deck browsing", async () => {
+    await navigate(page, `/deck/${deckId}/view`);
+  });
+  await test.step("Then: browsing begins with the B-filtered Card without overwriting study tags", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toHaveText("Second");
+    expect((await inspect(page)).decks[0]).toMatchObject({
+      studyFilter: { selectedTags: ["A"] },
+      cardFilter: { selectedTags: ["B"] },
+    });
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-START-09 refuses to start the previous account's Deck", async ({ page }) => {
+  await test.step("Given: a start screen followed by an account change", async () => {
+    await open(page, domain, "start");
+    await callScenario(page, domain, "changeAccount");
+  });
+  await test.step("When: attempt Start after the identity changes", async () => {
+    const button = page.getByRole("button", { name: /^Start \d+ cards?$/, exact: true });
+    if (await button.count()) await button.click();
+  });
+  await test.step("Then: no session for the previous owner is saved or entered", async () => {
+    expect(await events(page, "startStudy")).toHaveLength(0);
+    await expect(page).not.toHaveURL(new RegExp(`${studyPath}$`));
+  });
+});
+
+for (const variant of ["start-pending", "start-restart-pending"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-START-10 locks selection and repeated ${variant}`, async ({ page }) => {
+    await test.step("Given: starting saves are held pending", async () => {
+      await open(page, domain, variant);
+      await page.locator("summary").click();
+    });
+    await test.step("When: activate Start and repeat its keyboard shortcut while waiting", async () => {
+      await start(page);
+      await page.keyboard.press("Enter");
+    });
+    await test.step("Then: selection and options are disabled and a second session is not created", async () => {
+      await expect(page).toHaveURL(new RegExp(`${startPath}$`));
+      expect(await events(page, "startStudy")).toHaveLength(1);
+      await expect(page.getByRole("button", { name: "Start 5 cards", exact: true })).toBeDisabled();
+      for (const input of await page.locator("input").all()) await expect(input).toBeDisabled();
+    });
+    await test.step("When: the pending save succeeds", async () => {
+      await callScenario(page, domain, "resolvePending");
+    });
+    await test.step("Then: navigation starts from the new session's first front", async () => {
+      await nextCard(page, "Hello");
+      await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-START-11 starts a new first Card after Restart", async ({ page }) => {
+  await test.step("Given: Restart opens Start for a Deck previously at its third Card", async () => {
+    await open(page, domain, "session", { index: "2" });
+    await navigate(page, "/");
+    await page.getByRole("button", { name: "Open actions for Japanese verbs", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Restart", exact: true }).click();
+  });
+  await test.step("When: begin a new session", async () => {
+    await start(page);
+  });
+  await test.step("Then: its first front replaces the previous continuation position", async () => {
+    await nextCard(page, "Hello");
+    expect((await inspect(page)).session?.currentIndex).toBe(0);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-START-12 retains previous progress after a failed Restart and permits retry", async ({
+  page,
+}) => {
+  let previous: Snapshot["session"];
+  await test.step("Given: an existing third-Card session whose first restart save fails", async () => {
+    await open(page, domain, "start-restart-retry");
+    previous = (await inspect(page)).session;
+  });
+  await test.step("When: attempt the new session", async () => {
+    await start(page);
+  });
+  await test.step("Then: failure is announced and the complete prior order and position remain", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to save");
+    expect((await inspect(page)).session).toEqual(previous);
+    await expect(page).toHaveURL(new RegExp(`${startPath}$`));
+  });
+  await test.step("When: retry Start", async () => {
+    await start(page);
+  });
+  await test.step("Then: the successful new session begins from its first front", async () => {
+    await nextCard(page, "Hello");
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-START-13 explains unreadable saved study data instead of an empty candidate result", async ({
+  page,
+}) => {
+  await test.step("Given: the persisted Card's study data cannot be read", async () => {
+    await open(page, domain, "start-invalid");
+  });
+  await test.step("When: render the study-start summary", async () => {
+    await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+  });
+  await test.step("Then: unreadable data is explained and no normal empty-result explanation is shown", async () => {
+    await expect(page.getByText("No cards held on this device.", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("No cards match your filters.", { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/Some saved cards could not be loaded/).last()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded hidden choices", async ({ page }) => {
+  await test.step("Given: twenty tag choices with the target initially collapsed", async () => {
+    await open(page, domain, "start-many-tags");
+    await page.locator("summary").click();
+    await expect(page.getByRole("checkbox", { name: "Tag 19", exact: true })).toHaveCount(0);
+  });
+  await test.step("When: expand the additional tags and select the target", async () => {
+    await page.getByRole("button", { name: /Show.*more tags/ }).click();
+    await page.getByText("Tag 19", { exact: true }).click();
+  });
+  await test.step("Then: selection and one candidate appear and the Deck filter is saved without a Save action", async () => {
+    await expect(page.getByRole("checkbox", { name: "Tag 19", exact: true })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeEnabled();
+    expect((await events(page, "editDeck")).at(-1)?.args[1]).toMatchObject({
+      studyFilter: { selectedTags: ["Tag 19"] },
+    });
+    await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-START-15 prevents creating a zero-candidate session", async ({ page }) => {
+  await test.step("Given: existing Cards have no matching study tags", async () => {
+    await open(page, domain, "start-empty");
+  });
+  await test.step("When: attempt the disabled Start through its keyboard shortcut", async () => {
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: Start remains disabled with no new session or navigation", async () => {
+    await expect(page.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
+    expect(await events(page, "startStudy")).toHaveLength(0);
+    expect((await inspect(page)).session).toBeUndefined();
+    await expect(page).toHaveURL(new RegExp(`${startPath}$`));
+  });
+});
+
+// Session contracts use the real Page and actions with controlled external save responses.
+test("PLAYWRIGHT-STUDY-SESSION-10 confines input and notification focus to Help", async ({ page }) => {
+  let before: Snapshot;
+  await test.step("Given: Help is open over a dismissible notification", async () => {
+    await open(page, domain, "session");
+    await callScenario(page, domain, "notify");
+    before = await inspect(page);
+    await page.getByRole("button", { name: "Open study help" }).click();
+    await expect(page.getByRole("button", { name: "Close help", exact: true })).toBeFocused();
+  });
+  await test.step("When: press direction and display keys while notifications change", async () => {
+    for (const key of ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight", "b"]) await page.keyboard.press(key);
+    await callScenario(page, domain, "dismissNotification");
+    await page.keyboard.press("Tab");
+    await callScenario(page, domain, "replaceNotification");
+    await page.keyboard.press("Shift+Tab");
+  });
+  await test.step("Then: Help keeps focus and no Card, setting, or progress changes", async () => {
+    await expect(page.getByRole("button", { name: "Close help", exact: true })).toBeFocused();
+    const after = await inspect(page);
+    expect(after.cards).toEqual(before.cards);
+    expect(after.session).toEqual(before.session);
+    expect(after.preferences).toEqual(before.preferences);
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+  });
+  await test.step("When: close Help", async () => {
+    await page.keyboard.press("Escape");
+  });
+  await test.step("Then: the trigger regains focus and the remaining notification is interactive", async () => {
+    await expect(page.getByRole("button", { name: "Open study help" })).toBeFocused();
+    await page.getByRole("button", { name: "Dismiss notification" }).click();
+    await expect(page.getByText("Replacement warning", { exact: true })).toHaveCount(0);
+  });
+});
+
+for (const change of ["card", "side", "mode"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-20 resets long-text scrolling after changing ${change}`, async ({ page }) => {
+    await test.step("Given: a long answer scrolled away from its beginning", async () => {
+      await open(page, domain, "long");
+      await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      const surface = page.getByRole("region", { name: "Study answer", exact: true });
+      await surface.evaluate((element) => {
+        element.scrollTop = 600;
+      });
+      await expect.poll(() => surface.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    });
+    await test.step("When: change the Card, side, or reading mode", async () => {
+      if (change === "card") await page.getByRole("button", { name: "Skip", exact: true }).click();
+      else {
+        await page.keyboard.press("Enter");
+        if (change === "mode") await page.getByRole("button", { name: "View mode", exact: true }).click();
+      }
+    });
+    await test.step("Then: the new reading surface begins at the top", async () => {
+      await expect
+        .poll(() =>
+          page
+            .locator("#frontText")
+            .evaluate(
+              (element) =>
+                element.closest("[data-study-front-scroll]")?.scrollTop ?? element.parentElement?.scrollTop ?? -1
+            )
+        )
+        .toBe(0);
+    });
+  });
+}
+
+const ratings = [
+  { name: "left", key: "ArrowLeft", rating: "again", dx: -140, dy: 0 },
+  { name: "down", key: "ArrowDown", rating: "hard", dx: 0, dy: 140 },
+  { name: "right", key: "ArrowRight", rating: "good", dx: 140, dy: 0 },
+  { name: "up", key: "ArrowUp", rating: "easy", dx: 0, dy: -140 },
+] as const;
+for (const input of ["button", "key", "swipe", "edge"] as const)
+  for (const chosen of ratings.filter(({ name }) => input !== "edge" || name === "left" || name === "right")) {
+    test(`PLAYWRIGHT-STUDY-SESSION-25 maps ${input} ${chosen.name} to ${chosen.rating}`, async ({ page }) => {
+      let before: Snapshot;
+      await test.step("Given: a fresh independent Card with default rating directions and successful saves", async () => {
+        await open(page, domain, "session");
+        before = await inspect(page);
+      });
+      await test.step("When: rate the Card using the chosen direction and input", async () => {
+        if (input === "button") await direction(page, chosen.name).click();
+        if (input === "key") await page.keyboard.press(chosen.key);
+        if (input === "edge") {
+          await page.getByRole("button", { name: "Show answer", exact: true }).click();
+          await page.getByRole("button", { name: `Swipe ${chosen.name}`, exact: true }).click();
+        }
+        if (input === "swipe")
+          await page.locator("#frontText").evaluate(
+            (element, delta) => {
+              const initial = new Touch({ identifier: 5, target: element, clientX: 250, clientY: 250 });
+              const final = new Touch({
+                identifier: 5,
+                target: element,
+                clientX: 250 + delta.dx,
+                clientY: 250 + delta.dy,
+              });
+              element.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [initial] }));
+              element.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches: [final] }));
+              element.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [final] }));
+            },
+            { dx: chosen.dx, dy: chosen.dy }
+          );
+      });
+      await test.step("Then: one matching answer and schedule reach the save boundary and only the next Card is shown", async () => {
+        await nextCard(page);
+        const writes = await events(page, "writeStudyAnswer");
+        expect(writes).toHaveLength(1);
+        expect(writes[0]?.args[0]).toMatchObject({
+          rating: chosen.rating,
+          cardId: cardIds[0],
+          fsrs: { reps: 1, lastReviewedAt: now },
+        });
+        expect((await events(page, "editCard"))[0]?.args[1]).toMatchObject({ id: cardIds[0], fsrs: { reps: 1 } });
+        const after = await inspect(page);
+        expect(after.session?.cardOrderIds).toEqual(cardIds);
+        expect(after.cards.map(({ fsrs: _ignored, ...card }) => card)).toEqual(
+          before.cards.map(({ fsrs: _ignored, ...card }) => card)
+        );
+        await expect(page.getByTestId("swipe-feedback-direction")).toHaveAttribute(
+          "data-swipe-feedback-direction",
+          `cardSwipe${chosen.name[0]!.toUpperCase()}${chosen.name.slice(1)}`
+        );
+      });
+    });
+  }
+
+for (const operation of ["reveal", "help", "leave", "slider", "autoplay", "skip"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-26 preserves answers and memory during ${operation}`, async ({ page }) => {
+    let before: Snapshot;
+    await test.step("Given: an active session with navigation and non-rating controls", async () => {
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now);
+      await open(page, domain, "session");
+      before = await inspect(page);
+    });
+    await test.step("When: perform the selected operation without rating", async () => {
+      if (operation === "reveal") await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      if (operation === "help") await page.getByRole("button", { name: "Open study help" }).click();
+      if (operation === "leave") await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+      if (operation === "slider") await page.getByRole("slider").fill("1");
+      if (operation === "skip") await page.getByRole("button", { name: "Skip", exact: true }).click();
+      if (operation === "autoplay") {
+        await page.getByRole("button", { name: "Play", exact: true }).click();
+        await page.clock.runFor(1001);
+      }
+    });
+    await test.step("Then: no answer or Card mutation occurs and only movement operations advance", async () => {
+      expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+      expect((await inspect(page)).cards).toEqual(before.cards);
+      const moved = ["slider", "skip", "autoplay"].includes(operation);
+      expect((await inspect(page)).session?.currentIndex).toBe(moved ? 1 : 0);
+      if (moved) await nextCard(page);
+    });
+  });
+}
+
+for (const operation of ["answer", "position", "abandon"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-27 prevents conflicting inputs while ${operation} is pending`, async ({ page }) => {
+    await test.step("Given: the selected regular-account save remains unresolved", async () => {
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now);
+      await open(page, domain, `pending-${operation}`, { abandon: operation === "abandon" ? "true" : "false" });
+    });
+    await test.step("When: initiate the save and repeat rating, Skip, slider, and autoplay commands", async () => {
+      if (operation === "answer") await direction(page).click();
+      if (operation === "position") await page.getByRole("slider").fill("1");
+      if (operation === "abandon") await direction(page, "up").click();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Space");
+      await page.clock.runFor(1100);
+    });
+    await test.step("Then: no duplicate or additional movement is requested while the controls are blocked", async () => {
+      expect(await events(page, "writeStudyAnswer")).toHaveLength(operation === "answer" ? 1 : 0);
+      expect(await events(page, "setStudySessionIndex")).toHaveLength(operation === "position" ? 1 : 0);
+      expect(await events(page, "abandonStudySession")).toHaveLength(operation === "abandon" ? 1 : 0);
+      await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+      await expect(page.getByRole("slider")).toBeDisabled();
+      await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
+    });
+    await test.step("When: the save is accepted", async () => {
+      await callScenario(page, domain, "resolvePending");
+    });
+    await test.step("Then: the received session is usable or explicit abandonment returns to the list", async () => {
+      if (operation === "abandon")
+        await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+      else {
+        await nextCard(page);
+        await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+      }
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until success", async ({ page }) => {
+  await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
+    await open(page, domain, "pending-answer", { count: "1" });
+  });
+  await test.step("When: answer while the session becomes absent before acknowledgement", async () => {
+    await direction(page).click();
+  });
+  await test.step("Then: loading stays on this route without premature completion", async () => {
+    await expect(page.getByRole("heading", { name: "Loading…", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
+  });
+  await test.step("When: the acknowledgement succeeds", async () => {
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: completion appears only after success", async () => {
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeVisible();
+  });
+});
+
+for (const change of ["account", "session"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-28 ignores a delayed old save after changing ${change}`, async ({ page }) => {
+    await test.step("Given: an answer is pending before a new account or session arrives", async () => {
+      await open(page, domain, "stale");
+      await direction(page).click();
+      await callScenario(page, domain, change === "account" ? "changeAccount" : "replaceRun");
+    });
+    await test.step("When: the old answer fails after the replacement", async () => {
+      await callScenario(page, domain, "rejectPending");
+    });
+    await test.step("Then: the new screen has no old failure or extra movement", async () => {
+      if (change === "session") {
+        await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+        await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+        await expect(page.getByRole("alert")).toHaveCount(0);
+        await nextCard(page, "Third");
+        expect((await inspect(page)).session?.currentIndex).toBe(2);
+      } else {
+        expect((await inspect(page)).session).toBeUndefined();
+        await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
+      }
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-29 returns to Decks after explicit session abandonment", async ({ page }) => {
+  await test.step("Given: an unfinished session with an End session direction", async () => {
+    await open(page, domain, "session", { abandon: "true" });
+  });
+  await test.step("When: explicitly end the session", async () => {
+    await direction(page, "up").click();
+  });
+  await test.step("Then: the Deck list replaces the session without a completion message", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
+    expect(await events(page, "abandonStudySession")).toHaveLength(1);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-30 continues after a partial answer-history failure", async ({ page }) => {
+  await test.step("Given: history fails once while memory and position saves succeed", async () => {
+    await open(page, domain, "partial");
+  });
+  await test.step("When: answer the first Card", async () => {
+    await direction(page).click();
+  });
+  await test.step("Then: failure is visible at the received next Card without success feedback", async () => {
+    await nextCard(page);
+    await expect(page.getByRole("alert")).toContainText("Unable to save progress");
+    await expect(page.getByTestId("swipe-feedback-direction")).toHaveCount(0);
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+  });
+  await test.step("When: answer the next Card successfully", async () => {
+    await direction(page).click();
+  });
+  await test.step("Then: the third front and success direction appear without retrying the failed answer", async () => {
+    await nextCard(page, "Third");
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(2);
+    await expect(page.getByTestId("swipe-feedback-direction")).toHaveAttribute(
+      "data-swipe-feedback-direction",
+      "cardSwipeRight"
+    );
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-31 preserves the next operation through a late anonymous diagnostic", async ({
+  page,
+}) => {
+  await test.step("Given: anonymous saves are locally accepted before remote state and diagnostics arrive", async () => {
+    await open(page, domain, "anonymous", { account: "anonymous" });
+  });
+  await test.step("When: answer before receiving the next position and start another accepted operation", async () => {
+    await direction(page).click();
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+    await callScenario(page, domain, "restorePosition", 1);
+    await nextCard(page);
+    await direction(page).click();
+    await callScenario(page, domain, "emitLateDiagnostic");
+  });
+  await test.step("Then: the old diagnostic leaves the current session usable and received progress controls the view", async () => {
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+    await callScenario(page, domain, "resolvePending");
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+    await nextCard(page);
+    await callScenario(page, domain, "restorePosition", 2);
+    await nextCard(page, "Third");
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(2);
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-32 displays a restored position after saving memory and history", async ({ page }) => {
+  await test.step("Given: memory and history succeed while position saving fails", async () => {
+    await open(page, domain, "position-failure");
+  });
+  await test.step("When: rate the Card and receive the failed position with restored state", async () => {
+    await direction(page).click();
+    await callScenario(page, domain, "restorePosition", 0);
+  });
+  await test.step("Then: failure and restored Card appear while accepted memory and history remain", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to save progress");
+    await nextCard(page, "Hello");
+    expect((await inspect(page)).cards[0]?.fsrs).toMatchObject({ reps: 1, lastReviewedAt: now });
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+    expect(await events(page, "editCard")).toHaveLength(1);
+  });
+});
+
+for (const locale of ["en", "ja"] as const)
+  for (const movement of ["single", "skip", "slider"] as const) {
+    test(`PLAYWRIGHT-STUDY-SESSION-33 shows total target Cards after ${movement} completion in ${locale}`, async ({
+      page,
+    }) => {
+      const total = movement === "single" ? 1 : 3;
+      await test.step("Given: a one-Card or three-Card session in the selected language", async () => {
+        await open(page, domain, "session", { count: String(total), locale });
+      });
+      await test.step("When: bypass earlier Cards without rating and rate the final Card", async () => {
+        if (movement === "skip") {
+          for (let index = 0; index < 2; index++)
+            await page.getByRole("button", { name: locale === "en" ? "Skip" : "スキップ", exact: true }).click();
+        }
+        if (movement === "slider") await page.getByRole("slider").fill("2");
+        await page
+          .getByRole("button", { name: locale === "en" ? "Swipe right: Good" : "右へスワイプ: Good", exact: true })
+          .click();
+      });
+      await test.step("Then: completion uses the target count, receives focus, and waits for explicit return", async () => {
+        const heading = page.getByRole("heading", {
+          name: locale === "en" ? "Study complete" : "学習完了",
+          exact: true,
+        });
+        await expect(heading).toBeVisible();
+        await expect(heading).toBeFocused();
+        await expect(
+          page.getByText(
+            locale === "en" ? `Session: ${total} card${total === 1 ? "" : "s"}` : `対象カード: ${total}枚`,
+            { exact: true }
+          )
+        ).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+        expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+      });
+      await test.step("When: return to the Deck list", async () => {
+        await page
+          .getByRole("button", { name: locale === "en" ? "Back to deck list" : "デッキ一覧へ戻る", exact: true })
+          .click();
+      });
+      await test.step("Then: this Deck has no Continue action", async () => {
+        await expect(page.getByRole("button", { name: /^(Continue|続きから)/ })).toHaveCount(0);
+      });
+    });
+  }
+
+test("PLAYWRIGHT-STUDY-SESSION-34 retains the direct study URL during loading and displays late progress", async ({
+  page,
+}) => {
+  await test.step("Given: the direct study URL has an unresolved session load", async () => {
+    await open(page, domain, "loading");
+  });
+  await test.step("When: inspect the loading route and Deck list actions", async () => {
+    await expect(page.getByRole("heading", { name: "Loading…", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+    await navigate(page, "/");
+  });
+  await test.step("Then: loading alone leaves the Start action available", async () => {
+    await expect(page.getByRole("button", { name: "Study Japanese verbs", exact: true })).toBeEnabled();
+  });
+  await test.step("When: return to the study URL and receive a session at position two", async () => {
+    await navigate(page, studyPath);
+    await callScenario(page, domain, "receiveSession", 1);
+  });
+  await test.step("Then: the received ordered position becomes visible", async () => {
+    await nextCard(page);
+    await expect(page.getByRole("slider")).toHaveValue("1");
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preserving manual learning", async ({
+  page,
+}) => {
+  let before: Snapshot;
+  await test.step("Given: interval zero with autoplay and playback preferences enabled", async () => {
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
+    await open(page, domain, "zero");
+    before = await inspect(page);
+  });
+  await test.step("When: time passes and Help is opened", async () => {
+    await page.clock.runFor(120_000);
+    await page.getByRole("button", { name: "Open study help" }).click();
+  });
+  await test.step("Then: Help explains unavailable autoplay and the position has not moved", async () => {
+    await expect(page.getByRole("dialog")).toContainText("Autoplay is unavailable while the card interval is 0");
+    expect((await inspect(page)).session?.currentIndex).toBe(0);
+  });
+  await test.step("When: close Help, press Space, and manually Skip", async () => {
+    await page.getByRole("button", { name: "Close help", exact: true }).click();
+    await page.locator("main").focus();
+    await page.keyboard.press("Space");
+  });
+  await test.step("Then: zero-interval controls stay absent and preferences are unchanged", async () => {
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^(Play|Pause)$/ })).toHaveCount(0);
+    expect((await inspect(page)).preferences).toEqual(before.preferences);
+  });
+  await test.step("When: manually move to the next Card", async () => {
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+  });
+  await test.step("Then: manual learning advances normally", async () => {
+    await nextCard(page);
+  });
+});
+
+for (const operation of ["answer", "position", "abandon"] as const) {
+  test(`PLAYWRIGHT-STUDY-SESSION-38 unlocks after failed ${operation} before rollback arrives`, async ({ page }) => {
+    await test.step("Given: a regular-account save is held pending", async () => {
+      await open(page, domain, `pending-${operation}`, { abandon: operation === "abandon" ? "true" : "false" });
+      if (operation === "answer") await direction(page).click();
+      if (operation === "position") await page.getByRole("slider").fill("1");
+      if (operation === "abandon") await direction(page, "up").click();
+    });
+    await test.step("When: the save fails before restored state arrives", async () => {
+      await callScenario(page, domain, "rejectPending");
+    });
+    await test.step("Then: failure is visible and controls unlock immediately", async () => {
+      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+      await expect(page.getByRole("slider")).toBeEnabled();
+    });
+    await test.step("When: restored position zero subsequently arrives", async () => {
+      await callScenario(page, domain, "restorePosition", 0);
+    });
+    await test.step("Then: the restored first Card is displayed", async () => {
+      await nextCard(page, "Hello");
+    });
+  });
+}
+
+test("PLAYWRIGHT-STUDY-SESSION-39 explains an absent session and displays late session delivery", async ({ page }) => {
+  await test.step("Given: loading has finished with no session for this URL", async () => {
+    await open(page, domain, "absent");
+  });
+  await test.step("When: inspect the unavailable state", async () => {
+    await expect(page.getByRole("heading", { name: "Study session unavailable.", exact: true })).toBeVisible();
+  });
+  await test.step("Then: an explicit return is offered while the URL is retained", async () => {
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toBeEnabled();
+    await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+  });
+  await test.step("When: a session arrives at its third Card", async () => {
+    await callScenario(page, domain, "receiveSession", 2);
+  });
+  await test.step("Then: received Card and progress replace the unavailable explanation", async () => {
+    await nextCard(page, "Third");
+    await expect(page.getByRole("slider")).toHaveValue("2");
+  });
+});
+
+test("PLAYWRIGHT-STUDY-SESSION-41 rejects answers for the prior identity after an account change", async ({ page }) => {
+  await test.step("Given: a session was opened before authentication changes", async () => {
+    await open(page, domain, "session");
+    await callScenario(page, domain, "changeAccount");
+  });
+  await test.step("When: attempt a rating with the old keyboard gesture", async () => {
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: no old Card answer reaches persistence", async () => {
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+    expect(await events(page, "editCard")).toHaveLength(0);
+  });
+});
+
+for (const locale of ["en", "ja"] as const)
+  for (const sample of [
+    { stability: 0.01, en: ["10 min", "1 day", "2 days", "3 days"], ja: ["10 分", "1 日", "2 日", "3 日"] },
+    { stability: 1, en: ["10 min", "7 days", "12 days", "21 days"], ja: ["10 分", "7 日", "12 日", "21 日"] },
+    {
+      stability: 10,
+      en: ["10 min", "23 days", "1.1 mths", "1.7 mths"],
+      ja: ["10 分", "23 日", "1.1 か月", "1.7 か月"],
+    },
+    { stability: 1000, en: ["10 min", "2.8 yrs", "2.8 yrs", "2.8 yrs"], ja: ["10 分", "2.8 年", "2.8 年", "2.8 年"] },
+  ]) {
+    test(`PLAYWRIGHT-STUDY-SESSION-48 localizes scheduled rating intervals for stability ${sample.stability} in ${locale}`, async ({
+      page,
+    }) => {
+      await test.step("Given: the schedule is enabled for a reviewed Card with an independently calculated reference interval", async () => {
+        await open(page, domain, "intervals", { locale });
+      });
+      await test.step("When: receive the saved Card's specified memory stability", async () => {
+        await callScenario(page, domain, "setSchedule", {
+          state: "review",
+          dueAt: now,
+          lastReviewedAt: now - 10 * 86_400_000,
+          stability: sample.stability,
+          difficulty: 5,
+          reps: 3,
+          lapses: 1,
+          scheduledDays: 10,
+          learningSteps: 0,
+        });
+      });
+      await test.step("Then: all four ratings display the reference values with localized short units", async () => {
+        const labels = sample[locale];
+        for (const [index, rating] of ["Again", "Hard", "Good", "Easy"].entries()) {
+          const control = page.getByRole("button", { name: new RegExp(`: ${rating}$`) });
+          await expect(control).toContainText(labels[index]!);
+          await expect(control).toHaveAccessibleDescription(`${rating} ${labels[index]}`);
+        }
+      });
+    });
+  }
+
+test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC midnights", async ({ page }) => {
+  await test.step("Given: a reviewed Card remains visible immediately before UTC midnight", async () => {
+    const beforeMidnight = Date.UTC(2026, 6, 1, 23, 59, 59);
+    await page.clock.install({ time: beforeMidnight });
+    await page.clock.pauseAt(beforeMidnight);
+    await open(page, domain, "midnight");
+    await expect(direction(page, "down")).toContainText("23 days");
+    await expect(direction(page)).toContainText("1.1 mths");
+    await expect(direction(page, "up")).toContainText("1.7 mths");
+  });
+  await test.step("When: midnight arrives without any Card or focus change", async () => {
+    await page.clock.runFor(1001);
+  });
+  await test.step("Then: intervals reflect the new UTC day's independent scheduler reference", async () => {
+    await expect(direction(page, "down")).toContainText("24 days");
+    await expect(direction(page)).toContainText("1.1 mths");
+    await expect(direction(page, "up")).toContainText("1.8 mths");
+    await nextCard(page, "Hello");
+  });
+  await test.step("When: the next UTC midnight arrives with the same Card still shown", async () => {
+    await page.clock.runFor(86_400_000);
+  });
+  await test.step("Then: a second daily update occurs without answering or moving", async () => {
+    await expect(direction(page, "down")).toContainText("25 days");
+    await expect(direction(page)).toContainText("1.1 mths");
+    await expect(direction(page, "up")).toContainText("1.9 mths");
+    expect((await inspect(page)).session?.currentIndex).toBe(0);
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+  });
+});

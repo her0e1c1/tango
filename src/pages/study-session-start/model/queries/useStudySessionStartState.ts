@@ -1,4 +1,4 @@
-import { useCardsByDeckId } from "@/entities/card";
+import { useCardsByDeckId, useInvalidCardIds } from "@/entities/card";
 import type { DeckId } from "@/entities/deck";
 import type { DeckFilterValues } from "@/features/deck-filter";
 import { usePreferences } from "@/entities/preference";
@@ -7,6 +7,7 @@ import { selectStudyCardsWithDeadline } from "@/entities/study-session";
 
 export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValues) => {
   const preferences = usePreferences();
+  const unreadableCardCount = useInvalidCardIds().length;
   const { cards: deckCards, tags } = useCardsByDeckId(deckId);
 
   const { cards, nextDueAt } = useDeadlineQuery(selectStudyCardsWithDeadline, [
@@ -19,6 +20,7 @@ export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValu
     maxNumberOfCardsToLearn: preferences.study.maxNumberOfCardsToLearn,
     cardsLength: cards.length,
     hasHeldCards: deckCards.length > 0,
+    unreadableCardCount,
     nextDueAt,
     tags,
   };
