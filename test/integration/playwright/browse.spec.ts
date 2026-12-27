@@ -1565,6 +1565,7 @@ for (const input of ["Enter", "Space", "pointer"]) {
     for (const [key, target] of [
       ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Show front", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
       ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Edit", exact: true })],
@@ -1572,6 +1573,7 @@ for (const input of ["Enter", "Space", "pointer"]) {
       ["Tab", answer],
       ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Show front", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
       ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
       ["Shift+Tab", preview.getByRole("button", { name: "Next card", exact: true })],
@@ -1669,15 +1671,17 @@ test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row"
   });
 });
 
-test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and keeps the selected side", async ({ page }) => {
+test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and starts each Card on its front", async ({
+  page,
+}) => {
   const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
   const previous = page.getByRole("button", { name: "Previous card", exact: true });
   const next = page.getByRole("button", { name: "Next card", exact: true });
-  await test.step("Given: the first Card of the newest order is open on its front", async () => {
+  await test.step("Given: the first Card of the newest order is open on its back", async () => {
     await start(page);
     await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
     await page.getByRole("button", { name: "View Fifth", exact: true }).click();
-    await page.getByRole("tab", { name: "Front", exact: true }).click();
+    await expect(dialog("Fifth").getByRole("tabpanel", { name: "Back", exact: true })).toBeVisible();
     await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
     await expect(previous).toBeDisabled();
   });
@@ -1708,6 +1712,50 @@ test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and keeps the se
     await expect(row).toBeInViewport();
   });
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  test(`PLAYWRIGHT-CARD-LIST-66 switches sides from the bottom bar at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Second", exact: true });
+    const panel = preview.getByRole("tabpanel");
+    const showBack = preview.getByRole("button", { name: "Show back", exact: true });
+    const showFront = preview.getByRole("button", { name: "Show front", exact: true });
+    await test.step("Given: the reader has moved on to Second", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page);
+      await page.getByRole("button", { name: "View Hello", exact: true }).click();
+      await page.getByRole("button", { name: "Next card", exact: true }).click();
+      await expect(panel).toHaveText("Second");
+    });
+    await test.step("When: Show back is pressed", () => showBack.press("Enter"));
+    await test.step("Then: only the back is shown and the control keeps focus", async () => {
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText("Second answer");
+      await expect(preview.getByRole("tab", { name: "Back", exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(showFront).toBeFocused();
+    });
+    await test.step("When: Show front is pressed", () => showFront.press("Enter"));
+    await test.step("Then: only the front is shown again", async () => {
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText("Second");
+      await expect(showBack).toBeFocused();
+    });
+    await test.step("Then: the control is large enough and on one line with the arrows", async () => {
+      const boxes = await Promise.all(
+        [
+          preview.getByRole("button", { name: "Previous card", exact: true }),
+          showBack,
+          preview.getByRole("button", { name: "Next card", exact: true }),
+        ].map((control) => control.boundingBox())
+      );
+      const centers = boxes.map((box) => box!.y + box!.height / 2);
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+      for (const box of boxes) expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+  });
+}
 
 test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async ({ page }) => {
   const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });

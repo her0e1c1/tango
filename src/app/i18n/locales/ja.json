@@ -373,6 +373,8 @@
       "filterZeroDescription": "フィルター条件を変更するか解除してカードを表示してください。",
       "clearFilters": "フィルターを解除"
     },
+    "showFront": "表面を見る",
+    "showBack": "裏面を見る",
     "closeCard": "カードを閉じる",
     "sort": {
       "label": "並び順",

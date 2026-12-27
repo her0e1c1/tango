@@ -373,6 +373,8 @@
       "filterZeroDescription": "Adjust or clear your filters to view cards in this deck.",
       "clearFilters": "Clear filters"
     },
+    "showFront": "Show front",
+    "showBack": "Show back",
     "closeCard": "Close card",
     "sort": {
       "label": "Sort order",
