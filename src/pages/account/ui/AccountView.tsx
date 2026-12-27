@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { FiInfo, FiUser } from "react-icons/fi";
+import { FiCheckCircle, FiUser, FiXCircle } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
@@ -14,6 +14,36 @@ interface AccountViewProps {
   onSignIn: () => void;
   onSignOut: () => void;
 }
+
+const AnonymousDataNotice: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <section aria-labelledby="account-anonymous-heading" className="rounded-control bg-accent-primary/10 p-4 text-ink">
+      <h2 id="account-anonymous-heading" className="text-body font-bold">
+        {t("account.anonymousData.title")}
+      </h2>
+      <p className="mt-1 text-caption">{t("account.anonymousData.risk")}</p>
+      <p className="mt-4 text-caption font-bold">{t("account.anonymousData.afterSignIn")}</p>
+      <ul className="mt-2 space-y-2 text-caption">
+        <li className="flex items-center gap-3 rounded-control border border-border bg-surface p-3">
+          <FiCheckCircle aria-hidden="true" className="shrink-0 text-accent-secondary" size={20} />
+          <div>
+            <p className="text-ink-muted">{t("account.anonymousData.newAccount")}</p>
+            <p className="font-bold text-accent-secondary">{t("account.anonymousData.newAccountResult")}</p>
+          </div>
+        </li>
+        <li className="flex items-center gap-3 rounded-control border border-border bg-surface p-3">
+          <FiXCircle aria-hidden="true" className="shrink-0 text-danger" size={20} />
+          <div>
+            <p className="text-ink-muted">{t("account.anonymousData.usedAccount")}</p>
+            <p className="font-bold text-danger">{t("account.anonymousData.usedAccountResult")}</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+  );
+};
 
 export const AccountView: React.FC<AccountViewProps> = ({
   isLoggedIn,
@@ -30,12 +60,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   return (
     <section className="mx-auto flex w-full max-w-reading flex-col gap-4 text-ink">
       <h1 className="break-words text-title font-bold text-ink">{t("account.title")}</h1>
-      {!isLoggedIn && (
-        <p className="flex items-start gap-3 rounded-control bg-accent-primary/10 p-4 text-caption text-ink">
-          <FiInfo aria-hidden="true" className="mt-0.5 shrink-0 text-accent-primary" size={18} />
-          {t("account.profile.anonymousDataHelp")}
-        </p>
-      )}
+      {!isLoggedIn && <AnonymousDataNotice />}
       <section
         aria-labelledby="account-profile-heading"
         className="overflow-hidden rounded-surface border border-border bg-surface shadow-surface"
