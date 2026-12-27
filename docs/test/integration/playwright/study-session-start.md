@@ -31,6 +31,7 @@
 | PLAYWRIGHT-STUDY-SESSION-START-21 | interaction | 正常系 | [320幅で学習オプションに到達でき開始操作を表示し続ける](#playwright-study-session-start-21) |
 | PLAYWRIGHT-STUDY-SESSION-START-22 | interaction | 正常系 | [文字を200%に拡大しても上限と開始操作を表示する](#playwright-study-session-start-22) |
 | PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [デスクトップの日本語件数を簡潔に1行で表示する](#playwright-study-session-start-23) |
+| PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [閉じたタグ欄の下に学習オプションを表示し、開いても学習を始めない](#playwright-study-session-start-24) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -318,7 +319,7 @@ Given:
 
 When:
 
-- 追加のタグを展開し、対象タグを選ぶ。
+- タグ欄を開いて追加のタグを展開し、対象タグを選ぶ。
 
 Then:
 
@@ -509,3 +510,32 @@ Then:
 
 - セッション概要の件数見出しは「10枚」を1行で表示し、読み上げ名は「10枚をこのセッションで学習」のままとする。
 - 「10枚で開始」の操作は画面内に表示する。
+
+<a id="playwright-study-session-start-24"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-24 閉じたタグ欄の下に学習オプションを表示し、開いても学習を始めない
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 375×812の画面で、学習タグを1つ選択済みの Deck の学習開始画面を開いている。
+
+When:
+
+- 操作せずに画面を確認する。
+
+Then:
+
+- タグ欄は閉じており、選択中の件数「1 selected」を表示する。
+- スクロールしなくても、カードのシャッフルと最大カード数の操作がセッション概要より上に見える。
+
+When:
+
+- キーボードでタグ欄にフォーカスし、Enter を押す。
+
+Then:
+
+- 選択済みのタグを含む選択肢を表示し、学習は開始しない。

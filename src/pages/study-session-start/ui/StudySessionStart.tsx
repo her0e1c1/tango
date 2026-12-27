@@ -1,6 +1,7 @@
 import type React from "react";
 import { useId } from "react";
 import { AiOutlinePlayCircle } from "react-icons/ai";
+import { FiChevronDown, FiFilter } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 
@@ -15,6 +16,7 @@ export interface StudySessionStartProps {
   /** Earliest review time of a tag-matching Card the review schedule holds back. */
   nextDueAt: number | undefined;
   disabled?: boolean;
+  selectedTagCount: number;
   filterSlot?: React.ReactNode;
   optionsSlot?: React.ReactNode;
   onClickStart?: () => void;
@@ -126,15 +128,31 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
 
   return (
     <div className="mx-auto w-full max-w-content space-y-section-gap pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="max-w-reading border-b border-border pb-5">
+      <header className="max-w-reading">
         <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">{t("studyStart.eyebrow")}</p>
-        <h1 className="mt-1 line-clamp-3 break-words text-display font-bold text-ink">{props.deckName}</h1>
-        <p className="mt-2 text-body text-ink-muted">{t("studyStart.description")}</p>
+        <h1 className="mt-1 line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
       </header>
       <div className="grid items-start gap-section-gap lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
         <div className="min-w-0 space-y-section-gap lg:col-start-1 lg:row-start-1">
           <section aria-label={t("studyStart.filtersAria")} className="min-w-0">
-            {props.filterSlot}
+            <details className="group">
+              <summary className="flex min-h-touch cursor-pointer list-none items-center gap-2 rounded-surface border border-border bg-surface px-3 py-2 text-body font-semibold text-ink shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
+                <FiFilter aria-hidden="true" className="shrink-0 text-accent-primary" />
+                <span>{t("deckFilter.tagFilter.title")}</span>
+                <span
+                  className={`ml-auto text-caption font-medium ${props.selectedTagCount === 0 ? "text-ink-muted" : "text-accent-primary"}`}
+                >
+                  {props.selectedTagCount === 0
+                    ? t("deckFilter.tagFilter.noFilter")
+                    : t("deckFilter.tagFilter.selected", { count: props.selectedTagCount })}
+                </span>
+                <FiChevronDown
+                  aria-hidden="true"
+                  className="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <div className="mt-3">{props.filterSlot}</div>
+            </details>
           </section>
           {props.optionsSlot}
         </div>
