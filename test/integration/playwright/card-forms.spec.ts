@@ -1684,3 +1684,21 @@ test("PLAYWRIGHT-CARD-EDIT-21 ignores the save shortcut during composition, in a
     expect(await requests(page)).toHaveLength(1);
   });
 });
+
+for (const { id, scenario, submit } of [
+  { id: "PLAYWRIGHT-CARD-CREATE-15", scenario: "create", submit: "Create card" },
+  { id: "PLAYWRIGHT-CARD-EDIT-22", scenario: "edit", submit: "Save changes" },
+])
+  test(`${id} shows ${submit} on a phone without scrolling`, async ({ page }) => {
+    await test.step(`Given: the ${scenario} form on a 375x812 screen`, async () => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await open(page, domain, scenario);
+    });
+    for (const side of ["Front", "Back"]) {
+      await test.step(`When: open the ${side} tab`, () => page.getByRole("tab", { name: side, exact: true }).click());
+      await test.step(`Then: ${submit} is fully visible with the ${side} input`, async () => {
+        await expect(page.getByRole("textbox", { name: `${side} text`, exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: submit, exact: true })).toBeInViewport({ ratio: 1 });
+      });
+    }
+  });

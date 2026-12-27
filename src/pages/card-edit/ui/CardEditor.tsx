@@ -31,19 +31,27 @@ export const CardEditor: React.FC<CardEditorProps> = ({
 
   return (
     <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
-      <header className="mb-5 border-b border-border pb-5">
-        <button
-          type="button"
-          disabled={isSaving}
-          className="mb-1 inline-flex min-h-touch items-center gap-2 rounded-control px-2 text-caption font-semibold text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
-          onClick={onCancel}
-        >
-          <AiOutlineArrowLeft aria-hidden="true" />
-          {t("cardForm.back")}
-        </button>
-        <h1 className="mt-1 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
+      <header className="mb-3">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={isSaving}
+            aria-label={t("cardForm.back")}
+            title={t("cardForm.back")}
+            className="-ml-3 inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
+            onClick={onCancel}
+          >
+            <AiOutlineArrowLeft aria-hidden="true" />
+          </button>
+          <h1 className="min-w-0 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
+        </div>
       </header>
-      <form className="w-full space-y-4" onSubmit={(event) => void onSubmit(event)} onKeyDown={submitOnShortcut}>
+      {/* The fieldset has display: contents, so space-y margins would skip its children; flex gap reaches them. */}
+      <form
+        className="flex w-full flex-col gap-3"
+        onSubmit={(event) => void onSubmit(event)}
+        onKeyDown={submitOnShortcut}
+      >
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
           <details className="border-t border-border text-caption">
@@ -68,7 +76,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             </dl>
           </details>
         </fieldset>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
           <Button variant="quiet" type="button" disabled={isSaving} onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>

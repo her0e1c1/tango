@@ -27,32 +27,35 @@ export const CardCreator: React.FC<CardCreatorProps> = ({
 
   return (
     <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
-      <header className="mb-5 border-b border-border pb-5">
-        <button
-          type="button"
-          disabled={isSaving}
-          className="mb-1 inline-flex min-h-touch items-center gap-2 rounded-control px-2 text-caption font-semibold text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
-          onClick={onCancel}
-        >
-          <AiOutlineArrowLeft aria-hidden="true" />
-          {t("cardForm.back")}
-        </button>
-        <h1 className="mt-1 break-words text-title font-bold text-ink">{t("cardForm.create.title")}</h1>
-        <p className="mt-2 max-w-prose break-words text-caption leading-relaxed text-ink-muted">
+      <header className="mb-3">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={isSaving}
+            aria-label={t("cardForm.back")}
+            title={t("cardForm.back")}
+            className="-ml-3 inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
+            onClick={onCancel}
+          >
+            <AiOutlineArrowLeft aria-hidden="true" />
+          </button>
+          <h1 className="min-w-0 break-words text-title font-bold text-ink">{t("cardForm.create.title")}</h1>
+        </div>
+        <p className="mt-1 max-w-prose break-words text-caption leading-relaxed text-ink-muted">
           {t("cardForm.create.description", { deckName })}
         </p>
       </header>
       {/* Fixed dialogs from CardFields must not receive the sibling margins added by space-y utilities. */}
       {/* Keep the DOM callback void for no-misused-promises; RHF still awaits the validated save callback. */}
       <form
-        className="flex w-full flex-col gap-4"
+        className="flex w-full flex-col gap-3"
         onSubmit={(event) => void onSubmit(event)}
         onKeyDown={submitOnShortcut}
       >
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
         </fieldset>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
           <Button variant="quiet" type="button" onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>

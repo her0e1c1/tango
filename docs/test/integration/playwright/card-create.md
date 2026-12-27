@@ -26,6 +26,7 @@ Card 作成画面を入口とした Playwright テストで、対象 Deck への
 | PLAYWRIGHT-CARD-CREATE-11 | interaction | 異常系 | [作成画面の離脱後に失敗の応答を通知する](#playwright-card-create-11) |
 | PLAYWRIGHT-CARD-CREATE-12 | interaction | 正常系 | [Card 作成で所属 Deck のタグを選択し新規タグを追加できる](#playwright-card-create-12) |
 | PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Ctrl+Enter または Cmd+Enter で Card を一度だけ作成する](#playwright-card-create-13) |
+| PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [スマホの画面で作成ボタンまでスクロールせずに見える](#playwright-card-create-15) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -416,3 +417,23 @@ Then:
 
 - 修飾キーなしの Enter は裏面に改行を加え、Card を作成しない。Create card はショートカットを `aria-keyshortcuts` と説明の Shortcut: Ctrl+Enter or ⌘+Enter で示す。
 - 修飾キーと Enter で、Create card と同じく両面と2行の裏面で Card を作成し、作成を通知して一覧を表示する。Enter を繰り返しても保存先は1回だけ呼ばれる。
+
+<a id="playwright-card-create-15"></a>
+
+### PLAYWRIGHT-CARD-CREATE-15 スマホの画面で作成ボタンまでスクロールせずに見える
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 1行に収まる名前の Deck の Card 作成画面を375×812で開いている。
+
+When:
+
+- Front、Back の順にタブを開く。
+
+Then:
+
+- どちらのタブでも、スクロールせずに Create card の全体が見える。
