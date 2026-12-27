@@ -44,7 +44,7 @@ describe("PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-13 ACCOUNT-03 composed Ca
   });
   afterEach(() => {
     dismissToast();
-    replaceAuthSession({ status: "unauthenticated" });
+    replaceAuthSession({ status: "initializing" });
     setRemoteDecks([]);
     clearRemoteCards();
   });

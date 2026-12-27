@@ -12,7 +12,10 @@ interface AuthenticatedSession {
  * Authentication lifecycle exposed to the rest of the application.
  *
  * A typical anonymous startup follows:
- * `initializing` -> `unauthenticated` -> `authenticating` -> `authenticated`.
+ * `initializing` -> `authenticating` -> `authenticated`.
+ *
+ * The auth lifecycle drops results from superseded attempts with its `generation`
+ * counter, so no state carries an attempt identity.
  *
  * `authenticated` represents any Firebase user. Use `isAnonymous` to distinguish
  * an anonymous user from a linked account.
@@ -24,27 +27,12 @@ export type AuthSessionState =
       status: "initializing";
     }
   /**
-   * Firebase currently has no user.
-   *
-   * This is a transient state in Tango. Study state is cleared before anonymous
-   * authentication starts, after which the session moves to `authenticating`.
-   */
-  | {
-      /** Authentication lifecycle discriminant. */
-      status: "unauthenticated";
-    }
-  /**
-   * Anonymous authentication has started and Tango is waiting for Firebase to
-   * publish the resulting user.
-   *
-   * `attemptId` identifies the in-flight attempt so that a late failure from an
-   * older attempt cannot overwrite a newer authentication attempt.
+   * Firebase has no user, so anonymous authentication has started and Tango is
+   * waiting for Firebase to publish the resulting user.
    */
   | {
       /** Authentication lifecycle discriminant. */
       status: "authenticating";
-      /** Identity that prevents stale failures from replacing a newer attempt. */
-      attemptId: symbol;
     }
   /**
    * Firebase has an active user.

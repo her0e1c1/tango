@@ -37,7 +37,7 @@ describe("PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-1
 
   afterEach(() => {
     setRemoteDecks([]);
-    replaceAuthSession({ status: "unauthenticated" });
+    replaceAuthSession({ status: "initializing" });
     clearRemoteCards();
   });
 

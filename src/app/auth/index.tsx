@@ -21,11 +21,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return stopAuthSession;
   }, []);
 
-  if (
-    authState.status === "initializing" ||
-    authState.status === "unauthenticated" ||
-    authState.status === "authenticating"
-  ) {
+  if (authState.status === "initializing" || authState.status === "authenticating") {
     return (
       <RouteFeedback title={t("auth.starting.title")} description={t("auth.starting.description")} tone="loading" />
     );
