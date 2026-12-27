@@ -1,10 +1,9 @@
 import type * as React from "react";
-import { AiOutlineArrowLeft } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { useFormState } from "react-hook-form";
 
 import type { CardId } from "@/entities/card";
-import { CardFields, type CardFieldsProps } from "@/features/card-form";
+import { CardFields, CardFormHeader, type CardFieldsProps } from "@/features/card-form";
 import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
@@ -31,19 +30,12 @@ export const CardEditor: React.FC<CardEditorProps> = ({
 
   return (
     <section className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 shadow-surface md:p-6">
-      <header className="mb-5 border-b border-border pb-5">
-        <button
-          type="button"
-          disabled={isSaving}
-          className="mb-1 inline-flex min-h-touch items-center gap-2 rounded-control px-2 text-caption font-semibold text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
-          onClick={onCancel}
-        >
-          <AiOutlineArrowLeft aria-hidden="true" />
-          {t("cardForm.back")}
-        </button>
-        <h1 className="mt-1 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
-      </header>
-      <form className="w-full space-y-4" onSubmit={(event) => void onSubmit(event)} onKeyDown={submitOnShortcut}>
+      <CardFormHeader title={t("cardForm.edit.title")} disabled={isSaving} onBack={onCancel} />
+      <form
+        className="flex w-full flex-col gap-3"
+        onSubmit={(event) => void onSubmit(event)}
+        onKeyDown={submitOnShortcut}
+      >
         <fieldset className="contents" disabled={isSaving}>
           <CardFields {...fieldProps} />
           <details className="border-t border-border text-caption">
@@ -68,7 +60,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             </dl>
           </details>
         </fieldset>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
           <Button variant="quiet" type="button" disabled={isSaving} onClick={onCancel}>
             {t("cardForm.actions.cancel")}
           </Button>

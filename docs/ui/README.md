@@ -96,6 +96,7 @@
 | [DeckFilterForm](./features/deck-filter-form.md) | `Features/Deck Filter/DeckFilterForm` |
 | [DeckForm](./features/deck-form.md) | `Features/Deck Form/DeckForm` |
 | [CardFields](./features/card-fields.md) | `Features/Card Form/CardFields` |
+| [CardFormHeader](./features/card-form-header.md) | `Features/Card Form/CardFormHeader` |
 | [DeckDeletionDialog](./features/deck-deletion-dialog.md) | `Features/Deck Deletion/DeckDeletionDialog` |
 | [CardOverlay](./features/card-overlay.md) | `Features/Card Player/CardOverlay` |
 | [Controller](./features/controller.md) | `Features/Card Player/Controller` |

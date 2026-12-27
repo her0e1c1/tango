@@ -50,6 +50,7 @@ Card 編集画面を入口とした Playwright テストで、既存 Card の両
 | PLAYWRIGHT-CARD-EDIT-19 | interaction | 異常系 | [読めない Card の編集リンクから警告を維持して戻る](#playwright-card-edit-19) |
 | PLAYWRIGHT-CARD-EDIT-20 | interaction | 異常系 | [Ctrl+Enter でも保存ボタンと同じ入力エラーとフォーカスを示す](#playwright-card-edit-20) |
 | PLAYWRIGHT-CARD-EDIT-21 | interaction | 正常系 | [変換中・ダイアログ内・保存中は保存ショートカットで重ねて保存しない](#playwright-card-edit-21) |
+| PLAYWRIGHT-CARD-EDIT-22 | render | 正常系 | [スマホの画面で保存ボタンまでスクロールせずに見える](#playwright-card-edit-22) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -936,3 +937,23 @@ Then:
 - 変換を確定する操作とダイアログ内の操作では保存を開始せず、ダイアログは開いたまま、Save changes は有効なままになる。
 - 入力欄からの Control+Enter で保存を開始し、保存中は Saving… と入力欄を無効にする。
 - 完了後に変更した Card を一覧に表示し、保存先は1回だけ呼ばれる。
+
+<a id="playwright-card-edit-22"></a>
+
+### PLAYWRIGHT-CARD-EDIT-22 スマホの画面で保存ボタンまでスクロールせずに見える
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- タグのある Card の編集画面を375×812で開いている。
+
+When:
+
+- Front、Back の順にタブを開く。
+
+Then:
+
+- どちらのタブでも、スクロールせずに Save changes の全体が見える。
