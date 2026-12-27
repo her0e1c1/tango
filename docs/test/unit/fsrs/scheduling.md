@@ -8,14 +8,14 @@ Check FSRS scheduling, state transitions and validation against the reference al
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-FSRS-SCHEDULING-01 | write | 正常系 | [Answer again, hard, good or easy at t0](#unit-fsrs-scheduling-01) |
-| UNIT-FSRS-SCHEDULING-02 | write | 正常系 | [Apply each grade at the previous due time](#unit-fsrs-scheduling-02) |
-| UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [Apply the next rating](#unit-fsrs-scheduling-03) |
-| UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [Submit a good rating](#unit-fsrs-scheduling-04) |
+| UNIT-FSRS-SCHEDULING-01 | write | 正常系 | [Schedule an unrated card from its first rating](#unit-fsrs-scheduling-01) |
+| UNIT-FSRS-SCHEDULING-02 | write | 正常系 | [Update the learning phase and lapse count at the due time](#unit-fsrs-scheduling-02) |
+| UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [Continue restored history with the same schedule as uninterrupted learning](#unit-fsrs-scheduling-03) |
+| UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [Reject an invalid answer time or prior learning state](#unit-fsrs-scheduling-04) |
 
 <a id="unit-fsrs-scheduling-01"></a>
 
-### UNIT-FSRS-SCHEDULING-01 Answer again, hard, good or easy at t0
+### UNIT-FSRS-SCHEDULING-01 Schedule an unrated card from its first rating
 
 カテゴリ: `write`
 
@@ -23,7 +23,7 @@ Check FSRS scheduling, state transitions and validation against the reference al
 
 Given:
 
-- An unrated card has no learning state.
+- An unrated card has no learning state at t0 (2026-09-22 00:00 UTC).
 
 When:
 
@@ -31,11 +31,12 @@ When:
 
 Then:
 
-- The first rating sets one review and zero lapses, schedules a later review and matches the reference state.
+- Easy starts review. Again, Hard and Good start learning. Every grade sets one review and zero lapses with a later due time.
+- The same input reproduces the reference state with positive stability and difficulty from 1 to 10.
 
 <a id="unit-fsrs-scheduling-02"></a>
 
-### UNIT-FSRS-SCHEDULING-02 Apply each grade at the previous due time
+### UNIT-FSRS-SCHEDULING-02 Update the learning phase and lapse count at the due time
 
 カテゴリ: `write`
 
@@ -64,7 +65,7 @@ Then:
 
 <a id="unit-fsrs-scheduling-03"></a>
 
-### UNIT-FSRS-SCHEDULING-03 Apply the next rating
+### UNIT-FSRS-SCHEDULING-03 Continue restored history with the same schedule as uninterrupted learning
 
 カテゴリ: `write`
 
@@ -92,7 +93,7 @@ Then:
 
 <a id="unit-fsrs-scheduling-04"></a>
 
-### UNIT-FSRS-SCHEDULING-04 Submit a good rating
+### UNIT-FSRS-SCHEDULING-04 Reject an invalid answer time or prior learning state
 
 カテゴリ: `write`
 

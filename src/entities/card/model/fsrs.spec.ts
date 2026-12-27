@@ -47,16 +47,17 @@ function referenceState(card: FsrsCard): FsrsState {
 describe("Card FSRS scheduling", () => {
   // @document unit/fsrs/scheduling FSRS Scheduling Unit | Check FSRS scheduling, state transitions and validation against the reference algorithm. [AGENTS](./AGENTS.md)
   // @case UNIT-FSRS-SCHEDULING-01 scheduling 1 write normal
-  // @title Answer again, hard, good or easy at t0
+  // @title Schedule an unrated card from its first rating
   it.each(["again", "hard", "good", "easy"] as const)(
     "UNIT-FSRS-SCHEDULING-01 starts learning with the selected %s rating",
     (rating) => {
-      // Given: An unrated card has no learning state.
+      // Given: An unrated card has no learning state at t0 (2026-09-22 00:00 UTC).
       const expected = library.next(createEmptyCard(new Date(at)), at, grades[rating]).card;
       // When: Answer again, hard, good or easy at t0.
       const result = calculateFsrsState(null, rating, at);
 
-      // Then: The first rating sets one review and zero lapses, schedules a later review and matches the reference state.
+      // Then: Easy starts review. Again, Hard and Good start learning. Every grade sets one review and zero lapses with a later due time.
+      // Then: The same input reproduces the reference state with positive stability and difficulty from 1 to 10.
       expect(result).toEqual(referenceState(expected));
       expect(result).toMatchObject({ state: rating === "easy" ? "review" : "learning", reps: 1, lapses: 0 });
       expect(result.dueAt).toBeGreaterThan(at);
@@ -68,7 +69,7 @@ describe("Card FSRS scheduling", () => {
   );
 
   // @case UNIT-FSRS-SCHEDULING-02 scheduling 2 write normal
-  // @title Apply each grade at the previous due time
+  // @title Update the learning phase and lapse count at the due time
   // | Before | Grade | After | Additional lapses |
   // | --- | --- | --- | --- |
   // | learning | again | learning | 0 |
@@ -115,7 +116,7 @@ describe("Card FSRS scheduling", () => {
   );
 
   // @case UNIT-FSRS-SCHEDULING-03 scheduling 3 write normal
-  // @title Apply the next rating
+  // @title Continue restored history with the same schedule as uninterrupted learning
   // | History | Grade | Time |
   // | --- | --- | --- |
   // | None | again | t0 + 1 day |
@@ -150,7 +151,7 @@ describe("Card FSRS scheduling", () => {
   });
 
   // @case UNIT-FSRS-SCHEDULING-04 scheduling 4 write error
-  // @title Submit a good rating
+  // @title Reject an invalid answer time or prior learning state
   // | Invalid input | Value | Other conditions |
   // | --- | --- | --- |
   // | Time | -1, NaN, t0 + 0.5 | New card |
@@ -185,7 +186,7 @@ describe("Card FSRS classification", () => {
   });
 
   // @case UNIT-FSRS-CLASSIFICATION-02 classification 2 read normal
-  // @title Compare the reference time to its due time
+  // @title Become due at the exact review deadline
   // | Reference time | Result |
   // | --- | --- |
   // | 1 ms before due | future |
@@ -207,20 +208,20 @@ describe("Card FSRS classification", () => {
   );
 
   // @case UNIT-FSRS-CLASSIFICATION-03 classification 3 read error
-  // @title Classify the card
+  // @title Reject missing or malformed learning states
   it.each([
     ["missing state", undefined],
     ["empty state", {}],
     ["NaN deadline", { ...reviewed, dueAt: NaN }],
   ])("UNIT-FSRS-CLASSIFICATION-03 rejects %s", (_label, input) => {
-    // Given: The saved state is invalid.
+    // Given: The state is undefined, an empty object, or a reviewed card with a NaN deadline.
     // When: Classify the card.
     // Then: The state is rejected.
     expect(() => classifyFsrsState(input as FsrsState, at)).toThrow();
   });
 
   // @case UNIT-FSRS-CLASSIFICATION-04 classification 4 read error
-  // @title Classify it at an invalid time
+  // @title Reject invalid reference times for new and reviewed cards
   it.each([null, reviewed])("UNIT-FSRS-CLASSIFICATION-04 rejects invalid reference times for %j", (input) => {
     // Given: A new or reviewed Card is checked with a negative, NaN, or fractional reference time.
     const unchanged = structuredClone(input);
@@ -237,13 +238,13 @@ describe("Card FSRS classification", () => {
 describe("Card FSRS retrievability", () => {
   // @document unit/fsrs/retrievability FSRS Retrievability Unit | Check recall probability for elapsed time and stability, including invalid inputs. [AGENTS](./AGENTS.md)
   // @case UNIT-FSRS-RETRIEVABILITY-01 retrievability 1 read normal
-  // @title Calculate recall at or immediately before that time
+  // @title Return full recall up to the last review time
   it.each([at - 1, at])("UNIT-FSRS-RETRIEVABILITY-01 returns full retrievability at %i", (calculatedAt) => {
     // Given: A reviewed card has a known last review time.
     const input = { ...reviewed };
     const unchanged = structuredClone(input);
-    // When: Calculate recall at or immediately before that time.
-    // Then: Recall is one.
+    // When: Calculate recall at the last review and one millisecond before it.
+    // Then: Both results are 100%.
     expect(getStudyRetrievability(input, calculatedAt)).toBe(1);
     expect(input).toEqual(unchanged);
   });
@@ -279,7 +280,7 @@ describe("Card FSRS retrievability", () => {
     const target = getStudyRetrievability({ ...reviewed, stability: 10 }, at + 10 * day);
     const moreStable = getStudyRetrievability({ ...reviewed, stability: 20 }, at + 10 * day);
     for (const probability of [lessStable, target, moreStable]) {
-      // Then: Every probability is finite and between zero and one; recall is below, at, or above ninety percent for the respective stability.
+      // Then: Every probability is finite and between zero and one. Recall is below, at, or above ninety percent for the respective stability.
       expect(Number.isFinite(probability)).toBe(true);
       expect(probability).toBeGreaterThanOrEqual(0);
       expect(probability).toBeLessThanOrEqual(1);
@@ -290,7 +291,7 @@ describe("Card FSRS retrievability", () => {
   });
 
   // @case UNIT-FSRS-RETRIEVABILITY-04 retrievability 4 read error
-  // @title Estimate recall
+  // @title Reject invalid times and zero stability when estimating recall
   // | Invalid input | Values | Other conditions |
   // | --- | --- | --- |
   // | Time | -1, NaN, t0 + 0.5 | Reviewed card |
@@ -304,7 +305,7 @@ describe("Card FSRS retrievability", () => {
     // Given: The reference time or stability is invalid.
     const unchanged = structuredClone(input);
     // When: Estimate recall.
-    // Then: The invalid input is rejected.
+    // Then: The invalid input is rejected and the original state remains unchanged.
     expect(() => getStudyRetrievability(input, calculatedAt)).toThrow();
     expect(input).toEqual(unchanged);
   });

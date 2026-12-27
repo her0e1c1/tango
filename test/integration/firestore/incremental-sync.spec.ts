@@ -262,7 +262,7 @@ describe("Firestore synchronization contracts", () => {
       await disableNetwork(connection.db);
       const now = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(now + offset);
-      // When: Edit the Deck offline with this row's shifted client clock.
+      // When: Edit the Deck name to pending while offline with the client clock shifted by -31536000000 or +31536000000 milliseconds, in independent cases.
       const rejection = editDeck(uid, { id: "deck", name: "pending" }).catch((error: unknown) => error);
       clock.mockRestore();
       // Then: The local pending Deck name is visible before server rejection.
@@ -360,7 +360,7 @@ describe("Firestore synchronization contracts", () => {
   it.each([2, 1000])(
     "[FIRESTORE-STUDY-HISTORY-05] merges more than %s new answers and keeps history scopes independent",
     async (maximum) => {
-      // Given: Save one answer and synchronize independent Deck, all-Deck and past-period scopes.
+      // Given: Independent history limits are 2 and 1000 records. Save one answer and synchronize the selected-Deck, all-Deck, and past-period history scopes.
       await setDoc(doc(remote, "studyAnswer", "initial"), answerData(3000));
       const initial = history(maximum);
       const allDecks = history(maximum, null);
@@ -368,7 +368,7 @@ describe("Firestore synchronization contracts", () => {
       await serverHistory(initial, 1);
       await serverHistory(allDecks, 1);
       await serverHistory(past, 0);
-      // When: Add more answers than this row's limit, including backdated and other-Deck answers.
+      // When: Add limit + 3 same-time answers, one backdated answer at 1000 milliseconds, and an answer for another Deck at 5000 milliseconds.
       for (let offset = 0; offset < maximum + 3; offset += 400) {
         const batch = writeBatch(remote);
         for (let index = offset; index < Math.min(offset + 400, maximum + 3); index += 1)
@@ -410,7 +410,7 @@ describe("Firestore synchronization contracts", () => {
   it.each([false, true])(
     "[FIRESTORE-STUDY-HISTORY-06] receives answers arriving when the listener starts (existing=%s)",
     async (existing) => {
-      // Given: Answers can arrive while a listener is starting.
+      // Given: Independent history subscriptions start with no saved answers or one initial answer at 3000 milliseconds. Both receive another answer at 2000 milliseconds during subscription.
       if (existing) await setDoc(doc(remote, "studyAnswer", "initial"), answerData(3000));
       let current: StudyAnswerHistory | undefined;
       let added: Promise<void> | undefined;

@@ -75,7 +75,7 @@ Then:
 
 Given:
 
-- An owner uid session refers to a public Deck; rows use another account, an anonymous account with uid, or an unauthenticated visitor.
+- An owner uid session refers to a public Deck. Rows use another account, an anonymous account with uid, or an unauthenticated visitor.
 
 When:
 

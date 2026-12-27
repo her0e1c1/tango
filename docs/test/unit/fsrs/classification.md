@@ -9,9 +9,9 @@ Check how new cards and exact review boundaries affect eligibility. [AGENTS](./A
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
 | UNIT-FSRS-CLASSIFICATION-01 | read | 正常系 | [Classifies explicit absence as new](#unit-fsrs-classification-01) |
-| UNIT-FSRS-CLASSIFICATION-02 | read | 正常系 | [Compare the reference time to its due time](#unit-fsrs-classification-02) |
-| UNIT-FSRS-CLASSIFICATION-03 | read | 異常系 | [Classify the card](#unit-fsrs-classification-03) |
-| UNIT-FSRS-CLASSIFICATION-04 | read | 異常系 | [Classify it at an invalid time](#unit-fsrs-classification-04) |
+| UNIT-FSRS-CLASSIFICATION-02 | read | 正常系 | [Become due at the exact review deadline](#unit-fsrs-classification-02) |
+| UNIT-FSRS-CLASSIFICATION-03 | read | 異常系 | [Reject missing or malformed learning states](#unit-fsrs-classification-03) |
+| UNIT-FSRS-CLASSIFICATION-04 | read | 異常系 | [Reject invalid reference times for new and reviewed cards](#unit-fsrs-classification-04) |
 
 <a id="unit-fsrs-classification-01"></a>
 
@@ -35,7 +35,7 @@ Then:
 
 <a id="unit-fsrs-classification-02"></a>
 
-### UNIT-FSRS-CLASSIFICATION-02 Compare the reference time to its due time
+### UNIT-FSRS-CLASSIFICATION-02 Become due at the exact review deadline
 
 カテゴリ: `read`
 
@@ -61,7 +61,7 @@ Then:
 
 <a id="unit-fsrs-classification-03"></a>
 
-### UNIT-FSRS-CLASSIFICATION-03 Classify the card
+### UNIT-FSRS-CLASSIFICATION-03 Reject missing or malformed learning states
 
 カテゴリ: `read`
 
@@ -69,7 +69,7 @@ Then:
 
 Given:
 
-- The saved state is invalid.
+- The state is undefined, an empty object, or a reviewed card with a NaN deadline.
 
 When:
 
@@ -81,7 +81,7 @@ Then:
 
 <a id="unit-fsrs-classification-04"></a>
 
-### UNIT-FSRS-CLASSIFICATION-04 Classify it at an invalid time
+### UNIT-FSRS-CLASSIFICATION-04 Reject invalid reference times for new and reviewed cards
 
 カテゴリ: `read`
 

@@ -46,7 +46,7 @@ Check deck ownership, visibility, authorized queries, server timestamps and dele
 
 Given:
 
-- Another owner has a deleted public Deck and an active public Deck; rows use a different account, an anonymous account, or no authentication.
+- Another owner has a deleted public Deck and an active public Deck. Rows use a different account, an anonymous account, or no authentication.
 
 When:
 
@@ -74,7 +74,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Deck belongs to uid. Independent rows use active and logically deleted states.
+- The requester is the non-anonymous owner. An existing Deck belongs to uid. Independent rows use active and logically deleted states.
 
 When:
 
@@ -94,7 +94,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; the proposed Deck document claims owner uid.
+- The requester is the non-anonymous owner. The proposed Deck document claims owner uid.
 
 When:
 
@@ -114,7 +114,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Deck belongs to uid.
+- The requester is the non-anonymous owner. An existing Deck belongs to uid.
 
 When:
 
@@ -134,7 +134,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Deck belongs to uid.
+- The requester is the non-anonymous owner. An existing Deck belongs to uid.
 
 When:
 
@@ -154,7 +154,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
+- The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
 
@@ -174,7 +174,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Deck belongs to uid and is public.
+- The requester is a different authenticated user. An existing Deck belongs to uid and is public.
 
 When:
 
@@ -194,7 +194,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; the proposed Deck document claims owner uid.
+- The requester is a different authenticated user. The proposed Deck document claims owner uid.
 
 When:
 
@@ -214,7 +214,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -234,7 +234,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -254,7 +254,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; the proposed Deck document claims owner uid.
+- The requester is an anonymous account with the owner UID. The proposed Deck document claims owner uid.
 
 When:
 
@@ -274,7 +274,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -294,7 +294,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -314,7 +314,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous user; an existing Deck belongs to another-user and is public.
+- The requester is an anonymous user. An existing Deck belongs to another-user and is public.
 
 When:
 
@@ -334,7 +334,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
+- The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
 
@@ -354,7 +354,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Deck belongs to uid and is public.
+- The requester is an unauthenticated visitor. An existing Deck belongs to uid and is public.
 
 When:
 
@@ -374,7 +374,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; the proposed Deck document claims owner uid.
+- The requester is an unauthenticated visitor. The proposed Deck document claims owner uid.
 
 When:
 
@@ -394,7 +394,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -414,7 +414,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+- The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
 
@@ -478,7 +478,7 @@ Then:
 
 Given:
 
-- The authenticated requester invalid accesses a Deck owned by uid; rows cover private and public visibility.
+- The authenticated requester invalid accesses a Deck owned by uid. Rows cover private and public visibility.
 
 When:
 
@@ -506,7 +506,7 @@ Then:
 
 Given:
 
-- The requester owns active private and public Decks and a deleted public Deck; another user owns separate active private and public Decks.
+- The requester owns active private and public Decks and a deleted public Deck. Another user owns separate active private and public Decks.
 
 When:
 
@@ -526,7 +526,7 @@ Then:
 
 Given:
 
-- Owner uid has active private and public Decks; rows use another account, an anonymous account, or no authentication.
+- Owner uid has active private and public Decks. Rows use another account, an anonymous account, or no authentication.
 
 When:
 
@@ -554,7 +554,7 @@ Then:
 
 Given:
 
-- An anonymous account with uid accesses a Deck owned by another-user; rows omit isPublic or set it false.
+- An anonymous account with uid accesses a Deck owned by another-user. Rows omit isPublic or set it false.
 
 When:
 
@@ -590,7 +590,7 @@ When:
 
 Then:
 
-- Rules accept the edit; the saved Deck retains deletedAt 1000 and the Updated content.
+- Rules accept the edit. The saved Deck retains deletedAt 1000 and the Updated content.
 
 <a id="firestore-rules-deck-26"></a>
 
@@ -602,7 +602,7 @@ Then:
 
 Given:
 
-- The non-anonymous owner has a saved Deck with deletedAt 1000; rows attempt null, field removal, or replacement without deletedAt.
+- The non-anonymous owner has a saved Deck with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
 
 When:
 

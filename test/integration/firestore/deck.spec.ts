@@ -103,12 +103,12 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
   });
 
   // @case FIRESTORE-DECK-03 deck 3 write normal
-  // @title Subscribe and edit the name and category
+  // @title Preserve either legacy line-break setting and both filters through partial Deck edits
   it.each([false, true])(
     "[FIRESTORE-DECK-03] preserves legacy convertToBr=%s through partial edits and subscriptions",
     { concurrent: false },
     async (convertToBr) => {
-      // Given: A deck includes a legacy line-break setting and independent study and browsing filters.
+      // Given: Independent Deck inputs set convertToBr false or true, category language, study tags [study] with All matching, and browsing tags [browse] with Any matching.
       clearRemoteDecks();
       const deck = createRemoteDeckInput({
         id: uuid(),
@@ -125,11 +125,11 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
       // When: Subscribe to the saved Deck before applying the partial edit.
       const unsubscribe = subscribeDecks("uid", (error) => errors.push(error));
       try {
-        // Then: Receive the saved settings, including this row's legacy convertToBr value.
+        // Then: The subscription receives the saved false or true convertToBr value, original category, and independent study and browsing filters.
         await vi.waitFor(() => {
           expect(getDecks().find((value) => value.id === deck.id)).toMatchObject(deck);
         });
-        // When: Subscribe and edit the name and category.
+        // When: Partially edit the subscribed Deck name to updated and category to math, omitting convertToBr and both filters.
         await editDeck("uid", { id: deck.id, name: "updated", category: "math" });
         // Then: The subscription reflects the new values while preserving the creation time, legacy flag and both filters.
         expect((await getDocFromServer(reference)).data()).toEqual({

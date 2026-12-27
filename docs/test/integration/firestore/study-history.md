@@ -239,11 +239,11 @@ Then:
 
 Given:
 
-- Save one answer and synchronize independent Deck, all-Deck and past-period scopes.
+- Independent history limits are 2 and 1000 records. Save one answer and synchronize the selected-Deck, all-Deck, and past-period history scopes.
 
 When:
 
-- Add more answers than this row's limit, including backdated and other-Deck answers.
+- Add limit + 3 same-time answers, one backdated answer at 1000 milliseconds, and an answer for another Deck at 5000 milliseconds.
 
 Then:
 
@@ -275,7 +275,7 @@ Then:
 
 Given:
 
-- Answers can arrive while a listener is starting.
+- Independent history subscriptions start with no saved answers or one initial answer at 3000 milliseconds. Both receive another answer at 2000 milliseconds during subscription.
 
 When:
 

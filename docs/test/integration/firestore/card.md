@@ -168,7 +168,7 @@ Then:
 
 Given:
 
-- Create the owner's Card; getDoc waits for its pending writes before reading.
+- Create the owner's Card. GetDoc waits for its pending writes before reading.
 
 When:
 

@@ -129,7 +129,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each(["other-user", "anonymous", "unauthenticated"])(
       "[FIRESTORE-RULES-STUDY-SESSION-02] denies %s access even when the Deck is public",
       async (actor) => {
-        // Given: An owner uid session refers to a public Deck; rows use another account, an anonymous account with uid, or an unauthenticated visitor.
+        // Given: An owner uid session refers to a public Deck. Rows use another account, an anonymous account with uid, or an unauthenticated visitor.
         const id = uuid();
         await createData("deck", "public-deck", { uid: "uid", isPublic: true });
         await createData("studySession", id, sessionData());
@@ -181,7 +181,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each(["other-user", "anonymous", "unauthenticated"])(
       "[FIRESTORE-RULES-DECK-01] rejects %s from reading a deleted public Deck",
       async (actor) => {
-        // Given: Another owner has a deleted public Deck and an active public Deck; rows use a different account, an anonymous account, or no authentication.
+        // Given: Another owner has a deleted public Deck and an active public Deck. Rows use a different account, an anonymous account, or no authentication.
         await createData("deck", "deleted", { uid: "owner", isPublic: true, deletedAt: 1000 });
         await createData("deck", "active", { uid: "owner", isPublic: true, deletedAt: null });
         const db =
@@ -264,7 +264,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Given: The non-anonymous owner has two active Cards and a private Deck with an active two-Card session.
       const db = ownerDb();
       for (const [index, cardId] of ["first", "last"].entries()) {
-        // Given: Prepare the current Card answer, FSRS, and session update; the final iteration also supplies completion metadata.
+        // Given: Prepare the current Card answer, FSRS, and session update. The final iteration also supplies completion metadata.
         const batch = writeBatch(db);
         batch.set(doc(db, "studyAnswer", `session-${String(index)}`), answer(cardId));
         batch.update(doc(db, "card", cardId), { fsrs: validFsrs, updatedAt: serverTimestamp() });
@@ -313,7 +313,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each(["other-user", "anonymous"])(
       "[FIRESTORE-RULES-STUDY-ANSWER-04] rejects %s reads and answer batches",
       async (actor) => {
-        // Given: The Deck, Cards, session, and saved answer belong to owner; rows use another account or an anonymous account with owner UID.
+        // Given: The Deck, Cards, session, and saved answer belong to owner. Rows use another account or an anonymous account with owner UID.
         await createData("studyAnswer", "saved", answer());
         const db = testEnv
           .authenticatedContext(actor === "anonymous" ? "owner" : actor, {
@@ -349,7 +349,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-02 rules-deck 2 read normal
       // @title Allow Deck reads by the non-anonymous owner
       it.each([null, 1000])("[FIRESTORE-RULES-DECK-02] should read an owned deck (deletedAt=%s)", async (deletedAt) => {
-        // Given: The requester is the non-anonymous owner; an existing Deck belongs to uid. Independent rows use active and logically deleted states.
+        // Given: The requester is the non-anonymous owner. An existing Deck belongs to uid. Independent rows use active and logically deleted states.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic: false, deletedAt });
         // When: Read the Deck document through the Rules-enabled SDK.
@@ -360,7 +360,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-03 rules-deck 3 write normal
       // @title Allow Deck creation by the non-anonymous owner
       it("[FIRESTORE-RULES-DECK-03] should create a deck", async () => {
-        // Given: The requester is the non-anonymous owner; the proposed Deck document claims owner uid.
+        // Given: The requester is the non-anonymous owner. The proposed Deck document claims owner uid.
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules authorize this Deck create request.
@@ -370,7 +370,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-04 rules-deck 4 write normal
       // @title Allow Deck updates by the non-anonymous owner
       it("[FIRESTORE-RULES-DECK-04] should update a deck", async () => {
-        // Given: The requester is the non-anonymous owner; an existing Deck belongs to uid.
+        // Given: The requester is the non-anonymous owner. An existing Deck belongs to uid.
         const id = uuid();
         await createData("deck", id, { uid: "uid" });
         // When: Update the Deck document with the supplied name change.
@@ -381,7 +381,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-05 rules-deck 5 write error
       // @title Deny Deck physical deletion by the non-anonymous owner
       it("[FIRESTORE-RULES-DECK-05] rejects owner physical deletion", async () => {
-        // Given: The requester is the non-anonymous owner; an existing Deck belongs to uid.
+        // Given: The requester is the non-anonymous owner. An existing Deck belongs to uid.
         const id = uuid();
         await createData("deck", id, { uid: "uid" });
         // When: Physically delete the Deck document through the Rules-enabled SDK.
@@ -399,7 +399,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         // Then: Rules accept the owner tombstone.
         await assertSucceeds(updateDoc(reference, { deletedAt: 1000 }));
         // When: Edit the logically deleted Deck name to Updated without clearing deletedAt.
-        // Then: Rules accept the edit; the saved Deck retains deletedAt 1000 and the Updated content.
+        // Then: Rules accept the edit. The saved Deck retains deletedAt 1000 and the Updated content.
         await assertSucceeds(updateDoc(reference, { name: "Updated" }));
         expect((await getDoc(reference)).data()).toMatchObject({ deletedAt: 1000, name: "Updated" });
       });
@@ -409,7 +409,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each(["clear", "remove", "replace"])(
         "[FIRESTORE-RULES-DECK-26] rejects restoring a tombstoned Deck through %s",
         async (operation) => {
-          // Given: The non-anonymous owner has a saved Deck with deletedAt 1000; rows attempt null, field removal, or replacement without deletedAt.
+          // Given: The non-anonymous owner has a saved Deck with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
           const reference = doc(db, "deck", uuid());
           const data = { uid: "uid", name: "Deleted" };
           await createData("deck", reference.id, { ...data, deletedAt: 1000 });
@@ -449,7 +449,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-22 rules-deck 22 read normal
       // @title List active and deleted owned Decks without foreign Decks
       it("[FIRESTORE-RULES-DECK-22] lists only the owner's decks including deleted decks", async () => {
-        // Given: The requester owns active private and public Decks and a deleted public Deck; another user owns separate active private and public Decks.
+        // Given: The requester owns active private and public Decks and a deleted public Deck. Another user owns separate active private and public Decks.
         await createData("deck", "private", { uid: "uid", isPublic: false, deletedAt: null });
         await createData("deck", "public", { uid: "uid", isPublic: true, deletedAt: null });
         await createData("deck", "deleted", { uid: "uid", isPublic: true, deletedAt: 1000 });
@@ -468,7 +468,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-02 rules-card 2 read normal
       // @title Allow Card reads by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-02] should read a card", async () => {
-        // Given: The requester is the non-anonymous owner; an existing Card belongs to uid.
+        // Given: The requester is the non-anonymous owner. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Read the Card document through the Rules-enabled SDK.
@@ -479,7 +479,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-03 rules-card 3 write normal
       // @title Allow Card creation by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-03] should create a card", async () => {
-        // Given: The requester is the non-anonymous owner; the proposed Card document claims owner uid and the parent Deck belongs to uid.
+        // Given: The requester is the non-anonymous owner. The proposed Card document claims owner uid and the parent Deck belongs to uid.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid" });
         // When: Create the Card document through the Rules-enabled SDK.
@@ -492,7 +492,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-04 rules-card 4 write normal
       // @title Allow Card updates by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-04] should update a card", async () => {
-        // Given: The requester is the non-anonymous owner; an existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
+        // Given: The requester is the non-anonymous owner. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid" });
         await createData("card", id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
@@ -504,7 +504,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-05 rules-card 5 write error
       // @title Deny Card physical deletion by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-05] rejects owner physical deletion", async () => {
-        // Given: The requester is the non-anonymous owner; an existing Card belongs to uid.
+        // Given: The requester is the non-anonymous owner. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Physically delete the Card document through the Rules-enabled SDK.
@@ -524,7 +524,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         // Then: Rules accept the owner tombstone.
         await assertSucceeds(updateDoc(reference, { deletedAt: 1000 }));
         // When: Edit the logically deleted Card frontText to Updated without clearing deletedAt.
-        // Then: Rules accept the edit; the saved Card retains deletedAt 1000 and the Updated content.
+        // Then: Rules accept the edit. The saved Card retains deletedAt 1000 and the Updated content.
         await assertSucceeds(updateDoc(reference, { frontText: "Updated" }));
         expect((await getDoc(reference)).data()).toMatchObject({ deletedAt: 1000, frontText: "Updated" });
       });
@@ -534,7 +534,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each(["clear", "remove", "replace"])(
         "[FIRESTORE-RULES-CARD-26] rejects restoring a tombstoned Card through %s",
         async (operation) => {
-          // Given: The non-anonymous owner has a saved Card with deletedAt 1000; rows attempt null, field removal, or replacement without deletedAt.
+          // Given: The non-anonymous owner has a saved Card with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
           const deckId = uuid();
           const reference = doc(db, "card", uuid());
           const data = { uid: "uid", deckId, fsrs: null, createdAt: 0, frontText: "Deleted" };
@@ -570,7 +570,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }])(
         "[FIRESTORE-RULES-DECK-06] should not read a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
+          // Given: The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
           const id = uuid();
           await createData("deck", id, { uid: "uid", ...visibility });
           // When: Read the Deck document through the Rules-enabled SDK.
@@ -582,7 +582,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-07 rules-deck 7 read normal
       // @title Allow a different authenticated user to read public Deck content
       it("[FIRESTORE-RULES-DECK-07] should read a public deck", async () => {
-        // Given: The requester is a different authenticated user; an existing Deck belongs to uid and is public.
+        // Given: The requester is a different authenticated user. An existing Deck belongs to uid and is public.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic: true });
         // When: Read the public Deck document through the Rules-enabled SDK.
@@ -593,7 +593,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-08 rules-deck 8 write error
       // @title Deny Deck creation by a different authenticated user
       it("[FIRESTORE-RULES-DECK-08] should not create a deck", async () => {
-        // Given: The requester is a different authenticated user; the proposed Deck document claims owner uid.
+        // Given: The requester is a different authenticated user. The proposed Deck document claims owner uid.
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules reject this Deck create request.
@@ -605,7 +605,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }, { isPublic: true }])(
         "[FIRESTORE-RULES-DECK-09] should not update a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+          // Given: The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
           const id = uuid();
           await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
           // When: Update the Deck document with the supplied name change.
@@ -619,7 +619,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }, { isPublic: true }])(
         "[FIRESTORE-RULES-DECK-10] should not delete a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is a different authenticated user; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+          // Given: The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
           const id = uuid();
           await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
           // When: Physically delete the Deck document through the Rules-enabled SDK.
@@ -634,7 +634,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each([false, true])(
       "[FIRESTORE-RULES-DECK-21] rejects taking ownership of another user's deck (isPublic=%s)",
       async (isPublic) => {
-        // Given: The authenticated requester invalid accesses a Deck owned by uid; rows cover private and public visibility.
+        // Given: The authenticated requester invalid accesses a Deck owned by uid. Rows cover private and public visibility.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic, deletedAt: null });
         const reference = doc(db, "deck", id);
@@ -651,7 +651,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-06 rules-card 6 read error
       // @title Deny Card reads by a different authenticated user
       it("[FIRESTORE-RULES-CARD-06] should not read a card", async () => {
-        // Given: The requester is a different authenticated user; an existing Card belongs to uid.
+        // Given: The requester is a different authenticated user. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Read the Card document through the Rules-enabled SDK.
@@ -662,7 +662,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-07 rules-card 7 read normal
       // @title Allow a different authenticated user to read public Card content
       it("[FIRESTORE-RULES-CARD-07] should read a public card", async () => {
-        // Given: The requester is a different authenticated user; an existing Card belongs to uid and has a public parent Deck.
+        // Given: The requester is a different authenticated user. An existing Card belongs to uid and has a public parent Deck.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid", isPublic: true });
         await createData("card", id, { uid: "uid", deckId });
@@ -674,7 +674,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-08 rules-card 8 write error
       // @title Deny Card creation by a different authenticated user
       it("[FIRESTORE-RULES-CARD-08] should not create a card", async () => {
-        // Given: The requester is a different authenticated user; the proposed Card document claims owner uid.
+        // Given: The requester is a different authenticated user. The proposed Card document claims owner uid.
         const id = uuid();
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
@@ -684,7 +684,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-09 rules-card 9 write error
       // @title Deny Card updates by a different authenticated user
       it("[FIRESTORE-RULES-CARD-09] should not update a card", async () => {
-        // Given: The requester is a different authenticated user; an existing Card belongs to uid.
+        // Given: The requester is a different authenticated user. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Update the Card document with the supplied name change.
@@ -695,7 +695,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-10 rules-card 10 write error
       // @title Deny Card physical deletion by a different authenticated user
       it("[FIRESTORE-RULES-CARD-10] should not delete a card", async () => {
-        // Given: The requester is a different authenticated user; an existing Card belongs to uid.
+        // Given: The requester is a different authenticated user. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Physically delete the Card document through the Rules-enabled SDK.
@@ -718,7 +718,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-DECK-11 rules-deck 11 write error
     // @title Deny Deck creation by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-DECK-11] rejects creating a deck", async () => {
-      // Given: The requester is an anonymous account with the owner UID; the proposed Deck document claims owner uid.
+      // Given: The requester is an anonymous account with the owner UID. The proposed Deck document claims owner uid.
       const deckId = uuid();
       await createData("deck", deckId, { uid: "uid" });
       // When: Create the Deck document through the Rules-enabled SDK.
@@ -729,7 +729,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-11 rules-card 11 write error
     // @title Deny Card creation by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-CARD-11] rejects creating a card", async () => {
-      // Given: The requester is an anonymous account with the owner UID; the proposed Card document claims owner uid and the parent Deck belongs to uid.
+      // Given: The requester is an anonymous account with the owner UID. The proposed Card document claims owner uid and the parent Deck belongs to uid.
       const deckId = uuid();
       await createData("deck", deckId, { uid: "uid" });
       // When: Create the Card document through the Rules-enabled SDK.
@@ -742,7 +742,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each([{}, { isPublic: false }, { isPublic: true }])(
       "[FIRESTORE-RULES-DECK-12] rejects updating an existing deck (visibility=%j)",
       async (visibility) => {
-        // Given: The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+        // Given: The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
         const id = uuid();
         await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
         // When: Update the Deck document with the supplied name change.
@@ -754,7 +754,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-12 rules-card 12 write error
     // @title Deny Card updates by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-CARD-12] rejects updating an existing card", async () => {
-      // Given: The requester is an anonymous account with the owner UID; an existing Card belongs to uid.
+      // Given: The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
       const [deckId, id] = [uuid(), uuid()];
       await createData("deck", deckId, { uid: "uid" });
       await createData("card", id, { uid: "uid", deckId });
@@ -768,7 +768,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each([{}, { isPublic: false }, { isPublic: true }])(
       "[FIRESTORE-RULES-DECK-13] rejects deleting an existing deck (visibility=%j)",
       async (visibility) => {
-        // Given: The requester is an anonymous account with the owner UID; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+        // Given: The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
         const id = uuid();
         await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
         // When: Physically delete the Deck document through the Rules-enabled SDK.
@@ -780,7 +780,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-13 rules-card 13 write error
     // @title Deny Card physical deletion by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-CARD-13] rejects deleting an existing card", async () => {
-      // Given: The requester is an anonymous account with the owner UID; an existing Card belongs to uid.
+      // Given: The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
       const id = uuid();
       await createData("card", id, { uid: "uid" });
       // When: Physically delete the Card document through the Rules-enabled SDK.
@@ -791,7 +791,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-DECK-14 rules-deck 14 read normal
     // @title Allow an anonymous user to read public Deck content
     it("[FIRESTORE-RULES-DECK-14] preserves public deck reads", async () => {
-      // Given: The requester is an anonymous user; an existing Deck belongs to another-user and is public.
+      // Given: The requester is an anonymous user. An existing Deck belongs to another-user and is public.
       const deckId = uuid();
       await createData("deck", deckId, { uid: "another-user", isPublic: true });
       // When: Read the public Deck document through the Rules-enabled SDK.
@@ -804,7 +804,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each([{}, { isPublic: false }])(
       "[FIRESTORE-RULES-DECK-24] rejects reading another user's private deck (visibility=%j)",
       async (visibility) => {
-        // Given: An anonymous account with uid accesses a Deck owned by another-user; rows omit isPublic or set it false.
+        // Given: An anonymous account with uid accesses a Deck owned by another-user. Rows omit isPublic or set it false.
         const id = uuid();
         await createData("deck", id, { uid: "another-user", ...visibility });
         // When: Read the foreign private Deck.
@@ -816,7 +816,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-14 rules-card 14 read normal
     // @title Allow an anonymous user to read public Card content
     it("[FIRESTORE-RULES-CARD-14] preserves public card reads", async () => {
-      // Given: The requester is an anonymous user; an existing Card belongs to another-user and has a public parent Deck.
+      // Given: The requester is an anonymous user. An existing Card belongs to another-user and has a public parent Deck.
       const deckId = uuid();
       const cardId = uuid();
       await createData("deck", deckId, { uid: "another-user", isPublic: true });
@@ -841,7 +841,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }])(
         "[FIRESTORE-RULES-DECK-15] should not read a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false.
+          // Given: The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
           const id = uuid();
           await createData("deck", id, { uid: "uid", ...visibility });
           // When: Read the Deck document through the Rules-enabled SDK.
@@ -853,7 +853,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-16 rules-deck 16 read normal
       // @title Allow an unauthenticated visitor to read public Deck content
       it("[FIRESTORE-RULES-DECK-16] should read a public deck", async () => {
-        // Given: The requester is an unauthenticated visitor; an existing Deck belongs to uid and is public.
+        // Given: The requester is an unauthenticated visitor. An existing Deck belongs to uid and is public.
         const id = uuid();
         await createData("deck", id, { uid: "uid", isPublic: true });
         // When: Read the public Deck document through the Rules-enabled SDK.
@@ -864,7 +864,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-DECK-17 rules-deck 17 write error
       // @title Deny Deck creation by an unauthenticated visitor
       it("[FIRESTORE-RULES-DECK-17] should not create a deck", async () => {
-        // Given: The requester is an unauthenticated visitor; the proposed Deck document claims owner uid.
+        // Given: The requester is an unauthenticated visitor. The proposed Deck document claims owner uid.
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules reject this Deck create request.
@@ -876,7 +876,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }, { isPublic: true }])(
         "[FIRESTORE-RULES-DECK-18] should not update a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+          // Given: The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
           const id = uuid();
           await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
           // When: Update the Deck document with the supplied name change.
@@ -890,7 +890,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it.each([{}, { isPublic: false }, { isPublic: true }])(
         "[FIRESTORE-RULES-DECK-19] should not delete a deck (visibility=%j)",
         async (visibility) => {
-          // Given: The requester is an unauthenticated visitor; an existing Deck belongs to uid. Independent rows omit isPublic or set it false or true; deletedAt is null.
+          // Given: The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
           const id = uuid();
           await createData("deck", id, { uid: "uid", deletedAt: null, ...visibility });
           // When: Physically delete the Deck document through the Rules-enabled SDK.
@@ -904,7 +904,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-15 rules-card 15 read error
       // @title Deny Card reads by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-15] should not read a card", async () => {
-        // Given: The requester is an unauthenticated visitor; an existing Card belongs to uid.
+        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Read the Card document through the Rules-enabled SDK.
@@ -915,7 +915,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-16 rules-card 16 read normal
       // @title Allow an unauthenticated visitor to read public Card content
       it("[FIRESTORE-RULES-CARD-16] should read a public card", async () => {
-        // Given: The requester is an unauthenticated visitor; an existing Card belongs to uid and has a public parent Deck.
+        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid and has a public parent Deck.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid", isPublic: true });
         await createData("card", id, { uid: "uid", deckId });
@@ -927,7 +927,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-17 rules-card 17 write error
       // @title Deny Card creation by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-17] should not create a card", async () => {
-        // Given: The requester is an unauthenticated visitor; the proposed Card document claims owner uid.
+        // Given: The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
         const id = uuid();
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
@@ -937,7 +937,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-18 rules-card 18 write error
       // @title Deny Card updates by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-18] should not update a card", async () => {
-        // Given: The requester is an unauthenticated visitor; an existing Card belongs to uid.
+        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Update the Card document with the supplied name change.
@@ -948,7 +948,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-19 rules-card 19 write error
       // @title Deny Card physical deletion by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-19] should not delete a card", async () => {
-        // Given: The requester is an unauthenticated visitor; an existing Card belongs to uid.
+        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid.
         const id = uuid();
         await createData("card", id, { uid: "uid" });
         // When: Physically delete the Card document through the Rules-enabled SDK.
@@ -963,7 +963,7 @@ describe("Firestore ownership and guest write restrictions", () => {
   it.each(["other-user", "anonymous", "unauthenticated"])(
     "[FIRESTORE-RULES-DECK-23] rejects unsafe deck queries from %s",
     async (actor) => {
-      // Given: Owner uid has active private and public Decks; rows use another account, an anonymous account, or no authentication.
+      // Given: Owner uid has active private and public Decks. Rows use another account, an anonymous account, or no authentication.
       await createData("deck", "private", { uid: "uid", isPublic: false, deletedAt: null });
       await createData("deck", "public", { uid: "uid", isPublic: true, deletedAt: null });
       const db =
@@ -999,7 +999,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each(["difficulty", "numberOfSeen", "firstSeenAt", "lastSeenAt", "nextSeeingAt", "interval", "studySchedule"])(
       "[FIRESTORE-RULES-CARD-20] rejects legacy Card field %s",
       async (field) => {
-        // Given: The owner has an active Card and parent Deck; rows supply difficulty, numberOfSeen, firstSeenAt, lastSeenAt, nextSeeingAt, interval, or studySchedule.
+        // Given: The owner has an active Card and parent Deck. Rows supply difficulty, numberOfSeen, firstSeenAt, lastSeenAt, nextSeeingAt, interval, or studySchedule.
         const db = ownerDb();
         // When: Create a new Card containing the row's obsolete field.
         // Then: Rules reject the unsupported field on creation.
@@ -1042,7 +1042,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it.each(["other", "anonymous", "unauthenticated"])(
       "[FIRESTORE-RULES-CARD-22] exposes public Card FSRS but denies writes from %s",
       async (actor) => {
-        // Given: An owned public Deck contains an active Card with valid FSRS; rows use another account, an anonymous account with owner UID, or no authentication.
+        // Given: An owned public Deck contains an active Card with valid FSRS. Rows use another account, an anonymous account with owner UID, or no authentication.
         await createData("card", "card", { ...card, fsrs: validFsrs });
         const db =
           actor === "unauthenticated"
@@ -1080,7 +1080,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Then: Rules accept the empty map without requiring application FSRS fields.
       await assertSucceeds(updateDoc(reference, { fsrs: {} }));
       // When: Set FSRS to a map with difficulty 0 and infinite stability.
-      // Then: Rules accept the map values; detailed numeric validation belongs to application parsing.
+      // Then: Rules accept the map values. Detailed numeric validation belongs to application parsing.
       await assertSucceeds(updateDoc(reference, { fsrs: { ...validFsrs, difficulty: 0, stability: Infinity } }));
       // Given: Replace the stored Card with another owner's Card.
       await createData("card", "card", { ...card, uid: "other" });
@@ -1102,7 +1102,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-24 rules-card 24 write error
     // @title Prevent FSRS updates from recreating a physically deleted Card
     it("[FIRESTORE-RULES-CARD-24] cannot recreate a deleted Card through a rating update", async () => {
-      // Given: The owner's Card is physically removed using Rules-disabled setup; its parent Deck remains.
+      // Given: The owner's Card is physically removed using Rules-disabled setup. Its parent Deck remains.
       const reference = doc(ownerDb(), "card", "card");
       await testEnv.withSecurityRulesDisabled(async (context) => {
         await deleteDoc(doc(context.firestore(), "card", "card"));

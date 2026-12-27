@@ -74,7 +74,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Card belongs to uid.
+- The requester is the non-anonymous owner. An existing Card belongs to uid.
 
 When:
 
@@ -94,7 +94,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; the proposed Card document claims owner uid and the parent Deck belongs to uid.
+- The requester is the non-anonymous owner. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -114,7 +114,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
+- The requester is the non-anonymous owner. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
@@ -134,7 +134,7 @@ Then:
 
 Given:
 
-- The requester is the non-anonymous owner; an existing Card belongs to uid.
+- The requester is the non-anonymous owner. An existing Card belongs to uid.
 
 When:
 
@@ -154,7 +154,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Card belongs to uid.
+- The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
 
@@ -174,7 +174,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Card belongs to uid and has a public parent Deck.
+- The requester is a different authenticated user. An existing Card belongs to uid and has a public parent Deck.
 
 When:
 
@@ -194,7 +194,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; the proposed Card document claims owner uid.
+- The requester is a different authenticated user. The proposed Card document claims owner uid.
 
 When:
 
@@ -214,7 +214,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Card belongs to uid.
+- The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
 
@@ -234,7 +234,7 @@ Then:
 
 Given:
 
-- The requester is a different authenticated user; an existing Card belongs to uid.
+- The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
 
@@ -254,7 +254,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; the proposed Card document claims owner uid and the parent Deck belongs to uid.
+- The requester is an anonymous account with the owner UID. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -274,7 +274,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; an existing Card belongs to uid.
+- The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
 
 When:
 
@@ -294,7 +294,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous account with the owner UID; an existing Card belongs to uid.
+- The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
 
 When:
 
@@ -314,7 +314,7 @@ Then:
 
 Given:
 
-- The requester is an anonymous user; an existing Card belongs to another-user and has a public parent Deck.
+- The requester is an anonymous user. An existing Card belongs to another-user and has a public parent Deck.
 
 When:
 
@@ -334,7 +334,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Card belongs to uid.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
 
@@ -354,7 +354,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Card belongs to uid and has a public parent Deck.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid and has a public parent Deck.
 
 When:
 
@@ -374,7 +374,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; the proposed Card document claims owner uid.
+- The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
 
 When:
 
@@ -394,7 +394,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Card belongs to uid.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
 
@@ -414,7 +414,7 @@ Then:
 
 Given:
 
-- The requester is an unauthenticated visitor; an existing Card belongs to uid.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
 
@@ -434,7 +434,7 @@ Then:
 
 Given:
 
-- The owner has an active Card and parent Deck; rows supply difficulty, numberOfSeen, firstSeenAt, lastSeenAt, nextSeeingAt, interval, or studySchedule.
+- The owner has an active Card and parent Deck. Rows supply difficulty, numberOfSeen, firstSeenAt, lastSeenAt, nextSeeingAt, interval, or studySchedule.
 
 When:
 
@@ -530,7 +530,7 @@ Then:
 
 Given:
 
-- An owned public Deck contains an active Card with valid FSRS; rows use another account, an anonymous account with owner UID, or no authentication.
+- An owned public Deck contains an active Card with valid FSRS. Rows use another account, an anonymous account with owner UID, or no authentication.
 
 When:
 
@@ -598,7 +598,7 @@ When:
 
 Then:
 
-- Rules accept the map values; detailed numeric validation belongs to application parsing.
+- Rules accept the map values. Detailed numeric validation belongs to application parsing.
 
 Given:
 
@@ -646,7 +646,7 @@ Then:
 
 Given:
 
-- The owner's Card is physically removed using Rules-disabled setup; its parent Deck remains.
+- The owner's Card is physically removed using Rules-disabled setup. Its parent Deck remains.
 
 When:
 
@@ -682,7 +682,7 @@ When:
 
 Then:
 
-- Rules accept the edit; the saved Card retains deletedAt 1000 and the Updated content.
+- Rules accept the edit. The saved Card retains deletedAt 1000 and the Updated content.
 
 <a id="firestore-rules-card-26"></a>
 
@@ -694,7 +694,7 @@ Then:
 
 Given:
 
-- The non-anonymous owner has a saved Card with deletedAt 1000; rows attempt null, field removal, or replacement without deletedAt.
+- The non-anonymous owner has a saved Card with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
 
 When:
 

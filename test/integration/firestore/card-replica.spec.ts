@@ -205,7 +205,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["missing", "lost-card", "corrupt", "version", "uid", "checkpoint"])(
     "[FIRESTORE-CARD-REPLICA-02] regular: full-syncs an unusable replica: %s",
     async (damage) => {
-      // Given: The local copy is missing, corrupt or incompatible.
+      // Given: Confirmed Cards old and new have checkpoint 2000. Independent replica defects are a missing database, a missing old Card, non-string old frontText, metadata version 99, owner UID foreign, or checkpoint 9000 beyond all stored Cards.
       await seed([card("old"), card("new", 2000)]);
       start();
       await loaded(["new", "old"]);
@@ -238,7 +238,7 @@ describe("Card replica and Store deltas", () => {
       // When: Subscribe again.
       clearRemoteCards();
       start();
-      // Then: Recover both Cards and their confirmed checkpoint despite this row's replica damage.
+      // Then: Both old and new Cards are recovered, checkpoint 2000 is restored, and no subscription error is reported for any replica defect.
       await loaded(["new", "old"]);
       await checkpoint(2000);
       expect(errors).toEqual([]);
@@ -250,7 +250,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["edit", "create", "tombstone"])(
     "[FIRESTORE-CARD-REPLICA-03] regular: ignores a pending and rejected %s",
     async (kind) => {
-      // Given: A regular account has a confirmed card.
+      // Given: A regular account has confirmed Cards old and boundary with checkpoint 2000. Independent cases attempt a pending edit, creation, or tombstone before server rejection.
       await seed([card("old"), card("boundary", 2000)]);
       start();
       await loaded(["boundary", "old"]);
@@ -449,7 +449,7 @@ describe("Card replica and Store deltas", () => {
   ])(
     "[FIRESTORE-CARD-REPLICA-08] $account: processes only Card A's change among 1000 Cards",
     async ({ isAnonymous }) => {
-      // Given: Two named cards and 998 other cards are loaded.
+      // Given: Independent regular-account and anonymous-account cases load Card A, Card B, and 998 other Cards.
       connection.isAnonymous = isAnonymous;
       const cardA = card("card-a");
       const cardB = card("card-b");
@@ -581,7 +581,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-12] anonymous: completes initial readiness with zero valid Cards and %s FSRS",
     async (damage) => {
-      // Given: Every cached anonymous card has invalid learning data.
+      // Given: The only cached anonymous Card either omits fsrs or stores fsrs as an empty object. Each malformed state is an independent input.
       const cardA = cardWithDamagedFsrs("card-a", damage);
       await seed([cardA]);
       // When: Load the initial result.
@@ -601,7 +601,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-13] anonymous: repairs, re-isolates and repairs Card A with %s FSRS while updating Card B",
     async (damage) => {
-      // Given: One anonymous card has unreadable learning data.
+      // Given: Anonymous Card A either omits fsrs or stores an empty FSRS object. Each unreadable state is tested independently while Card B has valid content.
       const cardA = card("card-a");
       const damagedCardA = cardWithDamagedFsrs(cardA.id, damage);
       const cardB = card("card-b");
@@ -640,7 +640,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-14] anonymous: applies Card B's tombstone and clears Card A's %s FSRS diagnostic after a valid tombstone",
     async (damage) => {
-      // Given: An anonymous card has invalid learning data and another is valid.
+      // Given: Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each unreadable A state is an independent input.
       const cardA = card("card-a");
       const damagedCardA = cardWithDamagedFsrs(cardA.id, damage);
       const cardB = card("card-b");
@@ -685,7 +685,7 @@ describe("Card replica and Store deltas", () => {
   it.each(["missing", "invalid"] as const)(
     "[FIRESTORE-CARD-REPLICA-15] anonymous: removes Card A's %s FSRS diagnostic and Card B after physical deletion",
     async (damage) => {
-      // Given: Anonymous cards include one invalid learning state.
+      // Given: Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each invalid state is tested independently.
       const cardA = cardWithDamagedFsrs("card-a", damage);
       const cardB = card("card-b");
       await seed([cardA, cardB]);

@@ -25,7 +25,7 @@ Check authorization and immutability of private answer history. [AGENTS](./AGENT
 Given:
 
 - The non-anonymous owner has two active Cards and a private Deck with an active two-Card session.
-- Prepare the current Card answer, FSRS, and session update; the final iteration also supplies completion metadata.
+- Prepare the current Card answer, FSRS, and session update. The final iteration also supplies completion metadata.
 
 When:
 
@@ -113,7 +113,7 @@ Then:
 
 Given:
 
-- The Deck, Cards, session, and saved answer belong to owner; rows use another account or an anonymous account with owner UID.
+- The Deck, Cards, session, and saved answer belong to owner. Rows use another account or an anonymous account with owner UID.
 
 When:
 

@@ -10,7 +10,7 @@ Check deck creation, partial updates and parent-only deletion while preserving c
 | --- | --- | --- | --- |
 | FIRESTORE-DECK-01 | write | 正常系 | [Should create a deck and check if exists](#firestore-deck-01) |
 | FIRESTORE-DECK-02 | write | 正常系 | [Should update a deck](#firestore-deck-02) |
-| FIRESTORE-DECK-03 | write | 正常系 | [Subscribe and edit the name and category](#firestore-deck-03) |
+| FIRESTORE-DECK-03 | write | 正常系 | [Preserve either legacy line-break setting and both filters through partial Deck edits](#firestore-deck-03) |
 | FIRESTORE-DECK-04 | batch | 正常系 | [Tombstones the parent without rewriting child documents](#firestore-deck-04) |
 | FIRESTORE-DECK-05 | batch | 正常系 | [Tombstones an empty Deck](#firestore-deck-05) |
 | FIRESTORE-DECK-06 | write | 異常系 | [Leaves the parent and children unchanged when deleting the parent is forbidden](#firestore-deck-06) |
@@ -57,7 +57,7 @@ Then:
 
 <a id="firestore-deck-03"></a>
 
-### FIRESTORE-DECK-03 Subscribe and edit the name and category
+### FIRESTORE-DECK-03 Preserve either legacy line-break setting and both filters through partial Deck edits
 
 カテゴリ: `write`
 
@@ -65,7 +65,7 @@ Then:
 
 Given:
 
-- A deck includes a legacy line-break setting and independent study and browsing filters.
+- Independent Deck inputs set convertToBr false or true, category language, study tags [study] with All matching, and browsing tags [browse] with Any matching.
 
 When:
 
@@ -73,11 +73,11 @@ When:
 
 Then:
 
-- Receive the saved settings, including this row's legacy convertToBr value.
+- The subscription receives the saved false or true convertToBr value, original category, and independent study and browsing filters.
 
 When:
 
-- Subscribe and edit the name and category.
+- Partially edit the subscribed Deck name to updated and category to math, omitting convertToBr and both filters.
 
 Then:
 

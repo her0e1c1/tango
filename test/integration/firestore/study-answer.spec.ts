@@ -137,7 +137,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     connection.db = environment.authenticatedContext(uid, linkedToken).firestore() as unknown as Firestore;
   });
   beforeEach(async () => {
-    // Given: Reset authentication and data; seed the owner's Deck, ten Cards and session, then subscribe to Cards.
+    // Given: Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
     await environment.clearFirestore();
     cardStore.setState({ cardsById: Object.fromEntries(cardIds.map((id) => [id, createCard({ id, deckId, uid })])) });
     deckStore.setState({ remoteDecks: [createDeck({ id: deckId, uid })] });
@@ -170,13 +170,13 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
 
   // @document integration/firestore/study-answer Study Answer Firestore Integration | Check recorded answers, learning state and session progress, including partial write failures. [STUDY-ACTIONS-01](../../e2e/study-actions.md#study-actions-01) [STUDY-SESSION-03](../../e2e/study-session.md#study-session-03) [AGENTS](./AGENTS.md#共通前提)
   // @case FIRESTORE-STUDY-ANSWER-01 study-answer 1 batch normal
-  // @title Save the selected grade
+  // @title Save each recall grade with an answer, FSRS, and one session advance
   it.each(["again", "hard", "good", "easy"] as const)(
     "[FIRESTORE-STUDY-ANSWER-01] records %s with progress and one advance",
     async (rating) => {
-      // Given: The current card is ready to be graded.
+      // Given: The owner has an active session at its first Card. Independent inputs grade that Card again, hard, good, or easy.
       const input = operation({ rating });
-      // When: Save the selected grade.
+      // When: Save the operation using the selected again, hard, good, or easy grade.
       const result = await saveStudyOperation(input);
       // Then: One answer is recorded and progress advances once.
       expect(result.session.currentIndex).toBe(1);
@@ -370,16 +370,16 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
   });
 
   // @case FIRESTORE-STUDY-ANSWER-11 study-answer 11 read both
-  // @title Request history for the selected dates and deck
+  // @title Query answers by session, Card, or Deck with required owner scoping
   it.each(["sessionId", "cardId", "deckId"] as const)("[FIRESTORE-STUDY-ANSWER-11] queries by %s", async (field) => {
-    // Given: The owner has saved one answer with a session, Card, Deck, and answer time.
+    // Given: The owner has one saved answer. Independent queries filter its sessionId, cardId, or deckId. Card and Deck queries also order answeredAt descending.
     const input = operation();
     await saveStudyOperation(input);
     const constraints: QueryConstraint[] = [where("uid", "==", uid), where(field, "==", input[field])];
     if (field !== "sessionId") constraints.push(orderBy("answeredAt", "desc"));
-    // When: Query the saved answer using the owner and this row's indexed field.
+    // When: Query answers with uid equal to the owner and the selected sessionId, cardId, or deckId equal to the saved answer's value.
     const result = await assertSucceeds(getDocs(query(collection(connection.db, "studyAnswer"), ...constraints)));
-    // Then: Only matching answers are returned.
+    // Then: The authorized query returns exactly the saved answer ID.
     expect(result.docs.map(({ id }) => id)).toEqual([input.id]);
     // When: Attempt the same field query without its required owner constraint.
     // Then: Rules reject the query without the required owner constraint.
@@ -418,16 +418,16 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
   });
 
   // @case FIRESTORE-STUDY-ANSWER-15 study-answer 15 batch normal
-  // @title Save the selected grade
+  // @title Persist the calculated FSRS state for every supported recall grade
   it.each(["again", "hard", "good", "easy"] as const)(
     "[FIRESTORE-STUDY-ANSWER-15] records valid FSRS state for %s",
     async (rating) => {
-      // Given: An owned card is ready for a rating.
+      // Given: An owned unrated Card is ready for independent again, hard, good, and easy rating inputs.
       const input = operation({ rating });
-      // When: Save the selected grade.
+      // When: Save each selected rating through the application operation.
       await saveStudyOperation(input);
       const saved = parseCardDocument(stateReference().id, (await getDoc(stateReference())).data());
-      // Then: A valid corresponding learning state is saved.
+      // Then: The persisted FSRS exactly matches the operation's calculated state and records one review.
       expect(saved.fsrs).toEqual(input.fsrs);
       expect(saved.fsrs?.reps).toBe(1);
     }
@@ -481,7 +481,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
   });
 
   // @case FIRESTORE-STUDY-ANSWER-19 study-answer 19 batch error
-  // @title Attempt to access private answer data
+  // @title Deny private answer access by foreign, anonymous, and unauthenticated requesters
   it.each(["other-user", "anonymous", "unauthenticated"])(
     "[FIRESTORE-STUDY-ANSWER-19] denies answer reads, queries, and creation for %s",
     async (actor) => {
@@ -542,13 +542,13 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     });
   });
   // @case FIRESTORE-STUDY-ANSWER-21 study-answer 21 batch error
-  // @title Submit the answer
+  // @title Reject negative, fractional, and out-of-range answer timestamps before persistence
   it.each([-1, 0.5, 253_402_300_800_000])(
     "[FIRESTORE-STUDY-ANSWER-21] rejects invalid answer time %s before saving",
     async (answeredAt) => {
-      // Given: An answer has an invalid time.
+      // Given: Independent answer inputs use answeredAt -1, 0.5, or 253402300800000 Unix milliseconds, covering a negative value, a fractional millisecond, and the excluded upper limit.
       const input = { ...operation(), answeredAt };
-      // When: Attempt to save the operation with this row's invalid answer time.
+      // When: Submit the operation with the selected invalid answeredAt value.
       // Then: Reject validation before changing the Card, answer collection, or session.
       await expect(saveStudyOperation(input)).rejects.toBeDefined();
       expect((await getDoc(stateReference())).data()?.fsrs).toBeNull();

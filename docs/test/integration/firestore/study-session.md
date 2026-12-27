@@ -17,13 +17,13 @@ Check saved position and order, restart, completion, abandonment and recovery ac
 | FIRESTORE-STUDY-SESSION-07 | write | 正常系 | [Advances one Card without applying an old interaction twice](#firestore-study-session-07) |
 | FIRESTORE-STUDY-SESSION-08 | write | 正常系 | [Refreshes recency without changing the saved run](#firestore-study-session-08) |
 | FIRESTORE-STUDY-SESSION-09 | read | 正常系 | [Restores the newest run per Deck despite updates to older runs](#firestore-study-session-09) |
-| FIRESTORE-STUDY-SESSION-10 | read | 正常系 | [Receive it with an older open run](#firestore-study-session-10) |
+| FIRESTORE-STUDY-SESSION-10 | read | 正常系 | [Keep older open sessions inactive after the latest run completes or is abandoned](#firestore-study-session-10) |
 | FIRESTORE-STUDY-SESSION-11 | read | 正常系 | [Reflects saved progress through the existing subscription](#firestore-study-session-11) |
-| FIRESTORE-STUDY-SESSION-12 | read | 正常系 | [Save completion or abandonment for one run](#firestore-study-session-12) |
+| FIRESTORE-STUDY-SESSION-12 | read | 正常系 | [Remove completed and abandoned resume targets without changing another Deck](#firestore-study-session-12) |
 | FIRESTORE-STUDY-SESSION-13 | batch | 正常系 | [Syncs offline completion without duplicating or restoring the run](#firestore-study-session-13) |
-| FIRESTORE-STUDY-SESSION-14 | write | 正常系 | [Attempt to start with and without an existing session](#firestore-study-session-14) |
-| FIRESTORE-STUDY-SESSION-15 | write | 異常系 | [Start a session with an invalid card order](#firestore-study-session-15) |
-| FIRESTORE-STUDY-SESSION-16 | write | 異常系 | [Attempt to save progress for the former owner](#firestore-study-session-16) |
+| FIRESTORE-STUDY-SESSION-14 | write | 正常系 | [Reject an empty new session while preserving absent or existing progress](#firestore-study-session-14) |
+| FIRESTORE-STUDY-SESSION-15 | write | 異常系 | [Reject duplicate or empty Card IDs without replacing the saved run](#firestore-study-session-15) |
+| FIRESTORE-STUDY-SESSION-16 | write | 異常系 | [Reject start, position, answer, abandonment, and touch operations after the owner changes](#firestore-study-session-16) |
 | FIRESTORE-STUDY-SESSION-17 | read | 正常系 | [Shares ended sessions with history while preserving event times](#firestore-study-session-17) |
 
 <a id="firestore-study-session-01"></a>
@@ -314,7 +314,7 @@ Then:
 
 <a id="firestore-study-session-10"></a>
 
-### FIRESTORE-STUDY-SESSION-10 Receive it with an older open run
+### FIRESTORE-STUDY-SESSION-10 Keep older open sessions inactive after the latest run completes or is abandoned
 
 カテゴリ: `read`
 
@@ -375,7 +375,7 @@ Then:
 
 <a id="firestore-study-session-12"></a>
 
-### FIRESTORE-STUDY-SESSION-12 Save completion or abandonment for one run
+### FIRESTORE-STUDY-SESSION-12 Remove completed and abandoned resume targets without changing another Deck
 
 カテゴリ: `read`
 
@@ -437,7 +437,7 @@ Then:
 
 <a id="firestore-study-session-14"></a>
 
-### FIRESTORE-STUDY-SESSION-14 Attempt to start with and without an existing session
+### FIRESTORE-STUDY-SESSION-14 Reject an empty new session while preserving absent or existing progress
 
 カテゴリ: `write`
 
@@ -445,7 +445,7 @@ Then:
 
 Given:
 
-- The new card order is empty.
+- The new Card order is empty. Independent cases have no prior session or an existing open session at position 1.
 
 | Prior session | Persisted state |
 | --- | --- |
@@ -462,7 +462,7 @@ Then:
 
 <a id="firestore-study-session-15"></a>
 
-### FIRESTORE-STUDY-SESSION-15 Start a session with an invalid card order
+### FIRESTORE-STUDY-SESSION-15 Reject duplicate or empty Card IDs without replacing the saved run
 
 カテゴリ: `write`
 
@@ -470,11 +470,11 @@ Then:
 
 Given:
 
-- An existing run has a valid order.
+- An existing run has a valid order. Invalid replacement orders are [first, first] and [an empty string].
 
 When:
 
-- Try to start with the parameterized invalid Card order.
+- Start a new session using the duplicate-ID order or the order containing an empty Card ID.
 
 Then:
 
@@ -482,7 +482,7 @@ Then:
 
 <a id="firestore-study-session-16"></a>
 
-### FIRESTORE-STUDY-SESSION-16 Attempt to save progress for the former owner
+### FIRESTORE-STUDY-SESSION-16 Reject start, position, answer, abandonment, and touch operations after the owner changes
 
 カテゴリ: `write`
 
@@ -490,12 +490,12 @@ Then:
 
 Given:
 
-- The signed-in owner has changed.
+- A session owned by uid is saved. Independent attempts cover start, index, save, abandon, and touch.
 - Switch to a different authenticated owner before attempting the operation.
 
 When:
 
-- Attempt the parameterized session operation for the previous owner.
+- Attempt to start a new session for uid, move its existing session to index 1, save its current skip operation, abandon it, or update its last-study time after authentication changes to other.
 
 Then:
 

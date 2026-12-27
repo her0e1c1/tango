@@ -228,7 +228,7 @@ describe("firestore/card", { retry: 3 }, () => {
 
   // @case FIRESTORE-CARD-08 card 8 read normal
   it("[FIRESTORE-CARD-08] should exists a card", async () => {
-    // Given: Create the owner's Card; getDoc waits for its pending writes before reading.
+    // Given: Create the owner's Card. GetDoc waits for its pending writes before reading.
     const deckId = await initDeck();
     const c = { ...newCard, deckId, id: uuid() };
     await createCardCommand("uid", c);

@@ -469,7 +469,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   });
 
   // @case FIRESTORE-STUDY-SESSION-10 study-session 10 read normal
-  // @title Receive it with an older open run
+  // @title Keep older open sessions inactive after the latest run completes or is abandoned
   // | Final action | Reason |
   // | --- | --- |
   // | Finish last card | completed |
@@ -550,7 +550,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   });
 
   // @case FIRESTORE-STUDY-SESSION-12 study-session 12 read normal
-  // @title Save completion or abandonment for one run
+  // @title Remove completed and abandoned resume targets without changing another Deck
   // | End reason | Selected deck | Other deck |
   // | --- | --- | --- |
   // | completed | No resume target | Same open session at 0 |
@@ -636,7 +636,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   });
 
   // @case FIRESTORE-STUDY-SESSION-14 study-session 14 write normal
-  // @title Attempt to start with and without an existing session
+  // @title Reject an empty new session while preserving absent or existing progress
   // | Prior session | Persisted state |
   // | --- | --- |
   // | None | No sessions |
@@ -644,7 +644,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   it.each([false, true])(
     "[FIRESTORE-STUDY-SESSION-14] leaves saved sessions unchanged when starting with no Cards (existing: %s)",
     async (hasPrevious) => {
-      // Given: The new card order is empty.
+      // Given: The new Card order is empty. Independent cases have no prior session or an existing open session at position 1.
       stop = subscribeStudySessions("uid", vi.fn());
       const previous = hasPrevious ? await startRemote() : undefined;
       if (previous) {
@@ -668,16 +668,16 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   );
 
   // @case FIRESTORE-STUDY-SESSION-15 study-session 15 write error
-  // @title Start a session with an invalid card order
+  // @title Reject duplicate or empty Card IDs without replacing the saved run
   it.each([["first", "first"], [""]])(
     "[FIRESTORE-STUDY-SESSION-15] rejects invalid card order %j without replacing the run",
     async (...cardOrderIds) => {
-      // Given: An existing run has a valid order.
+      // Given: An existing run has a valid order. Invalid replacement orders are [first, first] and [an empty string].
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await waitForPendingWrites(testDb);
       const original = (await readSession(started.sessionId)).data();
-      // When: Try to start with the parameterized invalid Card order.
+      // When: Start a new session using the duplicate-ID order or the order containing an empty Card ID.
       // Then: Reject the invalid order without replacing or changing the saved run.
       await expect(startStudy({ deckId, cardOrderIds, uid: "uid" })).rejects.toThrow();
       await waitForPendingWrites(testDb);
@@ -691,18 +691,18 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   );
 
   // @case FIRESTORE-STUDY-SESSION-16 study-session 16 write error
-  // @title Attempt to save progress for the former owner
+  // @title Reject start, position, answer, abandonment, and touch operations after the owner changes
   it.each(["start", "index", "save", "abandon", "touch"] as const)(
     "[FIRESTORE-STUDY-SESSION-16] rejects %s after the owner changes",
     async (operation) => {
-      // Given: The signed-in owner has changed.
+      // Given: A session owned by uid is saved. Independent attempts cover start, index, save, abandon, and touch.
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await waitForPendingWrites(testDb);
       const original = (await readSession(started.sessionId)).data();
       // Given: Switch to a different authenticated owner before attempting the operation.
       replaceAuthSession({ status: "authenticated", uid: "other", isAnonymous: false, displayName: null });
-      // When: Attempt the parameterized session operation for the previous owner.
+      // When: Attempt to start a new session for uid, move its existing session to index 1, save its current skip operation, abandon it, or update its last-study time after authentication changes to other.
       // Then: Reject the owner mismatch and preserve all saved and visible session data.
       await expect(
         (() => {

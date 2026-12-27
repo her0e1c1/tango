@@ -286,7 +286,7 @@ Given:
 
 When:
 
-- Edit the Deck offline with this row's shifted client clock.
+- Edit the Deck name to pending while offline with the client clock shifted by -31536000000 or +31536000000 milliseconds, in independent cases.
 
 Then:
 

@@ -8,14 +8,14 @@ Check recall probability for elapsed time and stability, including invalid input
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-FSRS-RETRIEVABILITY-01 | read | 正常系 | [Calculate recall at or immediately before that time](#unit-fsrs-retrievability-01) |
+| UNIT-FSRS-RETRIEVABILITY-01 | read | 正常系 | [Return full recall up to the last review time](#unit-fsrs-retrievability-01) |
 | UNIT-FSRS-RETRIEVABILITY-02 | read | 正常系 | [Continuously reflects fractional days](#unit-fsrs-retrievability-02) |
 | UNIT-FSRS-RETRIEVABILITY-03 | read | 正常系 | [Reflects stability relative to ninety percent retention](#unit-fsrs-retrievability-03) |
-| UNIT-FSRS-RETRIEVABILITY-04 | read | 異常系 | [Estimate recall](#unit-fsrs-retrievability-04) |
+| UNIT-FSRS-RETRIEVABILITY-04 | read | 異常系 | [Reject invalid times and zero stability when estimating recall](#unit-fsrs-retrievability-04) |
 
 <a id="unit-fsrs-retrievability-01"></a>
 
-### UNIT-FSRS-RETRIEVABILITY-01 Calculate recall at or immediately before that time
+### UNIT-FSRS-RETRIEVABILITY-01 Return full recall up to the last review time
 
 カテゴリ: `read`
 
@@ -27,11 +27,11 @@ Given:
 
 When:
 
-- Calculate recall at or immediately before that time.
+- Calculate recall at the last review and one millisecond before it.
 
 Then:
 
-- Recall is one.
+- Both results are 100%.
 
 <a id="unit-fsrs-retrievability-02"></a>
 
@@ -79,11 +79,11 @@ When:
 
 Then:
 
-- Every probability is finite and between zero and one; recall is below, at, or above ninety percent for the respective stability.
+- Every probability is finite and between zero and one. Recall is below, at, or above ninety percent for the respective stability.
 
 <a id="unit-fsrs-retrievability-04"></a>
 
-### UNIT-FSRS-RETRIEVABILITY-04 Estimate recall
+### UNIT-FSRS-RETRIEVABILITY-04 Reject invalid times and zero stability when estimating recall
 
 カテゴリ: `read`
 
@@ -104,4 +104,4 @@ When:
 
 Then:
 
-- The invalid input is rejected.
+- The invalid input is rejected and the original state remains unchanged.

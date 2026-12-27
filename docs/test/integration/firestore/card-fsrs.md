@@ -81,7 +81,7 @@ Then:
 
 Given:
 
-- A saved card has a malformed scheduling state.
+- Independent persisted FSRS inputs are an empty object, an extra field, difficulty 0 or 11, state new, stability 0, Infinity or NaN, dueAt -1 or 253402300800000, lastReviewedAt 1.5, reps 0, lapses greater than reps, learningSteps 0.5, or scheduledDays 36501.
 
 When:
 

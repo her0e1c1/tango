@@ -56,7 +56,7 @@ Then:
 
 Given:
 
-- The local copy is missing, corrupt or incompatible.
+- Confirmed Cards old and new have checkpoint 2000. Independent replica defects are a missing database, a missing old Card, non-string old frontText, metadata version 99, owner UID foreign, or checkpoint 9000 beyond all stored Cards.
 
 When:
 
@@ -64,7 +64,7 @@ When:
 
 Then:
 
-- Recover both Cards and their confirmed checkpoint despite this row's replica damage.
+- Both old and new Cards are recovered, checkpoint 2000 is restored, and no subscription error is reported for any replica defect.
 
 <a id="firestore-card-replica-03"></a>
 
@@ -76,7 +76,7 @@ Then:
 
 Given:
 
-- A regular account has a confirmed card.
+- A regular account has confirmed Cards old and boundary with checkpoint 2000. Independent cases attempt a pending edit, creation, or tombstone before server rejection.
 
 When:
 
@@ -216,7 +216,7 @@ Then:
 
 Given:
 
-- Two named cards and 998 other cards are loaded.
+- Independent regular-account and anonymous-account cases load Card A, Card B, and 998 other Cards.
 
 When:
 
@@ -344,7 +344,7 @@ Then:
 
 Given:
 
-- Every cached anonymous card has invalid learning data.
+- The only cached anonymous Card either omits fsrs or stores fsrs as an empty object. Each malformed state is an independent input.
 
 When:
 
@@ -364,7 +364,7 @@ Then:
 
 Given:
 
-- One anonymous card has unreadable learning data.
+- Anonymous Card A either omits fsrs or stores an empty FSRS object. Each unreadable state is tested independently while Card B has valid content.
 
 When:
 
@@ -400,7 +400,7 @@ Then:
 
 Given:
 
-- An anonymous card has invalid learning data and another is valid.
+- Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each unreadable A state is an independent input.
 
 When:
 
@@ -444,7 +444,7 @@ Then:
 
 Given:
 
-- Anonymous cards include one invalid learning state.
+- Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each invalid state is tested independently.
 
 When:
 

@@ -8,7 +8,7 @@ Check recorded answers, learning state and session progress, including partial w
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-STUDY-ANSWER-01 | batch | 正常系 | [Save the selected grade](#firestore-study-answer-01) |
+| FIRESTORE-STUDY-ANSWER-01 | batch | 正常系 | [Save each recall grade with an answer, FSRS, and one session advance](#firestore-study-answer-01) |
 | FIRESTORE-STUDY-ANSWER-02 | batch | 異常系 | [Rejects stale positions without another answer](#firestore-study-answer-02) |
 | FIRESTORE-STUDY-ANSWER-03 | batch | 正常系 | [Preserves Card content and creation time when rating](#firestore-study-answer-03) |
 | FIRESTORE-STUDY-ANSWER-04 | batch | 正常系 | [Records ten answers and completes](#firestore-study-answer-04) |
@@ -18,21 +18,21 @@ Check recorded answers, learning state and session progress, including partial w
 | FIRESTORE-STUDY-ANSWER-08 | write | 正常系 | [Saves despite an offline browser flag](#firestore-study-answer-08) |
 | FIRESTORE-STUDY-ANSWER-09 | batch | 異常系 | [Preserves earlier writes when session saving fails and rejects changed authentication](#firestore-study-answer-09) |
 | FIRESTORE-STUDY-ANSWER-10 | batch | 異常系 | [Keeps the answer and position when the Card write is denied](#firestore-study-answer-10) |
-| FIRESTORE-STUDY-ANSWER-11 | read | 正常系 / 異常系 | [Request history for the selected dates and deck](#firestore-study-answer-11) |
+| FIRESTORE-STUDY-ANSWER-11 | read | 正常系 / 異常系 | [Query answers by session, Card, or Deck with required owner scoping](#firestore-study-answer-11) |
 | FIRESTORE-STUDY-ANSWER-12 | write | 異常系 | [Rejects an answer owned by another UID](#firestore-study-answer-12) |
 | FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [Leaves payload and references to the application](#firestore-study-answer-13) |
 | FIRESTORE-STUDY-ANSWER-14 | batch | 正常系 | [Allows standalone answers without transitions](#firestore-study-answer-14) |
-| FIRESTORE-STUDY-ANSWER-15 | batch | 正常系 | [Save the selected grade](#firestore-study-answer-15) |
+| FIRESTORE-STUDY-ANSWER-15 | batch | 正常系 | [Persist the calculated FSRS state for every supported recall grade](#firestore-study-answer-15) |
 | FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [Enforces session ownership and deletion restrictions across SDK progress writes](#firestore-study-answer-16) |
 | FIRESTORE-STUDY-ANSWER-17 | write | 異常系 | [Denies answer updates, overwrites and deletion](#firestore-study-answer-17) |
 | FIRESTORE-STUDY-ANSWER-18 | read | 異常系 | [Denies reading missing answer IDs](#firestore-study-answer-18) |
-| FIRESTORE-STUDY-ANSWER-19 | batch | 異常系 | [Attempt to access private answer data](#firestore-study-answer-19) |
+| FIRESTORE-STUDY-ANSWER-19 | batch | 異常系 | [Deny private answer access by foreign, anonymous, and unauthenticated requesters](#firestore-study-answer-19) |
 | FIRESTORE-STUDY-ANSWER-20 | batch | 正常系 | [Restores FSRS across edits and skips and advances it after another rating](#firestore-study-answer-20) |
-| FIRESTORE-STUDY-ANSWER-21 | batch | 異常系 | [Submit the answer](#firestore-study-answer-21) |
+| FIRESTORE-STUDY-ANSWER-21 | batch | 異常系 | [Reject negative, fractional, and out-of-range answer timestamps before persistence](#firestore-study-answer-21) |
 
 <a id="firestore-study-answer-01"></a>
 
-### FIRESTORE-STUDY-ANSWER-01 Save the selected grade
+### FIRESTORE-STUDY-ANSWER-01 Save each recall grade with an answer, FSRS, and one session advance
 
 カテゴリ: `batch`
 
@@ -40,11 +40,11 @@ Check recorded answers, learning state and session progress, including partial w
 
 Given:
 
-- The current card is ready to be graded.
+- The owner has an active session at its first Card. Independent inputs grade that Card again, hard, good, or easy.
 
 When:
 
-- Save the selected grade.
+- Save the operation using the selected again, hard, good, or easy grade.
 
 Then:
 
@@ -258,7 +258,7 @@ Then:
 
 <a id="firestore-study-answer-11"></a>
 
-### FIRESTORE-STUDY-ANSWER-11 Request history for the selected dates and deck
+### FIRESTORE-STUDY-ANSWER-11 Query answers by session, Card, or Deck with required owner scoping
 
 カテゴリ: `read`
 
@@ -266,15 +266,15 @@ Then:
 
 Given:
 
-- The owner has saved one answer with a session, Card, Deck, and answer time.
+- The owner has one saved answer. Independent queries filter its sessionId, cardId, or deckId. Card and Deck queries also order answeredAt descending.
 
 When:
 
-- Query the saved answer using the owner and this row's indexed field.
+- Query answers with uid equal to the owner and the selected sessionId, cardId, or deckId equal to the saved answer's value.
 
 Then:
 
-- Only matching answers are returned.
+- The authorized query returns exactly the saved answer ID.
 
 When:
 
@@ -346,7 +346,7 @@ Then:
 
 <a id="firestore-study-answer-15"></a>
 
-### FIRESTORE-STUDY-ANSWER-15 Save the selected grade
+### FIRESTORE-STUDY-ANSWER-15 Persist the calculated FSRS state for every supported recall grade
 
 カテゴリ: `batch`
 
@@ -354,15 +354,15 @@ Then:
 
 Given:
 
-- An owned card is ready for a rating.
+- An owned unrated Card is ready for independent again, hard, good, and easy rating inputs.
 
 When:
 
-- Save the selected grade.
+- Save each selected rating through the application operation.
 
 Then:
 
-- A valid corresponding learning state is saved.
+- The persisted FSRS exactly matches the operation's calculated state and records one review.
 
 <a id="firestore-study-answer-16"></a>
 
@@ -474,7 +474,7 @@ Then:
 
 <a id="firestore-study-answer-19"></a>
 
-### FIRESTORE-STUDY-ANSWER-19 Attempt to access private answer data
+### FIRESTORE-STUDY-ANSWER-19 Deny private answer access by foreign, anonymous, and unauthenticated requesters
 
 カテゴリ: `batch`
 
@@ -554,7 +554,7 @@ Then:
 
 <a id="firestore-study-answer-21"></a>
 
-### FIRESTORE-STUDY-ANSWER-21 Submit the answer
+### FIRESTORE-STUDY-ANSWER-21 Reject negative, fractional, and out-of-range answer timestamps before persistence
 
 カテゴリ: `batch`
 
@@ -562,11 +562,11 @@ Then:
 
 Given:
 
-- An answer has an invalid time.
+- Independent answer inputs use answeredAt -1, 0.5, or 253402300800000 Unix milliseconds, covering a negative value, a fractional millisecond, and the excluded upper limit.
 
 When:
 
-- Attempt to save the operation with this row's invalid answer time.
+- Submit the operation with the selected invalid answeredAt value.
 
 Then:
 
