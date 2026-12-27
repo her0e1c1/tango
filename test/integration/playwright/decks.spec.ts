@@ -2133,3 +2133,43 @@ for (const [language, addCards, study, emptyCount, createDescription] of [
     });
   });
 }
+
+for (const [variant, rows] of [
+  [
+    "empty-deck",
+    [
+      [deckName, "5枚", `${deckName}を学習`],
+      [otherName, "0枚", `${otherName}にカードを追加`],
+    ],
+  ],
+  [
+    "review",
+    [
+      [deckName, "復習 2 件 · 新規 3 件", `${deckName}を復習`],
+      [otherName, "復習 0 件 · 新規 1 件", `${otherName}の新規カードを学習`],
+    ],
+  ],
+] as const) {
+  test(`PLAYWRIGHT-DECK-LIST-52 The primary action shares the count row on a phone: ${variant}`, async ({ page }) => {
+    await test.step("Given: a 375x812 screen", async () => {
+      await page.setViewportSize({ width: 375, height: 812 });
+    });
+    await test.step("When: the deck list opens in Japanese", async () => {
+      await launch(page, variant, { language: "ja" });
+    });
+    for (const [name, count, action] of rows) {
+      await test.step(`Then: ${action} sits to the right of the count without overlap`, async () => {
+        const row = page.getByRole("article", { name, exact: true });
+        const button = row.getByRole("button", { name: action, exact: true });
+        await expect(button).toBeVisible();
+        const countBox = (await row.getByText(count, { exact: true }).boundingBox())!;
+        const actionBox = (await button.boundingBox())!;
+        expect(actionBox.height).toBeGreaterThanOrEqual(44);
+        expect(countBox.y).toBeGreaterThanOrEqual(actionBox.y);
+        expect(countBox.y + countBox.height).toBeLessThanOrEqual(actionBox.y + actionBox.height);
+        expect(actionBox.x).toBeGreaterThanOrEqual(countBox.x + countBox.width);
+        expect(actionBox.x + actionBox.width).toBeLessThanOrEqual(375);
+      });
+    }
+  });
+}
