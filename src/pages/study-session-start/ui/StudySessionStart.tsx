@@ -141,29 +141,29 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
         {/* One responsive summary keeps live updates and keyboard focus attached to a single CTA. */}
         <section
           aria-labelledby="study-session-summary"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-elevated/95 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))] pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))] pt-3 shadow-elevated backdrop-blur-md md:static md:rounded-surface md:border md:bg-surface md:p-4 md:shadow-surface md:backdrop-blur-none lg:sticky lg:top-section-gap lg:col-start-2 lg:row-start-1 lg:p-5"
+          className="@container fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-elevated/95 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-left))] pr-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-right))] pt-3 shadow-elevated backdrop-blur-md md:static md:rounded-surface md:border md:bg-surface md:p-4 md:shadow-surface md:backdrop-blur-none lg:sticky lg:top-section-gap lg:col-start-2 lg:row-start-1 lg:p-5"
         >
-          <div className="mx-auto flex w-full max-w-content min-w-0 items-center gap-3 md:block md:max-w-none">
+          <div className="flex items-center gap-3 @max-2xs:flex-col @max-2xs:gap-2 @max-2xs:text-center md:block">
             <div aria-live="polite" className="min-w-0 flex-1">
               <p className="hidden text-caption font-bold uppercase tracking-wider text-accent-primary md:block">
                 {t("studyStart.session")}
               </p>
+              {/* When text is enlarged, the full-width Start button already shows the count. */}
               <h2
                 id="study-session-summary"
                 aria-label={t("studyStart.sessionCardCount", { count: sessionCardsLength })}
-                className="break-words text-body font-bold tabular-nums text-ink md:mt-1 md:text-display"
+                className="text-body font-bold tabular-nums text-ink @max-2xs:sr-only md:mt-1 md:text-display"
               >
                 {sessionCardCount}
-                <span className="hidden md:inline">{t("studyStart.sessionSuffix")}</span>
               </h2>
-              <p className="mt-0.5 line-clamp-2 text-caption text-ink-muted md:mt-2 md:line-clamp-none md:text-body">
+              <p className="mt-0.5 wrap-anywhere break-keep text-caption text-ink-muted @max-2xs:text-balance md:mt-2 md:text-body">
                 {matchingCopy}
               </p>
             </div>
             <Button
               variant="primary"
               size="md"
-              className="shrink-0 whitespace-nowrap md:mt-5 md:w-full md:px-6 md:py-3 md:text-lg"
+              className="shrink-0 @max-2xs:w-full @max-2xs:px-2 md:mt-5 md:w-full md:px-6 md:py-3 md:text-lg"
               disabled={!hasCards || Boolean(props.disabled)}
               {...(props.onClickStart !== undefined ? { onClick: props.onClickStart } : {})}
             >

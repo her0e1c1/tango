@@ -29,6 +29,8 @@
 | PLAYWRIGHT-STUDY-SESSION-START-19 | interaction | 正常系 | [変更した学習オプションで開始し設定画面にも反映する](#playwright-study-session-start-19) |
 | PLAYWRIGHT-STUDY-SESSION-START-20 | render | 正常系 | [最大カード数で対象を絞ると上限を示す](#playwright-study-session-start-20) |
 | PLAYWRIGHT-STUDY-SESSION-START-21 | interaction | 正常系 | [320幅で学習オプションに到達でき開始操作を表示し続ける](#playwright-study-session-start-21) |
+| PLAYWRIGHT-STUDY-SESSION-START-22 | interaction | 正常系 | [文字を200%に拡大しても上限と開始操作を表示する](#playwright-study-session-start-22) |
+| PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [デスクトップの日本語件数を簡潔に1行で表示する](#playwright-study-session-start-23) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -464,3 +466,46 @@ Then:
 
 - 開始操作は常に画面内に表示し、上限の案内は省略されずに表示する。
 - 末尾までスクロールすると、3つの学習オプションはすべて固定表示のセッション概要より上にあり、操作した値が反映される。
+
+<a id="playwright-study-session-start-22"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-22 文字を200%に拡大しても上限と開始操作を表示する
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 390×844の画面で、学習タグに一致する未評価の11枚を最大カード数10で絞った学習開始画面を開く。「復習スケジュールに従う」は OFF とし、英語と日本語で確認する。
+
+When:
+
+- 文字サイズを200%に拡大し、画面の末尾へスクロールして「復習スケジュールに従う」を ON にする。
+
+Then:
+
+- 上限により11枚中10枚となる案内は、全文を省略せず画面内に表示する。
+- 件数を含む開始操作は、全文を1行で画面内に表示し、利用できる。
+- セッション概要の高さは画面の3分の1未満とし、末尾へスクロールすると最後の学習オプションが概要より上に見える。スイッチは ON になり、開始操作は引き続き画面内に表示する。
+
+<a id="playwright-study-session-start-23"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-23 デスクトップの日本語件数を簡潔に1行で表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 日本語の1280×800の画面で、学習タグに一致する11枚を最大カード数10で絞っている。
+
+When:
+
+- 学習開始画面を開く。
+
+Then:
+
+- セッション概要の件数見出しは「10枚」を1行で表示し、読み上げ名は「10枚をこのセッションで学習」のままとする。
+- 「10枚で開始」の操作は画面内に表示する。
