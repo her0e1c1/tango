@@ -232,7 +232,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     });
   });
 
-  it("removes the final selected tag via keyboard and moves focus to the closed filters summary", async () => {
+  it("removes the final selected tag via keyboard and moves focus to the closed Filters button", async () => {
     // Given: Prepare `user`, `reactChip` and any shared test state below.
     const user = userEvent.setup();
     renderCardList({ deck: { ...deck, cardFilter: { selectedTags: ["react"], tagAndFilter: false } } });
@@ -246,11 +246,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByRole("button", { name: "Remove react filter" })).not.toBeInTheDocument();
-    const summary = screen.getByText((_, element) => element?.textContent?.startsWith("Filters") === true, {
-      selector: "summary",
-    });
-    expect(summary).toHaveFocus();
-    expect(summary).toHaveAccessibleName(/Filters\s*No filters/);
+    expect(screen.getByRole("button", { name: /^Filters\s*No filters$/ })).toHaveFocus();
 
     expect(mocks.editDeck).toHaveBeenCalledWith("user-id", {
       id: deck.id,

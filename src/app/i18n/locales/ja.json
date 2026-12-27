@@ -367,6 +367,7 @@
     "count_one": "{{count}}枚",
     "count_other": "{{count}}枚",
     "add": "カードを追加",
+    "addShort": "追加",
     "empty": {
       "noCardsTitle": "カードがまだありません",
       "noCardsDescription": "カードを追加してこのデッキの学習を始めましょう。",
@@ -384,7 +385,7 @@
       "newest": "追加が新しい順"
     },
     "filters": {
-      "title": "フィルター",
+      "title": "タグ",
       "noFilters": "フィルターなし",
       "tagCount_one": "{{count}}個のタグ",
       "tagCount_other": "{{count}}個のタグ",

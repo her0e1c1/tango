@@ -321,6 +321,14 @@ function cardValues(variant: string) {
       }));
     case "no-tags":
       return cards.map((card) => ({ ...card, tags: [] }));
+    case "row-long-front":
+      return [
+        {
+          ...cards[0]!,
+          frontText:
+            "Could you walk us through the proposal and explain how it changes the schedule, the budget and the team we agreed on last month?",
+        },
+      ];
     case "row-long-tags":
       return [
         {

@@ -12,7 +12,9 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-54 | render | 正常系 | [文字を200%にしても Deck 名と Card の追加操作を読める](#playwright-card-list-54) |
 | PLAYWRIGHT-CARD-LIST-02 | render | 正常系 | [Card 未作成の空状態を表示する](#playwright-card-list-02) |
 | PLAYWRIGHT-CARD-LIST-03 | render | 正常系 | [フィルターによる0件状態を表示する](#playwright-card-list-03) |
-| PLAYWRIGHT-CARD-LIST-55 | render | 正常系 | [保存済みフィルターで表示中の Card 件数を並び順の横に表示する](#playwright-card-list-55) |
+| PLAYWRIGHT-CARD-LIST-55 | render | 正常系 | [保存済みフィルターで表示中の Card 件数を Deck 名の下に表示する](#playwright-card-list-55) |
+| PLAYWRIGHT-CARD-LIST-57 | render | 正常系 | [スマートフォンで並び順・タグ・追加を1行に並べる](#playwright-card-list-57) |
+| PLAYWRIGHT-CARD-LIST-58 | render | 正常系 | [長い表面を2行まで表示する](#playwright-card-list-58) |
 | PLAYWRIGHT-CARD-LIST-04 | render | 正常系 | [学習の復習期限で閲覧を0件にしない](#playwright-card-list-04) |
 | PLAYWRIGHT-CARD-LIST-05 | interaction | 正常系 | [選んだ Card を閲覧する](#playwright-card-list-05) |
 | PLAYWRIGHT-CARD-LIST-06 | interaction | 正常系 | [選択タグを解除して一覧を更新する](#playwright-card-list-06) |
@@ -174,7 +176,7 @@ Then:
 
 <a id="playwright-card-list-55"></a>
 
-### PLAYWRIGHT-CARD-LIST-55 保存済みフィルターで表示中の Card 件数を並び順の横に表示する
+### PLAYWRIGHT-CARD-LIST-55 保存済みフィルターで表示中の Card 件数を Deck 名の下に表示する
 
 カテゴリ: `render`
 
@@ -191,7 +193,49 @@ When:
 Then:
 
 - 一覧には2件の Card が表示され、件数は「2 cards」と表示される。
-- 件数は並び順の選択欄と同じ行に表示される。
+- 件数は Deck 名の見出しの下に表示される。
+
+<a id="playwright-card-list-57"></a>
+
+### PLAYWRIGHT-CARD-LIST-57 スマートフォンで並び順・タグ・追加を1行に並べる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 375x812 の画面で、Card のある対象 Deck の Card 一覧画面を表示している。
+
+When:
+
+- 表示言語を日本語にする。
+
+Then:
+
+- 並び順の選択欄、「タグ」ボタン、「カードを追加」ボタンが重ならずに同じ行へ並び、画面内に収まる。
+- 三つの操作の高さはいずれも 44px 以上である。
+
+<a id="playwright-card-list-58"></a>
+
+### PLAYWRIGHT-CARD-LIST-58 長い表面を2行まで表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 375x812 の画面を使い、対象 Deck に2行を超える長い表面の Card がある。
+
+When:
+
+- Card 一覧画面を開く。
+
+Then:
+
+- 表面は2行で表示され、続きは省略される。
+- Card の操作メニューの起点が画面内で利用できる。
 
 <a id="playwright-card-list-04"></a>
 

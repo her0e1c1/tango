@@ -11,7 +11,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 ## How to get to it (user POV)
 
-- Create: open a deck and click **Add card** next to the deck name. An empty deck also shows **Add card** in **No cards yet**.
+- Create: open a deck and click **Add card** (shown as **Add**) beside the sort order and **Filters**. An empty deck also shows **Add card** in **No cards yet**.
 - Preview: `View <front text>` in the deck's card list.
 - Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`.
 
