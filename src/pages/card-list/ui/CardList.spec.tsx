@@ -98,7 +98,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     expect(screen.getByRole("button", { name: "View Front" })).toHaveFocus();
   });
 
-  it("removes the final selected tag via keyboard and moves focus to the filters heading summary", async () => {
+  it("removes the final selected tag via keyboard and moves focus to the Filters button", async () => {
     // Given: Prepare `user`, `onRemoveTag`, `ControlledCardList` and any shared test state below.
     const user = userEvent.setup();
     const onRemoveTag = vi.fn();
@@ -128,11 +128,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     expect(onRemoveTag).toHaveBeenCalledExactlyOnceWith("two");
     expect(screen.queryByRole("button", { name: "Remove two filter" })).not.toBeInTheDocument();
 
-    const summary = screen.getByText((_, element) => element?.textContent?.startsWith("Filters") === true, {
-      selector: "summary",
-    });
-    expect(summary).toHaveFocus();
-    expect(summary).toHaveAccessibleName(/Filters\s*No filters/);
+    expect(screen.getByRole("button", { name: /^Filters\s*No filters$/ })).toHaveFocus();
   });
 
   it("maintains focus order through chips without altering filters during tab navigation", async () => {
@@ -155,12 +151,21 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     expect(oneChip).toHaveFocus();
   });
 
-  it("shows filter disclosure state", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
-    render(<CardList deckName="Deck" cards={[card]} />);
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("Filters")).toBeVisible();
+  it("shows and hides the filter controls from the Filters button", async () => {
+    // Given: The filter controls are closed, even while a filter change is being saved.
+    render(<CardList deckName="Deck" cards={[card]} filterDisabled filterSlot={<div>Controls</div>} />);
+    const filters = screen.getByRole("button", { name: /^Filters/ });
+    expect(filters).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Controls")).not.toBeVisible();
+    // When: Open the filter controls.
+    await userEvent.click(filters);
+    // Then: They are shown and the button reports it.
+    expect(filters).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Controls")).toBeVisible();
+    // When: Choose the button again.
+    await userEvent.click(filters);
+    // Then: They are hidden.
+    expect(screen.getByText("Controls")).not.toBeVisible();
   });
 
   it("keeps only one menu open and removes it with a missing row", async () => {
