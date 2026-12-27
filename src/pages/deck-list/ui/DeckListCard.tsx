@@ -74,6 +74,45 @@ function getStudyProgressWidth(session: StudySession) {
   return `${String(ratio * 100)}%`;
 }
 
+const DeckCounts: React.FC<{
+  statusId: string;
+  progressId: string;
+  cardCount: number;
+  review: DeckListCardProps["review"];
+  studySession: StudySession | undefined;
+}> = ({ statusId, progressId, cardCount, review, studySession }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p id={statusId} className="flex items-center gap-1.5">
+        <FiLayers aria-hidden="true" />
+        <span>{t("deckList.cardCount", { count: cardCount })}</span>
+      </p>
+      {studySession != null && (
+        <p id={progressId} className="font-medium text-accent-primary">
+          {t("deckList.studyPosition", {
+            position: studySession.currentIndex + 1,
+            total: studySession.cardOrderIds.length,
+          })}
+        </p>
+      )}
+      {review !== undefined && (
+        <div className="w-full">
+          <DeckReviewStatus cardCount={cardCount} due={review.due} newCount={review.new} nextDueAt={review.nextDueAt} />
+        </div>
+      )}
+      {studySession != null && (
+        <div aria-hidden="true" className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-accent-primary/15">
+          <div
+            className="h-full rounded-full bg-accent-primary"
+            style={{ width: getStudyProgressWidth(studySession) }}
+          />
+        </div>
+      )}
+    </>
+  );
+};
+
 function getStudyAction(active: boolean, review: DeckListCardProps["review"]) {
   if (active) return "continue";
   if (review?.due) return "review";
@@ -82,7 +121,7 @@ function getStudyAction(active: boolean, review: DeckListCardProps["review"]) {
 }
 
 const deckActionClassName =
-  "inline-flex min-h-touch w-full items-center justify-center gap-2 rounded-control px-3 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50";
 
 const DeckStudyAction: React.FC<{
   deckName: string;
@@ -102,7 +141,7 @@ const DeckStudyAction: React.FC<{
         aria-label={t(`deckList.${studyAction}Deck`, { deckName })}
         className={cx(
           deckActionClassName,
-          active ? "bg-accent-primary text-ink-inverse" : "bg-accent-primary/10 text-accent-primary"
+          active ? "w-full bg-accent-primary text-ink-inverse" : "bg-accent-primary/10 text-accent-primary"
         )}
         onClick={onClick}
         aria-busy={continuing}
@@ -113,11 +152,23 @@ const DeckStudyAction: React.FC<{
         {t(`deckList.${studyAction}`)}
         {!active && <FiArrowRight aria-hidden="true" />}
       </button>
-      <p id={pendingId} role="status" className={cx("text-caption text-ink-muted", { "sr-only": !continuing })}>
+      <p id={pendingId} role="status" className={continuing ? "mt-1 text-caption text-ink-muted" : "sr-only"}>
         {continuing ? t("deckList.continuing") : ""}
       </p>
     </>
   );
+};
+
+const activeLayout = {
+  row: "flex-col gap-3 @xl:flex-row @xl:items-center @xl:gap-8",
+  counts: "@xl:flex-1",
+  action: "@xl:w-48",
+};
+// The action moves to its own line when its label does not fit beside the counts.
+const inactiveLayout = {
+  row: "flex-wrap items-center gap-x-3 gap-y-2",
+  counts: "flex-1 basis-28",
+  action: "ml-auto",
 };
 
 export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
@@ -130,13 +181,14 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
   const withId = (action?: (id: DeckId) => void) => () => action?.(deck.id);
   const statusId = React.useId();
   const progressId = React.useId();
+  const layout = active ? activeLayout : inactiveLayout;
 
   return (
     <article
       aria-label={deck.name}
       aria-busy={pending}
       className={cx(
-        "@container relative flex min-w-0 flex-col gap-4 rounded-surface border p-4 shadow-surface sm:p-5",
+        "@container relative flex min-w-0 flex-col gap-1 rounded-surface border px-4 py-3 shadow-surface sm:p-5",
         active ? "border-accent-primary/40 only:col-span-full" : "border-border",
         pending ? "bg-surface-muted" : "bg-surface"
       )}
@@ -150,22 +202,16 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
             <FiBookOpen size={28} />
           </span>
         )}
-        <div className="min-w-0 flex-1">
-          <button
-            type="button"
-            aria-label={t("deckList.openCards", { deckName: deck.name })}
-            aria-describedby={active ? `${statusId} ${progressId}` : statusId}
-            className="block min-h-touch w-full min-w-0 break-words rounded-control text-left text-body font-semibold text-ink @xl:text-lg hover:text-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            onClick={withId(props.onClickName)}
-            disabled={controlsDisabled}
-          >
-            {deck.name}
-          </button>
-          <p id={statusId} className="mt-1 flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
-            <FiLayers aria-hidden="true" />
-            <span>{t("deckList.cardCount", { count: props.cardCount })}</span>
-          </p>
-        </div>
+        <button
+          type="button"
+          aria-label={t("deckList.openCards", { deckName: deck.name })}
+          aria-describedby={active ? `${statusId} ${progressId}` : statusId}
+          className="min-h-touch min-w-0 flex-1 break-words rounded-control text-left text-body font-semibold text-ink @xl:text-lg hover:text-accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          onClick={withId(props.onClickName)}
+          disabled={controlsDisabled}
+        >
+          {deck.name}
+        </button>
         <DeckActionsMenu
           deckName={deck.name}
           open={props.openMenuDeckId === deck.id}
@@ -180,36 +226,20 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
           onDelete={withId(props.onClickDelete)}
         />
       </div>
-      {review !== undefined && (
-        <div className="min-w-0 text-caption text-ink-muted">
-          <DeckReviewStatus
+      <div className={cx("mt-auto flex", layout.row)}>
+        <div
+          className={cx("flex min-w-0 flex-wrap justify-between gap-x-3 text-caption text-ink-muted", layout.counts)}
+        >
+          <DeckCounts
+            statusId={statusId}
+            progressId={progressId}
             cardCount={props.cardCount}
-            due={review.due}
-            newCount={review.new}
-            nextDueAt={review.nextDueAt}
+            review={review}
+            studySession={studySession}
           />
         </div>
-      )}
 
-      <div className="mt-auto flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:gap-8">
-        {studySession != null && (
-          <div className="min-w-0 space-y-2 @xl:flex-1">
-            <p id={progressId} className="text-caption font-medium text-accent-primary">
-              {t("deckList.studyPosition", {
-                position: studySession.currentIndex + 1,
-                total: studySession.cardOrderIds.length,
-              })}
-            </p>
-            <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-accent-primary/15">
-              <div
-                className="h-full rounded-full bg-accent-primary"
-                style={{ width: getStudyProgressWidth(studySession) }}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-1 @xl:w-48">
+        <div className={layout.action}>
           {!active && props.cardCount === 0 ? (
             <button
               type="button"
