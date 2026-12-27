@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
 import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
+import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
 import { trapTabFocus } from "@/shared/lib/trapTabFocus";
 import { Button } from "@/shared/ui/button";
 import { TagLabel } from "@/shared/ui/content";
@@ -17,10 +18,18 @@ interface CardPosition {
   nextId: CardId | undefined;
 }
 
+interface CardStudyState {
+  retrievability: number;
+  dueAt: number;
+  isDue: boolean;
+}
+
 export interface CardAnswerPreviewProps {
   cardId: CardId;
   title: string;
   tags: string[];
+  /** Leave undefined for a Card that has not been rated yet. */
+  studyState?: CardStudyState | undefined;
   children: React.ReactNode;
   editDisabled?: boolean | undefined;
   onEdit: () => void;
@@ -86,6 +95,29 @@ const SideTabs: React.FC<{ id: string; side: CardSide; onSelect: (side: CardSide
   );
 };
 
+const StudyState: React.FC<{ state: CardStudyState | undefined }> = ({ state }) => {
+  const { t, i18n } = useTranslation();
+  return (
+    <div className="flex shrink-0 flex-wrap gap-x-4 border-t border-border px-study-inline py-2 text-caption text-ink-muted">
+      {state === undefined ? (
+        <p>{t("cardList.card.notStudied")}</p>
+      ) : (
+        <>
+          <p>
+            {t("memory.retrievability")}:{" "}
+            {getNumberFormat(i18n.language, { style: "percent" }).format(state.retrievability)}
+          </p>
+          <p>
+            {t("memory.nextReview")}:{" "}
+            {getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(state.dueAt)}
+            {state.isDue ? ` · ${t("memory.due")}` : ""}
+          </p>
+        </>
+      )}
+    </div>
+  );
+};
+
 const iconButtonClass =
   "inline-flex size-touch items-center justify-center rounded-control border border-border text-ink hover:bg-surface-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
@@ -124,6 +156,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   cardId,
   title,
   tags,
+  studyState,
   children,
   editDisabled,
   onEdit,
@@ -250,12 +283,13 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         <div ref={answerRef} {...panel("back")}>
           {children}
         </div>
+        <StudyState state={studyState} />
         {tags.length > 0 && (
           <ul
             aria-label={t("cardForm.tags.title")}
             // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach tags beyond the height limit.
             tabIndex={0}
-            className="flex max-h-28 shrink-0 list-none flex-wrap gap-1 overflow-y-auto border-t border-border px-study-inline py-2 short-screen:max-h-none"
+            className="flex max-h-28 shrink-0 list-none flex-wrap gap-1 overflow-y-auto px-study-inline pb-2 short-screen:max-h-none"
           >
             {tags.map((tag) => (
               <li key={tag} className="flex min-w-0 max-w-full">

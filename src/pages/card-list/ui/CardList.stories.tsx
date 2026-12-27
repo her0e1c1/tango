@@ -17,6 +17,7 @@ const cardViewPreview = (dark: boolean) => ({
   cardId: "code-answer",
   title: "Code answer",
   tags: ["python", "loops", "Review"],
+  studyState: { retrievability: 0.93, dueAt: Date.UTC(2026, 6, 4, 9), isDue: false },
   children: <BackText text={fixture.code.default} category="python" code dark={dark} />,
   onEdit: fn(),
   onClose: fn(),

@@ -1709,6 +1709,35 @@ test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and keeps the se
   });
 });
 
+test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async ({ page }) => {
+  const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("Given: an unrated Card and a Card rated just now are listed", () => start(page, "difficulty"));
+  await test.step("When: the unrated Card is opened", () =>
+    page.getByRole("button", { name: "View Hello", exact: true }).click());
+  await test.step("Then: it reports no study without an invented estimate", async () => {
+    await expect(dialog("Hello").getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(dialog("Hello").getByText(/Estimated recall/)).toHaveCount(0);
+  });
+  await test.step("When: the rated Card is shown", () => next.click());
+  await test.step("Then: its estimated recall and next review are shown", async () => {
+    await expect(dialog("Second").getByText("Estimated recall: 100%", { exact: true })).toBeVisible();
+    await expect(dialog("Second").getByText(/^Next review:/)).toContainText("Jul 2, 2026");
+    await expect(dialog("Second").getByText(/Review due/)).toHaveCount(0);
+    await expect(dialog("Second").getByText("not studied yet", { exact: true })).toHaveCount(0);
+  });
+  await test.step("When: the Card is reopened after its review time", async () => {
+    await page.getByRole("button", { name: "Close card" }).click();
+    await page.clock.setFixedTime(Date.UTC(2026, 6, 11, 12));
+    await page.getByRole("button", { name: "View Second", exact: true }).click();
+  });
+  await test.step("Then: the review is due and the estimate has dropped", async () => {
+    await expect(dialog("Second").getByText(/^Next review:/)).toContainText("Review due");
+    await expect(dialog("Second").getByText(/^Estimated recall:/)).toBeVisible();
+    await expect(dialog("Second").getByText("Estimated recall: 100%", { exact: true })).toHaveCount(0);
+  });
+});
+
 for (const [width, height] of [
   [320, 568],
   [375, 812],
