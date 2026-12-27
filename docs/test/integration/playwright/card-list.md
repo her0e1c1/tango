@@ -68,6 +68,8 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-60 | interaction | 正常系 | [解答プレビューから Card を編集する](#playwright-card-list-60) |
 | PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [スマートフォンで短い Card をスクロールなしで読める](#playwright-card-list-61) |
 | PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [解答プレビューを閉じずに前後の Card へ進む](#playwright-card-list-62) |
+| PLAYWRIGHT-CARD-LIST-63 | render | 正常系 | [解答プレビューで Card のタグをすべて表示する](#playwright-card-list-63) |
+| PLAYWRIGHT-CARD-LIST-65 | interaction | 正常系 | [横向きのスマートフォンで本文とタグを一緒にスクロールする](#playwright-card-list-65) |
 | PLAYWRIGHT-CARD-LIST-36 | interaction | 正常系 | [Card の解答プレビューを閉じて一覧へ戻れる](#playwright-card-list-36) |
 | PLAYWRIGHT-CARD-LIST-37 | interaction | 正常系 | [解答の文章を選択できる](#playwright-card-list-37) |
 | PLAYWRIGHT-CARD-LIST-38 | interaction | 正常系 | [解答のリンクと脚注をたどれる](#playwright-card-list-38) |
@@ -1242,7 +1244,7 @@ When:
 Then:
 
 - 対象 Card の名前付き解答プレビューを裏面から表示し、裏面の本文に初期フォーカスを置く。
-- 選択中の面のタブ、編集、閉じる操作、本文、前後の Card へ進む操作へキーボードで移動でき、Tab と Shift+Tab はプレビュー内を循環する。長い表面も自身のタブの中でキーボードでスクロールできる。
+- 選択中の面のタブ、編集、閉じる操作、本文、タグ、前後の Card へ進む操作へキーボードで移動でき、Tab と Shift+Tab はプレビュー内を循環する。長い表面も自身のタブの中でキーボードでスクロールできる。
 - 本文を読む間は背景の一覧・フィルター・並び順・画面移動の操作へ移らない。
 
 <a id="playwright-card-list-59"></a>
@@ -1329,6 +1331,48 @@ Then:
 - 一覧に表示している並び順で Card が切り替わり、選んだ面を保つ。何件目かと全件数を表示する。
 - 先頭では前へ、末尾では次へ進めない。末尾に着いてもフォーカスは次へ進む操作に残る。
 - 閉じると、最初に開いた Card ではなく最後に表示した Card の行が見え、その表示操作へフォーカスが移る。
+
+<a id="playwright-card-list-63"></a>
+
+### PLAYWRIGHT-CARD-LIST-63 解答プレビューで Card のタグをすべて表示する
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 320x568 と 375x812 の各 viewport で、一覧の行には収まらない5件のタグを持つ Card を表示している。タグの1件は長い名前である。
+
+When:
+
+- その Card の解答プレビューを開き、裏面と表面を順に表示する。
+
+Then:
+
+- どちらの面でも本文の下に5件すべてのタグを元の順で表示する。
+- 5件のタグは、タグの領域を縦にも横にもスクロールせずに見える。
+
+<a id="playwright-card-list-65"></a>
+
+### PLAYWRIGHT-CARD-LIST-65 横向きのスマートフォンで本文とタグを一緒にスクロールする
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 812x375 の viewport で、画面より長い裏面とタグを持つ Card の解答プレビューを開いている。
+
+When:
+
+- タグまでスクロールし、表面を選んでから裏面へ戻る。
+
+Then:
+
+- 本文の下のタグまでスクロールで届き、その間も面のタブと閉じる操作は同じ位置に残る。
+- 裏面へ戻ると本文の先頭から表示する。
 
 <a id="playwright-card-list-36"></a>
 

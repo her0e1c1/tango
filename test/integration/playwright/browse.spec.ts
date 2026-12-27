@@ -1563,12 +1563,14 @@ for (const input of ["Enter", "Space", "pointer"]) {
         .evaluate((element) => (element as HTMLElement).focus()));
     await test.step("Then: the answer still owns focus", () => expect(answer).toBeFocused());
     for (const [key, target] of [
+      ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
       ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Edit", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Close card" })],
       ["Tab", answer],
+      ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
       ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
@@ -1626,6 +1628,31 @@ test("PLAYWRIGHT-CARD-LIST-59 shows one side at a time from pointer and keyboard
   await test.step("Then: it starts on its back again", () => expect(panel).toHaveText("Hola"));
 });
 
+test("PLAYWRIGHT-CARD-LIST-65 scrolls the text and tags together on a landscape phone", async ({ page }) => {
+  const preview = page.getByRole("dialog", { name: "Reading card", exact: true });
+  const tag = preview.getByRole("list", { name: "Tags", exact: true }).getByRole("listitem");
+  const back = preview.getByRole("tab", { name: "Back", exact: true });
+  await test.step("Given: a Card with a long back is open at 812x375", async () => {
+    await page.setViewportSize({ width: 812, height: 375 });
+    await start(page, "preview-rich");
+    await page.getByRole("button", { name: "View Reading card", exact: true }).click();
+    await expect(tag).not.toBeInViewport();
+  });
+  await test.step("When: the reader scrolls to its tag", () => tag.scrollIntoViewIfNeeded());
+  await test.step("Then: the tag is readable while the header stays in place", async () => {
+    await expect(tag).toBeInViewport();
+    await expect(tag).toHaveText("reading");
+    await expect(back).toBeInViewport();
+    await expect(preview.getByRole("button", { name: "Close card" })).toBeInViewport();
+  });
+  await test.step("When: Front and then Back are selected", async () => {
+    await preview.getByRole("tab", { name: "Front", exact: true }).click();
+    await back.click();
+  });
+  await test.step("Then: the back starts at the top", () =>
+    expect(preview.getByText("Selectable answer text.", { exact: true })).toBeInViewport());
+});
+
 test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row", async ({ page }) => {
   await test.step("Given: Second is open", async () => {
     await start(page);
@@ -1681,6 +1708,35 @@ test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and keeps the se
     await expect(row).toBeInViewport();
   });
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  test(`PLAYWRIGHT-CARD-LIST-63 shows every tag on both sides at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+    const list = preview.getByRole("list", { name: "Tags", exact: true });
+    const tags = ["A", "Business communication and presentations with international customers", "B", "Review", "Later"];
+    await test.step("Given: a Card whose row cannot show all five tags", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "row-long-tags");
+    });
+    await test.step("When: the Card is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    for (const side of ["Back", "Front"]) {
+      await test.step(`When: ${side} is selected`, () => preview.getByRole("tab", { name: side, exact: true }).click());
+      await test.step("Then: every tag is inside the tag area without scrolling", async () => {
+        await expect(list.getByRole("listitem")).toHaveText(tags);
+        expect(
+          await list.evaluate((element) => [
+            element.scrollHeight - element.clientHeight,
+            element.scrollWidth - element.clientWidth,
+          ])
+        ).toEqual([0, 0]);
+      });
+    }
+  });
+}
 
 for (const [width, height] of [
   [320, 568],

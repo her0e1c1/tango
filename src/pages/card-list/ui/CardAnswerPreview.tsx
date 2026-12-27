@@ -7,6 +7,7 @@ import type { CardId } from "@/entities/card";
 import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
 import { trapTabFocus } from "@/shared/lib/trapTabFocus";
 import { Button } from "@/shared/ui/button";
+import { TagLabel } from "@/shared/ui/content";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
 interface CardPosition {
@@ -19,6 +20,7 @@ interface CardPosition {
 export interface CardAnswerPreviewProps {
   cardId: CardId;
   title: string;
+  tags: string[];
   children: React.ReactNode;
   editDisabled?: boolean | undefined;
   onEdit: () => void;
@@ -121,6 +123,7 @@ const CardNavigation: React.FC<{ position: CardPosition | undefined; onShowCard:
 export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   cardId,
   title,
+  tags,
   children,
   editDisabled,
   onEdit,
@@ -132,6 +135,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   const { t } = useTranslation();
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const bodyRef = React.useRef<HTMLDivElement>(null);
   const answerRef = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
   // The row that opens the preview already shows the front.
@@ -164,6 +168,12 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     }
   }, [cardId]);
 
+  const selectSide = (next: CardSide) => {
+    setSide(next);
+    // Both sides share one scroll position on a short screen.
+    if (bodyRef.current !== null) bodyRef.current.scrollTop = 0;
+  };
+
   const handleTab = (event: React.KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== "Tab" || event.defaultPrevented) return;
     const dialog = dialogRef.current;
@@ -194,7 +204,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     // Each side owns keyboard scrolling independently of the header actions.
     tabIndex: 0,
     className:
-      "min-h-0 flex-1 select-text overflow-auto overscroll-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px]",
+      "min-h-0 flex-1 select-text overflow-auto overscroll-contain short-screen:overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-[-2px]",
   });
 
   return (
@@ -210,7 +220,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     >
       {/* With large text the actions wrap instead of shrinking. */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-study-inline py-1">
-        <SideTabs id={id} side={side} onSelect={setSide} />
+        <SideTabs id={id} side={side} onSelect={selectSide} />
         <div className="ml-auto flex gap-2">
           <Button variant="quiet" size="sm" disabled={Boolean(editDisabled)} onClick={onEdit}>
             {t("cardList.actions.edit")}
@@ -227,15 +237,34 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
           </button>
         </div>
       </div>
-      {/* The key starts each Card at the top while the selected side stays. */}
-      <React.Fragment key={cardId}>
+      {/* The key starts each Card at the top while the selected side stays. Short screens scroll the text and tags
+          together, because fixed tags would leave the text only a few lines. */}
+      <div
+        key={cardId}
+        ref={bodyRef}
+        className="flex min-h-0 flex-1 flex-col overscroll-contain short-screen:block short-screen:overflow-y-auto"
+      >
         <div {...panel("front")}>
           <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">{title}</p>
         </div>
         <div ref={answerRef} {...panel("back")}>
           {children}
         </div>
-      </React.Fragment>
+        {tags.length > 0 && (
+          <ul
+            aria-label={t("cardForm.tags.title")}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach tags beyond the height limit.
+            tabIndex={0}
+            className="flex max-h-28 shrink-0 list-none flex-wrap gap-1 overflow-y-auto border-t border-border px-study-inline py-2 short-screen:max-h-none"
+          >
+            {tags.map((tag) => (
+              <li key={tag} className="flex min-w-0 max-w-full">
+                <TagLabel label={tag} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <CardNavigation position={position} onShowCard={onShowCard} />
     </dialog>
   );

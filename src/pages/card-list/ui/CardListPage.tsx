@@ -78,6 +78,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
             preview: {
               cardId: answer.id,
               title: answer.frontText,
+              tags: answer.tags,
               children: <BackText {...answer.content} />,
               editDisabled: list.busy,
               onEdit: () => list.goToCardEdit(answer.id),
