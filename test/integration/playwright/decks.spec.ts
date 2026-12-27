@@ -1384,6 +1384,46 @@ for (const dark of [false, true])
     });
   });
 
+for (const { width, height, pinned } of [
+  { width: 320, height: 568, pinned: true },
+  { width: 375, height: 812, pinned: true },
+  { width: 1280, height: 800, pinned: true },
+  { width: 812, height: 375, pinned: false },
+])
+  test(`PLAYWRIGHT-DECK-IMPORT-26 A long preview can be confirmed from anywhere: ${width}x${height}`, async ({
+    page,
+  }) => {
+    const confirm = page.getByRole("button", { name: "Add 12 cards", exact: true });
+    const middleBack = page.getByText("back 5", { exact: true });
+    const expectConfirmation = async () => {
+      if (!pinned) return expect(confirm).not.toBeInViewport();
+      await expect(confirm).toBeInViewport({ ratio: 1 });
+      const box = (await confirm.boundingBox())!;
+      expect(height - (box.y + box.height)).toBeLessThan(16);
+    };
+    await test.step("Given: the import screen at the screen size", async () => {
+      await page.setViewportSize({ width, height });
+      await launch(page, "import");
+    });
+    await test.step("When: a CSV with 12 valid rows is previewed", async () => {
+      const rows = Array.from({ length: 12 }, (_, index) => `front ${index + 1},back ${index + 1},,key-${index + 1}`);
+      await page.getByLabel("Upload a csv file").setInputFiles(csvFile(`${rows.join("\n")}\n`));
+      await expect(confirm).toBeEnabled();
+    });
+    await test.step("Then: a tall enough screen already shows the confirmation at its bottom", expectConfirmation);
+    await test.step("When: the fifth card is scrolled into view", async () => {
+      await middleBack.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await expect(middleBack).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("Then: the confirmation stays in place without covering the card", async () => {
+      await expectConfirmation();
+      if (!pinned) return;
+      const card = (await middleBack.boundingBox())!;
+      const button = (await confirm.boundingBox())!;
+      expect(card.y + card.height).toBeLessThanOrEqual(button.y);
+    });
+  });
+
 test("PLAYWRIGHT-DECK-IMPORT-14 Cached CSV diagnostics follow System language without rereading", async ({ page }) => {
   let context: string[];
   await test.step("Given: a CSV preview with cached English diagnostics and user context", async () => {
