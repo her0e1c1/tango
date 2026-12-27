@@ -73,7 +73,11 @@ const emptyFilter: CardListFilterState = { selectedTags: [] };
  * All data and callbacks arrive through props, allowing the same screen to run in tests and
  * Storybook.
  */
-const CardListRows: React.FC<Pick<CardListProps, "cards" | "card" | "disabled" | "onShowCard">> = (props) => {
+const CardListRows: React.FC<
+  Pick<CardListProps, "cards" | "card" | "disabled" | "onShowCard"> & {
+    viewRefs: React.RefObject<Map<CardId, HTMLButtonElement>>;
+  }
+> = (props) => {
   const [openMenuCardId, setOpenMenuCardId] = React.useState<CardId>();
   // Clear a removed target without remounting surviving rows and losing keyboard focus.
   if (openMenuCardId !== undefined && !props.cards.some((card) => card.id === openMenuCardId)) {
@@ -86,6 +90,10 @@ const CardListRows: React.FC<Pick<CardListProps, "cards" | "card" | "disabled" |
         <Card
           key={card.id}
           card={card}
+          viewRef={(element) => {
+            if (element) props.viewRefs.current.set(card.id, element);
+            else props.viewRefs.current.delete(card.id);
+          }}
           disabled={Boolean(props.disabled || props.card?.disabled)}
           menuOpen={openMenuCardId === card.id}
           onToggleMenu={(id) => setOpenMenuCardId((value) => (value === id ? undefined : id))}
@@ -146,6 +154,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
   const [filterOpen, setFilterOpen] = React.useState(false);
   const filterButtonRef = React.useRef<HTMLButtonElement>(null);
   const tagRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
+  const viewRefs = React.useRef<Map<CardId, HTMLButtonElement>>(new Map());
   const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
   const restorePreviewFocus = () => {
@@ -155,6 +164,14 @@ export const CardList: React.FC<CardListProps> = (props) => {
     const trigger = previewTriggerRef.current;
     const target = trigger?.isConnected && !trigger.disabled ? trigger : sort;
     if (!target.disabled && !target.closest("[inert]")) target.focus({ preventScroll: true });
+  };
+
+  const showCardInPreview = (id: CardId) => {
+    // Closing returns to the row of the Card shown last, not of the one opened first.
+    const row = viewRefs.current.get(id) ?? null;
+    previewTriggerRef.current = row;
+    row?.scrollIntoView({ block: "center" });
+    props.preview?.onShowCard(id);
   };
 
   const handleRemoveTag = (tag: string) => {
@@ -179,7 +196,13 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {props.preview != null && <CardAnswerPreview {...props.preview} restoreTriggerFocus={restorePreviewFocus} />}
+      {props.preview != null && (
+        <CardAnswerPreview
+          {...props.preview}
+          onShowCard={showCardInPreview}
+          restoreTriggerFocus={restorePreviewFocus}
+        />
+      )}
 
       <div>
         {/* Three lines keep a long name from pushing the list down. */}
@@ -258,6 +281,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
       {props.cards.length > 0 ? (
         <CardListRows
+          viewRefs={viewRefs}
           cards={props.cards}
           disabled={Boolean(props.disabled)}
           {...(props.card !== undefined ? { card: props.card } : {})}

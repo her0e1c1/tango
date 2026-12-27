@@ -1,19 +1,31 @@
 import cx from "classnames";
 import * as React from "react";
-import { AiOutlineClose } from "react-icons/ai";
+import { AiOutlineClose, AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
+import type { CardId } from "@/entities/card";
 import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
 import { trapTabFocus } from "@/shared/lib/trapTabFocus";
 import { Button } from "@/shared/ui/button";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
+interface CardPosition {
+  current: number;
+  total: number;
+  previousId: CardId | undefined;
+  nextId: CardId | undefined;
+}
+
 export interface CardAnswerPreviewProps {
+  cardId: CardId;
   title: string;
   children: React.ReactNode;
   editDisabled?: boolean | undefined;
   onEdit: () => void;
   onClose: () => void;
+  /** Leave undefined for a Card that is no longer in the list. */
+  position?: CardPosition | undefined;
+  onShowCard: (id: CardId) => void;
   restoreTriggerFocus: () => void;
 }
 
@@ -72,12 +84,49 @@ const SideTabs: React.FC<{ id: string; side: CardSide; onSelect: (side: CardSide
   );
 };
 
+const iconButtonClass =
+  "inline-flex size-touch items-center justify-center rounded-control border border-border text-ink hover:bg-surface-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
+
+const CardNavigation: React.FC<{ position: CardPosition | undefined; onShowCard: (id: CardId) => void }> = ({
+  position,
+  onShowCard,
+}) => {
+  const { t } = useTranslation();
+  const move = (label: string, target: CardId | undefined, icon: React.ReactNode) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      // A disabled button would drop keyboard focus at either end of the list.
+      aria-disabled={target === undefined}
+      className={iconButtonClass}
+      onClick={() => {
+        if (target !== undefined) onShowCard(target);
+      }}
+    >
+      {icon}
+    </button>
+  );
+  return (
+    <div className="flex shrink-0 items-center justify-between border-t border-border px-study-inline py-1">
+      {move(t("deckView.previous"), position?.previousId, <AiOutlineLeft aria-hidden="true" />)}
+      <p aria-live="polite" aria-atomic="true" className="text-caption text-ink-muted">
+        {position !== undefined && `${position.current} / ${position.total}`}
+      </p>
+      {move(t("deckView.next"), position?.nextId, <AiOutlineRight aria-hidden="true" />)}
+    </div>
+  );
+};
+
 export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
+  cardId,
   title,
   children,
   editDisabled,
   onEdit,
   onClose,
+  position,
+  onShowCard,
   restoreTriggerFocus,
 }) => {
   const { t } = useTranslation();
@@ -85,7 +134,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const answerRef = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
-  // The row that opened the card already shows its front.
+  // The row that opens the preview already shows the front.
   const [side, setSide] = React.useState<CardSide>("back");
   const restoreFocus = React.useEffectEvent(restoreTriggerFocus);
   useToastModalFocusTarget(dialogRef, closeRef);
@@ -95,10 +144,6 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     if (dialog === null) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // Rendered code and formulas need explicit keyboard targets across browsers.
-    for (const scroller of dialog.querySelectorAll<HTMLElement>("pre:has(code), .katex-display")) {
-      scroller.tabIndex = 0;
-    }
     dialog.showModal();
     answerRef.current?.focus();
 
@@ -111,6 +156,13 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
       });
     };
   }, []);
+
+  React.useLayoutEffect(() => {
+    // Rendered code and formulas need explicit keyboard targets across browsers.
+    for (const scroller of answerRef.current?.querySelectorAll<HTMLElement>("pre:has(code), .katex-display") ?? []) {
+      scroller.tabIndex = 0;
+    }
+  }, [cardId]);
 
   const handleTab = (event: React.KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== "Tab" || event.defaultPrevented) return;
@@ -168,19 +220,23 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
             type="button"
             aria-label={t("cardList.closeCard")}
             title={t("cardList.closeCard")}
-            className="inline-flex size-touch items-center justify-center rounded-control border border-border text-ink hover:bg-surface-muted"
+            className={iconButtonClass}
             onClick={onClose}
           >
             <AiOutlineClose aria-hidden="true" />
           </button>
         </div>
       </div>
-      <div {...panel("front")}>
-        <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">{title}</p>
-      </div>
-      <div ref={answerRef} {...panel("back")}>
-        {children}
-      </div>
+      {/* The key starts each Card at the top while the selected side stays. */}
+      <React.Fragment key={cardId}>
+        <div {...panel("front")}>
+          <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">{title}</p>
+        </div>
+        <div ref={answerRef} {...panel("back")}>
+          {children}
+        </div>
+      </React.Fragment>
+      <CardNavigation position={position} onShowCard={onShowCard} />
     </dialog>
   );
 };

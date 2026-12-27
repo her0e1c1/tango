@@ -32,10 +32,13 @@ const meta = {
   component: CardAnswerPreview,
   render: (args) => <PreviewExample {...args} />,
   args: {
+    cardId: "card",
     title: "Card question",
     children: <BackText category="raw" text="A selectable answer." />,
     onEdit: fn(),
     onClose: fn(),
+    position: { current: 1, total: 8, previousId: undefined, nextId: "next" },
+    onShowCard: fn(),
     restoreTriggerFocus: fn(),
   },
 } satisfies Meta<typeof CardAnswerPreview>;

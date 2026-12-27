@@ -14,10 +14,13 @@ const longUnbrokenCards = fixture.cards.long.map((card, index) =>
   index === 0 ? { ...card, tags: [longUnbrokenTag] } : card
 );
 const cardViewPreview = (dark: boolean) => ({
+  cardId: "code-answer",
   title: "Code answer",
   children: <BackText text={fixture.code.default} category="python" code dark={dark} />,
   onEdit: fn(),
   onClose: fn(),
+  position: { current: 2, total: 8, previousId: "previous", nextId: "next" },
+  onShowCard: fn(),
 });
 
 const RemovableSelectedTagsExample: React.FC<{
