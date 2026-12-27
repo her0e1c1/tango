@@ -27,17 +27,17 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
         {(["started", "completed"] as const).map((metric) => (
           <div
             key={metric}
-            className="flex min-w-0 flex-col rounded-surface border border-border bg-surface p-3 shadow-surface sm:p-5"
+            className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-surface border border-border bg-surface px-3 py-2 shadow-surface sm:px-5 sm:py-3"
           >
-            <dt className="flex flex-1 items-start gap-2 text-balance break-words text-caption text-ink-muted">
+            <dt className="flex items-center gap-2 text-caption text-ink-muted">
               {metric === "started" ? (
-                <AiOutlinePlayCircle aria-hidden className="mt-0.5 shrink-0 text-accent-primary" />
+                <AiOutlinePlayCircle aria-hidden className="shrink-0 text-accent-primary" />
               ) : (
-                <AiOutlineCheckCircle aria-hidden className="mt-0.5 shrink-0 text-accent-secondary" />
+                <AiOutlineCheckCircle aria-hidden className="shrink-0 text-accent-secondary" />
               )}
-              {t(`studyHistory.${metric}`)}
+              {t(`studyHistory.${metric}Short`)}
             </dt>
-            <dd className="mt-2 break-words text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+            <dd className="ml-auto min-w-0 break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-4xl">
               {numbers.format(metric === "started" ? started : completed)}
             </dd>
           </div>

@@ -22,6 +22,7 @@
 | PLAYWRIGHT-STUDY-HISTORY-11 | interaction | 正常系 | [記録がなくても期間と日別表を連動させる](#playwright-study-history-11) |
 | PLAYWRIGHT-STUDY-HISTORY-12 | render | 正常系 | [cache の記録を全履歴と区別して案内する](#playwright-study-history-12) |
 | PLAYWRIGHT-STUDY-HISTORY-22 | render | 正常系 | [匿名のスマートフォンで数値と保存先の注意を最初の画面に表示する](#playwright-study-history-22) |
+| PLAYWRIGHT-STUDY-HISTORY-24 | render | 正常系 | [スマートフォンで日付と合計を横に並べる](#playwright-study-history-24) |
 | PLAYWRIGHT-STUDY-HISTORY-13 | interaction | 正常系 | [暦日の両端を含めて期間と Deck を表示する](#playwright-study-history-13) |
 | PLAYWRIGHT-STUDY-HISTORY-14 | interaction | 正常系 | [条件切替後に古い取得結果を表示しない](#playwright-study-history-14) |
 | PLAYWRIGHT-STUDY-HISTORY-15 | interaction | 正常系 | [日付変更で相対期間だけを更新する](#playwright-study-history-15) |
@@ -314,6 +315,27 @@ Then:
 - スクロールせずに、完了数の合計、グラフ全体、このブラウザーだけに保存されている旨の注意が表示される。
 - cache の記録でも、クラウドの履歴が欠けている可能性の案内は表示しない。
 - 注意にアカウント画面へのリンクがある。
+
+<a id="playwright-study-history-24"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-24 スマートフォンで日付と合計を横に並べる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 375×812 の画面で、記録のある学習履歴画面を表示している。
+
+When:
+
+- 期間の指定を開く。
+
+Then:
+
+- 開始日と終了日の入力欄が同じ行に並び、その下に同じ幅の適用操作を表示する。
+- 開始と完了の合計は、それぞれ見出しと数値を同じ行に表示する。
 
 <a id="playwright-study-history-13"></a>
 
