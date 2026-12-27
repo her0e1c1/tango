@@ -1,6 +1,17 @@
 import { createAnonymousDeck, startAnonymousStudy } from "./utils/ui-helpers";
 import type { Page } from "@playwright/test";
-import { documentId, expect, listDocuments, test } from "./utils/fixtures";
+import {
+  collectBrowserErrors,
+  documentId,
+  expect,
+  listDocuments,
+  requireDocument,
+  setDocument,
+  test,
+} from "./utils/fixtures";
+import { installApplicationCacheForOfflineReload } from "./utils/offline-cache";
+import { allowOfflineDiagnostics } from "./utils/offline";
+import { readProgress, readSession } from "./utils/study-helpers";
 
 const accountUid = async (page: Page) => {
   const value = await page.getByText("User ID", { exact: true }).locator("xpath=parent::*").locator("dd").textContent();
@@ -46,6 +57,375 @@ const closeGooglePopup = async (page: Page) => {
   await expect(popup.getByRole("button", { name: "Add new account" })).toBeVisible();
   await popup.close();
 };
+
+test("ACCOUNT-08 retains anonymous learning results after Google linking and synchronization", async ({
+  baseURL,
+  browser,
+  fixture,
+  page,
+  namespace,
+}) => {
+  const { local, rated, uid } =
+    await test.step("Given: An anonymous account has answered one Card and can see its saved memory", async () => {
+      await fixture.apply(page, { auth: false });
+      const local = await createAnonymousDeck(page);
+      const front = await startAnonymousStudy(page, local.deck.id);
+      const rated = front === local.first.frontText ? local.first : local.second;
+      const next = rated === local.first ? local.second : local.first;
+      await page.getByRole("button", { name: "Swipe right: Good" }).click();
+      await expect(page.getByText(next.frontText, { exact: true })).toBeVisible();
+      await page.goto(`/card/${rated.id}`);
+      await expect(page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
+      await page.goto("/account");
+      const uid = await accountUid(page);
+      return { local, rated, uid };
+    });
+  await test.step("When: Link a new Google account and reload", async () => {
+    await completeGooglePopup(page, namespace.uid);
+    await expect(page.getByText("Signed in with Google", { exact: true })).toBeVisible();
+    await page.reload();
+  });
+  await test.step("Then: The same account keeps its learning result and syncs it once", async () => {
+    expect(await accountUid(page)).toBe(uid);
+    await expect.poll(() => readProgress(rated.id)).toEqual({ reps: 1 });
+    await expect
+      .poll(
+        async () =>
+          (await listDocuments("studyAnswer")).filter(
+            ({ fields }) => fields.uid?.stringValue === uid && fields.cardId?.stringValue === rated.id
+          ).length
+      )
+      .toBe(1);
+    await page.goto(`/card/${rated.id}`);
+    await expect(page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
+  });
+  const verification = await test.step("When: Open the linked account in an independent browser", async () => {
+    const otherContext = await browser.newContext();
+    const errors = collectBrowserErrors(otherContext, baseURL);
+    const otherPage = await otherContext.newPage();
+    await fixture.remapUsers({ "user-1": uid }).seedPage(otherPage, { auth: { linked: true } });
+    await otherPage.goto(`/card/${rated.id}`);
+    return { context: otherContext, page: otherPage, errors };
+  });
+  try {
+    await test.step("Then: The synchronized Card and its memory are available to the linked identity", async () => {
+      await expect(
+        verification.page.getByRole("region", { name: "Card answer" }).getByText(rated.backText, { exact: true })
+      ).toBeVisible();
+      await expect(verification.page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
+      expect((await requireDocument("card", rated.id)).fields.deckId?.stringValue).toBe(local.deck.id);
+      verification.errors.assert();
+    });
+  } finally {
+    await verification.context.close();
+  }
+});
+
+test("ACCOUNT-10 shows only the existing Google account's data when anonymous linking switches identity", async ({
+  browserErrors,
+  fixture,
+  page,
+  namespace,
+}) => {
+  const { local, existingUid, remoteDeck, email } =
+    await test.step("Given: An anonymous browser and a different existing Google account own distinct Decks", async () => {
+      const email = `${namespace.uid}@example.test`;
+      const response = await page.request.post(
+        "http://auth.app.test:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=e2e-api-key",
+        {
+          data: {
+            requestUri: "http://app.test:4173",
+            returnSecureToken: true,
+            postBody: new URLSearchParams({
+              providerId: "google.com",
+              id_token: JSON.stringify({
+                sub: namespace.id("google-subject"),
+                email,
+                email_verified: true,
+                name: "Existing Google user",
+              }),
+            }).toString(),
+          },
+        }
+      );
+      expect(response.ok()).toBe(true);
+      const existing = (await response.json()) as { localId: string };
+      const existingUid = existing.localId;
+      const remoteDeck = { id: namespace.id("existing-deck"), name: "Existing account deck" };
+      await setDocument("deck", remoteDeck.id, {
+        uid: existingUid,
+        name: remoteDeck.name,
+        isPublic: false,
+        studyFilter: { selectedTags: [], tagAndFilter: false },
+        category: "",
+        convertToBr: false,
+        deletedAt: null,
+        createdAt: 0,
+        updatedAt: new Date(),
+      });
+      await setDocument("card", namespace.id("existing-card"), {
+        uid: existingUid,
+        deckId: remoteDeck.id,
+        frontText: "Existing account Card",
+        backText: "Existing account answer",
+        tags: [],
+        uniqueKey: "existing-card",
+        fsrs: null,
+        deletedAt: null,
+        createdAt: 0,
+        updatedAt: new Date(),
+      });
+      await fixture.apply(page, { auth: false });
+      const local = await createAnonymousDeck(page);
+      await page.goto("/account");
+      expect(await accountUid(page)).not.toBe(existingUid);
+      browserErrors.allow(/console error: Failed to load resource: .*400.*accounts:signInWithIdp/iu);
+      return { local, existingUid, remoteDeck, email };
+    });
+  await test.step("When: Choose the existing Google identity in the sign-in popup", async () => {
+    const popup = await openGooglePopup(page);
+    await Promise.all([
+      popup.waitForEvent("close"),
+      popup.locator(".js-reuse-account").filter({ hasText: email }).click(),
+    ]);
+  });
+  await test.step("Then: The existing identity owns the displayed data and anonymous data is not transferred", async () => {
+    await expect(page.getByText("Signed in with Google", { exact: true })).toBeVisible();
+    expect(await accountUid(page)).toBe(existingUid);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: `Open cards in ${remoteDeck.name}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Open cards in ${local.deck.name}`, exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: `Open cards in ${remoteDeck.name}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: "View Existing account Card", exact: true })).toBeVisible();
+    await page.goto(`/deck/${local.deck.id}`);
+    await expect(page.getByRole("heading", { name: "Deck not found", exact: true })).toBeVisible();
+    expect(
+      (await listDocuments("deck"))
+        .filter(({ fields }) => fields.uid?.stringValue === existingUid)
+        .map(({ fields }) => fields.name?.stringValue)
+    ).toEqual([remoteDeck.name]);
+  });
+});
+
+test("ACCOUNT-11 keeps anonymous Cards available after cancelling Google sign-in", async ({ fixture, page }) => {
+  const local =
+    await test.step("Given: An anonymous account owns a Deck and Cards before starting Google sign-in", async () => {
+      await fixture.apply(page, { auth: false });
+      const local = await createAnonymousDeck(page);
+      await page.goto("/account");
+      return local;
+    });
+  await test.step("When: Cancel Google sign-in by closing its popup", async () => {
+    await closeGooglePopup(page);
+  });
+  await test.step("Then: Sign-in becomes available without an error and the anonymous Cards survive reload", async () => {
+    await expect(page.getByRole("button", { name: "Sign in with Google", exact: true })).toBeEnabled({
+      timeout: 12_000,
+    });
+    await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1_000 });
+    await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+    await page.goto(`/deck/${local.deck.id}`);
+    await page.reload();
+    for (const card of local.cards)
+      await expect(page.getByRole("button", { name: `View ${card.frontText}`, exact: true })).toBeVisible();
+  });
+});
+
+test("ACCOUNT-12 keeps anonymous Cards available when Google sign-in fails", async ({
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const local =
+    await test.step("Given: An anonymous account owns Cards and Google sign-in cannot reach the network", async () => {
+      await fixture.apply(page, { auth: false });
+      const local = await createAnonymousDeck(page);
+      await page.goto("/account");
+      browserErrors.allow(/console error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED/u);
+      await context.setOffline(true);
+      return local;
+    });
+  await test.step("When: Attempt Google sign-in", async () => {
+    await page.getByRole("button", { name: "Sign in with Google", exact: true }).click();
+  });
+  await test.step("Then: The failure keeps the anonymous identity and every Card usable", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to sign in.");
+    await expect(page.getByRole("button", { name: "Sign in with Google", exact: true })).toBeEnabled();
+    await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+    await context.setOffline(false);
+    await page.goto(`/deck/${local.deck.id}`);
+    await page.reload();
+    for (const card of local.cards)
+      await expect(page.getByRole("button", { name: `View ${card.frontText}`, exact: true })).toBeVisible();
+  });
+});
+
+test("ACCOUNT-15 refuses sign-out while an offline answer is pending and advises synchronization", async ({
+  baseURL,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const { deck, session } =
+    await test.step("Given: A linked account has an unsynchronized answer and opens Account", async () => {
+      await fixture.apply(page);
+      const deck = fixture.deck();
+      const session = fixture.session();
+      await page.goto(`/deck/${deck.id}/study`);
+      await expect(page.getByText(fixture.card("card-2").frontText, { exact: true })).toBeVisible();
+      const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+      await page.reload();
+      await expect(page.getByText(fixture.card("card-2").frontText, { exact: true })).toBeVisible();
+      await stopServingWorker();
+      allowOfflineDiagnostics(browserErrors);
+      await context.setOffline(true);
+      await page.getByRole("button", { name: "Swipe right: Good" }).click();
+      await expect(page.getByRole("button", { name: "Swipe right: Good" })).toBeDisabled();
+      await page.getByRole("button", { name: "Back to deck list" }).click();
+      await page.getByRole("button", { name: "Open account", exact: true }).click();
+      await expect(page.getByText("Signed in with Google", { exact: true })).toBeVisible();
+      return { deck, session };
+    });
+  await test.step("When: Sign out before the pending answer has synchronized", async () => {
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  });
+  await test.step("Then: The current Google identity remains available with synchronization guidance", async () => {
+    await expect(
+      page.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.", {
+        exact: true,
+      })
+    ).toBeVisible();
+    await expect(page.getByText("Signed in with Google", { exact: true })).toBeVisible();
+    expect(await accountUid(page)).toBe(fixture.user().uid);
+    await context.setOffline(false);
+    await expect
+      .poll(async () => (await readSession(fixture.user().uid, deck.id))?.currentIndex)
+      .toBe(session.currentIndex + 1);
+  });
+});
+
+test("ACCOUNT-16 hides the old account's data throughout a delayed sign-out transition", async ({ fixture, page }) => {
+  const deck = await test.step("Given: A synchronized Google account can view its Deck and Cards", async () => {
+    await fixture.apply(page);
+    const deck = fixture.deck();
+    await page.goto(`/deck/${deck.id}`);
+    await expect(
+      page.getByRole("button", { name: `View ${fixture.card("card-2").frontText}`, exact: true })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Open account", exact: true }).click();
+    await page.evaluate(() => window.__tangoE2ESdk.deferNetworkStop());
+    return deck;
+  });
+  try {
+    await test.step("When: Start sign-out while its network preparation is delayed", async () => {
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await page.waitForFunction(() => window.__tangoE2ESdk.networkStopPending());
+    });
+    await test.step("Then: The transition offers no old account data as the next identity", async () => {
+      await expect(page.getByRole("button", { name: "Sign out", exact: true })).toHaveCount(0);
+      await expect(page.getByText(deck.name, { exact: true })).toHaveCount(0);
+      await expect(page.getByText(fixture.card("card-2").frontText, { exact: true })).toHaveCount(0);
+    });
+    await test.step("When: Let sign-out finish and open the new account's deck list", async () => {
+      await page.evaluate(() => window.__tangoE2ESdk.releaseNetworkStop());
+      await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+      expect(await accountUid(page)).not.toBe(fixture.user().uid);
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+    });
+    await test.step("Then: The new account cannot view or resume the old Deck", async () => {
+      await expect(page.getByText(deck.name, { exact: true })).toHaveCount(0);
+      await page.goto(`/deck/${deck.id}/study`);
+      await expect(page.getByRole("heading", { name: "Study session unavailable.", exact: true })).toBeVisible();
+    });
+  } finally {
+    await page.evaluate(() => window.__tangoE2ESdk.releaseNetworkStop());
+  }
+});
+
+test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures after identity changes or cleanup", async ({
+  baseURL,
+  browser,
+  fixture,
+}) => {
+  for (const interruption of ["later auth callback", "network stop", "new identity", "lifecycle cleanup"] as const) {
+    const client =
+      await test.step(`Given: A synchronized Google account can read data before ${interruption}`, async () => {
+        const context = await browser.newContext();
+        const errors = collectBrowserErrors(context, baseURL);
+        const page = await context.newPage();
+        await fixture.apply(page);
+        await page.goto(`/deck/${fixture.deck().id}`);
+        await expect(
+          page.getByRole("button", { name: `View ${fixture.card("card-2").frontText}`, exact: true })
+        ).toBeVisible();
+        await page.getByRole("button", { name: "Open account", exact: true }).click();
+        if (interruption === "later auth callback") {
+          await page.evaluate(() => window.__tangoE2ESdk.refuseNextAuthChange());
+        } else {
+          await page.evaluate(() => window.__tangoE2ESdk.deferNetworkStop());
+        }
+        return { page, context, errors };
+      });
+    try {
+      await test.step(`When: Interrupt sign-out through ${interruption}`, async () => {
+        await client.page.getByRole("button", { name: "Sign out", exact: true }).click();
+        if (interruption !== "later auth callback") {
+          await client.page.waitForFunction(() => window.__tangoE2ESdk.networkStopPending());
+          if (interruption === "new identity") {
+            await client.page.evaluate(() => window.__tangoE2ESdk.startAnonymousIdentity());
+            await expect(client.page.getByText("Anonymous account", { exact: true })).toBeVisible();
+          }
+          if (interruption === "lifecycle cleanup") {
+            await client.page.evaluate(() =>
+              window.dispatchEvent(
+                new ErrorEvent("error", { error: new Error("E2E stopped authentication lifecycle") })
+              )
+            );
+            await expect(client.page.getByRole("button", { name: "Reload", exact: true })).toBeVisible();
+          }
+          await client.page.evaluate(() => window.__tangoE2ESdk.failNetworkStop());
+        }
+      });
+      await test.step(`Then: ${interruption} preserves the current identity and its usable data`, async () => {
+        if (interruption === "new identity") {
+          await expect(client.page.getByText("Anonymous account", { exact: true })).toBeVisible();
+          expect(await accountUid(client.page)).not.toBe(fixture.user().uid);
+          await client.page.getByRole("button", { name: "tango", exact: true }).click();
+          await expect(client.page.getByText(fixture.deck().name, { exact: true })).toHaveCount(0);
+        } else if (interruption === "lifecycle cleanup") {
+          await expect(client.page.getByRole("button", { name: "Reload", exact: true })).toBeVisible();
+          await expect(client.page.getByText("Signed in with Google", { exact: true })).toHaveCount(0);
+          await expect(client.page.getByText(fixture.user().uid, { exact: true })).toHaveCount(0);
+        } else {
+          await expect(
+            client.page.getByText(
+              "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.",
+              { exact: true }
+            )
+          ).toBeVisible();
+          expect(await accountUid(client.page)).toBe(fixture.user().uid);
+          const card = fixture.card("card-2");
+          await client.page.getByRole("button", { name: "tango", exact: true }).click();
+          await client.page.getByRole("button", { name: `Open cards in ${fixture.deck().name}`, exact: true }).click();
+          await client.page.getByRole("button", { name: `Open actions for ${card.frontText}` }).click();
+          await client.page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+          const changed = `${card.frontText} after interrupted sign-out`;
+          await client.page.getByRole("textbox", { name: "Front text" }).fill(changed);
+          await client.page.getByRole("button", { name: "Save changes", exact: true }).click();
+          await expect(client.page.getByRole("button", { name: `View ${changed}`, exact: true })).toBeVisible();
+          await expect
+            .poll(async () => (await requireDocument("card", card.id)).fields.frontText?.stringValue)
+            .toBe(changed);
+        }
+        client.errors.assert();
+      });
+    } finally {
+      await client.context.close();
+    }
+  }
+});
 
 test("ACCOUNT-01 Google linking retains the anonymous UID and announces the linked identity", async ({
   fixture,

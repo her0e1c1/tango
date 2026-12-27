@@ -1,6 +1,17 @@
-import { expect, listDocuments, requireDocument, test } from "./utils/fixtures";
+import {
+  allowExpectedFirestoreWriteFailure,
+  collectBrowserErrors,
+  expect,
+  failNextFirestoreWrite,
+  listDocuments,
+  requireDocument,
+  setDocument,
+  test,
+} from "./utils/fixtures";
 import { readProgress, readSession } from "./utils/study-helpers";
 import { createAnonymousDeck, startAnonymousStudy } from "./utils/ui-helpers";
+import { installApplicationCacheForOfflineReload } from "./utils/offline-cache";
+import { allowOfflineDiagnostics } from "./utils/offline";
 import type { Page } from "@playwright/test";
 
 const readSelectedTags = async (deckId: string): Promise<string[]> =>
@@ -137,6 +148,277 @@ const swipeFrontUp = async (page: Page, frontText: string, button: "left" | "mid
 const returnToDeckList = async (page: Page) => {
   await page.getByRole("button", { name: "Back to deck list" }).click();
 };
+
+test("STUDY-SESSION-22 resumes cached study offline and in another browser after reopening", async ({
+  baseURL,
+  browser,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const { deck, currentCard, session } =
+    await test.step("Given: A synchronized study session is cached in this browser", async () => {
+      const deck = fixture.deck();
+      const currentCard = fixture.card("card-2");
+      const session = fixture.session();
+      await fixture.apply(page);
+      await page.goto(`/deck/${deck.id}/study`);
+      await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+      const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+      await page.reload();
+      await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+      await stopServingWorker();
+      allowOfflineDiagnostics(browserErrors);
+      return { deck, currentCard, session };
+    });
+  await test.step("When: Leave study, allow time to pass, and reopen its saved URL offline", async () => {
+    await returnToDeckList(page);
+    await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+    await page.clock.setFixedTime(new Date(Date.now() + 2 * 86_400_000));
+    await context.setOffline(true);
+    await page.goto(`/deck/${deck.id}/study`);
+    await page.reload();
+  });
+  await test.step("Then: The cached session keeps its position without expiring", async () => {
+    await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue(String(session.currentIndex));
+    await expect(page.getByRole("heading", { name: "Study session unavailable." })).toHaveCount(0);
+  });
+  const verification =
+    await test.step("When: Close this page and continue the synchronized account in an independent browser", async () => {
+      await context.setOffline(false);
+      await page.close();
+      const otherContext = await browser.newContext();
+      const errors = collectBrowserErrors(otherContext, baseURL);
+      const otherPage = await otherContext.newPage();
+      await fixture.seedPage(otherPage);
+      await otherPage.goto("/");
+      await otherPage.getByRole("button", { name: `Continue ${deck.name}` }).click();
+      return { context: otherContext, page: otherPage, errors };
+    });
+  try {
+    await test.step("Then: The independent browser resumes the same order and position", async () => {
+      await expect(verification.page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+      await expect(verification.page.getByRole("slider", { name: "Study progress" })).toHaveValue(
+        String(session.currentIndex)
+      );
+      await expect
+        .poll(async () => (await readSession(fixture.user().uid, deck.id))?.cardOrderIds)
+        .toEqual(session.cardOrderIds);
+      await expect
+        .poll(async () => (await readSession(fixture.user().uid, deck.id))?.sessionId)
+        .toBe(session.sessionId);
+      verification.errors.assert();
+    });
+  } finally {
+    await verification.context.close();
+  }
+});
+
+test("STUDY-SESSION-24 opens the saved study URL directly without returning to the deck list", async ({
+  fixture,
+  page,
+}) => {
+  const { deck, card, session } = await test.step("Given: A remote account has a saved study position", async () => {
+    await fixture.apply(page);
+    return { deck: fixture.deck(), card: fixture.card("card-2"), session: fixture.session() };
+  });
+  await test.step("When: Open the study URL before the initial data has loaded", async () => {
+    await page.goto(`/deck/${deck.id}/study`);
+  });
+  await test.step("Then: The same URL displays the saved card and position", async () => {
+    await expect(page.getByText(card.frontText, { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(`/deck/${deck.id}/study`);
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue(String(session.currentIndex));
+  });
+  await test.step("When: Open the start screen directly", async () => {
+    await page.goto(`/deck/${deck.id}/start`);
+  });
+  await test.step("Then: Start remains available after the initial read completes", async () => {
+    await expect(
+      page.getByRole("button", { name: `Start ${String(session.cardOrderIds.length)} cards`, exact: true })
+    ).toBeEnabled();
+  });
+});
+
+test("STUDY-SESSION-34 displays cached study history during a network outage", async ({
+  baseURL,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  await test.step("Given: A linked account has loaded its completed study history", async () => {
+    await fixture.apply(page);
+    await completeStudy(page, fixture.deck(), fixture.state.remote.cards);
+    await expectCompletedHistory(page, fixture.deck(), fixture.state.remote.cards);
+    const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+    await page.reload();
+    await expect(page.locator("dl").first().locator("dd")).toHaveText(["1", "1"]);
+    await stopServingWorker();
+    allowOfflineDiagnostics(browserErrors);
+  });
+  await test.step("When: Disconnect and reopen study history", async () => {
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Study history", exact: true }).click();
+  });
+  await test.step("Then: The cached counts remain visible with a limited cloud-history notice", async () => {
+    await expect(page.locator("dl").first().locator("dd")).toHaveText(["1", "1"]);
+    await expect(page.getByRole("region", { name: "Recent sessions" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByText(/Cloud history may be incomplete/)).toBeVisible();
+    await context.setOffline(false);
+  });
+});
+
+test("STUDY-SESSION-25 resumes the newer active session despite clock skew on an ended session", async ({
+  fixture,
+  page,
+}) => {
+  const { deck, active, currentCard } =
+    await test.step("Given: An ended session has a later device time than a newer active session", async () => {
+      await fixture.apply(page);
+      const deck = fixture.deck();
+      const active = fixture.session();
+      const now = Date.now();
+      await setDocument("studySession", fixture.id("ended-session"), {
+        uid: fixture.user().uid,
+        deckId: deck.id,
+        cardOrderIds: active.cardOrderIds,
+        currentIndex: 0,
+        lastStudiedAt: now + 86_400_000,
+        startedAt: new Date(now + 86_400_000),
+        createdAt: new Date(now - 1000),
+        updatedAt: new Date(now),
+        endedAt: new Date(now + 86_400_000),
+        endReason: "abandoned",
+      });
+      await setDocument("studySession", active.sessionId, {
+        uid: fixture.user().uid,
+        deckId: deck.id,
+        cardOrderIds: active.cardOrderIds,
+        currentIndex: active.currentIndex,
+        lastStudiedAt: now,
+        startedAt: new Date(now),
+        createdAt: new Date(now),
+        updatedAt: new Date(now),
+        endedAt: null,
+        endReason: null,
+      });
+      return { deck, active, currentCard: fixture.card("card-2") };
+    });
+  await test.step("When: Continue the deck", async () => {
+    await page.goto("/");
+    await page.getByRole("button", { name: `Continue ${deck.name}` }).click();
+  });
+  await test.step("Then: The newer active session resumes at its saved position", async () => {
+    await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue(String(active.currentIndex));
+    await expect(page.getByRole("button", { name: "Swipe right: Good" })).toBeEnabled();
+  });
+});
+
+test("STUDY-SESSION-28 excludes an explicitly ended unfinished session from completions", async ({ fixture, page }) => {
+  const deck = await test.step("Given: An account is studying an unfinished session", async () => {
+    await fixture.apply(page, { preferences: { controls: { cardSwipeUp: "GoBack" } } });
+    const deck = fixture.deck();
+    await page.goto(`/deck/${deck.id}/study`);
+    await expect(page.getByText(fixture.card("card-2").frontText, { exact: true })).toBeVisible();
+    return deck;
+  });
+  await test.step("When: End the current session and open study history", async () => {
+    await page.getByRole("button", { name: "Swipe up: End session" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("button", { name: "Study history", exact: true }).click();
+  });
+  await test.step("Then: No completion is counted and the session cannot be continued", async () => {
+    await expect(page.locator("dl").first().locator("dd").nth(1)).toHaveText("0");
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toHaveCount(0);
+    expect(await readSession(fixture.user().uid, deck.id)).toBeUndefined();
+  });
+});
+
+test("STUDY-SESSION-29 excludes unfinished study of a deleted deck from completions", async ({ fixture, page }) => {
+  const deck = await test.step("Given: A deck has an unfinished study session", async () => {
+    await fixture.apply(page);
+    await page.goto("/");
+    const deck = fixture.deck();
+    await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+    return deck;
+  });
+  await test.step("When: Delete the deck and open study history", async () => {
+    await page.getByRole("button", { name: `Open actions for ${deck.name}` }).click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete deck?" })
+      .getByRole("button", { name: "Delete deck", exact: true })
+      .click();
+    await expect(page.getByRole("article", { name: deck.name, exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Study history", exact: true }).click();
+  });
+  await test.step("Then: Deleted unfinished study adds no completion and cannot be resumed", async () => {
+    await expect(page.locator("dl").first().locator("dd").nth(1)).toHaveText("0");
+    await page.goto(`/deck/${deck.id}/study`);
+    await expect(page.getByRole("heading", { name: "Study session unavailable." })).toBeVisible();
+  });
+});
+
+test("STUDY-SESSION-27 retains the previous position after a failed Restart and permits retry", async ({
+  browserErrors,
+  fixture,
+  page,
+}) => {
+  const { deck, previous, card, fault } =
+    await test.step("Given: The next attempt to replace an unfinished study session will be rejected", async () => {
+      await fixture.apply(page);
+      const deck = fixture.deck();
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+      allowExpectedFirestoreWriteFailure(browserErrors);
+      const fault = await failNextFirestoreWrite(page, { collection: "studySession" });
+      return { deck, previous: fixture.session(), card: fixture.card("card-2"), fault };
+    });
+  try {
+    await test.step("When: Restart the deck and attempt to save a new session", async () => {
+      await page.getByRole("button", { name: `Open actions for ${deck.name}` }).click();
+      await page.getByRole("menuitem", { name: "Restart", exact: true }).click();
+      await page
+        .getByRole("button", { name: `Start ${String(previous.cardOrderIds.length)} cards`, exact: true })
+        .click();
+    });
+    await test.step("Then: The failure leaves the original session available", async () => {
+      await fault.waitForFailure();
+      await expect(page.getByRole("alert")).toContainText("Unable to save");
+      await page.goto("/");
+      await page.getByRole("button", { name: `Continue ${deck.name}` }).click();
+      await expect(page.getByText(card.frontText, { exact: true })).toBeVisible();
+      expect(await readSession(fixture.user().uid, deck.id)).toMatchObject({
+        sessionId: previous.sessionId,
+        cardOrderIds: previous.cardOrderIds,
+        currentIndex: previous.currentIndex,
+      });
+    });
+    await test.step("When: Retry Restart after the saving failure is removed", async () => {
+      await fault.dispose();
+      await returnToDeckList(page);
+      await page.getByRole("button", { name: `Open actions for ${deck.name}` }).click();
+      await page.getByRole("menuitem", { name: "Restart", exact: true }).click();
+      await page
+        .getByRole("button", { name: `Start ${String(previous.cardOrderIds.length)} cards`, exact: true })
+        .click();
+    });
+    await test.step("Then: A new session starts at the beginning", async () => {
+      await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue("0");
+      await expect
+        .poll(async () => (await readSession(fixture.user().uid, deck.id))?.sessionId)
+        .not.toBe(previous.sessionId);
+    });
+  } finally {
+    await fault.dispose();
+  }
+});
 
 test("STUDY-SESSION-03 returns and continues from the same Card", async ({ fixture, page }) => {
   const { deck, session, currentCard, beforeContinue } =

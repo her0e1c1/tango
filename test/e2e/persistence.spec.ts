@@ -11,6 +11,233 @@ import {
 import { createAnonymousDeck } from "./utils/ui-helpers";
 import { installApplicationCacheForOfflineReload } from "./utils/offline-cache";
 import { setCachedCardFsrs } from "./utils/corrupt-card-cache";
+import { allowOfflineDiagnostics } from "./utils/offline";
+import { readProgress, readSession } from "./utils/study-helpers";
+
+test("PERSISTENCE-05 retains one anonymously created Card after an offline reload", async ({
+  baseURL,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const local = await test.step("Given: An anonymous deck and its existing Cards are cached", async () => {
+    await fixture.apply(page);
+    const local = await createAnonymousDeck(page);
+    await page.goto(`/deck/${local.deck.id}`);
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    await stopServingWorker();
+    allowOfflineDiagnostics(browserErrors);
+    return local;
+  });
+  await test.step("When: Disconnect and create a Card with both sides", async () => {
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Add card", exact: true }).click();
+    await page.getByRole("textbox", { name: "Front text" }).fill("Created without a network");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("textbox", { name: "Back text" }).fill("Saved in the anonymous cache");
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+  });
+  await test.step("Then: The new Card appears once beside the existing Cards", async () => {
+    await expect(page.getByRole("button", { name: "View Created without a network", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(3);
+    for (const card of local.cards)
+      await expect(page.getByRole("button", { name: `View ${card.frontText}`, exact: true })).toBeVisible();
+  });
+  await test.step("When: Reload while the browser remains offline", async () => {
+    await page.reload();
+  });
+  await test.step("Then: The created Card and every existing Card retain their contents", async () => {
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(3);
+    for (const card of local.cards)
+      await expect(page.getByRole("button", { name: `View ${card.frontText}`, exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "View Created without a network", exact: true }).click();
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await expect(page.getByRole("dialog").getByText("Saved in the anonymous cache", { exact: true })).toBeVisible();
+    expect(
+      (await listDocuments("card")).filter(({ fields }) => fields.uid?.stringValue === fixture.user().uid)
+    ).toEqual([]);
+    await context.setOffline(false);
+  });
+});
+
+test("PERSISTENCE-13 retains an anonymous CSV import after an offline reload without changing existing Cards", async ({
+  baseURL,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const local =
+    await test.step("Given: An anonymous account has an existing cached deck and a valid new CSV", async () => {
+      await fixture.apply(page);
+      const local = await createAnonymousDeck(page);
+      await page.goto("/import");
+      const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+      await page.reload();
+      await expect(page.getByLabel("Upload a csv file")).toBeVisible();
+      await stopServingWorker();
+      allowOfflineDiagnostics(browserErrors);
+      return local;
+    });
+  await test.step("When: Disconnect and import two distinct CSV Cards", async () => {
+    await context.setOffline(true);
+    await page.getByLabel("Upload a csv file").setInputFiles({
+      name: "Offline import.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        '"offline front one","offline back one","offline","offline-one"\n"offline front two","offline back two","","offline-two"'
+      ),
+    });
+    await expect(page.getByText("2 valid", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Add 2 cards", exact: true }).click();
+    await page.getByRole("button", { name: "Open cards in Offline import", exact: true }).click();
+  });
+  await test.step("Then: Both imported Cards appear exactly once", async () => {
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "View offline front one", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "View offline front two", exact: true })).toHaveCount(1);
+  });
+  await test.step("When: Reload the imported deck while still offline", async () => {
+    await page.reload();
+  });
+  await test.step("Then: Imported contents persist and existing Cards remain intact", async () => {
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "View offline front one", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View offline front two", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "View offline front two", exact: true }).click();
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await expect(page.getByRole("dialog").getByText("offline back two", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Close card", exact: true }).click();
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: `Open cards in ${local.deck.name}`, exact: true }).click();
+    for (const card of local.cards)
+      await expect(page.getByRole("button", { name: `View ${card.frontText}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    expect(
+      (await listDocuments("card")).filter(({ fields }) => fields.uid?.stringValue === fixture.user().uid)
+    ).toEqual([]);
+    await context.setOffline(false);
+  });
+});
+
+test("PERSISTENCE-12 retains an anonymous offline Card deletion after reload and preserves the other Card", async ({
+  baseURL,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const local = await test.step("Given: An anonymous deck has two cached Cards", async () => {
+    await fixture.apply(page);
+    const local = await createAnonymousDeck(page);
+    await page.goto(`/deck/${local.deck.id}`);
+    const stopServingWorker = await installApplicationCacheForOfflineReload(page, baseURL);
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
+    await stopServingWorker();
+    allowOfflineDiagnostics(browserErrors);
+    return local;
+  });
+  await test.step("When: Disconnect and delete only the first Card", async () => {
+    await context.setOffline(true);
+    await page.getByRole("button", { name: `Open actions for ${local.first.frontText}` }).click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete card?" })
+      .getByRole("button", { name: "Delete card", exact: true })
+      .click();
+  });
+  await test.step("Then: Only the remaining Card is displayed", async () => {
+    await expect(page.getByRole("button", { name: `View ${local.first.frontText}`, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: `View ${local.second.frontText}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(1);
+  });
+  await test.step("When: Reload without reconnecting", async () => {
+    await page.reload();
+  });
+  await test.step("Then: The deletion persists and the remaining Card retains its answer", async () => {
+    await expect(page.getByRole("button", { name: `View ${local.first.frontText}`, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(1);
+    await page.getByRole("button", { name: `View ${local.second.frontText}`, exact: true }).click();
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await expect(page.getByRole("dialog").getByText(local.second.backText, { exact: true })).toBeVisible();
+    await context.setOffline(false);
+  });
+});
+
+test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes its next Card in another browser", async ({
+  baseURL,
+  browser,
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const { deck, session, currentCard, nextCard, verification } =
+    await test.step("Given: A cached unfinished study session and an independent client belong to the same account", async () => {
+      await fixture.apply(page);
+      const deck = fixture.deck();
+      const session = fixture.session();
+      const currentCard = fixture.card("card-2");
+      const nextCard = fixture.card("card-3");
+      await page.goto(`/deck/${deck.id}/study`);
+      await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+      const otherContext = await browser.newContext();
+      const errors = collectBrowserErrors(otherContext, baseURL);
+      const otherPage = await otherContext.newPage();
+      await fixture.seedPage(otherPage);
+      await otherPage.goto("/");
+      await expect(otherPage.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+      allowOfflineDiagnostics(browserErrors);
+      return { deck, session, currentCard, nextCard, verification: { context: otherContext, page: otherPage, errors } };
+    });
+  try {
+    await test.step("When: Disconnect, rate Good, and try another rating before leaving study", async () => {
+      await context.setOffline(true);
+      await page.getByRole("button", { name: "Swipe right: Good" }).click();
+      await expect(page.getByRole("button", { name: "Swipe right: Good" })).toBeDisabled();
+      await page.keyboard.press("ArrowRight");
+    });
+    await test.step("Then: The pending save keeps the server position unchanged", async () => {
+      expect((await readSession(fixture.user().uid, deck.id))?.currentIndex).toBe(session.currentIndex);
+      expect(await readProgress(currentCard.id)).toEqual({ reps: 0 });
+    });
+    await test.step("When: Leave study, reconnect, and close the original client after synchronization", async () => {
+      await page.getByRole("button", { name: "Back to deck list" }).click();
+      await expect(page).toHaveURL(/\/$/);
+      await context.setOffline(false);
+      await expect
+        .poll(async () => (await readSession(fixture.user().uid, deck.id))?.currentIndex)
+        .toBe(session.currentIndex + 1);
+      await page.close();
+      await verification.page.getByRole("button", { name: `Continue ${deck.name}` }).click();
+    });
+    await test.step("Then: The independent client resumes the next Card in the original session with one saved answer", async () => {
+      await expect(verification.page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
+      await expect(verification.page.getByRole("slider", { name: "Study progress" })).toHaveValue(
+        String(session.currentIndex + 1)
+      );
+      expect(await readProgress(currentCard.id)).toEqual({ reps: 1 });
+      expect(await readProgress(nextCard.id)).toEqual({ reps: 0 });
+      expect(await readSession(fixture.user().uid, deck.id)).toMatchObject({
+        sessionId: session.sessionId,
+        cardOrderIds: session.cardOrderIds,
+      });
+      const answers = (await listDocuments("studyAnswer")).filter(
+        ({ fields }) => fields.sessionId?.stringValue === session.sessionId
+      );
+      expect(answers).toHaveLength(1);
+      verification.errors.assert();
+    });
+  } finally {
+    await context.setOffline(false);
+    await verification.context.close();
+  }
+});
 
 test("PERSISTENCE-03 reflects a remote Card edit in another open client without reload", async ({
   baseURL,

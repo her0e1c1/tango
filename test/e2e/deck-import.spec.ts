@@ -1,4 +1,10 @@
-import sampleCards from "../../sample/build/output.json" with { type: "json" };
+import type sampleCardData from "../../sample/build/output.json";
+
+let sampleCards: typeof sampleCardData = [];
+
+test.beforeAll(async () => {
+  sampleCards = (await import("../../sample/build/output.json", { with: { type: "json" } })).default;
+});
 import {
   allowExpectedFirestoreWriteFailure,
   documentId,
@@ -10,6 +16,50 @@ import {
 import { downloadDeckCards } from "./utils/ui-helpers";
 import type { Page } from "@playwright/test";
 
+test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous browser after reload", async ({
+  fixture,
+  page,
+}) => {
+  await test.step("Given: An anonymous browser has none of the example Decks", async () => {
+    await fixture.apply(page);
+    await page.goto("/import");
+  });
+  for (const example of [
+    { label: "Basic", name: "basic-sample.csv", count: 3 },
+    { label: "Math", name: "math-sample.csv", count: 2 },
+    { label: "Markdown", name: "markdown-sample.csv", count: 2 },
+    { label: "Sample deck", name: "deck-sample.csv", count: sampleCards.length },
+  ]) {
+    await test.step(`When: Preview and import the ${example.label} example`, async () => {
+      await page.goto("/import");
+      await page.getByRole("button", { name: example.label, exact: true }).click();
+      await page.getByRole("button", { name: "Try this example", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Review import", exact: true })).toBeVisible();
+      await expect(page.getByText(`${String(example.count)} valid`, { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: `Add ${String(example.count)} cards`, exact: true }).click();
+    });
+    await test.step(`Then: The ${example.label} Deck and all its Cards survive reload without cloud writes`, async () => {
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true })).toBeVisible();
+      await page.reload();
+      await page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true }).click();
+      await expect(page.getByRole("article")).toHaveCount(example.count);
+      const downloaded = await downloadDeckCards(page, example.name, example.count);
+      expect(downloaded).toHaveLength(example.count);
+      expect(new Set(downloaded.map(({ uniqueKey }) => uniqueKey)).size).toBe(example.count);
+      for (const card of downloaded) {
+        expect(card.frontText).not.toBe("");
+        expect(card.backText).not.toBe("");
+      }
+      for (const collection of ["deck", "card"] as const) {
+        expect(
+          (await listDocuments(collection)).filter(({ fields }) => fields.uid?.stringValue === fixture.user().uid)
+        ).toEqual([]);
+      }
+    });
+  }
+});
+
 test.describe("import-sample", () => {
   type SampleCard = (typeof sampleCards)[number];
 
@@ -17,7 +67,7 @@ test.describe("import-sample", () => {
 
   const byKey = (left: SampleCard, right: SampleCard) => left.uniqueKey.localeCompare(right.uniqueKey);
 
-  const expectedCards = [...sampleCards].sort(byKey);
+  const expectedCards = () => [...sampleCards].sort(byKey);
 
   const documentsForUid = async (collection: "deck" | "card", uid: string) =>
     (await listDocuments(collection)).filter((document) => document.fields.uid?.stringValue === uid);
@@ -61,7 +111,7 @@ test.describe("import-sample", () => {
         (await downloadDeckCards(page, sampleName)).sort((a, b) =>
           String(a.uniqueKey).localeCompare(String(b.uniqueKey))
         )
-      ).toEqual(expectedCards);
+      ).toEqual(expectedCards());
       expect(await documentsForUid("deck", uid)).toEqual([]);
       expect(await documentsForUid("card", uid)).toEqual([]);
     });
@@ -124,7 +174,7 @@ test.describe("import-sample", () => {
         (await downloadDeckCards(page, sampleName)).sort((a, b) =>
           String(a.uniqueKey).localeCompare(String(b.uniqueKey))
         )
-      ).toEqual(expectedCards);
+      ).toEqual(expectedCards());
       expect(await documentsForUid("deck", uid)).toEqual([]);
       expect(await documentsForUid("card", uid)).toEqual([]);
     });
@@ -179,7 +229,7 @@ test.describe("import-sample", () => {
         tags: fields.tags?.arrayValue?.values?.map((tag) => String(tag.stringValue)) ?? [],
         uniqueKey: fields.uniqueKey?.stringValue ?? "",
       }));
-      expect(contents.sort(byKey)).toEqual(expectedCards);
+      expect(contents.sort(byKey)).toEqual(expectedCards());
       await expect(page.getByRole("article")).toHaveCount(sampleCards.length);
     });
   });

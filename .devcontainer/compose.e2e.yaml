@@ -21,7 +21,7 @@ services:
   app:
     # Parallel browsers consume the production bundle; serving source modules from Vite dev causes avoidable transform
     # and network contention that can stall navigation before application behavior is exercised.
-    command: -lc "npm run build && npx vite preview --host 0.0.0.0 --port 4173"
+    command: -lc "npm run build -- --config test/e2e/vite.config.ts && npx vite preview --host 0.0.0.0 --port 4173"
     env_file:
       - ../.env.e2e
     pull_policy: never
