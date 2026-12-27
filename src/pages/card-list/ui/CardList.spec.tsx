@@ -239,6 +239,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
         preview={{
           cardId: card.id,
           title: "Front",
+          tags: [],
           children: <div>Overlay back</div>,
           onEdit: vi.fn(),
           onClose,

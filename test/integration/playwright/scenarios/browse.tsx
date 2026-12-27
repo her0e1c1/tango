@@ -208,6 +208,7 @@ function ComponentList({ variant }: { variant: string }) {
               preview: {
                 cardId: "browse-card-0",
                 title: "Code answer",
+                tags: [],
                 children: "Preview content",
                 onEdit: () => record("edit-preview"),
                 onShowCard: (id) => record("view", id),

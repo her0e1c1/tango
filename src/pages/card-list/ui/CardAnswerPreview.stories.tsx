@@ -34,6 +34,7 @@ const meta = {
   args: {
     cardId: "card",
     title: "Card question",
+    tags: ["Grammar", "Review"],
     children: <BackText category="raw" text="A selectable answer." />,
     onEdit: fn(),
     onClose: fn(),
@@ -64,6 +65,14 @@ export const MarkdownAndMath: Story = {
       />
     ),
   },
+};
+export const ManyTags: Story = {
+  args: { tags: Array.from({ length: 24 }, (_, index) => `Long tag name ${index + 1}`) },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+export const ShortScreen: Story = {
+  ...LongText,
+  globals: { viewport: { value: "iphone5", isRotated: true } },
 };
 export const Narrow: Story = { ...LongText, globals: { viewport: { value: "iphone5", isRotated: false } } };
 export const Dark: Story = { ...MarkdownAndMath, globals: { theme: "dark" } };

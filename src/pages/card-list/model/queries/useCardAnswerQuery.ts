@@ -10,6 +10,7 @@ export const useCardAnswerQuery = (deck: Deck, shownCard: CardListState["shownCa
   return {
     id: shownCard.id,
     frontText: shownCard.frontText,
+    tags: shownCard.tags,
     content: {
       text: shownCard.backText,
       category,
