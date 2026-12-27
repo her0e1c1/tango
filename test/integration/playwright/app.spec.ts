@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Preferences } from "@/entities/preference";
 import { expect, test } from "./fixtures";
 import { open, callScenario } from "./fixtures";
@@ -621,6 +621,13 @@ for (const locale of ["en", "ja"]) {
     }
 }
 
+const historyTotal = (page: Page, name: "Started" | "Completed") =>
+  page
+    .getByRole("term")
+    .filter({ hasText: new RegExp(`^${name}$`) })
+    .locator("..")
+    .getByRole("definition");
+
 test("PLAYWRIGHT-STUDY-HISTORY-08 30-day graph describes its period, scale and aggregate", async ({ page }) => {
   await test.step("Given: records inside and outside the 30-day period", () => open(page, "app", "history"));
   await test.step("Then: graph, period, scale and ten starts are displayed", async () => {
@@ -629,9 +636,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-08 30-day graph describes its period, scale and a
     await expect(page.getByRole("img", { name: /Starts and completions in the selected period/ })).toBeVisible();
     await expect(page.getByText(/Jun 2, 2026 – Jul 1, 2026/)).toBeVisible();
     await expect(page.getByText(/Scale: 0–/)).toBeAttached();
-    await expect(page.getByText("Sessions started", { exact: true }).locator("..").getByRole("definition")).toHaveText(
-      "10"
-    );
+    await expect(historyTotal(page, "Started")).toHaveText("10");
   });
 });
 test("PLAYWRIGHT-STUDY-HISTORY-01 a preset updates its period and aggregate", async ({ page }) => {
@@ -640,12 +645,8 @@ test("PLAYWRIGHT-STUDY-HISTORY-01 a preset updates its period and aggregate", as
   await test.step("Then: dates and both aggregates follow the preset", async () => {
     await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText(/Jun 25, 2026 – Jul 1, 2026/)).toBeVisible();
-    await expect(page.getByText("Sessions started", { exact: true }).locator("..").getByRole("definition")).toHaveText(
-      "7"
-    );
-    await expect(
-      page.getByText("Sessions completed", { exact: true }).locator("..").getByRole("definition")
-    ).toHaveText("3");
+    await expect(historyTotal(page, "Started")).toHaveText("7");
+    await expect(historyTotal(page, "Completed")).toHaveText("3");
   });
 });
 test("PLAYWRIGHT-STUDY-HISTORY-02 explicit inclusive dates update history", async ({ page }) => {
@@ -659,9 +660,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-02 explicit inclusive dates update history", asyn
   await test.step("Then: the custom selection contains both dates' records", async () => {
     await expect(page.getByText("Jun 29, 2026 – Jun 30, 2026", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Custom range" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Sessions started", { exact: true }).locator("..").getByRole("definition")).toHaveText(
-      "2"
-    );
+    await expect(historyTotal(page, "Started")).toHaveText("2");
   });
 });
 test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async ({ page }) => {
@@ -669,9 +668,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async
   await test.step("Then: seven-day grouping and eleven starts are shown", async () => {
     await expect(page.getByText("Study counts per 7 days", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "90 days", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText("Sessions started", { exact: true }).locator("..").getByRole("definition")).toHaveText(
-      "11"
-    );
+    await expect(historyTotal(page, "Started")).toHaveText("11");
   });
 });
 for (const dark of [false, true])
@@ -696,9 +693,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the w
     await open(page, "app", "history", { cache: "true" });
   });
   await test.step("Then: the totals, the chart and the storage warning are all on the first screen", async () => {
-    await expect(
-      page.getByText("Sessions completed", { exact: true }).locator("..").getByRole("definition")
-    ).toBeInViewport({ ratio: 1 });
+    await expect(historyTotal(page, "Completed")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("img", { name: /Starts and completions/ })).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/Saved only in this browser/)).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/Cloud history may be incomplete/)).toHaveCount(0);
@@ -706,6 +701,31 @@ test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the w
       "href",
       "/account"
     );
+  });
+});
+test("PLAYWRIGHT-STUDY-HISTORY-24 a phone shows both dates and both totals side by side", async ({ page }) => {
+  const box = async (target: Locator) => (await target.boundingBox())!;
+  await test.step("Given: the study history on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, "app", "history");
+  });
+  await test.step("When: Custom range is opened", () => page.getByRole("button", { name: "Custom range" }).click());
+  await test.step("Then: the dates share a row above a full-width Apply", async () => {
+    const start = await box(page.getByLabel("Start date", { exact: true }));
+    const end = await box(page.getByLabel("End date", { exact: true }));
+    const apply = await box(page.getByRole("button", { name: "Apply", exact: true }));
+    expect(end.y).toBe(start.y);
+    expect(end.x).toBeGreaterThanOrEqual(start.x + start.width);
+    expect(apply.y).toBeGreaterThanOrEqual(start.y + start.height);
+    expect(apply.width).toBeCloseTo(end.x + end.width - start.x, 0);
+  });
+  await test.step("Then: each total shows its label and number on one row", async () => {
+    for (const name of ["Started", "Completed"] as const) {
+      const label = await box(historyTotal(page, name).locator("..").getByRole("term"));
+      const total = await box(historyTotal(page, name));
+      expect(total.x).toBeGreaterThanOrEqual(label.x + label.width);
+      expect(Math.abs(total.y + total.height / 2 - (label.y + label.height / 2))).toBeLessThanOrEqual(1);
+    }
   });
 });
 test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ page }) => {
