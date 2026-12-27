@@ -3817,6 +3817,15 @@ test.describe("Native global error handling", () => {
         await expect.poll(() => [...browserErrors]).toEqual([expect.stringMatching(expected)]);
         browserErrors.splice(0, 1);
       });
+      const original = await page.getByRole("alert").innerText();
+      await test.step("When: another error arrives during recovery", () =>
+        page.evaluate(() => {
+          window.dispatchEvent(new ErrorEvent("error", { message: "later error", error: new Error("later error") }));
+        }));
+      await test.step("Then: the original diagnostic and the single recovery action remain", async () => {
+        await expect(page.getByRole("alert")).toHaveText(original, { useInnerText: true });
+        await expect(page.getByRole("button", { name: "Reload", exact: true })).toHaveCount(1);
+      });
       await test.step("When: Reload is chosen", async () => {
         await Promise.all([
           page.waitForEvent("load"),

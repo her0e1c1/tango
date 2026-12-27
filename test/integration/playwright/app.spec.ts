@@ -329,8 +329,10 @@ for (const leave of [false, true])
       const logoutMessage =
         "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.";
       await test.step("Given: the real Card save action waits for external I/O", async () => {
+        await page.clock.install();
         await account(page, { mode: "concurrent", save: failSave ? "failure" : "success" });
         await callScenario(page, "app", "beginCardSave");
+        await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
       });
       await test.step("When: sign-out starts, then Card result precedes sign-out refusal", async () => {
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -352,6 +354,25 @@ for (const leave of [false, true])
             page.getByRole("button", { name: "Dismiss notification", description: logoutMessage })
           ).toBeVisible();
         await expect(notify(page)).toHaveAttribute("aria-atomic", "false");
+      });
+      const dismissed = failSave && leave ? logoutMessage : cardMessage;
+      const retained = failSave && leave ? cardMessage : logoutMessage;
+      await test.step("When: dismiss one result just before its four-second deadline", async () => {
+        await page.clock.runFor(3900);
+        await page.getByRole("button", { name: "Dismiss notification", description: dismissed }).click();
+      });
+      await test.step("Then: the other result remains independently available", async () => {
+        await expect(page.getByText(dismissed, { exact: true })).toBeHidden();
+        await expect(page.getByText(retained, { exact: true })).toBeVisible();
+      });
+      await test.step("When: the original deadline passes and the same account is checked again", async () => {
+        await page.clock.runFor(150);
+        await callScenario(page, "app", "checking");
+        await callScenario(page, "app", "receiveIdentity", { uid: "playwright-user", linked: true });
+      });
+      await test.step("Then: only an inline refusal on the same visit survives", async () => {
+        await expect(notify(page)).toBeEmpty();
+        await expect(page.getByText(logoutMessage, { exact: true })).toHaveCount(leave ? 0 : 1);
       });
     });
   }
@@ -871,95 +892,103 @@ for (const viewport of [
   { width: 360, height: 640 },
 ])
   for (const dark of [false, true]) {
-    test(`PLAYWRIGHT-SETTINGS-12 Advanced keyboard focus ${viewport.width}px dark=${dark}`, async ({ page }) => {
-      const saved = await test.step("Given: closed Advanced at the chosen viewport and palette", async () => {
-        await page.setViewportSize(viewport);
-        await open(page, "app", "settings", { dark: String(dark) });
-        await expect(page.locator("details")).not.toHaveAttribute("open");
-        return page.evaluate(() =>
-          Object.fromEntries(
-            ["tango-config", "tango-local-decks", "tango-local-cards", "tango-study"].map((key) => [
-              key,
-              localStorage.getItem(key),
-            ])
-          )
-        );
-      });
-      const summary = page.locator("summary");
-      const interval = page.getByRole("slider", { name: "Autoplay interval", exact: true });
-      const ring = async () => {
-        await expect(summary).toBeFocused();
-        await expect(summary).toBeInViewport();
-        const style = await summary.evaluate((element) => {
-          const value = getComputedStyle(element);
-          return {
-            visible: element.matches(":focus-visible"),
-            width: Number.parseFloat(value.outlineWidth),
-            offset: Number.parseFloat(value.outlineOffset),
-          };
-        });
-        expect(style.visible).toBe(true);
-        expect(style.width).toBeGreaterThan(0);
-        expect(style.offset + style.width).toBeLessThanOrEqual(0);
-      };
-      await test.step("When: Tab reaches Advanced from the interval", async () => {
-        await interval.focus();
-        await page.keyboard.press("Tab");
-      });
-      await test.step("Then: its closed focus outline is visible", ring);
-      await test.step("When: Shift-Tab returns to the interval", () => page.keyboard.press("Shift+Tab"));
-      await test.step("Then: the interval is focused", async () => {
-        await expect(interval).toBeFocused();
-      });
-      await test.step("When: Tab and Enter expand Advanced", async () => {
-        await page.keyboard.press("Tab");
-        await expect(summary).toBeFocused();
-        await page.keyboard.press("Enter");
-      });
-      await test.step("Then: its open focus outline and version are visible", async () => {
-        await expect(page.locator("details")).toHaveAttribute("open");
-        await ring();
-        await expect(page.locator("details").getByText("Version", { exact: true })).toBeVisible();
-      });
-      await test.step("When: Tab traverses the commit link and Shift-Tab returns", async () => {
-        const link = page.locator("details").getByRole("link");
-        await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", /\/commit\/[a-f0-9]+$/);
-        await page.keyboard.press("Tab");
-        await expect(link).toBeFocused();
-        await page.keyboard.press("Shift+Tab");
-        await expect(summary).toBeFocused();
-      });
-      for (const [key, expands] of [
-        ["Enter", false],
-        ["Space", true],
-        ["Space", false],
-        ["Space", true],
-      ] as const) {
-        await test.step(`When: ${key} toggles the disclosure`, () => page.keyboard.press(key));
-        await test.step("Then: focus remains on the disclosure", async () => {
-          await expect(summary).toBeFocused();
-          if (expands) await expect(page.locator("details")).toHaveAttribute("open");
-          else await expect(page.locator("details")).not.toHaveAttribute("open");
-        });
-      }
-      await test.step("Then: the final disclosure is open without preference or data changes", async () => {
-        await expect(page.locator("details")).toHaveAttribute("open");
-        await expect(page.getByRole("slider", { name: "Autoplay interval" })).toHaveValue("7");
-        await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("24");
-        await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked({ checked: dark });
-        expect(
-          await page.evaluate(() =>
+    for (const known of [false, true])
+      test(`PLAYWRIGHT-SETTINGS-12 Advanced keyboard focus ${viewport.width}px dark=${dark} commit=${known}`, async ({
+        page,
+      }) => {
+        const saved = await test.step("Given: closed Advanced at the chosen viewport and palette", async () => {
+          await page.setViewportSize(viewport);
+          await open(page, "app", "settings", { dark: String(dark), ...(!known ? { unknownCommit: "true" } : {}) });
+          await expect(page.locator("details")).not.toHaveAttribute("open");
+          return page.evaluate(() =>
             Object.fromEntries(
               ["tango-config", "tango-local-decks", "tango-local-cards", "tango-study"].map((key) => [
                 key,
                 localStorage.getItem(key),
               ])
             )
-          )
-        ).toEqual(saved);
+          );
+        });
+        const summary = page.locator("summary");
+        const interval = page.getByRole("slider", { name: "Autoplay interval", exact: true });
+        const ring = async () => {
+          await expect(summary).toBeFocused();
+          await expect(summary).toBeInViewport();
+          const style = await summary.evaluate((element) => {
+            const value = getComputedStyle(element);
+            return {
+              visible: element.matches(":focus-visible"),
+              width: Number.parseFloat(value.outlineWidth),
+              offset: Number.parseFloat(value.outlineOffset),
+            };
+          });
+          expect(style.visible).toBe(true);
+          expect(style.width).toBeGreaterThan(0);
+          expect(style.offset + style.width).toBeLessThanOrEqual(0);
+        };
+        await test.step("When: Tab reaches Advanced from the interval", async () => {
+          await interval.focus();
+          await page.keyboard.press("Tab");
+        });
+        await test.step("Then: its closed focus outline is visible", ring);
+        await test.step("When: Shift-Tab returns to the interval", () => page.keyboard.press("Shift+Tab"));
+        await test.step("Then: the interval is focused", async () => {
+          await expect(interval).toBeFocused();
+        });
+        await test.step("When: Tab and Enter expand Advanced", async () => {
+          await page.keyboard.press("Tab");
+          await expect(summary).toBeFocused();
+          await page.keyboard.press("Enter");
+        });
+        await test.step("Then: its open focus outline and version are visible", async () => {
+          await expect(page.locator("details")).toHaveAttribute("open");
+          await ring();
+          await expect(page.locator("details").getByText("Version", { exact: true })).toBeVisible();
+        });
+        await test.step("Then: a full commit link supports keyboard traversal, or unknown is shown without a link", async () => {
+          if (!known) {
+            await expect(page.locator("details").getByText("unknown", { exact: true })).toBeVisible();
+            await expect(page.locator("details").getByRole("link")).toHaveCount(0);
+            return;
+          }
+          const link = page.locator("details").getByRole("link");
+          await expect(link).toBeVisible();
+          await expect(link).toHaveAttribute("href", /\/commit\/0123456789abcdef0123456789abcdef01234567$/);
+          await page.keyboard.press("Tab");
+          await expect(link).toBeFocused();
+          await page.keyboard.press("Shift+Tab");
+          await expect(summary).toBeFocused();
+        });
+        for (const [key, expands] of [
+          ["Enter", false],
+          ["Space", true],
+          ["Space", false],
+          ["Space", true],
+        ] as const) {
+          await test.step(`When: ${key} toggles the disclosure`, () => page.keyboard.press(key));
+          await test.step("Then: focus remains on the disclosure", async () => {
+            await expect(summary).toBeFocused();
+            if (expands) await expect(page.locator("details")).toHaveAttribute("open");
+            else await expect(page.locator("details")).not.toHaveAttribute("open");
+          });
+        }
+        await test.step("Then: the final disclosure is open without preference or data changes", async () => {
+          await expect(page.locator("details")).toHaveAttribute("open");
+          await expect(page.getByRole("slider", { name: "Autoplay interval" })).toHaveValue("7");
+          await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("24");
+          await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked({ checked: dark });
+          expect(
+            await page.evaluate(() =>
+              Object.fromEntries(
+                ["tango-config", "tango-local-decks", "tango-local-cards", "tango-study"].map((key) => [
+                  key,
+                  localStorage.getItem(key),
+                ])
+              )
+            )
+          ).toEqual(saved);
+        });
       });
-    });
   }
 
 for (const viewport of [
@@ -1049,3 +1078,129 @@ for (const dark of [false, true])
       expect(track.thumb).toBeGreaterThanOrEqual(3);
     });
   });
+
+test("PLAYWRIGHT-ACCOUNT-16 explains anonymous data ownership before sign-in", async ({ page }) => {
+  await test.step("Given: an anonymous owner with a deck and cards", () => account(page));
+  await test.step("When: the owner reads Account before starting Google sign-in", async () => {
+    await expect(page.getByRole("button", { name: operation(false) })).toBeEnabled();
+  });
+  await test.step("Then: registration keeps the UID and syncs data, signing in to another account does not transfer it", async () => {
+    await expect(
+      page.getByText(
+        /Registering a new account keeps your UID and syncs this data\. Signing in to an existing account does not transfer anonymous data\./
+      )
+    ).toBeVisible();
+  });
+});
+for (const linked of [true, false]) {
+  test(`PLAYWRIGHT-ACCOUNT-17 ${linked ? "sign-out creates a new anonymous identity" : "linking Google preserves the anonymous UID"}`, async ({
+    page,
+  }) => {
+    const uid = linked ? "new-anonymous" : "anonymous-user";
+    await test.step("Given: Account shows the previous UID and a successful provider is available", async () => {
+      await account(page, { linked: String(linked) });
+      await expect(page.getByText(linked ? "linked-user" : "anonymous-user", { exact: true })).toBeVisible();
+    });
+    await test.step("When: the provider succeeds and delivers the resulting identity", async () => {
+      await page.getByRole("button", { name: operation(linked), exact: true }).click();
+      await callScenario(page, "app", "receiveIdentity", { uid, linked: !linked });
+    });
+    await test.step("Then: success, the resulting UID, account type and next available action agree", async () => {
+      await expect(notify(page)).toContainText(success(linked));
+      await expect(page.getByText(uid, { exact: true })).toBeVisible();
+      await expect(
+        page.getByText(linked ? "Anonymous account" : "Signed in with Google", { exact: true })
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: operation(!linked), exact: true })).toBeEnabled();
+    });
+  });
+}
+for (const early of [false, true]) {
+  test(`PLAYWRIGHT-ACCOUNT-20 retry succeeds ${early ? "before" : "after"} the sign-in error deadline`, async ({
+    page,
+  }) => {
+    const button = page.getByRole("button", { name: operation(false), exact: true });
+    await test.step("Given: a failed sign-in with a four-second notification and a deferred retry", async () => {
+      await page.clock.install();
+      await account(page, { mode: "delayed-retry" });
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+      await button.click();
+      await expect(page.getByText(failure(false), { exact: true })).toBeVisible();
+      await page.clock.runFor(2000);
+    });
+    await test.step("When: sign-in is retried before the original deadline", () => button.click());
+    await test.step("Then: the error remains while the second attempt is pending", async () => {
+      await expect(button).toBeDisabled();
+      await expect(page.getByText(failure(false), { exact: true })).toBeVisible();
+    });
+    if (!early) {
+      await test.step("When: the original four seconds elapse before success", () => page.clock.runFor(2050));
+      await test.step("Then: the error expires while sign-in remains pending", async () => {
+        await expect(page.getByRole("alert")).toHaveCount(0);
+        await expect(button).toBeDisabled();
+      });
+    }
+    await test.step("When: the deferred success arrives", () => finish(page, false));
+    await test.step("Then: only the success notification is shown", async () => {
+      await expect(notify(page)).toHaveText("Success: Signed in.");
+      await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+  });
+}
+test("PLAYWRIGHT-ACCOUNT-21 refused sign-out keeps the linked account editable", async ({ page }) => {
+  const button = page.getByRole("button", { name: operation(true), exact: true });
+  await test.step("Given: unsynced changes block sign-out for the linked account", () =>
+    account(page, { linked: "true", mode: "failure" }));
+  await test.step("When: the user tries to sign out", () => button.click());
+  await test.step("Then: Account identifies the same user, explains how to sync and allows a retry", async () => {
+    await expect(page.getByText("linked-user", { exact: true })).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText(
+      "If changes are pending, reconnect and let them sync before trying again."
+    );
+    await expect(button).toBeEnabled();
+    await expect(button).not.toHaveAttribute("aria-busy", "true");
+  });
+});
+for (const failed of [false, true]) {
+  for (const timing of ["checking", "after", ...(failed ? ["check", "deck", "owner", "retry"] : [])]) {
+    for (const home of [true, false]) {
+      const id = failed ? "PLAYWRIGHT-CARD-EDIT-13" : "PLAYWRIGHT-CARD-EDIT-11";
+      test(`${id} card save ${failed ? "failure" : "success"} during cancelled sign-out (${timing}, ${home ? "Home" : "Account"})`, async ({
+        page,
+      }) => {
+        const error = page.getByText("Unable to save changes. Try again.", { exact: true });
+        const successNotice = page.getByText("Updated card “Saved content”.", { exact: true });
+        const stale = ["deck", "owner", "retry"].includes(timing);
+        await test.step("Given: a pending edit and a sign-out request from Account", async () => {
+          await account(page, { mode: "concurrent", save: failed ? "failure" : "success" });
+          await callScenario(page, "app", "beginCardSave");
+          await page.getByRole("button", { name: operation(true), exact: true }).click();
+          if (home) await page.keyboard.press("t");
+        });
+        await test.step("When: authentication is checked and the save response arrives before or after refusal", async () => {
+          await callScenario(page, "app", "checking");
+          if (timing !== "after") await callScenario(page, "app", "completeWrite");
+          if (stale || timing === "check") await callScenario(page, "app", "interruptSave", timing);
+        });
+        await test.step("Then: no card notification appears during the check", async () => {
+          await expect(page.getByText("Starting Tango…", { exact: true })).toBeVisible();
+          await expect(error).toBeHidden();
+          await expect(successNotice).toBeHidden();
+        });
+        await test.step("When: the owner returns, including any later write response or restored deck", async () => {
+          await finish(page, true);
+          if (timing === "after") await callScenario(page, "app", "completeWrite");
+          if (timing === "deck") await callScenario(page, "app", "restoreDeck");
+        });
+        await test.step("Then: the current page shows the result once unless a different owner, removed deck or newer save invalidated it", async () => {
+          await expect(
+            page.getByRole("heading", { name: home ? "Decks" : "Account", level: 1, exact: true })
+          ).toBeVisible();
+          if (timing !== "owner") await expect(page.getByText(/^Unable to sign out\. If changes/)).toBeVisible();
+          await expect(error).toHaveCount(failed && !stale ? 1 : 0);
+          await expect(successNotice).toHaveCount(failed ? 0 : 1);
+        });
+      });
+    }
+  }
+}

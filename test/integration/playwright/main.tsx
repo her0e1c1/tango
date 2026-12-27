@@ -11,6 +11,9 @@ if (current.has("startup") || sessionStorage.getItem("tango-clear-local-data")) 
   const params = current.has("scenario")
     ? current
     : new URLSearchParams(sessionStorage.getItem("tango-integration-scenario") ?? "");
+  Object.assign(globalThis, {
+    __COMMIT_HASH__: params.has("unknownCommit") ? "unknown" : "0123456789abcdef0123456789abcdef01234567",
+  });
   const name = params.get("scenario");
   const load = scenarios[`./scenarios/${name}.tsx`];
   if (!load) throw new Error(`Unknown integration scenario: ${name}`);

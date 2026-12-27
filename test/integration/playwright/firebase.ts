@@ -1,7 +1,8 @@
+import { initializeApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
 import type { Auth } from "firebase/auth";
-import type { Firestore } from "firebase/firestore";
 
-// Ready stores supply authentication and data; the test entry never initializes Firebase.
+// Only query construction uses the SDK. The integration adapters supply all results.
 export const auth = { currentUser: null } as Auth;
-export const db = {} as Firestore;
+export const db = getFirestore(initializeApp({ projectId: "prepared-stores" }, "prepared-stores"));
 export const isPersistentCacheUnavailable = () => false;

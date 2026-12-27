@@ -13,6 +13,5 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify("1.2.3"),
-    __COMMIT_HASH__: JSON.stringify("0123456789abcdef0123456789abcdef01234567"),
   },
 });
