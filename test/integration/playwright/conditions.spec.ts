@@ -3085,7 +3085,6 @@ test.describe("study-session conditions", () => {
           future.fsrs.dueAt = Date.UTC(2026, 6, 2, 9, 30);
           fixture.state.remote.cards = reason === "no cards" ? [] : [future];
           await fixture.apply(page, { preferences: { language, study: { useCardInterval: true } } });
-          // The narrowest supported width clamps the summary to two lines, so the reason must fit there.
           await page.setViewportSize({ width: 320, height: 568 });
         });
         await test.step("When: Open Study Start", async () => {
@@ -3583,6 +3582,111 @@ test.describe("study start options", () => {
       await expect(limit).toBeVisible();
       expect(await limit.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
       await expect(page.getByRole("button", { name: "2枚で開始", exact: true })).toBeInViewport({ ratio: 1 });
+    });
+  });
+
+  const prepareCappedSession = async (page: Page, language: "en" | "ja") => {
+    const fixture = createFixture("study-filter");
+    fixture.state.remote.cards = Array.from({ length: 11 }, (_, index) => ({
+      ...fixture.card("card-1"),
+      id: `matching-card-${index}`,
+      uniqueKey: `matching-card-${index}`,
+    }));
+    await fixture.apply(page, { preferences: { language, study: { maxNumberOfCardsToLearn: 10 } } });
+    return `/deck/${fixture.deck().id}/start`;
+  };
+
+  const fitsOneLine = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      // Latin and Japanese glyphs on the same line can have different font metrics.
+      const { top, height } = range.getBoundingClientRect();
+      const middle = top + height / 2;
+      return (
+        [...range.getClientRects()].every((rect) => rect.top < middle && middle < rect.bottom) &&
+        element.scrollWidth <= element.clientWidth
+      );
+    });
+
+  for (const [language, name, limitText, startText, schedule] of [
+    ["en", "10 cards in this session", "Maximum cards: 10 of 11.", "Start 10 cards", "Respect review schedule"],
+    [
+      "ja",
+      "10枚をこのセッションで学習",
+      "最大カード数により、11枚中10枚です。",
+      "10枚で開始",
+      "復習スケジュールに従う",
+    ],
+  ] as const) {
+    test(`PLAYWRIGHT-STUDY-SESSION-START-22 keeps the capped summary readable at 200% text in ${language}`, async ({
+      page,
+    }) => {
+      const summary = page.getByRole("region", { name, exact: true });
+      const start = page.getByRole("button", { name: startText, exact: true });
+      const respectSchedule = page.getByRole("checkbox", { name: schedule });
+      await test.step("Given: A 390 by 844 screen with 11 matching cards capped at 10", async () => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const path = await prepareCappedSession(page, language);
+        await goto(page, path);
+      });
+      await test.step("When: Increase the text size to 200%", async () => {
+        await page.addStyleTag({ content: "html { font-size: 200%; }" });
+      });
+      await test.step("Then: The full limit and single-line Start fit within a compact summary on screen", async () => {
+        const limit = summary.getByText(limitText, { exact: true });
+        await expect(limit).toBeInViewport({ ratio: 1 });
+        expect(
+          await limit.evaluate(
+            (element) => element.scrollHeight <= element.clientHeight && element.scrollWidth <= element.clientWidth
+          )
+        ).toBe(true);
+        await expect(start).toHaveText(startText);
+        await expect(start).toBeEnabled();
+        await expect(start).toBeInViewport({ ratio: 1 });
+        expect(await fitsOneLine(start)).toBe(true);
+        expect((await summary.boundingBox())?.height).toBeLessThan(844 / 3);
+      });
+      await test.step("When: Scroll to the last study option", async () => {
+        await page.mouse.move(195, 200);
+        await page.mouse.wheel(0, 10000);
+      });
+      await test.step("Then: The last option is reachable above the summary and Start remains visible", async () => {
+        const control = respectSchedule.locator("xpath=parent::label");
+        await expect(control).toBeInViewport({ ratio: 1 });
+        await expect
+          .poll(async () => {
+            const [optionBounds, summaryBounds] = await Promise.all([control.boundingBox(), summary.boundingBox()]);
+            return optionBounds !== null && summaryBounds !== null && bottomOf(optionBounds) <= summaryBounds.y;
+          })
+          .toBe(true);
+        await expect(start).toBeInViewport({ ratio: 1 });
+      });
+      await test.step("When: Turn on Respect review schedule", () => toggle(respectSchedule));
+      await test.step("Then: The switch turns on and Start stays on screen", async () => {
+        await expect(respectSchedule).toBeChecked();
+        await expect(start).toBeInViewport({ ratio: 1 });
+      });
+    });
+  }
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-23 shows a concise Japanese count on one line at desktop width", async ({
+    page,
+  }) => {
+    const heading = page.getByRole("heading", { level: 2, name: "10枚をこのセッションで学習", exact: true });
+    const path =
+      await test.step("Given: A Japanese 1280 by 800 screen with 11 matching cards capped at 10", async () => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        return prepareCappedSession(page, "ja");
+      });
+    await test.step("When: Open Study Start", async () => {
+      await goto(page, path);
+    });
+    await test.step("Then: The visible count is concise and unwrapped while its accessible name remains descriptive", async () => {
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveText("10枚", { useInnerText: true });
+      expect(await fitsOneLine(heading)).toBe(true);
+      await expect(page.getByRole("button", { name: "10枚で開始", exact: true })).toBeInViewport({ ratio: 1 });
     });
   });
 });
