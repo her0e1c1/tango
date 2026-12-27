@@ -38,7 +38,7 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             disabled={isSaving}
             aria-label={t("cardForm.back")}
             title={t("cardForm.back")}
-            className="-ml-3 inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted"
+            className="-ml-3 inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
             onClick={onCancel}
           >
             <AiOutlineArrowLeft aria-hidden="true" />
@@ -46,7 +46,6 @@ export const CardEditor: React.FC<CardEditorProps> = ({
           <h1 className="min-w-0 break-words text-title font-bold text-ink">{t("cardForm.edit.title")}</h1>
         </div>
       </header>
-      {/* The fieldset has display: contents, so space-y margins would skip its children; flex gap reaches them. */}
       <form
         className="flex w-full flex-col gap-3"
         onSubmit={(event) => void onSubmit(event)}
