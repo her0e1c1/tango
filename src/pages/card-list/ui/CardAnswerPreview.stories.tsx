@@ -66,6 +66,14 @@ export const MarkdownAndMath: Story = {
     ),
   },
 };
+export const Studied: Story = {
+  args: { studyState: { retrievability: 0.93, dueAt: Date.UTC(2026, 6, 4, 9), isDue: false } },
+};
+export const Overdue: Story = {
+  args: { studyState: { retrievability: 0.71, dueAt: Date.UTC(2026, 6, 4, 9), isDue: true } },
+  parameters: { locale: "ja" },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
 export const ManyTags: Story = {
   args: { tags: Array.from({ length: 24 }, (_, index) => `Long tag name ${index + 1}`) },
   globals: { viewport: { value: "iphone5", isRotated: false } },

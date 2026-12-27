@@ -70,6 +70,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [解答プレビューを閉じずに前後の Card へ進む](#playwright-card-list-62) |
 | PLAYWRIGHT-CARD-LIST-63 | render | 正常系 | [解答プレビューで Card のタグをすべて表示する](#playwright-card-list-63) |
 | PLAYWRIGHT-CARD-LIST-65 | interaction | 正常系 | [横向きのスマートフォンで本文とタグを一緒にスクロールする](#playwright-card-list-65) |
+| PLAYWRIGHT-CARD-LIST-64 | interaction | 正常系 | [解答プレビューで Card の学習状態を確かめる](#playwright-card-list-64) |
 | PLAYWRIGHT-CARD-LIST-36 | interaction | 正常系 | [Card の解答プレビューを閉じて一覧へ戻れる](#playwright-card-list-36) |
 | PLAYWRIGHT-CARD-LIST-37 | interaction | 正常系 | [解答の文章を選択できる](#playwright-card-list-37) |
 | PLAYWRIGHT-CARD-LIST-38 | interaction | 正常系 | [解答のリンクと脚注をたどれる](#playwright-card-list-38) |
@@ -1373,6 +1374,28 @@ Then:
 
 - 本文の下のタグまでスクロールで届き、その間も面のタブと閉じる操作は同じ位置に残る。
 - 裏面へ戻ると本文の先頭から表示する。
+
+<a id="playwright-card-list-64"></a>
+
+### PLAYWRIGHT-CARD-LIST-64 解答プレビューで Card の学習状態を確かめる
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- まだ評価していない Card と、評価した直後で次回の復習日時が翌日の Card を一覧に表示している。
+
+When:
+
+- 評価していない Card の解答プレビューを開き、評価済みの Card へ進む。閉じたあと、復習日時を過ぎてから評価済みの Card を開き直す。
+
+Then:
+
+- 評価していない Card には未学習であることを表示し、推定想起率を表示しない。
+- 評価済みの Card には推定想起率と次回の復習日時を表示する。
+- 復習日時を過ぎると復習期限が来ていることを表示し、推定想起率は評価した直後より下がる。
 
 <a id="playwright-card-list-36"></a>
 
