@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getAuthSession, getAuthUid, replaceAuthSession } from "./store";
 
@@ -86,5 +86,78 @@ describe("getAuthUid [ACCOUNT-01] [ACCOUNT-03] [ACCOUNT-04] [DECK-MANAGEMENT-07]
 
     // Then: Verify the expected result in the assertions below.
     expect(getAuthUid()).toBe("");
+  });
+});
+
+describe("Auth Store contracts", () => {
+  it("UNIT-STORE-AUTH-01 starts a fresh runtime without an identity", async () => {
+    // Given: A newly loaded authentication model has received no authentication result.
+    vi.resetModules();
+    const model = await import("./store");
+
+    // When: Read the initial session and persistence identity.
+    const session = model.getAuthSession();
+    const uid = model.getAuthUid();
+
+    // Then: Initialization exposes no identity or authenticated-user metadata.
+    expect(session).toEqual({ status: "initializing" });
+    expect(uid).toBe("");
+    expect(session).not.toHaveProperty("uid");
+    expect(session).not.toHaveProperty("displayName");
+    expect(session).not.toHaveProperty("isAnonymous");
+  });
+
+  it.each([
+    {
+      previous: { status: "authenticated", uid: "old", displayName: "Old", isAnonymous: false },
+      next: { status: "authenticated", uid: "new", displayName: null, isAnonymous: true },
+    },
+    {
+      previous: { status: "authenticating" },
+      next: { status: "authenticated", uid: "alice", displayName: "Alice", isAnonymous: false },
+    },
+    {
+      previous: { status: "error", source: "auth", error: new Error("Old failure") },
+      next: { status: "authenticated", uid: "alice", displayName: "Alice", isAnonymous: false },
+    },
+  ] as const)("UNIT-STORE-AUTH-02 replaces $previous.status with the current identity", ({ previous, next }) => {
+    // Given: The previous session contains another identity, a pending attempt, or an authentication failure.
+    replaceAuthSession(previous);
+
+    // When: Publish the newly authenticated user's identity.
+    replaceAuthSession(next);
+
+    // Then: Only the current identity remains, with no previous failure details.
+    expect(getAuthSession()).toEqual(next);
+    expect(getAuthUid()).toBe(next.uid);
+    expect(getAuthSession()).not.toHaveProperty("error");
+  });
+
+  it.each([
+    {
+      previous: { status: "authenticated", uid: "old", displayName: "Old", isAnonymous: true },
+      next: { status: "initializing" },
+    },
+    {
+      previous: { status: "authenticated", uid: "old", displayName: "Old", isAnonymous: false },
+      next: { status: "authenticating" },
+    },
+    {
+      previous: { status: "authenticating" },
+      next: { status: "error", source: "auth", error: new Error("Current failure") },
+    },
+  ] as const)("UNIT-STORE-AUTH-03 clears identity when changing to $next.status", ({ previous, next }) => {
+    // Given: Authentication has the previous identity or an unfinished attempt.
+    replaceAuthSession(previous);
+
+    // When: Publish the current unfinished or failed authentication state.
+    replaceAuthSession(next);
+
+    // Then: Only that state and its own failure information remain available.
+    expect(getAuthSession()).toEqual(next);
+    expect(getAuthUid()).toBe("");
+    expect(getAuthSession()).not.toHaveProperty("uid");
+    expect(getAuthSession()).not.toHaveProperty("displayName");
+    expect(getAuthSession()).not.toHaveProperty("isAnonymous");
   });
 });
