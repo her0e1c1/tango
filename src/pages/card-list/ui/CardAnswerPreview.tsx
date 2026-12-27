@@ -95,25 +95,33 @@ const SideTabs: React.FC<{ id: string; side: CardSide; onSelect: (side: CardSide
   );
 };
 
-const StudyState: React.FC<{ state: CardStudyState | undefined }> = ({ state }) => {
+const CardStatus: React.FC<{ studyState: CardStudyState | undefined; position: CardPosition | undefined }> = ({
+  studyState,
+  position,
+}) => {
   const { t, i18n } = useTranslation();
   return (
-    <div className="flex shrink-0 flex-wrap gap-x-4 border-t border-border px-study-inline py-2 text-caption text-ink-muted">
-      {state === undefined ? (
-        <p>{t("cardList.card.notStudied")}</p>
-      ) : (
-        <>
-          <p>
-            {t("memory.retrievability")}:{" "}
-            {getNumberFormat(i18n.language, { style: "percent" }).format(state.retrievability)}
-          </p>
-          <p>
-            {t("memory.nextReview")}:{" "}
-            {getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(state.dueAt)}
-            {state.isDue ? ` · ${t("memory.due")}` : ""}
-          </p>
-        </>
-      )}
+    <div className="flex shrink-0 justify-between gap-4 border-t border-border px-study-inline py-2 text-caption text-ink-muted">
+      <div className="flex min-w-0 flex-wrap gap-x-4">
+        {studyState === undefined ? (
+          <p>{t("cardList.card.notStudied")}</p>
+        ) : (
+          <>
+            <p>
+              {t("memory.retrievability")}:{" "}
+              {getNumberFormat(i18n.language, { style: "percent" }).format(studyState.retrievability)}
+            </p>
+            <p>
+              {t("memory.nextReview")}:{" "}
+              {getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(studyState.dueAt)}
+              {studyState.isDue ? ` · ${t("memory.due")}` : ""}
+            </p>
+          </>
+        )}
+      </div>
+      <p aria-live="polite" aria-atomic="true" className="shrink-0">
+        {position !== undefined && `${String(position.current)} / ${String(position.total)}`}
+      </p>
     </div>
   );
 };
@@ -121,10 +129,12 @@ const StudyState: React.FC<{ state: CardStudyState | undefined }> = ({ state }) 
 const iconButtonClass =
   "inline-flex size-touch items-center justify-center rounded-control border border-border text-ink hover:bg-surface-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
-const CardNavigation: React.FC<{ position: CardPosition | undefined; onShowCard: (id: CardId) => void }> = ({
-  position,
-  onShowCard,
-}) => {
+const CardNavigation: React.FC<{
+  position: CardPosition | undefined;
+  side: CardSide;
+  onSelectSide: (side: CardSide) => void;
+  onShowCard: (id: CardId) => void;
+}> = ({ position, side, onSelectSide, onShowCard }) => {
   const { t } = useTranslation();
   const move = (label: string, target: CardId | undefined, icon: React.ReactNode) => (
     <button
@@ -142,11 +152,16 @@ const CardNavigation: React.FC<{ position: CardPosition | undefined; onShowCard:
     </button>
   );
   return (
-    <div className="flex shrink-0 items-center justify-between border-t border-border px-study-inline py-1">
+    <div className="flex shrink-0 items-center gap-2 border-t border-border px-study-inline py-1">
       {move(t("deckView.previous"), position?.previousId, <AiOutlineLeft aria-hidden="true" />)}
-      <p aria-live="polite" aria-atomic="true" className="text-caption text-ink-muted">
-        {position !== undefined && `${String(position.current)} / ${String(position.total)}`}
-      </p>
+      {/* The tabs are out of a thumb's reach, so the same choice is repeated between the two arrows. */}
+      <Button
+        variant={side === "front" ? "primary" : "quiet"}
+        className="flex-1"
+        onClick={() => onSelectSide(side === "front" ? "back" : "front")}
+      >
+        {side === "front" ? t("cardList.showBack") : t("cardList.showFront")}
+      </Button>
       {move(t("deckView.next"), position?.nextId, <AiOutlineRight aria-hidden="true" />)}
     </div>
   );
@@ -205,6 +220,12 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     setSide(next);
     // Both sides share one scroll position on a short screen.
     if (bodyRef.current !== null) bodyRef.current.scrollTop = 0;
+  };
+
+  const showCard = (next: CardId) => {
+    // The reader has not seen the next question yet, so the answer must not come first.
+    selectSide("front");
+    onShowCard(next);
   };
 
   const handleTab = (event: React.KeyboardEvent<HTMLDialogElement>) => {
@@ -270,22 +291,26 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
           </button>
         </div>
       </div>
-      {/* The key starts each Card at the top while the selected side stays. Short screens scroll the text and tags
-          together, because fixed tags would leave the text only a few lines. */}
+      {/* Short screens scroll the text and tags together, because fixed tags would leave the text only a few lines. */}
       <div
-        key={cardId}
         ref={bodyRef}
         className="flex min-h-0 flex-1 flex-col overscroll-contain short-screen:block short-screen:overflow-y-auto"
       >
-        <div {...panel("front")}>
-          <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">{title}</p>
-        </div>
-        <div ref={answerRef} {...panel("back")}>
-          {children}
-        </div>
-        <StudyState state={studyState} />
+        {/* The keys start each Card at the top. The position between them stays mounted, so moving announces it. */}
+        <React.Fragment key={cardId}>
+          <div {...panel("front")}>
+            <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">
+              {title}
+            </p>
+          </div>
+          <div ref={answerRef} {...panel("back")}>
+            {children}
+          </div>
+        </React.Fragment>
+        <CardStatus studyState={studyState} position={position} />
         {tags.length > 0 && (
           <ul
+            key={`tags-${cardId}`}
             aria-label={t("cardForm.tags.title")}
             // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to reach tags beyond the height limit.
             tabIndex={0}
@@ -299,7 +324,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
           </ul>
         )}
       </div>
-      <CardNavigation position={position} onShowCard={onShowCard} />
+      <CardNavigation position={position} side={side} onSelectSide={selectSide} onShowCard={showCard} />
     </dialog>
   );
 };
