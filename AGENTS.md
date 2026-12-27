@@ -9,7 +9,7 @@
 - Follow `CONTRIBUTING.md` when creating GitHub issues.
 - Write comments, commit messages, pull request titles, and pull request descriptions in English.
 - In the `## Verification` section of every pull request, attach a screenshot, video, or file from the merge base under `### Before` and from the pull request head under `### After`. CI fails without both. Reference local files in the body, such as `![<what it shows>](./before.png)`, and pass each one to `gh pr create --body-file <file> --attach ./before.png --attach ./after.png`. `--attach` takes only images and videos; drag other files into the body on GitHub. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
-- After opening the PR and after each push, publish a verification report with `gh pr-artifact publish <PR> evidence.md` (`gh extension install github/gh-pr-artifact`), then re-run `Require evidence`. CI fails without an artifact for the current head.
+- After opening the PR and after each push, publish two HTML PR artifacts with `gh pr-artifact publish <PR> <file>` (`gh extension install github/gh-pr-artifact`), then re-run `Require evidence`: `evidence.html`, a self-contained verification report, and `beforeAfter.html`, which embeds at least a Before and an After screenshot. The verify-tango skill writes both. Without a UI, screenshots of command output work, and `evidence.html` may be written by hand. CI fails without both artifacts for the current head.
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.

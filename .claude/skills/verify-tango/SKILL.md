@@ -145,24 +145,32 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    </details>
    ````
 
-3. Post the file with one `--attach` for each screenshot that it references, then read the posted body back
-   and publish it as the PR artifact:
+3. Post the file with one `--attach` for each screenshot that it references, and publish the drive's report as the
+   `evidence.html` PR artifact:
 
    ```bash
-   url=$(gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png)
-   gh api "repos/{owner}/{repo}/issues/comments/${url##*-}" --jq .body | tee <EVIDENCE>/evidence.md
-   gh pr-artifact publish <pr> <EVIDENCE>/evidence.md
+   gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png
+   gh pr-artifact publish <pr> '<EVIDENCE>/report.html#evidence.html'
    ```
 
-   Each image link in the body must start with `https://github.com/user-attachments/assets/`.
-
-4. Attach the screenshots that prove the main claim to the pull request body, because CI does not read comments. Launch
-   and drive a worktree of the merge base too. In a copy of the body, reference its screenshot under `### Before` and the
-   pull request head's under `### After`, in `## Verification`:
+4. Launch and drive a worktree of the merge base too. Attach the screenshots that prove the main claim to the pull request
+   body, because CI does not read comments. In a copy of the body, reference the merge base's screenshot under
+   `### Before` and the pull request head's under `### After`, in `## Verification`:
 
    ```bash
    gh pr edit <pr> --body-file <body.md> --attach <BASE_EVIDENCE>/NN-<step>.png --attach <EVIDENCE>/NN-<step>.png
    ```
+
+5. Put the same pairs side by side in one page, one caption, Before, and After per claim, and publish it as the
+   `beforeAfter.html` PR artifact. CI requires at least one pair:
+
+   ```bash
+   node .claude/skills/verify-tango/scripts/before-after.mjs <EVIDENCE>/beforeAfter.html \
+     '<claim>' <BASE_EVIDENCE>/NN-<step>.png <EVIDENCE>/NN-<step>.png
+   gh pr-artifact publish <pr> <EVIDENCE>/beforeAfter.html
+   ```
+
+Republish both artifacts after each push; CI ignores artifacts published for an earlier head.
 
 ## Cleanup
 

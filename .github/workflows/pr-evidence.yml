@@ -39,14 +39,23 @@ jobs:
             }
           '
 
-      - name: Require a GitHub PR artifact
+      - name: Require GitHub PR artifacts
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # By default, GitHub omits artifacts published for an earlier head.
-          count=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts" --jq length)
-          if [ "$count" -eq 0 ]; then
-            echo "::error::Publish a PR artifact with 'gh pr-artifact publish $PR_NUMBER evidence.md', then re-run this job."
-            exit 1
+          artifacts=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts")
+          # Prints the body of the named HTML artifact, and fails when there is none.
+          body() { jq -re --arg name "$1" 'first(.[] | select(.name == $name and .type == "embedded_html")).body' <<<"$artifacts"; }
+          failed=0
+          if ! body evidence.html >/dev/null; then
+            echo "::error::Publish the verification report as evidence.html with 'gh pr-artifact publish $PR_NUMBER <EVIDENCE>/report.html#evidence.html', then re-run this job."
+            failed=1
           fi
+          screenshots=$(body beforeAfter.html | grep -oE "<img[^>]+src=[\"']?(data:image/|https://github\.com/user-attachments/assets/)" | wc -l)
+          if [ "$screenshots" -lt 2 ]; then
+            echo "::error::Publish beforeAfter.html with at least a Before and an After screenshot (found $screenshots): generate it with .claude/skills/verify-tango/scripts/before-after.mjs, then run 'gh pr-artifact publish $PR_NUMBER beforeAfter.html' and re-run this job."
+            failed=1
+          fi
+          exit "$failed"
