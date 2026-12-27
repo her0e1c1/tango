@@ -432,7 +432,6 @@
   },
   "studyStart": {
     "eyebrow": "Study setup",
-    "description": "Choose what to review, then begin a focused session.",
     "filtersAria": "Study filters",
     "session": "This session",
     "cardCount_one": "{{count}} card",

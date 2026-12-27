@@ -432,7 +432,6 @@
   },
   "studyStart": {
     "eyebrow": "学習設定",
-    "description": "復習する内容を選んで、集中して学習を始めましょう。",
     "filtersAria": "学習フィルター",
     "session": "今回の学習",
     "cardCount_one": "{{count}}枚",
