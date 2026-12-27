@@ -61,6 +61,7 @@ Deck 一覧画面を入口とした Playwright テストで、一覧の表示、
 | PLAYWRIGHT-DECK-LIST-49 | interaction | 正常系 | [一覧のショートカットで設定とインポートへ進む](#playwright-deck-list-49) |
 | PLAYWRIGHT-DECK-LIST-50 | interaction | 正常系 | [復習と新規の操作では学習をまだ作り直さない](#playwright-deck-list-50) |
 | PLAYWRIGHT-DECK-LIST-51 | interaction | 正常系 | [Card のない Deck から Card 作成へ進む](#playwright-deck-list-51) |
+| PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [スマートフォンで主操作を件数と同じ行に置く](#playwright-deck-list-52) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -735,7 +736,7 @@ Then:
 - 各 Deck を「学習中」「今学習できるデッキ」「その他」に一度だけ表示し、空の区分を隠す。
 - Card 数、学習中の現在位置、復習／新規件数、一つの主操作を表示し、閲覧・管理は三点メニューから利用できる。名前の読み上げに Card 数と現在位置を含め、カテゴリと最終学習時刻は表示しない。
 - 最近学習した時刻が分からない場合も、推測した経過時間を表示しない。
-- 狭い画面は1列で主学習ボタンを横幅いっぱいに、広い画面は複数列にする。長い名前は折り返し、主要操作の高さは44px以上とする。バーは現在位置を示し、完了率は示さない。
+- 狭い画面は1列、広い画面は複数列にする。学習中の Deck は Continue を横幅いっぱいに置き、カードが広い場合は学習位置の横に置く。それ以外の Deck は主操作を件数と同じ行の右に置き、収まらない場合は次の行へ送る。長い名前は折り返し、主要操作の高さは44px以上とする。バーは現在位置を示し、完了率は示さない。
 
 <a id="playwright-deck-list-32"></a>
 
@@ -1156,3 +1157,23 @@ Then:
 - 選ぶ前、Card を持たない Deck は 0 cards／0枚と Add cards／カードを追加を表示し、Study を表示しない。読み上げ名は「Add cards to …」／「…にカードを追加」とする。
 - Card を持つ Deck は Study／学習を表示し、Add cards を表示しない。
 - 選んだ Deck の Card 作成画面が開く。Deck・Card・学習内容を変更しない。
+
+<a id="playwright-deck-list-52"></a>
+
+### PLAYWRIGHT-DECK-LIST-52 スマートフォンで主操作を件数と同じ行に置く
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 画面は375×812で、日本語を使う。間隔反復が無効で Card を5件持つ Deck と Card のない Deck がある一覧、間隔反復が有効で復習2件・新規3件の Deck と新規1件の Deck がある一覧を独立した入力例とする。どの Deck にも進行中の学習はない。
+
+When:
+
+- Deck 一覧画面を開く。
+
+Then:
+
+- 各 Deck の学習、カードを追加、復習、新規を学習のうち表示する主操作を、件数と縦に重なる同じ行の右側に置く。主操作は件数に重ならず、画面内に収まり、高さは44px以上とする。
