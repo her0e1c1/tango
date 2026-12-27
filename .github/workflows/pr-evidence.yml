@@ -53,7 +53,7 @@ jobs:
             echo "::error::Publish the verification report as evidence.html with 'gh pr-artifact publish $PR_NUMBER <EVIDENCE>/report.html#evidence.html', then re-run this job."
             failed=1
           fi
-          screenshots=$(body beforeAfter.html | grep -oE "<img[^>]+src=[\"']?(data:image/|https://github\.com/user-attachments/assets/)" | wc -l)
+          screenshots=$(body beforeAfter.html | grep -oE '<img[^>]+src="data:image/' | wc -l)
           if [ "$screenshots" -lt 2 ]; then
             echo "::error::Publish beforeAfter.html with at least a Before and an After screenshot (found $screenshots): generate it with .claude/skills/verify-tango/scripts/before-after.mjs, then run 'gh pr-artifact publish $PR_NUMBER beforeAfter.html' and re-run this job."
             failed=1

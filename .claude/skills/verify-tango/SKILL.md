@@ -145,12 +145,10 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    </details>
    ````
 
-3. Post the file with one `--attach` for each screenshot that it references, and publish the drive's report as the
-   `evidence.html` PR artifact:
+3. Post the file with one `--attach` for each screenshot that it references:
 
    ```bash
    gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png
-   gh pr-artifact publish <pr> '<EVIDENCE>/report.html#evidence.html'
    ```
 
 4. Launch and drive a worktree of the merge base too. Attach the screenshots that prove the main claim to the pull request
@@ -161,16 +159,17 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh pr edit <pr> --body-file <body.md> --attach <BASE_EVIDENCE>/NN-<step>.png --attach <EVIDENCE>/NN-<step>.png
    ```
 
-5. Put the same pairs side by side in one page, one caption, Before, and After per claim, and publish it as the
-   `beforeAfter.html` PR artifact. CI requires at least one pair:
+5. Put the same pairs side by side in one page, one caption, Before, and After per claim. Publish it as the
+   `beforeAfter.html` PR artifact, together with the drive's report as `evidence.html`. CI requires both, with at least
+   one pair:
 
    ```bash
    node .claude/skills/verify-tango/scripts/before-after.mjs <EVIDENCE>/beforeAfter.html \
      '<claim>' <BASE_EVIDENCE>/NN-<step>.png <EVIDENCE>/NN-<step>.png
-   gh pr-artifact publish <pr> <EVIDENCE>/beforeAfter.html
+   gh pr-artifact publish <pr> '<EVIDENCE>/report.html#evidence.html' <EVIDENCE>/beforeAfter.html
    ```
 
-Republish both artifacts after each push; CI ignores artifacts published for an earlier head.
+Rerun that publish command after each push; CI ignores artifacts published for an earlier head.
 
 ## Cleanup
 
