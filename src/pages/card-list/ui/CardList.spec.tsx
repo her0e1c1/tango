@@ -293,22 +293,4 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     // Then: Verify the expected result in the assertions below.
     expect(onClear).toHaveBeenCalledOnce();
   });
-
-  it("renders interval-zero empty state without Clear filters action", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
-    render(
-      <CardList
-        deckName="Deck"
-        cards={[]}
-        empty={{
-          reason: "interval-zero",
-        }}
-      />
-    );
-
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("heading", { level: 2, name: "No cards due for review" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
-  });
 });

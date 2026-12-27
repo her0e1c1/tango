@@ -189,8 +189,7 @@ function ComponentList({ variant }: { variant: string }) {
       </button>
       <CardList
         deckName="Japanese verbs"
-        cards={["unknown", "interval", "empty-add", "empty-clear"].includes(variant) ? [] : values}
-        {...(variant === "interval" ? { empty: { reason: "interval-zero" as const } } : {})}
+        cards={["unknown", "empty-add", "empty-clear"].includes(variant) ? [] : values}
         {...(variant === "empty-add"
           ? { empty: { reason: "no-cards" as const, onAddCard: () => record("empty-add") } }
           : {})}

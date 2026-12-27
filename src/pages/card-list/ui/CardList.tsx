@@ -32,7 +32,7 @@ interface CardListFilterState {
   selectedTags: string[];
 }
 
-type CardListEmptyReason = "no-cards" | "filter-zero" | "interval-zero";
+type CardListEmptyReason = "no-cards" | "filter-zero";
 
 interface CardListEmptyProps {
   reason: CardListEmptyReason;
@@ -111,10 +111,6 @@ const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
   const copy = {
     "no-cards": { title: "cardList.empty.noCardsTitle", description: "cardList.empty.noCardsDescription" },
     "filter-zero": { title: "cardList.empty.filterZeroTitle", description: "cardList.empty.filterZeroDescription" },
-    "interval-zero": {
-      title: "cardList.empty.intervalZeroTitle",
-      description: "cardList.empty.intervalZeroDescription",
-    },
   } as const;
   return (
     <section

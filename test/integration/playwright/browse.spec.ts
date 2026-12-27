@@ -184,7 +184,6 @@ test("PLAYWRIGHT-CARD-LIST-04 retains future review cards for browsing", async (
   await test.step("Then: all five cards remain available", async () => {
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(5);
-    await expect(page.getByRole("heading", { name: "No cards due for review" })).toHaveCount(0);
   });
 });
 
@@ -723,16 +722,6 @@ test("PLAYWRIGHT-CARD-LIST-10 renders unknown empty state without inventing a re
       await expect(page.getByText(text, { exact: true })).toBeVisible();
     await expect(page.getByText("No cards yet", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "tango", exact: true })).toHaveCount(0);
-  });
-});
-
-test("PLAYWRIGHT-CARD-LIST-52 distinguishes the presentation's no-due reason", async ({ page }) => {
-  await test.step("Given: the presentation is explicitly supplied interval-zero", () =>
-    start(page, "list-component:interval"));
-  await test.step("When: the empty presentation renders", async () => {});
-  await test.step("Then: no-due copy appears without a Clear filters action", async () => {
-    await expect(page.getByRole("heading", { name: "No cards due for review" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
   });
 });
 
