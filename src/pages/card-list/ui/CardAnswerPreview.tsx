@@ -111,7 +111,7 @@ const CardNavigation: React.FC<{ position: CardPosition | undefined; onShowCard:
     <div className="flex shrink-0 items-center justify-between border-t border-border px-study-inline py-1">
       {move(t("deckView.previous"), position?.previousId, <AiOutlineLeft aria-hidden="true" />)}
       <p aria-live="polite" aria-atomic="true" className="text-caption text-ink-muted">
-        {position !== undefined && `${position.current} / ${position.total}`}
+        {position !== undefined && `${String(position.current)} / ${String(position.total)}`}
       </p>
       {move(t("deckView.next"), position?.nextId, <AiOutlineRight aria-hidden="true" />)}
     </div>
