@@ -122,8 +122,6 @@
     "anonymousHelp": "このブラウザにだけ保存されています。ブラウザのデータを消すと失われます。",
     "anonymousLink": "アカウントに保存する",
     "cacheHelp": "この端末で利用できる記録を表示しています。オフライン時はクラウドの履歴がすべて含まれるとは限りません。",
-    "started": "開始したセッション",
-    "completed": "完了したセッション",
     "startedShort": "開始",
     "completedShort": "完了",
     "period": "期間",

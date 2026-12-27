@@ -33,8 +33,8 @@ Preconditions: baseline with the 11-card `Sample Deck`, no session in progress. 
   the last card. After rating the last card, wait for the `Study complete` heading.
 - **Keep studying.** With the review schedule off, click `Keep studying` on `Study complete`. Verify that Study Start opens for the same deck.
 - **History.** `await page.goto("/study-history");` Heading `Study history` shows and region `Recent sessions` lists `Sample Deck` as `Completed`.
-- **History summary.** After one completed session in a fresh anonymous run, verify that **Sessions started** and
-  **Sessions completed** each show `1`. The chart legend shows **Started** and **Completed**. The **Keep it with an account**
+- **History summary.** After one completed session in a fresh anonymous run, verify that the **Started** and
+  **Completed** totals above the chart each show `1`. The chart legend uses the same labels. The **Keep it with an account**
   link beside the browser-only storage notice points to `/account`.
 - **History counts.** `await page.getByText("Show daily counts · 30 days").click();` The first body row has cells `1` and `1` for one start and one completion on a fresh run.
   Use `page.getByRole("table", { name: "Daily counts", exact: true }).getByRole("row").nth(1)` to skip the header.

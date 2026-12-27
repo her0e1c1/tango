@@ -64,7 +64,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
           noValidate
           className="flex flex-wrap items-start gap-3"
         >
-          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
+          <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
             <label htmlFor={`${id}-start`}>{t("studyHistory.startDate")}</label>
             <Input
               id={`${id}-start`}
@@ -80,7 +80,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
               </span>
             ) : null}
           </div>
-          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
+          <div className="flex min-w-0 flex-1 basis-36 flex-col gap-1 text-caption text-ink-muted sm:max-w-52">
             <label htmlFor={`${id}-end`}>{t("studyHistory.endDate")}</label>
             <Input
               id={`${id}-end`}
