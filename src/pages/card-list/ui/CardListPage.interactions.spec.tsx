@@ -195,6 +195,24 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(screen.getByRole("checkbox", { name: "react" })).toBeVisible();
   });
 
+  it("keeps the filter panel open while the first tag is selected and saved", async () => {
+    // Given: Two Cards have different tags, no tag is selected and the filter panel is open.
+    const other = createCard({ id: "other-id", deckId: deck.id, frontText: "Other", tags: ["react"] });
+    renderCardList({
+      deck: { ...deck, cardFilter: { selectedTags: [], tagAndFilter: false } },
+      cards: [{ ...card, tags: ["typescript"] }, other],
+    });
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    // When: Select the first tag.
+    await userEvent.click(screen.getByRole("checkbox", { name: "typescript" }));
+    // Then: One Card remains and the panel stays open for the next choice.
+    await waitFor(() => expect(screen.getByRole("button", { name: "View Front" })).toBeEnabled());
+    expect(screen.queryByRole("button", { name: "View Other" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Filters/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("checkbox", { name: "typescript" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "react" })).toBeVisible();
+  });
+
   it("removes a selected tag via keyboard, keeps focus on the remaining chip, and continues Tab navigation", async () => {
     // Given: Prepare `user`, `otherMatchingCard`, `typescriptChip` and any shared test state below.
     const user = userEvent.setup();
