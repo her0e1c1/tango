@@ -45,6 +45,7 @@ Deck インポート画面を入口とした Playwright テストで、CSV と�
 | PLAYWRIGHT-DECK-IMPORT-23 | interaction | 正常系 | [最後の改行を空行として数えず、0件の件数を表示しない](#playwright-deck-import-23) |
 | PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [選んだファイル名を読める幅で示し、選び直す操作を1つにする](#playwright-deck-import-24) |
 | PLAYWRIGHT-DECK-IMPORT-25 | render | 正常系 | [ファイルの選択欄の枠線を背景から見分けられる](#playwright-deck-import-25) |
+| PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [長いプレビューのどこからでも追加を確定できる](#playwright-deck-import-26) |
 
 <a id="playwright-import-01"></a>
 
@@ -811,3 +812,24 @@ Then:
 
 - ファイル名は1行で表示される。320×568 と 390×844 では選び直す操作がファイル名の下の行にあり、1280×800 では同じ行にある。
 - ファイルを選び直す操作は `Choose file or example`／`ファイル・例を選び直す` の1つだけで、プレビュー中はファイル入力を表示しない。
+
+<a id="playwright-deck-import-26"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-26 長いプレビューのどこからでも追加を確定できる
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- 320×568・375×812・1280×800・812×375 の画面を独立した表示条件とし、有効12件の CSV を用意している。
+
+When:
+
+- CSV を選んでプレビューを開き、5枚目のカードまでスクロールする。
+
+Then:
+
+- 320×568・375×812・1280×800 では、開いた直後もスクロール後も `Add 12 cards` の全体を画面の下端に表示する。5枚目のカードの裏面はボタンに隠れない。
+- 812×375 では、開いた直後もスクロール後も `Add 12 cards` を画面内に表示せず、プレビューの末尾に置く。

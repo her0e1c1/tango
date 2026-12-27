@@ -131,64 +131,75 @@ const ImportPreview = ({
   const importable = analysis.rows.length > 0 && analysis.invalidCount === 0;
   return (
     <section aria-labelledby="import-preview-heading" className={panelClass}>
-      <h2 id="import-preview-heading" className="flex items-center gap-3 text-lg font-semibold">
-        <span
-          aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
-        >
-          2
-        </span>
-        {t("deckImport.preview.title")}
-      </h2>
-      {importable && deckSettings !== undefined && (
-        <fieldset disabled={busy} className="min-w-0">
-          {deckSettings}
-        </fieldset>
-      )}
-      {importable ? (
-        <p className="flex items-center gap-2 font-semibold">
-          <AiOutlineCheckCircle aria-hidden="true" className="shrink-0 text-success" />
-          {t("deckImport.preview.ready", { count: analysis.rows.length })}
-        </p>
-      ) : null}
-      <ul
-        aria-label={t("deckImport.preview.validation")}
-        className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted"
-      >
-        <li>{t("deckImport.preview.valid", { count: analysis.rows.length })}</li>
-        {analysis.skippedRows.length > 0 && (
-          <li>{t("deckImport.preview.skipped", { count: analysis.skippedRows.length })}</li>
+      {/* Keyboard focus scrolls these controls clear of the pinned confirmation. */}
+      <div className="space-y-4 **:scroll-mb-[calc(6rem+env(safe-area-inset-bottom))]">
+        <h2 id="import-preview-heading" className="flex items-center gap-3 text-lg font-semibold">
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
+          >
+            2
+          </span>
+          {t("deckImport.preview.title")}
+        </h2>
+        {importable && deckSettings !== undefined && (
+          <fieldset disabled={busy} className="min-w-0">
+            {deckSettings}
+          </fieldset>
         )}
-        {analysis.invalidCount > 0 && <li>{t("deckImport.preview.invalid", { count: analysis.invalidCount })}</li>}
-      </ul>
-      {analysis.issues.length > 0 && (
-        <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
-          <h3 className="font-semibold">{t("deckImport.preview.issuesTitle")}</h3>
-          <ul className="mt-2 space-y-2">
-            {analysis.issues.map((issue) => (
-              <li key={JSON.stringify([issue.rowNumber, issue.diagnostic])}>
-                <strong>
-                  {issue.rowNumber == null
-                    ? t("deckImport.preview.file")
-                    : t("deckImport.preview.row", { rowNumber: issue.rowNumber })}
-                  :
-                </strong>{" "}
-                {formatCsvDiagnostic(issue.diagnostic, t)}
-                {issue.context != null && (
-                  <code className="mt-1 block break-words whitespace-pre-wrap text-ink-muted">{issue.context}</code>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3">{t("deckImport.preview.correctedFile")}</p>
-        </div>
-      )}
-      {analysis.rows.length > 0 && <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <div>
-          <p className="text-caption text-ink-muted">{t("deckImport.preview.newDeck")}</p>
-        </div>
-        <Button variant="primary" type="submit" disabled={!importable || busy} loading={pending}>
+        {importable ? (
+          <p className="flex items-center gap-2 font-semibold">
+            <AiOutlineCheckCircle aria-hidden="true" className="shrink-0 text-success" />
+            {t("deckImport.preview.ready", { count: analysis.rows.length })}
+          </p>
+        ) : null}
+        <ul
+          aria-label={t("deckImport.preview.validation")}
+          className="flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-muted"
+        >
+          <li>{t("deckImport.preview.valid", { count: analysis.rows.length })}</li>
+          {analysis.skippedRows.length > 0 && (
+            <li>{t("deckImport.preview.skipped", { count: analysis.skippedRows.length })}</li>
+          )}
+          {analysis.invalidCount > 0 && <li>{t("deckImport.preview.invalid", { count: analysis.invalidCount })}</li>}
+        </ul>
+        {analysis.issues.length > 0 && (
+          <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
+            <h3 className="font-semibold">{t("deckImport.preview.issuesTitle")}</h3>
+            <ul className="mt-2 space-y-2">
+              {analysis.issues.map((issue) => (
+                <li key={JSON.stringify([issue.rowNumber, issue.diagnostic])}>
+                  <strong>
+                    {issue.rowNumber == null
+                      ? t("deckImport.preview.file")
+                      : t("deckImport.preview.row", { rowNumber: issue.rowNumber })}
+                    :
+                  </strong>{" "}
+                  {formatCsvDiagnostic(issue.diagnostic, t)}
+                  {issue.context != null && (
+                    <code className="mt-1 block break-words whitespace-pre-wrap text-ink-muted">{issue.context}</code>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3">{t("deckImport.preview.correctedFile")}</p>
+          </div>
+        )}
+        {analysis.rows.length > 0 && (
+          <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />
+        )}
+        <p className="text-caption text-ink-muted">{t("deckImport.preview.newDeck")}</p>
+      </div>
+      {/* The review can be several screens long, so the confirmation stays at the bottom of the screen. Short screens
+          have no room for that and keep it at the end of the review. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex justify-end border-t border-border bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] short-screen:static sm:-mx-6 sm:px-6">
+        <Button
+          variant="primary"
+          type="submit"
+          className="w-full sm:w-auto"
+          disabled={!importable || busy}
+          loading={pending}
+        >
           {t("deckImport.preview.import", { count: analysis.rows.length })}
         </Button>
       </div>
