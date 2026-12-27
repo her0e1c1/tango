@@ -13,7 +13,7 @@ Cards hold front text, back text, and tags inside a deck.
 
 - Create: open a deck and click **Add card** (shown as **Add**) beside the sort order and **Filters**. An empty deck also shows **Add card** in **No cards yet**.
 - Preview: `View <front text>` in the deck's card list.
-- Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`. The preview also has **Edit**.
+- Edit and delete: `Open actions for <front text>` in the deck's card list, then `Edit` or `Delete`. The preview also has **Edit**, and saving from there opens the same card again.
 
 ## Driving it with Playwright
 

@@ -149,29 +149,22 @@ const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
  */
 export const CardList: React.FC<CardListProps> = (props) => {
   const { t } = useTranslation();
+  const { preview } = props;
   const filter = props.filter ?? emptyFilter;
   const filterPanelId = React.useId();
   const [filterOpen, setFilterOpen] = React.useState(false);
   const filterButtonRef = React.useRef<HTMLButtonElement>(null);
   const tagRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
   const viewRefs = React.useRef<Map<CardId, HTMLButtonElement>>(new Map());
-  const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
-  const restorePreviewFocus = () => {
+  const restorePreviewFocus = (cardId: CardId) => {
     const sort = sortRef.current;
     // A route change unmounts this list; do not move focus back into the departing Page.
     if (sort === null || !sort.isConnected) return;
-    const trigger = previewTriggerRef.current;
-    const target = trigger?.isConnected && !trigger.disabled ? trigger : sort;
-    if (!target.disabled && !target.closest("[inert]")) target.focus({ preventScroll: true });
-  };
-
-  const showCardInPreview = (id: CardId) => {
-    // Closing returns to the row of the Card shown last, not of the one opened first.
-    const row = viewRefs.current.get(id) ?? null;
-    previewTriggerRef.current = row;
-    row?.scrollIntoView({ block: "center" });
-    props.preview?.onShowCard(id);
+    const row = viewRefs.current.get(cardId);
+    const target = row !== undefined && !row.disabled ? row : sort;
+    // Focus also scrolls to the row, which can be off screen after moving between Cards or returning from the editor.
+    if (!target.disabled && !target.closest("[inert]")) target.focus();
   };
 
   const handleRemoveTag = (tag: string) => {
@@ -196,12 +189,8 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {props.preview != null && (
-        <CardAnswerPreview
-          {...props.preview}
-          onShowCard={showCardInPreview}
-          restoreTriggerFocus={restorePreviewFocus}
-        />
+      {preview != null && (
+        <CardAnswerPreview {...preview} restoreTriggerFocus={() => restorePreviewFocus(preview.cardId)} />
       )}
 
       <div>
@@ -285,15 +274,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           cards={props.cards}
           disabled={Boolean(props.disabled)}
           {...(props.card !== undefined ? { card: props.card } : {})}
-          {...(props.onShowCard !== undefined
-            ? {
-                onShowCard: (id: CardId) => {
-                  previewTriggerRef.current =
-                    document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
-                  props.onShowCard?.(id);
-                },
-              }
-            : {})}
+          {...(props.onShowCard !== undefined ? { onShowCard: props.onShowCard } : {})}
         />
       ) : props.empty ? (
         <CardListEmpty empty={props.empty} />

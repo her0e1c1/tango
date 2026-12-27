@@ -66,13 +66,8 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
           type="button"
           disabled={disabled}
           aria-label={t("cardList.card.view", { cardText: props.card.frontText })}
-          className="absolute inset-0 z-10 rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed"
-          onClick={(event) => {
-            if (disabled) return;
-            // Pointer activation does not focus buttons in every browser; preserve this exact opener.
-            event.currentTarget.focus({ preventScroll: true });
-            props.goToView?.(id);
-          }}
+          className="absolute inset-0 z-10 scroll-mt-[calc(var(--spacing-touch)+2rem)] rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed"
+          onClick={withId(props.goToView)}
         />
         <span className="line-clamp-2 w-full break-words px-1 text-body font-semibold text-ink">
           {props.card.frontText}

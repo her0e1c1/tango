@@ -66,6 +66,7 @@ Card 一覧画面を入口とした Playwright テストで、対象 Deck の一
 | PLAYWRIGHT-CARD-LIST-35 | interaction | 正常系 | [Card の解答プレビューを開ける](#playwright-card-list-35) |
 | PLAYWRIGHT-CARD-LIST-59 | interaction | 正常系 | [Card の表面と裏面を切り替えて片方だけを表示する](#playwright-card-list-59) |
 | PLAYWRIGHT-CARD-LIST-60 | interaction | 正常系 | [解答プレビューから Card を編集する](#playwright-card-list-60) |
+| PLAYWRIGHT-CARD-LIST-68 | interaction | 正常系 | [解答プレビューから編集した Card に保存後も戻る](#playwright-card-list-68) |
 | PLAYWRIGHT-CARD-LIST-61 | render | 正常系 | [スマートフォンで短い Card をスクロールなしで読める](#playwright-card-list-61) |
 | PLAYWRIGHT-CARD-LIST-62 | interaction | 正常系 | [解答プレビューを閉じずに前後の Card へ進む](#playwright-card-list-62) |
 | PLAYWRIGHT-CARD-LIST-66 | interaction | 正常系 | [解答プレビューの下端から Card の面を切り替える](#playwright-card-list-66) |
@@ -1166,7 +1167,7 @@ When:
 
 Then:
 
-- 並び順は標準に戻る。
+- 並び順は標準に戻る。解答プレビューから編集して保存した場合だけは PLAYWRIGHT-CARD-LIST-68 に従う。
 
 <a id="playwright-card-list-32"></a>
 
@@ -1291,6 +1292,28 @@ When:
 Then:
 
 - 表示していた Card の編集画面へ移り、別の Card の内容を表示しない。プレビューは残らない。
+
+<a id="playwright-card-list-68"></a>
+
+### PLAYWRIGHT-CARD-LIST-68 解答プレビューから編集した Card に保存後も戻る
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- 320x568 の viewport で5件の Card を「追加が新しい順」で表示し、末尾の Card の解答プレビューから編集画面を開いている。
+
+When:
+
+- 裏面の本文を変更して保存する。プレビューを閉じ、続けて行のメニューから別の Card の編集画面を開いて取り消す。
+
+Then:
+
+- 保存すると、編集した Card の解答プレビューを裏面から表示する。保存後の本文、「追加が新しい順」での何件目か、更新の通知を確認できる。
+- 閉じると、編集した Card の行が見え、その表示操作へフォーカスが移る。
+- 別の Card の編集を取り消して一覧へ戻っても、プレビューは開かない。
 
 <a id="playwright-card-list-61"></a>
 

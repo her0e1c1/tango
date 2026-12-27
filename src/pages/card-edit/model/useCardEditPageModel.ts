@@ -1,5 +1,5 @@
 import { useFormState } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
 import { useDeck } from "@/entities/deck";
@@ -23,6 +23,7 @@ export function useCardEditPageModel(card: Card) {
   const preferences = usePreferences();
   const deck = useDeck(snapshot.deckId);
   const navigate = useNavigate();
+  const location = useLocation();
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
   const guard = useNavigationGuard(isDirty || isSubmitting);
   const isMounted = useMountedGuard();
@@ -33,7 +34,8 @@ export function useCardEditPageModel(card: Card) {
     const submitted = await submit({ cardId: snapshot.id, opening: snapshot, values });
     if (!submitted || !isMounted()) return;
     void guard.allowNavigation({ historyAction: "REPLACE", to: cardListPath }, () =>
-      navigate(cardListPath, { replace: true })
+      // The Card list decides what to restore from the state it opened this editor with.
+      navigate(cardListPath, { replace: true, state: location.state as unknown })
     );
   });
   const { tags: availableTags } = useCardsByDeckId(snapshot.deckId);

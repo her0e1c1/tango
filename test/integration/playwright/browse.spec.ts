@@ -1671,6 +1671,44 @@ test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row"
   });
 });
 
+test("PLAYWRIGHT-CARD-LIST-68 returns to the edited Card after saving", async ({ page }) => {
+  const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+  await test.step("Given: the last Card of the newest order is open in the editor from its preview", async () => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await start(page);
+    await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await preview.getByRole("button", { name: "Edit", exact: true }).click();
+  });
+  await test.step("When: its back is changed and saved", async () => {
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("textbox", { name: "Back text" }).fill("Buenos dias");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: the same Card shows the saved back in the same order", async () => {
+    await expect(preview.getByRole("tabpanel", { name: "Back", exact: true })).toHaveText("Buenos dias");
+    await expect(preview.getByText("5 / 5", { exact: true })).toBeVisible();
+    await expect(preview.getByText("Updated card “Hello”.", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the preview is closed", () => page.keyboard.press("Escape"));
+  await test.step("Then: focus is on the visible row of that Card", async () => {
+    const row = page.getByRole("button", { name: "View Hello", exact: true });
+    await expect(preview).toHaveCount(0);
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+    await expect(page.getByRole("combobox", { name: "Sort order" })).toHaveValue("newest");
+  });
+  await test.step("When: another Card's edit is cancelled", async () => {
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  });
+  await test.step("Then: the list returns without a preview", async () => {
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
 test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and starts each Card on its front", async ({
   page,
 }) => {
