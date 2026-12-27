@@ -1,12 +1,8 @@
 import { deckImportStore } from "../store";
 
 export function resetDeckImportForAccount(uid: string): void {
-  const { status, source } = deckImportStore.getState();
-  if (
-    status === "idle" &&
-    source.kind === "selected" &&
-    source.preparedImport !== undefined &&
-    source.preparedImport.uid !== uid
-  )
-    deckImportStore.setState({ source: { kind: "empty" } });
+  const { status, source, ownerUid } = deckImportStore.getState();
+  const selectionUid = ownerUid ?? (source.kind === "selected" ? source.preparedImport?.uid : undefined);
+  if (status !== "importing" && selectionUid !== undefined && selectionUid !== uid)
+    deckImportStore.setState({ status: "idle", ownerUid: undefined, source: { kind: "empty" } });
 }

@@ -10,7 +10,10 @@ import { selectDeckImportFile } from "./selectDeckImportFile";
 import { importDeckPreview } from "./importDeckPreview";
 
 vi.mock("@/shared/lib/generateId", () => ({ generateId: vi.fn() }));
-vi.mock("@/entities/auth", () => ({ getAuthUid: vi.fn() }));
+vi.mock("@/entities/auth", () => ({
+  authSessionStore: { subscribe: () => () => undefined },
+  getAuthUid: vi.fn(),
+}));
 vi.mock("../../lib/cardCsv", () => ({ parseCsv: vi.fn() }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
 vi.mock("@/entities/card", () => ({ createCard: vi.fn() }));

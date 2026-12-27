@@ -683,6 +683,28 @@ Then:
 
 - previous content cannot be confirmed and new selection remains available
 
+Given:
+
+- an account round trip discards an old success read without replacing a newer selection
+- an account round trip discards an old failure read without replacing a newer selection
+- account A has a pending CSV read
+
+When:
+
+- the account changes to B and back to A before the old read settles
+
+Then:
+
+- the obsolete read no longer locks selection or permits confirmation
+
+When:
+
+- a newer CSV is selected before the old response succeeds or fails
+
+Then:
+
+- the newer preview survives and only its content can be imported
+
 <a id="playwright-deck-import-08"></a>
 
 ### PLAYWRIGHT-DECK-IMPORT-08 Reject invalid UTF-8 and recheck a corrected file of the same name

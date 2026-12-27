@@ -59,6 +59,10 @@ export function accountChanged() {
   replaceRemoteDecks([]);
   replaceRemoteCards([]);
 }
+export function switchAccountsBack() {
+  accountChanged();
+  replaceAuthSession({ status: "authenticated", uid, isAnonymous: false, displayName: "Playwright user" });
+}
 export function notification(change: string) {
   if (change === "dismiss") dismissToast();
   else showToast({ messageKey: "toast.saveFailure", tone: "warning", durationMs: null });
@@ -135,6 +139,7 @@ export function prepareDelayedRead() {
   const wait = pending.promise;
   const read = File.prototype.arrayBuffer;
   File.prototype.arrayBuffer = async function () {
+    File.prototype.arrayBuffer = read;
     await wait;
     return read.call(this);
   };

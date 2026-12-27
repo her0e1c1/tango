@@ -909,3 +909,36 @@ test("PLAYWRIGHT-DECK-IMPORT-08 invalid UTF-8 explains recovery in Japanese with
     expect((await inspect(page)).deckWrites).toEqual([]);
   });
 });
+
+for (const outcome of ["success", "failure"]) {
+  test(`PLAYWRIGHT-DECK-IMPORT-07 an account round trip discards an old ${outcome} read without replacing a newer selection`, async ({
+    page,
+  }) => {
+    await test.step("Given: account A has a pending CSV read", async () => {
+      await launch(page, "import", { account: "linked" });
+      await callScenario(page, "decks", "prepareDelayedRead");
+      await page.getByLabel("Upload a csv file").setInputFiles(csv("Old front,Old back,,old-key\n", "old.csv"));
+      await expect(page.getByLabel("Upload a csv file")).toBeDisabled();
+    });
+    await test.step("When: the account changes to B and back to A before the old read settles", async () => {
+      await callScenario(page, "decks", "switchAccountsBack");
+    });
+    await test.step("Then: the obsolete read no longer locks selection or permits confirmation", async () => {
+      await expect(page.getByLabel("Upload a csv file")).toBeEnabled();
+      await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
+    });
+    await test.step("When: a newer CSV is selected before the old response succeeds or fails", async () => {
+      await page.getByLabel("Upload a csv file").setInputFiles(csv("New front,New back,,new-key\n", "new.csv"));
+      await expect(page.getByText("New front", { exact: true })).toBeVisible();
+      await callScenario(page, "decks", outcome === "success" ? "finish" : "reject");
+    });
+    await test.step("Then: the newer preview survives and only its content can be imported", async () => {
+      await expect(page.getByText("Old front", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("new");
+      await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("article", { name: "new", exact: true })).toBeVisible();
+      await expect(page.getByRole("article", { name: "old", exact: true })).toHaveCount(0);
+    });
+  });
+}

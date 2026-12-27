@@ -15,6 +15,7 @@ import { selectDeckImportExample } from "./actions/selectDeckImportExample";
 const controls = vi.hoisted(() => ({ uid: "anonymous-uid", navigate: vi.fn() }));
 vi.mock("@/shared/firebase", () => ({ db: {}, auth: {} }));
 vi.mock("@/entities/auth", () => ({
+  authSessionStore: { subscribe: () => () => undefined },
   getAuthUid: () => controls.uid,
   useAuthSession: () => ({ status: "authenticated", uid: controls.uid, isAnonymous: true, displayName: null }),
 }));
