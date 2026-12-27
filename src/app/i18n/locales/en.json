@@ -365,6 +365,7 @@
     "count_one": "{{count}} card",
     "count_other": "{{count}} cards",
     "add": "Add card",
+    "addShort": "Add",
     "empty": {
       "noCardsTitle": "No cards yet",
       "noCardsDescription": "Add cards to start studying this deck.",

@@ -5,7 +5,7 @@
 
 import type { TFunction } from "i18next";
 import * as React from "react";
-import { FiChevronDown, FiFilter, FiPlus } from "react-icons/fi";
+import { FiFilter, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
@@ -146,8 +146,9 @@ const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
 export const CardList: React.FC<CardListProps> = (props) => {
   const { t } = useTranslation();
   const filter = props.filter ?? emptyFilter;
-  const sortId = React.useId();
-  const summaryRef = React.useRef<HTMLElement>(null);
+  const filterPanelId = React.useId();
+  const [filterOpen, setFilterOpen] = React.useState(false);
+  const filterButtonRef = React.useRef<HTMLButtonElement>(null);
   const tagRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
   const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
@@ -166,15 +167,15 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
     if (nextSelectedTags.length === 0) {
       // Removing the final chip unmounts the list. Move focus to the visible Filters
-      // disclosure so keyboard navigation remains unbroken on the screen.
-      summaryRef.current?.focus();
+      // button so keyboard navigation remains unbroken on the screen.
+      filterButtonRef.current?.focus();
     } else {
       // Move focus to a neighboring chip before removing this one so keyboard focus stays
       // visible and predictable instead of falling back to document body.
       const targetIndex = currentIndex < nextSelectedTags.length ? currentIndex : nextSelectedTags.length - 1;
       const targetTag = nextSelectedTags[targetIndex];
       const targetButton = targetTag !== undefined ? tagRefs.current.get(targetTag) : undefined;
-      (targetButton ?? summaryRef.current)?.focus();
+      (targetButton ?? filterButtonRef.current)?.focus();
     }
 
     props.onRemoveTag?.(tag);
@@ -192,93 +193,80 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </CardAnswerPreview>
       )}
 
-      {/* With large text the button wraps below, so the name never shrinks to a few letters. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div>
         {/* Three lines keep a long name from pushing the list down. */}
-        <h1 className="line-clamp-3 min-w-0 grow basis-48 break-words text-title font-bold text-ink">
-          {props.deckName}
-        </h1>
+        <h1 className="line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
+        <p className="mt-1 text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
+      </div>
+
+      {/* With large text the controls wrap instead of shrinking. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          ref={sortRef}
+          aria-label={t("cardList.sort.label")}
+          className="w-auto max-w-full text-caption max-sm:pl-3 max-sm:pr-8"
+          value={props.sortOrder ?? "standard"}
+          disabled={props.sortDisabled}
+          onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
+          options={[
+            { value: "standard", label: t("cardList.sort.standard") },
+            { value: "newest", label: t("cardList.sort.newest") },
+          ]}
+        />
+        <button
+          ref={filterButtonRef}
+          type="button"
+          aria-expanded={filterOpen}
+          aria-controls={filterPanelId}
+          className={`inline-flex min-h-touch items-center gap-2 rounded-control border px-3 py-2 text-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${filter.selectedTags.length > 0 ? "border-accent-primary bg-accent-primary/10 text-accent-primary" : "border-border bg-surface text-ink hover:bg-surface-muted"}`}
+          onClick={() => setFilterOpen((open) => !open)}
+        >
+          <FiFilter aria-hidden="true" className="shrink-0 text-accent-primary" />
+          <span>{t("cardList.filters.title")}</span>
+          {/* The chips below show the selection; screen readers also hear it here. */}
+          <span className="sr-only">{filterLabel(filter, t)}</span>
+        </button>
         {props.onAddCard !== undefined && (
           <button
             type="button"
-            className="ml-auto inline-flex min-h-touch max-w-full items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse max-sm:w-full hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label={t("cardList.add")}
+            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             onClick={props.onAddCard}
             disabled={Boolean(props.disabled)}
           >
             <FiPlus aria-hidden="true" />
-            {t("cardList.add")}
+            {t("cardList.addShort")}
           </button>
         )}
       </div>
 
-      {/* The count sits with the list controls: under a filter it counts the shown cards, not the Deck. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <label htmlFor={sortId} className="flex flex-wrap items-center gap-2 text-caption font-medium text-ink">
-          {t("cardList.sort.label")}
-          <Select
-            ref={sortRef}
-            id={sortId}
-            className="w-auto max-sm:pl-3 max-sm:pr-8"
-            value={props.sortOrder ?? "standard"}
-            disabled={props.sortDisabled}
-            onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
-            options={[
-              { value: "standard", label: t("cardList.sort.standard") },
-              { value: "newest", label: t("cardList.sort.newest") },
-            ]}
-          />
-        </label>
-        <p className="text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
+      <div id={filterPanelId} hidden={!filterOpen}>
+        {props.filterSlot}
       </div>
-
-      <fieldset className="contents" disabled={props.filterDisabled ?? props.disabled}>
-        <div className="flex flex-col gap-2">
-          <details className="group rounded-surface border border-border bg-surface shadow-surface">
-            <summary
-              ref={summaryRef}
-              className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 rounded-surface px-3 font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden"
-            >
-              <span className="flex items-center gap-2">
-                <FiFilter aria-hidden="true" className="shrink-0 text-accent-primary" />
-                {t("cardList.filters.title")}
-              </span>
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="min-w-0 truncate text-caption font-medium text-ink-muted">
-                  {filterLabel(filter, t)}
-                </span>
-                <FiChevronDown
-                  aria-hidden="true"
-                  className="shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                  size={16}
+      {filter.selectedTags.length > 0 && (
+        <fieldset className="min-w-0" disabled={props.filterDisabled ?? props.disabled}>
+          <ul
+            aria-label={t("cardList.filters.selectedTags")}
+            className="flex max-h-48 min-w-0 max-w-full list-none flex-wrap gap-2 overflow-y-auto px-1"
+          >
+            {filter.selectedTags.map((tag) => (
+              <li key={tag} className="max-w-full">
+                <RemovableTag
+                  ref={(element) => {
+                    if (element) {
+                      tagRefs.current.set(tag, element);
+                    } else {
+                      tagRefs.current.delete(tag);
+                    }
+                  }}
+                  label={tag}
+                  onRemove={handleRemoveTag}
                 />
-              </span>
-            </summary>
-            <div className="border-t border-border p-3">{props.filterSlot}</div>
-          </details>
-          {filter.selectedTags.length > 0 && (
-            <ul
-              aria-label={t("cardList.filters.selectedTags")}
-              className="flex max-h-48 min-w-0 max-w-full list-none flex-wrap gap-2 overflow-y-auto px-1"
-            >
-              {filter.selectedTags.map((tag) => (
-                <li key={tag} className="max-w-full">
-                  <RemovableTag
-                    ref={(element) => {
-                      if (element) {
-                        tagRefs.current.set(tag, element);
-                      } else {
-                        tagRefs.current.delete(tag);
-                      }
-                    }}
-                    label={tag}
-                    onRemove={handleRemoveTag}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </fieldset>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
 
       {props.cards.length > 0 ? (
         <CardListRows

@@ -121,20 +121,59 @@ test("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-CARD-LIST-18 distinguishes and clears z
   });
 });
 
-test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards beside Sort order under a saved filter", async ({ page }) => {
+test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards under the Deck name with a saved filter", async ({ page }) => {
   const count = page.getByText("2 cards", { exact: true });
-  const sort = page.getByRole("combobox", { name: "Sort order" });
+  const heading = page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true });
   await test.step("Given: a saved shared filter matches two of the Deck's three cards and Deck View is open", () =>
     start(page, "sort-filtered", { page: "deck" }));
   await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
-  await test.step("Then: the count equals the shown cards and sits on the Sort order row", async () => {
+  await test.step("Then: the count equals the shown cards and sits under the Deck name", async () => {
     await expect(page.getByRole("article")).toHaveCount(2);
     await expect(count).toBeVisible();
     const countBox = (await count.boundingBox())!;
-    const sortBox = (await sort.boundingBox())!;
-    const countMiddle = countBox.y + countBox.height / 2;
-    expect(countMiddle).toBeGreaterThan(sortBox.y);
-    expect(countMiddle).toBeLessThan(sortBox.y + sortBox.height);
+    const headingBox = (await heading.boundingBox())!;
+    expect(countBox.y).toBeGreaterThanOrEqual(headingBox.y + headingBox.height);
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-57 keeps sorting, filtering and adding on one row on a phone", async ({ page }) => {
+  const box = async (control: Locator) => (await control.boundingBox())!;
+  const sort = page.getByRole("combobox", { name: "並び順", exact: true });
+  const filter = page.getByRole("button", { name: /^タグ/ });
+  const add = page.getByRole("button", { name: "カードを追加", exact: true });
+  await test.step("Given: the Card List is open on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await start(page);
+  });
+  await test.step("When: the application is shown in Japanese", () => call(page, "changeLanguage", "ja"));
+  await test.step("Then: the three touch-sized controls share a row without overlapping", async () => {
+    await expect(sort).toBeVisible();
+    const [sortBox, filterBox, addBox] = [await box(sort), await box(filter), await box(add)];
+    for (const { y, height } of [sortBox, filterBox, addBox]) {
+      expect(height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(y + height / 2 - (sortBox.y + sortBox.height / 2))).toBeLessThanOrEqual(1);
+    }
+    expect(filterBox.x).toBeGreaterThanOrEqual(sortBox.x + sortBox.width);
+    expect(addBox.x).toBeGreaterThanOrEqual(filterBox.x + filterBox.width);
+    expect(addBox.x + addBox.width).toBeLessThanOrEqual(375);
+  });
+});
+
+test("PLAYWRIGHT-CARD-LIST-58 shows up to two lines of a long front", async ({ page }) => {
+  const row = page.getByRole("article").first();
+  const front = row.getByText(/^Could you walk us through/);
+  await test.step("Given: a Card with a front longer than two lines on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+  });
+  await test.step("When: the Card List opens", () => start(page, "row-long-front"));
+  await test.step("Then: two lines show and the actions stay on screen", async () => {
+    await expect(front).toBeVisible();
+    const lines = await front.evaluate(
+      (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight)
+    );
+    expect(Math.round(lines)).toBe(2);
+    expect(await front.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+    await expect(row.getByRole("button", { name: /^Open actions for/ })).toBeInViewport({ ratio: 1 });
   });
 });
 
@@ -306,7 +345,7 @@ test("PLAYWRIGHT-CARD-LIST-06 PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 re
   await test.step("When: the final chip is removed", () => page.keyboard.press("Enter"));
   await test.step("Then: Filters owns focus and five rows return", async () => {
     await expect(page.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
-    await expect(filters(page).locator("..")).toBeFocused();
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeFocused();
     await expect(page.getByRole("article")).toHaveCount(5);
   });
 });
@@ -462,6 +501,7 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
   await test.step("When: A is selected", () =>
     page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click());
   await test.step("Then: exactly two rows and one selected chip remain", async () => {
+    await expect(page.getByRole("button", { name: /^Filters/ })).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
     await expect(page.getByRole("button", { name: "Remove A filter" })).toHaveCount(1);
     await expect(page.getByRole("article")).toHaveCount(2);
@@ -714,13 +754,13 @@ test("PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-14 pr
     await page.getByRole("button", { name: "Remove two filter" }).focus();
     await page.keyboard.press("Space");
   });
-  await test.step("Then: two is reported and the filter summary owns focus", async () => {
+  await test.step("Then: two is reported and the Filters button owns focus", async () => {
     expect(await observations(page)).toEqual([
       { name: "remove", value: "one" },
       { name: "remove", value: "two" },
     ]);
     await expect(page.getByRole("button", { name: /Remove .* filter/ })).toHaveCount(0);
-    await expect(page.getByText("No filters", { exact: true }).locator("xpath=ancestor::summary")).toBeFocused();
+    await expect(page.getByRole("button", { name: /^Filters\s*No filters$/ })).toBeFocused();
   });
 });
 
