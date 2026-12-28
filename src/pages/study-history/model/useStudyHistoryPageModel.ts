@@ -8,7 +8,6 @@ import { getStudyHistoryView } from "./queries/getStudyHistoryView";
 import { useStudyHistoryState } from "./useStudyHistoryState";
 import { useStudyHistoryClock } from "./useStudyHistoryClock";
 import { useStudyAnswerHistoryState } from "./useStudyAnswerHistoryState";
-import { useLoadStudyAnswers } from "./actions/useLoadStudyAnswers";
 import { getStudyAnswerHistoryView } from "./queries/getStudyAnswerHistoryView";
 
 export function useStudyHistoryPageModel() {
@@ -20,7 +19,6 @@ export function useStudyHistoryPageModel() {
   const range = getStudyHistoryRange(params, today);
   const history = useStudyHistoryState(uid || null, deckId, range.period);
   const answers = useStudyAnswerHistoryState(uid || null, deckId, range.period, isAnonymous);
-  useLoadStudyAnswers({ request: answers.request, setResult: answers.setResult });
   const answerHistory = getStudyAnswerHistoryView(answers, decks);
   const view = getStudyHistoryView(uid, decks, deckId, history);
   return {
