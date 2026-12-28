@@ -36,7 +36,7 @@ export function useDeckEditPageModel(deck: Deck) {
   const onSubmit = form.handleSubmit(async (values) => {
     // Validation can finish after the originating form was replaced.
     if (!isMounted()) return;
-    const saved = await submitDeckEdit(deck.id, values);
+    const saved = await submitDeckEdit(deck, values);
     if (!(saved && isMounted())) return;
     await guard.allowNavigation({ historyAction: "REPLACE", to: deckListPath }, goToList);
   });

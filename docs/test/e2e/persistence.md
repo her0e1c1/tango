@@ -15,6 +15,7 @@ Check reloads, offline edits and eventual synchronization between independent br
 | PERSISTENCE-02 | batch | 正常系 | [Syncs an offline cached Card edit after reconnecting](#persistence-02) |
 | PERSISTENCE-03 | write | 正常系 | [Reflects a remote Card edit in another open client without reload](#persistence-03) |
 | PERSISTENCE-19 | write | 正常系 | [Keeps another client's Card edit when an open editor saves a different field](#persistence-19) |
+| PERSISTENCE-20 | write | 正常系 | [Keeps another client's display format when an open Deck editor saves only the name](#persistence-20) |
 | PERSISTENCE-04 | batch | 正常系 | [Restores anonymous Deck and Card edits after reload](#persistence-04) |
 | PERSISTENCE-06 | batch | 正常系 | [Syncs one offline answer after leaving study and resumes its next Card in another browser](#persistence-06) |
 | PERSISTENCE-09 | batch | 正常系 | [Receives remote edits and tombstones after reopening](#persistence-09) |
@@ -215,6 +216,27 @@ When:
 Then:
 
 - Both clients keep the other client's front and the card holds both edits
+
+<a id="persistence-20"></a>
+
+### PERSISTENCE-20 Keeps another client's display format when an open Deck editor saves only the name
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`remote-deck-with-cards`](./fixture/remote-deck-with-cards.yaml)
+- Two clients of the same account have the same deck open for editing
+
+When:
+
+- Another client saves a new display format, then the open editor saves only a new name
+
+Then:
+
+- Both clients list the new name and the other client keeps its display format
 
 <a id="persistence-04"></a>
 
