@@ -15,10 +15,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ title, descrip
       aria-labelledby={headingId}
       className="overflow-hidden rounded-surface border border-border bg-surface shadow-surface"
     >
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 bg-surface-muted/60 px-4 py-3">
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-muted text-accent-primary"
+          className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-lg text-accent-primary"
         >
           {icon}
         </span>
@@ -55,7 +55,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
     }`}
   >
     <div className="min-w-0">
-      <label htmlFor={inputId} className="block break-words text-body font-medium text-ink">
+      <label htmlFor={inputId} className="block break-words text-body font-semibold text-ink">
         {label}
       </label>
       <p id={`${inputId}-description`} className="break-words text-caption text-ink-muted">

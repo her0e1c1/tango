@@ -14,9 +14,15 @@ const longUnbrokenCards = fixture.cards.long.map((card, index) =>
   index === 0 ? { ...card, tags: [longUnbrokenTag] } : card
 );
 const cardViewPreview = (dark: boolean) => ({
+  cardId: "code-answer",
   title: "Code answer",
-  content: <BackText text={fixture.code.default} category="python" code dark={dark} />,
+  tags: ["python", "loops", "Review"],
+  studyState: { retrievability: 0.93, dueAt: Date.UTC(2026, 6, 4, 9), isDue: false },
+  children: <BackText text={fixture.code.default} category="python" code dark={dark} />,
+  onEdit: fn(),
   onClose: fn(),
+  position: { current: 2, total: 8, previousId: "previous", nextId: "next" },
+  onShowCard: fn(),
 });
 
 const RemovableSelectedTagsExample: React.FC<{
@@ -104,16 +110,6 @@ export const FilterZero: Story = {
       onClearFilters: fn(),
     },
     filter: { selectedTags: ["react"] },
-  },
-};
-
-export const IntervalZero: Story = {
-  args: {
-    cards: [],
-    empty: {
-      reason: "interval-zero",
-    },
-    filter: { selectedTags: [] },
   },
 };
 

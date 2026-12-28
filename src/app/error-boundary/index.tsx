@@ -6,6 +6,7 @@ import { getRecoveryMessages } from "../i18n/resources";
 
 import { clearLocalDataAndReload, isLocalDataResetRequested } from "./clear-local-data";
 
+import { isBackgroundWriteError } from "@/shared/api";
 import { RouteFeedback, type RouteFeedbackProps } from "@/shared/ui/route-feedback";
 
 interface AppErrorBoundaryProps {
@@ -86,6 +87,12 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   };
 
   private readonly handleWindowError = (event: ErrorEvent) => {
+    // Locally accepted writes report delayed server diagnostics without invalidating the running application.
+    if (event instanceof ErrorEvent && isBackgroundWriteError(event.error)) {
+      event.preventDefault();
+      console.warn("A background write failed after local acceptance", event.error);
+      return;
+    }
     // Resource load events are not runtime exceptions.
     if (event instanceof ErrorEvent) this.showFailure(event.error ?? event.message);
   };

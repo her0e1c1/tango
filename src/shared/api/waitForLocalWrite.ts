@@ -1,4 +1,5 @@
 import { type DocumentReference, getDocFromCache } from "firebase/firestore";
+import { reportBackgroundWriteError } from "./backgroundWriteError";
 
 /**
  * Anonymous writes stay queued while the network is disabled, so their promise does not settle.
@@ -10,5 +11,5 @@ export async function waitForLocalWrite(write: Promise<void>, reference: Documen
   // The read only orders this wait after the write; it fails for a document that is not cached.
   await Promise.race([write, getDocFromCache(reference).catch(() => undefined)]);
   // Later failures have no waiting caller. Reporting earlier ones too would replace the caller's own error handling.
-  void write.catch(globalThis.reportError);
+  void write.catch(reportBackgroundWriteError);
 }

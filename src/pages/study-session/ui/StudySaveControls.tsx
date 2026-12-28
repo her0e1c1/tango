@@ -22,7 +22,7 @@ export function StudySaveControls({ pending, showSkip = true, onShowAnswer, onSk
         <button
           type="button"
           onClick={onShowAnswer}
-          className="inline-flex min-h-touch min-w-touch items-center justify-center gap-1.5 rounded-control border border-control-edge px-4 text-caption font-bold text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus short-screen:max-[699px]:px-0"
+          className="inline-flex min-h-touch min-w-touch items-center justify-center gap-1.5 rounded-control border border-accent-primary bg-accent-primary px-4 text-caption font-bold text-ink-inverse shadow-surface hover:bg-accent-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus short-screen:max-[699px]:px-0"
         >
           <MdFlip aria-hidden="true" className="text-lg" />
           {/* Short screens keep every control in one row. Below 700px wide the label no longer fits that row, so it

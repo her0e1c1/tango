@@ -21,7 +21,7 @@ vi.mock("@/shared/firebase", async () => ({
 
 describe("Query realtime subscriptions", () => {
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The client has no Cards or Decks in memory.
     cardStore.setState({ cardsById: {} });
     deckStore.setState({ remoteDecks: [] });
   });
@@ -30,8 +30,10 @@ describe("Query realtime subscriptions", () => {
     await Promise.all(getApps().map(deleteApp));
   });
 
+  // @document integration/firestore/subscriptions Subscriptions Firestore Integration | Check the initial delivery of decks and cards and the effect of subsequent changes and cancellation. [snapshot](./snapshot.md) [FIRESTORE-SNAPSHOT-09](./snapshot.md#firestore-snapshot-09) [PLAYWRIGHT-CARD-LIST-42](../playwright/card-list.md#playwright-card-list-42) [DECK-MANAGEMENT-01](../../e2e/deck-management.md#deck-management-01) [AGENTS](./AGENTS.md#共通前提) [incremental-sync](./incremental-sync.md)
+  // @case FIRESTORE-SUBSCRIPTIONS-01 subscriptions 1 read normal
   it("[FIRESTORE-SUBSCRIPTIONS-01] loads Card content from the initial snapshot", async () => {
-    // Given: Prepare `uid`, `deck`, `card` and any shared test state below.
+    // Given: An owned card exists.
     const uid = "uid";
     const deck = createDeckFixture({ id: crypto.randomUUID(), uid, name: "Fetched Deck" });
     const card = createCard({
@@ -48,7 +50,7 @@ describe("Query realtime subscriptions", () => {
     // When: Subscribe to the prepared owner's Card content.
     const stopCards = subscribeCards(uid, onError);
     try {
-      // Then: Verify the expected result in the assertions below.
+      // Then: The initial result contains the saved card text.
       await vi.waitFor(() => {
         expect(Object.values(cardStore.getState().cardsById)).toContainEqual(
           expect.objectContaining({ id: card.id, frontText: "Fetched Card" })
@@ -60,26 +62,31 @@ describe("Query realtime subscriptions", () => {
     }
   });
 
+  // @case FIRESTORE-SUBSCRIPTIONS-02 subscriptions 2 batch normal
+  // | Initial state | Change | Visible result |
+  // | --- | --- | --- |
+  // | Empty | Create a deck and card | Both IDs appear |
+  // | Both received | Rename the deck and change the card front | Both show Updated |
+  // | Both received | Logically delete both | Both IDs disappear |
   it("[FIRESTORE-SUBSCRIPTIONS-02] delivers initial, update, and delete snapshots without a cursor", async () => {
-    // Given: Prepare `uid`, `errors`, `stopDecks` and any shared test state below.
+    // Given: The owner subscribes to decks and cards.
     const uid = "uid";
     const errors: Error[] = [];
     const stopDecks = subscribeDecks(uid, (error) => errors.push(error));
     const stopCards = subscribeCards(uid, (error) => errors.push(error));
 
     try {
-      // Given: Prepare `deck`, `card` and any shared test state below.
       const deck = createDeckFixture({ id: crypto.randomUUID(), uid });
       const card = createCard({ id: crypto.randomUUID(), deckId: deck.id, uid });
-      // When: Exercise `createDeck` with the prepared inputs.
+      // When: Create the owned Deck.
       await createDeck(uid, createRemoteDeckInput({ id: deck.id, name: deck.name }));
-      // Then: Verify the expected result in the assertions below.
+      // Then: The Deck subscription receives the created Deck.
       await vi.waitFor(() => {
         expect(deckStore.getState().remoteDecks).toContainEqual(expect.objectContaining({ id: deck.id }));
       });
-      // When: Exercise `createCardCommand` with the prepared inputs.
+      // When: Create the Card in the received Deck.
       await createCardCommand(uid, card);
-      // Then: Verify the expected result in the assertions below.
+      // Then: The Card subscription receives the created Card.
       await vi.waitFor(() => {
         expect(Object.values(cardStore.getState().cardsById)).toContainEqual(expect.objectContaining({ id: card.id }));
       });
@@ -87,7 +94,7 @@ describe("Query realtime subscriptions", () => {
       // When: Edit both the Deck name and Card front text to Updated.
       await editDeck(uid, { ...deck, name: "Updated" });
       await editCard(uid, { ...card, frontText: "Updated" });
-      // Then: Verify the expected result in the assertions below.
+      // Then: Both subscriptions deliver the Updated display values.
       await vi.waitFor(() => {
         expect(deckStore.getState().remoteDecks).toContainEqual(
           expect.objectContaining({ id: deck.id, name: "Updated" })
@@ -100,7 +107,7 @@ describe("Query realtime subscriptions", () => {
       // When: Logically delete both the Card and its Deck.
       await deleteCard(uid, card.id);
       await deleteDeck(uid, deck.id);
-      // Then: Verify the expected result in the assertions below.
+      // Then: Both deleted identities disappear without subscription errors.
       await vi.waitFor(() => {
         expect(deckStore.getState().remoteDecks.find((candidate) => candidate.id === deck.id)).toBeUndefined();
         expect(
@@ -114,8 +121,9 @@ describe("Query realtime subscriptions", () => {
     }
   });
 
+  // @case FIRESTORE-SUBSCRIPTIONS-03 subscriptions 3 read normal
   it("[FIRESTORE-SUBSCRIPTIONS-03] stops changing stores after unsubscribe", async () => {
-    // Given: Prepare `uid`, `errors`, `stopDecks` and any shared test state below.
+    // Given: A subscription has delivered initial data.
     const uid = "uid";
     const errors: Error[] = [];
     const stopDecks = subscribeDecks(uid, (error) => errors.push(error));

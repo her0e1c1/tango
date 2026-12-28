@@ -1,0 +1,169 @@
+.preview {
+  min-height: 100dvh;
+  color: var(--calm-color-ink);
+  background: var(--calm-color-canvas);
+  font-size: 14px;
+  accent-color: var(--calm-color-accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.preview header {
+  padding: 16px 20px;
+  background: var(--calm-color-surface);
+  border-bottom: 1px solid var(--calm-color-border);
+}
+
+.preview h1 {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.preview p,
+.frame span {
+  color: var(--calm-color-ink-muted);
+  font-size: 13px;
+}
+
+.controls,
+.toolbar,
+.slider,
+.frame figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.controls {
+  margin-bottom: 10px;
+}
+
+.preview label,
+.preview button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 500;
+}
+
+.preview select,
+.toolbar button {
+  min-height: 36px;
+  max-width: 100%;
+  border: 1px solid var(--calm-color-control-edge);
+  border-radius: 8px;
+  background: var(--calm-color-surface);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.preview select {
+  appearance: auto;
+  min-width: 0;
+}
+
+.toolbar button:hover {
+  background: var(--calm-color-surface-muted);
+}
+
+.preview button[aria-pressed="true"] {
+  color: var(--calm-color-ink-inverse);
+  background: var(--calm-color-accent-primary);
+  border-color: var(--calm-color-accent-primary);
+}
+
+.toolbar {
+  padding: 16px 20px 0;
+}
+
+.modes {
+  display: flex;
+}
+
+.modes button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.modes button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.slider {
+  margin: 16px 20px 0;
+}
+
+.slider input {
+  min-width: 6rem;
+  flex: 1;
+}
+
+.slider span {
+  min-width: 4rem;
+  text-align: right;
+}
+
+.comparison,
+.single {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+
+@media (min-width: 600px) {
+  .comparison {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .comparison {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.frame {
+  width: 100%;
+  justify-self: center;
+}
+
+.frame figcaption {
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.frame button {
+  color: var(--calm-color-accent-primary);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.frame button:hover {
+  text-decoration: underline;
+}
+
+.frame span + span {
+  flex-basis: 100%;
+}
+
+.frame .warning {
+  color: var(--calm-color-danger);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.viewport {
+  overflow: hidden;
+  outline: 1px solid var(--calm-color-border);
+  box-shadow: var(--calm-shadow-surface);
+}
+
+.viewport iframe {
+  display: block;
+  border: 0;
+  max-width: none;
+  transform-origin: top left;
+}

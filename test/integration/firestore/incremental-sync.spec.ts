@@ -148,7 +148,7 @@ describe("Firestore synchronization contracts", () => {
     });
   });
   beforeEach(async () => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: Two independent clients have access to the same account.
     await environment.clearFirestore();
     uid = crypto.randomUUID();
     connection.user = { uid, isAnonymous: false };
@@ -171,11 +171,12 @@ describe("Firestore synchronization contracts", () => {
   });
   afterAll(async () => environment.cleanup());
 
+  // @document integration/firestore/incremental-sync Incremental Sync Firestore Integration | Check that successive updates and resumed subscriptions retain every unaffected document. [AGENTS](./AGENTS.md#共通前提) [persistence](../../e2e/persistence.md) [snapshot](./snapshot.md)
+  // @case FIRESTORE-INCREMENTAL-SYNC-01 incremental-sync 1 read normal
   it("[FIRESTORE-INCREMENTAL-SYNC-01] merges consecutive snapshots without losing unchanged or same-timestamp documents", async () => {
     // Given: Start with empty subscriptions, then load Decks and Cards created in one remote batch.
     await startContent();
     await serverBarrier("deck");
-    // Given: Confirm the initial empty result before creating the same-timestamp documents.
     expect(getDecks()).toEqual([]);
     expect(getCards()).toEqual([]);
     const batch = writeBatch(remote);
@@ -183,27 +184,28 @@ describe("Firestore synchronization contracts", () => {
     for (const id of ["a", "b"]) batch.set(doc(remote, "card", id), cardData(id));
     await batch.commit();
     const boundary = (await getDoc(doc(remote, "card", "a"))).data()?.updatedAt as Timestamp;
-    // Given: Confirm the shared update timestamp and receipt of both Decks and Cards.
     expect(boundary).toEqual((await getDoc(doc(remote, "card", "b"))).data()?.updatedAt);
     await vi.waitFor(() => {
       expect(getCards()).toHaveLength(2);
       expect(getDecks()).toHaveLength(2);
     });
     await serverBarrier("card");
-    // When: Exercise `updateDoc` with the prepared inputs.
+    // When: Remotely edit Card A after receiving the same-timestamp batch.
     await updateDoc(doc(remote, "card", "a"), { frontText: "first edit", updatedAt: serverTimestamp() });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Card A receives its first edit.
     await vi.waitFor(() => expect(getCards().find(({ id }) => id === "a")?.frontText).toBe("first edit"));
     await serverBarrier("card");
-    // When: Exercise `updateDoc` with the prepared inputs.
+    // When: Remotely edit Card B in the next snapshot.
     await updateDoc(doc(remote, "card", "b"), { frontText: "second edit", updatedAt: serverTimestamp() });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Both Card identities and A's preceding edit survive B's update.
     await vi.waitFor(() => expect(getCards().find(({ id }) => id === "b")?.frontText).toBe("second edit"));
     expect(getCards().find(({ id }) => id === "a")?.frontText).toBe("first edit");
     await serverBarrier("card");
     expect(getCards().map(({ id }) => id)).toEqual(["a", "b"]);
   });
 
+  // @case FIRESTORE-INCREMENTAL-SYNC-02 incremental-sync 2 batch normal
+  // @title Hides remotely deleted Cards or their parent Deck while preserving unrelated Cards
   it.each(["card", "deck"])("[FIRESTORE-INCREMENTAL-SYNC-02] applies a remote %s tombstone", async (kind) => {
     // Given: Save two Decks with one Card each and receive both Cards before deleting either row's target.
     await setDoc(doc(remote, "deck", "deck"), deckData("deck"));
@@ -211,25 +213,24 @@ describe("Firestore synchronization contracts", () => {
     await setDoc(doc(remote, "card", "a"), cardData("a"));
     await setDoc(doc(remote, "card", "other"), cardData("other", "other"));
     await startContent();
-    // Given: Wait for the initial Cards to reach the receiving client.
     await vi.waitFor(() => expect(getCards()).toHaveLength(2));
     await serverBarrier("card");
-    // When: Exercise `updateDoc` with the prepared inputs.
+    // When: Delete a card or its parent on another client.
     await updateDoc(doc(remote, kind, kind === "deck" ? "deck" : "a"), {
       deletedAt: 1000,
       updatedAt: serverTimestamp(),
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Deleted content disappears while unrelated data remains.
     await vi.waitFor(() => expect(getCards().map(({ id }) => id)).toEqual(["other"]));
     expect((await getDoc(doc(remote, kind, kind === "deck" ? "deck" : "a"))).data()?.deletedAt).toBe(1000);
   });
 
+  // @case FIRESTORE-INCREMENTAL-SYNC-03 incremental-sync 3 read normal
   it("[FIRESTORE-INCREMENTAL-SYNC-03] receives stopped changes when subscribing again", async () => {
     // Given: Receive Cards A, B and unchanged before stopping their subscription.
     await setDoc(doc(remote, "deck", "deck"), deckData("deck"));
     for (const id of ["a", "b", "unchanged"]) await setDoc(doc(remote, "card", id), cardData(id));
     await startContent();
-    // Given: Confirm all three initial Cards are loaded.
     await vi.waitFor(() => expect(getCards()).toHaveLength(3));
     // When: Stop, edit A, tombstone B and add C remotely, then subscribe again.
     stopContent();
@@ -239,7 +240,7 @@ describe("Firestore synchronization contracts", () => {
     batch.set(doc(remote, "card", "c"), cardData("c"));
     await batch.commit();
     await startContent();
-    // Then: Verify the expected result in the assertions below.
+    // Then: Current cards are delivered without duplicates or lost edits.
     await vi.waitFor(() => {
       expect(getCards().map(({ id }) => id)).toEqual(["a", "c", "unchanged"]);
       expect(getCards().find(({ id }) => id === "a")?.frontText).toBe("changed");
@@ -247,27 +248,29 @@ describe("Firestore synchronization contracts", () => {
     expect(errors).toEqual([]);
   });
 
+  // @document integration/firestore/snapshot Snapshot Firestore Integration | Check initial and changed Card and Deck results, including validation, recovery, authorization and cancellation. [AGENTS](./AGENTS.md#共通前提) [subscriptions](./subscriptions.md) [card-fsrs](./card-fsrs.md) [study-session](./study-session.md) [study-history](./study-history.md)
+  // @case FIRESTORE-SNAPSHOT-12 snapshot 12 batch error
+  // @title Rolls back rejected offline Deck edits despite client clock offsets
   it.each([-31_536_000_000, 31_536_000_000])(
     "[FIRESTORE-SNAPSHOT-12] rolls back pending edits with clock offset %s",
     async (offset) => {
-      // Given: Use this case's inputs and any shared test setup.
+      // Given: An active subscription has received confirmed data.
       await setDoc(doc(remote, "deck", "deck"), deckData("deck"));
       await startContent();
-      // Given: Confirm the Deck has synchronized before going offline and shifting the clock.
       await vi.waitFor(() => expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("deck"));
       await serverBarrier("deck");
       await disableNetwork(connection.db);
       const now = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(now + offset);
-      // When: Edit the Deck offline with this row's shifted client clock.
+      // When: Edit the Deck name to pending while offline with the client clock shifted by -31536000000 or +31536000000 milliseconds, in independent cases.
       const rejection = editDeck(uid, { id: "deck", name: "pending" }).catch((error: unknown) => error);
       clock.mockRestore();
-      // Then: Verify the expected result in the assertions below.
+      // Then: The local pending Deck name is visible before server rejection.
       await vi.waitFor(() => expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("pending"));
       // When: Change the remote owner and reconnect so Rules reject the pending edit.
       await seed("deck", "deck", { ...deckData("deck"), uid: "different-owner" });
       await enableNetwork(connection.db);
-      // Then: Verify the expected result in the assertions below.
+      // Then: Rejected changes are rolled back.
       await expect(rejection).resolves.toMatchObject({ code: "permission-denied" });
       await waitForPendingWrites(connection.db);
       await serverBarrier("deck");
@@ -275,32 +278,33 @@ describe("Firestore synchronization contracts", () => {
     }
   );
 
+  // @case FIRESTORE-SNAPSHOT-13 snapshot 13 read error
   it("[FIRESTORE-SNAPSHOT-13] receives the complete repaired snapshot after a validation error", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: An active subscription has received a valid Deck.
     await setDoc(doc(remote, "deck", "deck"), deckData("deck"));
     stops.push(subscribeDecks(uid, onError));
-    // Given: Receive the valid Deck before delivering a batch containing an invalid sibling.
     await vi.waitFor(() => expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("deck"));
     await serverBarrier("deck");
-    // Given: Save the existing Deck's change together with a malformed Deck.
+    // When: Save the existing Deck's change together with a malformed Deck.
     const batch = writeBatch(remote);
     batch.update(doc(remote, "deck", "deck"), { name: "changed", updatedAt: serverTimestamp() });
     batch.set(doc(remote, "deck", "invalid"), { ...deckData("invalid"), name: 42 });
     await batch.commit();
-    // When: Receive the malformed snapshot.
     // Then: Report validation errors and retain the preceding complete valid result.
     await vi.waitFor(() => expect(errors.length).toBeGreaterThan(0));
     expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("deck");
     expect(getDecks().map(({ name }) => name)).toEqual(["deck"]);
     expect(errors.length).toBeGreaterThan(0);
-    // When: Exercise `updateDoc` with the prepared inputs.
+    // When: Repair the invalid document.
     await updateDoc(doc(remote, "deck", "invalid"), { name: "repaired", updatedAt: serverTimestamp() });
-    // Then: Verify the expected result in the assertions below.
+    // Then: All changes in the repaired result are reflected together.
     await vi.waitFor(() => expect(getDecks().map(({ name }) => name)).toEqual(["changed", "repaired"]));
   });
 
+  // @document integration/firestore/study-session Study Session Firestore Integration | Check saved position and order, restart, completion, abandonment and recovery across subscriptions. [PLAYWRIGHT-STUDY-SESSION-START-04](../playwright/study-session-start.md#playwright-study-session-start-04) [STUDY-SESSION-03](../../e2e/study-session.md#study-session-03) [STUDY-SESSION-05](../../e2e/study-session.md#study-session-05) [PERSISTENCE-02](../../e2e/persistence.md#persistence-02) [AGENTS](./AGENTS.md#共通前提) [rules-study-session](./rules-study-session.md) [study-answer](./study-answer.md)
+  // @case FIRESTORE-STUDY-SESSION-17 study-session 17 read normal
   it("[FIRESTORE-STUDY-SESSION-17] shares ended sessions with history while preserving event times", async () => {
-    // Given: Prepare `started`, `completed`, `input` and any shared test state below.
+    // Given: Started and completed history subscriptions observe the owner's Deck.
     let started: StudyHistoryRecord[] = [];
     let completed: StudyHistoryRecord[] = [];
     const input = { uid, period: { start: 0, end: 3000 }, deckId: "deck" };
@@ -322,9 +326,9 @@ describe("Firestore synchronization contracts", () => {
       )
     );
     stops.push(subscribeStudySessions(uid, onError));
-    // When: Exercise `startStudy` with the prepared inputs.
+    // When: Start a study session at time 1000.
     await startStudy({ uid, deckId: "deck", cardOrderIds: ["a", "b"], now: 1000 });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Started history contains the session and its active position uses time 1000.
     await vi.waitFor(() => {
       expect(started).toHaveLength(1);
       expect(getStudySession("deck")?.lastStudiedAt).toBe(1000);
@@ -336,7 +340,7 @@ describe("Firestore synchronization contracts", () => {
     const session = getStudySession("deck");
     if (!session) throw new Error("Missing session");
     await writeStudySessionPosition({ ...session, lastStudiedAt: 2000 }, 2);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Completion removes the active session and preserves event time 2000 without exposing foreign history.
     await vi.waitFor(() => {
       expect(completed).toHaveLength(1);
       expect(getStudySession("deck")).toBeUndefined();
@@ -350,10 +354,13 @@ describe("Firestore synchronization contracts", () => {
     expect(errors).toEqual([]);
   });
 
+  // @document integration/firestore/study-history Study History Firestore Integration | Check bounded history queries, live updates, period and deck filters and offline results. [STUDY-SESSION-09](../../e2e/study-session.md#study-session-09) [STUDY-SESSION-12](../../e2e/study-session.md#study-session-12) [AGENTS](./AGENTS.md#共通前提) [incremental-sync](./incremental-sync.md)
+  // @case FIRESTORE-STUDY-HISTORY-05 study-history 5 read normal
+  // @title Maintains bounded live answer history independently for each Deck and period
   it.each([2, 1000])(
     "[FIRESTORE-STUDY-HISTORY-05] merges more than %s new answers and keeps history scopes independent",
     async (maximum) => {
-      // Given: Save one answer and synchronize independent Deck, all-Deck and past-period scopes.
+      // Given: Independent history limits are 2 and 1000 records. Save one answer and synchronize the selected-Deck, all-Deck, and past-period history scopes.
       await setDoc(doc(remote, "studyAnswer", "initial"), answerData(3000));
       const initial = history(maximum);
       const allDecks = history(maximum, null);
@@ -361,7 +368,7 @@ describe("Firestore synchronization contracts", () => {
       await serverHistory(initial, 1);
       await serverHistory(allDecks, 1);
       await serverHistory(past, 0);
-      // When: Add more answers than this row's limit, including backdated and other-Deck answers.
+      // When: Add limit + 3 same-time answers, one backdated answer at 1000 milliseconds, and an answer for another Deck at 5000 milliseconds.
       for (let offset = 0; offset < maximum + 3; offset += 400) {
         const batch = writeBatch(remote);
         for (let index = offset; index < Math.min(offset + 400, maximum + 3); index += 1)
@@ -373,7 +380,7 @@ describe("Firestore synchronization contracts", () => {
       await serverHistory(initial, maximum);
       await serverHistory(allDecks, maximum);
       await serverHistory(past, 1);
-      // Then: Verify the expected result in the assertions below.
+      // Then: Each scope keeps its newest matching records and reports whether older matches were truncated.
       await vi.waitFor(() =>
         expect(initial.get()?.records[0]?.id).toBe(`answer-${String(maximum + 2).padStart(4, "0")}`)
       );
@@ -382,14 +389,14 @@ describe("Firestore synchronization contracts", () => {
       await vi.waitFor(() => expect(allDecks.get()?.records[0]?.id).toBe("foreign-deck"));
       expect(past.get()?.records.map(({ id }) => id)).toEqual(["backdated"]);
       expect(past.get()?.truncated).toBe(false);
-      // When: Exercise `setDoc` with the prepared inputs.
+      // When: Add another answer in the earlier period.
       await setDoc(doc(remote, "studyAnswer", "older-live"), answerData(500));
       await serverHistory(past, 2);
-      // Then: Verify the expected result in the assertions below.
+      // Then: The earlier-period update leaves the current bounded history unchanged.
       expect(initial.get()?.records.at(-1)?.id).toBe("answer-0003");
-      // When: Exercise `setDoc` with the prepared inputs.
+      // When: Add the newest answer in the current period.
       await setDoc(doc(remote, "studyAnswer", "newest-live"), answerData(6000));
-      // Then: Verify the expected result in the assertions below.
+      // Then: Each scope keeps its newest matching records and reports whether older matches were truncated.
       await vi.waitFor(() => expect(initial.get()?.records[0]?.id).toBe("newest-live"));
       expect(initial.get()?.records).toHaveLength(maximum);
       expect(initial.get()?.records.at(-1)?.id).toBe("answer-0004");
@@ -398,14 +405,16 @@ describe("Firestore synchronization contracts", () => {
     30_000
   );
 
+  // @case FIRESTORE-STUDY-HISTORY-06 study-history 6 read normal
+  // @title Delivers answers arriving during initial history subscription without loss or duplication
   it.each([false, true])(
     "[FIRESTORE-STUDY-HISTORY-06] receives answers arriving when the listener starts (existing=%s)",
     async (existing) => {
-      // Given: Prepare `current`, `added` and any shared test state below.
+      // Given: Independent history subscriptions start with no saved answers or one initial answer at 3000 milliseconds. Both receive another answer at 2000 milliseconds during subscription.
       if (existing) await setDoc(doc(remote, "studyAnswer", "initial"), answerData(3000));
       let current: StudyAnswerHistory | undefined;
       let added: Promise<void> | undefined;
-      // When: Exercise `subscribeStudyAnswerHistory` with the prepared inputs.
+      // When: Start the listener with or without existing answers.
       stops.push(
         subscribeStudyAnswerHistory(
           { uid, from: 0, to: 10_000, deckId: "deck", limit: 1000 },
@@ -416,7 +425,7 @@ describe("Firestore synchronization contracts", () => {
           onError
         )
       );
-      // Then: Verify the expected result in the assertions below.
+      // Then: No incoming answer is lost or duplicated.
       await vi.waitFor(
         () => {
           expect(errors).toEqual([]);
@@ -453,16 +462,16 @@ describe("Firestore synchronization contracts", () => {
     }[kind];
     const reference = doc(remote, kind, "new");
     for (const updatedAt of [1000, Timestamp.fromMillis(1000), undefined]) {
-      // Given: Prepare `invalid` and any shared test state below.
+      // Given: The write uses a number, a fixed timestamp or no update time.
       const invalid = Object.fromEntries(
         Object.entries({ ...data, updatedAt }).filter(([, value]) => value !== undefined)
       );
-      // When: Evaluate `setDoc` as part of the following checks.
-      // Then: Verify the expected result in the assertions below.
+      // When: Create the document with the supplied update time.
+      // Then: Rules reject each untrusted update time.
       await assertFails(setDoc(reference, invalid));
     }
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Create the document with a server timestamp.
+    // Then: Rules allow the server-timed write.
     await assertSucceeds(setDoc(reference, data));
     if (kind !== "studyAnswer") {
       const fields = { deck: { name: "edited" }, card: { fsrs: {} }, studySession: { currentIndex: 1 } }[kind];
@@ -476,41 +485,51 @@ describe("Firestore synchronization contracts", () => {
     }
   }
 
+  // @document integration/firestore/rules-deck Rules Deck Firestore Integration | Check deck ownership, visibility, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @case FIRESTORE-RULES-DECK-27 rules-deck 27 write error
   it("[FIRESTORE-RULES-DECK-27] requires server update times for deck writes", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: An owner write requires a trusted update time.
     // When: Attempt the timestamp variants through the shared write helper.
     await expectServerUpdateTime("deck");
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "deck", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
+  // @document integration/firestore/rules-card Rules Card Firestore Integration | Check card ownership, public visibility, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @case FIRESTORE-RULES-CARD-27 rules-card 27 write error
   it("[FIRESTORE-RULES-CARD-27] requires server update times for card writes", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: An owner write requires a trusted update time.
     // When: Attempt the timestamp variants through the shared write helper.
     await expectServerUpdateTime("card");
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "card", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
+  // @document integration/firestore/rules-study-session Rules Study Session Firestore Integration | Check read and write access to private sessions and restrictions on changing ownership. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @case FIRESTORE-RULES-STUDY-SESSION-04 rules-study-session 4 write error
   it("[FIRESTORE-RULES-STUDY-SESSION-04] requires server update times for studySession writes", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: An owner write requires a trusted update time.
     // When: Attempt the timestamp variants through the shared write helper.
     await expectServerUpdateTime("studySession");
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "studySession", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
+  // @document integration/firestore/rules-study-answer Rules Study Answer Firestore Integration | Check authorization and immutability of private answer history. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @case FIRESTORE-RULES-STUDY-ANSWER-05 rules-study-answer 5 write error
   it("[FIRESTORE-RULES-STUDY-ANSWER-05] requires server update times for studyAnswer writes", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: An owner write requires a trusted update time.
     // When: Attempt the timestamp variants through the shared write helper.
     await expectServerUpdateTime("studyAnswer");
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "studyAnswer", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
+  // @case FIRESTORE-DECK-07 deck 7 write normal
   it("[FIRESTORE-DECK-07] reads and edits a legacy Deck without exposing or changing isPublic", async () => {
     // Given: A Deck saved before visibility was removed still stores isPublic: true.
     await seed("deck", "deck", { ...deckData("deck"), isPublic: true });
+    // When: Subscribe to the owner's Decks.
     await startContent();
     await vi.waitFor(() => expect(getDecks().map(({ id }) => id)).toEqual(["deck"]));
     // Then: The application Deck carries no visibility field.

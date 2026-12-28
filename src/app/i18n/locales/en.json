@@ -16,7 +16,10 @@
     "due": "Review due",
     "atDue": "Estimated recall at next review",
     "target": "Target retention",
-    "targetHelp": "Dashed guide; the saved review time can differ from its intersection with the curve."
+    "targetHelp": "Dashed guide; the saved review time can differ from its intersection with the curve.",
+    "range": "Chart range",
+    "shortRange": "Short term",
+    "longRange": "Long term"
   },
   "validation": {
     "required": {
@@ -77,12 +80,20 @@
   },
   "account": {
     "title": "Account",
+    "anonymousData": {
+      "title": "Your data is only in this browser",
+      "risk": "It is not synced. If you clear your browser data, you may not be able to get it back.",
+      "afterSignIn": "If you sign in with Google",
+      "newAccount": "An account new to Tango",
+      "newAccountResult": "Keeps and syncs your current data",
+      "usedAccount": "An account already used with Tango",
+      "usedAccountResult": "Does not bring your current data"
+    },
     "profile": {
       "title": "Profile",
       "description": "Identity and Google sign-in",
       "signOut": "Sign out",
       "signInWithGoogle": "Sign in with Google",
-      "anonymousDataHelp": "Anonymous data is stored only on this browser and is not synced. Registering a new account keeps your UID and syncs this data. Signing in to an existing account does not transfer anonymous data. Clearing browser data or losing the anonymous sign-in can make it unavailable.",
       "status": "Status",
       "signedInWithGoogle": "Signed in with Google",
       "anonymous": "Anonymous account",
@@ -122,8 +133,6 @@
     "anonymousHelp": "Saved only in this browser. Clearing browser data can erase it.",
     "anonymousLink": "Keep it with an account",
     "cacheHelp": "Showing records available on this device. Cloud history may be incomplete while offline.",
-    "started": "Sessions started",
-    "completed": "Sessions completed",
     "startedShort": "Started",
     "completedShort": "Completed",
     "period": "Period",
@@ -219,7 +228,8 @@
       "download": "Download",
       "edit": "Edit",
       "delete": "Delete"
-    }
+    },
+    "countsSettingsNote": "Maximum cards and shuffle do not change these counts."
   },
   "deckView": {
     "title": "View",
@@ -367,17 +377,17 @@
     "count_one": "{{count}} card",
     "count_other": "{{count}} cards",
     "add": "Add card",
+    "addShort": "Add",
     "empty": {
       "noCardsTitle": "No cards yet",
       "noCardsDescription": "Add cards to start studying this deck.",
       "filterZeroTitle": "No cards match the active filters",
       "filterZeroDescription": "Adjust or clear your filters to view cards in this deck.",
-      "clearFilters": "Clear filters",
-      "intervalZeroTitle": "No cards due for review",
-      "intervalZeroDescription": "All matching cards are scheduled for future review."
+      "clearFilters": "Clear filters"
     },
+    "showFront": "Show front",
+    "showBack": "Show back",
     "closeCard": "Close card",
-    "answer": "Answer",
     "sort": {
       "label": "Sort order",
       "standard": "Standard",
@@ -435,12 +445,10 @@
   },
   "studyStart": {
     "eyebrow": "Study setup",
-    "description": "Choose what to review, then begin a focused session.",
     "filtersAria": "Study filters",
-    "session": "Session",
+    "session": "This session",
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
-    "sessionSuffix": " in this session",
     "sessionCardCount_one": "{{count}} card in this session",
     "sessionCardCount_other": "{{count}} cards in this session",
     "matchingCards_one": "{{count}} card matches your filters.",

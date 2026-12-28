@@ -84,6 +84,8 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
       </MemoryRouter>
     );
 
+  const openTags = () => userEvent.click(screen.getByText("Tags", { selector: "summary *" }));
+
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     clearStudySessions();
@@ -110,7 +112,13 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
 
+    // When: Press Enter on the control that opens the tags.
+    fireEvent.keyDown(screen.getByText("Tags", { selector: "summary *" }), { key: "Enter" });
+    // Then: The session does not start.
+    expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
+
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
+    await openTags();
     fireEvent.keyDown(screen.getByRole("checkbox", { name: "tag" }), { key: "Enter" });
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
@@ -132,6 +140,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     renderPage();
 
     expect(screen.getByRole("button", { name: "Start 2 cards" })).toBeVisible();
+    await openTags();
     const tag = screen.getByRole("checkbox", { name: "tag" });
 
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
@@ -155,6 +164,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     // Given: Use this case's inputs and any shared test setup.
     mocks.tags = Array.from({ length: 12 }, (_, index) => `tag-${index + 1}`);
     renderPage();
+    await openTags();
 
     expect(screen.queryByRole("checkbox", { name: "tag-12" })).not.toBeInTheDocument();
     // When: Exercise `userEvent.click` with the prepared inputs.
@@ -188,6 +198,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     });
     onTestFinished(() => finishStart("pending-session"));
     renderPage();
+    await openTags();
 
     // When: Start the session.
     await userEvent.click(screen.getByRole("button", { name: "Start 1 card" }));

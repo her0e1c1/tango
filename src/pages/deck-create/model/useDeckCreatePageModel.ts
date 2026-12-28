@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
-import { CATEGORY, type DeckId, useDeck } from "@/entities/deck";
+import { CATEGORY, useDeck } from "@/entities/deck";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
 import { routes, useNavigationGuard } from "@/shared/router";
-import { showToast } from "@/shared/ui/toast";
 
-import { submitDeckCreation } from "./actions/submitDeckCreation";
+import { completeDeckCreation } from "./actions/completeDeckCreation";
+import { type SubmittedDeck, submitDeckCreation } from "./actions/submitDeckCreation";
 import { deckCreatePageStore } from "./store";
 import { useDeckCreateFormState } from "./useDeckCreateFormState";
 
@@ -15,7 +15,7 @@ export function useDeckCreatePageModel() {
   const navigate = useNavigate();
   const form = useDeckCreateFormState();
   const pending = useStore(deckCreatePageStore, (state) => state.mutationId !== undefined);
-  const [target, setTarget] = useState<{ deckId: DeckId; name: string; mutationId: symbol } | undefined>(undefined);
+  const [target, setTarget] = useState<SubmittedDeck | undefined>(undefined);
   const createdDeck = useDeck(target?.deckId);
   const guard = useNavigationGuard(form.formState.isDirty || pending);
   useResetStoreOnMount(deckCreatePageStore);
@@ -26,9 +26,7 @@ export function useDeckCreatePageModel() {
   });
   useEffect(() => {
     if (target === undefined || createdDeck === undefined) return;
-    if (deckCreatePageStore.getState().mutationId !== target.mutationId) return;
-    deckCreatePageStore.setState({ mutationId: undefined });
-    showToast({ messageKey: "deckForm.toast.created", messageParams: { name: target.name }, tone: "success" });
+    if (!completeDeckCreation(target)) return;
     const to = routes.cardList.to(target.deckId);
     void guard.allowNavigation({ historyAction: "REPLACE", to }, () => navigate(to, { replace: true }));
   }, [createdDeck, guard, navigate, target]);

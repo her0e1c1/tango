@@ -19,10 +19,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Selected: Story = {
-  args: { selected: true },
-};
-
 export const LongLabel: Story = {
   args: { label: "A very long tag label that stays within its container" },
   decorators: [
@@ -39,27 +35,20 @@ export const Removable: Story = {
 };
 
 export const LightAndDark: Story = {
-  render: () => (
+  render: (args) => (
     <div className="grid gap-4">
-      <div className="flex gap-2 bg-canvas p-4 text-ink">
-        <TagLabel label="Default" />
-        <TagLabel selected label="Selected" />
+      <div className="bg-canvas p-4 text-ink">
+        <TagLabel {...args} />
       </div>
-      <div className="dark flex gap-2 bg-canvas p-4 text-ink">
-        <TagLabel label="Default" />
-        <TagLabel selected label="Selected" />
+      <div className="dark bg-canvas p-4 text-ink">
+        <TagLabel {...args} />
       </div>
     </div>
   ),
 };
 
 export const Mobile: Story = {
-  render: (args) => (
-    <div className="grid min-w-0 gap-4">
-      <TagLabel {...args} {...LongLabel.args} />
-      <TagLabel {...args} {...LongLabel.args} selected />
-    </div>
-  ),
+  args: { ...LongLabel.args },
   globals: { theme: "light", viewport: { value: "iphone5", isRotated: false } },
 };
 

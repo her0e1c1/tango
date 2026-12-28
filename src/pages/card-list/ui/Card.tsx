@@ -35,11 +35,12 @@ interface CardRowMenuProps {
 export interface CardProps extends CardActionsProps, CardRowMenuProps {
   className?: string;
   card: CardItem;
+  viewRef?: React.Ref<HTMLButtonElement>;
 }
 
-export const Card: React.FC<CardProps> = (props) => {
+export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
   const { t } = useTranslation();
-  const { id } = props.card;
+  const { id, tags } = props.card;
   const disabled = Boolean(props.disabled);
   /**
    * Wraps an optional action so it receives the current item's identifier when invoked.
@@ -53,7 +54,7 @@ export const Card: React.FC<CardProps> = (props) => {
     <article
       aria-busy={disabled}
       className={cx(
-        "flex min-h-20 items-center gap-2 border-b border-border px-3 py-2 transition-colors duration-fast ease-calm last:border-b-0 sm:gap-3 sm:px-4 dark:border-black",
+        "flex min-h-20 items-center gap-2 border-b border-border px-3 py-2 transition-colors duration-fast ease-calm first:rounded-t-surface last:rounded-b-surface last:border-b-0 sm:gap-3 sm:px-4",
         disabled ? "bg-surface-muted" : "bg-surface",
         !disabled && "hover:bg-surface-muted",
         props.className
@@ -61,6 +62,7 @@ export const Card: React.FC<CardProps> = (props) => {
     >
       <div className="relative flex min-h-touch min-w-0 flex-1 flex-col justify-center rounded-control">
         <button
+          ref={viewRef}
           type="button"
           disabled={disabled}
           aria-label={t("cardList.card.view", { cardText: props.card.frontText })}
@@ -72,16 +74,28 @@ export const Card: React.FC<CardProps> = (props) => {
             props.goToView?.(id);
           }}
         />
-        <span className="w-full truncate px-1 text-body font-semibold text-ink">{props.card.frontText}</span>
-        <div className="mt-1 flex w-full min-w-0 items-center gap-2 text-caption text-ink-muted">
-          {props.card.tags.length > 0 && (
+        <span className="line-clamp-2 w-full break-words px-1 text-body font-semibold text-ink">
+          {props.card.frontText}
+        </span>
+        <div className="@container mt-1 w-full min-w-0 text-caption text-ink-muted">
+          {tags.length > 0 && (
             <fieldset
-              aria-label={t("cardList.card.tags", { tags: props.card.tags.join(", ") })}
-              className="m-0 flex min-w-0 max-w-full gap-1 overflow-hidden border-0 p-0"
+              aria-label={t("cardList.card.tags", { tags: tags.join(", ") })}
+              className="m-0 min-w-0 border-0 p-0"
             >
-              {props.card.tags.map((tag) => (
-                <TagLabel className="shrink-0" key={tag} label={tag} />
-              ))}
+              {tags.length > 1 && <span className="block truncate @min-[10rem]:hidden">{tags.join(", ")}</span>}
+              <div
+                className={cx(
+                  "grid w-fit max-w-full grid-flow-col items-center gap-1",
+                  tags.length > 1 && "@max-[10rem]:hidden"
+                )}
+              >
+                {tags.slice(0, 4).map((tag, index) => (
+                  <TagLabel key={tag} label={tag} className={index >= 2 ? "@max-xs:hidden" : ""} />
+                ))}
+                {tags.length > 2 && <span className="@xs:hidden">+{tags.length - 2}</span>}
+                {tags.length > 4 && <span className="@max-xs:hidden">+{tags.length - 4}</span>}
+              </div>
             </fieldset>
           )}
         </div>

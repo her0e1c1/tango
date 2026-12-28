@@ -1,7 +1,7 @@
 /**
  * @file Verifies the "Logo" contract with automated examples.
  * The examples make the expected behavior concrete with cases such as rendering the brand wordmark
- * or mark and supporting keyboard accessibility when interactive.
+ * and supporting keyboard accessibility when interactive.
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";

@@ -14,42 +14,29 @@ const publicAssetUrl = (filename: string) => `${import.meta.env.BASE_URL}${filen
 
 /**
  * Renders the Logo user interface.
- * Shows the Tango mark or full wordmark and makes it keyboard-accessible when an onClick handler
- * is supplied.
+ * Shows the full Tango wordmark and makes it keyboard-accessible when an onClick handler is
+ * supplied.
  */
-export const Logo: React.FC<{ onClick?: () => void; className?: string; markOnly?: boolean }> = (props) => {
+export const Logo: React.FC<{ onClick?: () => void; className?: string }> = (props) => {
   const clickInteraction = useButtonInteraction<HTMLDivElement>(props.onClick);
   return (
     <div {...clickInteraction} className={cx("inline-flex items-center", props.className)}>
-      {props.markOnly ? (
-        <img
-          src={publicAssetUrl("tango-mark.svg")}
-          alt=""
-          aria-hidden="true"
-          width={32}
-          height={32}
-          className="size-8"
-        />
-      ) : (
-        <>
-          <img
-            src={publicAssetUrl("tango-logo.svg")}
-            alt=""
-            aria-hidden="true"
-            width={108}
-            height={32}
-            className="h-8 w-[108px] dark:hidden"
-          />
-          <img
-            src={publicAssetUrl("tango-logo-dark.svg")}
-            alt=""
-            aria-hidden="true"
-            width={108}
-            height={32}
-            className="hidden h-8 w-[108px] dark:block"
-          />
-        </>
-      )}
+      <img
+        src={publicAssetUrl("tango-logo.svg")}
+        alt=""
+        aria-hidden="true"
+        width={108}
+        height={32}
+        className="h-8 w-[108px] dark:hidden"
+      />
+      <img
+        src={publicAssetUrl("tango-logo-dark.svg")}
+        alt=""
+        aria-hidden="true"
+        width={108}
+        height={32}
+        className="hidden h-8 w-[108px] dark:block"
+      />
       <span className="sr-only">tango</span>
     </div>
   );

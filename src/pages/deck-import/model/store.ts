@@ -15,11 +15,15 @@ type DeckImportSourceState =
 
 export interface DeckImportState {
   status: DeckImportStatus;
+  ownerUid: string | undefined;
+  persistenceConfirmed: boolean;
   source: DeckImportSourceState;
 }
 
 // Pending work and retry identities must survive leaving and re-entering the Page.
 export const deckImportStore = createStore<DeckImportState>()(() => ({
   status: "idle",
+  ownerUid: undefined,
+  persistenceConfirmed: false,
   source: { kind: "empty" },
 }));

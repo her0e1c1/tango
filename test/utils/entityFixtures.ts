@@ -45,7 +45,7 @@ export const replaceRemoteCards = (remoteCards: RemoteCard[]): void => {
 };
 
 export const replaceInvalidCardIds = (invalidCardIds: readonly string[]): void => {
-  cardStore.setState({ invalidCardIds });
+  cardStore.setState({ invalidCards: new Map(invalidCardIds.map((id) => [id, undefined])) });
 };
 
 export const replaceRemoteDecks = (remoteDecks: Deck[]): void => {

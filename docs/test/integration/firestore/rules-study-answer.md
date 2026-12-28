@@ -1,24 +1,22 @@
-# StudyAnswer Firestore Rules 結合テスト仕様書
+# Rules Study Answer Firestore Integration テスト仕様書
 
 ## 目的
 
-実際の `firestore.rules` に対する StudyAnswer entity の許可・拒否を、認証主体と SDK 操作の組み合わせで確認する。
-
-共通前提は [AGENTS.md](./AGENTS.md#security-rules-common-prerequisites) を参照する。
+Check authorization and immutability of private answer history. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-STUDY-ANSWER-01 | batch | 正常系 | [回答作成と Card.fsrs・session 更新を同じ batch で許可する](#firestore-rules-study-answer-01) |
-| FIRESTORE-RULES-STUDY-ANSWER-02 | write | 正常系 | [回答 ID と完了後の回答順序はアプリケーションの責務とする](#firestore-rules-study-answer-02) |
-| FIRESTORE-RULES-STUDY-ANSWER-03 | write | 異常系 | [保存済みの回答履歴は本人でも更新・削除できない](#firestore-rules-study-answer-03) |
-| FIRESTORE-RULES-STUDY-ANSWER-04 | batch | 異常系 | [他ユーザーと同一 UID の匿名認証による回答の読取・batch を拒否する](#firestore-rules-study-answer-04) |
-| FIRESTORE-RULES-STUDY-ANSWER-05 | write | 異常系 | [StudyAnswer の書き込みにサーバー時刻を要求する](#firestore-rules-study-answer-05) |
+| FIRESTORE-RULES-STUDY-ANSWER-01 | batch | 正常系 | [Allow atomic first and final owner answer batches](#firestore-rules-study-answer-01) |
+| FIRESTORE-RULES-STUDY-ANSWER-02 | write | 正常系 | [Allow owner answer creation independently of application sequencing](#firestore-rules-study-answer-02) |
+| FIRESTORE-RULES-STUDY-ANSWER-03 | write | 異常系 | [Deny saved answer updates and physical deletion](#firestore-rules-study-answer-03) |
+| FIRESTORE-RULES-STUDY-ANSWER-04 | batch | 異常系 | [Deny foreign and anonymous answer reads and batches](#firestore-rules-study-answer-04) |
+| FIRESTORE-RULES-STUDY-ANSWER-05 | write | 異常系 | [Requires server update times for studyAnswer writes](#firestore-rules-study-answer-05) |
 
 <a id="firestore-rules-study-answer-01"></a>
 
-### FIRESTORE-RULES-STUDY-ANSWER-01 回答作成と Card.fsrs・session 更新を同じ batch で許可する
+### FIRESTORE-RULES-STUDY-ANSWER-01 Allow atomic first and final owner answer batches
 
 カテゴリ: `batch`
 
@@ -26,23 +24,29 @@
 
 Given:
 
-- 非匿名認証の UID `owner` が、Deck `deck`、Card `first` / `last`、未終了の session `session` を所有する。
-- 回答は同じ UID・Deck・session・Card を参照し、`{ type: "rating", rating: "good" }` と Timestamp の回答日時を持つ。
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The non-anonymous owner will answer both Cards in order.
+- Prepare the current Card answer, FSRS, and session update. The final iteration also supplies completion metadata.
 
 When:
 
-- 最初と最後の Card について、回答作成・Card.fsrs 更新・session の位置更新を1つの SDK batch に入れて commit する。最後の batch には completed と endedAt も含める。
-- 各回答を本人として get する。
+- Commit the first or final Card answer, FSRS, and session changes in one batch.
 
 Then:
 
-- 両方の batch commit と回答の読取が許可される。
+- Rules accept each complete owner batch, including final-session completion.
 
-Rules が常に batch を必須にする契約ではない。単独の回答作成は次のケースで確認する。
+When:
+
+- Read the answer saved by that batch as its owner.
+
+Then:
+
+- Rules allow the owner to read the newly saved answer.
 
 <a id="firestore-rules-study-answer-02"></a>
 
-### FIRESTORE-RULES-STUDY-ANSWER-02 回答 ID と完了後の回答順序はアプリケーションの責務とする
+### FIRESTORE-RULES-STUDY-ANSWER-02 Allow owner answer creation independently of application sequencing
 
 カテゴリ: `write`
 
@@ -50,21 +54,32 @@ Rules が常に batch を必須にする契約ではない。単独の回答作�
 
 Given:
 
-- 本人が同じ Deck に属する Card と session を所有している。
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The owner is still on the first Card.
 
 When:
 
-- 最後の Card に対する回答を単独で作成する。session を completed に更新した後、同じ Card に別の回答 ID でもう一度回答を作成する。
+- Create a standalone answer for the final Card without updating session progress.
 
 Then:
 
-- 単独作成と、session 完了後の別 ID での作成がどちらも許可される。
+- Rules accept the standalone owner answer without enforcing Card order.
 
-一意な回答 ID、回答順序、Card 進捗更新の同時実行を Rules の保証として扱わない。
+Given:
+
+- Mark the session completed before preparing another standalone answer.
+
+When:
+
+- Create another final-Card answer under a different answer ID.
+
+Then:
+
+- Rules accept the additional owner answer after session completion.
 
 <a id="firestore-rules-study-answer-03"></a>
 
-### FIRESTORE-RULES-STUDY-ANSWER-03 保存済みの回答履歴は本人でも更新・削除できない
+### FIRESTORE-RULES-STUDY-ANSWER-03 Deny saved answer updates and physical deletion
 
 カテゴリ: `write`
 
@@ -72,19 +87,28 @@ Then:
 
 Given:
 
-- 本人の rating `good` の回答履歴が存在する。
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- An answer belonging to the non-anonymous owner already exists.
 
 When:
 
-- rating を `again` にする update と、回答の delete を実行する。
+- Change the saved answer rating to again.
 
 Then:
 
-- 更新と削除はどちらも拒否される。
+- Rules reject updates to existing answer history.
+
+When:
+
+- Physically delete the saved answer.
+
+Then:
+
+- Rules reject physical deletion of answer history.
 
 <a id="firestore-rules-study-answer-04"></a>
 
-### FIRESTORE-RULES-STUDY-ANSWER-04 他ユーザーと同一 UID の匿名認証による回答の読取・batch を拒否する
+### FIRESTORE-RULES-STUDY-ANSWER-04 Deny foreign and anonymous answer reads and batches
 
 カテゴリ: `batch`
 
@@ -92,20 +116,32 @@ Then:
 
 Given:
 
-- UID `owner` の回答履歴、Card、session が存在する。
-- 主体は他ユーザーと、所有者と同じ UID の匿名認証の2通りとする。
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The Deck, Cards, session, and saved answer belong to owner. Rows use another account or an anonymous account with owner UID.
 
 When:
 
-- 回答を get する。続いて回答作成・Card.fsrs への書き込み・session 更新を含む batch を commit する。Card の fsrs と updatedAt を更新する。
+- Read the existing private answer.
 
 Then:
 
-- 両方の主体で、回答の読取と batch commit が拒否される。
+- Rules deny the private answer read.
+
+Given:
+
+- Prepare an answer batch that also modifies Card FSRS and session position.
+
+When:
+
+- Commit the prepared batch as the foreign or anonymous requester.
+
+Then:
+
+- Rules reject the complete answer batch in both requester rows.
 
 <a id="firestore-rules-study-answer-05"></a>
 
-### FIRESTORE-RULES-STUDY-ANSWER-05 StudyAnswer の書き込みにサーバー時刻を要求する
+### FIRESTORE-RULES-STUDY-ANSWER-05 Requires server update times for studyAnswer writes
 
 カテゴリ: `write`
 
@@ -113,12 +149,13 @@ Then:
 
 Given:
 
-- 本人の StudyAnswer と必要な参照先を用意し、有効な保存内容がある。
+- Two independent clients have access to the same account.
+- An owner write requires a trusted update time.
 
 When:
 
-- SDK から updatedAt を数値、端末生成 Timestamp、または省略した値で保存する。続いて serverTimestamp を指定する。
+- Attempt the timestamp variants through the shared write helper.
 
 Then:
 
-- 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。回答の更新と削除は別の認可仕様に従う。
+- The authorized write has a saved Timestamp.

@@ -11,12 +11,11 @@ import { useTranslation } from "react-i18next";
 
 /**
  * Renders the Upload user interface.
- * Presents a file picker, displays the selected file name, and passes the chosen File to onChange.
+ * Presents a file picker and passes the chosen File to onChange.
  */
 export const Upload: React.FC<{
   className?: string;
   disabled?: boolean;
-  fileName?: string;
   onChange?: (file: File) => void;
 }> = (props) => {
   const { t } = useTranslation();
@@ -27,7 +26,7 @@ export const Upload: React.FC<{
         "flex h-48 max-w-sm rounded-surface border-2 border-control-edge bg-surface text-ink shadow-surface transition-shadow duration-normal ease-calm",
         // The transparent native input keeps focus; paint its keyboard indicator on the visible label.
         "has-[:focus-visible]:outline-[length:var(--calm-focus-ring-width)] has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-offset-[var(--calm-focus-ring-offset)]",
-        props.fileName ? "border-solid shadow-elevated" : "border-dashed",
+        "border-dashed",
         props.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         props.className
       )}
@@ -36,7 +35,6 @@ export const Upload: React.FC<{
         <div className="absolute flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center">
           <AiOutlineCloudUpload size={24} className="text-xl text-accent-primary" />
           <span className="text-base tracking-wide text-ink-muted">{t("deckImport.uploadPrompt")}</span>
-          {props.fileName ? <span className="max-w-full truncate font-semibold text-ink">{props.fileName}</span> : null}
         </div>
         <input
           type="file"

@@ -1,18 +1,18 @@
-# Deck 一覧 E2E テスト仕様書
+# Deck List E2E テスト仕様書
 
 ## 目的
 
-保存済みの学習を Deck 一覧から同じ位置で再開できることを確認する。
+Check opening the deck list and choosing a deck or its actions.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| DECK-LIST-13 | write | 正常系 | [Deck 一覧の Continue から既存の学習を再開できる](#deck-list-13) |
+| DECK-LIST-13 | write | 正常系 | [Continues the existing session without changing learning data](#deck-list-13) |
 
 <a id="deck-list-13"></a>
 
-### DECK-LIST-13 Deck 一覧の Continue から既存の学習を再開できる
+### DECK-LIST-13 Continues the existing session without changing learning data
 
 カテゴリ: `write`
 
@@ -21,13 +21,12 @@
 Given:
 
 - Fixture: [`study-session-middle`](./fixture/study-session-middle.yaml)
-- Deck に既存の学習があり、Deck 一覧に Continue が表示されている。
+- An existing session paused at its saved card on the deck list
 
 When:
 
-- Deck 一覧で Continue を選択する。
+- Continue studying the deck
 
 Then:
 
-- 既存の学習を再開する。
-- 一覧表示と再開によって、Deck・Card の内容や学習結果・現在位置を変更しない。
+- The same session and card resume without adding answers or changing content

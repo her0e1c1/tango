@@ -5,8 +5,14 @@ import { showToast } from "@/shared/ui/toast";
 import { deckImportStore } from "../store";
 
 export function completeDeckImport(): boolean {
-  const { status, source } = deckImportStore.getState();
-  if (status !== "importing" || source.kind !== "selected" || source.preparedImport === undefined) return false;
+  const { status, source, persistenceConfirmed } = deckImportStore.getState();
+  if (
+    !persistenceConfirmed ||
+    status !== "importing" ||
+    source.kind !== "selected" ||
+    source.preparedImport === undefined
+  )
+    return false;
 
   const { destination, cards } = source.preparedImport;
   if (!getDecks().some((deck) => deck.id === destination.id)) return false;

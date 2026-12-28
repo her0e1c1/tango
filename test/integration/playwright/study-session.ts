@@ -1,4 +1,9 @@
+export { holdSubscription as subscribeStudySessions } from "./io";
 import { io, events } from "./io";
+import { subscribeStudyHistory as readHistory } from "../../../src/entities/study-session";
+
+export const historyIO = { subscribe: readHistory };
+export const subscribeStudyHistory: typeof readHistory = (...args) => historyIO.subscribe(...args);
 
 export {
   useStudySession,
@@ -11,8 +16,6 @@ export {
   selectStudyCardsWithDeadline,
   clearStudySessions,
   getStudySession,
-  subscribeStudySessions,
-  subscribeStudyHistory,
 } from "../../../src/entities/study-session";
 export type {
   StudySession,

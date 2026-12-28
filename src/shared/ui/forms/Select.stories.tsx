@@ -20,21 +20,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const optionsWithBlank = [{ label: "", value: "" }, ...fixture.form.options.default];
+
 export const Default: Story = {};
 
-export const Empty: Story = {
-  args: { empty: true },
-};
-
 export const Invalid: Story = {
-  args: { empty: true, required: true, defaultValue: "" },
+  args: { options: optionsWithBlank, required: true, defaultValue: "" },
 };
 
 export const States: Story = {
   render: () => (
     <div className="grid gap-4">
       <Select aria-label="Default selector" options={fixture.form.options.default} />
-      <Select aria-label="Empty selector" options={fixture.form.options.default} empty />
+      <Select aria-label="Empty selector" options={optionsWithBlank} />
       <Select aria-label="Disabled selector" options={fixture.form.options.default} disabled />
     </div>
   ),
@@ -105,7 +103,7 @@ export const MobileDark: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
       <Select {...args} {...LongValue.args} />
-      <Select {...args} empty defaultValue="" />
+      <Select {...args} options={optionsWithBlank} defaultValue="" />
       <Select {...args} disabled />
     </div>
   ),

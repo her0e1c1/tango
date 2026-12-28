@@ -2,17 +2,17 @@
 
 ## 目的
 
-学習で保存した記憶状態を再読み込み後とオフラインでも確認できることを検証する。
+Check reading both sides of a card and its memory state, including offline access.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| CARD-VIEW-06 | write | 正常系 | [学習結果を再読み込みとオフラインで確認できる](#card-view-06) |
+| CARD-VIEW-06 | write | 正常系 | [Shows FSRS memory after a rating, reload, and offline navigation](#card-view-06) |
 
 <a id="card-view-06"></a>
 
-### CARD-VIEW-06 学習結果を再読み込みとオフラインで確認できる
+### CARD-VIEW-06 Shows FSRS memory after a rating, reload, and offline navigation
 
 カテゴリ: `write`
 
@@ -21,14 +21,52 @@
 Given:
 
 - Fixture: [`local-deck-with-cards`](./fixture/local-deck-with-cards.yaml)
-- 匿名ユーザーがこのブラウザーの Deck と未評価の複数 Card を利用できる。
+- An anonymous deck with unrated cards
 
 When:
 
-- 学習で1枚を評価し、その Card の閲覧画面を再読み込みする。
-- オフラインで未評価の Card と評価済みの Card の間を移動し、再接続する。
+- Start study and rate the current card Good
 
 Then:
 
-- 評価済みの Card では FSRS の記憶状態と基準時刻を表示し、再読み込み後とオフラインの移動後も確認できる。
-- 未評価の Card には記憶状態がない旨を表示し、評価済みの Card と取り違えない。
+- Study advances to the other card
+
+When:
+
+- Open the rated card
+
+Then:
+
+- FSRS memory and its timestamp are visible
+
+When:
+
+- Reload the rated card
+
+Then:
+
+- FSRS memory survives reload
+
+When:
+
+- Go offline and open the unrated card from cache
+
+Then:
+
+- The unrated card has no FSRS memory
+
+When:
+
+- Return to the rated card offline
+
+Then:
+
+- Cached FSRS memory remains visible
+
+When:
+
+- Reconnect the browser
+
+Then:
+
+- The same rated card still displays its memory estimate

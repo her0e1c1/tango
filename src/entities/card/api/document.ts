@@ -44,15 +44,21 @@ export const mapCardDocument = (id: CardId, document: CardDocument): RemoteCard 
   return card;
 };
 
+const cardScopeSchema = cardDocumentSchema.pick({ deckId: true, uid: true });
+
 export function parseLocalCardDocuments(documents: readonly { id: CardId; value: unknown }[]) {
   const cards: RemoteCard[] = [];
-  const invalidCardIds: CardId[] = [];
+  const invalidCards = new Map<CardId, Pick<RemoteCard, "deckId" | "uid"> | undefined>();
   for (const { id, value } of documents) {
     const parsed = cardDocumentSchema.safeParse(value);
     if (parsed.success) cards.push(mapCardDocument(id, parsed.data));
-    else invalidCardIds.push(id);
+    else {
+      // A damaged Card can still identify its Deck without trusting its unreadable study or content fields.
+      const scope = cardScopeSchema.safeParse(value);
+      invalidCards.set(id, scope.success && scope.data.deckId && scope.data.uid ? scope.data : undefined);
+    }
   }
-  return { cards, invalidCardIds };
+  return { cards, invalidCards };
 }
 
 export const cardReplicaMetadataSchema = z.object({

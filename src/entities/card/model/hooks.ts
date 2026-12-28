@@ -3,17 +3,30 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
+import { listVisibleCards } from "./rules";
 import { cardStore } from "./store";
 import type { Card, CardId, FsrsState } from "./types";
 
-export const useInvalidCardIds = (): readonly CardId[] => useStore(cardStore, (state) => state.invalidCardIds);
+export const useInvalidCardIds = (): readonly CardId[] =>
+  useStore(
+    cardStore,
+    useShallow((state) =>
+      [...state.invalidCards.keys()].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+    )
+  );
+
+export const useInvalidCardCount = (deckId: string): number => {
+  const uid = useDeck(deckId)?.uid;
+  return useStore(
+    cardStore,
+    (state) => [...state.invalidCards.values()].filter((scope) => scope?.deckId === deckId && scope.uid === uid).length
+  );
+};
 
 export const useCards = (): Card[] => {
   const cardsById = useStore(cardStore, (state) => state.cardsById);
   const decks = useDecks();
-  return Object.values(cardsById)
-    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  return listVisibleCards(cardsById, decks);
 };
 
 export const useCard = (id: CardId | undefined): Card | undefined => {

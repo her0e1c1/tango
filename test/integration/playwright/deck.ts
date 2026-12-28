@@ -1,9 +1,9 @@
+export { holdSubscription as subscribeDecks } from "./io";
 import { io, events } from "./io";
 
 export {
   useDeck,
   useDecks,
-  subscribeDecks,
   CATEGORY,
   getStudyFilter,
   getCardFilter,

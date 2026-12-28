@@ -28,7 +28,7 @@ export const deckFormSchema = editableDeckFieldsSchema.pick({
   category: true,
 });
 
-const deckCreateFieldsSchema = editableDeckFieldsSchema.extend({
+export const deckCreateSchema = editableDeckFieldsSchema.extend({
   /** Non-empty stable identity assigned to the new Deck. */
   id: deckIdSchema,
   /** Rendering category; omitted or undefined defaults to an empty string. */
@@ -36,8 +36,6 @@ const deckCreateFieldsSchema = editableDeckFieldsSchema.extend({
   /** Legacy line-break setting; omitted or undefined defaults to false. */
   convertToBr: editableDeckFieldsSchema.shape.convertToBr.default(false),
 });
-
-export const deckCreateSchema = deckCreateFieldsSchema;
 
 export const deckEditSchema = editableDeckFieldsSchema.partial().extend({
   id: deckIdSchema,

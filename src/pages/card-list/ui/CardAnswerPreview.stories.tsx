@@ -32,9 +32,14 @@ const meta = {
   component: CardAnswerPreview,
   render: (args) => <PreviewExample {...args} />,
   args: {
+    cardId: "card",
     title: "Card question",
-    children: <BackText category="raw" text="A selectable answer." />,
+    tags: ["Grammar", "Review"],
+    children: <BackText category="raw" large text="A selectable answer." />,
+    onEdit: fn(),
     onClose: fn(),
+    position: { current: 1, total: 8, previousId: undefined, nextId: "next" },
+    onShowCard: fn(),
     restoreTriggerFocus: fn(),
   },
 } satisfies Meta<typeof CardAnswerPreview>;
@@ -60,6 +65,22 @@ export const MarkdownAndMath: Story = {
       />
     ),
   },
+};
+export const Studied: Story = {
+  args: { studyState: { retrievability: 0.93, dueAt: Date.UTC(2026, 6, 4, 9), isDue: false } },
+};
+export const Overdue: Story = {
+  args: { studyState: { retrievability: 0.71, dueAt: Date.UTC(2026, 6, 4, 9), isDue: true } },
+  parameters: { locale: "ja" },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+export const ManyTags: Story = {
+  args: { tags: Array.from({ length: 24 }, (_, index) => `Long tag name ${index + 1}`) },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+export const ShortScreen: Story = {
+  ...LongText,
+  globals: { viewport: { value: "iphone5", isRotated: true } },
 };
 export const Narrow: Story = { ...LongText, globals: { viewport: { value: "iphone5", isRotated: false } } };
 export const Dark: Story = { ...MarkdownAndMath, globals: { theme: "dark" } };

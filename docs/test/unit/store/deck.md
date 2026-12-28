@@ -1,29 +1,23 @@
-# Deck Store 単体テスト仕様書
+# Deck Store Unit テスト仕様書
 
 ## 目的
 
-取得済みデックの一覧が最新の結果に切り替わり、クリア後に以前のデックを参照できないことを確認する。購読通知前後の一覧の変化と、購読エラー時に維持される内容も確認する。Firestore の実際の保存・通信、document の検証、認証ライフサイクルは対象外とする。
-
-関連 E2E: [CARD-LIST-ACTIONS-01](../../e2e/card-list-actions.md#card-list-actions-01)、[ACCOUNT-04](../../e2e/account.md#account-04)
-
-共通の検証前提は [AGENTS.md](./AGENTS.md) を参照する。
-
-購読中と再開後の状態反映は [同期](../../integration/firestore/incremental-sync.md) と [Persistence](../../e2e/persistence.md) で確認する。
+Check which deck changes readers can observe before and after a subscription update. [CARD-LIST-ACTIONS-01](../../e2e/card-list-actions.md#card-list-actions-01) [ACCOUNT-04](../../e2e/account.md#account-04) [AGENTS](./AGENTS.md) [incremental-sync](../../integration/firestore/incremental-sync.md) [persistence](../../e2e/persistence.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-STORE-DECK-01 | state-change | 正常系 | [最新の取得結果だけをデック一覧として提供する](#unit-store-deck-01) |
-| UNIT-STORE-DECK-02 | scope-reset | 正常系 | [デックのクリア後は以前のデックを参照できない](#unit-store-deck-02) |
-| UNIT-STORE-DECK-03 | state-change | 正常系 | [作成したデックは購読通知を受けて一覧に加わる](#unit-store-deck-03) |
-| UNIT-STORE-DECK-04 | state-change | 異常系 | [購読エラーでも取得済みのデック一覧を維持する](#unit-store-deck-04) |
-| UNIT-STORE-DECK-05 | state-change | 正常系 | [編集したデックは購読通知を受けて内容が変わる](#unit-store-deck-05) |
-| UNIT-STORE-DECK-06 | state-change | 正常系 | [削除したデックは購読通知を受けて一覧から外れる](#unit-store-deck-06) |
+| UNIT-STORE-DECK-01 | state-change | 正常系 | [Replaces previous Decks with the latest subscription result](#unit-store-deck-01) |
+| UNIT-STORE-DECK-02 | scope-reset | 正常系 | [Clears an empty or populated Deck list](#unit-store-deck-02) |
+| UNIT-STORE-DECK-03 | state-change | 正常系 | [Waits for the creation notification while preserving another Deck](#unit-store-deck-03) |
+| UNIT-STORE-DECK-04 | state-change | 異常系 | [Retains received Decks when the subscription reports an error](#unit-store-deck-04) |
+| UNIT-STORE-DECK-05 | state-change | 正常系 | [Waits for edited Deck content before replacing the received value](#unit-store-deck-05) |
+| UNIT-STORE-DECK-06 | state-change | 正常系 | [Removes a deleted Deck only after its notification](#unit-store-deck-06) |
 
 <a id="unit-store-deck-01"></a>
 
-### UNIT-STORE-DECK-01 [TODO] 最新の取得結果だけをデック一覧として提供する
+### UNIT-STORE-DECK-01 Replaces previous Decks with the latest subscription result
 
 カテゴリ: `state-change`
 
@@ -31,25 +25,25 @@
 
 Given:
 
-次の変更前のデックを保持している。各行を独立して検証する。
+- The subscription has received the previous Decks.
 
-| 変更前のデック | 新しい取得結果 |
+| Prior decks | New result |
 | --- | --- |
-| なし | A、B |
-| A（名前が旧名称）、B | A（名前が新名称）、C |
-| A、B | なし |
+| None | A, B |
+| A with old name, B | Renamed A, C |
+| A, B | None |
 
 When:
 
-本人のデックの購読を開始した後、外部データソースから表の新しい取得結果が通知される。
+- The data source publishes the latest complete Deck result.
 
 Then:
 
-公開 query で参照できるデックの ID と内容は新しい取得結果に一致する。以前だけ存在した B や A の旧名称は残らず、空の結果を受け取った場合は以前のデックを参照できない。
+- Only the current IDs and their current contents are available.
 
 <a id="unit-store-deck-02"></a>
 
-### UNIT-STORE-DECK-02 [TODO] デックのクリア後は以前のデックを参照できない
+### UNIT-STORE-DECK-02 Clears an empty or populated Deck list
 
 カテゴリ: `scope-reset`
 
@@ -57,19 +51,19 @@ Then:
 
 Given:
 
-デック A、B を保持している場合と、デックを保持していない場合を用意する。
+- The current subscription has received these Decks.
 
 When:
 
-デックモデルのクリア操作を行う。
+- Clear the Deck model twice.
 
 Then:
 
-どちらの場合もデック一覧は空となり、以前のデックを参照できない。既に空であっても操作は失敗しない。
+- Previously received Decks are unavailable and repeated clearing succeeds.
 
 <a id="unit-store-deck-03"></a>
 
-### UNIT-STORE-DECK-03 [TODO] 作成したデックは購読通知を受けて一覧に加わる
+### UNIT-STORE-DECK-03 Waits for the creation notification while preserving another Deck
 
 カテゴリ: `state-change`
 
@@ -77,19 +71,27 @@ Then:
 
 Given:
 
-本人のデックの購読を開始し、外部データソースからの通知でB だけを取得済みである。A は存在せず、B の名前・選択タグと絞り込み条件は標準値から変更済みである。
+- Only B has been received, with customized name and filtering conditions.
 
 When:
 
-A を作成する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから作成した A と既存の B を含む取得結果が通知される。
+- Create A without receiving its new subscription result yet.
 
 Then:
 
-通知前の公開 query の結果は B だけのままである。通知後は A と B がそれぞれ1件ずつ含まれ、A の内容は通知された値に一致する。すべての時点で、公開 query から取得できる B の ID と名前・選択タグと絞り込み条件は変わらない。
+- The write response leaves the received list unchanged.
+
+When:
+
+- The subscription receives A and unchanged B.
+
+Then:
+
+- Both Decks are available exactly once with the notified contents.
 
 <a id="unit-store-deck-04"></a>
 
-### UNIT-STORE-DECK-04 [TODO] 購読エラーでも取得済みのデック一覧を維持する
+### UNIT-STORE-DECK-04 Retains received Decks when the subscription reports an error
 
 カテゴリ: `state-change`
 
@@ -97,19 +99,19 @@ Then:
 
 Given:
 
-本人のデックの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の名前・選択タグと絞り込み条件は異なる変更済みの値である。
+- A and B have different customized names and filters.
 
 When:
 
-新しい取得結果の通知を受ける前に、外部データソースから購読エラーが通知される。
+- The external subscription fails before another result arrives.
 
 Then:
 
-公開 query の結果は直前に取得した A と B の ID と名前・選択タグと絞り込み条件を保持し、空の一覧へ置き換わらない。利用側には購読の失敗が通知され、正常な取得完了としては扱われない。
+- Received contents remain intact and failure is reported without normal completion.
 
 <a id="unit-store-deck-05"></a>
 
-### UNIT-STORE-DECK-05 [TODO] 編集したデックは購読通知を受けて内容が変わる
+### UNIT-STORE-DECK-05 Waits for edited Deck content before replacing the received value
 
 カテゴリ: `state-change`
 
@@ -117,19 +119,27 @@ Then:
 
 Given:
 
-本人のデックの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の名前・選択タグと絞り込み条件は異なる変更済みの値である。
+- A and B have already been received with different customized filters.
 
 When:
 
-A の名前・選択タグと絞り込み条件を変更する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから変更後の A と既存の B を含む取得結果が通知される。
+- Edit A while withholding the corresponding subscription result.
 
 Then:
 
-通知前の公開 query の結果は変更前の A と B のままである。通知後は A の名前・選択タグと絞り込み条件が通知された値に変わり、同じ ID の古い内容や重複した A は残らない。すべての時点で、公開 query から取得できる B の ID と名前・選択タグと絞り込み条件は変わらない。
+- Both previously received Decks remain unchanged.
+
+When:
+
+- The subscription publishes edited A and unchanged B.
+
+Then:
+
+- A is replaced once and B retains every customized value.
 
 <a id="unit-store-deck-06"></a>
 
-### UNIT-STORE-DECK-06 [TODO] 削除したデックは購読通知を受けて一覧から外れる
+### UNIT-STORE-DECK-06 Removes a deleted Deck only after its notification
 
 カテゴリ: `state-change`
 
@@ -137,12 +147,20 @@ Then:
 
 Given:
 
-本人のデックの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の名前・選択タグと絞り込み条件は異なる変更済みの値である。
+- A and B have been received with distinct names and filters.
 
 When:
 
-A を削除する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから A が削除済みで B は変更されていない取得結果が通知される。
+- Delete A before its new subscription result arrives.
 
 Then:
 
-通知前の公開 query の結果には A と B が残る。通知後は B だけとなり、A は参照できない。すべての時点で、公開 query から取得できる B の ID と名前・選択タグと絞り込み条件は変わらない。
+- Both received Decks remain available until the notification.
+
+When:
+
+- The data source publishes A's tombstone with unchanged B.
+
+Then:
+
+- Only B remains, with its original content and filters.

@@ -42,6 +42,8 @@ async function drag(target: Locator, dx: number, dy = 0, button = 0) {
   );
 }
 
+// @case PLAYWRIGHT-CARD-LIST-01 card-list 1 interaction normal
+// @title Name the deck and open card creation directly
 test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", async ({ page }) => {
   const addCard = page.getByRole("button", { name: "Add card", exact: true });
   await test.step("Given: Deck View of a Deck with five cards is open", () => start(page, "list", { page: "deck" }));
@@ -59,6 +61,7 @@ test("PLAYWRIGHT-CARD-LIST-01 names the Deck and opens creation in one tap", asy
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-54 card-list 2 render normal
 test("PLAYWRIGHT-CARD-LIST-54 keeps the Deck name whole and Add card reachable at 200% text", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true });
   const addCard = page.getByRole("button", { name: "Add card", exact: true });
@@ -89,6 +92,9 @@ test("PLAYWRIGHT-CARD-LIST-54 keeps the Deck name whole and Add card reachable a
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-02 card-list 3 render normal
+// @case PLAYWRIGHT-CARD-LIST-17 card-list 21 interaction normal
+// @title Start creating a card from the empty list
 test("PLAYWRIGHT-CARD-LIST-02 PLAYWRIGHT-CARD-LIST-17 explains no cards and opens creation", async ({ page }) => {
   await test.step("Given: the Deck has no cards", () => start(page, "none"));
   await test.step("When: its empty list is rendered", async () => {});
@@ -105,6 +111,9 @@ test("PLAYWRIGHT-CARD-LIST-02 PLAYWRIGHT-CARD-LIST-17 explains no cards and open
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-03 card-list 4 render normal
+// @case PLAYWRIGHT-CARD-LIST-18 card-list 22 interaction normal
+// @title Clear filters from an empty result
 test("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-CARD-LIST-18 distinguishes and clears zero matches", async ({ page }) => {
   await test.step("Given: an unavailable selected tag matches no cards", () => start(page, "unmatched"));
   await test.step("When: the filtered list renders", async () => {});
@@ -121,23 +130,66 @@ test("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-CARD-LIST-18 distinguishes and clears z
   });
 });
 
-test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards beside Sort order under a saved filter", async ({ page }) => {
+// @case PLAYWRIGHT-CARD-LIST-55 card-list 5 render normal
+test("PLAYWRIGHT-CARD-LIST-55 counts the shown cards under the Deck name with a saved filter", async ({ page }) => {
   const count = page.getByText("2 cards", { exact: true });
-  const sort = page.getByRole("combobox", { name: "Sort order" });
+  const heading = page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true });
   await test.step("Given: a saved shared filter matches two of the Deck's three cards and Deck View is open", () =>
     start(page, "sort-filtered", { page: "deck" }));
   await test.step("When: the Card List opens", () => call(page, "navigate", "/deck/browse-deck"));
-  await test.step("Then: the count equals the shown cards and sits on the Sort order row", async () => {
+  await test.step("Then: the count equals the shown cards and sits under the Deck name", async () => {
     await expect(page.getByRole("article")).toHaveCount(2);
     await expect(count).toBeVisible();
     const countBox = (await count.boundingBox())!;
-    const sortBox = (await sort.boundingBox())!;
-    const countMiddle = countBox.y + countBox.height / 2;
-    expect(countMiddle).toBeGreaterThan(sortBox.y);
-    expect(countMiddle).toBeLessThan(sortBox.y + sortBox.height);
+    const headingBox = (await heading.boundingBox())!;
+    expect(countBox.y).toBeGreaterThanOrEqual(headingBox.y + headingBox.height);
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-57 card-list 6 render normal
+test("PLAYWRIGHT-CARD-LIST-57 keeps sorting, filtering and adding on one row on a phone", async ({ page }) => {
+  const box = async (control: Locator) => (await control.boundingBox())!;
+  const sort = page.getByRole("combobox", { name: "並び順", exact: true });
+  const filter = page.getByRole("button", { name: /^タグ/ });
+  const add = page.getByRole("button", { name: "カードを追加", exact: true });
+  await test.step("Given: the Card List is open on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await start(page);
+  });
+  await test.step("When: the application is shown in Japanese", () => call(page, "changeLanguage", "ja"));
+  await test.step("Then: the three touch-sized controls share a row without overlapping", async () => {
+    await expect(sort).toBeVisible();
+    const [sortBox, filterBox, addBox] = [await box(sort), await box(filter), await box(add)];
+    for (const { y, height } of [sortBox, filterBox, addBox]) {
+      expect(height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(y + height / 2 - (sortBox.y + sortBox.height / 2))).toBeLessThanOrEqual(1);
+    }
+    expect(filterBox.x).toBeGreaterThanOrEqual(sortBox.x + sortBox.width);
+    expect(addBox.x).toBeGreaterThanOrEqual(filterBox.x + filterBox.width);
+    expect(addBox.x + addBox.width).toBeLessThanOrEqual(375);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-58 card-list 7 render normal
+test("PLAYWRIGHT-CARD-LIST-58 shows up to two lines of a long front", async ({ page }) => {
+  const row = page.getByRole("article").first();
+  const front = row.getByText(/^Could you walk us through/);
+  await test.step("Given: a Card with a front longer than two lines on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+  });
+  await test.step("When: the Card List opens", () => start(page, "row-long-front"));
+  await test.step("Then: two lines show and the actions stay on screen", async () => {
+    await expect(front).toBeVisible();
+    const lines = await front.evaluate(
+      (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight)
+    );
+    expect(Math.round(lines)).toBe(2);
+    expect(await front.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+    await expect(row.getByRole("button", { name: /^Open actions for/ })).toBeInViewport({ ratio: 1 });
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-04 card-list 8 render normal
 test("PLAYWRIGHT-CARD-LIST-04 retains future review cards for browsing", async ({ page }) => {
   await test.step("Given: all five cards are due tomorrow and review intervals are enabled", () =>
     start(page, "future"));
@@ -145,10 +197,11 @@ test("PLAYWRIGHT-CARD-LIST-04 retains future review cards for browsing", async (
   await test.step("Then: all five cards remain available", async () => {
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(5);
-    await expect(page.getByRole("heading", { name: "No cards due for review" })).toHaveCount(0);
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-05 card-list 9 interaction normal
+// @title View the chosen card
 test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and restores the exact opener", async ({
   page,
 }) => {
@@ -159,10 +212,10 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
     await opener.focus();
   });
   await test.step("When: the chosen answer is opened with Enter", () => opener.press("Enter"));
-  await test.step("Then: its title owns focus and its answer is isolated", async () => {
-    const title = preview.getByRole("heading", { name: "Second", exact: true });
-    await expect(title).toBeFocused();
-    await expect(preview).toContainText("Second answer");
+  const answer = preview.getByRole("tabpanel", { name: "Back", exact: true });
+  await test.step("Then: its answer owns focus and is isolated", async () => {
+    await expect(answer).toBeFocused();
+    await expect(answer).toContainText("Second answer");
     await expect(preview.getByText("Hola", { exact: true })).toHaveCount(0);
   });
   await test.step("When: focus is requested on the inert background", async () => {
@@ -170,8 +223,7 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
       .getByRole("combobox", { name: "Sort order", includeHidden: true })
       .evaluate((element) => (element as HTMLElement).focus());
   });
-  await test.step("Then: focus remains on the preview title", () =>
-    expect(preview.getByRole("heading", { name: "Second", exact: true })).toBeFocused());
+  await test.step("Then: focus remains on the answer", () => expect(answer).toBeFocused());
   await test.step("When: page shortcuts are pressed while the preview is open", async () => {
     await page.keyboard.press("s");
     await page.keyboard.press("t");
@@ -197,13 +249,14 @@ test("PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-07 opens with keyboard and re
     expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola"));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-23 card-list 27 interaction normal
 test("PLAYWRIGHT-CARD-LIST-23 preserves opening snapshot, renderer, scroll, focus and entity state", async ({
   page,
 }) => {
   let before: unknown;
   let updated: unknown;
   const preview = page.getByRole("dialog", { name: "Hello", exact: true });
-  const reader = preview.getByRole("region", { name: "Answer", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
   await test.step("Given: a long answer and a running session exist", async () => {
     await start(page, "snapshot");
     before = await call(page, "getPreviewState");
@@ -243,15 +296,22 @@ test("PLAYWRIGHT-CARD-LIST-23 preserves opening snapshot, renderer, scroll, focu
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-24 card-list 28 interaction normal
 test("PLAYWRIGHT-CARD-LIST-24 restores Sort when the opener disappears", async ({ page }) => {
   await test.step("Given: a connected card opens its answer", async () => {
     await start(page);
     await page.getByRole("button", { name: "View Hello", exact: true }).click();
   });
-  await test.step("When: incoming data removes every card", () => call(page, "updateCards", "empty"));
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("When: incoming data removes every card while Next has focus", async () => {
+    await next.focus();
+    await call(page, "updateCards", "empty");
+  });
   await test.step("Then: its answer remains readable without the original row", async () => {
     await expect(page.getByRole("button", { name: "View Hello", includeHidden: true })).toHaveCount(0);
     await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
   });
   await test.step("When: the retained answer is closed", () =>
     page.getByRole("button", { name: "Close card" }).click());
@@ -262,6 +322,7 @@ test("PLAYWRIGHT-CARD-LIST-24 restores Sort when the opener disappears", async (
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-25 card-list 29 interaction normal
 test("PLAYWRIGHT-CARD-LIST-25 keeps one notification inside and after the modal", async ({ page }) => {
   const opener = page.getByRole("button", { name: "View Hello", exact: true });
   const preview = page.getByRole("dialog", { name: "Hello", exact: true });
@@ -270,13 +331,13 @@ test("PLAYWRIGHT-CARD-LIST-25 keeps one notification inside and after the modal"
     await opener.click();
   });
   await test.step("When: a persistent warning arrives", () => call(page, "notify"));
-  await test.step("Then: one live region is inside the modal and focus stays on its title", async () => {
+  await test.step("Then: one live region is inside the modal and focus stays on its answer", async () => {
     await expect(preview.getByRole("status")).toBeVisible();
     await expect(preview.getByRole("status")).toContainText("Unable to save changes. Try again.");
     await expect(preview.getByText("Unable to save changes. Try again.", { exact: true })).toBeVisible();
     await expect(page.getByRole("status", { includeHidden: true })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Dismiss notification" })).toHaveCount(0);
-    await expect(preview.getByRole("heading", { name: "Hello", exact: true })).toBeFocused();
+    await expect(preview.getByRole("tabpanel", { name: "Back", exact: true })).toBeFocused();
   });
   await test.step("When: the user closes the answer", () =>
     preview.getByRole("button", { name: "Close card" }).click());
@@ -290,6 +351,11 @@ test("PLAYWRIGHT-CARD-LIST-25 keeps one notification inside and after the modal"
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-06 card-list 10 interaction normal
+// @case PLAYWRIGHT-CARD-LIST-12 card-list 16 interaction normal
+// @title Move focus to a remaining tag after removal
+// @case PLAYWRIGHT-CARD-LIST-13 card-list 17 interaction normal
+// @title Return focus to Filters when the last tag is removed
 test("PLAYWRIGHT-CARD-LIST-06 PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 removes selected chips with stable focus", async ({
   page,
 }) => {
@@ -307,11 +373,13 @@ test("PLAYWRIGHT-CARD-LIST-06 PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 re
   await test.step("When: the final chip is removed", () => page.keyboard.press("Enter"));
   await test.step("Then: Filters owns focus and five rows return", async () => {
     await expect(page.getByRole("list", { name: "Selected tags" })).toHaveCount(0);
-    await expect(filters(page).locator("..")).toBeFocused();
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeFocused();
     await expect(page.getByRole("article")).toHaveCount(5);
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-08 card-list 12 interaction normal
+// @title Restore the default sort order
 test("PLAYWRIGHT-CARD-LIST-08 PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-19 sorts and edits the identified row", async ({
   page,
 }) => {
@@ -344,6 +412,7 @@ test("PLAYWRIGHT-CARD-LIST-08 PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-19 so
     expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Second answer"));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-15 card-list 19 interaction normal
 test("PLAYWRIGHT-CARD-LIST-15 closes a removed menu and never reopens it on reinsertion", async ({ page }) => {
   await test.step("Given: the list contains Hello and Second", () => start(page));
   await test.step("When: menus are opened in turn", async () => {
@@ -367,6 +436,8 @@ test("PLAYWRIGHT-CARD-LIST-15 closes a removed menu and never reopens it on rein
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-16 card-list 20 interaction normal
+// @title Preserve the target card when rows move
 test("PLAYWRIGHT-CARD-LIST-16 keeps menu identity through incoming order changes", async ({ page }) => {
   await test.step("Given: newest order is selected and Hello's menu is open", async () => {
     await start(page);
@@ -382,6 +453,7 @@ test("PLAYWRIGHT-CARD-LIST-16 keeps menu identity through incoming order changes
     expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Hello"));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-20 card-list 24 render normal
 test("PLAYWRIGHT-CARD-LIST-20 PLAYWRIGHT-CARD-LIST-21 PLAYWRIGHT-CARD-LIST-22 disables operations until deletion finishes", async ({
   page,
 }) => {
@@ -420,6 +492,8 @@ test("PLAYWRIGHT-CARD-LIST-20 PLAYWRIGHT-CARD-LIST-21 PLAYWRIGHT-CARD-LIST-22 di
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-53 card-list 82 render normal
+// @title Center the deletion confirmation
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
@@ -463,6 +537,7 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
   await test.step("When: A is selected", () =>
     page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click());
   await test.step("Then: exactly two rows and one selected chip remain", async () => {
+    await expect(page.getByRole("button", { name: /^Filters/ })).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
     await expect(page.getByRole("button", { name: "Remove A filter" })).toHaveCount(1);
     await expect(page.getByRole("article")).toHaveCount(2);
@@ -500,6 +575,8 @@ test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-17 card-list 35 interaction normal
+// @title Distinguish the active match mode
 for (const dark of [false, true])
   test(`PLAYWRIGHT-DECK-FILTER-17 the selected Any or All match stands out dark=${dark}`, async ({ page }) => {
     const any = page.getByRole("radio", { name: "Any", exact: true });
@@ -537,6 +614,7 @@ test.describe("on a touch phone", () => {
   // Touch input makes `(pointer: coarse)` match, as it does on a real phone.
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
+  // @case PLAYWRIGHT-DECK-FILTER-16 card-list 41 render normal
   test("PLAYWRIGHT-DECK-FILTER-16 gives the enabled Clear button and the Any and All choices the touch size", async ({
     page,
   }) => {
@@ -588,6 +666,8 @@ test("PLAYWRIGHT-DECK-FILTER-02 PLAYWRIGHT-DECK-FILTER-07 PLAYWRIGHT-DECK-FILTER
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-08 card-list 38 interaction normal
+// @title Move focus before a deselected tag collapses
 test("PLAYWRIGHT-DECK-FILTER-08 moves focus before a deselected choice collapses", async ({ page }) => {
   await test.step("Given: the twelfth tag is selected outside the collapsed eight", async () => {
     await start(page, "disappear");
@@ -602,6 +682,8 @@ test("PLAYWRIGHT-DECK-FILTER-08 moves focus before a deselected choice collapses
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-09 card-list 39 interaction normal
+// @title Clear the last unavailable tag
 test("PLAYWRIGHT-DECK-FILTER-06 PLAYWRIGHT-DECK-FILTER-09 keeps and removes unavailable selected tags", async ({
   page,
 }) => {
@@ -623,6 +705,8 @@ test("PLAYWRIGHT-DECK-FILTER-06 PLAYWRIGHT-DECK-FILTER-09 keeps and removes unav
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-12 card-list 43 render normal
+// @title Preserve matching mode with no available tags
 test("PLAYWRIGHT-DECK-FILTER-12 retains All without candidate tags", async ({ page }) => {
   await test.step("Given: all cards are untagged and All is selected", () => start(page, "no-tags"));
   await test.step("When: Filters is opened", () => filters(page).click());
@@ -633,6 +717,7 @@ test("PLAYWRIGHT-DECK-FILTER-12 retains All without candidate tags", async ({ pa
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-11 card-list 15 render normal
 test("PLAYWRIGHT-CARD-LIST-11 PLAYWRIGHT-DECK-FILTER-14 preserves full long tag labels on a narrow viewport", async ({
   page,
 }) => {
@@ -650,6 +735,8 @@ test("PLAYWRIGHT-CARD-LIST-11 PLAYWRIGHT-DECK-FILTER-14 preserves full long tag 
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-13 card-list 44 render normal
+// @title Scroll through a large selection of tags
 test("PLAYWRIGHT-DECK-FILTER-13 keeps eighty selected tags in bounded scrolling regions", async ({ page }) => {
   const selected = page.getByRole("list", { name: "Selected tags" });
   await test.step("Given: eighty tags are selected on a narrow viewport", async () => {
@@ -687,16 +774,8 @@ test("PLAYWRIGHT-CARD-LIST-10 renders unknown empty state without inventing a re
   });
 });
 
-test("PLAYWRIGHT-CARD-LIST-52 distinguishes the presentation's no-due reason", async ({ page }) => {
-  await test.step("Given: the presentation is explicitly supplied interval-zero", () =>
-    start(page, "list-component:interval"));
-  await test.step("When: the empty presentation renders", async () => {});
-  await test.step("Then: no-due copy appears without a Clear filters action", async () => {
-    await expect(page.getByRole("heading", { name: "No cards due for review" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
-  });
-});
-
+// @case PLAYWRIGHT-CARD-LIST-14 card-list 18 interaction normal
+// @title Preserve selection during Tab navigation
 test("PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-14 preserves chip callback and complete keyboard order", async ({
   page,
 }) => {
@@ -725,13 +804,13 @@ test("PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-14 pr
     await page.getByRole("button", { name: "Remove two filter" }).focus();
     await page.keyboard.press("Space");
   });
-  await test.step("Then: two is reported and the filter summary owns focus", async () => {
+  await test.step("Then: two is reported and the Filters button owns focus", async () => {
     expect(await observations(page)).toEqual([
       { name: "remove", value: "one" },
       { name: "remove", value: "two" },
     ]);
     await expect(page.getByRole("button", { name: /Remove .* filter/ })).toHaveCount(0);
-    await expect(page.getByText("No filters", { exact: true }).locator("xpath=ancestor::summary")).toBeFocused();
+    await expect(page.getByRole("button", { name: /^Filters\s*No filters$/ })).toBeFocused();
   });
 });
 
@@ -759,6 +838,10 @@ for (const edit of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-09 card-list 13 interaction normal
+// @title Edit the correct card through its menu
+// @case PLAYWRIGHT-CARD-LIST-21 card-list 25 interaction normal
+// @title Request deletion of the selected card
 test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu callbacks and item ordering", async ({
   page,
 }) => {
@@ -783,6 +866,8 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
     expect(await observations(page)).toEqual([{ name: "edit" }, { name: "delete" }]));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-22 card-list 26 render normal
+// @title Keep unavailable row menus closed
 test("PLAYWRIGHT-CARD-LIST-22 hides a disabled menu even when open is requested", async ({ page }) => {
   await test.step("Given: disabled and open are both supplied to the real menu", () =>
     start(page, "menu-component-disabled"));
@@ -793,6 +878,8 @@ test("PLAYWRIGHT-CARD-LIST-22 hides a disabled menu even when open is requested"
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-01 card-list 30 interaction normal
+// @title Clear all browsing tags
 test("PLAYWRIGHT-DECK-FILTER-01 reports the cleared form value", async ({ page }) => {
   await test.step("Given: DeckFilterForm has tag 1 selected", () => start(page, "form-component"));
   await test.step("When: Clear is selected", () => page.getByRole("button", { name: "Clear", exact: true }).click());
@@ -802,6 +889,12 @@ test("PLAYWRIGHT-DECK-FILTER-01 reports the cleared form value", async ({ page }
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-03 card-list 32 interaction normal
+// @title Apply tag choices to visible rows
+// @case PLAYWRIGHT-DECK-FILTER-05 card-list 34 interaction normal
+// @title Switch between Any and All matching
+// @case PLAYWRIGHT-DECK-FILTER-10 card-list 40 interaction normal
+// @title Move focus before disabling Clear
 test("PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 preserves component callbacks for selecting, Any/All and clearing", async ({
   page,
 }) => {
@@ -838,6 +931,8 @@ for (const [option, expected] of [
   ["two", ["one", "two"]],
   ["one", []],
 ] as const) {
+  // @case PLAYWRIGHT-DECK-FILTER-04 card-list 33 interaction normal
+  // @title Deduplicate tag names
   test(`PLAYWRIGHT-DECK-FILTER-04 deduplicates existing selections when toggling ${option}`, async ({ page }) => {
     await test.step("Given: selected values contain one twice", async () => {
       await start(page, "filter-component:duplicates");
@@ -851,6 +946,10 @@ for (const [option, expected] of [
   });
 }
 
+// @case PLAYWRIGHT-DECK-FILTER-02 card-list 31 interaction normal
+// @title Reveal collapsed tag options
+// @case PLAYWRIGHT-DECK-FILTER-07 card-list 37 interaction normal
+// @title Select expanded tags by keyboard
 test("PLAYWRIGHT-DECK-FILTER-02 PLAYWRIGHT-DECK-FILTER-07 traverses every disclosed tag and restores disclosure focus", async ({
   page,
 }) => {
@@ -899,6 +998,8 @@ for (const [variant, removed, focus] of [
   });
 }
 
+// @case PLAYWRIGHT-DECK-FILTER-06 card-list 36 interaction normal
+// @title Allow removal of a tag no longer offered
 test("PLAYWRIGHT-DECK-FILTER-06 keeps unavailable selected choices first and deduplicates the exact candidate order", async ({
   page,
 }) => {
@@ -927,6 +1028,8 @@ test("PLAYWRIGHT-DECK-FILTER-06 keeps unavailable selected choices first and ded
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-11 card-list 42 render normal
+// @title Omit expansion for eight or fewer choices
 test("PLAYWRIGHT-DECK-FILTER-11 shows exactly eight component choices without disclosure", async ({ page }) => {
   await test.step("Given: eight unselected candidate tags", () => start(page, "filter-component:eight"));
   await test.step("When: the choices render", async () => {});
@@ -964,6 +1067,8 @@ test("PLAYWRIGHT-DECK-FILTER-13 keeps all 120 selected component options in an a
   });
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-14 card-list 45 render normal
+// @title Show full long tag names on narrow screens
 test("PLAYWRIGHT-DECK-FILTER-14 preserves a full long component choice", async ({ page }) => {
   await test.step("Given: one unbroken long tag", () => start(page, "filter-component:long"));
   await test.step("When: its choice renders", async () => {});
@@ -971,6 +1076,8 @@ test("PLAYWRIGHT-DECK-FILTER-14 preserves a full long component choice", async (
     expect(page.getByRole("checkbox", { name: "averylongunbrokentag".repeat(12), exact: true })).toBeAttached());
 });
 
+// @case PLAYWRIGHT-DECK-FILTER-15 card-list 46 interaction normal
+// @title Preserve expansion across language changes
 test("PLAYWRIGHT-DECK-FILTER-15 retains all ten revealed component choices on language change", async ({ page }) => {
   await test.step("Given: ten choices are expanded", async () => {
     await start(page, "filter-component:language");
@@ -984,6 +1091,9 @@ test("PLAYWRIGHT-DECK-FILTER-15 retains all ten revealed component choices on la
   });
 });
 
+// @document integration/playwright/card-view Card View Playwright Integration | Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md)
+// @case PLAYWRIGHT-CARD-VIEW-01 card-view 1 interaction normal
+// @case PLAYWRIGHT-CARD-VIEW-02 card-view 2 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-01 PLAYWRIGHT-CARD-VIEW-02 reads both sides and edits the same card", async ({ page }) => {
   await test.step("Given: one requested card and other unrelated cards", () => start(page, "list", { page: "card" }));
   await test.step("When: the answer and then front are displayed", async () => {
@@ -1011,6 +1121,8 @@ test("PLAYWRIGHT-CARD-VIEW-01 PLAYWRIGHT-CARD-VIEW-02 reads both sides and edits
     expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Hola"));
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-03 card-view 3 render error
+// @case PLAYWRIGHT-CARD-VIEW-10 card-view 10 interaction error
 test("PLAYWRIGHT-CARD-VIEW-03 PLAYWRIGHT-CARD-VIEW-10 explains a missing card and returns home", async ({ page }) => {
   await test.step("Given: the requested card is missing", () => start(page, "list", { page: "card", missing: "1" }));
   await test.step("When: the unavailable route renders", async () => {});
@@ -1024,6 +1136,7 @@ test("PLAYWRIGHT-CARD-VIEW-03 PLAYWRIGHT-CARD-VIEW-10 explains a missing card an
     expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-12 card-view 12 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or below it", async ({ page }) => {
   const front = page.getByRole("button", { name: "Card front", exact: true });
   const answer = page.getByRole("region", { name: "Card answer" });
@@ -1061,6 +1174,7 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
   }
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-13 card-view 13 render normal
 test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
   const marker = (item: Locator) => item.evaluate((element) => getComputedStyle(element).listStyleType);
@@ -1074,6 +1188,7 @@ test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number
   });
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-14 card-view 14 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and wheels a wide formula sideways inside the card", async ({
   page,
 }) => {
@@ -1106,6 +1221,7 @@ test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and wheels
   });
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-15 card-view 15 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick when its last line has a fraction", async ({
   page,
 }) => {
@@ -1126,6 +1242,7 @@ test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick whe
   await test.step("Then: the answer scrolls by about one wheel step", () => expect.poll(top).toBeLessThan(before - 50));
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
     start(page, "order", { page: "deck" }));
@@ -1150,6 +1267,7 @@ test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates"
     expect(page.getByRole("region", { name: "Card answer" })).toContainText("Second answer"));
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-02 deck-view 54 render normal
 test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", async ({ page }) => {
   await test.step("Given: no cards in the viewed Deck", () => start(page, "deck-empty", { page: "deck" }));
   await test.step("When: Deck View renders", async () => {});
@@ -1163,6 +1281,7 @@ test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", asyn
     expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-03 deck-view 55 render normal
 test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards", async ({ page }) => {
   await test.step("Given: a Deck has cards but none match missing", () =>
     start(page, "deck-unmatched", { page: "deck" }));
@@ -1174,6 +1293,9 @@ test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards", as
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-01 deck-view 1 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-02 deck-view 2 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-09 deck-view 9 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-01 PLAYWRIGHT-CARD-PLAYER-02 PLAYWRIGHT-CARD-PLAYER-09 reads, selects and edge-scrolls a long answer without moving cards", async ({
   page,
 }) => {
@@ -1226,6 +1348,8 @@ test("PLAYWRIGHT-CARD-PLAYER-01 PLAYWRIGHT-CARD-PLAYER-02 PLAYWRIGHT-CARD-PLAYER
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-03 deck-view 3 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-14 deck-view 14 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-03 PLAYWRIGHT-CARD-PLAYER-14 separates Space playback, taps and swipe keyboard controls", async ({
   page,
 }) => {
@@ -1255,6 +1379,10 @@ test("PLAYWRIGHT-CARD-PLAYER-03 PLAYWRIGHT-CARD-PLAYER-14 separates Space playba
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-04 deck-view 4 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-06 deck-view 6 render normal
+// @case PLAYWRIGHT-CARD-PLAYER-07 deck-view 7 render normal
+// @case PLAYWRIGHT-CARD-PLAYER-08 deck-view 8 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-04 PLAYWRIGHT-CARD-PLAYER-06 PLAYWRIGHT-CARD-PLAYER-07 PLAYWRIGHT-CARD-PLAYER-08 keeps answer chrome and edge navigation independent", async ({
   page,
 }) => {
@@ -1306,6 +1434,10 @@ test("PLAYWRIGHT-CARD-PLAYER-04 PLAYWRIGHT-CARD-PLAYER-06 PLAYWRIGHT-CARD-PLAYER
     expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second"));
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-05 deck-view 5 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-10 deck-view 10 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-11 deck-view 11 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-15 deck-view 15 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER-11 PLAYWRIGHT-CARD-PLAYER-15 toggles individual viewing settings and restores help", async ({
   page,
 }) => {
@@ -1371,8 +1503,14 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
     await expect(page.getByRole("dialog", { name: "Viewing controls" })).toBeVisible();
   });
   await test.step("When: Escape closes the help dialog", () => page.keyboard.press("Escape"));
+  await test.step("Then: the dialog disappears and the same card remains visible", async () => {
+    await expect(page.getByRole("dialog", { name: "Viewing controls" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+  });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-12 deck-view 12 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-13 deck-view 13 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-12 PLAYWRIGHT-CARD-PLAYER-13 preserves reading when its shortcut is hidden", async ({
   page,
 }) => {
@@ -1404,6 +1542,7 @@ test("PLAYWRIGHT-CARD-PLAYER-12 PLAYWRIGHT-CARD-PLAYER-13 preserves reading when
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-16 deck-view 16 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-16 explains unavailable playback without starting it", async ({ page }) => {
   await test.step("Given: the card interval is zero", async () => {
     await start(page, "unavailable", { page: "deck" });
@@ -1428,6 +1567,8 @@ for (const [variant, swipe, playback] of [
   ["playback-only", false, true],
   ["no-bottom", false, false],
 ] as const) {
+  // @case PLAYWRIGHT-CARD-PLAYER-17 deck-view 17 render normal
+  // @title Show only the chosen bottom controls
   test(`PLAYWRIGHT-CARD-PLAYER-17 shows only enabled groups: ${variant}`, async ({ page }) => {
     await test.step("Given: the prepared control visibility combination", () => start(page, variant, { page: "deck" }));
     await test.step("When: the Page displays Hello", () =>
@@ -1439,6 +1580,9 @@ for (const [variant, swipe, playback] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-PLAYER-19 deck-view 19 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-20 deck-view 20 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-21 deck-view 21 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-19 PLAYWRIGHT-CARD-PLAYER-20 PLAYWRIGHT-CARD-PLAYER-21 accepts one primary drag and rejects middle and secondary drags with hidden buttons", async ({
   page,
 }) => {
@@ -1463,6 +1607,8 @@ test("PLAYWRIGHT-CARD-PLAYER-19 PLAYWRIGHT-CARD-PLAYER-20 PLAYWRIGHT-CARD-PLAYER
   }
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-18 deck-view 18 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-22 deck-view 22 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-18 PLAYWRIGHT-CARD-PLAYER-22 ignores vertical rating gestures and suppresses trailing answer clicks", async ({
   page,
 }) => {
@@ -1487,6 +1633,7 @@ test("PLAYWRIGHT-CARD-PLAYER-18 PLAYWRIGHT-CARD-PLAYER-22 ignores vertical ratin
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-23 deck-view 23 render normal
 test("PLAYWRIGHT-CARD-PLAYER-23 distinguishes unstudied cards from numeric FSRS difficulty", async ({ page }) => {
   await test.step("Given: an unstudied and a reviewed card", async () => {
     await start(page, "difficulty", { page: "deck" });
@@ -1503,6 +1650,8 @@ test("PLAYWRIGHT-CARD-PLAYER-23 distinguishes unstudied cards from numeric FSRS 
 });
 
 for (const input of ["Enter", "Space", "pointer"]) {
+  // @case PLAYWRIGHT-CARD-LIST-35 card-list 56 interaction normal
+  // @title Open the answer preview
   test(`PLAYWRIGHT-CARD-LIST-35 opens a named answer and traps keyboard focus: ${input}`, async ({ page }) => {
     const opener = page.getByRole("button", { name: "View Hello", exact: true });
     const preview = page.getByRole("dialog", { name: "Hello", exact: true });
@@ -1518,22 +1667,31 @@ for (const input of ["Enter", "Space", "pointer"]) {
       if (input === "pointer") await opener.click();
       else await page.keyboard.press(input);
     });
-    const title = preview.getByRole("heading", { name: "Hello", exact: true });
+    const answer = preview.getByRole("tabpanel", { name: "Back", exact: true });
     await test.step("Then: the named preview owns focus", async () => {
-      await expect(preview).toContainText("Hola");
-      await expect(title).toBeFocused();
+      await expect(answer).toContainText("Hola");
+      await expect(answer).toBeFocused();
     });
     await test.step("When: focus is requested on the inert background", () =>
       page
         .getByRole("combobox", { name: "Sort order", includeHidden: true })
         .evaluate((element) => (element as HTMLElement).focus()));
-    await test.step("Then: the title still owns focus", () => expect(title).toBeFocused());
+    await test.step("Then: the answer still owns focus", () => expect(answer).toBeFocused());
     for (const [key, target] of [
+      ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Show front", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
+      ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Edit", exact: true })],
       ["Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Shift+Tab", preview.getByRole("region", { name: "Answer", exact: true })],
-      ["Shift+Tab", preview.getByRole("button", { name: "Close card" })],
-      ["Tab", preview.getByRole("region", { name: "Answer", exact: true })],
-      ["Tab", preview.getByRole("button", { name: "Close card" })],
+      ["Tab", answer],
+      ["Tab", preview.getByRole("list", { name: "Tags", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Previous card", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Show front", exact: true })],
+      ["Tab", preview.getByRole("button", { name: "Next card", exact: true })],
+      ["Tab", preview.getByRole("tab", { name: "Back", exact: true })],
+      ["Shift+Tab", preview.getByRole("button", { name: "Next card", exact: true })],
     ] as const) {
       await test.step(`When: ${key} traverses the modal`, () => page.keyboard.press(key));
       await test.step("Then: focus stays on the next modal control", () => expect(target).toBeFocused());
@@ -1549,7 +1707,311 @@ for (const input of ["Enter", "Space", "pointer"]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-59 card-list 57 interaction normal
+test("PLAYWRIGHT-CARD-LIST-59 shows one side at a time from pointer and keyboard", async ({ page }) => {
+  const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+  const front = preview.getByRole("tab", { name: "Front", exact: true });
+  const back = preview.getByRole("tab", { name: "Back", exact: true });
+  const panel = preview.getByRole("tabpanel");
+  await test.step("Given: a Card is open on its back", async () => {
+    await start(page);
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(back).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toHaveText("Hola");
+  });
+  await test.step("When: Front is selected with the pointer", () => front.click());
+  await test.step("Then: only the front is shown", async () => {
+    await expect(front).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toHaveText("Hello");
+  });
+  for (const [key, tab, text] of [
+    ["ArrowRight", back, "Hola"],
+    ["ArrowLeft", front, "Hello"],
+    ["End", back, "Hola"],
+    ["Home", front, "Hello"],
+  ] as const) {
+    await test.step(`When: ${key} is pressed on the selected tab`, () => page.keyboard.press(key));
+    await test.step("Then: focus and the shown side move together", async () => {
+      await expect(tab).toBeFocused();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText(text);
+    });
+  }
+  await test.step("When: the Card is closed and reopened", async () => {
+    await preview.getByRole("button", { name: "Close card" }).click();
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+  });
+  await test.step("Then: it starts on its back again", () => expect(panel).toHaveText("Hola"));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-65 card-list 64 interaction normal
+test("PLAYWRIGHT-CARD-LIST-65 scrolls the text and tags together on a landscape phone", async ({ page }) => {
+  const preview = page.getByRole("dialog", { name: "Reading card", exact: true });
+  const tag = preview.getByRole("list", { name: "Tags", exact: true }).getByRole("listitem");
+  const back = preview.getByRole("tab", { name: "Back", exact: true });
+  await test.step("Given: a Card with a long back is open at 812x375", async () => {
+    await page.setViewportSize({ width: 812, height: 375 });
+    await start(page, "preview-rich");
+    await page.getByRole("button", { name: "View Reading card", exact: true }).click();
+    await expect(tag).not.toBeInViewport();
+  });
+  await test.step("When: the reader scrolls to its tag", () => tag.scrollIntoViewIfNeeded());
+  await test.step("Then: the tag is readable while the header stays in place", async () => {
+    await expect(tag).toBeInViewport();
+    await expect(tag).toHaveText("reading");
+    await expect(back).toBeInViewport();
+    await expect(preview.getByRole("button", { name: "Close card" })).toBeInViewport();
+  });
+  await test.step("When: Front and then Back are selected", async () => {
+    await preview.getByRole("tab", { name: "Front", exact: true }).click();
+    await back.click();
+  });
+  await test.step("Then: the back starts at the top", () =>
+    expect(preview.getByText("Selectable answer text.", { exact: true })).toBeInViewport());
+});
+
+// @case PLAYWRIGHT-CARD-LIST-60 card-list 58 interaction normal
+test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row", async ({ page }) => {
+  await test.step("Given: Second is open", async () => {
+    await start(page);
+    await page.getByRole("button", { name: "View Second", exact: true }).click();
+  });
+  await test.step("When: Edit is selected", () =>
+    page
+      .getByRole("dialog", { name: "Second", exact: true })
+      .getByRole("button", { name: "Edit", exact: true })
+      .click());
+  await test.step("Then: Second opens in the editor without the preview", async () => {
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-62 card-list 60 interaction normal
+test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and starts each Card on its front", async ({
+  page,
+}) => {
+  const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+  const previous = page.getByRole("button", { name: "Previous card", exact: true });
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("Given: the first Card of the newest order is open on its back", async () => {
+    await start(page);
+    await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
+    await page.getByRole("button", { name: "View Fifth", exact: true }).click();
+    await expect(dialog("Fifth").getByRole("tabpanel", { name: "Back", exact: true })).toBeVisible();
+    await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
+    await expect(previous).toBeDisabled();
+  });
+  await test.step("When: Next is pressed", () => next.press("Enter"));
+  await test.step("Then: the following Card shows its front and Next keeps focus", async () => {
+    await expect(dialog("Fourth").getByRole("tabpanel", { name: "Front", exact: true })).toHaveText("Fourth");
+    await expect(page.getByText("2 / 5", { exact: true })).toBeVisible();
+    await expect(next).toBeFocused();
+  });
+  await test.step("When: Next reaches the last Card", async () => {
+    for (let count = 0; count < 3; count += 1) await next.press("Enter");
+  });
+  await test.step("Then: Next is unavailable without losing focus", async () => {
+    await expect(dialog("Hello")).toBeVisible();
+    await expect(page.getByText("5 / 5", { exact: true })).toBeVisible();
+    await expect(next).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+  await test.step("When: the unavailable Next and then Previous are pressed", async () => {
+    await next.press("Enter");
+    await previous.press("Enter");
+  });
+  await test.step("Then: only Previous moves", () => expect(dialog("Second")).toBeVisible());
+  await test.step("When: the preview is closed", () => page.keyboard.press("Escape"));
+  await test.step("Then: focus is on the visible row of the Card shown last", async () => {
+    const row = page.getByRole("button", { name: "View Second", exact: true });
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+  });
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-66 card-list 61 interaction normal
+  // @title Switch sides from the bottom of the answer preview
+  test(`PLAYWRIGHT-CARD-LIST-66 switches sides from the bottom bar at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Second", exact: true });
+    const panel = preview.getByRole("tabpanel");
+    const showBack = preview.getByRole("button", { name: "Show back", exact: true });
+    const showFront = preview.getByRole("button", { name: "Show front", exact: true });
+    await test.step("Given: the reader has moved on to Second", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page);
+      await page.getByRole("button", { name: "View Hello", exact: true }).click();
+      await page.getByRole("button", { name: "Next card", exact: true }).click();
+      await expect(panel).toHaveText("Second");
+    });
+    await test.step("When: Show back is pressed", () => showBack.press("Enter"));
+    await test.step("Then: only the back is shown and the control keeps focus", async () => {
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText("Second answer");
+      await expect(preview.getByRole("tab", { name: "Back", exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(showFront).toBeFocused();
+    });
+    await test.step("When: Show front is pressed", () => showFront.press("Enter"));
+    await test.step("Then: only the front is shown again", async () => {
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveText("Second");
+      await expect(showBack).toBeFocused();
+    });
+    await test.step("Then: the control is large enough and on one line with the arrows", async () => {
+      const boxes = await Promise.all(
+        [
+          preview.getByRole("button", { name: "Previous card", exact: true }),
+          showBack,
+          preview.getByRole("button", { name: "Next card", exact: true }),
+        ].map((control) => control.boundingBox())
+      );
+      const centers = boxes.map((box) => box!.y + box!.height / 2);
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+      for (const box of boxes) expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-67 card-list 62 render normal
+  // @title Match the type size of a short answer to its front
+  test(`PLAYWRIGHT-CARD-LIST-67 enlarges only a short back at ${width}x${height}`, async ({ page }) => {
+    const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+    const fontSize = (target: Locator) => target.evaluate((element) => getComputedStyle(element).fontSize);
+    const short = dialog("Hello").getByRole("tabpanel", { name: "Back", exact: true });
+    await test.step("Given: a short back, a back over 60 characters and a back over four lines are listed", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "plain-backs");
+    });
+    await test.step("When: the Card with the short back is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    let shortSize = "";
+    await test.step("Then: its back needs no scrolling", async () => {
+      shortSize = await fontSize(short.getByText(/^短い答え。/));
+      expect(await short.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(0);
+    });
+    for (const name of ["Second", "Third"]) {
+      await test.step(`When: the reader moves on to ${name}`, () =>
+        page.getByRole("button", { name: "Next card", exact: true }).click());
+      await test.step("Then: its front has the size of the short back", async () =>
+        expect(await fontSize(dialog(name).getByRole("tabpanel").getByText(name, { exact: true }))).toBe(shortSize));
+      await test.step("When: its back is shown", () =>
+        page.getByRole("button", { name: "Show back", exact: true }).click());
+      await test.step("Then: the long back keeps the body size", () =>
+        expect(dialog(name).getByText(/^長い/)).toHaveCSS("font-size", "16px"));
+    }
+  });
+}
+
+// @case PLAYWRIGHT-CARD-LIST-64 card-list 65 interaction normal
+test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async ({ page }) => {
+  const dialog = (name: string) => page.getByRole("dialog", { name, exact: true });
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("Given: an unrated Card and a Card rated just now are listed", () => start(page, "difficulty"));
+  await test.step("When: the unrated Card is opened", () =>
+    page.getByRole("button", { name: "View Hello", exact: true }).click());
+  await test.step("Then: it reports no study without an invented estimate", async () => {
+    await expect(dialog("Hello").getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(dialog("Hello").getByText(/Estimated recall/)).toHaveCount(0);
+  });
+  await test.step("When: the rated Card is shown", () => next.click());
+  await test.step("Then: its estimated recall and next review are shown", async () => {
+    await expect(dialog("Second").getByText("Estimated recall: 100%", { exact: true })).toBeVisible();
+    await expect(dialog("Second").getByText(/^Next review:/)).toContainText("Jul 2, 2026");
+    await expect(dialog("Second").getByText(/Review due/)).toHaveCount(0);
+    await expect(dialog("Second").getByText("not studied yet", { exact: true })).toHaveCount(0);
+  });
+  await test.step("When: the Card is reopened after its review time", async () => {
+    await page.getByRole("button", { name: "Close card" }).click();
+    await page.clock.setFixedTime(Date.UTC(2026, 6, 11, 12));
+    await page.getByRole("button", { name: "View Second", exact: true }).click();
+  });
+  await test.step("Then: the review is due and the estimate has dropped", async () => {
+    await expect(dialog("Second").getByText(/^Next review:/)).toContainText("Review due");
+    await expect(dialog("Second").getByText(/^Estimated recall:/)).toBeVisible();
+    await expect(dialog("Second").getByText("Estimated recall: 100%", { exact: true })).toHaveCount(0);
+  });
+});
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-63 card-list 63 render normal
+  // @title Show all card tags in the answer preview
+  test(`PLAYWRIGHT-CARD-LIST-63 shows every tag on both sides at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+    const list = preview.getByRole("list", { name: "Tags", exact: true });
+    const tags = ["A", "Business communication and presentations with international customers", "B", "Review", "Later"];
+    await test.step("Given: a Card whose row cannot show all five tags", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "row-long-tags");
+    });
+    await test.step("When: the Card is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    for (const side of ["Back", "Front"]) {
+      await test.step(`When: ${side} is selected`, () => preview.getByRole("tab", { name: side, exact: true }).click());
+      await test.step("Then: every tag is inside the tag area without scrolling", async () => {
+        await expect(list.getByRole("listitem")).toHaveText(tags);
+        expect(
+          await list.evaluate((element) => [
+            element.scrollHeight - element.clientHeight,
+            element.scrollWidth - element.clientWidth,
+          ])
+        ).toEqual([0, 0]);
+      });
+    }
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 812],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-61 card-list 59 render normal
+  // @title Read short cards without scrolling on mobile
+  test(`PLAYWRIGHT-CARD-LIST-61 fits a short Card without scrolling at ${width}x${height}`, async ({ page }) => {
+    const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+    await test.step("Given: a phone-sized Card List", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page);
+    });
+    await test.step("When: a Card with a short back is opened", () =>
+      page.getByRole("button", { name: "View Hello", exact: true }).click());
+    await test.step("Then: the header stays on one line", async () => {
+      const boxes = await Promise.all(
+        [
+          preview.getByRole("tab", { name: "Back", exact: true }),
+          preview.getByRole("button", { name: "Edit", exact: true }),
+          preview.getByRole("button", { name: "Close card" }),
+        ].map((control) => control.boundingBox())
+      );
+      const centers = boxes.map((box) => box!.y + box!.height / 2);
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+      for (const box of boxes) expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+    for (const side of ["Back", "Front"]) {
+      await test.step(`When: ${side} is selected`, () => preview.getByRole("tab", { name: side, exact: true }).click());
+      await test.step("Then: there is nothing to scroll", async () =>
+        expect(
+          await preview.getByRole("tabpanel").evaluate((element) => element.scrollHeight - element.clientHeight)
+        ).toBeLessThanOrEqual(0));
+    }
+  });
+}
+
 for (const input of ["Escape", "Close card"]) {
+  // @case PLAYWRIGHT-CARD-LIST-36 card-list 66 interaction normal
+  // @title Close the answer preview and return to the list
   test(`PLAYWRIGHT-CARD-LIST-36 closes with ${input} without changing data or list conditions`, async ({ page }) => {
     let before: unknown;
     const opener = page.getByRole("button", { name: "View Hello", exact: true });
@@ -1576,11 +2038,12 @@ async function richPreview(page: Page) {
   await start(page, "preview-rich");
   await page.getByRole("button", { name: "View Reading card", exact: true }).click();
   const preview = page.getByRole("dialog", { name: "Reading card", exact: true });
-  const reader = preview.getByRole("region", { name: "Answer", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
   await expect(reader).toBeVisible();
   return { preview, reader };
 }
 
+// @case PLAYWRIGHT-CARD-LIST-37 card-list 67 interaction normal
 test("PLAYWRIGHT-CARD-LIST-37 selects answer text by dragging without dismissing", async ({ page }) => {
   let preview: Locator;
   let reader: Locator;
@@ -1605,6 +2068,7 @@ test("PLAYWRIGHT-CARD-LIST-37 selects answer text by dragging without dismissing
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-38 card-list 68 interaction normal
 test("PLAYWRIGHT-CARD-LIST-38 follows reference, footnote and backlink inside the answer", async ({ page }) => {
   let preview: Locator;
   let reader: Locator;
@@ -1625,6 +2089,7 @@ test("PLAYWRIGHT-CARD-LIST-38 follows reference, footnote and backlink inside th
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-39 card-list 69 interaction normal
 test("PLAYWRIGHT-CARD-LIST-39 scrolls a long answer vertically using PageDown", async ({ page }) => {
   let preview: Locator;
   let reader: Locator;
@@ -1648,6 +2113,8 @@ for (const [id, selector] of [
   ["PLAYWRIGHT-CARD-LIST-40", "pre"],
   ["PLAYWRIGHT-CARD-LIST-41", ".katex-display"],
 ] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-40 card-list 70 interaction normal
+  // @case PLAYWRIGHT-CARD-LIST-41 card-list 71 interaction normal
   test(`${id} scrolls wide ${selector === "pre" ? "code" : "math"} using ArrowRight`, async ({ page }) => {
     let preview: Locator;
     let target: Locator;
@@ -1668,6 +2135,7 @@ for (const [id, selector] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-43 card-list 73 interaction error
 test("PLAYWRIGHT-CARD-LIST-43 recovers from a missing Deck route", async ({ page }) => {
   await test.step("Given: the requested Deck is absent", () => start(page, "list", { missing: "1" }));
   await test.step("When: its missing route renders", () =>
@@ -1679,6 +2147,7 @@ test("PLAYWRIGHT-CARD-LIST-43 recovers from a missing Deck route", async ({ page
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-44 card-list 74 interaction normal
 test("PLAYWRIGHT-CARD-LIST-44 cancels deletion and restores the exact trigger without changing data", async ({
   page,
 }) => {
@@ -1702,6 +2171,12 @@ test("PLAYWRIGHT-CARD-LIST-44 cancels deletion and restores the exact trigger wi
 });
 
 for (const filtered of [false, true]) {
+  // @case PLAYWRIGHT-CARD-LIST-26 card-list 47 interaction normal
+  // @title Sort by most recently added
+  // @case PLAYWRIGHT-CARD-LIST-27 card-list 48 interaction normal
+  // @title Switch back to the standard order
+  // @case PLAYWRIGHT-CARD-LIST-28 card-list 49 interaction normal
+  // @title Keep previews and row actions attached to the sorted card
   test(`PLAYWRIGHT-CARD-LIST-26 PLAYWRIGHT-CARD-LIST-27 PLAYWRIGHT-CARD-LIST-28 stable sorting ${filtered ? "with" : "without"} a filter`, async ({
     page,
   }) => {
@@ -1721,7 +2196,7 @@ for (const filtered of [false, true]) {
       await sort.focus();
     });
     await test.step("When: newest order is chosen using the keyboard", async () => {
-      await page.keyboard.press("ArrowDown");
+      await sort.press("n");
       await page.keyboard.press("Tab");
     });
     await test.step("Then: creation time sorts with stable ties and the same count", async () => {
@@ -1740,7 +2215,7 @@ for (const filtered of [false, true]) {
     });
     await test.step("When: Standard is restored by keyboard", async () => {
       await sort.focus();
-      await page.keyboard.press("ArrowUp");
+      await sort.press("s");
       await page.keyboard.press("Tab");
     });
     await test.step("Then: the standard relative order and data return", async () => {
@@ -1751,6 +2226,8 @@ for (const filtered of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-31 card-list 52 interaction normal
+// @title Reset sorting on departure or deck change
 test("PLAYWRIGHT-CARD-LIST-31 resets sorting after leaving and returning through browser history", async ({ page }) => {
   let before: unknown;
   const sort = page.getByRole("combobox", { name: "Sort order" });
@@ -1792,6 +2269,8 @@ for (const scenario of [
   { tags: ["alpha", "beta"], all: true, names: ["new tagged card"] },
   { tags: ["alpha", "beta"], all: false, names: mixedNames.slice(0, 3) },
 ]) {
+  // @case PLAYWRIGHT-DECK-VIEW-05 deck-view 57 interaction normal
+  // @title Apply the browsing filter and matching mode
   test(`PLAYWRIGHT-DECK-VIEW-05 applies ${scenario.tags.join("+")} ${scenario.all ? "All" : "Any"} consistently to both browsing pages`, async ({
     page,
   }) => {
@@ -1816,6 +2295,7 @@ for (const scenario of [
   });
 }
 
+// @case PLAYWRIGHT-DECK-VIEW-04 deck-view 56 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-DECK-VIEW-10 isolates browsing from study conditions and other Deck filters", async ({
   page,
 }) => {
@@ -1851,6 +2331,7 @@ test("PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-DECK-VIEW-10 isolates browsing from stu
   });
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-07 deck-view 59 interaction normal
 test("PLAYWRIGHT-CARD-LIST-49 PLAYWRIGHT-DECK-VIEW-07 clears no-match conditions and restores both browsing pages", async ({
   page,
 }) => {
@@ -1878,6 +2359,8 @@ test("PLAYWRIGHT-CARD-LIST-49 PLAYWRIGHT-DECK-VIEW-07 clears no-match conditions
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-50 card-list 80 render normal
+// @case PLAYWRIGHT-CARD-LIST-51 card-list 81 interaction normal
 test("PLAYWRIGHT-CARD-LIST-50 PLAYWRIGHT-CARD-LIST-51 removes the last tag assignment and individually clears the retained orphan selection", async ({
   page,
 }) => {
@@ -1944,6 +2427,8 @@ test("PLAYWRIGHT-CARD-LIST-01 PLAYWRIGHT-CARD-LIST-05 PLAYWRIGHT-CARD-LIST-08 PL
     expect(((await observations(page)) as unknown[]).at(-1)).toEqual({ name: "edit", value: "browse-card-1" }));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-07 card-list 11 interaction normal
+// @title Close the enlarged card and restore focus
 test("PLAYWRIGHT-CARD-LIST-07 reports one public close callback", async ({ page }) => {
   await test.step("Given: the real list presentation has a preview", () => start(page, "list-component:preview"));
   await test.step("When: its Close card action is selected", () =>
@@ -1954,6 +2439,7 @@ test("PLAYWRIGHT-CARD-LIST-07 reports one public close callback", async ({ page 
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-48 card-list 78 interaction normal
 test("PLAYWRIGHT-CARD-LIST-48 navigates once with t and s while preserving Entity and session data", async ({
   page,
 }) => {
@@ -1979,6 +2465,8 @@ test("PLAYWRIGHT-CARD-LIST-48 navigates once with t and s while preserving Entit
   });
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-04 card-view 4 interaction normal
+// @case PLAYWRIGHT-CARD-VIEW-05 card-view 5 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-04 PLAYWRIGHT-CARD-VIEW-05 consumes a changed Card route inside the application shell", async ({
   page,
 }) => {
@@ -1997,6 +2485,8 @@ test("PLAYWRIGHT-CARD-VIEW-04 PLAYWRIGHT-CARD-VIEW-05 consumes a changed Card ro
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-49 card-list 79 interaction normal
+// @title Review and change filters after zero matches
 test("PLAYWRIGHT-CARD-LIST-49 preserves two active All filters that match no cards in both browsing pages", async ({
   page,
 }) => {
@@ -2097,6 +2587,8 @@ for (const [variant, button] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-19 card-list 23 interaction normal
+// @title Edit the card belonging to the selected row
 test("PLAYWRIGHT-CARD-LIST-19 displays both tags and edits the identified row", async ({ page }) => {
   await test.step("Given: Third has A and B tags in the real Card List", async () => {
     await start(page);
@@ -2115,3 +2607,47 @@ test("PLAYWRIGHT-CARD-LIST-19 displays both tags and edits the identified row", 
   await test.step("Then: the Third Card editor opens", () =>
     expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Third"));
 });
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 375, height: 812 },
+]) {
+  // @case PLAYWRIGHT-CARD-LIST-56 card-list 83 render normal
+  // @title Keep tag borders and overflow counts visible on mobile
+  test(`PLAYWRIGHT-CARD-LIST-56 keeps long tag badges and the remaining count within a row at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    const tags = ["A", "Business communication and presentations with international customers", "B", "Review", "Later"];
+    const row = page
+      .getByRole("article")
+      .filter({ has: page.getByRole("button", { name: "View Hello", exact: true }) });
+    const group = row.getByRole("group", { name: `Tags: ${tags.join(", ")}`, exact: true });
+
+    await test.step("Given: a Card with five tags, including a long name, on a narrow screen", async () => {
+      await page.setViewportSize(viewport);
+      await start(page, "row-long-tags");
+      await expect(row).toBeVisible();
+    });
+    await test.step("When: the Card's tag summary is displayed", async () => {
+      await group.scrollIntoViewIfNeeded();
+    });
+    await test.step("Then: complete badges and a remaining count fit without clipping, with every name accessible", async () => {
+      const badges = [
+        group.getByTitle("A", { exact: true }),
+        group.getByTitle(tags[1]!, { exact: true }),
+        group.getByText("+3", { exact: true }),
+      ];
+      const bounds = await group.boundingBox();
+      for (const badge of badges) {
+        await expect(badge).toBeVisible();
+        const box = await badge.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(bounds!.x - 1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+      }
+      expect(await group.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      const menu = row.getByRole("button", { name: "Open actions for Hello", exact: true });
+      await expect(menu).toBeEnabled();
+      await expect(menu).toBeInViewport({ ratio: 1 });
+    });
+  });
+}
