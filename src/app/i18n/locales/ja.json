@@ -77,12 +77,20 @@
   },
   "account": {
     "title": "アカウント",
+    "anonymousData": {
+      "title": "今のデータは、このブラウザだけにあります",
+      "risk": "同期されません。ブラウザのデータを消すと、元に戻せない場合があります。",
+      "afterSignIn": "Googleでログインすると",
+      "newAccount": "Tangoで初めて使うアカウント",
+      "newAccountResult": "今のデータを引き継いで同期します",
+      "usedAccount": "すでにTangoで使っているアカウント",
+      "usedAccountResult": "今のデータは引き継がれません"
+    },
     "profile": {
       "title": "プロフィール",
       "description": "アカウント情報とGoogleログイン",
       "signOut": "ログアウト",
       "signInWithGoogle": "Googleでログイン",
-      "anonymousDataHelp": "匿名のデータはこのブラウザ内だけに保存され、同期されません。新規登録では同じ UID を維持してデータを同期します。既存アカウントへのログインでは匿名データを引き継ぎません。ブラウザデータの消去や匿名認証情報の喪失後は復元できない場合があります。",
       "status": "ステータス",
       "signedInWithGoogle": "Googleでログイン済み",
       "anonymous": "匿名アカウント",

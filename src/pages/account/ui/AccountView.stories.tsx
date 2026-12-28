@@ -27,6 +27,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Anonymous: Story = {};
 
+export const AnonymousMobile: Story = {
+  parameters: { locale: "ja" },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+
+export const AnonymousDark: Story = {
+  globals: { theme: "dark" },
+};
+
 export const SignedIn: Story = {
   args: { isLoggedIn: true, displayName: "Maya Tanaka", uid: "google-linked-user" },
 };

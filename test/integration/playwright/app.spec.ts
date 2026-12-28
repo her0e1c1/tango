@@ -127,6 +127,7 @@ for (const [locale, description, label] of [
   test(`PLAYWRIGHT-ACCOUNT-28 sign-in fits below the profile on a narrow screen in ${locale}`, async ({ page }) => {
     const button = page.getByRole("button", { name: label, exact: true });
     const checkLayout = async () => {
+      await button.scrollIntoViewIfNeeded();
       const textBottom = await page
         .getByText(description, { exact: true })
         .evaluate((el) => el.getBoundingClientRect().bottom);
@@ -144,6 +145,36 @@ for (const [locale, description, label] of [
       await expect(button).toHaveAttribute("aria-busy", "true");
       await checkLayout();
     });
+  });
+}
+
+for (const { locale, notice, risk, newAccount, usedAccount } of [
+  {
+    locale: "en",
+    notice: "Your data is only in this browser",
+    risk: "It is not synced. If you clear your browser data, you may not be able to get it back.",
+    newAccount: ["An account new to Tango", "Keeps and syncs your current data"],
+    usedAccount: ["An account already used with Tango", "Does not bring your current data"],
+  },
+  {
+    locale: "ja",
+    notice: "今のデータは、このブラウザだけにあります",
+    risk: "同期されません。ブラウザのデータを消すと、元に戻せない場合があります。",
+    newAccount: ["Tangoで初めて使うアカウント", "今のデータを引き継いで同期します"],
+    usedAccount: ["すでにTangoで使っているアカウント", "今のデータは引き継がれません"],
+  },
+]) {
+  test(`PLAYWRIGHT-ACCOUNT-16 explains what happens to anonymous data in ${locale}`, async ({ page }) => {
+    const region = page.getByRole("region", { name: notice, exact: true });
+    await test.step("Given: a compact phone", () => page.setViewportSize({ width: 320, height: 568 }));
+    await test.step("When: the anonymous Account opens", () => account(page, { locale }));
+    await test.step("Then: the current risk and both sign-in outcomes fit the screen", async () => {
+      await expect(region.getByText(risk, { exact: true })).toBeVisible();
+      await expect(region.getByRole("listitem")).toHaveText([newAccount.join(""), usedAccount.join("")]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+    await test.step("When: a linked identity arrives", () => callScenario(page, "app", "setAccount", true));
+    await test.step("Then: the notice is gone", () => expect(region).toHaveCount(0));
   });
 }
 
