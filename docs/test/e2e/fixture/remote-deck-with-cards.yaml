@@ -7,8 +7,8 @@ remote:
   decks:
     - id: deck-1
       uid: user-1
-      name: E2E Deck
-      category: English
+      name: 元のデッキ名
+      category: math
   cards:
     - id: card-1
       deckId: deck-1
