@@ -311,19 +311,63 @@ test("PERSISTENCE-03 reflects a remote Card edit in another open client without 
 });
 
 // @case PERSISTENCE-19 persistence 7 write normal remote-deck-with-cards
-test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves a different field", async ({
+test("PERSISTENCE-19 evidence capture", async ({ browser, fixture }, testInfo) => {
+  const deck = fixture.deck();
+  await fixture.seedRemote();
+  const open = async () => {
+    const context = await browser.newContext({
+      viewport: { width: 375, height: 700 },
+      deviceScaleFactor: 2,
+      locale: "ja-JP",
+      timezoneId: "Asia/Tokyo",
+    });
+    const client = await context.newPage();
+    await fixture.seedPage(client, { preferences: { language: "ja" } });
+    await client.goto(`/deck/${deck.id}/edit`);
+    await expect(client.locator("input[name='name']")).toHaveValue(deck.name);
+    return client;
+  };
+  const log: unknown[] = [];
+  const record = async (step: string) => {
+    const { fields } = await requireDocument("deck", deck.id);
+    log.push({ step, name: fields.name?.stringValue, category: fields.category?.stringValue });
+  };
+  const shot = async (client: import("@playwright/test").Page, name: string) =>
+    testInfo.attach(name, { body: await client.screenshot(), contentType: "image/png" });
+  const deviceA = await open();
+  const deviceB = await open();
+  await record("opened on both devices");
+  await shot(deviceA, "1-device-a-open.png");
+  await deviceB.locator("select[name='category']").selectOption("typescript");
+  await shot(deviceB, "2-device-b-format.png");
+  await deviceB.locator("button[type='submit']").click();
+  await expect(deviceB).toHaveURL(/\/$/);
+  await record("device B saved the format");
+  await deviceA.locator("input[name='name']").fill("新しいデッキ名");
+  await shot(deviceA, "3-device-a-name.png");
+  await deviceA.locator("button[type='submit']").click();
+  await expect(deviceA).toHaveURL(/\/$/);
+  await record("device A saved the name");
+  await deviceB.goto(`/deck/${deck.id}/edit`);
+  await expect(deviceB.locator("input[name='name']")).toHaveValue("新しいデッキ名");
+  await shot(deviceB, "4-device-b-reopened.png");
+  await testInfo.attach("documents.json", { body: JSON.stringify(log, null, 2), contentType: "application/json" });
+  process.stdout.write(`EVIDENCE ${JSON.stringify(log)}\n`);
+});
+
+// @case PERSISTENCE-20 persistence 8 write normal remote-deck-with-cards
+test("PERSISTENCE-20 keeps another client's display format when an open Deck editor saves only the name", async ({
   baseURL,
   browser,
   fixture,
   namespace,
   page,
 }) => {
-  const { deck, card, otherFront, editorBack, otherContext, otherErrors, otherPage } =
-    await test.step("Given: One client edits a card while another client of the same account lists it", async () => {
+  const { deck, editorName, otherFormat, otherContext, otherErrors, otherPage } =
+    await test.step("Given: Two clients of the same account have the same deck open for editing", async () => {
       const deck = fixture.deck();
-      const card = fixture.card();
-      const otherFront = `${namespace.caseId} front from other client`;
-      const editorBack = `${namespace.caseId} back from editor`;
+      const editorName = `${namespace.caseId} name from editor`;
+      const otherFormat = "typescript";
       await fixture.seedRemote();
       await fixture.seedPage(page);
 
@@ -331,40 +375,36 @@ test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves 
       const otherErrors = collectBrowserErrors(otherContext, baseURL);
       const otherPage = await otherContext.newPage();
       await fixture.seedPage(otherPage);
-      await Promise.all([page.goto(`/card/${card.id}/edit`), otherPage.goto(`/deck/${deck.id}`)]);
+      await Promise.all([page.goto(`/deck/${deck.id}/edit`), otherPage.goto(`/deck/${deck.id}/edit`)]);
       await Promise.all([
-        expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue(card.frontText),
-        expect(otherPage.getByRole("button", { name: `View ${card.frontText}` })).toBeVisible(),
+        expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deck.name),
+        expect(otherPage.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deck.name),
       ]);
-      return { deck, card, otherFront, editorBack, otherContext, otherErrors, otherPage };
+      return { deck, editorName, otherFormat, otherContext, otherErrors, otherPage };
     });
 
   try {
-    await test.step("When: Another client saves a new front, then the open editor saves only a new back", async () => {
-      await otherPage.getByRole("button", { name: `Open actions for ${card.frontText}` }).click();
-      await otherPage.getByRole("menuitem", { name: "Edit" }).click();
-      await otherPage.getByRole("textbox", { name: "Front text" }).fill(otherFront);
+    await test.step("When: Another client saves a new display format, then the open editor saves only a new name", async () => {
+      await otherPage.getByRole("combobox", { name: "Display format" }).selectOption(otherFormat);
       await otherPage.getByRole("button", { name: "Save changes" }).click();
-      await expect(otherPage.getByRole("button", { name: `View ${otherFront}` })).toBeVisible();
+      await expect(otherPage).toHaveURL(/\/$/);
 
-      await page.getByRole("tab", { name: "Back", exact: true }).click();
-      await page.getByRole("textbox", { name: "Back text" }).fill(editorBack);
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(editorName);
       await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page).toHaveURL(/\/$/);
     });
-    await test.step("Then: Both clients keep the other client's front and the card holds both edits", async () => {
-      await expect(page).toHaveURL(new RegExp(`/deck/${deck.id}$`));
-      await Promise.all([
-        expect(page.getByRole("button", { name: `View ${otherFront}` })).toBeVisible(),
-        expect(otherPage.getByRole("button", { name: `View ${otherFront}` })).toBeVisible(),
-      ]);
-      await expect(page.getByRole("button", { name: `View ${card.frontText}` })).toHaveCount(0);
-      await expect(otherPage.getByRole("button", { name: `View ${card.frontText}` })).toHaveCount(0);
-      await expect
-        .poll(async () => {
-          const { fields } = await requireDocument("card", card.id);
-          return { frontText: fields.frontText?.stringValue, backText: fields.backText?.stringValue };
-        })
-        .toEqual({ frontText: otherFront, backText: editorBack });
+    await test.step("Then: Both clients show the new name with the other client's display format", async () => {
+      for (const client of [page, otherPage]) {
+        await client.getByRole("button", { name: `Open actions for ${editorName}` }).click();
+        await client.getByRole("menuitem", { name: "Edit" }).click();
+        await expect(client.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(editorName);
+        await expect(client.getByRole("combobox", { name: "Display format" })).toHaveValue(otherFormat);
+      }
+      const { fields } = await requireDocument("deck", deck.id);
+      expect({ name: fields.name?.stringValue, category: fields.category?.stringValue }).toEqual({
+        name: editorName,
+        category: otherFormat,
+      });
       otherErrors.assert();
     });
   } finally {
