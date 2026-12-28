@@ -87,14 +87,14 @@ function subscribeLocalCards(uid: string, onError: (error: Error) => void, onRea
       try {
         // Initial documents are added changes; metadata-only events need no Store update.
         const changes = snapshot.docChanges();
-        const { cards, invalidCardIds } = parseLocalCardDocuments(
+        const { cards, invalidCards } = parseLocalCardDocuments(
           changes
             .filter((change) => change.type !== "removed")
             .map(({ doc: item }) => ({ id: item.id, value: item.data({ serverTimestamps: "estimate" }) }))
         );
         // Unlike a regular-account delta window, this query represents the complete local result.
         const removedCardIds = changes.filter((change) => change.type === "removed").map(({ doc: item }) => item.id);
-        applyCardChanges(cards, { removedCardIds, invalidCardIds });
+        applyCardChanges(cards, { removedCardIds, invalidCards });
         onReady?.();
       } catch (error) {
         report(error);

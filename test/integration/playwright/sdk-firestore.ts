@@ -5,7 +5,6 @@ export {
   doc,
   documentId,
   getDocFromCache,
-  getDocsFromCache,
   getFirestore,
   initializeFirestore,
   limit,
@@ -28,3 +27,7 @@ export type {
 
 export const disableNetwork: typeof import("@firebase/firestore").disableNetwork = async () => undefined;
 export const enableNetwork: typeof import("@firebase/firestore").enableNetwork = async () => undefined;
+
+// Account switching checks the local write queue before accepting a new identity.
+export const cacheRead = Promise.withResolvers<{ metadata: { hasPendingWrites: boolean } }>();
+export const getDocsFromCache = () => cacheRead.promise;

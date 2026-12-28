@@ -165,6 +165,9 @@ test.describe("study-controls conditions", () => {
     await page.mouse.up({ button });
   };
 
+  // @document integration/playwright/study-session Study Session Playwright Integration | Check reading and grading cards, control visibility, shortcuts and progress while saving. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-STUDY-SESSION-05 study-session 15 interaction normal
+  // @title Advance once on an upward primary drag
   test("PLAYWRIGHT-STUDY-SESSION-05 advances a remote session on a primary upward mouse drag without flipping", async ({
     page,
   }) => {
@@ -189,6 +192,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-06 study-session 16 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-06 ignores non-primary mouse drags", async ({ page }) => {
     const fixture = createFixture("study-session-start", false);
 
@@ -254,6 +258,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-07 study-session 17 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-07 shows configured Study controls without changing the active session", async ({
     page,
   }) => {
@@ -321,6 +326,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-12 study-session 22 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-12 toggles and persists the Study Help button", async ({ page }) => {
     const fixture = createFixture("study-session-help", false);
 
@@ -363,6 +369,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-61 study-session 77 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-61 hides and restores the Back button through card actions", async ({ page }) => {
     const fixture = createFixture("study-session-help", false);
     const back = page.getByRole("button", { name: "Back to deck list", exact: true });
@@ -512,6 +519,7 @@ test.describe("study-controls conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "study" };
+    // @case PLAYWRIGHT-STUDY-SESSION-08 study-session 18 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-08 scrolls the entire front without gesture actions or accidental exit", async ({
       page,
     }) => {
@@ -538,7 +546,11 @@ test.describe("study-controls conditions", () => {
         expect(await readProgress(page, card.id)).toEqual(before);
       });
       await test.step("When: Toggle reading controls, switch between Study and View, and open Help", async () => {
-        if (scenario.route === "study") await verifyStudyViewModeControls(page, fixture.user().uid, deck.id);
+        await verifyStudyViewModeControls(page, fixture.user().uid, deck.id);
+      });
+      await test.step("Then: Help describes reading shortcuts and the current card retains its progress", async () => {
+        await expect(page.getByRole("dialog")).toContainText("Space scrolls the front text");
+        expect(await readProgress(page, card.id)).toEqual(before);
       });
     });
   });
@@ -551,6 +563,8 @@ test.describe("study-controls conditions", () => {
     for (const route of ["view", "study"] as const) {
       const id = route === "view" ? "PLAYWRIGHT-DECK-VIEW-26" : "PLAYWRIGHT-STUDY-SESSION-56";
       for (const viewport of longFrontViewports) {
+        // @case PLAYWRIGHT-DECK-VIEW-26 deck-view 78 interaction normal
+        // @title Read a long front from start to finish
         test(`${id} reads a long front from its first line to its last at ${viewport.width}x${viewport.height}`, async ({
           page,
         }) => {
@@ -592,6 +606,8 @@ test.describe("study-controls conditions", () => {
         });
       }
 
+      // @case PLAYWRIGHT-CARD-PLAYER-51 deck-view 51 interaction normal
+      // @title Reveal an answer from either margin of a short front
       test(`PLAYWRIGHT-CARD-PLAYER-51 flips a short front from the blank card area in ${route}`, async ({ page }) => {
         const fixture = createFixture("study-session-start", false);
         const deck = fixture.deck();
@@ -634,6 +650,8 @@ test.describe("study-controls conditions", () => {
     }
 
     for (const viewport of longFrontViewports) {
+      // @case PLAYWRIGHT-STUDY-SESSION-56 study-session 72 interaction normal
+      // @title Read a long front without advancing on scroll
       test(`PLAYWRIGHT-STUDY-SESSION-56 scrolls a long front with touch without rating it at ${viewport.width}x${viewport.height}`, async ({
         page,
       }) => {
@@ -666,6 +684,7 @@ test.describe("study-controls conditions", () => {
       });
     }
 
+    // @case PLAYWRIGHT-STUDY-SESSION-57 study-session 73 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-57 rates a one-line front with up and down touch swipes at 844x390", async ({
       page,
     }) => {
@@ -709,6 +728,7 @@ test.describe("study-controls conditions", () => {
       });
     });
 
+    // @case PLAYWRIGHT-STUDY-SESSION-58 study-session 74 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-58 keeps long Japanese captions, saving, and every control in one row at 568x320", async ({
       page,
     }) => {
@@ -771,6 +791,7 @@ test.describe("study-controls conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "study", answer: "Study answer" };
+    // @case PLAYWRIGHT-STUDY-SESSION-13 study-session 23 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-13 exits view mode with a tap or Enter before flipping the card", async ({
       page,
     }) => {
@@ -819,6 +840,7 @@ test.describe("study-controls conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "study", next: "Swipe right: Good" };
+    // @case PLAYWRIGHT-STUDY-SESSION-14 study-session 24 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-14 keeps button actions and autoplay available in view mode", async ({ page }) => {
       const fixture = createFixture("study-session-start", false);
 
@@ -858,6 +880,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-15 study-session 25 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-15 shares and persists view mode across Study and Deck viewing", async ({ page }) => {
     const fixture = createFixture("study-session-start", false);
 
@@ -896,6 +919,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-16 study-session 26 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-16 keeps long text and all controls reachable on a short viewport", async ({
     page,
   }) => {
@@ -956,6 +980,7 @@ test.describe("study-controls conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-11 study-session 21 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-11 allows touch scrolling and pinch enlargement without card actions", async ({
     page,
   }) => {
@@ -1022,6 +1047,8 @@ test.describe("study-controls conditions", () => {
 
   for (const language of ["en", "ja"] as const) {
     for (const remapped of [false, true]) {
+      // @case PLAYWRIGHT-STUDY-SESSION-17 study-session 27 interaction normal
+      // @title Match button labels and Help to directional actions
       test(`PLAYWRIGHT-STUDY-SESSION-17 names the current direction actions (${language}, remapped=${remapped})`, async ({
         page,
       }) => {
@@ -1151,6 +1178,8 @@ test.describe("study-controls conditions", () => {
     ["ArrowLeft", "again"],
     ["ArrowRight", "good"],
   ] as const) {
+    // @case PLAYWRIGHT-STUDY-SESSION-18 study-session 28 interaction normal
+    // @title Do not rate the next card on a held key
     test(`PLAYWRIGHT-STUDY-SESSION-18 ignores held ${key} after saving and accepts a fresh press`, async ({ page }) => {
       const fixture = createFixture("study-session-start", false);
 
@@ -1202,6 +1231,7 @@ test.describe("study-controls conditions", () => {
     });
   }
 
+  // @case PLAYWRIGHT-STUDY-SESSION-09 study-session 19 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-09 toggles playback and swipe controls only on fresh presses", async ({ page }) => {
     const fixture = createFixture("study-session-start", false);
 
@@ -1260,6 +1290,10 @@ test.describe("study-controls conditions", () => {
   for (const route of ["study", "view"] as const) {
     const id = route === "view" ? "PLAYWRIGHT-DECK-VIEW-27" : "PLAYWRIGHT-STUDY-SESSION-60";
     for (const reveal of ["Enter", "tap"] as const) {
+      // @case PLAYWRIGHT-STUDY-SESSION-60 study-session 76 interaction normal
+      // @title Preserve Space after revealing the answer
+      // @case PLAYWRIGHT-DECK-VIEW-27 deck-view 79 interaction normal
+      // @title Preserve Space controls after revealing the back
       test(`${id} toggles autoplay with Space after ${reveal} reveals the answer in ${route}`, async ({ page }) => {
         const fixture = createFixture("study-session-start", false);
         const deck = fixture.deck();
@@ -1319,6 +1353,8 @@ test.describe("study-controls conditions", () => {
     { altKey: true, shiftKey: true },
   ];
 
+  // @case PLAYWRIGHT-STUDY-SESSION-19 study-session 29 interaction normal
+  // @title Ignore modified study shortcuts
   test("PLAYWRIGHT-STUDY-SESSION-19 ignores delivered modified keys and then accepts ordinary input", async ({
     page,
   }) => {
@@ -1453,6 +1489,8 @@ test.describe("study-back-text conditions", () => {
     await page.mouse.up();
   };
 
+  // @case PLAYWRIGHT-STUDY-SESSION-21 study-session 31 interaction normal
+  // @title Distinguish revealing, tapping and text selection
   test("PLAYWRIGHT-STUDY-SESSION-21 reveals the current Card answer without changing progress", async ({ page }) => {
     const fixture = createFixture("study-session-start", false);
 
@@ -1540,6 +1578,8 @@ test.describe("study-back-text conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-22 study-session 32 interaction normal
+  // @title Keep long answers readable above narrow controls
   test("PLAYWRIGHT-STUDY-SESSION-22 scrolls a long answer without changing the Card state", async ({ page }) => {
     const fixture = createFixture("study-back-text-long", false);
 
@@ -1575,6 +1615,8 @@ test.describe("study-back-text conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-23 study-session 33 interaction normal
+  // @title Trigger only the assigned action on each answer overlay
   test("PLAYWRIGHT-STUDY-SESSION-23 runs the mapped left overlay action once and shows the next Card front", async ({
     page,
   }) => {
@@ -1743,8 +1785,7 @@ test.describe("study-back-text conditions", () => {
 
       const touchSession = await page.context().newCDPSession(page);
       // The study dock sits over the overlay's lower end, so touch within the answer region above it.
-      const answerBounds = await answerRegion.boundingBox();
-      if (answerBounds == null) throw new Error("Expected a visible answer region");
+      const answerBounds = await visibleCardArea(page, answerRegion);
       const touchX = rightOverlayBounds.x + rightOverlayBounds.width / 2;
       const touchStartY = answerBounds.y + answerBounds.height * 0.75;
       const touchEndY = answerBounds.y + answerBounds.height * 0.25;
@@ -1753,10 +1794,12 @@ test.describe("study-back-text conditions", () => {
         type: "touchStart",
         touchPoints: [{ id: 0, x: touchX, y: touchStartY }],
       });
-      await touchSession.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [{ id: 0, x: touchX, y: touchEndY }],
-      });
+      for (const fraction of [0.25, 0.5, 0.75, 1]) {
+        await touchSession.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ id: 0, x: touchX, y: touchStartY + (touchEndY - touchStartY) * fraction }],
+        });
+      }
       await touchSession.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     });
     await test.step("Then: Touch scrolls the answer without rating or advancing", async () => {
@@ -1806,6 +1849,8 @@ test.describe("navigation conditions", () => {
     controls: { cardSwipeLeft: "RateGood", cardSwipeRight: "RateEasy" },
   };
 
+  // @case PLAYWRIGHT-DECK-VIEW-09 deck-view 61 interaction normal
+  // @title Browse from the first front and leave at the ends
   test("PLAYWRIGHT-DECK-VIEW-09 browses remote Cards without changing learning data or preferences", async ({
     page,
   }) => {
@@ -2056,6 +2101,8 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-10 deck-view 62 interaction normal
+  // @title Browse all cards independently of study settings
   test("PLAYWRIGHT-DECK-VIEW-10 views all cards in standard order independently of study conditions", async ({
     page,
   }) => {
@@ -2138,6 +2185,7 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-06 deck-view 58 interaction normal
   test("PLAYWRIGHT-DECK-VIEW-06 recovers from empty and missing Deck views without saving", async ({ page }) => {
     const fixture = createFixture("browse-filter", false);
 
@@ -2175,6 +2223,7 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-12 deck-view 64 interaction normal
   test("PLAYWRIGHT-DECK-VIEW-12 scrolls one long answer with touch and exits at either horizontal boundary", async ({
     page,
   }) => {
@@ -2248,6 +2297,7 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-22 deck-view 74 interaction normal
   test("PLAYWRIGHT-DECK-VIEW-22 shares display preferences with Study and explains viewing actions", async ({
     page,
   }) => {
@@ -2384,6 +2434,7 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-13 deck-view 65 interaction normal
   test("PLAYWRIGHT-DECK-VIEW-13 starts viewing stopped and autoplays without persisting learning data", async ({
     page,
   }) => {
@@ -2448,6 +2499,7 @@ test.describe("navigation conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-DECK-VIEW-14 deck-view 66 interaction normal
   test("PLAYWRIGHT-DECK-VIEW-14 browses forward and backward with the progress slider without saving", async ({
     page,
   }) => {
@@ -2639,6 +2691,7 @@ test.describe("navigation conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "view" };
+    // @case PLAYWRIGHT-DECK-VIEW-23 deck-view 75 interaction normal
     test("PLAYWRIGHT-DECK-VIEW-23 scrolls the entire front without gesture actions or accidental exit", async ({
       page,
     }) => {
@@ -2670,6 +2723,7 @@ test.describe("navigation conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "view", answer: "Card answer" };
+    // @case PLAYWRIGHT-DECK-VIEW-24 deck-view 76 interaction normal
     test("PLAYWRIGHT-DECK-VIEW-24 exits view mode with a tap or Enter before flipping the card", async ({ page }) => {
       const fixture = createFixture("study-session-start", false);
 
@@ -2716,6 +2770,7 @@ test.describe("navigation conditions", () => {
 
   test.describe("View mode", () => {
     const scenario = { route: "view", next: "Next card" };
+    // @case PLAYWRIGHT-DECK-VIEW-21 deck-view 73 interaction normal
     test("PLAYWRIGHT-DECK-VIEW-21 keeps button actions and autoplay available in view mode", async ({ page }) => {
       const fixture = createFixture("study-session-start", false);
 
@@ -2757,6 +2812,8 @@ test.describe("navigation conditions", () => {
 });
 
 test.describe("study-actions conditions", () => {
+  // @case PLAYWRIGHT-STUDY-SESSION-25 study-session 35 interaction normal
+  // @title Match directional grades across input methods
   test("PLAYWRIGHT-STUDY-SESSION-25 saves an again answer and progress and advances to the next Card", async ({
     page,
   }) => {
@@ -2785,6 +2842,8 @@ test.describe("study-actions conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-26 study-session 36 interaction normal
+  // @title Preserve answers and memory during non-rating actions
   test("PLAYWRIGHT-STUDY-SESSION-26 skips without creating an answer and advances", async ({ page }) => {
     const fixture = createFixture("study-session-start", false);
 
@@ -2812,6 +2871,7 @@ test.describe("study-actions conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-24 study-session 34 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-24 prevents returning to previous Cards through study controls", async ({ page }) => {
     const fixture = createFixture("study-session-middle", false);
 
@@ -2851,6 +2911,7 @@ test.describe("study-actions conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-62 study-session 78 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-62 moves the position without rating a Card on repeated progress slider keys", async ({
     page,
   }) => {
@@ -2897,6 +2958,7 @@ test.describe("study-actions conditions", () => {
 });
 
 test.describe("study-session conditions", () => {
+  // @case PLAYWRIGHT-STUDY-HISTORY-10 study-history 11 interaction normal
   test("PLAYWRIGHT-STUDY-HISTORY-10 keeps Deck selection in the URL across navigation and reload", async ({ page }) => {
     const fixture = createFixture("remote-deck-with-cards", false);
 
@@ -2941,6 +3003,7 @@ test.describe("study-session conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-HISTORY-21 study-history 24 render error
   test("PLAYWRIGHT-STUDY-HISTORY-21 keeps unavailable Deck selection without displaying all history", async ({
     page,
   }) => {
@@ -2966,6 +3029,7 @@ test.describe("study-session conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-HISTORY-11 study-history 12 interaction normal
   test("PLAYWRIGHT-STUDY-HISTORY-11 selects presets and inclusive dates while preserving Deck and URL navigation", async ({
     page,
   }) => {
@@ -3033,6 +3097,8 @@ test.describe("study-session conditions", () => {
     });
   });
 
+  // @document integration/playwright/study-session-start Study Session Start Playwright Integration | Check study eligibility, tag selection, due times, restart and save failures. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-STUDY-SESSION-START-04 study-session-start 4 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-START-04 starts a filtered session capped by the learning limit", async ({ page }) => {
     const fixture = createFixture("study-filter", false);
 
@@ -3095,6 +3161,8 @@ test.describe("study-session conditions", () => {
     }
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-02 study-session-start 2 render normal
+  // @title Explain why there are no eligible cards
   test("PLAYWRIGHT-STUDY-SESSION-START-02 prevents an empty filtered session from starting", async ({ page }) => {
     const fixture = createFixture("study-filter-no-matches", false);
 
@@ -3164,6 +3232,7 @@ async function expectWarningBelowHeader(page: Page, count: number) {
   expect(warningBounds.y).toBeGreaterThanOrEqual(headerBounds.y + headerBounds.height);
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-37 study-session 47 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-37 keeps recovery guidance and every study control inside a mobile viewport", async ({
   page,
 }) => {
@@ -3221,6 +3290,8 @@ for (const [id, suffix] of [
   ["PLAYWRIGHT-CARD-VIEW-09", ""],
   ["PLAYWRIGHT-CARD-EDIT-19", "/edit"],
 ] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-09 card-view 9 interaction error
+  // @case PLAYWRIGHT-CARD-EDIT-19 card-edit 40 interaction error
   test(`${id} retains recovery guidance on an unavailable card route ${suffix || "view"}`, async ({ page }) => {
     const fixture = createFixture("study-session-start", true);
     const warning = page.getByText(recoveryWarning(1));
@@ -3255,6 +3326,7 @@ for (const [id, suffix] of [
   });
 }
 
+// @case PLAYWRIGHT-DECK-VIEW-08 deck-view 60 interaction error
 test("PLAYWRIGHT-DECK-VIEW-08 retains recovery guidance when every card is quarantined", async ({ page }) => {
   const fixture = createFixture("study-session-start", true);
   await test.step("Given: a deck whose two incoming card records are invalid", async () => {
@@ -3287,6 +3359,7 @@ const readPreferences = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("tango-config") ?? "{}").state?.preferences);
 
 test.describe("settings study conditions", () => {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-06 study-session-start 6 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-START-06 applies review scheduling to the next study session", async ({ page }) => {
     const fixture = createFixture("study-review-schedule");
     const { deck, dueCard, futureCard, unscheduledCard, respectReviewSchedule } =
@@ -3336,6 +3409,7 @@ test.describe("settings study conditions", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-36 study-session 46 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-36 Restoring a positive interval preserves the active study session and playback preferences", async ({
     page,
   }) => {
@@ -3469,6 +3543,7 @@ test.describe("study start options", () => {
   const options = (page: Page) => page.getByRole("region", { name: "Study options", exact: true });
   const toggle = (checkbox: Locator) => checkbox.locator("xpath=parent::label").click();
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-17 study-session-start 17 render normal
   test("PLAYWRIGHT-STUDY-SESSION-START-17 shows the current shared study options", async ({ page }) => {
     const fixture = createFixture("study-review-schedule");
     await test.step("Given: Shuffle is on, Maximum cards is 2 and the review schedule is off", async () => {
@@ -3489,6 +3564,7 @@ test.describe("study start options", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-18 study-session-start 18 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-START-18 updates the counts when an option changes before Start", async ({ page }) => {
     const fixture = createFixture("study-review-schedule");
     await test.step("Given: Three cards match, one of them is scheduled for the future, and Maximum cards is 10", async () => {
@@ -3516,6 +3592,7 @@ test.describe("study start options", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-19 study-session-start 19 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-START-19 starts with the changed options and shows them in Settings", async ({
     page,
   }) => {
@@ -3549,6 +3626,7 @@ test.describe("study start options", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-20 study-session-start 20 render normal
   test("PLAYWRIGHT-STUDY-SESSION-START-20 explains the limit when Maximum cards limits the matching cards", async ({
     page,
   }) => {
@@ -3565,6 +3643,8 @@ test.describe("study start options", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-21 study-session-start 21 interaction normal
+  // @title Keep options reachable and Start visible at 320 pixels
   test("PLAYWRIGHT-STUDY-SESSION-START-21 keeps the options reachable and Start visible at 320 pixels", async ({
     page,
   }) => {
@@ -3663,6 +3743,8 @@ test.describe("study start options", () => {
       "復習スケジュールに従う",
     ],
   ] as const) {
+    // @case PLAYWRIGHT-STUDY-SESSION-START-22 study-session-start 22 interaction normal
+    // @title Keep the limit and Start visible at double text size
     test(`PLAYWRIGHT-STUDY-SESSION-START-22 keeps the capped summary readable at 200% text in ${language}`, async ({
       page,
     }) => {
@@ -3714,6 +3796,7 @@ test.describe("study start options", () => {
     });
   }
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-23 study-session-start 23 render normal
   test("PLAYWRIGHT-STUDY-SESSION-START-23 shows a concise Japanese count on one line at desktop width", async ({
     page,
   }) => {
@@ -3734,6 +3817,7 @@ test.describe("study start options", () => {
     });
   });
 
+  // @case PLAYWRIGHT-STUDY-SESSION-START-24 study-session-start 24 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-START-24 shows options below the closed tags and opens tags without starting", async ({
     page,
   }) => {
@@ -3775,6 +3859,9 @@ test.describe("Native global error handling", () => {
   test.use({ fixedTime: false });
 
   for (const failure of ["timer", "promise", "string", "null", "undefined"] as const) {
+    // @document integration/playwright/application Application Playwright Integration | Check startup, language selection, recovery actions and data loss warnings at the application boundary. [AGENTS](./AGENTS.md)
+    // @case PLAYWRIGHT-APPLICATION-02 application 2 interaction error
+    // @title Retain the first unexpected error and one recovery action
     test(`PLAYWRIGHT-APPLICATION-02 handles native unhandled ${failure} without deleting held data`, async ({
       page,
       browserErrors,
@@ -3817,6 +3904,15 @@ test.describe("Native global error handling", () => {
         await expect.poll(() => [...browserErrors]).toEqual([expect.stringMatching(expected)]);
         browserErrors.splice(0, 1);
       });
+      const original = await page.getByRole("alert").innerText();
+      await test.step("When: another error arrives during recovery", () =>
+        page.evaluate(() => {
+          window.dispatchEvent(new ErrorEvent("error", { message: "later error", error: new Error("later error") }));
+        }));
+      await test.step("Then: the original diagnostic and the single recovery action remain", async () => {
+        await expect(page.getByRole("alert")).toHaveText(original, { useInnerText: true });
+        await expect(page.getByRole("button", { name: "Reload", exact: true })).toHaveCount(1);
+      });
       await test.step("When: Reload is chosen", async () => {
         await Promise.all([
           page.waitForEvent("load"),
@@ -3831,6 +3927,8 @@ test.describe("Native global error handling", () => {
     });
   }
 
+  // @case PLAYWRIGHT-APPLICATION-06 application 6 interaction error
+  // @title Keep handled failures local to the affected operation
   test("PLAYWRIGHT-APPLICATION-06 ignores a resource-style error event and a handled promise rejection", async ({
     page,
   }) => {

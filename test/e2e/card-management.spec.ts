@@ -32,6 +32,8 @@ const toggleTag = async (page: Page, name: string) => {
   return checkbox;
 };
 
+// @document e2e/card-management Card Management E2E | Check creation, editing and deletion of cards through the deck list and card forms.
+// @case CARD-MANAGEMENT-05 card-management 1 write normal remote-deck-with-cards
 test("CARD-MANAGEMENT-05 creates one remote Card and keeps it across reload", async ({ fixture, page, namespace }) => {
   const { deck, frontText, backText } = await test.step("Given: A remote deck ready for card creation", async () => {
     const deck = fixture.deck();
@@ -92,6 +94,7 @@ test("CARD-MANAGEMENT-05 creates one remote Card and keeps it across reload", as
   });
 });
 
+// @case CARD-MANAGEMENT-06 card-management 2 write normal local-deck-with-cards
 test("CARD-MANAGEMENT-06 creates one local Card and keeps it across reload", async ({ fixture, page, namespace }) => {
   const { frontText, backText, deck } =
     await test.step("Given: An anonymous deck ready for card creation", async () => {
@@ -143,6 +146,7 @@ test("CARD-MANAGEMENT-06 creates one local Card and keeps it across reload", asy
   });
 });
 
+// @case CARD-MANAGEMENT-01 card-management 3 write normal remote-deck-with-cards
 test("CARD-MANAGEMENT-01 persists edited front, back, and tags across reload", async ({ fixture, page, namespace }) => {
   const { deck, card, changed, before } =
     await test.step("Given: A saved card with text, tags and learning progress", async () => {
@@ -212,6 +216,7 @@ test("CARD-MANAGEMENT-01 persists edited front, back, and tags across reload", a
   });
 });
 
+// @case CARD-MANAGEMENT-02 card-management 4 write normal remote-deck-with-card
 test("CARD-MANAGEMENT-02 deletes a Card and does not reload it as active", async ({ fixture, page }) => {
   const { card, dialog } = await test.step("Given: A card with its deletion dialog open", async () => {
     const deck = fixture.deck();
@@ -239,6 +244,7 @@ test("CARD-MANAGEMENT-02 deletes a Card and does not reload it as active", async
   });
 });
 
+// @case CARD-MANAGEMENT-07 card-management 5 write error remote-deck-with-cards
 test("CARD-MANAGEMENT-07 retries a rejected remote Card create without duplicates", async ({
   fixture,
   page,
@@ -317,6 +323,7 @@ test("CARD-MANAGEMENT-07 retries a rejected remote Card create without duplicate
   });
 });
 
+// @case CARD-MANAGEMENT-04 card-management 6 write error remote-deck-with-cards
 test("CARD-MANAGEMENT-04 retries the same Card edit after Firestore rollback", async ({
   fixture,
   page,
@@ -391,6 +398,7 @@ test("CARD-MANAGEMENT-04 retries the same Card edit after Firestore rollback", a
   });
 });
 
+// @case CARD-MANAGEMENT-08 card-management 7 write error remote-deck-with-card
 test("CARD-MANAGEMENT-08 retries the same Card deletion after Firestore rollback", async ({
   fixture,
   page,

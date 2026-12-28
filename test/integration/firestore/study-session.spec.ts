@@ -108,15 +108,16 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     return session;
   }
 
+  // @case FIRESTORE-STUDY-SESSION-01 study-session 1 batch normal
   it("[FIRESTORE-STUDY-SESSION-01] restores saved order and cursor after resubscribing", async () => {
-    // Given: Prepare `onError`, `started` and any shared test state below.
+    // Given: The authenticated owner has a Deck and three ordered Cards from the shared setup.
     const onError = vi.fn();
     // When: Subscribe, start a new session and advance to its second Card.
     stop = subscribeStudySessions("uid", onError);
     const started = await startRemote();
     await setStudySessionIndex(deckId, 1);
     await waitForPendingWrites(testDb);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The server document records the selected order and second position with valid lifecycle timestamps.
     expect((await readSession(started.sessionId)).data()).toEqual({
       uid: "uid",
       deckId,
@@ -129,11 +130,11 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       updatedAt: expect.any(Timestamp),
       lastStudiedAt: expect.any(Number),
     });
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop and resume the subscription.
     stop();
     clearStudySessions();
     stop = subscribeStudySessions("uid", onError);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The same order and current position return.
     await waitForCloud(() =>
       expect(getStudySession(deckId)).toMatchObject({
         sessionId: started.sessionId,
@@ -145,15 +146,20 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     expect(onError).not.toHaveBeenCalled();
   });
 
+  // @case FIRESTORE-STUDY-SESSION-02 study-session 2 batch normal
+  // | Point in time | Old session | New session |
+  // | --- | --- | --- |
+  // | Unsubscribed | Index 1, no end time or reason | Absent |
+  // | Restarted | Index 1, abandoned with end time | Distinct ID, three ordered cards, index 0, open |
   it("[FIRESTORE-STUDY-SESSION-02] abandons the previous session only on explicit restart", async () => {
-    // Given: Prepare `previous` and any shared test state below.
+    // Given: The subscribed owner has advanced an open session to its second Card.
     stop = subscribeStudySessions("uid", vi.fn());
     const previous = await startRemote();
     await setStudySessionIndex(deckId, 1);
     await waitForPendingWrites(testDb);
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop the subscription.
     stop();
-    // Then: Verify the expected result in the assertions below.
+    // Then: The existing session stays open at index one and no new session is created.
     expect((await readSession(previous.sessionId)).data()).toMatchObject({
       currentIndex: 1,
       endedAt: null,
@@ -163,11 +169,11 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     expect(documents.docs.filter((item) => item.data().deckId === deckId).map(({ id }) => id)).toEqual([
       previous.sessionId,
     ]);
-    // When: Exercise `subscribeStudySessions` with the prepared inputs.
+    // When: Resume the subscription and explicitly start a new session for the same Deck.
     stop = subscribeStudySessions("uid", vi.fn());
     const next = await startRemote();
     await waitForPendingWrites(testDb);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The previous session is abandoned at index one and a distinct open session starts at index zero.
     expect((await readSession(previous.sessionId)).data()).toMatchObject({
       currentIndex: 1,
       endReason: "abandoned",
@@ -182,8 +188,9 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     expect(next.sessionId).not.toBe(previous.sessionId);
   });
 
+  // @case FIRESTORE-STUDY-SESSION-03 study-session 3 write normal
   it("[FIRESTORE-STUDY-SESSION-03] completes the final Card once and preserves lifecycle metadata", async () => {
-    // Given: Prepare `started`, `original` and any shared test state below.
+    // Given: The session is at the final card.
     stop = subscribeStudySessions("uid", vi.fn());
     const started = await startRemote();
     await waitForPendingWrites(testDb);
@@ -215,42 +222,43 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     expect((await readSession(started.sessionId)).data()).toEqual(completed);
   });
 
-  it("[FIRESTORE-STUDY-SESSION-04] syncs offline creation, progress and abandonment", async () => {
-    // Given: Prepare `session`, `settled` and any shared test state below.
+  // @case FIRESTORE-STUDY-SESSION-04 study-session 4 batch normal
+  it("[FIRESTORE-STUDY-SESSION-04] syncs offline progress and abandonment without duplicating the session", async () => {
+    // Given: An existing subscribed session is loaded before its Firestore connection is disabled.
     stop = subscribeStudySessions("uid", vi.fn());
     const session = await startRemote();
     await disableNetwork(testDb);
     let settled = false;
-    // When: Exercise `setStudySessionIndex(deckId, 1).then` with the prepared inputs.
+    // When: Advance to the second Card while offline.
     const progress = setStudySessionIndex(deckId, 1).then((value) => {
       settled = true;
       return value;
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The local subscription advances to index one while the save remains pending.
     await waitForCloud(() => expect(getStudySession(deckId)?.currentIndex).toBe(1));
     expect(settled).toBe(false);
-    // When: Exercise `enableNetwork` with the prepared inputs.
+    // When: Reconnect the Firestore client.
     await enableNetwork(testDb);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The pending position save succeeds.
     expect(await progress).toBe(true);
-    // When: Exercise `disableNetwork` with the prepared inputs.
+    // When: Disconnect again and abandon the session.
     await disableNetwork(testDb);
     const abandoned = abandonStudySession(deckId);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The local subscription removes the abandoned run from active study.
     await waitForCloud(() => expect(getStudySession(deckId)).toBeUndefined());
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop the subscription before reconnecting.
     stop();
-    // Then: Verify the expected result in the assertions below.
+    // Then: The SDK cache retains index one and the abandoned state.
     expect((await getDocFromCache(doc(testDb, "studySession", session.sessionId))).data()).toMatchObject({
       currentIndex: 1,
       endReason: "abandoned",
     });
-    // When: Exercise `clearStudySessions` with the prepared inputs.
+    // When: Clear the in-memory sessions and reconnect to finish the pending abandonment.
     clearStudySessions();
     await enableNetwork(testDb);
     await waitForPendingWrites(testDb);
     await abandoned;
-    // Then: Verify the expected result in the assertions below.
+    // Then: The server contains exactly the same session at index one with an abandoned end reason.
     expect((await readSession(session.sessionId)).data()).toMatchObject({ currentIndex: 1, endReason: "abandoned" });
     const documents = await getDocs(query(collection(testDb, "studySession"), where("uid", "==", "uid")));
     expect(documents.docs.filter((item) => item.data().deckId === deckId).map(({ id }) => id)).toEqual([
@@ -258,8 +266,9 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     ]);
   });
 
+  // @case FIRESTORE-STUDY-SESSION-05 study-session 5 batch normal
   it("[FIRESTORE-STUDY-SESSION-05] restarts offline while another Deck has pending writes", async () => {
-    // Given: Prepare `deck`, `otherDeck`, `otherCards` and any shared test state below.
+    // Given: Two Decks have distinct Card orders and the selected Deck has a saved session at index one.
     stop = subscribeStudySessions("uid", vi.fn());
     const deck = createDeck({ id: deckId, uid: "uid" });
     const otherDeck = createDeck({ id: crypto.randomUUID(), uid: "uid" });
@@ -286,47 +295,48 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     await waitForPendingWrites(testDb);
 
     const previous = getStudySession(deckId);
-    // Given: Stop the old subscription and discard local sessions while offline.
+    // Given: Stop the subscription, disconnect, and discard the in-memory sessions.
     stop();
     await disableNetwork(testDb);
     clearStudySessions();
-    // Given: Confirm that no local session remains before restoring from cache.
+    // Given: Confirm no session remains in memory before restoring the cached run.
     expect(getStudySession(deckId)).toBeUndefined();
-    // When: Exercise `subscribeStudySessions` with the prepared inputs.
+    // Given: Resume the subscription while offline to reload the selected Deck from the SDK cache.
     stop = subscribeStudySessions("uid", vi.fn());
-    // Then: Verify the expected result in the assertions below.
+    // Given: Confirm its previous position has been restored.
     await vi.waitFor(() => expect(getStudySession(deckId)?.currentIndex).toBe(previous?.currentIndex));
-    // When: Exercise `startStudy` with the prepared inputs.
+    // Given: Start a session for the other Deck while its server write remains pending.
     const otherSave = startStudy({ deckId: otherDeck.id, cardOrderIds: otherCards.map(({ id }) => id), uid: "uid" });
-    // Then: Verify the expected result in the assertions below.
+    // Given: Confirm the other Deck has its independent Card order in the local subscription.
     await waitForCloud(() =>
       expect(getStudySession(otherDeck.id)?.cardOrderIds).toEqual(otherCards.map(({ id }) => id))
     );
     let settled = false;
-    // When: Exercise `startStudySession(deck.id, getStudyFilter(deck)).then` with the prepared inputs.
+    // When: Restart the selected Deck while both Decks are offline.
     const restart = startStudySession(deck.id, getStudyFilter(deck)).then((value) => {
       settled = true;
       return value;
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: A distinct session becomes locally available at index zero while its save stays pending.
     await waitForCloud(() => expect(getStudySession(deckId)?.sessionId).not.toBe(previous?.sessionId));
     expect(settled).toBe(false);
     const restarted = getStudySession(deckId);
-    // Then: Verify the expected result in the assertions below.
+
     expect(restarted?.sessionId).not.toBe(previous?.sessionId);
     expect(restarted?.currentIndex).toBe(0);
-    // When: Exercise `enableNetwork` with the prepared inputs.
+    // When: Reconnect and wait for both Decks' pending writes to finish.
     await enableNetwork(testDb);
     await waitForPendingWrites(testDb);
     await otherSave;
-    // Then: Verify the expected result in the assertions below.
+    // Then: The restart succeeds, the new run remains open, and the previous run is abandoned.
     expect(await restart).toBe(restarted?.sessionId);
     expect((await readSession(restarted?.sessionId ?? "missing")).data()?.endReason).toBeNull();
     expect((await readSession(previous?.sessionId ?? "missing")).data()?.endReason).toBe("abandoned");
   });
 
+  // @case FIRESTORE-STUDY-SESSION-06 study-session 6 read error
   it("[FIRESTORE-STUDY-SESSION-06] ignores malformed documents without blocking study", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: Valid and malformed sessions coexist.
     stop = subscribeStudySessions("uid", vi.fn());
     const valid = await startRemote();
     await waitForPendingWrites(testDb);
@@ -340,18 +350,19 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     const onError = vi.fn();
     // When: Subscribe again with a valid run and a malformed document present.
     stop = subscribeStudySessions("uid", onError);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only valid sessions become available for study.
     await waitForCloud(() => expect(getStudySession(deckId)?.sessionId).toBe(valid.sessionId));
-    // When: Exercise `startRemote` with the prepared inputs.
+    // When: Start a new session while the malformed document remains stored.
     const next = await startRemote();
     await waitForPendingWrites(testDb);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The new valid session is saved without reporting a subscription error.
     expect((await readSession(next.sessionId)).data()?.endReason).toBeNull();
     expect(onError).not.toHaveBeenCalled();
   });
 
+  // @case FIRESTORE-STUDY-SESSION-07 study-session 7 write normal
   it("[FIRESTORE-STUDY-SESSION-07] advances one Card without applying an old interaction twice", async () => {
-    // Given: Prepare `started` and any shared test state below.
+    // Given: A previous interaction refers to an older position.
     stop = subscribeStudySessions("uid", vi.fn());
     const started = await startRemote();
     const operation = skipOperation(started);
@@ -376,8 +387,9 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     expect((await readSession(started.sessionId)).data()).toEqual(advanced);
   });
 
+  // @case FIRESTORE-STUDY-SESSION-08 study-session 8 write normal
   it("[FIRESTORE-STUDY-SESSION-08] refreshes recency without changing the saved run", async () => {
-    // Given: Prepare `started`, `original`, `touchedAt` and any shared test state below.
+    // Given: An open run has a saved position.
     stop = subscribeStudySessions("uid", vi.fn());
     const started = await startRemote();
     await setStudySessionIndex(deckId, 1);
@@ -386,7 +398,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     const touchedAt = Date.now() + 1000;
     const clock = vi.spyOn(Date, "now").mockReturnValue(touchedAt);
     try {
-      // When: Exercise `touchStudySession` with the prepared inputs.
+      // When: Resume study.
       await touchStudySession(deckId);
     } finally {
       clock.mockRestore();
@@ -398,11 +410,11 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       lastStudiedAt: touchedAt,
       updatedAt: expect.any(Timestamp),
     });
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop, clear in-memory sessions, and resume the subscription.
     stop();
     clearStudySessions();
     stop = subscribeStudySessions("uid", vi.fn());
-    // Then: Verify the expected result in the assertions below.
+    // Then: The same session, Card order, and position are restored with the refreshed recency.
     await waitForCloud(() =>
       expect(getStudySession(deckId)).toMatchObject({
         sessionId: started.sessionId,
@@ -413,8 +425,14 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     );
   });
 
+  // @case FIRESTORE-STUDY-SESSION-09 study-session 9 read normal
+  // | Session | Deck | Start and creation | Last studied | Position | State |
+  // | --- | --- | --- | --- | --- | --- |
+  // | Earlier | Selected | 1000 | 3000 | 1 | Open |
+  // | Later | Selected | 2000 | 2000 | 2 | Open |
+  // | Other | Other | 1000 | 3000 | 1 | Open |
   it("[FIRESTORE-STUDY-SESSION-09] restores the newest run per Deck despite updates to older runs", async () => {
-    // Given: Prepare `olderId`, `latestId`, `otherId` and any shared test state below.
+    // Given: An older run has been updated more recently than the newest run.
     const olderId = crypto.randomUUID();
     const latestId = crypto.randomUUID();
     const otherId = crypto.randomUUID();
@@ -441,19 +459,25 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       lastStudiedAt: 2000,
     });
     await setDoc(doc(testDb, "studySession", otherId), { ...older, deckId: otherDeckId });
-    // When: Exercise `subscribeStudySessions` with the prepared inputs.
+    // When: Receive all sessions.
     stop = subscribeStudySessions("uid", vi.fn());
-    // Then: Verify the expected result in the assertions below.
+    // Then: The most recently created session wins independently per deck.
     await waitForCloud(() => {
       expect(getStudySession(deckId)).toMatchObject({ sessionId: latestId, currentIndex: 2 });
       expect(getStudySession(otherDeckId)).toMatchObject({ sessionId: otherId, currentIndex: 1 });
     });
   });
 
+  // @case FIRESTORE-STUDY-SESSION-10 study-session 10 read normal
+  // @title Keep older open sessions inactive after the latest run completes or is abandoned
+  // | Final action | Reason |
+  // | --- | --- |
+  // | Finish last card | completed |
+  // | Stop explicitly | abandoned |
   it.each(["completed", "abandoned"] as const)(
     "[FIRESTORE-STUDY-SESSION-10] does not restore an older run after the latest run is %s",
     async (endReason) => {
-      // Given: Prepare `started` and any shared test state below.
+      // Given: The newest session is at its final Card and an older open run also exists.
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await setStudySessionIndex(deckId, 2);
@@ -501,19 +525,20 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     }
   );
 
+  // @case FIRESTORE-STUDY-SESSION-11 study-session 11 read normal
   it("[FIRESTORE-STUDY-SESSION-11] reflects saved progress through the existing subscription", async () => {
-    // Given: Prepare `started`, `updatedAt` and any shared test state below.
+    // Given: The current session is subscribed.
     stop = subscribeStudySessions("uid", vi.fn());
     const started = await startRemote();
     await waitForPendingWrites(testDb);
     const updatedAt = Timestamp.now();
-    // When: Exercise `updateDoc` with the prepared inputs.
+    // When: Save progress.
     await updateDoc(doc(testDb, "studySession", started.sessionId), {
       currentIndex: 1,
       lastStudiedAt: updatedAt.toMillis(),
       updatedAt: serverTimestamp(),
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The existing subscription receives the new position.
     await waitForCloud(() =>
       expect(getStudySession(deckId)).toMatchObject({
         sessionId: started.sessionId,
@@ -524,10 +549,16 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     );
   });
 
+  // @case FIRESTORE-STUDY-SESSION-12 study-session 12 read normal
+  // @title Remove completed and abandoned resume targets without changing another Deck
+  // | End reason | Selected deck | Other deck |
+  // | --- | --- | --- |
+  // | completed | No resume target | Same open session at 0 |
+  // | abandoned | No resume target | Same open session at 0 |
   it.each(["completed", "abandoned"] as const)(
     "[FIRESTORE-STUDY-SESSION-12] removes a saved %s run without changing another Deck",
     async (endReason) => {
-      // Given: Prepare `started` and any shared test state below.
+      // Given: Two decks have independent sessions.
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await setStudySessionIndex(deckId, 2);
@@ -555,13 +586,14 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     }
   );
 
+  // @case FIRESTORE-STUDY-SESSION-13 study-session 13 batch normal
   it("[FIRESTORE-STUDY-SESSION-13] syncs offline completion without duplicating or restoring the run", async () => {
-    // Given: Prepare `started` and any shared test state below.
+    // Given: An existing session has reached its final Card before the client disconnects.
     stop = subscribeStudySessions("uid", vi.fn());
     const started = await startRemote();
     await setStudySessionIndex(deckId, 2);
     await disableNetwork(testDb);
-    // Given: Confirm the final Card is active while the client is offline.
+    // Given: Confirm the final Card is active in the offline subscription.
     await waitForCloud(() => expect(getStudySession(deckId)?.currentIndex).toBe(2));
     const final = getStudySession(deckId);
     if (final === undefined) throw new Error("Expected the final Card");
@@ -571,7 +603,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       settled = true;
       return value;
     });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The local run disappears from active study and the SDK cache records completion while saving stays pending.
     await waitForCloud(() => expect(getStudySession(deckId)).toBeUndefined());
     expect(settled).toBe(false);
     expect((await getDocFromCache(doc(testDb, "studySession", started.sessionId))).data()).toMatchObject({
@@ -579,12 +611,12 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       endReason: "completed",
       endedAt: expect.any(Timestamp),
     });
-    // When: Exercise `stop` with the prepared inputs.
+    // When: Stop the subscription, clear in-memory sessions, and reconnect to finish saving.
     stop();
     clearStudySessions();
     await enableNetwork(testDb);
     await waitForPendingWrites(testDb);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The server contains one completed session and the pending completion succeeds.
     expect((await readSession(started.sessionId)).data()).toMatchObject({
       currentIndex: 2,
       endReason: "completed",
@@ -596,17 +628,23 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       started.sessionId,
     ]);
     const onReady = vi.fn();
-    // When: Exercise `subscribeStudySessions` with the prepared inputs.
+    // When: Subscribe again to the synchronized sessions.
     stop = subscribeStudySessions("uid", vi.fn(), onReady);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The completed session is not restored as an active run.
     await waitForCloud(() => expect(onReady).toHaveBeenCalled());
     expect(getStudySession(deckId)).toBeUndefined();
   });
 
+  // @case FIRESTORE-STUDY-SESSION-14 study-session 14 write normal
+  // @title Reject an empty new session while preserving absent or existing progress
+  // | Prior session | Persisted state |
+  // | --- | --- |
+  // | None | No sessions |
+  // | Existing | One open session at 1 |
   it.each([false, true])(
     "[FIRESTORE-STUDY-SESSION-14] leaves saved sessions unchanged when starting with no Cards (existing: %s)",
     async (hasPrevious) => {
-      // Given: Prepare `previous` and any shared test state below.
+      // Given: The new Card order is empty. Independent cases have no prior session or an existing open session at position 1.
       stop = subscribeStudySessions("uid", vi.fn());
       const previous = hasPrevious ? await startRemote() : undefined;
       if (previous) {
@@ -629,15 +667,17 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     }
   );
 
+  // @case FIRESTORE-STUDY-SESSION-15 study-session 15 write error
+  // @title Reject duplicate or empty Card IDs without replacing the saved run
   it.each([["first", "first"], [""]])(
     "[FIRESTORE-STUDY-SESSION-15] rejects invalid card order %j without replacing the run",
     async (...cardOrderIds) => {
-      // Given: Use this case's inputs and any shared test setup.
+      // Given: An existing run has a valid order. Invalid replacement orders are [first, first] and [an empty string].
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await waitForPendingWrites(testDb);
       const original = (await readSession(started.sessionId)).data();
-      // When: Try to start with the parameterized invalid Card order.
+      // When: Start a new session using the duplicate-ID order or the order containing an empty Card ID.
       // Then: Reject the invalid order without replacing or changing the saved run.
       await expect(startStudy({ deckId, cardOrderIds, uid: "uid" })).rejects.toThrow();
       await waitForPendingWrites(testDb);
@@ -650,17 +690,19 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     }
   );
 
+  // @case FIRESTORE-STUDY-SESSION-16 study-session 16 write error
+  // @title Reject start, position, answer, abandonment, and touch operations after the owner changes
   it.each(["start", "index", "save", "abandon", "touch"] as const)(
     "[FIRESTORE-STUDY-SESSION-16] rejects %s after the owner changes",
     async (operation) => {
-      // Given: Prepare `started`, `original` and any shared test state below.
+      // Given: A session owned by uid is saved. Independent attempts cover start, index, save, abandon, and touch.
       stop = subscribeStudySessions("uid", vi.fn());
       const started = await startRemote();
       await waitForPendingWrites(testDb);
       const original = (await readSession(started.sessionId)).data();
       // Given: Switch to a different authenticated owner before attempting the operation.
       replaceAuthSession({ status: "authenticated", uid: "other", isAnonymous: false, displayName: null });
-      // When: Attempt the parameterized session operation for the previous owner.
+      // When: Attempt to start a new session for uid, move its existing session to index 1, save its current skip operation, abandon it, or update its last-study time after authentication changes to other.
       // Then: Reject the owner mismatch and preserve all saved and visible session data.
       await expect(
         (() => {

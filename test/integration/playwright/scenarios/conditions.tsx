@@ -54,7 +54,7 @@ export default function conditions(params: URLSearchParams) {
     fromCache: false,
     syncError: null,
   });
-  applyCardChanges([], { invalidCardIds: seed.invalidCardIds ?? [] });
+  applyCardChanges([], { invalidCards: new Map((seed.invalidCardIds ?? []).map((id) => [id, undefined])) });
   io.touchStudySession = async (deckId) => {
     const value = getStudySession(deckId);
     if (value) applyStudySessionResult({ ...value, lastStudiedAt: Date.now() }, null);

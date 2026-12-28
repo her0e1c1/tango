@@ -1,36 +1,36 @@
-# Card 作成画面 Playwright 結合テスト仕様書
+# Card Create Playwright Integration テスト仕様書
 
 ## 目的
 
-Card 作成画面を入口とした Playwright テストで、対象 Deck への Card 作成、解答プレビュー、作成中・失敗後の操作を確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-CARD-FORM-05 | interaction | 正常系 | [入力した両面で Card を作成する](#playwright-card-form-05) |
-| PLAYWRIGHT-CARD-FORM-17 | interaction | 正常系 | [作成成功を画面で通知する](#playwright-card-form-17) |
-| PLAYWRIGHT-CARD-FORM-18 | interaction | 異常系 | [作成失敗後に入力を保って再試行する](#playwright-card-form-18) |
-| PLAYWRIGHT-CARD-FORM-19 | interaction | 正常系 | [作成中の連続操作を抑止する](#playwright-card-form-19) |
-| PLAYWRIGHT-CARD-CREATE-01 | interaction | 異常系 | [未入力のまま Card を作成しない](#playwright-card-create-01) |
-| PLAYWRIGHT-CARD-CREATE-02 | interaction | 正常系 | [下書きを保存せず解答を確認する](#playwright-card-create-02) |
-| PLAYWRIGHT-CARD-CREATE-03 | interaction | 正常系 | [未保存の Card 作成内容の離脱を確認できる](#playwright-card-create-03) |
-| PLAYWRIGHT-CARD-CREATE-04 | interaction | 正常系 | [未変更の Card 作成画面は確認なしで取り消せる](#playwright-card-create-04) |
-| PLAYWRIGHT-CARD-CREATE-05 | interaction | 正常系 | [作成中の未保存の解答をプレビューできる](#playwright-card-create-05) |
-| PLAYWRIGHT-CARD-CREATE-06 | interaction | 正常系 | [狭い画面で両面とタグを入力して作成する](#playwright-card-create-06) |
-| PLAYWRIGHT-CARD-CREATE-14 | interaction | 正常系 | [選んだ面を選んでいない面から見分けられる](#playwright-card-create-14) |
-| PLAYWRIGHT-CARD-CREATE-07 | interaction | 正常系 | [長い Card 本文の作成通知を狭い画面で閉じる](#playwright-card-create-07) |
-| PLAYWRIGHT-CARD-CREATE-08 | interaction | 正常系 | [作成成功の応答で未回答の離脱確認を閉じる](#playwright-card-create-08) |
-| PLAYWRIGHT-CARD-CREATE-09 | interaction | 正常系 | [作成中の離脱後に遅い成功で画面を戻さない](#playwright-card-create-09) |
-| PLAYWRIGHT-CARD-CREATE-10 | interaction | 異常系 | [作成失敗の応答後も離脱確認と入力を保持する](#playwright-card-create-10) |
-| PLAYWRIGHT-CARD-CREATE-11 | interaction | 異常系 | [作成画面の離脱後に失敗の応答を通知する](#playwright-card-create-11) |
-| PLAYWRIGHT-CARD-CREATE-12 | interaction | 正常系 | [Card 作成で所属 Deck のタグを選択し新規タグを追加できる](#playwright-card-create-12) |
-| PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Ctrl+Enter または Cmd+Enter で Card を一度だけ作成する](#playwright-card-create-13) |
-| PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [スマホの画面で作成ボタンまでスクロールせずに見える](#playwright-card-create-15) |
+| PLAYWRIGHT-CARD-FORM-05 | interaction | 正常系 | [Creates both sides and a trimmed custom tag](#playwright-card-form-05) |
+| PLAYWRIGHT-CARD-FORM-17 | interaction | 正常系 | [Announces the submitted creation content](#playwright-card-form-17) |
+| PLAYWRIGHT-CARD-FORM-18 | interaction | 異常系 | [Retains both creation inputs after failure and retries](#playwright-card-form-18) |
+| PLAYWRIGHT-CARD-FORM-19 | interaction | 正常系 | [Prevent duplicate card creation while saving](#playwright-card-form-19) |
+| PLAYWRIGHT-CARD-CREATE-01 | interaction | 異常系 | [Rejects empty sides without a success toast](#playwright-card-create-01) |
+| PLAYWRIGHT-CARD-CREATE-02 | interaction | 正常系 | [Previews the unsaved answer and retains the draft](#playwright-card-create-02) |
+| PLAYWRIGHT-CARD-CREATE-03 | interaction | 正常系 | [Confirms dirty cancellation and discards only the draft](#playwright-card-create-03) |
+| PLAYWRIGHT-CARD-CREATE-04 | interaction | 正常系 | [Cancels a clean creation without confirmation](#playwright-card-create-04) |
+| PLAYWRIGHT-CARD-CREATE-05 | interaction | 正常系 | [Previews an incomplete mobile draft without saving and preserves native undo](#playwright-card-create-05) |
+| PLAYWRIGHT-CARD-CREATE-06 | interaction | 正常系 | [Fits expanded editors and scopes tag candidates in create and edit](#playwright-card-create-06) |
+| PLAYWRIGHT-CARD-CREATE-14 | interaction | 正常系 | [Distinguish the selected side](#playwright-card-create-14) |
+| PLAYWRIGHT-CARD-CREATE-07 | interaction | 正常系 | [Keeps long creation feedback readable and returns dismiss focus to main](#playwright-card-create-07) |
+| PLAYWRIGHT-CARD-CREATE-08 | interaction | 正常系 | [Completes a pending creation over an unanswered leave confirmation](#playwright-card-create-08) |
+| PLAYWRIGHT-CARD-CREATE-09 | interaction | 正常系 | [Keeps the current screen after a background creation succeeds](#playwright-card-create-09) |
+| PLAYWRIGHT-CARD-CREATE-10 | interaction | 異常系 | [Retains a pending leave dialog through rejection and retry](#playwright-card-create-10) |
+| PLAYWRIGHT-CARD-CREATE-11 | interaction | 異常系 | [A rejected background creation announces failure on the current screen](#playwright-card-create-11) |
+| PLAYWRIGHT-CARD-CREATE-12 | interaction | 正常系 | [Select existing tags and add new tags](#playwright-card-create-12) |
+| PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Save with the platform keyboard shortcut](#playwright-card-create-13) |
+| PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
 
 <a id="playwright-card-form-05"></a>
 
-### PLAYWRIGHT-CARD-FORM-05 入力した両面で Card を作成する
+### PLAYWRIGHT-CARD-FORM-05 Creates both sides and a trimmed custom tag
 
 カテゴリ: `interaction`
 
@@ -38,21 +38,27 @@ Card 作成画面を入口とした Playwright テストで、対象 Deck への
 
 Given:
 
-- 対象 Deck の Card 作成画面を開き、保存先は成功を返す。
+- an empty target deck
 
 When:
 
-- 表面 Hello と裏面 Hola、前後空白のある新規タグ名を入力する。入力欄から別の場所へ移動せずにその候補をクリックして解除し、同じ名前を再追加して Escape でタグ編集を閉じ、作成する。
+- enter both sides and remove then re-add an unblurred tag
 
 Then:
 
-- 作成成功が表示され、対象 Deck の一覧から Hello の Card を選んで Hola を確認できる。
-- 新規タグ名の前後空白だけを除き、内部の空白は保持して一覧に表示する。
-- 新規タグの候補を一度クリックすると入力行が消え、解除される。
+- the selected tag row is removed
+
+When:
+
+- add the tag and create the card
+
+Then:
+
+- save once, announce success, and read the card in the target deck
 
 <a id="playwright-card-form-17"></a>
 
-### PLAYWRIGHT-CARD-FORM-17 作成成功を画面で通知する
+### PLAYWRIGHT-CARD-FORM-17 Announces the submitted creation content
 
 カテゴリ: `interaction`
 
@@ -60,19 +66,19 @@ Then:
 
 Given:
 
-- Card 作成画面で Front value と Back value を入力し、保存先は成功を返す。
+- a ready card creation screen
 
 When:
 
-- Create card を選ぶ。
+- create the entered content
 
 Then:
 
-- 成功応答を受けた後に Created card “Front value”. が表示される。
+- the external write contains both sides and the success is announced
 
 <a id="playwright-card-form-18"></a>
 
-### PLAYWRIGHT-CARD-FORM-18 作成失敗後に入力を保って再試行する
+### PLAYWRIGHT-CARD-FORM-18 Retains both creation inputs after failure and retries
 
 カテゴリ: `interaction`
 
@@ -80,20 +86,27 @@ Then:
 
 Given:
 
-- Card 作成画面で有効な両面を入力し、保存先は失敗、成功の順に返す。
+- a rejected first external write
 
 When:
 
-- 作成し、失敗後にもう一度作成する。
+- create a card
 
 Then:
 
-- 失敗時は再試行の案内と両面の入力が残り、再試行成功後は成功通知が表示される。
-- 保存境界へ渡す内容は再試行前後で両面・タグ・所属 Deck を保ち、各試行は異なる Card ID を持つ。それぞれの uniqueKey は同じ試行の ID と一致し、成功した Card は一覧に1件だけ表示される。
+- show the failure and retain both inputs
+
+When:
+
+- explicitly retry
+
+Then:
+
+- show one created card and success
 
 <a id="playwright-card-form-19"></a>
 
-### PLAYWRIGHT-CARD-FORM-19 作成中の連続操作を抑止する
+### PLAYWRIGHT-CARD-FORM-19 Prevent duplicate card creation while saving
 
 カテゴリ: `interaction`
 
@@ -101,21 +114,51 @@ Then:
 
 Given:
 
-- 両面を入力した Card 作成画面と、同じフォーム部品・作成 action を結合した入力境界を用意する。
-- 即時の連続クリック、非同期検証の待機、保存応答の待機を独立した入力例とする。検証の待機はフォーム部品の公開された resolver で準備する。
+- suppresses duplicate creation during immediate
+- suppresses duplicate creation during validation
+- suppresses duplicate creation during persistence
+- a controlled creation stage
 
 When:
 
-- 作成を続けて選び、保留中の処理を完了させる。
+- repeatedly submit both entered sides
 
 Then:
 
-- 待機中は Creating… が無効になり、検証中は保存先を呼ばず、どの例も保存先を1回だけ呼ぶ。フォーム部品では完了後に Create card が再び有効になる。
-- 作成画面では対象 Deck の一覧に1件だけ表示し、次の Card 作成へ進むと Create card が再び有効になる。
+- disable repeated input without duplicate writes
+
+When:
+
+- complete the controlled operation
+
+Then:
+
+- exactly one external creation completes and submission becomes available
+
+Given:
+
+- creates one card after a pending Page submission
+- a Page with pending persistence
+
+When:
+
+- double click Create card
+
+Then:
+
+- creation is disabled
+
+When:
+
+- persistence completes
+
+Then:
+
+- one card is listed and a new creation is enabled
 
 <a id="playwright-card-create-01"></a>
 
-### PLAYWRIGHT-CARD-CREATE-01 未入力のまま Card を作成しない
+### PLAYWRIGHT-CARD-CREATE-01 Rejects empty sides without a success toast
 
 カテゴリ: `interaction`
 
@@ -123,19 +166,19 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 作成画面で両面を未入力にしている。
+- empty card creation
 
 When:
 
-- 作成を選ぶ。
+- submit no values
 
 Then:
 
-- 必須入力のエラーが表示され、作成成功の通知は出ない。入力を修正して再び操作できる。
+- show required validation without a write or success
 
 <a id="playwright-card-create-02"></a>
 
-### PLAYWRIGHT-CARD-CREATE-02 下書きを保存せず解答を確認する
+### PLAYWRIGHT-CARD-CREATE-02 Previews the unsaved answer and retains the draft
 
 カテゴリ: `interaction`
 
@@ -143,19 +186,27 @@ Then:
 
 Given:
 
-- Card 作成画面で裏面に太字と数式を入力している。
+- an unsaved math answer
 
 When:
 
-- 解答プレビューを開き、閉じる。
+- open answer preview
 
 Then:
 
-- 入力内容がプレビューに描画され、閉じても下書きが残り、作成成功の通知は出ない。
+- render bold and math
+
+When:
+
+- hide preview
+
+Then:
+
+- preserve the unsaved input without creating a card
 
 <a id="playwright-card-create-03"></a>
 
-### PLAYWRIGHT-CARD-CREATE-03 未保存の Card 作成内容の離脱を確認できる
+### PLAYWRIGHT-CARD-CREATE-03 Confirms dirty cancellation and discards only the draft
 
 カテゴリ: `interaction`
 
@@ -163,20 +214,27 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 作成画面で、表面の本文を変更し、未保存である。
+- a changed creation form
 
 When:
 
-- Cancel の確認で Keep editing を選び、再度 Cancel して Discard changes を選ぶ。
+- cancel and Keep editing
 
 Then:
 
-- 未保存変更の確認を表示し、Keep editing では入力を保つ。
-- Discard changes では所属 Deck の Card 一覧へ移動し、Card は作成しない。
+- retain the front draft
+
+When:
+
+- cancel and discard changes
+
+Then:
+
+- return to the target deck without creating
 
 <a id="playwright-card-create-04"></a>
 
-### PLAYWRIGHT-CARD-CREATE-04 未変更の Card 作成画面は確認なしで取り消せる
+### PLAYWRIGHT-CARD-CREATE-04 Cancels a clean creation without confirmation
 
 カテゴリ: `interaction`
 
@@ -184,19 +242,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 作成画面を開き、まだ入力を変更していない。
+- an unchanged creation form
 
 When:
 
-- Cancel を選択する。
+- cancel
 
 Then:
 
-- 未変更の場合は確認なしで所属 Deck の Card 一覧へ戻る。
+- return directly to the target deck
 
 <a id="playwright-card-create-05"></a>
 
-### PLAYWRIGHT-CARD-CREATE-05 作成中の未保存の解答をプレビューできる
+### PLAYWRIGHT-CARD-CREATE-05 Previews an incomplete mobile draft without saving and preserves native undo
 
 カテゴリ: `interaction`
 
@@ -204,26 +262,59 @@ Then:
 
 Given:
 
-- 匿名で利用中の Deck の Card 作成画面を開いている。Front は未入力である。
+- an incomplete anonymous creation at mobile width
 
 When:
 
-- Back に未保存の本文を入力し、プレビューをキーボードで開閉する。
-- math タグを入力または選択し、強調、表、数式を含む本文をプレビューする。
-- 拡大入力でも本文を変更してプレビューを確認し、通常入力へ戻る。
+- enter multiline back text and preview with Enter
 
 Then:
 
-- 最新の下書きが Deck のカテゴリと最初の対応タグに従って表示される。
-- プレーンテキストは改行を保持し、math は Markdown の強調・表と数式を表示する。
-- Front の入力エラーや保存処理が始まらず、本文とタグを維持して入力へ戻れる。
-- プレビューを開閉した後も、開く前の入力操作を Undo できる。
-- 狭い画面でもプレビュー操作と入力欄を利用できる。
-- プレビューだけでは Card を作成せず、Deck の内容・学習結果・学習の現在位置・URL は変わらない。
+- preserve both text lines
+
+When:
+
+- close with Enter
+
+Then:
+
+- restore preview trigger focus
+
+When:
+
+- type, open and close preview, and undo
+
+Then:
+
+- native undo restores empty input
+
+When:
+
+- enter math, add its tag and preview
+
+Then:
+
+- show strong, math, and table
+
+When:
+
+- expand, change the answer, and preview using Enter
+
+Then:
+
+- show the expanded draft
+
+When:
+
+- close expanded editing with Escape
+
+Then:
+
+- synchronize inline draft and preview without errors, navigation, or saved changes
 
 <a id="playwright-card-create-06"></a>
 
-### PLAYWRIGHT-CARD-CREATE-06 狭い画面で両面とタグを入力して作成する
+### PLAYWRIGHT-CARD-CREATE-06 Fits expanded editors and scopes tag candidates in create and edit
 
 カテゴリ: `interaction`
 
@@ -231,21 +322,59 @@ Then:
 
 Given:
 
-- Google 連携済みの状態で所属 Deck の Card 作成画面を390×844で開いている。所属 Deck には chapter-1 タグのある Card があり、別 Deck にだけ python タグがある。
-- 保存先は成功応答と新しい Card の結果を返す。
+- a linked account, same-deck chapter tag, and other-deck python tag at 390 by 844
 
 When:
 
-- Front / Back を順に拡大して入力し、Done で閉じる。chapter-1 を選択して前後空白付きの new tag を追加し、作成を続けて選ぶ。
+- expand `{side}`
 
 Then:
 
-- Front / Back の拡大編集と背景の描画範囲は viewport 全体に一致し、見出しと Done を表示する。タグ選択の背景も viewport 全体に一致し、選択画面の下端は viewport の下端に接する。別 Deck の python タグは候補に含めない。
-- 検証中・保存中は作成を無効にし、成功応答後に対象 Deck の一覧へ移動して入力した両面とタグの Card を1件だけ表示し、成功を通知する。
+- the `{side}` editor and backdrop fill the viewport
+
+When:
+
+- enter `{side}` and finish expanded editing
+
+Then:
+
+- preserve the `{side}` draft
+
+When:
+
+- open tag selection
+
+Then:
+
+- align tag selection with the viewport bottom and exclude the other deck's tag
+
+When:
+
+- select the same-deck tag, add a trimmed custom tag, and double-click Create card
+
+Then:
+
+- prevent another creation while the external write is pending
+
+When:
+
+- the external write succeeds and returns the created Card
+
+Then:
+
+- list one created Card with both sides, normalized tags, and success feedback
+
+When:
+
+- reopen the created Card in its real editor and open tag selection
+
+Then:
+
+- the editor also keeps the current Deck's tag and excludes the foreign Deck's tag
 
 <a id="playwright-card-create-14"></a>
 
-### PLAYWRIGHT-CARD-CREATE-14 選んだ面を選んでいない面から見分けられる
+### PLAYWRIGHT-CARD-CREATE-14 Distinguish the selected side
 
 カテゴリ: `interaction`
 
@@ -253,21 +382,21 @@ Then:
 
 Given:
 
-- 空の Card 作成画面で Front が選ばれている。
-- ライトとダークの配色を独立した表示例とする。
+- the selected Front side stands out from the unselected Back dark=false
+- the selected Front side stands out from the unselected Back dark=true
+- an empty card form in the chosen palette with Front selected
 
 When:
 
-- Front が選ばれた状態の Front と Back を表示する。
+- the Front and Back sides are measured
 
 Then:
 
-- 選ばれた Front の縁は、選ばれていない面が見せる背景に対して 3:1 以上のコントラストを持つ。
-- 選ばれていない Back の縁は縁取りを持たず、同じ背景に対するコントラストは 1 である。
+- only the selected Front edge stands out from the unselected side's background
 
 <a id="playwright-card-create-07"></a>
 
-### PLAYWRIGHT-CARD-CREATE-07 長い Card 本文の作成通知を狭い画面で閉じる
+### PLAYWRIGHT-CARD-CREATE-07 Keeps long creation feedback readable and returns dismiss focus to main
 
 カテゴリ: `interaction`
 
@@ -275,21 +404,43 @@ Then:
 
 Given:
 
-- 匿名で利用する Deck の Card 作成画面を360×640で開いている。保存先は成功応答と作成結果を返す。
+- an anonymous creation form at 360 by 640 with notification time controlled
 
 When:
 
-- 約1,748文字の通常の段落の表面と有効な裏面を入力して作成し、通知の Dismiss へ移動して Enter で閉じる。
+- enter a 1748-character front and a valid back and create the Card
 
 Then:
 
-- 翻訳された成功通知と Card 本文の冒頭を含む最大3行のプレビューが viewport 内に収まり、通知の読み上げは Card の文脈を保つ。
-- Dismiss の描画範囲と可視フォーカスが viewport 内に収まり、ポインターで到達できる。Shift+Tab / Tab でフォーカスを戻すと可視フォーカスを表示し、Enter で閉じると遷移後も維持された main へフォーカスが戻る。
-- 一覧と閲覧で両面の全文を確認でき、通知用の切り詰めを本文へ適用しない。
+- the toast, message, and dismiss control fit the viewport with at most three visible lines
+
+When:
+
+- reach Dismiss with the pointer and keyboard
+
+Then:
+
+- show a visible keyboard focus indicator
+
+When:
+
+- dismiss with Enter
+
+Then:
+
+- remove the notification and focus the persistent main content
+
+When:
+
+- inspect the created Card
+
+Then:
+
+- preserve full Card content independently of the toast preview
 
 <a id="playwright-card-create-08"></a>
 
-### PLAYWRIGHT-CARD-CREATE-08 作成成功の応答で未回答の離脱確認を閉じる
+### PLAYWRIGHT-CARD-CREATE-08 Completes a pending creation over an unanswered leave confirmation
 
 カテゴリ: `interaction`
 
@@ -297,20 +448,43 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 作成画面で両面を入力し、保存応答を保留している。
+- a pending creation
 
 When:
 
-- Header の離脱確認で Keep editing を選ぶ。再び離脱を試み、確認を未回答のまま保存完了を待つ。
+- attempt Header departure
 
 Then:
 
-- 確認には離脱後も作成が続くことと、留まる場合の成功時の遷移・失敗時の通知を表示する。Keep editing では入力と処理を保つ。
-- 成功応答前は遷移せず、成功応答後に未回答の確認を閉じて所属 Deck の一覧へ移動し、入力した Card を1件表示して成功を通知する。以前 Header で選んだ画面へ移動しない。
+- explain how the pending creation completes
+
+When:
+
+- Keep editing
+
+Then:
+
+- retain the pending draft and route
+
+When:
+
+- attempt Header departure again without answering
+
+Then:
+
+- retain the unanswered leave confirmation
+
+When:
+
+- receive the successful external response
+
+Then:
+
+- close confirmation, show the saved card once, and announce success
 
 <a id="playwright-card-create-09"></a>
 
-### PLAYWRIGHT-CARD-CREATE-09 [TODO] 作成中の離脱後に遅い成功で画面を戻さない
+### PLAYWRIGHT-CARD-CREATE-09 Keeps the current screen after a background creation succeeds
 
 カテゴリ: `interaction`
 
@@ -318,21 +492,35 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 作成画面で両面を入力し、保存応答を保留している。
+- a pending creation
 
 When:
 
-- Header の離脱確認で Discard changes を選び、移動先で保存完了を待つ。
+- explicitly leave the pending form
 
 Then:
 
-- 離脱確認には処理が続くことと完了時の挙動を表示する。Discard changes で要求した Deck 一覧へ移動する。
-- 遅い成功応答と Card の結果を受け取っても、現在の画面を維持し、離脱した作成画面の成功通知・自動遷移を行わない。所属 Deck を開き直すと入力した Card を1件確認できる。
-- 別画面へ移動した後に同じ結果が届いても再び遷移しない。
+- reach Deck list
+
+When:
+
+- complete the background external response
+
+Then:
+
+- retain the current route without stale creation feedback
+
+When:
+
+- open the target deck
+
+Then:
+
+- the completed card is available once
 
 <a id="playwright-card-create-10"></a>
 
-### PLAYWRIGHT-CARD-CREATE-10 作成失敗の応答後も離脱確認と入力を保持する
+### PLAYWRIGHT-CARD-CREATE-10 Retains a pending leave dialog through rejection and retry
 
 カテゴリ: `interaction`
 
@@ -340,21 +528,43 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 作成画面で両面を入力している。保存先は応答を保留でき、最初は失敗、再試行は成功を返す。
+- both creation sides with a held first response
 
 When:
 
-- Create card で保存を開始し、応答待ち中に Header から離脱確認を開く。
-- 離脱確認を未回答のまま失敗応答を受け取り、Keep editing を選んで再試行する。
+- initiate saving then open Header leave confirmation
 
 Then:
 
-- 失敗応答では未回答の離脱確認と入力を保持し、成功時の遷移を行わない。
-- Keep editing 後に同じ入力で再試行でき、成功応答と作成結果を受け取ると所属 Deck の一覧へ移動し、入力した Card を1件表示して成功を通知する。
+- show the unanswered confirmation
+
+When:
+
+- reject the pending external write
+
+Then:
+
+- keep the confirmation and show failure without success navigation
+
+When:
+
+- Keep editing
+
+Then:
+
+- retain both inputs
+
+When:
+
+- retry
+
+Then:
+
+- show one created card and success
 
 <a id="playwright-card-create-11"></a>
 
-### PLAYWRIGHT-CARD-CREATE-11 [TODO] 作成画面の離脱後に失敗の応答を通知する
+### PLAYWRIGHT-CARD-CREATE-11 A rejected background creation announces failure on the current screen
 
 カテゴリ: `interaction`
 
@@ -362,21 +572,19 @@ Then:
 
 Given:
 
-- ログイン中のアカウントが所有する Deck の Card 作成画面で、両面を入力して保存を始めている。
-- 保存中の離脱確認で Discard changes を選び、別画面へ移動済みである。
+- a valid card creation is waiting for persistence
 
 When:
 
-- 保存先が拒否の応答と対象 Card が存在しない結果を返す。
+- the user leaves and the original request is rejected
 
 Then:
 
-- 失敗通知を表示し、成功時の遷移は行わない。
-- 拒否された Card は一覧に残らず、離脱済みの入力画面や確認へ戻らない。
+- failure is announced without reopening the old editor or retaining a rejected card
 
 <a id="playwright-card-create-12"></a>
 
-### PLAYWRIGHT-CARD-CREATE-12 [TODO] Card 作成で所属 Deck のタグを選択し新規タグを追加できる
+### PLAYWRIGHT-CARD-CREATE-12 Select existing tags and add new tags
 
 カテゴリ: `interaction`
 
@@ -384,21 +592,23 @@ Then:
 
 Given:
 
-- 対象 Deck の Card 作成画面で両面を入力している。保存先は成功応答と作成結果を返す。
-- 所属 Deck の Card にタグがある場合と、どの Card にもタグがない場合を独立した入力例とする。
+- creates with deck-scoped tags tagged=false new=false
+- creates with deck-scoped tags tagged=false new=true
+- creates with deck-scoped tags tagged=true new=false
+- creates with deck-scoped tags tagged=true new=true
+- a new card and the specified candidate availability
 
 When:
 
-- タグ選択画面で既存候補を選択するか新しいタグを入力し、Card を作成する。タグ候補がない場合はタグなしでも作成する。
+- existing candidates and a whitespace-padded custom tag are selected
 
 Then:
 
-- タグ候補は所属 Deck の Card から集約したタグであり、固定カテゴリや別 Deck のタグは追加されない。Card のタグがなければ候補は空で、タグを新規入力するかタグなしで作成できる。
-- 新規入力したタグ名の前後空白を除き、内部の空白は保持する。選択した既存候補の値は保持し、新規タグを末尾へ追加する。
+- creation preserves candidate values and appends the trimmed custom value
 
 <a id="playwright-card-create-13"></a>
 
-### PLAYWRIGHT-CARD-CREATE-13 Ctrl+Enter または Cmd+Enter で Card を一度だけ作成する
+### PLAYWRIGHT-CARD-CREATE-13 Save with the platform keyboard shortcut
 
 カテゴリ: `interaction`
 
@@ -406,21 +616,29 @@ Then:
 
 Given:
 
-- Card 作成画面で表面に Hello、裏面に Hola を入力し、裏面の入力欄にフォーカスがある。
-- Control と Meta を修飾キーの独立した入力例とする。
+- creates once with a held Control+Enter from Back
+- creates once with a held Meta+Enter from Back
+- Front entered and Back focused with one line
 
 When:
 
-- 修飾キーなしで Enter を押して2行目を入力し、続けて修飾キーと Enter を押し続けて Enter を繰り返し送る。
+- press plain Enter and type a second line
 
 Then:
 
-- 修飾キーなしの Enter は裏面に改行を加え、Card を作成しない。Create card はショートカットを `aria-keyshortcuts` と説明の Shortcut: Ctrl+Enter or ⌘+Enter で示す。
-- 修飾キーと Enter で、Create card と同じく両面と2行の裏面で Card を作成し、作成を通知して一覧を表示する。Enter を繰り返しても保存先は1回だけ呼ばれる。
+- Back gains a line without creating the card
+
+When:
+
+- hold `{modifier}`+Enter so Enter repeats
+
+Then:
+
+- create the card once and announce it
 
 <a id="playwright-card-create-15"></a>
 
-### PLAYWRIGHT-CARD-CREATE-15 スマホの画面で作成ボタンまでスクロールせずに見える
+### PLAYWRIGHT-CARD-CREATE-15 Shows Create card on a phone without scrolling
 
 カテゴリ: `render`
 
@@ -428,12 +646,12 @@ Then:
 
 Given:
 
-- 1行に収まる名前の Deck の Card 作成画面を375×812で開いている。
+- the `{scenario}` form on a 375x812 screen
 
 When:
 
-- Front、Back の順にタブを開く。
+- open the `{side}` tab
 
 Then:
 
-- どちらのタブでも、スクロールせずに Create card の全体が見える。
+- `{submit}` is fully visible with the `{side}` input

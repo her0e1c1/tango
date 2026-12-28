@@ -1,6 +1,6 @@
 {
   "name": "tango-web",
-  "version": "2.2.28",
+  "version": "2.3.0",
   "type": "module",
   "private": true,
   "packageManager": "npm@12.0.1",
@@ -38,14 +38,15 @@
     "lint:version": "node scripts/lint-version.ts",
     "lint:eslint": "eslint --max-warnings=0 'src/**/*.{ts,tsx}' 'test/integration/**/*.{spec,test}.{ts,tsx}' 'test/property/**/*.{spec,test}.{ts,tsx}' 'test/integration/playwright/**/*.{ts,tsx}' 'test/storybook/**/*.ts' 'test/e2e/**/*.{ts,tsx}' playwright.config.ts playwright.integration.config.ts playwright.storybook.config.ts knip.ts",
     "lint:fsd": "steiger ./src",
-    "lint:fix": "eslint --fix 'src/**/*.{ts,tsx}' 'test/integration/**/*.{spec,test}.{ts,tsx}' 'test/property/**/*.{spec,test}.{ts,tsx}' 'test/integration/playwright/**/*.{ts,tsx}' 'test/storybook/**/*.ts' 'test/e2e/**/*.{ts,tsx}' playwright.config.ts playwright.integration.config.ts playwright.storybook.config.ts knip.ts && biome lint --write . && knip --fix --allow-remove-files && npm run lint:markdown:fix",
+    "lint:fix": "eslint --fix 'src/**/*.{ts,tsx}' 'test/integration/**/*.{spec,test}.{ts,tsx}' 'test/property/**/*.{spec,test}.{ts,tsx}' 'test/integration/playwright/**/*.{ts,tsx}' 'test/storybook/**/*.ts' 'test/e2e/**/*.{ts,tsx}' playwright.config.ts playwright.integration.config.ts playwright.storybook.config.ts knip.ts && biome lint --write . && knip --fix --allow-remove-files && npm run lint:markdown:fix && npm run generate:test-specs",
     "lint:jscpd": "jscpd",
     "lint:knip": "knip && knip --strict",
     "lint:markdown": "markdownlint-cli2",
     "lint:markdown:fix": "markdownlint-cli2 --fix",
     "lint:tsc": "node node_modules/@typescript/native/bin/tsc",
     "lint:react-doctor": "react-doctor --no-telemetry --no-supply-chain --blocking warning -y",
-    "storybook": "storybook dev"
+    "storybook": "storybook dev",
+    "generate:test-specs": "node scripts/lint-test-specs.ts --write"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.20",

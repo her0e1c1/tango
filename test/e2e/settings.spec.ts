@@ -4,6 +4,8 @@ import type { Page } from "@playwright/test";
 const readPreferences = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("tango-config") ?? "{}").state?.preferences);
 
+// @document e2e/settings Settings E2E | Check preference changes across navigation and reloads.
+// @case SETTINGS-06 settings 4 read error empty
 test("SETTINGS-06 recovers current defaults from invalid persisted preferences", async ({ fixture, page }) => {
   await test.step("Given: Settings contain an invalid persisted preferences value", async () => {
     await fixture.apply(page);
@@ -23,6 +25,7 @@ test("SETTINGS-06 recovers current defaults from invalid persisted preferences",
   });
 });
 
+// @case SETTINGS-07 settings 3 read normal empty
 test("SETTINGS-07 saved dark mode applies before the app script loads", async ({ browserErrors, fixture, page }) => {
   await test.step("Given: Dark mode is saved and app scripts cannot load", async () => {
     await fixture.apply(page, { preferences: { appearance: { darkMode: true } } });
@@ -41,6 +44,7 @@ test("SETTINGS-07 saved dark mode applies before the app script loads", async ({
   });
 });
 
+// @case SETTINGS-01 settings 1 write normal empty
 test("SETTINGS-01 Dark mode is auto-saved across reload", async ({ fixture, page }) => {
   const { expectedDarkMode, darkMode, expectedPreferences } =
     await test.step("Given: Dark mode matches the saved appearance preference", async () => {
@@ -86,6 +90,7 @@ test("SETTINGS-01 Dark mode is auto-saved across reload", async ({ fixture, page
   });
 });
 
+// @case SETTINGS-04 settings 2 write normal empty
 test("SETTINGS-04 Explicit Japanese language is auto-saved across reload", async ({ fixture, page }) => {
   const { language } = await test.step("Given: Settings initially use English", async () => {
     await fixture.apply(page);

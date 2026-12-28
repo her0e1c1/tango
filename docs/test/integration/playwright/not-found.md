@@ -1,19 +1,19 @@
-# ページ未検出画面 Playwright 結合テスト仕様書
+# Not Found Playwright Integration テスト仕様書
 
 ## 目的
 
-ページ未検出画面を入口とした Playwright テストで、未知の URL の案内と、利用を再開するためのホームへの移動を確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check the explanation and available routes when a page cannot be found. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-NOT-FOUND-01 | render | 異常系 | [未知の URL を案内する](#playwright-not-found-01) |
-| PLAYWRIGHT-NOT-FOUND-02 | interaction | 異常系 | [見つからない画面からホームへ戻る](#playwright-not-found-02) |
+| PLAYWRIGHT-NOT-FOUND-01 | render | 異常系 | [Unknown route is explained](#playwright-not-found-01) |
+| PLAYWRIGHT-NOT-FOUND-02 | interaction | 異常系 | [Unknown route can return to a usable Deck list](#playwright-not-found-02) |
 
 <a id="playwright-not-found-01"></a>
 
-### PLAYWRIGHT-NOT-FOUND-01 未知の URL を案内する
+### PLAYWRIGHT-NOT-FOUND-01 Unknown route is explained
 
 カテゴリ: `render`
 
@@ -21,19 +21,19 @@
 
 Given:
 
-- アプリケーションに存在しない URL を指定する。
+- an unknown application route
 
 When:
 
-- 画面を開く。
+- Display the not found view.
 
 Then:
 
-- ページが見つからないこととホームへ戻る操作が表示される。
+- recovery is available
 
 <a id="playwright-not-found-02"></a>
 
-### PLAYWRIGHT-NOT-FOUND-02 見つからない画面からホームへ戻る
+### PLAYWRIGHT-NOT-FOUND-02 Unknown route can return to a usable Deck list
 
 カテゴリ: `interaction`
 
@@ -41,12 +41,12 @@ Then:
 
 Given:
 
-- ページが見つからない画面を表示している。
+- an unknown application route
 
 When:
 
-- ホームへ戻る操作を選ぶ。
+- Go home is selected
 
 Then:
 
-- Deck 一覧画面が表示され、一覧の操作を利用できる。
+- Deck list and study action are usable

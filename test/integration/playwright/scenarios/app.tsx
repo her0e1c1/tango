@@ -10,7 +10,7 @@ import { getPreferences, type LanguagePreference } from "@/entities/preference";
 import { getCards } from "@/entities/card";
 import { getDecks } from "@/entities/deck";
 import { submit } from "@/pages/card-edit/model/actions/submit";
-import { replacePreferences, replaceRemoteCards } from "@/test/utils/entityFixtures";
+import { replacePreferences, replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { createCard, createDeck } from "@/test/factories";
 import { io, prepareApp, renderRoutes } from "../support";
 
@@ -92,8 +92,27 @@ export function beginCardSave() {
     values: { frontText: "Saved content", backText: card.backText, tags: card.tags },
   });
 }
-export async function finishCardAndSignOut() {
+export function checking() {
   replaceAuthSession({ status: "initializing" });
+}
+function restoreOwner() {
+  replaceAuthSession({ status: "authenticated", uid, displayName: "Owner", isAnonymous: false });
+}
+export function interruptSave(reason: string) {
+  if (reason === "owner") receiveIdentity({ uid: "other", linked: true });
+  if (reason === "deck") replaceRemoteDecks([]);
+  if (reason === "retry") {
+    restoreOwner();
+    write = Promise.withResolvers<void>();
+    beginCardSave();
+  }
+  if (reason === "check") restoreOwner();
+  checking();
+}
+export function restoreDeck() {
+  replaceRemoteDecks([deck]);
+}
+export function completeWrite() {
   if (failSave) write.reject(new Error("Save refused"));
   else {
     replaceRemoteCards(
@@ -101,6 +120,10 @@ export async function finishCardAndSignOut() {
     );
     write.resolve();
   }
+}
+export async function finishCardAndSignOut() {
+  checking();
+  completeWrite();
   await Promise.resolve();
   signOut.resolve();
   await saved;
@@ -121,7 +144,8 @@ function prepareAuthResponses(params: URLSearchParams): void {
   let attempts = 0;
   io.signInWithGoogle = async () => {
     if (code !== null) throw new FirebaseError(code, "Google sign-in failed");
-    if (mode === "retry" && attempts++ === 0) throw new Error("Authentication failed");
+    if (mode === "delayed-retry" && attempts++ > 0) return signIn.promise;
+    if (mode === "delayed-retry" || (mode === "retry" && attempts++ === 0)) throw new Error("Authentication failed");
     if (mode === "failure") throw new Error("Authentication failed");
     if (mode === "pending") return signIn.promise;
     return user;
@@ -131,14 +155,14 @@ function prepareAuthResponses(params: URLSearchParams): void {
     if (mode === "failure") throw new Error("Authentication failed");
     if (mode === "concurrent") {
       await signOut.promise;
-      replaceAuthSession({ status: "authenticated", uid, displayName: "Owner", isAnonymous: false });
+      restoreOwner();
       throw new Error("Sign-out refused");
     }
     if (mode === "pending") await signOut.promise;
   };
   if (mode === "concurrent") {
     failSave = params.get("save") === "failure";
-    replaceAuthSession({ status: "authenticated", uid, displayName: "Owner", isAnonymous: false });
+    restoreOwner();
     io.editCard = () => write.promise;
   }
 }

@@ -95,7 +95,7 @@ let storage: MemoryStorage;
 
 describe("preferences store", () => {
   beforeEach(async () => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The preferences store starts with fresh browser storage.
     ({ model, storage } = await loadPreferences());
   });
 
@@ -104,13 +104,24 @@ describe("preferences store", () => {
     vi.restoreAllMocks();
   });
 
+  // @document unit/store/preference Preference Store Unit | Check initial settings, isolated updates, validation and restoration of older saved settings. [PLAYWRIGHT-STUDY-SESSION-15](../../integration/playwright/study-session.md#playwright-study-session-15) [SETTINGS-06](../../e2e/settings.md#settings-06) [PLAYWRIGHT-DECK-VIEW-22](../../integration/playwright/deck-view.md#playwright-deck-view-22) [AGENTS](./AGENTS.md)
+  // @case UNIT-STORE-PREF-01 preference 1 initial normal
   it("UNIT-STORE-PREF-01 provides standard preferences without saved settings", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `model.getPreferences` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // Given: No saved settings exist.
+    // When: Open preferences.
+    // Then: All settings have their standard values.
     expect(model.getPreferences()).toEqual(defaultPreferences);
   });
 
+  // @case UNIT-STORE-PREF-02 preference 2 state-change normal
+  // @title updates individual preferences while preserving unspecified settings
+  // | Setting | Change |
+  // | --- | --- |
+  // | Language | system, en or ja |
+  // | Appearance | Disable swipe feedback |
+  // | Study | Limit to 20 |
+  // | Controls | Hide edit link |
+  // | Sample deck | Enable loading |
   it.each([
     {
       name: "system language",
@@ -170,6 +181,8 @@ describe("preferences store", () => {
     }
   );
 
+  // @case UNIT-STORE-PREF-03 preference 3 state-change normal
+  // @title Toggle the selected setting
   it.each(
     (
       [
@@ -187,16 +200,17 @@ describe("preferences store", () => {
   )(
     "UNIT-STORE-PREF-03 toggles $setting from $initial without changing other settings",
     ({ setting, action, initial }) => {
-      // Given: Use this case's inputs and any shared test setup.
+      // Given: View mode and each display control start both enabled and disabled in separate rows.
+      // Given: Controls include view mode visibility, back, edit, help, skip, swipe buttons, playback and card details.
       model.updatePreferences({
         ...changedPreferences,
         controls: { ...changedPreferences.controls, [setting]: initial },
       });
 
-      // When: Exercise `model[action]` with the prepared inputs.
+      // When: Toggle the selected setting.
       model[action]();
 
-      // Then: Verify the expected result in the assertions below.
+      // Then: The selected setting is inverted and every other preference keeps its value.
       expect(model.getPreferences()).toEqual({
         ...changedPreferences,
         controls: { ...changedPreferences.controls, [setting]: !initial },
@@ -205,26 +219,28 @@ describe("preferences store", () => {
   );
 
   it.each([true, false])("UNIT-STORE-PREF-03 sets dark mode to %s without changing other settings", (darkMode) => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: Dark mode starts enabled or disabled and other settings have non-default values.
     model.updatePreferences({
       ...changedPreferences,
       appearance: { ...changedPreferences.appearance, darkMode: !darkMode },
     });
 
-    // When: Exercise `model.setDarkMode` with the prepared inputs.
+    // When: Set dark mode to the opposite value.
     model.setDarkMode(darkMode);
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only dark mode changes.
     expect(model.getPreferences()).toEqual({
       ...changedPreferences,
       appearance: { ...changedPreferences.appearance, darkMode },
     });
   });
 
+  // @case UNIT-STORE-PREF-04 preference 4 persistence normal
+  // @title restores saved preferences in fresh memory
   it.each(["system", "en", "ja"] as const)(
     "UNIT-STORE-PREF-04 restores saved %s preferences in fresh memory",
     async (language) => {
-      // Given: Save changed preferences for this language, including toggled controls, and confirm saved data exists.
+      // Given: Save preferences with system, English or Japanese language and toggled controls, and confirm saved data exists.
       model.updatePreferences({
         ...changedPreferences,
         language,
@@ -247,6 +263,12 @@ describe("preferences store", () => {
     }
   );
 
+  // @case UNIT-STORE-PREF-05 preference 5 validation both
+  // @title validates study limits without discarding valid changes
+  // | Setting | Valid | Invalid | Default |
+  // | --- | --- | --- | --- |
+  // | Card limit | 0, 100 | -1, 101, 1.5 | 10 |
+  // | Interval | 0, 60, 0.5 | -1, 61 | 60 |
   it.each([
     [0, 0],
     [100, 100],
@@ -257,7 +279,7 @@ describe("preferences store", () => {
     // Given: The study limit, interval and theme have non-default values.
     model.updatePreferences(changedPreferences);
 
-    // When: Change the language together with this row's numeric setting.
+    // When: Set the language to Japanese together with the card limit in this row.
     model.updatePreferences({ language: "ja", study: { maxNumberOfCardsToLearn: value } });
 
     // Then: Only an invalid number falls back to its default.
@@ -278,7 +300,7 @@ describe("preferences store", () => {
     // Given: The study limit, interval and theme have non-default values.
     model.updatePreferences(changedPreferences);
 
-    // When: Change the language together with this row's numeric setting.
+    // When: Set the language to Japanese together with the card interval in this row.
     model.updatePreferences({ language: "ja", study: { cardInterval: value } });
 
     // Then: Only an invalid number falls back to its default.
@@ -289,6 +311,16 @@ describe("preferences store", () => {
     });
   });
 
+  // @case UNIT-STORE-PREF-06 preference 6 persistence both
+  // @title repairs malformed fields without losing valid saved settings
+  // | Persisted settings | Restored settings |
+  // | --- | --- |
+  // | Retired appearance and study fields | Keep only supported fields |
+  // | Missing language, view, help, edit, skip and answer overlays | Default each missing setting |
+  // | Limit 101 | Limit 10 |
+  // | Unsupported language | System |
+  // | Empty language | System |
+  // | Missing appearance | Dark mode and swipe feedback off, hide answer on card change on |
   it.each([
     {
       name: "retired appearance and study settings",
@@ -365,6 +397,14 @@ describe("preferences store", () => {
     expect(restartedModel.getPreferences()).toEqual(expected);
   });
 
+  // @case UNIT-STORE-PREF-07 preference 7 compatibility normal
+  // @title Migrate legacy swipe defaults and retain custom choices
+  // | Saved up / down / left / right | Restored up / down / left / right |
+  // | --- | --- |
+  // | GoToNextCardMastered / GoToNextCardNotMastered / GoToPrevCard / GoToNextCard | RateEasy / RateHard / RateAgain / RateGood |
+  // | GoBack / GoToNextCardNotMastered / GoToPrevCard / GoToNextCard | GoBack / RateHard / RateAgain / GoToNextCard |
+  // | RateHard / GoToNextCardNotMastered / GoToPrevCard / GoToNextCard | RateHard / RateHard / RateAgain / GoToNextCard |
+  // | RateGood / RateAgain / RateEasy / RateHard | RateGood / RateAgain / RateEasy / RateHard |
   it.each([
     { up: "GoToNextCardMastered", expectedUp: "RateEasy", expectedRight: "RateGood" },
     { up: "GoBack", expectedUp: "GoBack", expectedRight: "GoToNextCard" },
@@ -372,7 +412,7 @@ describe("preferences store", () => {
   ])(
     "UNIT-STORE-PREF-07 restores version-1 swipe mapping with up=$up while preserving other preferences",
     async ({ up, expectedUp, expectedRight }) => {
-      // Given: Prepare `persisted` and any shared test state below.
+      // Given: Versioned preferences include a saved direction mapping.
       const persisted = {
         ...changedPreferences,
         language: "ja",
@@ -384,12 +424,12 @@ describe("preferences store", () => {
           cardSwipeRight: "GoToNextCard",
         },
       };
-      // When: Exercise `loadPreferences` with the prepared inputs.
+      // When: Migrate legacy swipe defaults and retain custom choices.
       const { model: restartedModel } = await loadPreferences({
         "tango-config": JSON.stringify({ state: { preferences: persisted }, version: 1 }),
       });
 
-      // Then: Verify the expected result in the assertions below.
+      // Then: Supported custom choices survive and legacy defaults migrate to the four current grades.
       expect(restartedModel.getPreferences()).toEqual({
         ...persisted,
         controls: {
@@ -404,7 +444,7 @@ describe("preferences store", () => {
   );
 
   it("UNIT-STORE-PREF-07 preserves valid custom swipe grades and other saved preferences", async () => {
-    // Given: Prepare `persisted` and any shared test state below.
+    // Given: Versioned preferences include a saved direction mapping.
     const persisted: Preferences = {
       ...changedPreferences,
       language: "ja",
@@ -417,15 +457,17 @@ describe("preferences store", () => {
       },
     };
 
-    // When: Exercise `loadPreferences` with the prepared inputs.
+    // When: Migrate legacy swipe defaults and retain custom choices.
     const { model: restartedModel } = await loadPreferences({
       "tango-config": JSON.stringify({ state: { preferences: persisted }, version: 1 }),
     });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Supported custom choices survive and legacy defaults migrate to the four current grades.
     expect(restartedModel.getPreferences()).toEqual(persisted);
   });
 
+  // @case UNIT-STORE-PREF-08 preference 8 persistence error
+  // @title Ignore unreadable or incompatible saved preferences
   it.each([
     ["unsupported version", JSON.stringify({ state: { preferences: changedPreferences }, version: 2 })],
     ["malformed JSON", "not-json"],
@@ -433,13 +475,13 @@ describe("preferences store", () => {
     ["incompatible envelope", JSON.stringify({ state: { config: { darkMode: true } }, version: 1 })],
   ])("UNIT-STORE-PREF-08 starts with standard settings for %s", async (_case, persistedValue) => {
     // Zustand reports rejected versions; recovery is verified through the public preferences query.
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: Stored settings are unreadable.
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    // When: Exercise `loadPreferences` with the prepared inputs.
+    // When: Open preferences.
     const { model: restartedModel } = await loadPreferences({ "tango-config": persistedValue });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Standard settings are available.
     expect(restartedModel.getPreferences()).toEqual(defaultPreferences);
   });
 });

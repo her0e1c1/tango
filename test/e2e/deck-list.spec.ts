@@ -1,6 +1,8 @@
 import { expect, listDocuments, requireDocument, test } from "./utils/fixtures";
 import { readSession } from "./utils/study-helpers";
 
+// @document e2e/deck-list Deck List E2E | Check opening the deck list and choosing a deck or its actions.
+// @case DECK-LIST-13 deck-list 1 write normal study-session-middle
 test("DECK-LIST-13 continues the existing session without changing learning data", async ({ fixture, page }) => {
   const { deck, session, currentCard, savedDeck, savedCards, savedAnswers } =
     await test.step("Given: An existing session paused at its saved card on the deck list", async () => {

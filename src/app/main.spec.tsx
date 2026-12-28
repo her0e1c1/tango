@@ -54,7 +54,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-describe("NAVIGATION-22 Application startup recovery PLAYWRIGHT-APPLICATION-07 PLAYWRIGHT-APPLICATION-08", () => {
+describe("NAVIGATION-22 PLAYWRIGHT-APPLICATION-05 Application startup recovery PLAYWRIGHT-APPLICATION-07 PLAYWRIGHT-APPLICATION-08", () => {
   it("waits for storage deletion before starting the application", async () => {
     // Given: Prepare `finish` and any shared test state below.
     let finish = () => {};
@@ -143,32 +143,36 @@ describe("NAVIGATION-22 Application startup recovery PLAYWRIGHT-APPLICATION-07 P
   });
 
   it.each([
-    ["ja-JP", "ja", "Tango を起動しています…", "再読み込み"],
-    ["JA-JP", "ja", "Tango を起動しています…", "再読み込み"],
-    ["en-US", "en", "Starting Tango…", "Reload"],
-    ["fr-FR", "en", "Starting Tango…", "Reload"],
-    ["jag", "en", "Starting Tango…", "Reload"],
-  ])("uses the browser locale %s for startup and recovery", async (locale, language, starting, reload) => {
-    // Given: Local data deletion is pending before saved preferences are available.
-    vi.spyOn(navigator, "language", "get").mockReturnValue(locale);
-    const deletion = Promise.withResolvers<void>();
-    startup.clear.mockReturnValue(deletion.promise);
-    // When: The application starts in this browser locale.
-    await actAsync(async () => {
-      await import("./main");
-    });
-    // Then: The startup announcement and document language match.
-    expect(screen.getByRole("status")).toHaveTextContent(starting);
-    expect(document.documentElement).toHaveAttribute("lang", language);
-    expect(startup.start).not.toHaveBeenCalled();
-    // When: Deletion fails before the application can load.
-    await actAsync(async () => {
-      deletion.reject(new Error("Deletion failed"));
-    });
-    // Then: Recovery keeps the startup language.
-    expect(screen.getByRole("button", { name: reload })).toBeVisible();
-    expect(document.documentElement).toHaveAttribute("lang", language);
-  });
+    ["ja-JP", "ja", "Tango を起動しています…"],
+    ["JA-JP", "ja", "Tango を起動しています…"],
+    ["en-US", "en", "Starting Tango…"],
+    ["fr-FR", "en", "Starting Tango…"],
+    ["jag", "en", "Starting Tango…"],
+  ])(
+    "uses %s while loading and English for recovery before preferences are available",
+    async (locale, language, starting) => {
+      // Given: Local data deletion is pending before saved preferences are available.
+      vi.spyOn(navigator, "language", "get").mockReturnValue(locale);
+      const deletion = Promise.withResolvers<void>();
+      startup.clear.mockReturnValue(deletion.promise);
+      // When: The application starts in this browser locale.
+      await actAsync(async () => {
+        await import("./main");
+      });
+      // Then: The startup announcement and document language match.
+      expect(screen.getByRole("status")).toHaveTextContent(starting);
+      expect(document.documentElement).toHaveAttribute("lang", language);
+      expect(startup.start).not.toHaveBeenCalled();
+      // When: Deletion fails before the application can load.
+      await actAsync(async () => {
+        deletion.reject(new Error("Deletion failed"));
+      });
+      // Then: Recovery uses English independently of the loading message.
+      expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+      expect(screen.getByRole("alert")).toHaveTextContent("Unable to clear local data.");
+      expect(document.documentElement).toHaveAttribute("lang", "en");
+    }
+  );
 
   it("starts without deleting storage when no reset was requested", async () => {
     // Given: Use this case's inputs and any shared test setup.

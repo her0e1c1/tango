@@ -42,6 +42,8 @@ for (const variant of [
   "safe-area",
   "deck-view",
 ]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-24 deck-view 24 render normal
+  // @title Center the front across display options and safe areas
   test(`PLAYWRIGHT-CARD-PLAYER-24 centers the front with ${variant}`, async ({ page }) => {
     await test.step("Given: prepared player and viewport", async () => {
       if (["mobile", "safe-area"].includes(variant)) await page.setViewportSize({ width: 375, height: 812 });
@@ -75,6 +77,8 @@ for (const variant of [
 }
 
 for (const width of [1280, 320, 375]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-31 deck-view 31 interaction normal
+  // @title Toggle the edit action
   test(`PLAYWRIGHT-CARD-PLAYER-31 toggles the edit shortcut at width ${width}`, async ({ page }) => {
     await test.step("Given: visible edit shortcut", async () => {
       await page.setViewportSize({ width, height: 900 });
@@ -125,6 +129,8 @@ for (const width of [1280, 320, 375]) {
 }
 
 for (const width of [1280, 375]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-33 deck-view 33 render normal
+  // @title Keep the answer clear of front controls
   test(`PLAYWRIGHT-CARD-PLAYER-33 hides front chrome on the answer at ${width}`, async ({ page }) => {
     await test.step("Given: a long answer with an edit shortcut", async () => {
       await page.setViewportSize({ width, height: 900 });
@@ -171,6 +177,7 @@ for (const variant of ["long-answer", "long-answer-mobile", "deck-view-answer"])
   });
 }
 
+// @case PLAYWRIGHT-CARD-PLAYER-34 deck-view 34 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-34 forwards overlay wheel input and clicks only the requested edge", async ({ page }) => {
   await test.step("Given: long answer and horizontal overlays", async () => {
     await widget(page, "answer-overlays");
@@ -230,6 +237,8 @@ for (const variant of ["view-mode", "reading-mobile", "reading-desktop", "readin
   });
 }
 
+// @case PLAYWRIGHT-CARD-PLAYER-27 deck-view 27 interaction normal
+// @title Keep reading scrolls separate from card navigation
 test("PLAYWRIGHT-CARD-PLAYER-27 ignores four touch directions and mouse drag while reading", async ({ page }) => {
   await test.step("Given: reading front and explicit direction control", async () => {
     await widget(page, "reading-gestures");
@@ -252,6 +261,7 @@ test("PLAYWRIGHT-CARD-PLAYER-27 ignores four touch directions and mouse drag whi
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-28 deck-view 28 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-28 keeps selected text in reading mode", async ({ page }) => {
   await test.step("Given: readable front text", async () => {
     await widget(page, "reading-selection");
@@ -276,6 +286,7 @@ test("PLAYWRIGHT-CARD-PLAYER-28 keeps selected text in reading mode", async ({ p
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-29 deck-view 29 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-29 distinguishes Space from explicit reading text tap", async ({ page }) => {
   await test.step("Given: focused reading region", async () => {
     await widget(page, "reading-space");
@@ -291,6 +302,7 @@ test("PLAYWRIGHT-CARD-PLAYER-29 distinguishes Space from explicit reading text t
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-30 deck-view 30 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-30 preserves permitted answer click and horizontal swipe", async ({ page }) => {
   await test.step("Given: answer with explicitly enabled horizontal gestures", async () => {
     await widget(page, "answer-allowed");
@@ -306,6 +318,8 @@ test("PLAYWRIGHT-CARD-PLAYER-30 preserves permitted answer click and horizontal 
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-43 deck-view 43 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-47 deck-view 47 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-43 PLAYWRIGHT-CARD-PLAYER-47 ignores forbidden answer swipes and suppresses trailing click", async ({
   page,
 }) => {
@@ -323,6 +337,7 @@ test("PLAYWRIGHT-CARD-PLAYER-43 PLAYWRIGHT-CARD-PLAYER-47 ignores forbidden answ
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-44 deck-view 44 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-44 swipes the front when direction buttons are hidden", async ({ page }) => {
   await test.step("Given: hidden direction controls", async () => {
     await widget(page, "front-swipe");
@@ -335,6 +350,8 @@ test("PLAYWRIGHT-CARD-PLAYER-44 swipes the front when direction buttons are hidd
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-46 deck-view 46 interaction normal
+// @case PLAYWRIGHT-CARD-PLAYER-45 deck-view 45 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-46 PLAYWRIGHT-CARD-PLAYER-45 ignores secondary buttons and suppresses primary trailing click", async ({
   page,
 }) => {
@@ -363,6 +380,8 @@ for (const [help, view, edit] of [
   [true, false, true],
   [false, false, false],
 ]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-39 deck-view 39 interaction normal
+  // @title Preserve shortcut visibility combinations
   test(`PLAYWRIGHT-CARD-PLAYER-39 preserves shortcut combination ${String(help)}/${String(view)}/${String(edit)}`, async ({
     page,
   }) => {
@@ -395,6 +414,7 @@ for (const [help, view, edit] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-PLAYER-35 deck-view 35 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-35 requests every toolbar action and restores focus", async ({ page }) => {
   await test.step("Given: toolbar with all controls", async () => {
     await widget(page, "toolbar");
@@ -428,6 +448,10 @@ for (const [variant, label, description, callback] of [
   ["reading-visibility", "View mode", "Show view mode button", "viewShortcut"],
   ["default", "Card details", "Show card details", "details"],
 ]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-36 deck-view 36 interaction normal
+  // @title Retain a way to reopen Help
+  // @case PLAYWRIGHT-CARD-PLAYER-40 deck-view 40 interaction normal
+  // @title Toggle all card details together
   test(`PLAYWRIGHT-CARD-PLAYER-36 PLAYWRIGHT-CARD-PLAYER-40 toggles ${label} visibility and restores it`, async ({
     page,
   }) => {
@@ -498,6 +522,8 @@ async function toggleLook(page: Page, on: string, off: string) {
 }
 
 for (const dark of [false, true]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-52 deck-view 52 render normal
+  // @title Visually distinguish enabled and disabled display options
   test(`PLAYWRIGHT-CARD-PLAYER-52 tells on card actions from off ones with dark ${dark}`, async ({ page }) => {
     await test.step("Given: open card actions with Swipe controls on and Card details off", async () => {
       // Reduced motion settles the color transition before the colors are read.
@@ -526,6 +552,7 @@ for (const dark of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-PLAYER-38 deck-view 38 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-38 hides the reading shortcut without changing reading mode", async ({ page }) => {
   await test.step("Given: active reading mode", async () => {
     await widget(page, "reading-visibility");
@@ -550,6 +577,7 @@ test("PLAYWRIGHT-CARD-PLAYER-38 hides the reading shortcut without changing read
   expect(await calls(page, "viewMode")).toHaveLength(0);
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-37 deck-view 37 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-37 reflects a reading mode change", async ({ page }) => {
   await test.step("Given: reading mode off", async () => {
     await widget(page, "reading-toggle");
@@ -570,6 +598,7 @@ test("PLAYWRIGHT-CARD-PLAYER-37 reflects a reading mode change", async ({ page }
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-41 deck-view 41 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-41 explains unavailable playback without requesting it", async ({ page }) => {
   await test.step("Given: unavailable playback and hidden controls", async () => {
     await widget(page, "unavailable-explanation");
@@ -602,6 +631,8 @@ for (const [variant, play, swipe] of [
   ["swipe-only", false, true],
   ["controls-hidden", false, false],
 ] as const) {
+  // @case PLAYWRIGHT-CARD-PLAYER-42 deck-view 42 render normal
+  // @title Display the selected bottom actions
   test(`PLAYWRIGHT-CARD-PLAYER-42 displays ${variant}`, async ({ page }) => {
     await test.step("Given: independent bottom control visibility", async () => {
       await widget(page, variant);
@@ -617,6 +648,8 @@ for (const [variant, play, swipe] of [
 }
 
 for (const variant of ["default", "rated"]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-48 deck-view 48 render normal
+  // @title Distinguish unrated cards from FSRS difficulty
   test(`PLAYWRIGHT-CARD-PLAYER-48 displays supplied study metadata ${variant}`, async ({ page }) => {
     await test.step("Given: unstudied or rated card", async () => {
       await widget(page, variant);
@@ -631,6 +664,7 @@ for (const variant of ["default", "rated"]) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-11 study-session 52 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-11 component requests playback once and updates pressed state", async ({ page }) => {
   await test.step("Given: stopped controller", async () => {
     await widget(page, "controller");
@@ -644,6 +678,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-11 component requests playback once and updates 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-12 study-session 53 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-12 component requests playback once with Enter", async ({ page }) => {
   await test.step("Given: focused stopped controller", async () => {
     await widget(page, "controller");
@@ -657,6 +692,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-12 component requests playback once with Enter",
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-13 study-session 54 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-13 component emits a numeric position", async ({ page }) => {
   await test.step("Given: controller slider", async () => {
     await widget(page, "controller-position");
@@ -670,6 +706,8 @@ test("PLAYWRIGHT-STUDY-CONTROLS-13 component emits a numeric position", async ({
 });
 
 for (const variant of ["directions", "disabled-direction"]) {
+  // @case PLAYWRIGHT-STUDY-CONTROLS-14 study-session 55 interaction normal
+  // @case PLAYWRIGHT-STUDY-CONTROLS-15 study-session 56 interaction normal
   test(`PLAYWRIGHT-STUDY-CONTROLS-14 PLAYWRIGHT-STUDY-CONTROLS-15 component handles ${variant} keyboard activation`, async ({
     page,
   }) => {
@@ -696,6 +734,7 @@ for (const variant of ["directions", "disabled-direction"]) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-16 study-session 57 interaction normal
 test("PLAYWRIGHT-STUDY-CONTROLS-16 component requests Skip exactly once", async ({ page }) => {
   await test.step("Given: ready Skip", async () => {
     await widget(page, "save-controls");
@@ -708,6 +747,7 @@ test("PLAYWRIGHT-STUDY-CONTROLS-16 component requests Skip exactly once", async 
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-25 deck-view 25 render normal
 test("PLAYWRIGHT-CARD-PLAYER-25 uses application colors for dark mathematical answers", async ({ page }) => {
   await test.step("Given: a dark mathematical answer", async () => {
     await widget(page, "dark-math");
@@ -728,6 +768,7 @@ test("PLAYWRIGHT-CARD-PLAYER-25 uses application colors for dark mathematical an
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-32 deck-view 32 render normal
 test("PLAYWRIGHT-CARD-PLAYER-32 omits edit settings when there is no edit operation", async ({ page }) => {
   await test.step("Given: a player without edit operation", async () => {
     await widget(page, "default");
@@ -740,6 +781,7 @@ test("PLAYWRIGHT-CARD-PLAYER-32 omits edit settings when there is no edit operat
   });
 });
 
+// @case PLAYWRIGHT-CARD-PLAYER-26 deck-view 26 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-26 keeps narrow actions below the back shortcut and inside the viewport", async ({
   page,
 }) => {

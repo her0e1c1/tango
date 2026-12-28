@@ -1,55 +1,55 @@
-# Deck インポート画面 Playwright 結合テスト仕様書
+# Deck Import Playwright Integration テスト仕様書
 
 ## 目的
 
-Deck インポート画面を入口とした Playwright テストで、CSV とサンプルの選択から解析・プレビュー・確定までの画面内の振る舞いを確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check file and example previews, validation, accessible controls, saving and retry. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-IMPORT-01 | render | 正常系 | [初期画面に保存先選択を表示しない](#playwright-import-01) |
-| PLAYWRIGHT-IMPORT-02 | interaction | 正常系 | [CSV を読み込んでプレビューする](#playwright-import-02) |
-| PLAYWRIGHT-IMPORT-03 | interaction | 異常系 | [日本語の診断と無効な確定操作を表示する](#playwright-import-03) |
-| PLAYWRIGHT-IMPORT-04 | interaction | 異常系 | [プレビュー失敗を安全な日本語にする](#playwright-import-04) |
-| PLAYWRIGHT-IMPORT-05 | interaction | 異常系 | [診断を翻訳してユーザー入力を保持する](#playwright-import-05) |
-| PLAYWRIGHT-IMPORT-06 | interaction | 正常系 | [CSV 形式の説明を開く](#playwright-import-06) |
-| PLAYWRIGHT-IMPORT-07 | render | 正常系 | [インポート処理中の選択を無効にする](#playwright-import-07) |
-| PLAYWRIGHT-IMPORT-08 | interaction | 正常系 | [選んだサンプルを試す](#playwright-import-08) |
-| PLAYWRIGHT-IMPORT-09 | interaction | 正常系 | [プレビュー後もファイルを選び直す](#playwright-import-09) |
-| PLAYWRIGHT-IMPORT-10 | interaction | 正常系 | [内容確認とインポート確定を区別する](#playwright-import-10) |
-| PLAYWRIGHT-IMPORT-11 | interaction | 異常系 | [不正な行があれば確定を止める](#playwright-import-11) |
-| PLAYWRIGHT-IMPORT-12 | interaction | 異常系 | [準備失敗後もファイルを選び直す](#playwright-import-12) |
-| PLAYWRIGHT-DECK-IMPORT-01 | interaction | 正常系 | [ファイル選択へキーボードで移動し保存前にプレビューする](#playwright-deck-import-01) |
-| PLAYWRIGHT-DECK-IMPORT-02 | interaction | 正常系 | [選択を取り消してもプレビューと診断を保持する](#playwright-deck-import-02) |
-| PLAYWRIGHT-DECK-IMPORT-03 | interaction | 正常系 | [4種類の例の全内容を CSV で出力する](#playwright-deck-import-03) |
-| PLAYWRIGHT-DECK-IMPORT-04 | interaction | 正常系 | [4種類の例を追加確定前に保存しない](#playwright-deck-import-04) |
-| PLAYWRIGHT-DECK-IMPORT-05 | interaction | 正常系 | [CSV と各例の追加成功を件数と一覧へ反映する](#playwright-deck-import-05) |
-| PLAYWRIGHT-DECK-IMPORT-06 | interaction | 正常系 | [新たに選んだ同名の CSV や例を別の Deck として追加する](#playwright-deck-import-06) |
-| PLAYWRIGHT-DECK-IMPORT-07 | interaction | 正常系 | [アカウント変更後に以前の選択を追加できない](#playwright-deck-import-07) |
-| PLAYWRIGHT-DECK-IMPORT-08 | interaction | 異常系 | [不正な UTF-8 を拒否し同名の修正ファイルを再検証する](#playwright-deck-import-08) |
-| PLAYWRIGHT-DECK-IMPORT-09 | interaction | 異常系 | [複数行 CSV の診断を論理レコードと元列値で示す](#playwright-deck-import-09) |
-| PLAYWRIGHT-DECK-IMPORT-10 | interaction | 異常系 | [引用符エラーに論理レコード番号と元列値を示す](#playwright-deck-import-10) |
-| PLAYWRIGHT-DECK-IMPORT-11 | interaction | 異常系 | [空白だけの CSV をファイル全体のエラーにする](#playwright-deck-import-11) |
-| PLAYWRIGHT-DECK-IMPORT-12 | interaction | 異常系 | [保存失敗後に同じプレビューで再試行する](#playwright-deck-import-12) |
-| PLAYWRIGHT-DECK-IMPORT-13 | interaction | 異常系 | [不正な必須列の CSV 全体を追加不可にする](#playwright-deck-import-13) |
-| PLAYWRIGHT-DECK-IMPORT-14 | interaction | 異常系 | [System 言語変更でも CSV の診断と入力を保持する](#playwright-deck-import-14) |
-| PLAYWRIGHT-DECK-IMPORT-15 | interaction | 正常系 | [System 言語変更でも有効な CSV の選択を保つ](#playwright-deck-import-15) |
-| PLAYWRIGHT-DECK-IMPORT-16 | interaction | 異常系 | [System 言語変更でも再試行内容と通知期限を保つ](#playwright-deck-import-16) |
-| PLAYWRIGHT-DECK-IMPORT-17 | interaction | 正常系 | [取り込み中の離脱と再入場でも競合操作と古い遷移を防ぐ](#playwright-deck-import-17) |
-| PLAYWRIGHT-DECK-IMPORT-18 | interaction | 正常系 | [ファイル名から Deck 名を提案し、編集した名前と表示形式で追加する](#playwright-deck-import-18) |
-| PLAYWRIGHT-DECK-IMPORT-19 | interaction | 異常系 | [空白だけの Deck 名を Deck フォームと同じ文言で拒否する](#playwright-deck-import-19) |
-| PLAYWRIGHT-DECK-IMPORT-20 | interaction | 異常系 | [保存失敗後の再試行で入力した名前と表示形式を保つ](#playwright-deck-import-20) |
-| PLAYWRIGHT-DECK-IMPORT-21 | interaction | 正常系 | [例は従来の Deck 名を提案して追加する](#playwright-deck-import-21) |
-| PLAYWRIGHT-DECK-IMPORT-22 | interaction | 正常系 | [選んだ表示形式でカードのプレビューを表示し直す](#playwright-deck-import-22) |
-| PLAYWRIGHT-DECK-IMPORT-23 | interaction | 正常系 | [最後の改行を空行として数えず、0件の件数を表示しない](#playwright-deck-import-23) |
-| PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [選んだファイル名を読める幅で示し、選び直す操作を1つにする](#playwright-deck-import-24) |
-| PLAYWRIGHT-DECK-IMPORT-25 | render | 正常系 | [ファイルの選択欄の枠線を背景から見分けられる](#playwright-deck-import-25) |
-| PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [長いプレビューのどこからでも追加を確定できる](#playwright-deck-import-26) |
+| PLAYWRIGHT-IMPORT-01 | render | 正常系 | [Initial import and on-demand CSV guidance](#playwright-import-01) |
+| PLAYWRIGHT-IMPORT-02 | interaction | 正常系 | [File selection parses the four-column CSV into a preview](#playwright-import-02) |
+| PLAYWRIGHT-IMPORT-03 | interaction | 異常系 | [Invalid CSV diagnostics are Japanese and cannot be confirmed](#playwright-import-03) |
+| PLAYWRIGHT-IMPORT-04 | interaction | 異常系 | [Show safe Japanese preview errors](#playwright-import-04) |
+| PLAYWRIGHT-IMPORT-05 | interaction | 異常系 | [Translate diagnostics without changing user content](#playwright-import-05) |
+| PLAYWRIGHT-IMPORT-06 | interaction | 正常系 | [Initial import and on-demand CSV guidance](#playwright-import-06) |
+| PLAYWRIGHT-IMPORT-07 | render | 正常系 | [An import from an earlier visit keeps selection locked](#playwright-import-07) |
+| PLAYWRIGHT-IMPORT-08 | interaction | 正常系 | [Try the selected example](#playwright-import-08) |
+| PLAYWRIGHT-IMPORT-09 | interaction | 正常系 | [A replacement file does not mix with the old preview](#playwright-import-09) |
+| PLAYWRIGHT-IMPORT-10 | interaction | 正常系 | [Separate preview from final confirmation](#playwright-import-10) |
+| PLAYWRIGHT-IMPORT-11 | interaction | 異常系 | [A missing key blocks the entire partly valid CSV](#playwright-import-11) |
+| PLAYWRIGHT-IMPORT-12 | interaction | 異常系 | [A file read failure recovers through a new selection](#playwright-import-12) |
+| PLAYWRIGHT-DECK-IMPORT-01 | interaction | 正常系 | [Preview a file with the keyboard before saving](#playwright-deck-import-01) |
+| PLAYWRIGHT-DECK-IMPORT-02 | interaction | 正常系 | [Preserve preview and diagnostics when cancelling file selection](#playwright-deck-import-02) |
+| PLAYWRIGHT-DECK-IMPORT-03 | interaction | 正常系 | [Export every example as CSV](#playwright-deck-import-03) |
+| PLAYWRIGHT-DECK-IMPORT-04 | interaction | 正常系 | [Require confirmation before saving an example](#playwright-deck-import-04) |
+| PLAYWRIGHT-DECK-IMPORT-05 | interaction | 正常系 | [Import CSV and example decks with accurate counts](#playwright-deck-import-05) |
+| PLAYWRIGHT-DECK-IMPORT-06 | interaction | 正常系 | [Treat repeated selections as separate decks](#playwright-deck-import-06) |
+| PLAYWRIGHT-DECK-IMPORT-07 | interaction | 正常系 / 異常系 | [Invalidate a selection when the account changes](#playwright-deck-import-07) |
+| PLAYWRIGHT-DECK-IMPORT-08 | interaction | 異常系 | [Reject invalid UTF-8 and recheck a corrected file of the same name](#playwright-deck-import-08) |
+| PLAYWRIGHT-DECK-IMPORT-09 | interaction | 異常系 | [Reports logical record numbers and original column values](#playwright-deck-import-09) |
+| PLAYWRIGHT-DECK-IMPORT-10 | interaction | 異常系 | [Preserve logical record numbers and values in quoting errors](#playwright-deck-import-10) |
+| PLAYWRIGHT-DECK-IMPORT-11 | interaction | 異常系 | [Treats a whitespace-only file as a whole-file failure](#playwright-deck-import-11) |
+| PLAYWRIGHT-DECK-IMPORT-12 | interaction | 異常系 | [Retry the same preview after a failed save](#playwright-deck-import-12) |
+| PLAYWRIGHT-DECK-IMPORT-13 | interaction | 異常系 | [Reject the entire CSV when required columns are invalid](#playwright-deck-import-13) |
+| PLAYWRIGHT-DECK-IMPORT-14 | interaction | 異常系 | [Keep CSV diagnostics and input across system language changes](#playwright-deck-import-14) |
+| PLAYWRIGHT-DECK-IMPORT-15 | interaction | 正常系 | [System language changes retain valid unsaved CSV content](#playwright-deck-import-15) |
+| PLAYWRIGHT-DECK-IMPORT-16 | interaction | 異常系 | [Preserve retry data and notification deadlines during language changes](#playwright-deck-import-16) |
+| PLAYWRIGHT-DECK-IMPORT-17 | interaction | 正常系 | [A pending CSV import stays locked across departure and reentry without stale navigation](#playwright-deck-import-17) |
+| PLAYWRIGHT-DECK-IMPORT-18 | interaction | 正常系 | [Review import suggests the file name and saves the edited name and format](#playwright-deck-import-18) |
+| PLAYWRIGHT-DECK-IMPORT-19 | interaction | 異常系 | [Reject whitespace-only deck names consistently](#playwright-deck-import-19) |
+| PLAYWRIGHT-DECK-IMPORT-20 | interaction | 異常系 | [A retry after a failed save keeps the entered name and format](#playwright-deck-import-20) |
+| PLAYWRIGHT-DECK-IMPORT-21 | interaction | 正常系 | [Suggest the original deck name for each example](#playwright-deck-import-21) |
+| PLAYWRIGHT-DECK-IMPORT-22 | interaction | 正常系 | [The card preview follows the chosen display format](#playwright-deck-import-22) |
+| PLAYWRIGHT-DECK-IMPORT-23 | interaction | 正常系 | [Ignore terminal newlines and omit zero counts](#playwright-deck-import-23) |
+| PLAYWRIGHT-DECK-IMPORT-25 | render | 正常系 | [Distinguish the file input border from the background](#playwright-deck-import-25) |
+| PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [Make the selected filename readable and offer one replacement action](#playwright-deck-import-24) |
+| PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [Confirm import from anywhere in a long preview](#playwright-deck-import-26) |
 
 <a id="playwright-import-01"></a>
 
-### PLAYWRIGHT-IMPORT-01 初期画面に保存先選択を表示しない
+### PLAYWRIGHT-IMPORT-01 Initial import and on-demand CSV guidance
 
 カテゴリ: `render`
 
@@ -57,19 +57,27 @@ Deck インポート画面を入口とした Playwright テストで、CSV と�
 
 Given:
 
-- Deck インポート画面でファイルをまだ選択していない。
+- no file is selected
 
 When:
 
-- 初期表示を確認する。
+- the initial import screen is displayed
 
 Then:
 
-- Add a deck とファイル選択が表示され、保存先を選ぶ radio は表示されない。
+- upload is available without destination or preview
+
+When:
+
+- CSV format is expanded
+
+Then:
+
+- guidance appears without starting a preview
 
 <a id="playwright-import-02"></a>
 
-### PLAYWRIGHT-IMPORT-02 CSV を読み込んでプレビューする
+### PLAYWRIGHT-IMPORT-02 File selection parses the four-column CSV into a preview
 
 カテゴリ: `interaction`
 
@@ -77,19 +85,19 @@ Then:
 
 Given:
 
-- Deck インポート画面でファイルが未選択で、有効な4列1行の CSV ファイルがある。
+- a CSV file and no preview or destination radio
 
 When:
 
-- ファイル入力で CSV を選択する。
+- the file is selected
 
 Then:
 
-- 選択前には Review import と保存先の radio がなく、選択後は Review import、有効1件、CSV の解答が表示される。
+- real parsing exposes the answer and valid row count
 
 <a id="playwright-import-03"></a>
 
-### PLAYWRIGHT-IMPORT-03 日本語の診断と無効な確定操作を表示する
+### PLAYWRIGHT-IMPORT-03 Invalid CSV diagnostics are Japanese and cannot be confirmed
 
 カテゴリ: `interaction`
 
@@ -97,19 +105,19 @@ Then:
 
 Given:
 
-- 日本語の Deck インポート画面で、有効0件・無効1件となる3列の行を含む CSV がある。
+- Japanese import and a three-column CSV
 
 When:
 
-- CSV を選択する。
+- the invalid file is selected
 
 Then:
 
-- 日本語の診断と有効0件が表示され、追加操作は無効になる。
+- diagnostics, valid count and document language are Japanese
 
 <a id="playwright-import-04"></a>
 
-### PLAYWRIGHT-IMPORT-04 プレビュー失敗を安全な日本語にする
+### PLAYWRIGHT-IMPORT-04 Show safe Japanese preview errors
 
 カテゴリ: `interaction`
 
@@ -117,19 +125,33 @@ Then:
 
 Given:
 
-- Deck インポート画面で認証失敗、アカウント変更、権限不足、接続不可、容量不足、未知の失敗を独立した入力例として表示する。
+- Safe file preparation failure is translated: authentication
+- Safe file preparation failure is translated: account-changed
+- Safe file preparation failure is translated: permission
+- Safe file preparation failure is translated: network
+- Safe file preparation failure is translated: storage
+- Safe file preparation failure is translated: unknown
+- the external file read fails with the specified cause
 
 When:
 
-- 表示言語を日本語へ変更する。
+- the file is selected
 
 Then:
 
-- 各原因に応じた日本語の案内へ変わり、未知の例外の内部情報は表示されない。
+- safe English text is displayed
+
+When:
+
+- language changes to Japanese
+
+Then:
+
+- cause-specific Japanese text hides internal diagnostics and allows selection
 
 <a id="playwright-import-05"></a>
 
-### PLAYWRIGHT-IMPORT-05 診断を翻訳してユーザー入力を保持する
+### PLAYWRIGHT-IMPORT-05 Translate diagnostics without changing user content
 
 カテゴリ: `interaction`
 
@@ -137,19 +159,45 @@ Then:
 
 Given:
 
-- Deck インポート画面でキー重複、列数不足、空 CSV、不正な引用符、未知の解析エラーを独立した入力例として表示する。
+- Parsed diagnostic translation preserves user content: duplicate
+- Parsed diagnostic translation preserves user content: columns
+- Parsed diagnostic translation preserves user content: empty
+- Parsed diagnostic translation preserves user content: quotes
+- Parsed diagnostic translation preserves user content: unknown
+- an invalid file or an unknown parser diagnostic
 
 When:
 
-- 英語から日本語へ変更する。
+- the file is parsed
 
 Then:
 
-- 診断は日本語へ変わり、診断に含まれる「自作キー」「ユーザー入力」などの入力文字列は変更されない。
+- its safe English diagnostic is shown
+
+When:
+
+- language changes to Japanese
+
+Then:
+
+- translated diagnostics retain original user strings
+
+Given:
+
+- A combined diagnostic list translates every safe message and retains user context
+- all known parser diagnostic categories and an unknown category
+
+When:
+
+- language changes to Japanese
+
+Then:
+
+- all translated messages and the original context appear without internals
 
 <a id="playwright-import-06"></a>
 
-### PLAYWRIGHT-IMPORT-06 CSV 形式の説明を開く
+### PLAYWRIGHT-IMPORT-06 Initial import and on-demand CSV guidance
 
 カテゴリ: `interaction`
 
@@ -157,19 +205,27 @@ Then:
 
 Given:
 
-- Deck インポート画面でファイルをまだ選択していない。
+- no file is selected
 
 When:
 
-- CSV format を開く。
+- the initial import screen is displayed
 
 Then:
 
-- 隠れていたヘッダーなし4列の説明が表示される。ファイル選択は有効なままで、プレビューはまだ表示されない。
+- upload is available without destination or preview
+
+When:
+
+- CSV format is expanded
+
+Then:
+
+- guidance appears without starting a preview
 
 <a id="playwright-import-07"></a>
 
-### PLAYWRIGHT-IMPORT-07 インポート処理中の選択を無効にする
+### PLAYWRIGHT-IMPORT-07 An import from an earlier visit keeps selection locked
 
 カテゴリ: `render`
 
@@ -177,19 +233,19 @@ Then:
 
 Given:
 
-- Deck インポート画面で確定した処理がまだ完了していない。
+- a previously accepted import is pending
 
 When:
 
-- 選択操作を確認する。
+- the import page is displayed again
 
 Then:
 
-- ファイル選択と Try this example は無効になり、保存先の選択領域は表示されない。
+- file and example selection stay disabled without a destination group
 
 <a id="playwright-import-08"></a>
 
-### PLAYWRIGHT-IMPORT-08 選んだサンプルを試す
+### PLAYWRIGHT-IMPORT-08 Try the selected example
 
 カテゴリ: `interaction`
 
@@ -197,20 +253,31 @@ Then:
 
 Given:
 
-- Basic（basic-sample.csv、apple-001）、Math（math-sample.csv、circle-area）、Markdown（markdown-sample.csv、markdown-source）、Sample deck（deck-sample.csv、test/binarysearch/test_bisect_left.py）を独立した入力例とする。
+- Example selection, keyboard download and real CSV parsing: Basic
+- Example selection, keyboard download and real CSV parsing: Math
+- Example selection, keyboard download and real CSV parsing: Markdown
+- Example selection, keyboard download and real CSV parsing: Sample deck
+- available import examples
 
 When:
 
-- サンプルを選び、Try this example から Tab で Download CSV へ移動して Enter で出力する。その後 Try this example を選ぶ。
+- the example is selected and Download CSV is reached by Tab
 
 Then:
 
-- 選んだサンプルが押下状態になり、対応するファイル名とキーを含む CSV を出力する。
-- 実際の CSV 解析後に選んだサンプルのキーと有効な追加操作をプレビューへ表示する。確定前に Deck や Card を追加しない。
+- keyboard activation requests the selected example's CSV
+
+When:
+
+- Try this example is selected
+
+Then:
+
+- its parsed content and enabled Add are shown without saving
 
 <a id="playwright-import-09"></a>
 
-### PLAYWRIGHT-IMPORT-09 プレビュー後もファイルを選び直す
+### PLAYWRIGHT-IMPORT-09 A replacement file does not mix with the old preview
 
 カテゴリ: `interaction`
 
@@ -218,19 +285,19 @@ Then:
 
 Given:
 
-- deck.csv の表面 front・裏面 back・キー key-1 をプレビューしている。置き換え先は different.csv の表面 different・裏面 answer・キー key-2 である。
+- the first file's preview
 
 When:
 
-- ファイル・例を選び直し、異なる内容の different.csv を選ぶ。
+- choosing again selects a differently named CSV
 
 Then:
 
-- ファイル名 different.csv、Deck 名の初期値 different、裏面 answer、キー key-2 が反映され、以前の key-1 は表示しない。
+- only replacement values are shown
 
 <a id="playwright-import-10"></a>
 
-### PLAYWRIGHT-IMPORT-10 内容確認とインポート確定を区別する
+### PLAYWRIGHT-IMPORT-10 Separate preview from final confirmation
 
 カテゴリ: `interaction`
 
@@ -238,19 +305,65 @@ Then:
 
 Given:
 
-- Deck インポート画面に、先頭の空行1行と表面 front、裏面 back、キー key-1 の有効1件を含む CSV のプレビューが表示されている。
+- Preview, choose again and confirmed import are separate operations
+- a valid CSV after one blank line
 
 When:
 
-- 内容を確認し、選び直しと Add 1 card を独立した操作例として選ぶ。
+- the CSV is selected
 
 Then:
 
-- プレビューには両面・キー・スキップ件数が表示される。確認や選び直しだけでは完了表示にならず、確定操作からインポートが始まる。
+- both sides, key and skipped count appear before any save
+
+When:
+
+- choosing a different source
+
+Then:
+
+- preview clears without importing or announcing success
+
+When:
+
+- the CSV is reselected and explicitly added
+
+Then:
+
+- imported deck and completion notification appear
+
+Given:
+
+- Explicit confirmation holds selection until import completes
+- creation I/O remains pending until released
+
+When:
+
+- a CSV is selected
+
+Then:
+
+- preview preparation alone does not save
+
+When:
+
+- Add is explicitly selected
+
+Then:
+
+- import is pending and file selection is disabled
+
+When:
+
+- creation I/O finishes
+
+Then:
+
+- the real route returns to the deck list
 
 <a id="playwright-import-11"></a>
 
-### PLAYWRIGHT-IMPORT-11 不正な行があれば確定を止める
+### PLAYWRIGHT-IMPORT-11 A missing key blocks the entire partly valid CSV
 
 カテゴリ: `interaction`
 
@@ -258,19 +371,19 @@ Then:
 
 Given:
 
-- Deck インポート画面で有効1件と、3行目のキーが空の無効1件を含む CSV がある。
+- one valid row, a blank row and an invalid third row
 
 When:
 
-- CSV を選択する。
+- the CSV is selected
 
 Then:
 
-- Row 3: Unique key is required. と修正した CSV を選ぶ案内が表示され、有効な行があっても追加操作は無効になる。
+- row-specific diagnostic and valid count are shown with Add disabled
 
 <a id="playwright-import-12"></a>
 
-### PLAYWRIGHT-IMPORT-12 準備失敗後もファイルを選び直す
+### PLAYWRIGHT-IMPORT-12 A file read failure recovers through a new selection
 
 カテゴリ: `interaction`
 
@@ -278,19 +391,27 @@ Then:
 
 Given:
 
-- Deck インポート画面でファイルの読み取りに失敗する。内部エラーには file read failed が含まれる。
+- the next file read will fail
 
 When:
 
-- 失敗表示後に別のファイルを選ぶ。
+- the unreadable file is selected
 
 Then:
 
-- 安全な準備失敗の案内が表示され、内部エラー文は露出しない。ファイル選択とサンプルの試用が利用でき、新しい内容をプレビューできる。
+- a safe error keeps all selection operations available
+
+When:
+
+- a readable file is selected
+
+Then:
+
+- the new content is previewed
 
 <a id="playwright-deck-import-01"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-01 [TODO] ファイル選択へキーボードで移動し保存前にプレビューする
+### PLAYWRIGHT-DECK-IMPORT-01 Preview a file with the keyboard before saving
 
 カテゴリ: `interaction`
 
@@ -298,20 +419,45 @@ Then:
 
 Given:
 
-- 有効な必須4列と一意な uniqueKey を持つ CSV があり、対応する Deck・Card はまだない。広い画面・狭い画面、明暗テーマを独立した表示条件とする。
+- native upload retains keyboard focus and unsaved preview at 375px dark=false
+- native upload retains keyboard focus and unsaved preview at 375px dark=true
+- native upload retains keyboard focus and unsaved preview at 1280px dark=false
+- native upload retains keyboard focus and unsaved preview at 1280px dark=true
+- the import screen at the selected size and theme
 
 When:
 
-- ファイル選択欄へ Tab／Shift+Tab で移動し、CSV を選んで検証結果を待つ。
+- keyboard focus moves between upload and the next control
 
 Then:
 
-- 通常のフォーカス順で移動でき、アップロード領域のフォーカス枠を識別できる。他の操作へ移ると枠が消える。
-- Deck 名・検証件数・Card の内容を表示し、追加が可能になる。確定前は Deck・Card を追加しない。
+- upload has a visible focus outline that clears when focus moves away
+
+When:
+
+- valid content is selected
+
+Then:
+
+- both card sides and a confirmable preview are available before saving
+
+Given:
+
+- Upload focus outline and preview use normal keyboard order
+- upload is focused on the import page
+
+When:
+
+- keyboard focus moves away, back and away again
+- a valid two-card CSV is selected
+
+Then:
+
+- name, valid count and both sides appear without any save request
 
 <a id="playwright-deck-import-02"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-02 [TODO] 選択を取り消してもプレビューと診断を保持する
+### PLAYWRIGHT-DECK-IMPORT-02 Preserve preview and diagnostics when cancelling file selection
 
 カテゴリ: `interaction`
 
@@ -319,19 +465,21 @@ Then:
 
 Given:
 
-- CSV のプレビューまたはエラーが表示され、追加可否を確認できる。各表示を独立した条件とする。
+- cancelling the file picker preserves preview
+- cancelling the file picker preserves diagnostics
+- a CSV with a known validation result is selected
 
 When:
 
-- ファイル選択を取り消す。
+- the native file selection is cancelled
 
 Then:
 
-- プレビュー・エラー・追加可否を変更しない。
+- the result and confirmation state are unchanged
 
 <a id="playwright-deck-import-03"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-03 4種類の例の全内容を CSV で出力する
+### PLAYWRIGHT-DECK-IMPORT-03 Export every example as CSV
 
 カテゴリ: `interaction`
 
@@ -339,20 +487,51 @@ Then:
 
 Given:
 
-- インポート画面で Basic・Math・Markdown・Sample deck を選べる。種類ごとに独立した状態とする。
+- Full example selection and import: Basic, anonymous
+- Full example selection and import: Basic, linked
+- Full example selection and import: Math, anonymous
+- Full example selection and import: Math, linked
+- Full example selection and import: Markdown, anonymous
+- Full example selection and import: Markdown, linked
+- Full example selection and import: Sample deck, anonymous
+- Full example selection and import: Sample deck, linked
+- the selected account can preview built-in examples
 
 When:
 
-- 選んだ例の表裏と CSV の記述を確認し、CSV ダウンロードを選ぶ。
+- the example's source is opened and downloaded
 
 Then:
 
-- 表示した種類の全 Card を含む CSV を出力し、表裏・タグ・uniqueKey・数式・Markdown・引用符内の改行を保持する。
-- 選択と出力だけで Deck・Card を追加しない。
+- download and displayed source preserve each documented field
+
+When:
+
+- the example is previewed
+
+Then:
+
+- all previewed rows retain both sides and keys before saving
+
+When:
+
+- choosing again and reopening the same example
+
+Then:
+
+- re-previewing retains the key without creating a deck
+
+When:
+
+- Add explicitly confirms the example import
+
+Then:
+
+- the imported deck and every card field are available through the real store and route
 
 <a id="playwright-deck-import-04"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-04 [TODO] 4種類の例を追加確定前に保存しない
+### PLAYWRIGHT-DECK-IMPORT-04 Require confirmation before saving an example
 
 カテゴリ: `interaction`
 
@@ -360,19 +539,32 @@ Then:
 
 Given:
 
-- Basic・Math・Markdown・Sample deck の対応 Deck・Card はまだない。種類ごとに独立した状態とする。
+- previews and repeatedly imports CSV as separate decks
+- previews and repeatedly imports Basic as separate decks
+- previews and repeatedly imports Math as separate decks
+- previews and repeatedly imports Markdown as separate decks
+- previews and repeatedly imports Sample deck as separate decks
+- the selected source has not been imported
 
 When:
 
-- 各例を選んで Try this example を実行し、確定せずプレビューを確認する。
+- the source is selected for import `{attempt}`
 
 Then:
 
-- Deck 名・件数・全 Card の表裏をプレビューでき、追加確定前は Deck・Card を追加しない。
+- the complete preview is available before any new save
+
+When:
+
+- the preview is explicitly confirmed
+
+Then:
+
+- the new deck is added without replacing earlier imports
 
 <a id="playwright-deck-import-05"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-05 [TODO] CSV と各例の追加成功を件数と一覧へ反映する
+### PLAYWRIGHT-DECK-IMPORT-05 Import CSV and example decks with accurate counts
 
 カテゴリ: `interaction`
 
@@ -380,21 +572,65 @@ Then:
 
 Given:
 
-- 通常アカウントと匿名利用、CSV と Basic・Math・Markdown・Sample deck を独立した条件とし、有効な内容をプレビューしている。保存先は成功を返し、取り込んだ Deck と全 Card が利用可能な状態になる。
+- imports CSV fields and exposes the result for anonymous
+- imports CSV fields and exposes the result for linked
+- a valid CSV containing Japanese, quotes, a newline, two tags and a literal replacement character
 
 When:
 
-- 追加を確定して処理結果を待つ。
+- the user confirms the reviewed import
 
 Then:
 
-- 確定後にだけ追加し、保存先の選択肢を表示しない。選んだ Deck と全 Card を一覧から開け、取り込み件数を含む成功通知が表示される。
-- CSV とすべての例で同じ確認・確定手順を利用でき、成功後は Deck 一覧へ戻り、プレビューが残らない。
-- 表裏・複数タグ・uniqueKey・引用符・改行と日本語、文字として含まれる U+FFFD を保持する。例の追加で自動初期生成設定を変更しない。
+- the imported count and complete card content are available from the deck list
+
+Given:
+
+- Full example selection and import: Basic, anonymous
+- Full example selection and import: Basic, linked
+- Full example selection and import: Math, anonymous
+- Full example selection and import: Math, linked
+- Full example selection and import: Markdown, anonymous
+- Full example selection and import: Markdown, linked
+- Full example selection and import: Sample deck, anonymous
+- Full example selection and import: Sample deck, linked
+- the selected account can preview built-in examples
+
+When:
+
+- the example's source is opened and downloaded
+
+Then:
+
+- download and displayed source preserve each documented field
+
+When:
+
+- the example is previewed
+
+Then:
+
+- all previewed rows retain both sides and keys before saving
+
+When:
+
+- choosing again and reopening the same example
+
+Then:
+
+- re-previewing retains the key without creating a deck
+
+When:
+
+- Add explicitly confirms the example import
+
+Then:
+
+- the imported deck and every card field are available through the real store and route
 
 <a id="playwright-deck-import-06"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-06 [TODO] 新たに選んだ同名の CSV や例を別の Deck として追加する
+### PLAYWRIGHT-DECK-IMPORT-06 Treat repeated selections as separate decks
 
 カテゴリ: `interaction`
 
@@ -402,39 +638,98 @@ Then:
 
 Given:
 
-- 同じ名前の CSV または同じ例を追加済みで、その Deck と Card を利用できる。保存先は新しい追加にも成功を返す。
+- previews and repeatedly imports CSV as separate decks
+- previews and repeatedly imports Basic as separate decks
+- previews and repeatedly imports Math as separate decks
+- previews and repeatedly imports Markdown as separate decks
+- previews and repeatedly imports Sample deck as separate decks
+- the selected source has not been imported
 
 When:
 
-- CSV または例を新たに選び直して追加を確定する。
+- the source is selected for import `{attempt}`
 
 Then:
 
-- 既存の Deck・Card を上書きせず新しい Deck として表示し、両方の内容を利用できる。保存失敗後の同じプレビューによる再試行とは区別する。
+- the complete preview is available before any new save
+
+When:
+
+- the preview is explicitly confirmed
+
+Then:
+
+- the new deck is added without replacing earlier imports
 
 <a id="playwright-deck-import-07"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-07 [TODO] アカウント変更後に以前の選択を追加できない
+### PLAYWRIGHT-DECK-IMPORT-07 Invalidate a selection when the account changes
 
 カテゴリ: `interaction`
 
-区分: 正常系
+区分: 正常系 / 異常系
 
 Given:
 
-- 通常アカウントで例を選択している。読み取り中とプレビュー表示後を独立した条件とする。
+- account changes discard the old selection while reading=false
+- account changes discard the old selection while reading=true
+- a linked account selects an example or a delayed CSV read
 
 When:
 
-- 追加確定前にアカウントを変更する。
+- another account becomes active and the old read completes
 
 Then:
 
-- 以前の選択を解除し、古い選択内容を別のアカウントへ追加できない。新しくファイル・例を選び直せる。
+- previous content cannot be confirmed and new selection remains available
+
+Given:
+
+- an account round trip discards an old success read without replacing a newer selection
+- an account round trip discards an old failure read without replacing a newer selection
+- account A has a pending CSV read
+
+When:
+
+- the account changes to B and back to A before the old read settles
+
+Then:
+
+- the obsolete read no longer locks selection or permits confirmation
+
+When:
+
+- a newer CSV is selected before the old response succeeds or fails
+
+Then:
+
+- the newer preview survives and only its content can be imported
+
+Given:
+
+- clears the previous account's preview after a pending Deck write fails
+- clears the previous account's preview after a pending Card write fails
+- account A is importing a CSV while its Deck or Card write is pending
+
+When:
+
+- account B becomes active before the old write rejects
+
+Then:
+
+- the previous preview disappears and the new account can choose a source without a stale notification
+
+When:
+
+- account B selects and confirms its own CSV
+
+Then:
+
+- the completed Deck contains account B's selected content
 
 <a id="playwright-deck-import-08"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-08 [TODO] 不正な UTF-8 を拒否し同名の修正ファイルを再検証する
+### PLAYWRIGHT-DECK-IMPORT-08 Reject invalid UTF-8 and recheck a corrected file of the same name
 
 カテゴリ: `interaction`
 
@@ -442,23 +737,89 @@ Then:
 
 Given:
 
-- 不正な UTF-8 の CSV を、同じ名前・パスのまま修正できる。
-- 追加済みの Deck・Card はなく、previous.csv には有効な4列2件がある。有効なプレビューから invalid.csv の不正な UTF-8 へ選び直す条件も確認する。
+- invalid UTF-8 explains recovery in Japanese without retaining an earlier preview
+- a Japanese import screen with an earlier valid file
 
 When:
 
-- 有効2件をプレビューし、選び直しから不正な UTF-8 を選択して、失敗画面を離れ一覧からインポートへ戻る。
-- 同じファイルを繰り返し選んで文字コードエラーを確認し、有効な UTF-8、uniqueKey が空の内容、有効な内容の順に修正して選び直す。
+- that file is replaced by invalid UTF-8
 
 Then:
 
-- 有効な入力には2件を追加する操作を表示する。不正な UTF-8 への選び直しで以前のプレビューと追加操作がなくなり、離脱・再入場後も Deck・Card を追加していない。
-- 選び直すたびにエラー・プレビュー・追加可否を更新し、ファイル名を維持する。読み取り中は再選択できず、終わるとキーボードで再選択できる。
-- 不正な UTF-8 では英語・日本語で UTF-8 での再保存と再選択を案内し、プレビューや以前の選択へ戻らない。確定前に Deck・Card を追加しない。
+- UTF-8 guidance replaces the old content and confirmation
+
+Given:
+
+- Same-path invalid UTF-8 can be selected repeatedly and corrected
+- a file with invalid UTF-8 bytes
+
+When:
+
+- an earlier valid two-card CSV is previewed
+
+Then:
+
+- the previous file has two valid cards and an enabled import action
+
+When:
+
+- the previous selection is replaced with invalid UTF-8
+
+Then:
+
+- encoding errors remove the earlier preview and every Add action
+
+When:
+
+- the failed preview is left
+
+Then:
+
+- no deck or card was added
+
+When:
+
+- import is opened again
+
+Then:
+
+- preparation still has not started a save
+
+When:
+
+- the same invalid path is selected
+
+Then:
+
+- UTF-8 guidance appears, the native picker resets and cancelling it keeps the guidance
+
+When:
+
+- the same file is corrected
+
+Then:
+
+- the corrected preview is available
+
+When:
+
+- the same file is replaced with a missing unique key
+
+Then:
+
+- validation blocks the invalid content
+
+When:
+
+- the same file is corrected again
+
+Then:
+
+- latest contents replace stale errors and no save has started
 
 <a id="playwright-deck-import-09"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-09 [TODO] 複数行 CSV の診断を論理レコードと元列値で示す
+### PLAYWRIGHT-DECK-IMPORT-09 Reports logical record numbers and original column values
 
 カテゴリ: `interaction`
 
@@ -466,21 +827,19 @@ Then:
 
 Given:
 
-- 入力は `"front\ncontinued","back"," foo,foo, bar "," key "\n\n"bad ""front""","back"," key "\n" "," "," foo,foo, bar "," key "` とし、`\n` は実際の改行である。
+- multiline CSV with an empty record, a short record and duplicate whitespace fields
 
 When:
 
-- CSV を選んで検証結果を待つ。
+- the CSV is parsed
 
 Then:
 
-- レコード1は有効で本文改行を保持し、タグは foo・bar、uniqueKey は key とする。空のレコード2は読み飛ばす。3列のレコード3と、表裏が空白でキーが重複するレコード4は不正2件とする。
-- 診断は引用符内改行を数えない1始まりの論理レコード番号と正規化前の元列値を示す。レコード3は `["bad \"front\"","back"," key "]`、レコード4は `[" "," "," foo,foo, bar "," key "]` である。
-- 追加は無効になり、Deck・Card を追加しない。
+- diagnostics retain logical positions and unnormalized input while blocking all saves
 
 <a id="playwright-deck-import-10"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-10 [TODO] 引用符エラーに論理レコード番号と元列値を示す
+### PLAYWRIGHT-DECK-IMPORT-10 Preserve logical record numbers and values in quoting errors
 
 カテゴリ: `interaction`
 
@@ -488,20 +847,21 @@ Then:
 
 Given:
 
-- `"front\ncontinued",back,,key\n\n` の後に、閉じ引用符のない `"unterminated`、または `"bad"tail,back,,key` を置いた CSV がある。各エラーを独立した入力例とし、`\n` は実際の改行である。
+- reports an invalid quote in logical record three for "\"unterminated"
+- reports an invalid quote in logical record three for "\"bad\"tail,back,,key"
+- a valid multiline record and a blank record precede an invalid quoted record
 
 When:
 
-- CSV を選んで検証結果を待つ。
+- the CSV is selected
 
 Then:
 
-- 論理レコード3の引用符エラーを不正1件として示す。元列値はそれぞれ `["unterminated"]` と `["bad\"tail,back,,key"]` である。
-- 追加は無効になり、Deck・Card を追加しない。
+- record three is rejected and confirmation stays disabled
 
 <a id="playwright-deck-import-11"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-11 [TODO] 空白だけの CSV をファイル全体のエラーにする
+### PLAYWRIGHT-DECK-IMPORT-11 Treats a whitespace-only file as a whole-file failure
 
 カテゴリ: `interaction`
 
@@ -509,19 +869,19 @@ Then:
 
 Given:
 
-- 空白3文字だけの CSV があり、対応する Deck・Card はまだない。
+- an import screen with no pending writes
 
 When:
 
-- CSV を選んで検証結果を待つ。
+- a file containing three spaces is selected
 
 Then:
 
-- 空の CSV として、レコード番号と元列値を付けずファイル全体のエラーを表示する。追加は無効になり、Deck・Card を追加しない。
+- an empty-file error has no record number or original columns
 
 <a id="playwright-deck-import-12"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-12 [TODO] 保存失敗後に同じプレビューで再試行する
+### PLAYWRIGHT-DECK-IMPORT-12 Retry the same preview after a failed save
 
 カテゴリ: `interaction`
 
@@ -529,20 +889,29 @@ Then:
 
 Given:
 
-- 通常アカウントで CSV または例の有効な内容を確認している。最初の保存先は一部の追加後に失敗を返し、再試行では成功を返す。
+- retries a partly saved CSV using the same import identity
+- retries a partly saved example using the same import identity
+- valid content whose first card save partially succeeds and rejects
 
 When:
 
-- 追加を確定し、失敗の案内後に同じプレビューのまま再試行する。
+- import is confirmed and the first response fails
 
 Then:
 
-- 失敗を通知し、失敗時は成功通知や保存後の遷移をせず同じ入力で再試行できる。
-- 再試行成功後は一度の取り込みの内容を利用でき、保存先へ渡す取り込みの対象が変わって Deck・Card が増えることはない。
+- the same preview remains available without success navigation
+
+When:
+
+- the user explicitly retries the retained preview
+
+Then:
+
+- the final result reuses the deck and contains each key once
 
 <a id="playwright-deck-import-13"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-13 不正な必須列の CSV 全体を追加不可にする
+### PLAYWRIGHT-DECK-IMPORT-13 Reject the entire CSV when required columns are invalid
 
 カテゴリ: `interaction`
 
@@ -550,20 +919,21 @@ Then:
 
 Given:
 
-- uniqueKey が空の CSV と、必須4列に足りない CSV があり、入力例ごとに独立した状態で確認する。
+- Invalid CSV blocks all writes: blank key
+- Invalid CSV blocks all writes: three columns
+- a valid first row and invalid second row
 
 When:
 
-- CSV を選んで検証結果を待つ。
+- the CSV is selected
 
 Then:
 
-- 不正な行と理由を画面内に表示し、列不足を正常な Card に補完しない。
-- 不正な行を含む場合は全体の追加が無効になり、Deck・Card を追加しない。
+- row diagnostics disable Add without saving the valid part
 
 <a id="playwright-deck-import-14"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-14 [TODO] System 言語変更でも CSV の診断と入力を保持する
+### PLAYWRIGHT-DECK-IMPORT-14 Keep CSV diagnostics and input across system language changes
 
 カテゴリ: `interaction`
 
@@ -571,20 +941,34 @@ Then:
 
 Given:
 
-- System 設定でブラウザー言語が英語のインポート画面に、日本語の有効行・必須項目が空の行・閉じ引用符がない行を含む CSV の検証結果がある。重複キー・列数・空ファイル・既知／未知の解析エラーも独立した入力例とする。
+- System language retains original diagnostic context for import-all-diagnostics
+- System language retains original diagnostic context for import-unknown-diagnostic
+- cached diagnostics and original user input under System language
 
 When:
 
-- ブラウザー言語を日本語へ変更する。
+- browser language switches to Japanese
 
 Then:
 
-- 診断を現在の言語へ更新し、説明できない解析エラーは汎用メッセージとする。
-- 複合入力では有効1件・無効2件・診断3件、元の行の文脈、日本語入力、診断の順序と対象を維持する。ファイル選択・プレビューは保持され、再選択不要で追加は無効のままである。
+- safe translated diagnostics preserve the same context and invalid status
+
+Given:
+
+- Cached CSV diagnostics follow System language without rereading
+- a CSV preview with cached English diagnostics and user context
+
+When:
+
+- the browser language changes and accidental file rereads are rejected
+
+Then:
+
+- diagnostics translate with the same preview, order and original user input
 
 <a id="playwright-deck-import-15"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-15 [TODO] System 言語変更でも有効な CSV の選択を保つ
+### PLAYWRIGHT-DECK-IMPORT-15 System language changes retain valid unsaved CSV content
 
 カテゴリ: `interaction`
 
@@ -592,19 +976,19 @@ Then:
 
 Given:
 
-- System 設定でブラウザー言語が英語のインポート画面に、有効な CSV のプレビューがあり、追加未確定である。
+- a valid English preview under System language
 
 When:
 
-- ブラウザー言語を日本語へ変更する。
+- the browser language changes to Japanese
 
 Then:
 
-- 同じファイル選択とプレビューを保持し、言語変更だけで追加を始めない。
+- the same selected data remains confirmable without any save
 
 <a id="playwright-deck-import-16"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-16 [TODO] System 言語変更でも再試行内容と通知期限を保つ
+### PLAYWRIGHT-DECK-IMPORT-16 Preserve retry data and notification deadlines during language changes
 
 カテゴリ: `interaction`
 
@@ -612,20 +996,32 @@ Then:
 
 Given:
 
-- System 設定でブラウザー言語が英語のインポート画面に、認証・権限・接続・容量不足・未知の準備または取り込み失敗を表示している。原因ごとに独立した条件とし、再試行する内容と通知の消去予定時刻を確認できる。
+- System language updates safe authentication failure without extending its toast
+- System language updates safe permission failure without extending its toast
+- System language updates safe network failure without extending its toast
+- System language updates safe storage failure without extending its toast
+- System language updates safe unknown failure without extending its toast
+- a confirmed preview whose save fails for the selected cause
 
 When:
 
-- 画面を開いたままブラウザー言語を日本語へ変更する。
+- half the notification duration passes and browser language becomes Japanese
 
 Then:
 
-- 原因別の安全な日本語案内を表示し、未知のエラーの生の内部メッセージを露出しない。
-- 再試行する入力・選択を維持し、通知は言語変更で表示期限を延長せず元の消去予定時刻で消える。
+- failure and retry input are translated safely without resetting the timer
+
+When:
+
+- the unchanged preview is explicitly retried
+
+Then:
+
+- the original content is imported successfully
 
 <a id="playwright-deck-import-17"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-17 [TODO] 取り込み中の離脱と再入場でも競合操作と古い遷移を防ぐ
+### PLAYWRIGHT-DECK-IMPORT-17 A pending CSV import stays locked across departure and reentry without stale navigation
 
 カテゴリ: `interaction`
 
@@ -633,20 +1029,29 @@ Then:
 
 Given:
 
-- 有効な CSV または例を選択し、保存先の結果が保留されている。
+- a pending CSV import stays locked across departure and reentry without stale navigation
+- a pending Basic import stays locked across departure and reentry without stale navigation
+- a valid CSV and a delayed save
 
 When:
 
-- 追加を確定し、処理中にファイル・例の選択、再確定を試み、画面を離れて再入場した後に保存を成功させる。
+- import is confirmed and the user leaves and reopens import
 
 Then:
 
-- CSV 検証・取り込み・例の選択は同時に一つだけ進み、待機中は競合する選択や追加を受け付けない。
-- 再入場しても処理中表示を保ち、全結果がそろうと操作可能になり成功を通知する。古い操作の完了で現在の画面から Deck 一覧へ自動遷移しない。
+- selection remains locked while the accepted operation is pending
+
+When:
+
+- the original save response succeeds
+
+Then:
+
+- the current import visit remains open and becomes usable
 
 <a id="playwright-deck-import-18"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-18 ファイル名から Deck 名を提案し、編集した名前と表示形式で追加する
+### PLAYWRIGHT-DECK-IMPORT-18 Review import suggests the file name and saves the edited name and format
 
 カテゴリ: `interaction`
 
@@ -654,21 +1059,35 @@ Then:
 
 Given:
 
-- Deck インポート画面で、有効な1件を含む order.csv を選べる。対応する Deck・Card はまだない。
+- the import page and a valid order.csv
 
 When:
 
-- order.csv を選び、Deck 名を t と s を含む Python tests に打ち直し、表示形式の選択欄で t・s を押してから python を選んで追加を確定する。
+- order.csv is selected
 
 Then:
 
-- 選択直後の Deck 名は末尾の .csv を除いた order、表示形式は Default である。確定前は Deck・Card を追加しない。
-- 入力欄・選択欄にフォーカスがある間は、t・s のショートカットで画面を移動しない。
-- 保存先へ渡す Deck と Deck 一覧の Deck は、名前 Python tests、表示形式 python である。
+- the name drops the final .csv and the format starts at Default
+
+When:
+
+- the t and s shortcut letters are typed in the name and pressed in Display format
+
+Then:
+
+- typing stays on the import page
+
+When:
+
+- a code format is chosen and the cards are added
+
+Then:
+
+- the saved Deck uses the entered name and format
 
 <a id="playwright-deck-import-19"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-19 空白だけの Deck 名を Deck フォームと同じ文言で拒否する
+### PLAYWRIGHT-DECK-IMPORT-19 Reject whitespace-only deck names consistently
 
 カテゴリ: `interaction`
 
@@ -676,20 +1095,21 @@ Then:
 
 Given:
 
-- 英語・日本語を独立した表示言語とし、Deck インポート画面で有効な CSV をプレビューして Deck 名を空白だけにしている。
+- A blank name is rejected with the Deck form message: en
+- A blank name is rejected with the Deck form message: ja
+- a valid CSV preview whose name is only spaces
 
 When:
 
-- 追加を確定する。
+- the cards are added
 
 Then:
 
-- Deck フォームと同じ `Deck name is required.`／`デッキ名は必須です。` を表示し、名前の入力欄は不正な値としてこのエラーを説明に持ち、フォーカスを受ける。
-- インポート画面に留まり、Deck・Card を追加しない。
+- the Deck form message explains the field and nothing is saved
 
 <a id="playwright-deck-import-20"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-20 保存失敗後の再試行で入力した名前と表示形式を保つ
+### PLAYWRIGHT-DECK-IMPORT-20 A retry after a failed save keeps the entered name and format
 
 カテゴリ: `interaction`
 
@@ -697,21 +1117,35 @@ Then:
 
 Given:
 
-- Deck インポート画面で有効な order.csv をプレビューし、Deck 名を Orders 2026、表示形式を math に変更している。最初の Deck 保存は失敗し、再試行では成功する。
+- the first Deck save fails and the preview has an edited name and format
 
 When:
 
-- 追加を確定し、失敗の通知後に入力を変えずに画面を離れて戻り、再試行する。
+- the cards are added and the save fails
 
 Then:
 
-- 失敗を通知し、インポート画面で Deck 名 Orders 2026・表示形式 math と有効な追加操作を保つ。
-- 画面を離れて戻っても、送信した Deck 名 Orders 2026・表示形式 math を表示し、再試行はその名前・表示形式を使う。
-- 再試行は最初と同じ Deck ID・名前・表示形式を保存先へ渡し、名前 Orders 2026・表示形式 math の Deck が一つだけ追加される。
+- the failure is shown and the entered values stay
+
+When:
+
+- the page is left and opened again
+
+Then:
+
+- the submitted name and format are shown again
+
+When:
+
+- the import is retried without changes
+
+Then:
+
+- the retry saves the entered values to the same single Deck
 
 <a id="playwright-deck-import-21"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-21 例は従来の Deck 名を提案して追加する
+### PLAYWRIGHT-DECK-IMPORT-21 Suggest the original deck name for each example
 
 カテゴリ: `interaction`
 
@@ -719,19 +1153,51 @@ Then:
 
 Given:
 
-- 通常アカウントと匿名利用、Basic・Math・Markdown・Sample deck を独立した条件とする。
+- Full example selection and import: Basic, anonymous
+- Full example selection and import: Basic, linked
+- Full example selection and import: Math, anonymous
+- Full example selection and import: Math, linked
+- Full example selection and import: Markdown, anonymous
+- Full example selection and import: Markdown, linked
+- Full example selection and import: Sample deck, anonymous
+- Full example selection and import: Sample deck, linked
+- the selected account can preview built-in examples
 
 When:
 
-- 例を選んで Try this example を実行し、Deck 名を変えずに追加を確定する。
+- the example's source is opened and downloaded
 
 Then:
 
-- Deck 名の初期値は basic-sample.csv・math-sample.csv・markdown-sample.csv・deck-sample.csv のように例のファイル名のままであり、その名前の Deck が一つ追加される。
+- download and displayed source preserve each documented field
+
+When:
+
+- the example is previewed
+
+Then:
+
+- all previewed rows retain both sides and keys before saving
+
+When:
+
+- choosing again and reopening the same example
+
+Then:
+
+- re-previewing retains the key without creating a deck
+
+When:
+
+- Add explicitly confirms the example import
+
+Then:
+
+- the imported deck and every card field are available through the real store and route
 
 <a id="playwright-deck-import-22"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-22 選んだ表示形式でカードのプレビューを表示し直す
+### PLAYWRIGHT-DECK-IMPORT-22 The card preview follows the chosen display format
 
 カテゴリ: `interaction`
 
@@ -739,20 +1205,19 @@ Then:
 
 Given:
 
-- Deck インポート画面で、裏面が Python の関数 `def draft():` で始まる有効な1件の CSV をプレビューしている。表示形式は Default で、裏面はコードとして表示していない。
+- a Python back side previewed with the Default format
 
 When:
 
-- 表示形式に python を選ぶ。
+- python is chosen as the display format
 
 Then:
 
-- 確定前のプレビューは裏面を python のコードとして強調表示し直す。
-- Deck・Card は追加しない。
+- the back side is highlighted as Python and nothing is saved
 
 <a id="playwright-deck-import-23"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-23 最後の改行を空行として数えず、0件の件数を表示しない
+### PLAYWRIGHT-DECK-IMPORT-23 Ignore terminal newlines and omit zero counts
 
 カテゴリ: `interaction`
 
@@ -760,20 +1225,22 @@ Then:
 
 Given:
 
-- Deck インポート画面で、最後の行が LF で終わる有効1件の CSV、最後の行が CRLF で終わる有効1件の CSV、有効2件の間に空行1行があり LF で終わる CSV を独立した入力例とする。
+- Only real blank rows and nonzero counts are reported: LF after the last record
+- Only real blank rows and nonzero counts are reported: CRLF after the last record
+- Only real blank rows and nonzero counts are reported: a blank line between records
+- the import screen and a valid CSV
 
 When:
 
-- CSV を選んで検証結果を待つ。
+- the CSV is selected
 
 Then:
 
-- 最後の改行で終わる CSV の検証結果は `1 valid` だけで、空行のスキップと無効の件数を表示しない。
-- 間に空行がある CSV の検証結果は `2 valid` と `1 blank row skipped` で、無効0件は表示しない。
+- the counts list only the rows the file really has
 
 <a id="playwright-deck-import-25"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-25 ファイルの選択欄の枠線を背景から見分けられる
+### PLAYWRIGHT-DECK-IMPORT-25 Distinguish the file input border from the background
 
 カテゴリ: `render`
 
@@ -781,20 +1248,21 @@ Then:
 
 Given:
 
-- ファイルを選ぶ前の取り込み画面で、表示言語は英語である。
-- ライトとダークの配色を独立した表示例とする。
+- the file drop zone border stands out dark=false
+- the file drop zone border stands out dark=true
+- the import screen in the chosen palette before a file is chosen
 
 When:
 
-- 「Upload a csv file」の選択欄を表示する。
+- the drop zone border is measured
 
 Then:
 
-- 選択欄の破線の枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
+- it reaches 3:1 against the import background
 
 <a id="playwright-deck-import-24"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-24 選んだファイル名を読める幅で示し、選び直す操作を1つにする
+### PLAYWRIGHT-DECK-IMPORT-24 Make the selected filename readable and offer one replacement action
 
 カテゴリ: `render`
 
@@ -802,20 +1270,25 @@ Then:
 
 Given:
 
-- 英語・日本語と、320×568・390×844・1280×800 の画面を独立した表示条件とし、my-vocabulary-list.csv をプレビューしている。
+- The chosen file name stays readable with one way to choose again: en, 320x568
+- The chosen file name stays readable with one way to choose again: en, 390x844
+- The chosen file name stays readable with one way to choose again: en, 1280x800
+- The chosen file name stays readable with one way to choose again: ja, 320x568
+- The chosen file name stays readable with one way to choose again: ja, 390x844
+- The chosen file name stays readable with one way to choose again: ja, 1280x800
+- a previewed CSV at the screen size
 
 When:
 
-- 選んだファイルの表示を確認する。
+- the chosen file is reviewed
 
 Then:
 
-- ファイル名は1行で表示される。320×568 と 390×844 では選び直す操作がファイル名の下の行にあり、1280×800 では同じ行にある。
-- ファイルを選び直す操作は `Choose file or example`／`ファイル・例を選び直す` の1つだけで、プレビュー中はファイル入力を表示しない。
+- the name fits one line and choosing again is the only file action
 
 <a id="playwright-deck-import-26"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-26 長いプレビューのどこからでも追加を確定できる
+### PLAYWRIGHT-DECK-IMPORT-26 Confirm import from anywhere in a long preview
 
 カテゴリ: `render`
 
@@ -823,13 +1296,24 @@ Then:
 
 Given:
 
-- 320×568・375×812・1280×800・812×375 の画面を独立した表示条件とし、有効12件の CSV を用意している。
+- A long preview can be confirmed from anywhere: 320x568
+- A long preview can be confirmed from anywhere: 375x812
+- A long preview can be confirmed from anywhere: 1280x800
+- A long preview can be confirmed from anywhere: 812x375
+- the import screen at the screen size
 
 When:
 
-- CSV を選んでプレビューを開き、5枚目のカードまでスクロールする。
+- a CSV with 12 valid rows is previewed
 
 Then:
 
-- 320×568・375×812・1280×800 では、開いた直後もスクロール後も `Add 12 cards` の全体を画面の下端に表示する。5枚目のカードの裏面はボタンに隠れない。
-- 812×375 では、開いた直後もスクロール後も `Add 12 cards` を画面内に表示せず、プレビューの末尾に置く。
+- a tall enough screen already shows the confirmation at its bottom
+
+When:
+
+- the fifth card is scrolled into view
+
+Then:
+
+- the confirmation stays in place without covering the card

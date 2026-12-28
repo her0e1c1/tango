@@ -18,6 +18,11 @@ mise run check
 
 For details on running specific test suites, see [README.md](README.md#test).
 
+When changing a documented test contract, update the test descriptions and metadata, run
+`npm run generate:test-specs`, and commit the generated specifications with the test changes.
+Follow the [generation workflow](README.md#generated-test-specifications) and run the affected suite
+as well as `npm run lint:test-specs`.
+
 ## Issue Categorization
 
 When opening an issue, select the appropriate type and target area using the GitHub Issue templates. Unclassified issues will be marked for triage.

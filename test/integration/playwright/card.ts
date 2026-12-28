@@ -1,3 +1,4 @@
+export { holdSubscription as subscribeCards } from "./io";
 import { io, events } from "./io";
 
 export {
@@ -6,8 +7,8 @@ export {
   useCardsByDeckId,
   useHasCards,
   useInvalidCardIds,
+  useInvalidCardCount,
   useSnapshotTime,
-  subscribeCards,
   waitForCardContent,
   cardContentInputSchema,
   clearRemoteCards,
