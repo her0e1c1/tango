@@ -84,23 +84,24 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
   });
 
   it.each(["success", "failure"])("detaches an old account import on %s and permits a new import", async (outcome) => {
-    // Given: Prepare `pending` and any shared test state below.
+    // Given: The current account has a prepared preview whose first Deck save is pending.
     await selectDeckImportFile(file("deck.csv"));
     const pending = Promise.withResolvers<void>();
     vi.mocked(createDeck).mockReturnValueOnce(pending.promise);
     vi.mocked(showToast).mockClear();
-    // When: Exercise `importDeckPreview` with the prepared inputs.
+    // When: Confirm import, change accounts, and settle the old account's save.
     const result = importDeckPreview(settings);
     vi.mocked(getAuthUid).mockReturnValue("next-user");
     if (outcome === "failure") pending.reject(new Error("denied"));
     else pending.resolve();
-    // Then: Verify the expected result in the assertions below.
+    // Then: Old content is discarded and the new account receives no stale success or failure notification.
     await expect(result).resolves.toBe(false);
     expect(showToast).not.toHaveBeenCalled();
     expect(deckImportStore.getState().status).toBe("idle");
-    // When: Exercise `selectDeckImportFile` with the prepared inputs.
+    expect(deckImportStore.getState().source).toEqual({ kind: "empty" });
+    // When: Select a file belonging to the new account.
     await selectDeckImportFile(file("new-account.csv"));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The new account can import its own selected content.
     await expect(importDeckPreview(settings)).resolves.toBe(true);
   });
 

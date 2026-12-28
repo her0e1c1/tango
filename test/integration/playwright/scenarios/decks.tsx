@@ -144,6 +144,25 @@ export function prepareDelayedRead() {
     return read.call(this);
   };
 }
+export function prepareDelayedImportFailure(operation: string) {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  if (operation === "Deck") {
+    const save = io.createDeck;
+    io.createDeck = async (...args) => {
+      io.createDeck = save;
+      await wait;
+      await save(...args);
+    };
+  } else {
+    const save = io.createCard;
+    io.createCard = async (...args) => {
+      io.createCard = save;
+      await wait;
+      await save(...args);
+    };
+  }
+}
 export function preparePartialImportFailure() {
   const saveDeck = io.createDeck;
   io.createDeck = async (owner, input) => {

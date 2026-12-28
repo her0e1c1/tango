@@ -26,7 +26,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-04 | interaction | 正常系 | [Require confirmation before saving an example](#playwright-deck-import-04) |
 | PLAYWRIGHT-DECK-IMPORT-05 | interaction | 正常系 | [Import CSV and example decks with accurate counts](#playwright-deck-import-05) |
 | PLAYWRIGHT-DECK-IMPORT-06 | interaction | 正常系 | [Treat repeated selections as separate decks](#playwright-deck-import-06) |
-| PLAYWRIGHT-DECK-IMPORT-07 | interaction | 正常系 | [Invalidate a selection when the account changes](#playwright-deck-import-07) |
+| PLAYWRIGHT-DECK-IMPORT-07 | interaction | 正常系 / 異常系 | [Invalidate a selection when the account changes](#playwright-deck-import-07) |
 | PLAYWRIGHT-DECK-IMPORT-08 | interaction | 異常系 | [Reject invalid UTF-8 and recheck a corrected file of the same name](#playwright-deck-import-08) |
 | PLAYWRIGHT-DECK-IMPORT-09 | interaction | 異常系 | [Reports logical record numbers and original column values](#playwright-deck-import-09) |
 | PLAYWRIGHT-DECK-IMPORT-10 | interaction | 異常系 | [Preserve logical record numbers and values in quoting errors](#playwright-deck-import-10) |
@@ -667,7 +667,7 @@ Then:
 
 カテゴリ: `interaction`
 
-区分: 正常系
+区分: 正常系 / 異常系
 
 Given:
 
@@ -704,6 +704,28 @@ When:
 Then:
 
 - the newer preview survives and only its content can be imported
+
+Given:
+
+- clears the previous account's preview after a pending Deck write fails
+- clears the previous account's preview after a pending Card write fails
+- account A is importing a CSV while its Deck or Card write is pending
+
+When:
+
+- account B becomes active before the old write rejects
+
+Then:
+
+- the previous preview disappears and the new account can choose a source without a stale notification
+
+When:
+
+- account B selects and confirms its own CSV
+
+Then:
+
+- the completed Deck contains account B's selected content
 
 <a id="playwright-deck-import-08"></a>
 

@@ -340,7 +340,7 @@ for (const invalid of [false, true]) {
 }
 
 for (const reading of [false, true]) {
-  // @case PLAYWRIGHT-DECK-IMPORT-07 deck-import 19 interaction normal
+  // @case PLAYWRIGHT-DECK-IMPORT-07 deck-import 19 interaction both
   // @title Invalidate a selection when the account changes
   test(`PLAYWRIGHT-DECK-IMPORT-07 account changes discard the old selection while reading=${reading}`, async ({
     page,
@@ -939,6 +939,47 @@ for (const outcome of ["success", "failure"]) {
       await expect(page).toHaveURL(/\/$/);
       await expect(page.getByRole("article", { name: "new", exact: true })).toBeVisible();
       await expect(page.getByRole("article", { name: "old", exact: true })).toHaveCount(0);
+    });
+  });
+}
+
+for (const operation of ["Deck", "Card"]) {
+  test(`PLAYWRIGHT-DECK-IMPORT-07 clears the previous account's preview after a pending ${operation} write fails`, async ({
+    page,
+  }) => {
+    await test.step("Given: account A is importing a CSV while its Deck or Card write is pending", async () => {
+      await launch(page, "import", { account: "linked" });
+      await callScenario(page, "decks", "prepareDelayedImportFailure", operation);
+      await page
+        .getByLabel("Upload a csv file")
+        .setInputFiles(csv("Account A secret,Private answer,,a-secret\n", "account-a-secret.csv"));
+      await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Choose file or example", exact: true })).toBeDisabled();
+    });
+    await test.step("When: account B becomes active before the old write rejects", async () => {
+      await callScenario(page, "decks", "accountChanged");
+      await callScenario(page, "decks", "reject");
+    });
+    await test.step("Then: the previous preview disappears and the new account can choose a source without a stale notification", async () => {
+      await expect(page.getByLabel("Upload a csv file")).toBeEnabled();
+      await expect(page.getByText("account-a-secret.csv", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Account A secret", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(page).toHaveURL(/\/import$/);
+    });
+    await test.step("When: account B selects and confirms its own CSV", async () => {
+      await page
+        .getByLabel("Upload a csv file")
+        .setInputFiles(csv("Account B front,Account B back,,b-key\n", "account-b.csv"));
+      await expect(page.getByText("Account B front", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+    });
+    await test.step("Then: the completed Deck contains account B's selected content", async () => {
+      await expect(page).toHaveURL(/\/$/);
+      await page.getByRole("button", { name: "Open cards in account-b", exact: true }).click();
+      await expect(page.getByRole("button", { name: "View Account B front", exact: true })).toBeVisible();
+      await expect(page.getByText("Account A secret", { exact: true })).toHaveCount(0);
     });
   });
 }

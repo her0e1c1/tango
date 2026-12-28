@@ -9,26 +9,26 @@ export async function importDeckPreview(settings: DeckFormFields): Promise<boole
   const { status, source: selection } = deckImportStore.getState();
   if (status !== "idle" || selection.kind !== "selected" || selection.preparedImport === undefined) return false;
 
-  const uid = getAuthUid();
   // The destination ID stays fixed, so a retry with edited settings overwrites the same Deck.
-  const { destination } = selection.preparedImport;
+  const { uid, destination } = selection.preparedImport;
   const preparedImport = { ...selection.preparedImport, destination: { ...destination, ...settings } };
   const source = { ...selection, preparedImport };
   deckImportStore.setState({ status: "importing", source, persistenceConfirmed: false });
   try {
     await executePreparedDeckImport(preparedImport);
-    if (getAuthUid() !== uid) {
-      if (deckImportStore.getState().source === source)
-        deckImportStore.setState({ status: "idle", source: { kind: "empty" } });
-      return false;
-    }
-    if (deckImportStore.getState().source === source) deckImportStore.setState({ persistenceConfirmed: true });
+    if (getAuthUid() !== uid || deckImportStore.getState().source !== source) return false;
+    deckImportStore.setState({ persistenceConfirmed: true });
     return true;
   } catch (error: unknown) {
-    if (getAuthUid() === uid)
+    if (getAuthUid() === uid && deckImportStore.getState().source === source) {
+      // Keep the prepared identities so retries cannot duplicate partially written data.
+      deckImportStore.setState({ status: "idle" });
       showToast({ messageKey: importFailureKey(error) ?? "deckImport.toast.failure", tone: "error" });
-    // Keep the prepared identities so retries cannot duplicate partially written data.
-    if (deckImportStore.getState().source === source) deckImportStore.setState({ status: "idle" });
+    }
     return false;
+  } finally {
+    // Account changes defer cleanup until the pending write settles, including rejected writes.
+    if (getAuthUid() !== uid && deckImportStore.getState().source === source)
+      deckImportStore.setState({ status: "idle", ownerUid: undefined, source: { kind: "empty" } });
   }
 }
