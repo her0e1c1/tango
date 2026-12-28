@@ -219,7 +219,6 @@ Given:
 
 - Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - Valid and malformed sessions coexist.
-- The Rules reject the malformed document, so seed it with Rules disabled as data saved before them.
 
 When:
 

@@ -377,7 +377,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     it("[FIRESTORE-RULES-STUDY-ANSWER-06] rejects malformed answers", async () => {
       // Given: The owner can create answers.
       const db = ownerDb();
-      // When: Create each malformed answer.
+      // When: Create an answer with missing or unknown fields, an unknown rating or type, a text time, or an empty Card ID.
       // Then: Rules reject each create.
       for (const data of [
         { uid: "owner", extra: true },

@@ -176,7 +176,7 @@ Given:
 
 When:
 
-- Create each malformed answer.
+- Create an answer with missing or unknown fields, an unknown rating or type, a text time, or an empty Card ID.
 
 Then:
 

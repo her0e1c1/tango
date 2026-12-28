@@ -86,7 +86,6 @@ Then:
 Given:
 
 - The requested period has several answers including ties.
-- The Rules reject an invalid rating, so seed that answer with Rules disabled as data saved before them.
 
 | Source | Conditions |
 | --- | --- |

@@ -340,7 +340,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     stop = subscribeStudySessions("uid", vi.fn());
     const valid = await startRemote();
     await waitForPendingWrites(testDb);
-    // Given: The Rules reject the malformed document, so seed it with Rules disabled as data saved before them.
+    // Seed without the Rules, which reject the malformed document.
     await setDoc(doc(adminDb, "studySession", crypto.randomUUID()), {
       uid: "uid",
       answers: [],
