@@ -767,3 +767,49 @@ test("PLAYWRIGHT-STUDY-SESSION-55 offers Study Start without counts when the sch
     await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
   });
 });
+
+const expectRatings = (page: Page, items: string[]) =>
+  expect(page.getByRole("list", { name: "Cards per rating" }).getByRole("listitem")).toHaveText(items);
+
+// @case PLAYWRIGHT-STUDY-SESSION-63 study-session 79 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-63 counts every rating of a resumed session without skipped cards", async ({ page }) => {
+  await test.step("Given: a 320x568 screen shows the last of three cards after one Easy and one skipped, and another session has a Hard answer", async () => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, "study", "resumed");
+    await expect(page.getByRole("button", { name: "Third", exact: true })).toBeVisible();
+  });
+  await test.step("When: rate the last card Again", () =>
+    page.getByRole("button", { name: "Swipe left: Again", exact: true }).click());
+  await test.step("Then: three cards show as Again 1, Hard 0, Good 0 and Easy 1 within the screen width", async () => {
+    await expect(page.getByText("Session: 3 cards", { exact: true })).toBeVisible();
+    await expectRatings(page, ["1Again", "0Hard", "0Good", "1Easy"]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+  await test.step("When: the text size is raised to 200%", () =>
+    page.addStyleTag({ content: "html { font-size: 200%; }" }));
+  await test.step("Then: every rating name still fits its tile on one line", async () => {
+    for (const name of ["Again", "Hard", "Good", "Easy"]) {
+      const label = page.getByRole("listitem").getByText(name, { exact: true });
+      const lines = await label.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().length;
+      });
+      expect(lines).toBe(1);
+    }
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-64 study-session 80 interaction error
+test("PLAYWRIGHT-STUDY-SESSION-64 keeps the next actions when the answers cannot be read", async ({ page }) => {
+  await test.step("Given: the schedule is off and a two-card session completed, but its saved answers cannot be read", () =>
+    completeTwoCardSession(page, "next-unreadable"));
+  await test.step("Then: every rating shows a dash that is read as unknown, without an error notice", async () => {
+    await expectRatings(page, ["–UnknownAgain", "–UnknownHard", "–UnknownGood", "–UnknownEasy"]);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+  await test.step("When: select Keep studying", () =>
+    page.getByRole("button", { name: "Keep studying", exact: true }).click());
+  await test.step("Then: Study Start opens for the same deck", () =>
+    expect(page).toHaveURL(/\/deck\/contract-deck\/start$/u));
+});

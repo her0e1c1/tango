@@ -1,5 +1,6 @@
 import { getCards } from "../../../src/entities/card/model/store";
 import { getDecks } from "../../../src/entities/deck/model/store";
+import type { StudyAnswerRecord } from "../../../src/entities/study-answer";
 import { getStudySession, studySessionStore } from "../../../src/entities/study-session/model/store";
 import { createCard as cardFixture, createDeck as deckFixture } from "@/test/factories";
 import {
@@ -76,8 +77,13 @@ const defaults = {
     return Promise.resolve(result);
   }) as typeof import("../../../src/entities/study-session").writeStudySessionPosition,
   writeStudyAnswer: (() => Promise.resolve()) as typeof import("../../../src/entities/study-answer").writeStudyAnswer,
-  subscribeStudyAnswerHistory: ((_request, receive) => {
-    receive({ records: [], source: "server", truncated: false, invalidCount: 0, hasPendingWrites: false });
+  subscribeStudyAnswerHistory: (({ deckId, from, to }, receive) => {
+    const records = events
+      .filter(({ name }) => name === "writeStudyAnswer")
+      .map(({ args }) => args[0] as StudyAnswerRecord)
+      .filter((record) => (deckId === null || record.deckId === deckId) && record.answeredAt >= from)
+      .filter((record) => record.answeredAt < to);
+    receive({ records, source: "server", truncated: false, invalidCount: 0, hasPendingWrites: false });
     return () => undefined;
   }) as typeof import("../../../src/entities/study-answer").subscribeStudyAnswerHistory,
   signInWithGoogle: (() => {

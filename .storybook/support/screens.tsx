@@ -54,7 +54,7 @@ export const StudyAnswer: StoryObj = {
 export const StudyCompletion: StoryObj = {
   ...screen(screenPaths.deckStudy, { sessionsByDeckId: lastCard }),
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: appI18n.t("studySession.skip") }));
+    await userEvent.click(canvas.getByRole("button", { name: /: Good$/u }));
     await canvas.findByRole("heading", { name: appI18n.t("studySession.completion.title") });
   },
 };

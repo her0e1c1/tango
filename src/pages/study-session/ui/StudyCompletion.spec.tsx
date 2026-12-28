@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { getI18n } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
@@ -20,6 +20,7 @@ describe("STUDY-SESSION-05 StudyCompletion", () => {
       render(
         <StudyCompletion
           cardCount={cardCount}
+          ratings={undefined}
           next={{ status: "done" }}
           onClickBack={onClickBack}
           onClickStudyNext={vi.fn()}
@@ -101,7 +102,15 @@ describe("PLAYWRIGHT-STUDY-SESSION-52 StudyCompletion next study", () => {
       await getI18n().changeLanguage(language);
 
       // When: The completion screen renders what the Deck offers next.
-      render(<StudyCompletion cardCount={2} next={next} onClickBack={vi.fn()} onClickStudyNext={vi.fn()} />);
+      render(
+        <StudyCompletion
+          cardCount={2}
+          ratings={undefined}
+          next={next}
+          onClickBack={vi.fn()}
+          onClickStudyNext={vi.fn()}
+        />
+      );
 
       // Then: The status line shows only the row's note, or neither note when the row has none,
       // and the next-study action appears only when Cards remain.
@@ -109,4 +118,33 @@ describe("PLAYWRIGHT-STUDY-SESSION-52 StudyCompletion next study", () => {
       expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(buttons);
     }
   );
+});
+
+describe("PLAYWRIGHT-STUDY-SESSION-63 PLAYWRIGHT-STUDY-SESSION-64 StudyCompletion ratings", () => {
+  it.each([
+    { ratings: { again: 2, hard: 1, good: 4, easy: 0 }, items: ["2Again", "1Hard", "4Good", "0Easy"] },
+    { ratings: undefined, items: ["–UnknownAgain", "–UnknownHard", "–UnknownGood", "–UnknownEasy"] },
+  ])("shows $items for each rating", async ({ ratings, items }) => {
+    // Given: The interface language.
+    await getI18n().changeLanguage("en");
+
+    // When: The completion screen renders the session's ratings.
+    render(
+      <StudyCompletion
+        cardCount={8}
+        ratings={ratings}
+        next={{ status: "study" }}
+        onClickBack={vi.fn()}
+        onClickStudyNext={vi.fn()}
+      />
+    );
+
+    // Then: Every rating keeps its place, with a dash when the count is unknown.
+    const list = screen.getByRole("list", { name: "Cards per rating" });
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent)
+    ).toEqual(items);
+  });
 });

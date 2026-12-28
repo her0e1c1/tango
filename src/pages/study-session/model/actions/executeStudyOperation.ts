@@ -18,7 +18,13 @@ export async function executeStudyOperation(operation: StudyOperation): Promise<
     if (getAuthUid() !== operation.uid || studySessionPageStore.getState().owner !== owner) return;
     const latest = getStudySession(operation.deckId);
     if (latest !== undefined && latest.sessionId !== operation.sessionId) return;
-    showStudyResult(result.endReason === "completed", operation.cardCount, operation.direction);
+    const completion = {
+      cardCount: operation.cardCount,
+      sessionId: operation.sessionId,
+      startedAt: session.remote.startedAt,
+      completedAt: operation.answeredAt,
+    };
+    showStudyResult(result.endReason === "completed" ? completion : undefined, operation.direction);
   } catch {
     const latest = getStudySession(operation.deckId);
     if (
