@@ -95,7 +95,7 @@ let storage: MemoryStorage;
 
 describe("preferences store", () => {
   beforeEach(async () => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The preferences store starts with fresh browser storage.
     ({ model, storage } = await loadPreferences());
   });
 

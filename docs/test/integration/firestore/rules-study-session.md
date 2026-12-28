@@ -155,6 +155,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An owner write requires a trusted update time.
 
 When:

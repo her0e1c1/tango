@@ -27,6 +27,7 @@ Check initial settings, isolated updates, validation and restoration of older sa
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - No saved settings exist.
 
 When:
@@ -47,6 +48,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Each row starts with changed preferences, including settings outside the partial update.
 
 | Setting | Change |
@@ -75,6 +77,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - View mode and each display control start both enabled and disabled in separate rows.
 - Controls include view mode visibility, back, edit, help, skip, swipe buttons, playback and card details.
 
@@ -88,6 +91,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Dark mode starts enabled or disabled and other settings have non-default values.
 
 When:
@@ -108,6 +112,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Save preferences with system, English or Japanese language and toggled controls, and confirm saved data exists.
 
 When:
@@ -128,6 +133,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - The study limit, interval and theme have non-default values.
 
 | Setting | Valid | Invalid | Default |
@@ -145,6 +151,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - The study limit, interval and theme have non-default values.
 
 When:
@@ -165,6 +172,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - The saved version-1 preferences contain this row's extra, missing or invalid fields.
 
 | Persisted settings | Restored settings |
@@ -194,6 +202,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Versioned preferences include a saved direction mapping.
 
 | Saved up / down / left / right | Restored up / down / left / right |
@@ -213,6 +222,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Versioned preferences include a saved direction mapping.
 
 When:
@@ -233,6 +243,7 @@ Then:
 
 Given:
 
+- The preferences store starts with fresh browser storage.
 - Stored settings are unreadable.
 
 When:

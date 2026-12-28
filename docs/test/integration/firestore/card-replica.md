@@ -36,6 +36,7 @@ Check that regular accounts restore confirmed card data and anonymous accounts u
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A regular account has a confirmed local copy.
 
 When:
@@ -56,6 +57,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Confirmed Cards old and new have checkpoint 2000. Independent replica defects are a missing database, a missing old Card, non-string old frontText, metadata version 99, owner UID foreign, or checkpoint 9000 beyond all stored Cards.
 
 When:
@@ -76,6 +78,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A regular account has confirmed Cards old and boundary with checkpoint 2000. Independent cases attempt a pending edit, creation, or tombstone before server rejection.
 
 When:
@@ -112,6 +115,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A change is awaiting server confirmation.
 
 When:
@@ -140,6 +144,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - An update includes an invalid card.
 
 When:
@@ -168,6 +173,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A previous owner's card data is still being restored.
 
 When:
@@ -188,6 +194,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Confirmed cards and their last update time are saved together.
 
 When:
@@ -216,6 +223,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Independent regular-account and anonymous-account cases load Card A, Card B, and 998 other Cards.
 
 When:
@@ -236,6 +244,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A confirmed update time exists.
 
 When:
@@ -264,6 +273,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A regular account has an unrated Card and a confirmed local checkpoint.
 
 When:
@@ -292,6 +302,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - An anonymous user is offline.
 
 When:
@@ -344,6 +355,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - The only cached anonymous Card either omits fsrs or stores fsrs as an empty object. Each malformed state is an independent input.
 
 When:
@@ -364,6 +376,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Anonymous Card A either omits fsrs or stores an empty FSRS object. Each unreadable state is tested independently while Card B has valid content.
 
 When:
@@ -400,6 +413,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each unreadable A state is an independent input.
 
 When:
@@ -444,6 +458,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Anonymous Card A either omits fsrs or stores an empty FSRS object, while Card B is valid. Each invalid state is tested independently.
 
 When:
@@ -464,6 +479,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - Two anonymous users have different cached cards.
 
 When:
@@ -492,6 +508,7 @@ Then:
 
 Given:
 
+- The owner starts with a saved Deck and no Cards in memory.
 - A valid anonymous card is already visible.
 
 When:

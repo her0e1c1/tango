@@ -39,7 +39,7 @@ describe("study store [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-STUDY-SESS
   const store = studySessionStore;
 
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: No study sessions or local backup remain at the start.
     store.setState({ sessionsByDeckId: {} });
     localStorage.clear();
   });

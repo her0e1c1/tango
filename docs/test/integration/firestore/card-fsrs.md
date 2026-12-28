@@ -25,6 +25,7 @@ Check that subscriptions deliver the correct learning state and reject unreadabl
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - The owner has a saved unrated Card.
 
 When:
@@ -53,6 +54,7 @@ Then:
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - Two owners have distinct learning states.
 
 When:
@@ -81,6 +83,7 @@ Then:
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - Independent persisted FSRS inputs are an empty object, an extra field, difficulty 0 or 11, state new, stability 0, Infinity or NaN, dueAt -1 or 253402300800000, lastReviewedAt 1.5, reps 0, lapses greater than reps, learningSteps 0.5, or scheduledDays 36501.
 
 When:
@@ -101,6 +104,7 @@ Then:
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - An active card and a card marked as deleted have learning state.
 
 When:
@@ -121,6 +125,7 @@ Then:
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - The current user cannot read another owner's cards.
 
 When:
@@ -141,6 +146,7 @@ Then:
 
 Given:
 
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
 - A card is available before the connection is lost.
 
 When:

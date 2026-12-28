@@ -112,6 +112,9 @@ it("UNIT-FSRS-CLASSIFICATION-01 classifies an unrated card as new", () => {
   Positions are unique within a document. They control display order independently of stable ID numbers.
 - Playwright uses named `test.step` blocks. Vitest uses English phase comments within each test body. Describe the
   actual inputs, action, and observable assertions, including repeated When / Then phases in execution order.
+- Put shared preconditions in the inline `beforeEach` callback with `// Given: ...` or in `test.beforeEach` with
+  a named `Given:` step. The generator includes enclosing hooks from the file through nested suites, followed by
+  the test's own steps. Keep infrastructure and cleanup notes outside the phase descriptions.
 - `@title <behavior>` supplies a shared heading for grouped or parameterized tests. Otherwise the first collected
   title supplies the heading. Use `@when <display event>` only for an existing display-only test with Given and Then
   steps and no explicit When. New tests should describe all three phases directly.

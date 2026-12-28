@@ -72,7 +72,7 @@ describe("Firestore ownership and guest write restrictions", () => {
   });
 
   beforeEach(async () => {
-    // Given: Clear prior case documents from the isolated emulator project.
+    // Isolate each case from documents written by previous tests.
     await testEnv.clearFirestore();
   });
 
@@ -261,7 +261,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-STUDY-ANSWER-01 rules-study-answer 1 batch normal
     // @title Allow atomic first and final owner answer batches
     it("[FIRESTORE-RULES-STUDY-ANSWER-01] accepts the first and final answer with atomic state and session updates", async () => {
-      // Given: The non-anonymous owner has two active Cards and a private Deck with an active two-Card session.
+      // Given: The non-anonymous owner will answer both Cards in order.
       const db = ownerDb();
       for (const [index, cardId] of ["first", "last"].entries()) {
         // Given: Prepare the current Card answer, FSRS, and session update. The final iteration also supplies completion metadata.
@@ -284,7 +284,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-STUDY-ANSWER-02 rules-study-answer 2 write normal
     // @title Allow owner answer creation independently of application sequencing
     it("[FIRESTORE-RULES-STUDY-ANSWER-02] leaves answer sequencing to the application", async () => {
-      // Given: The owner has an active two-Card session still at its first Card.
+      // Given: The owner is still on the first Card.
       const db = ownerDb();
       // When: Create a standalone answer for the final Card without updating session progress.
       // Then: Rules accept the standalone owner answer without enforcing Card order.

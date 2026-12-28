@@ -21,7 +21,7 @@ vi.mock("@/shared/firebase", async () => ({
 
 describe("Query realtime subscriptions", () => {
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The client has no Cards or Decks in memory.
     cardStore.setState({ cardsById: {} });
     deckStore.setState({ remoteDecks: [] });
   });

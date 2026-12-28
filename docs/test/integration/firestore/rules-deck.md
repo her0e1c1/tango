@@ -74,6 +74,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Deck belongs to uid. Independent rows use active and logically deleted states.
 
 When:
@@ -94,6 +95,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. The proposed Deck document claims owner uid.
 
 When:
@@ -114,6 +116,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Deck belongs to uid.
 
 When:
@@ -134,6 +137,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Deck belongs to uid.
 
 When:
@@ -154,6 +158,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
@@ -174,6 +179,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Deck belongs to uid and is public.
 
 When:
@@ -194,6 +200,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. The proposed Deck document claims owner uid.
 
 When:
@@ -214,6 +221,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -234,6 +242,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -254,6 +263,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. The proposed Deck document claims owner uid.
 
 When:
@@ -274,6 +284,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -294,6 +305,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -314,6 +326,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous user. An existing Deck belongs to another-user and is public.
 
 When:
@@ -334,6 +347,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false.
 
 When:
@@ -354,6 +368,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Deck belongs to uid and is public.
 
 When:
@@ -374,6 +389,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. The proposed Deck document claims owner uid.
 
 When:
@@ -394,6 +410,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -414,6 +431,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Deck belongs to uid. Independent rows omit isPublic or set it false or true. DeletedAt is null.
 
 When:
@@ -434,6 +452,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The non-anonymous requester uid owns the saved Deck.
 
 When:
@@ -478,6 +497,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The authenticated requester invalid accesses a Deck owned by uid. Rows cover private and public visibility.
 
 When:
@@ -506,6 +526,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester owns active private and public Decks and a deleted public Deck. Another user owns separate active private and public Decks.
 
 When:
@@ -554,6 +575,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - An anonymous account with uid accesses a Deck owned by another-user. Rows omit isPublic or set it false.
 
 When:
@@ -574,6 +596,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The non-anonymous owner has an active Deck.
 
 When:
@@ -602,6 +625,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The non-anonymous owner has a saved Deck with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
 
 When:
@@ -622,6 +646,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An owner write requires a trusted update time.
 
 When:

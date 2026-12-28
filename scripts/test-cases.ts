@@ -122,11 +122,33 @@ function isDefinition(call: ts.CallExpression, browser: boolean) {
     throw new Error(`${call.getSourceFile().fileName}: inactive or focused suite or test`);
   return browser ? callee === "test" : callee === "it" || callee === "it.each";
 }
+
+function phasesIn(body: ts.Node, browser: boolean) {
+  if (browser) return stepNames(body);
+  return [...body.getText().matchAll(/^\s*\/\/ ((?:Given|When|Then): .+|\| .+ \|)$/gmu)].map((match) => match[1] ?? "");
+}
+
+function sharedGiven(call: ts.CallExpression, browser: boolean) {
+  const hook = browser ? "test.beforeEach" : "beforeEach";
+  const setup: string[] = [];
+  // Only direct hooks of enclosing scopes apply. Outer suites run before inner ones.
+  for (let scope: ts.Node | undefined = call.parent; scope; scope = scope.parent) {
+    if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
+    const steps = scope.statements.flatMap((statement) => {
+      if (!ts.isExpressionStatement(statement)) return [];
+      const { expression } = statement;
+      if (!ts.isCallExpression(expression) || expression.expression.getText() !== hook) return [];
+      return phasesIn(expression, browser).filter((step) => step.startsWith("Given:"));
+    });
+    setup.unshift(...steps);
+  }
+  return setup;
+}
+
 function testSteps(call: ts.CallExpression, location: string, browser: boolean) {
   const body = call.arguments.find((node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node));
   if (!body) throw new Error(`${location}: missing test body`);
-  if (browser) return stepNames(body);
-  return [...body.getText().matchAll(/^\s*\/\/ ((?:Given|When|Then): .+|\| .+ \|)$/gmu)].map((match) => match[1] ?? "");
+  return [...sharedGiven(call, browser), ...phasesIn(body, browser)];
 }
 
 function validateIds(file: string, labels: string[], groups: Map<string, string[]>, location: string) {

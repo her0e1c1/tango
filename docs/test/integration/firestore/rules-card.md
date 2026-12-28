@@ -74,6 +74,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Card belongs to uid.
 
 When:
@@ -94,6 +95,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
@@ -114,6 +116,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
@@ -134,6 +137,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The requester is the non-anonymous owner. An existing Card belongs to uid.
 
 When:
@@ -154,6 +158,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
@@ -174,6 +179,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Card belongs to uid and has a public parent Deck.
 
 When:
@@ -194,6 +200,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. The proposed Card document claims owner uid.
 
 When:
@@ -214,6 +221,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
@@ -234,6 +242,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as non-owner invalid through google.com.
 - The requester is a different authenticated user. An existing Card belongs to uid.
 
 When:
@@ -254,6 +263,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
@@ -274,6 +284,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
 
 When:
@@ -294,6 +305,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
 
 When:
@@ -314,6 +326,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client anonymously with UID uid.
 - The requester is an anonymous user. An existing Card belongs to another-user and has a public parent Deck.
 
 When:
@@ -334,6 +347,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
@@ -354,6 +368,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Card belongs to uid and has a public parent Deck.
 
 When:
@@ -374,6 +389,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
 
 When:
@@ -394,6 +410,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
@@ -414,6 +431,7 @@ Then:
 
 Given:
 
+- Use a Rules-enabled client without authentication credentials.
 - The requester is an unauthenticated visitor. An existing Card belongs to uid.
 
 When:
@@ -434,6 +452,7 @@ Then:
 
 Given:
 
+- Seed the owner's public Deck and active Card with null FSRS.
 - The owner has an active Card and parent Deck. Rows supply difficulty, numberOfSeen, firstSeenAt, lastSeenAt, nextSeeingAt, interval, or studySchedule.
 
 When:
@@ -462,6 +481,7 @@ Then:
 
 Given:
 
+- Seed the owner's public Deck and active Card with null FSRS.
 - The non-anonymous owner has an active Card with null FSRS in an owned public Deck.
 
 When:
@@ -530,6 +550,7 @@ Then:
 
 Given:
 
+- Seed the owner's public Deck and active Card with null FSRS.
 - An owned public Deck contains an active Card with valid FSRS. Rows use another account, an anonymous account with owner UID, or no authentication.
 
 When:
@@ -574,6 +595,7 @@ Then:
 
 Given:
 
+- Seed the owner's public Deck and active Card with null FSRS.
 - The non-anonymous owner has an active Card with null FSRS in their public Deck.
 
 When:
@@ -646,6 +668,7 @@ Then:
 
 Given:
 
+- Seed the owner's public Deck and active Card with null FSRS.
 - The owner's Card is physically removed using Rules-disabled setup. Its parent Deck remains.
 
 When:
@@ -666,6 +689,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The non-anonymous owner has an active Card in an owned parent Deck.
 
 When:
@@ -694,6 +718,7 @@ Then:
 
 Given:
 
+- Authenticate the Rules-enabled client as owner uid through google.com.
 - The non-anonymous owner has a saved Card with deletedAt 1000. Rows attempt null, field removal, or replacement without deletedAt.
 
 When:
@@ -714,6 +739,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An owner write requires a trusted update time.
 
 When:

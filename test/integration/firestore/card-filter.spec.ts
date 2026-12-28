@@ -95,7 +95,7 @@ async function relatedDocuments(deckId: string) {
 
 describe("Card filter persistence", () => {
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The owner starts a new Deck subscription with no previously received Decks.
     clearRemoteDecks();
     errors.length = 0;
     start();

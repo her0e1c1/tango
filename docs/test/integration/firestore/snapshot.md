@@ -33,6 +33,7 @@ Check initial and changed Card and Deck results, including validation, recovery,
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - No owned target documents exist, while stale received content remains in memory.
 
 When:
@@ -54,6 +55,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - Owned A and B are active while C is logically deleted.
 
 When:
@@ -75,6 +77,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - A belongs to this owner and publicly readable B belongs to another owner.
 
 When:
@@ -96,6 +99,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - The owner has received A and optionally B from the real subscription.
 
 | Initial data | Deleted | Remaining |
@@ -122,6 +126,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - The initial subscription has completed before A exists.
 
 | Initial data | Remote operation | Expected result |
@@ -156,6 +161,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - A with Before content has been received and the subscription remains active.
 
 When:
@@ -177,6 +183,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - The live subscription has rejected B's malformed stored content.
 
 When:
@@ -198,6 +205,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - Another owner has private data that this fresh receiving client has never cached.
 
 When:
@@ -221,6 +229,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - A Before result has been received and its subscription is then stopped.
 
 When:
@@ -242,6 +251,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - A and B have been received before stopping the subscription.
 
 When:
@@ -262,6 +272,7 @@ Then:
 
 Given:
 
+- Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
 - Valid A and malformed B exist, with no previously received successful result.
 
 When:
@@ -282,6 +293,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An active subscription has received confirmed data.
 
 When:
@@ -310,6 +322,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An active subscription has received a valid Deck.
 
 When:

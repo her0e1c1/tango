@@ -36,6 +36,7 @@ Check saved position and order, restart, completion, abandonment and recovery ac
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The authenticated owner has a Deck and three ordered Cards from the shared setup.
 
 When:
@@ -64,6 +65,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The subscribed owner has advanced an open session to its second Card.
 
 | Point in time | Old session | New session |
@@ -97,6 +99,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The session is at the final card.
 - Confirm the prepared session is on its final Card.
 
@@ -126,6 +129,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - An existing subscribed session is loaded before its Firestore connection is disabled.
 
 When:
@@ -178,6 +182,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - Two Decks have distinct Card orders and the selected Deck has a saved session at index one.
 - Stop the subscription, disconnect, and discard the in-memory sessions.
 - Confirm no session remains in memory before restoring the cached run.
@@ -212,6 +217,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - Valid and malformed sessions coexist.
 
 When:
@@ -240,6 +246,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - A previous interaction refers to an older position.
 
 When:
@@ -268,6 +275,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - An open run has a saved position.
 
 When:
@@ -296,6 +304,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - An older run has been updated more recently than the newest run.
 
 | Session | Deck | Start and creation | Last studied | Position | State |
@@ -322,6 +331,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The newest session is at its final Card and an older open run also exists.
 
 | Final action | Reason |
@@ -363,6 +373,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The current session is subscribed.
 
 When:
@@ -383,6 +394,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - Two decks have independent sessions.
 
 | End reason | Selected deck | Other deck |
@@ -408,6 +420,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - An existing session has reached its final Card before the client disconnects.
 - Confirm the final Card is active in the offline subscription.
 
@@ -445,6 +458,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - The new Card order is empty. Independent cases have no prior session or an existing open session at position 1.
 
 | Prior session | Persisted state |
@@ -470,6 +484,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - An existing run has a valid order. Invalid replacement orders are [first, first] and [an empty string].
 
 When:
@@ -490,6 +505,7 @@ Then:
 
 Given:
 
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
 - A session owned by uid is saved. Independent attempts cover start, index, save, abandon, and touch.
 - Switch to a different authenticated owner before attempting the operation.
 
@@ -511,6 +527,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - Started and completed history subscriptions observe the owner's Deck.
 
 When:

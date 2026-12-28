@@ -24,7 +24,8 @@ Check authorization and immutability of private answer history. [AGENTS](./AGENT
 
 Given:
 
-- The non-anonymous owner has two active Cards and a private Deck with an active two-Card session.
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The non-anonymous owner will answer both Cards in order.
 - Prepare the current Card answer, FSRS, and session update. The final iteration also supplies completion metadata.
 
 When:
@@ -53,7 +54,8 @@ Then:
 
 Given:
 
-- The owner has an active two-Card session still at its first Card.
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The owner is still on the first Card.
 
 When:
 
@@ -85,6 +87,7 @@ Then:
 
 Given:
 
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
 - An answer belonging to the non-anonymous owner already exists.
 
 When:
@@ -113,6 +116,7 @@ Then:
 
 Given:
 
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
 - The Deck, Cards, session, and saved answer belong to owner. Rows use another account or an anonymous account with owner UID.
 
 When:
@@ -145,6 +149,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - An owner write requires a trusted update time.
 
 When:

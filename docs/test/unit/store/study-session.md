@@ -94,6 +94,7 @@ Then:
 
 Given:
 
+- No study sessions or local backup remain at the start.
 - The current owner has received distinct sessions A and B from its subscription.
 - Observe the received sessions and loading state through the public React hooks.
 - Confirm both sessions are available and the initial read has finished.
@@ -287,6 +288,7 @@ Then:
 
 Given:
 
+- No study sessions or local backup remain at the start.
 - An initial subscription has delivered either no sessions or distinct sessions A and B from cache.
 - Start a history reader for the same owner and period.
 - Confirm the reader receives the cached records before the next subscription starts.

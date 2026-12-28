@@ -22,6 +22,7 @@ Check the initial delivery of decks and cards and the effect of subsequent chang
 
 Given:
 
+- The client has no Cards or Decks in memory.
 - An owned card exists.
 
 When:
@@ -42,6 +43,7 @@ Then:
 
 Given:
 
+- The client has no Cards or Decks in memory.
 - The owner subscribes to decks and cards.
 
 | Initial state | Change | Visible result |
@@ -92,6 +94,7 @@ Then:
 
 Given:
 
+- The client has no Cards or Decks in memory.
 - A subscription has delivered initial data.
 
 When:

@@ -148,7 +148,7 @@ describe("Firestore synchronization contracts", () => {
     });
   });
   beforeEach(async () => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: Two independent clients have access to the same account.
     await environment.clearFirestore();
     uid = crypto.randomUUID();
     connection.user = { uid, isAnonymous: false };

@@ -22,6 +22,7 @@ Check that successive updates and resumed subscriptions retain every unaffected 
 
 Given:
 
+- Two independent clients have access to the same account.
 - Start with empty subscriptions, then load Decks and Cards created in one remote batch.
 
 When:
@@ -50,6 +51,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - Save two Decks with one Card each and receive both Cards before deleting either row's target.
 
 When:
@@ -70,6 +72,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - Receive Cards A, B and unchanged before stopping their subscription.
 
 When:

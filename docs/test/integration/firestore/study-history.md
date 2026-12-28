@@ -239,6 +239,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - Independent history limits are 2 and 1000 records. Save one answer and synchronize the selected-Deck, all-Deck, and past-period history scopes.
 
 When:
@@ -275,6 +276,7 @@ Then:
 
 Given:
 
+- Two independent clients have access to the same account.
 - Independent history subscriptions start with no saved answers or one initial answer at 3000 milliseconds. Both receive another answer at 2000 milliseconds during subscription.
 
 When:

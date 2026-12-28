@@ -72,6 +72,7 @@ Then:
 
 Given:
 
+- The initial Card and Deck lists are empty.
 - Available decks and card owners can change.
 - The visible deck is owned by a, owned by b or absent.
 
@@ -91,6 +92,7 @@ Then:
 
 Given:
 
+- The initial Card and Deck lists are empty.
 - Only a foreign-owner Card exists in the visible Deck.
 
 When:

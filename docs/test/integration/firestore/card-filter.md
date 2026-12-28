@@ -26,6 +26,7 @@ Check that tag choices and Any or All matching persist independently per deck an
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - A deck has no browsing filter, with or without cards.
 
 When:
@@ -46,6 +47,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - The deck has a study filter and the browsing choices in the table.
 
 | Selected tags | Match |
@@ -80,6 +82,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - The deck already has selected browsing tags.
 
 When:
@@ -108,6 +111,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - A browsing filter and a study filter are active.
 
 When:
@@ -136,6 +140,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - Two decks have independent saved filters.
 
 | Change to deck A | Expected filter |
@@ -169,6 +174,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - The deck has saved browsing and study tags.
 
 When:
@@ -197,6 +203,7 @@ Then:
 
 Given:
 
+- The owner starts a new Deck subscription with no previously received Decks.
 - One client is subscribed to a deck.
 
 | Incoming change | Expected filter |

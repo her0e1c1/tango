@@ -40,6 +40,7 @@ Check recorded answers, learning state and session progress, including partial w
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The owner has an active session at its first Card. Independent inputs grade that Card again, hard, good, or easy.
 
 When:
@@ -60,6 +61,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - Save this operation once so its original session position is stale.
 
 When:
@@ -80,6 +82,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - An existing card has saved content and a creation timestamp.
 
 When:
@@ -102,6 +105,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - beforeEach provides the owner's ten-Card session at position zero.
 
 When:
@@ -122,6 +126,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - Save the first answer, abandon its session and prepare a new session with the same Cards.
 
 When:
@@ -142,6 +147,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The current card has a following card.
 
 When:
@@ -170,6 +176,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - Only the last card remains.
 
 When:
@@ -190,6 +197,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The browser reports offline but the storage connection is available.
 
 When:
@@ -210,6 +218,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - Earlier writes can succeed before a session save fails.
 
 When:
@@ -238,6 +247,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - A card write is denied.
 
 When:
@@ -266,6 +276,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The owner has one saved answer. Independent queries filter its sessionId, cardId, or deckId. Card and Deck queries also order answeredAt descending.
 
 When:
@@ -294,6 +305,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The submitted answer belongs to another UID.
 
 When:
@@ -314,6 +326,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - An owner provides an answer with application-level payload or reference differences.
 
 When:
@@ -334,6 +347,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The current owner supplies an independent answer.
 
 When:
@@ -354,6 +368,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - An owned unrated Card is ready for independent again, hard, good, and easy rating inputs.
 
 When:
@@ -374,6 +389,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - A linked owner has an existing session from the shared setup.
 
 When:
@@ -426,6 +442,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The owner has saved an immutable answer document.
 
 When:
@@ -462,6 +479,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The requested answer does not exist.
 
 When:
@@ -482,6 +500,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - An answer belongs to a linked owner and this row selects another user, the anonymous owner, or an unauthenticated caller.
 
 When:
@@ -518,6 +537,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - The owner has an unrated Card and a valid first rating operation.
 
 When:
@@ -562,6 +582,7 @@ Then:
 
 Given:
 
+- Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
 - Independent answer inputs use answeredAt -1, 0.5, or 253402300800000 Unix milliseconds, covering a negative value, a fractional millisecond, and the excluded upper limit.
 
 When:
