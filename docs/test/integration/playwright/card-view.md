@@ -284,7 +284,7 @@ When:
 
 Then:
 
-- the visible curve extends beyond the short-term period while retaining review markers and saved values
+- the visible period at least doubles, the next-review marker stays inside the chart and saved values are unchanged
 
 <a id="playwright-card-view-09"></a>
 

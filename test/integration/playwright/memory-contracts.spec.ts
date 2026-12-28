@@ -142,29 +142,44 @@ test("PLAYWRIGHT-CARD-VIEW-08 expands the long-term curve for a mature 180-day r
   });
   const memory = page.getByRole("region", { name: "Memory state", exact: true });
   const chart = memory.getByRole("img");
-  let shortPath = "";
-  let reviewDates: string[];
-  await test.step("When: read the short-term chart and saved review dates", async () => {
-    await memory.scrollIntoViewIfNeeded();
-    shortPath = (await chart.locator("path").getAttribute("d")) ?? "";
-    reviewDates = await memory.locator("dd").allTextContents();
-  });
-  await test.step("Then: the short-term chart includes the last-review, current-time, next-review, and target markers", async () => {
-    expect(shortPath).toBeTruthy();
+  const markerDistance = async () => {
+    await expect(chart.locator("path")).toBeVisible();
     await expect(chart.locator("circle")).toHaveCount(2);
     await expect(chart.locator("rect")).toHaveCount(1);
     await expect(chart.locator('line[stroke-dasharray="5 4"]')).toHaveCount(1);
     await expect(chart.getByText("Next review", { exact: true })).toBeVisible();
-  });
+    const bounds = await chart.boundingBox();
+    const last = await chart.locator("circle").first().boundingBox();
+    const next = await chart.locator("rect").boundingBox();
+    if (!bounds || !last || !next) throw new Error("Missing chart or review marker");
+    expect(next.x).toBeGreaterThanOrEqual(bounds.x);
+    expect(next.y).toBeGreaterThanOrEqual(bounds.y);
+    expect(next.x + next.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    expect(next.y + next.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+    const distance = next.x + next.width / 2 - (last.x + last.width / 2);
+    expect(distance).toBeGreaterThan(0);
+    return distance;
+  };
+  const { reviewDates, shortPath } =
+    await test.step("When: read the short-term chart and saved review dates", async () => {
+      await memory.scrollIntoViewIfNeeded();
+      return {
+        reviewDates: await memory.locator("dd").allTextContents(),
+        shortPath: (await chart.locator("path").getAttribute("d")) ?? "",
+      };
+    });
+  const shortDistance =
+    await test.step("Then: the short-term chart includes the last-review, current-time, next-review, and target markers", async () => {
+      expect(shortPath).toBeTruthy();
+      return markerDistance();
+    });
   await test.step("When: select the long-term range for the same mature Card", async () => {
     await memory.getByRole("combobox", { name: "Chart range", exact: true }).selectOption("long");
   });
-  await test.step("Then: the visible curve extends beyond the short-term period while retaining review markers and saved values", async () => {
+  await test.step("Then: the visible period at least doubles, the next-review marker stays inside the chart and saved values are unchanged", async () => {
     await expect(chart.locator("path")).not.toHaveAttribute("d", shortPath);
-    await expect(chart.locator("circle")).toHaveCount(2);
-    await expect(chart.locator("rect")).toHaveCount(1);
-    await expect(chart.locator('line[stroke-dasharray="5 4"]')).toHaveCount(1);
-    await expect(chart.getByText("Next review", { exact: true })).toBeVisible();
+    // The same 180 days occupy at most half the distance, allowing for pixel rounding.
+    expect(await markerDistance()).toBeLessThanOrEqual(shortDistance / 2 + 1);
     await expect(memory.locator("dd")).toHaveText(reviewDates);
     await expect(memory.getByText("Estimated recall: 100%", { exact: true })).toBeVisible();
   });
