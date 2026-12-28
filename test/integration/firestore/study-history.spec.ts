@@ -19,7 +19,7 @@ import { afterAll, onTestFinished, describe, expect, it, vi } from "vitest";
 import { subscribeStudyHistory, subscribeStudySessions, type StudyHistoryRecord } from "@/entities/study-session";
 import { subscribeStudyAnswerHistory, writeStudyAnswer, type StudyAnswerHistory } from "@/entities/study-answer";
 import { auth } from "@/shared/firebase";
-import { seedWithoutRules, testDb } from "@/test/initializeTestFirestore";
+import { adminDb, testDb } from "@/test/initializeTestFirestore";
 
 vi.mock("@/shared/firebase", async () => ({
   db: (await import("@/test/initializeTestFirestore")).testDb,
@@ -252,7 +252,7 @@ describe("Bounded answer history", () => {
     }
     await batch.commit();
     // Given: The Rules reject an invalid rating, so seed that answer with Rules disabled as data saved before them.
-    await seedWithoutRules("studyAnswer", `${prefix}-h`, {
+    await setDoc(doc(adminDb, "studyAnswer", `${prefix}-h`), {
       uid: "uid",
       deckId,
       sessionId: "session",

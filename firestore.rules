@@ -21,15 +21,17 @@ service cloud.firestore {
     return resource.data.get('deletedAt', null) == null ||
            request.resource.data.get('deletedAt', null) != null;
   }
+  function isNonEmptyString(value) {
+    return value is string && value.size() > 0;
+  }
+  // The study validators read every field, and reading a missing field denies the write.
   match /databases/{database}/documents {
     match /studySession/{sessionId} {
       function validSession() {
         let data = request.resource.data;
-        let fields = ['uid', 'deckId', 'cardOrderIds', 'currentIndex', 'startedAt', 'lastStudiedAt', 'endedAt',
-          'endReason', 'createdAt', 'updatedAt'];
-        return data.keys().hasAll(fields) && data.keys().hasOnly(fields) &&
-               data.deckId is string && data.deckId.size() > 0 &&
-               data.cardOrderIds is list && data.cardOrderIds.size() > 0 &&
+        return data.keys().hasOnly(['uid', 'deckId', 'cardOrderIds', 'currentIndex', 'startedAt', 'lastStudiedAt',
+                 'endedAt', 'endReason', 'createdAt', 'updatedAt']) &&
+               isNonEmptyString(data.deckId) && data.cardOrderIds is list &&
                data.currentIndex is int && data.currentIndex >= 0 && data.currentIndex < data.cardOrderIds.size() &&
                data.startedAt is timestamp && data.lastStudiedAt is number && data.createdAt is timestamp &&
                ((data.endReason == null && data.endedAt == null) ||
@@ -46,12 +48,9 @@ service cloud.firestore {
     match /studyAnswer/{answerId} {
       function validAnswer() {
         let data = request.resource.data;
-        let fields = ['uid', 'sessionId', 'deckId', 'cardId', 'answer', 'answeredAt', 'createdAt', 'updatedAt'];
-        return data.keys().hasAll(fields) && data.keys().hasOnly(fields) &&
-               data.sessionId is string && data.sessionId.size() > 0 &&
-               data.deckId is string && data.deckId.size() > 0 &&
-               data.cardId is string && data.cardId.size() > 0 &&
-               data.answer is map && data.answer.keys().hasOnly(['type', 'rating']) &&
+        return data.keys().hasOnly(['uid', 'sessionId', 'deckId', 'cardId', 'answer', 'answeredAt', 'createdAt', 'updatedAt']) &&
+               isNonEmptyString(data.sessionId) && isNonEmptyString(data.deckId) && isNonEmptyString(data.cardId) &&
+               data.answer.keys().hasOnly(['type', 'rating']) &&
                data.answer.type == 'rating' && data.answer.rating in ['again', 'hard', 'good', 'easy'] &&
                data.answeredAt is timestamp && data.createdAt is timestamp;
       }

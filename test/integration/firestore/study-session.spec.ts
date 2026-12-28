@@ -36,7 +36,7 @@ import { saveStudyOperation } from "@/pages/study-session/model/actions/saveStud
 import type { StudySession } from "@/entities/study-session/model/types";
 import { startStudySession } from "@/pages/study-session-start/model/actions/startStudySession";
 import { createCard, createDeck, createPreferences } from "@/test/factories";
-import { seedWithoutRules, testDb } from "@/test/initializeTestFirestore";
+import { adminDb, testDb } from "@/test/initializeTestFirestore";
 
 vi.mock("@/shared/firebase", async () => ({
   db: (await import("@/test/initializeTestFirestore")).testDb,
@@ -341,7 +341,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     const valid = await startRemote();
     await waitForPendingWrites(testDb);
     // Given: The Rules reject the malformed document, so seed it with Rules disabled as data saved before them.
-    await seedWithoutRules("studySession", crypto.randomUUID(), {
+    await setDoc(doc(adminDb, "studySession", crypto.randomUUID()), {
       uid: "uid",
       answers: [],
       updatedAt: serverTimestamp(),
