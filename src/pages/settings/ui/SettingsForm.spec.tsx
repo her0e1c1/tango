@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 import { getI18n } from "react-i18next";
@@ -134,6 +134,29 @@ describe("SETTINGS-01 PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-S
     expect(screen.getByRole("checkbox", { name: "ダークモード" })).toBeVisible();
     expect(screen.getByRole("slider", { name: "最大カード数" })).toHaveAttribute("aria-valuetext", "24枚");
     expect(screen.getByRole("slider", { name: "自動再生の間隔" })).toHaveAttribute("aria-valuetext", "7秒");
+  });
+});
+
+describe("PLAYWRIGHT-SETTINGS-14 SettingsForm language switch", () => {
+  it("relabels the mounted form in the selected locale and keeps edited values", async () => {
+    // Given: An English form whose switch and sliders were edited before the language changes.
+    render(<SettingsFormHarness />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show skip control" }));
+    fireEvent.change(screen.getByRole("slider", { name: "Maximum cards" }), { target: { value: "31" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Autoplay interval" }), { target: { value: "9" } });
+
+    // When: The app switches the active locale to Japanese while the form stays mounted.
+    await act(() => getI18n().changeLanguage("ja"));
+
+    // Then: Headings, control names, and value text are Japanese, and the edited values survive.
+    expect(screen.getByRole("heading", { level: 1, name: "設定" })).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "スキップ操作を表示" })).not.toBeChecked();
+    const maximumCards = screen.getByRole("slider", { name: "最大カード数" });
+    expect(maximumCards).toHaveValue("31");
+    expect(maximumCards).toHaveAttribute("aria-valuetext", "31枚");
+    const interval = screen.getByRole("slider", { name: "自動再生の間隔" });
+    expect(interval).toHaveValue("9");
+    expect(interval).toHaveAttribute("aria-valuetext", "9秒");
   });
 });
 
