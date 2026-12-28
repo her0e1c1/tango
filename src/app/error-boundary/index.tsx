@@ -6,7 +6,7 @@ import { getRecoveryMessages } from "../i18n/resources";
 
 import { clearLocalDataAndReload, isLocalDataResetRequested } from "./clear-local-data";
 
-import { isBackgroundWriteError } from "@/shared/api";
+import { isBackgroundWriteError } from "@/shared/lib/backgroundWriteError";
 import { RouteFeedback, type RouteFeedbackProps } from "@/shared/ui/route-feedback";
 
 interface AppErrorBoundaryProps {

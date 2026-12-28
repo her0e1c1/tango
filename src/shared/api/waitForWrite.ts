@@ -1,6 +1,6 @@
 import { type DocumentReference, getDocFromCache } from "firebase/firestore";
 import { auth } from "../firebase";
-import { reportBackgroundWriteError } from "./backgroundWriteError";
+import { reportBackgroundWriteError } from "../lib/backgroundWriteError";
 
 /**
  * Anonymous writes stay queued while the network is disabled, so their promise does not settle.
