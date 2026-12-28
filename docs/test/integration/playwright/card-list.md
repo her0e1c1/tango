@@ -1593,7 +1593,7 @@ Then:
 Given:
 
 - preserves component callbacks for selecting, Any/All and clearing
-- two options and Any are selected in the real TagFilter
+- two options and Any are selected in the real DeckFilterForm
 
 When:
 
@@ -1742,7 +1742,7 @@ Then:
 Given:
 
 - preserves component callbacks for selecting, Any/All and clearing
-- two options and Any are selected in the real TagFilter
+- two options and Any are selected in the real DeckFilterForm
 
 When:
 
@@ -2031,7 +2031,7 @@ Then:
 Given:
 
 - preserves component callbacks for selecting, Any/All and clearing
-- two options and Any are selected in the real TagFilter
+- two options and Any are selected in the real DeckFilterForm
 
 When:
 
@@ -2213,7 +2213,7 @@ Given:
 
 When:
 
-- the real TagFilter renders
+- the real DeckFilterForm renders
 
 Then:
 
