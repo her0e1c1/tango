@@ -66,7 +66,7 @@ async function prepareAuthChange(state: AuthLifecycle, nextUser: User | null) {
 
 async function bootstrapAnonymousSession(state: AuthLifecycle): Promise<void> {
   stopSubscriptions(state);
-  replaceAuthSession({ status: "authenticating", attemptId: Symbol("anonymous-auth") });
+  replaceAuthSession({ status: "authenticating" });
   state.bootstrap ??= signInAnonymously(auth).finally(() => {
     state.bootstrap = undefined;
   });

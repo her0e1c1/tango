@@ -4,6 +4,8 @@ import { useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
+import { useAuthSession } from "@/entities/auth";
+import { resetDeckImportForAccount } from "./actions/resetDeckImportForAccount";
 import { useCards } from "@/entities/card";
 import { CATEGORY, useDecks } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
@@ -26,7 +28,12 @@ import { useDeckImportFormState } from "./useDeckImportFormState";
 const examples = getDeckImportExamples();
 
 export function useDeckImportPageModel() {
+  const auth = useAuthSession();
+  const uid = auth.status === "authenticated" ? auth.uid : undefined;
   const form = useDeckImportFormState();
+  useEffect(() => {
+    if (uid !== undefined) resetDeckImportForAccount(uid);
+  }, [uid]);
   const view = useDeckImportState(useWatch({ control: form.control, name: "category" }));
   const preferences = usePreferences();
   const navigate = useNavigate();
@@ -35,7 +42,9 @@ export function useDeckImportPageModel() {
   const decks = useDecks();
   const cards = useCards();
   const pendingImport = useStore(deckImportStore, (state) =>
-    state.status === "importing" && state.source.kind === "selected" ? state.source.preparedImport : undefined
+    state.status === "importing" && state.persistenceConfirmed && state.source.kind === "selected"
+      ? state.source.preparedImport
+      : undefined
   );
   useDeckImportShortcuts();
 

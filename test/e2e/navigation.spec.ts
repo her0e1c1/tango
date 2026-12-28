@@ -15,6 +15,8 @@ async function failNextThemeUpdate(page: Page): Promise<void> {
   });
 }
 
+// @document e2e/navigation Navigation E2E | Check navigation, deep links, shortcuts, history and recovery from invalid routes.
+// @case NAVIGATION-03 navigation 3 write error empty
 test("NAVIGATION-03 Generic recovery offers only reload and preserves anonymous data", async ({
   fixture,
   page,
@@ -73,6 +75,7 @@ test("NAVIGATION-03 Generic recovery offers only reload and preserves anonymous 
   });
 });
 
+// @case NAVIGATION-04 navigation 1 read error empty
 test("NAVIGATION-04 recovers after an unhandled browser error without clearing saved preferences", async ({
   fixture,
   page,
@@ -105,6 +108,7 @@ test("NAVIGATION-04 recovers after an unhandled browser error without clearing s
   });
 });
 
+// @case NAVIGATION-05 navigation 2 read error remote-deck-with-cards
 test("NAVIGATION-05 Corrupt PWA cache shows manual recovery guidance without deleting data", async ({
   fixture,
   page,
@@ -176,6 +180,7 @@ test("NAVIGATION-05 Corrupt PWA cache shows manual recovery guidance without del
   });
 });
 
+// @case NAVIGATION-22 navigation 4 batch error empty
 test("NAVIGATION-22 Clears anonymous local data after storage initialization fails", async ({ fixture, page }) => {
   const { deck, uid } =
     await test.step("Given: An anonymous account with saved study data and recovery URL context", async () => {

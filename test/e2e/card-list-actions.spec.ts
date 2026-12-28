@@ -7,6 +7,8 @@ const clickCheckboxLabel = async (page: Page, name: string) => {
   return checkbox;
 };
 
+// @document e2e/card-list-actions Card List Actions E2E | Check card selection, tag filtering, sorting and bulk actions from the card list.
+// @case CARD-LIST-ACTIONS-01 card-list-actions 1 write normal remote-deck-with-cards
 test("CARD-LIST-ACTIONS-01 restores the selected tag filter and matching cards after reload", async ({
   fixture,
   page,

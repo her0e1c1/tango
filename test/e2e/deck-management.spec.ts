@@ -18,6 +18,8 @@ const openDeckDeleteDialog = async (page: Page, deckName: string) => {
   return page.getByRole("alertdialog", { name: "Delete deck?" });
 };
 
+// @document e2e/deck-management Deck Management E2E | Check creating, editing and deleting decks and the visibility of their cards.
+// @case DECK-MANAGEMENT-05 deck-management 1 write normal empty
 test("DECK-MANAGEMENT-05 creates one empty remote Deck without a local duplicate", async ({
   fixture,
   page,
@@ -95,6 +97,7 @@ test("DECK-MANAGEMENT-05 creates one empty remote Deck without a local duplicate
   });
 });
 
+// @case DECK-MANAGEMENT-07 deck-management 2 write normal empty
 test("DECK-MANAGEMENT-07 creates one empty local-only Deck without a remote duplicate", async ({
   fixture,
   page,
@@ -154,6 +157,7 @@ test("DECK-MANAGEMENT-07 creates one empty local-only Deck without a remote dupl
   });
 });
 
+// @case DECK-MANAGEMENT-01 deck-management 3 write normal remote-deck-with-cards
 test("DECK-MANAGEMENT-01 persists edited fields across reload without changing legacy settings", async ({
   fixture,
   page,
@@ -204,6 +208,7 @@ test("DECK-MANAGEMENT-01 persists edited fields across reload without changing l
   });
 });
 
+// @case DECK-MANAGEMENT-02 deck-management 4 batch normal multi-study-sessions
 test("DECK-MANAGEMENT-02 deletes one Deck and preserves unrelated Deck data", async ({ fixture, page }) => {
   const { deck, otherDeck, otherCards, otherSession, dialog } =
     await test.step("Given: Two decks with independent cards and study sessions", async () => {
@@ -249,6 +254,7 @@ test("DECK-MANAGEMENT-02 deletes one Deck and preserves unrelated Deck data", as
   });
 });
 
+// @case DECK-MANAGEMENT-08 deck-management 5 batch normal empty
 test("DECK-MANAGEMENT-08 keeps an anonymous Deck deleted across an immediate reload", async ({
   fixture,
   page,
@@ -278,6 +284,7 @@ test("DECK-MANAGEMENT-08 keeps an anonymous Deck deleted across an immediate rel
   });
 });
 
+// @case DECK-MANAGEMENT-06 deck-management 6 write error empty
 test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the form", async ({
   fixture,
   page,
@@ -332,6 +339,7 @@ test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the
   });
 });
 
+// @case DECK-MANAGEMENT-04 deck-management 7 batch error study-session-middle
 test("DECK-MANAGEMENT-04 retries the same Deck deletion after Firestore rollback", async ({
   fixture,
   page,

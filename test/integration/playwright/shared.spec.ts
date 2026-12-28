@@ -8,6 +8,10 @@ for (const [variant, role, name, expected] of [
 ] as const) {
   const id =
     variant === "tag" ? "PLAYWRIGHT-SHARED-02" : variant === "style" ? "PLAYWRIGHT-SHARED-03" : "PLAYWRIGHT-SHARED-05";
+  // @document integration/playwright/shared-components Shared Components Playwright Integration | Check public component behavior through visible output, input and focus changes. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-SHARED-02 shared-components 2 interaction normal
+  // @case PLAYWRIGHT-SHARED-03 shared-components 3 interaction normal
+  // @case PLAYWRIGHT-SHARED-05 shared-components 5 interaction normal
   test(`${id} ${variant} reports one user intent`, async ({ page }) => {
     await test.step("Given: the real component and its public callback", () => open(page, "shared", variant));
     await test.step("When: the control is activated", async () => {
@@ -22,6 +26,7 @@ for (const [variant, role, name, expected] of [
   });
 }
 
+// @case PLAYWRIGHT-SHARED-01 shared-components 1 interaction normal
 test("PLAYWRIGHT-SHARED-01 choosing a menu item closes it and reports once", async ({ page }) => {
   await test.step("Given: the closed document actions menu", () => open(page, "shared", "menu"));
   await test.step("When: the menu is opened", () =>
@@ -36,6 +41,7 @@ test("PLAYWRIGHT-SHARED-01 choosing a menu item closes it and reports once", asy
   });
 });
 
+// @case PLAYWRIGHT-SHARED-04 shared-components 4 interaction normal
 test("PLAYWRIGHT-SHARED-04 the range displays its new value and reports once", async ({ page }) => {
   await test.step("Given: the controlled range at 40", () => open(page, "shared", "slider"));
   const slider = page.getByRole("slider", { name: "Interactive slider" });
@@ -51,6 +57,8 @@ test("PLAYWRIGHT-SHARED-04 the range displays its new value and reports once", a
 
 for (const variant of ["layout", "app-layout"] as const) {
   const id = variant === "layout" ? "PLAYWRIGHT-SHARED-06" : "PLAYWRIGHT-SHARED-20";
+  // @case PLAYWRIGHT-SHARED-06 shared-components 6 interaction normal
+  // @case PLAYWRIGHT-SHARED-20 shared-components 17 interaction normal
   test(`${id} fixed header remains clear of scrolling content`, async ({ page }) => {
     await test.step("Given: eight sections below a fixed header", async () => {
       await page.setViewportSize({ width: 800, height: 300 });
@@ -81,6 +89,8 @@ for (const variant of ["layout", "app-layout"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-SHARED-21 shared-components 18 render normal
+// @when Display the shared view.
 test("PLAYWRIGHT-SHARED-21 disabling the fixed header keeps normal flow", async ({ page }) => {
   await test.step("Given: the app layout with fixed header disabled", () =>
     open(page, "shared", "app-layout", { fixed: "false" }));
@@ -95,6 +105,8 @@ test("PLAYWRIGHT-SHARED-21 disabling the fixed header keeps normal flow", async 
   });
 });
 
+// @case PLAYWRIGHT-SHARED-22 shared-components 22 render normal
+// @when Display the shared view.
 test("PLAYWRIGHT-SHARED-22 caller classes override text control defaults", async ({ page }) => {
   await test.step("Given: an input, a textarea, and a select whose callers set height, line height, and width", () =>
     open(page, "shared", "text-controls"));
@@ -109,6 +121,7 @@ test("PLAYWRIGHT-SHARED-22 caller classes override text control defaults", async
   });
 });
 
+// @case PLAYWRIGHT-SHARED-07 shared-components 7 interaction normal
 test("PLAYWRIGHT-SHARED-07 setting row changes its switch and reports once", async ({ page }) => {
   await test.step("Given: a checked setting and an independent unchecked setting", () =>
     open(page, "shared", "settings-section"));
@@ -121,6 +134,8 @@ test("PLAYWRIGHT-SHARED-07 setting row changes its switch and reports once", asy
 });
 
 test.describe("Repeated settings forms", () => {
+  // @case PLAYWRIGHT-SHARED-08 shared-components 8 render normal
+  // @when Display the shared view.
   test("PLAYWRIGHT-SHARED-08 repeated settings forms retain independent accessible IDs", async ({ page }) => {
     await test.step("Given: two real settings forms", () => open(page, "shared", "multiple-settings"));
     await test.step("Then: every section owns its heading and explanations", async () => {
@@ -151,6 +166,7 @@ test.describe("Repeated settings forms", () => {
 });
 
 for (const linked of [false, true]) {
+  // @case PLAYWRIGHT-SHARED-09 shared-components 9 interaction normal
   test(`PLAYWRIGHT-SHARED-09 Account presentation reports ${linked ? "sign-out" : "sign-in"}`, async ({ page }) => {
     await test.step("Given: prepared Account props", () => open(page, "shared", "account", { linked: String(linked) }));
     await test.step("Then: the identity is visible", async () => {
@@ -165,6 +181,8 @@ for (const linked of [false, true]) {
       await expect.poll(() => readEvents(page)).toEqual([{ name: linked ? "sign-out" : "sign-in", args: [] }]);
     });
   });
+  // @case PLAYWRIGHT-SHARED-10 shared-components 10 render normal
+  // @when Display the shared view.
   test(`PLAYWRIGHT-SHARED-10 pending Account ${linked ? "sign-out" : "sign-in"} is busy`, async ({ page }) => {
     await test.step("Given: a pending Account operation", () =>
       open(page, "shared", "account", { linked: String(linked), pending: "true" }));
@@ -176,6 +194,8 @@ for (const linked of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-SHARED-11 shared-components 11 render normal
+// @when Display the shared view.
 test("PLAYWRIGHT-SHARED-11 Japanese Account preserves its profile", async ({ page }) => {
   await test.step("Given: Japanese and a linked profile", () =>
     open(page, "shared", "account", { linked: "true", locale: "ja" }));
@@ -186,6 +206,7 @@ test("PLAYWRIGHT-SHARED-11 Japanese Account preserves its profile", async ({ pag
   });
 });
 
+// @case PLAYWRIGHT-SHARED-12 shared-components 12 interaction normal
 test("PLAYWRIGHT-SHARED-12 period picker emits a numeric preset and exposes custom dates", async ({ page }) => {
   await test.step("Given: the 30-day period picker", () => open(page, "shared", "period-picker"));
   await test.step("Then: 30 days is selected", async () => {
@@ -202,6 +223,8 @@ test("PLAYWRIGHT-SHARED-12 period picker emits a numeric preset and exposes cust
 });
 
 for (const locale of ["en", "ja"]) {
+  // @case PLAYWRIGHT-SHARED-13 shared-components 13 render normal
+  // @when Display the shared view.
   test(`PLAYWRIGHT-SHARED-13 recent session statuses ${locale}`, async ({ page }) => {
     await test.step("Given: completed, abandoned and unfinished sessions", () =>
       open(page, "shared", "recent", { locale }));
@@ -215,6 +238,7 @@ for (const locale of ["en", "ja"]) {
   });
 }
 
+// @case PLAYWRIGHT-SHARED-14 shared-components 14 interaction normal
 test("PLAYWRIGHT-SHARED-14 expanding recent sessions relates the button to its full list", async ({ page }) => {
   await test.step("Given: ten sessions with three initially displayed", async () => {
     await open(page, "shared", "recent", { more: "true" });
@@ -232,6 +256,8 @@ test("PLAYWRIGHT-SHARED-14 expanding recent sessions relates the button to its f
 });
 
 for (const days of ["30", "90"]) {
+  // @case PLAYWRIGHT-SHARED-15 shared-components 15 render normal
+  // @when Display the shared view.
   test(`PLAYWRIGHT-SHARED-15 summary component ${days}-day aggregate`, async ({ page }) => {
     await test.step("Given: the prepared chart data", () => open(page, "shared", "history-summary", { days }));
     await test.step("Then: the chart and aggregation unit are visible", async () => {
@@ -240,6 +266,7 @@ for (const days of ["30", "90"]) {
     });
   });
 }
+// @case PLAYWRIGHT-SHARED-16 shared-components 16 interaction normal
 test("PLAYWRIGHT-SHARED-16 daily table expands and pages its prepared rows", async ({ page }) => {
   await test.step("Given: ninety prepared days with a collapsed table", async () => {
     await open(page, "shared", "history-table");
@@ -256,6 +283,7 @@ test("PLAYWRIGHT-SHARED-16 daily table expands and pages its prepared rows", asy
   });
 });
 
+// @case PLAYWRIGHT-SHARED-17 shared-components 19 interaction normal
 test("PLAYWRIGHT-SHARED-17 SettingsForm reflects local values and supplied build metadata", async ({ page }) => {
   await test.step("Given: SettingsForm with fixed build metadata and prepared preferences", () =>
     open(page, "shared", "settings-form"));
@@ -321,6 +349,7 @@ test("PLAYWRIGHT-SHARED-17 SettingsForm reflects local values and supplied build
 });
 
 for (const locale of ["en", "ja"]) {
+  // @case PLAYWRIGHT-SHARED-18 shared-components 20 interaction normal
   test(`PLAYWRIGHT-SHARED-18 maximum card boundaries ${locale}`, async ({ page }) => {
     await test.step("Given: all matching cards in Settings", () =>
       open(page, "shared", "settings-boundaries", { locale, boundary: "maximum" }));
@@ -350,6 +379,7 @@ for (const locale of ["en", "ja"]) {
   });
   for (const autoplay of [false, true])
     for (const playback of [false, true]) {
+      // @case PLAYWRIGHT-SHARED-19 shared-components 21 interaction normal
       test(`PLAYWRIGHT-SHARED-19 interval boundaries ${locale} autoplay=${autoplay} playback=${playback}`, async ({
         page,
       }) => {

@@ -40,25 +40,23 @@ const DeckEditContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
         onCancel={model.onCancel}
         onSubmit={model.onSubmit}
         afterForm={
-          <>
-            <section
-              aria-labelledby="delete-deck-heading"
-              className="mt-section-gap rounded-surface border border-danger p-4 md:p-5"
+          <section
+            aria-labelledby="delete-deck-heading"
+            className="mt-5 rounded-control border border-danger/30 bg-danger/5 p-4"
+          >
+            <h2 id="delete-deck-heading" className="text-body font-semibold text-danger">
+              {t("deckDeletion.dangerTitle")}
+            </h2>
+            <p className="mt-1 text-caption text-ink-muted">{t("deckDeletion.dangerDescription")}</p>
+            <Button
+              className="mt-4"
+              variant="destructive"
+              disabled={model.isSubmitting}
+              onClick={model.requestDeletion}
             >
-              <h2 id="delete-deck-heading" className="text-title font-semibold text-danger">
-                {t("deckDeletion.dangerTitle")}
-              </h2>
-              <p className="mt-1 text-body text-ink-muted">{t("deckDeletion.dangerDescription")}</p>
-              <Button
-                className="mt-4"
-                variant="destructive"
-                disabled={model.isSubmitting}
-                onClick={model.requestDeletion}
-              >
-                {t("deckDeletion.confirm")}
-              </Button>
-            </section>
-          </>
+              {t("deckDeletion.confirm")}
+            </Button>
+          </section>
         }
       />
     </AppLayout>

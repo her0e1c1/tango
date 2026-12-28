@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { fn } from "storybook/test";
 
 import * as fixture from "@/storybook/fixture";
@@ -65,6 +66,7 @@ const meta = {
     cardsLength: 123,
     hasHeldCards: true,
     nextDueAt: undefined,
+    selectedTagCount: 0,
     filterSlot: filters(),
     optionsSlot: <Options maxNumberOfCardsToLearn={24} />,
     onClickStart: fn(),
@@ -74,6 +76,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const openTags: Story["play"] = ({ canvasElement }) => {
+  flushSync(() => {
+    canvasElement.querySelector<HTMLElement>("summary")?.click();
+  });
+};
+
 export const Default: Story = {};
 export const Long: Story = {
   args: { deckName: fixture.deck.tooLongName.name },
@@ -82,12 +90,13 @@ export const ManyCardsAndCombinedFilters: Story = {
   args: {
     cardsLength: 1247,
     maxNumberOfCardsToLearn: 0,
+    selectedTagCount: 12,
     filterSlot: filters([...fixture.tags.toolong.slice(0, 12)], true, fixture.tags.toolong),
     optionsSlot: <Options maxNumberOfCardsToLearn={0} />,
   },
 };
 export const DisabledStart: Story = {
-  args: { cardsLength: 0, filterSlot: filters(["tag 1", "tag 3"], true) },
+  args: { cardsLength: 0, selectedTagCount: 2, filterSlot: filters(["tag 1", "tag 3"], true) },
 };
 export const WaitingForReview: Story = {
   args: { cardsLength: 0, nextDueAt: new Date(2026, 6, 2, 9, 30).getTime() },
@@ -95,13 +104,15 @@ export const WaitingForReview: Story = {
 export const NoCards: Story = {
   args: { cardsLength: 0, hasHeldCards: false },
 };
-export const Dark: Story = { ...ManyCardsAndCombinedFilters, globals: { theme: "dark" } };
+export const Dark: Story = { ...ManyCardsAndCombinedFilters, globals: { theme: "dark" }, play: openTags };
 export const Mobile320LongDeck: Story = {
   args: {
     deckName: fixture.deck.tooLongName.name,
+    selectedTagCount: 12,
     filterSlot: filters([...fixture.tags.toolong.slice(0, 12)], true, fixture.tags.toolong),
   },
   globals: { viewport: { value: "iphone5", isRotated: false } },
+  play: openTags,
 };
 export const Mobile375SafeArea: Story = {
   ...ManyCardsAndCombinedFilters,
@@ -111,9 +122,11 @@ export const Mobile375DarkEmpty: Story = {
   args: {
     cardsLength: 0,
     deckName: fixture.deck.tooLongName.name,
+    selectedTagCount: 12,
     filterSlot: filters([...fixture.tags.toolong.slice(0, 12)], true, fixture.tags.toolong),
   },
   globals: { theme: "dark", viewport: { value: "iphonex", isRotated: false } },
+  play: openTags,
 };
 
 export const Tablet: Story = {

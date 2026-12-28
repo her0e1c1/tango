@@ -15,9 +15,20 @@ import { StudySaveControls } from "./StudySaveControls";
 import { StudyCompletion } from "./StudyCompletion";
 import { formatReviewInterval } from "./formatReviewInterval";
 
-const StudyCompletionContainer: React.FC<{ deck: Deck; cardCount: number }> = ({ deck, cardCount }) => {
-  const { next, back, studyNext } = useStudyCompletionModel(deck);
-  return <StudyCompletion cardCount={cardCount} next={next} onClickBack={back} onClickStudyNext={studyNext} />;
+const StudyCompletionContainer: React.FC<{
+  deck: Deck;
+  completion: Parameters<typeof useStudyCompletionModel>[1];
+}> = ({ deck, completion }) => {
+  const { ratings, next, back, studyNext } = useStudyCompletionModel(deck, completion);
+  return (
+    <StudyCompletion
+      cardCount={completion.cardCount}
+      ratings={ratings}
+      next={next}
+      onClickBack={back}
+      onClickStudyNext={studyNext}
+    />
+  );
 };
 
 const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
@@ -50,7 +61,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   if (pageState.completion != null) {
     return (
       <AppLayout showHeader>
-        <StudyCompletionContainer deck={deck} cardCount={pageState.completion.cardCount} />
+        <StudyCompletionContainer deck={deck} completion={pageState.completion} />
       </AppLayout>
     );
   }

@@ -1,23 +1,23 @@
-# Card FSRS Firestore 結合テスト仕様書
+# Card Fsrs Firestore Integration テスト仕様書
 
 ## 目的
 
-Card.fsrs の購読・検証・UID 分離・削除と初期 readiness を確認する。FSRS の数値検証は Adapter、アクセス制御は Rules の契約とする。
+Check that subscriptions deliver the correct learning state and reject unreadable records.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-CARD-FSRS-01 | write | 正常系 | [null と評価済み Card を同じ購読で復元する](#firestore-card-fsrs-01) |
-| FIRESTORE-CARD-FSRS-02 | read | 正常系 | [本人の Card だけを復元し停止でクリアする](#firestore-card-fsrs-02) |
-| FIRESTORE-CARD-FSRS-03 | read | 異常系 | [不正 FSRS を未評価に読み替えない](#firestore-card-fsrs-03) |
-| FIRESTORE-CARD-FSRS-04 | write | 正常系 | [削除 Card の状態を隠し他の Card は維持する](#firestore-card-fsrs-04) |
-| FIRESTORE-CARD-FSRS-05 | read | 異常系 | [購読拒否を通知する](#firestore-card-fsrs-05) |
-| FIRESTORE-CARD-FSRS-06 | write | 正常系 | [オフライン削除を再接続後も維持する](#firestore-card-fsrs-06) |
+| FIRESTORE-CARD-FSRS-01 | write | 正常系 | [Restores null and rated Cards through one subscription](#firestore-card-fsrs-01) |
+| FIRESTORE-CARD-FSRS-02 | read | 正常系 | [Restores only the active UID and clears Cards on stop](#firestore-card-fsrs-02) |
+| FIRESTORE-CARD-FSRS-03 | read | 異常系 | [Rejects unreadable persisted FSRS without exposing partial Card data](#firestore-card-fsrs-03) |
+| FIRESTORE-CARD-FSRS-04 | write | 正常系 | [Hides deleted Card state without changing other Cards](#firestore-card-fsrs-04) |
+| FIRESTORE-CARD-FSRS-05 | read | 異常系 | [Surfaces a denied subscription](#firestore-card-fsrs-05) |
+| FIRESTORE-CARD-FSRS-06 | write | 正常系 | [Preserves offline deletion after reconnect](#firestore-card-fsrs-06) |
 
 <a id="firestore-card-fsrs-01"></a>
 
-### FIRESTORE-CARD-FSRS-01 null と評価済み Card を同じ購読で復元する
+### FIRESTORE-CARD-FSRS-01 Restores null and rated Cards through one subscription
 
 カテゴリ: `write`
 
@@ -25,19 +25,28 @@ Card.fsrs の購読・検証・UID 分離・削除と初期 readiness を確認�
 
 Given:
 
-- 本人の Deck と fsrs: null の Card がある。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- The owner has a saved unrated Card.
 
 When:
 
-- アプリ購読を開始し、公開された Card 編集操作で fsrs を更新する。
+- Subscribe to Cards for the active owner.
 
 Then:
 
-- 最初は null、続く snapshot では保存した FSRS と更新時刻を取得する。
+- The initial Card has no FSRS state.
+
+When:
+
+- Save a rated FSRS state through the Card API.
+
+Then:
+
+- The existing subscription delivers the saved rating and update time.
 
 <a id="firestore-card-fsrs-02"></a>
 
-### FIRESTORE-CARD-FSRS-02 本人の Card だけを復元し停止でクリアする
+### FIRESTORE-CARD-FSRS-02 Restores only the active UID and clears Cards on stop
 
 カテゴリ: `read`
 
@@ -45,19 +54,28 @@ Then:
 
 Given:
 
-- 本人と別 UID の評価済み Card がある。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- Two owners have distinct learning states.
 
 When:
 
-- 本人 UID で購読し停止する。
+- Subscribe to Cards for the active owner.
 
 Then:
 
-- 本人の Card.fsrs のみ復元し、停止後は空になる。
+- Only the active owner's Card and FSRS state are visible.
+
+When:
+
+- Stop the active Card subscription.
+
+Then:
+
+- The stopped subscription clears its received Cards.
 
 <a id="firestore-card-fsrs-03"></a>
 
-### FIRESTORE-CARD-FSRS-03 不正 FSRS を未評価に読み替えない
+### FIRESTORE-CARD-FSRS-03 Rejects unreadable persisted FSRS without exposing partial Card data
 
 カテゴリ: `read`
 
@@ -65,19 +83,20 @@ Then:
 
 Given:
 
-- FSRS は空 map、余分な field、難易度 0/11、state=new、stability 0/Infinity/NaN、dueAt -1/253402300800000、lastReviewedAt 1.5、reps 0、lapses > reps、learningSteps 0.5、scheduledDays 36501 を用いる。本人クライアントで Rules を通して保存する。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- Independent persisted FSRS inputs are an empty object, an extra field, difficulty 0 or 11, state new, stability 0, Infinity or NaN, dueAt -1 or 253402300800000, lastReviewedAt 1.5, reps 0, lapses greater than reps, learningSteps 0.5, or scheduledDays 36501.
 
 When:
 
-- アプリ購読を開始する。
+- Start a subscription with the invalid persisted FSRS fixture.
 
 Then:
 
-- Rules は map を許可するが Adapter の検証により ready が reject し、不正 Card を store に公開しない。
+- Report the invalid state and leave Cards empty.
 
 <a id="firestore-card-fsrs-04"></a>
 
-### FIRESTORE-CARD-FSRS-04 削除 Card の状態を隠し他の Card は維持する
+### FIRESTORE-CARD-FSRS-04 Hides deleted Card state without changing other Cards
 
 カテゴリ: `write`
 
@@ -85,19 +104,20 @@ Then:
 
 Given:
 
-- 本人の同じ Deck に評価済み Card が2件ある。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- An active card and a card marked as deleted have learning state.
 
 When:
 
-- 片方の Card を削除する。
+- Logically delete the first Card through the Card API.
 
 Then:
 
-- 残った Card の FSRS は維持され、削除 Card は学習対象にならない。独立した状態 document はない。
+- The deleted card is absent and the other state is unchanged.
 
 <a id="firestore-card-fsrs-05"></a>
 
-### FIRESTORE-CARD-FSRS-05 購読拒否を通知する
+### FIRESTORE-CARD-FSRS-05 Surfaces a denied subscription
 
 カテゴリ: `read`
 
@@ -105,19 +125,20 @@ Then:
 
 Given:
 
-- 本人の認証 context から他人の UID を購読する。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- The current user cannot read another owner's cards.
 
 When:
 
-- アプリ購読の ready を待つ。
+- Subscribe using an unauthorized owner.
 
 Then:
 
-- ready が reject する。
+- Report the denied subscription.
 
 <a id="firestore-card-fsrs-06"></a>
 
-### FIRESTORE-CARD-FSRS-06 オフライン削除を再接続後も維持する
+### FIRESTORE-CARD-FSRS-06 Preserves offline deletion after reconnect
 
 カテゴリ: `write`
 
@@ -125,14 +146,21 @@ Then:
 
 Given:
 
-- 本人の評価済み Card を購読済みである。
+- Reset the project, authenticate a unique owner and seed that owner's Deck with Rules disabled.
+- A card is available before the connection is lost.
 
 When:
 
-- ネットワークを無効化して Card を削除し、再接続して保留書き込みを待つ。
+- Go offline and request deletion of the subscribed Card.
 
 Then:
 
-- 削除の Promise はオフライン中に完了せず、再接続後の保存成功で resolve する。
+- The confirmed Card remains visible and deletion has not completed offline.
 
-- オフライン中は確定済み Card を表示し、再接続後にサーバー確定の tombstone を受信して一覧から消える。状態の別削除は不要である。
+When:
+
+- Reconnect and await the server-confirmed deletion.
+
+Then:
+
+- The deletion is retained and the card stays hidden.

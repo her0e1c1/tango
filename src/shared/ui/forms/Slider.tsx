@@ -15,7 +15,6 @@ export const Slider: React.FC<{
   id?: string;
   min?: number;
   max?: number;
-  step?: number;
   disabled?: boolean;
   name?: string;
   value?: string;
@@ -24,12 +23,12 @@ export const Slider: React.FC<{
   ref?: React.Ref<HTMLInputElement>;
   "aria-label"?: string;
   "aria-describedby"?: string;
+  "aria-disabled"?: boolean;
   "aria-valuetext"?: string;
 }> = ({
   id,
   min,
   max,
-  step,
   disabled,
   name,
   value,
@@ -38,6 +37,7 @@ export const Slider: React.FC<{
   ref,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
+  "aria-disabled": ariaDisabled,
   "aria-valuetext": ariaValueText,
 }) => (
   <div className="relative min-h-touch w-full">
@@ -50,7 +50,6 @@ export const Slider: React.FC<{
       type="range"
       min={min}
       max={max}
-      step={step ?? 1}
       disabled={disabled}
       ref={ref}
       name={name}
@@ -59,8 +58,9 @@ export const Slider: React.FC<{
       onBlur={onBlur}
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
+      aria-disabled={ariaDisabled || undefined}
       aria-valuetext={ariaValueText}
-      className="absolute inset-0 min-h-touch w-full appearance-none bg-transparent accent-accent-primary transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50"
+      className="absolute inset-0 min-h-touch w-full appearance-none bg-transparent accent-accent-primary transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
     />
   </div>
 );

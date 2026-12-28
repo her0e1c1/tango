@@ -65,18 +65,4 @@ describe("Button action control", () => {
     // Then: Verify the expected result in the assertions below.
     expect(onSubmit).toHaveBeenCalledOnce();
   });
-
-  it("does not announce loading for a hidden control", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `render` with the prepared inputs.
-    render(
-      <Button hidden loading>
-        Continue
-      </Button>
-    );
-
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-  });
 });

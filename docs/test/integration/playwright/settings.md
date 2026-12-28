@@ -1,36 +1,36 @@
-# 設定画面 Playwright 結合テスト仕様書
+# Settings Playwright Integration テスト仕様書
 
 ## 目的
 
-設定画面を入口とした Playwright テストで、設定値の表示と変更、入力に関連する説明、言語とホームへの移動を確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check preference editing, persistence and application to later study sessions. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-SETTINGS-01 | render | 正常系 | [設定画面を日本語で表示する](#playwright-settings-01) |
-| PLAYWRIGHT-SETTINGS-02 | interaction | 正常系 | [再生操作の表示設定を切り替える](#playwright-settings-02) |
-| PLAYWRIGHT-SETTINGS-03 | interaction | 正常系 | [スワイプ操作の表示設定を切り替える](#playwright-settings-03) |
-| PLAYWRIGHT-SETTINGS-04 | render | 正常系 | [設定とアカウント操作を分離する](#playwright-settings-04) |
-| PLAYWRIGHT-SETTINGS-05 | interaction | 正常系 | [入力変更を画面へ反映する](#playwright-settings-05) |
-| PLAYWRIGHT-SETTINGS-06 | render | 正常系 | [復習の説明とバージョン情報を表示する](#playwright-settings-06) |
-| PLAYWRIGHT-SETTINGS-07 | render | 正常系 | [ラベルと説明を対応する入力に関連付ける](#playwright-settings-07) |
-| PLAYWRIGHT-SETTINGS-08 | render | 正常系 | [日本語の操作名と読み上げ値を表示する](#playwright-settings-08) |
-| PLAYWRIGHT-SETTINGS-09 | interaction | 正常系 | [最大カード数0を全件として説明する](#playwright-settings-09) |
-| PLAYWRIGHT-SETTINGS-10 | interaction | 正常系 | [再生間隔の境界値を説明する](#playwright-settings-10) |
-| PLAYWRIGHT-SETTINGS-11 | interaction | 正常系 | [ショートカットでホームへ戻る](#playwright-settings-11) |
-| PLAYWRIGHT-SETTINGS-12 | interaction | 正常系 | [詳細設定をキーボードで開閉する](#playwright-settings-12) |
-| PLAYWRIGHT-SETTINGS-13 | interaction | 正常系 | [配色だけを変更して他の設定を保つ](#playwright-settings-13) |
-| PLAYWRIGHT-SETTINGS-14 | interaction | 正常系 | [Language の選択を画面とページの言語へ反映する](#playwright-settings-14) |
-| PLAYWRIGHT-SETTINGS-15 | interaction | 正常系 | [学習条件の変更を次の開始へ渡す](#playwright-settings-15) |
-| PLAYWRIGHT-SETTINGS-16 | interaction | 正常系 | [間隔スライダーの両端をキーボードで選んでも他の設定を保つ](#playwright-settings-16) |
-| PLAYWRIGHT-SETTINGS-17 | interaction | 正常系 | [旧既定の方向操作だけを現在の4評価へ移行できる](#playwright-settings-17) |
-| PLAYWRIGHT-SETTINGS-18 | interaction | 正常系 | [アプリケーションシェルだけをスクロールする](#playwright-settings-18) |
-| PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [入力欄とスライダーの境界、オフのスイッチを背景から見分けられる](#playwright-settings-19) |
+| PLAYWRIGHT-SETTINGS-01 | render | 正常系 | [System language follows the Japanese browser](#playwright-settings-01) |
+| PLAYWRIGHT-SETTINGS-02 | interaction | 正常系 | [Playback can toggle in both directions](#playwright-settings-02) |
+| PLAYWRIGHT-SETTINGS-03 | interaction | 正常系 | [Swipe visibility changes independently](#playwright-settings-03) |
+| PLAYWRIGHT-SETTINGS-04 | render | 正常系 | [Settings owns preferences rather than account operations](#playwright-settings-04) |
+| PLAYWRIGHT-SETTINGS-05 | interaction | 正常系 | [Edited values update the actual Page](#playwright-settings-05) |
+| PLAYWRIGHT-SETTINGS-06 | render | 正常系 | [Review guidance and version metadata](#playwright-settings-06) |
+| PLAYWRIGHT-SETTINGS-07 | render | 正常系 | [Headings, labels and explanations remain associated](#playwright-settings-07) |
+| PLAYWRIGHT-SETTINGS-08 | render | 正常系 | [Japanese labels and spoken values](#playwright-settings-08) |
+| PLAYWRIGHT-SETTINGS-09 | interaction | 正常系 | [Explain a zero card limit as all matches](#playwright-settings-09) |
+| PLAYWRIGHT-SETTINGS-10 | interaction | 正常系 | [Explain autoplay interval boundaries](#playwright-settings-10) |
+| PLAYWRIGHT-SETTINGS-11 | interaction | 正常系 | [Home shortcut](#playwright-settings-11) |
+| PLAYWRIGHT-SETTINGS-12 | interaction | 正常系 | [Navigate Advanced by keyboard with and without a commit link](#playwright-settings-12) |
+| PLAYWRIGHT-SETTINGS-13 | interaction | 正常系 | [Switching the palette preserves all study settings](#playwright-settings-13) |
+| PLAYWRIGHT-SETTINGS-14 | interaction | 正常系 | [Apply language selection to the screen and document](#playwright-settings-14) |
+| PLAYWRIGHT-SETTINGS-15 | interaction | 正常系 | [Carry study options into the next session without changing existing progress](#playwright-settings-15) |
+| PLAYWRIGHT-SETTINGS-16 | interaction | 正常系 | [Preserve other preferences at both keyboard slider limits](#playwright-settings-16) |
+| PLAYWRIGHT-SETTINGS-17 | interaction | 正常系 | [Migrate only the former default swipe assignments](#playwright-settings-17) |
+| PLAYWRIGHT-SETTINGS-18 | interaction | 正常系 | [Scroll only the application shell](#playwright-settings-18) |
+| PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [Distinguish fields, sliders and switches from their surroundings](#playwright-settings-19) |
 
 <a id="playwright-settings-01"></a>
 
-### PLAYWRIGHT-SETTINGS-01 設定画面を日本語で表示する
+### PLAYWRIGHT-SETTINGS-01 System language follows the Japanese browser
 
 カテゴリ: `render`
 
@@ -38,19 +38,19 @@
 
 Given:
 
-- 表示言語は日本語で、言語設定は System である。
+- system language and Japanese browser locale
 
 When:
 
-- 設定画面を開く。
+- Display the settings view.
 
 Then:
 
-- 「設定」と「言語」が表示され、選択値は System のままで、画面の言語は日本語になる。
+- Japanese copy keeps System selected
 
 <a id="playwright-settings-02"></a>
 
-### PLAYWRIGHT-SETTINGS-02 再生操作の表示設定を切り替える
+### PLAYWRIGHT-SETTINGS-02 Playback can toggle in both directions
 
 カテゴリ: `interaction`
 
@@ -58,19 +58,27 @@ Then:
 
 Given:
 
-- 設定画面で再生操作の表示を有効にしている。
+- playback controls are enabled
 
 When:
 
-- 再生操作の表示スイッチを切り替える。
+- playback is disabled
 
 Then:
 
-- スイッチが未選択になり、もう一度操作すると選択済みに戻る。
+- playback is unchecked
+
+When:
+
+- playback is enabled again
+
+Then:
+
+- playback is checked
 
 <a id="playwright-settings-03"></a>
 
-### PLAYWRIGHT-SETTINGS-03 スワイプ操作の表示設定を切り替える
+### PLAYWRIGHT-SETTINGS-03 Swipe visibility changes independently
 
 カテゴリ: `interaction`
 
@@ -78,19 +86,19 @@ Then:
 
 Given:
 
-- 設定画面でスワイプ操作の表示を有効にしている。
+- swipe, playback and details are enabled
 
 When:
 
-- そのスイッチを選ぶ。
+- swipe visibility is disabled
 
 Then:
 
-- スワイプ操作の表示が未選択になり、他の設定は変わらない。
+- playback and details remain enabled
 
 <a id="playwright-settings-04"></a>
 
-### PLAYWRIGHT-SETTINGS-04 設定とアカウント操作を分離する
+### PLAYWRIGHT-SETTINGS-04 Settings owns preferences rather than account operations
 
 カテゴリ: `render`
 
@@ -98,19 +106,19 @@ Then:
 
 Given:
 
-- 通常の設定を読み込んでいる。
+- Settings
 
 When:
 
-- 設定画面を開く。
+- Display the settings view.
 
 Then:
 
-- 言語、外観、学習、詳細設定と自動保存の案内が表示される。アカウント情報とログイン・ログアウト操作はこの画面に表示されない。
+- sections and automatic-save guidance are visible without account fields
 
 <a id="playwright-settings-05"></a>
 
-### PLAYWRIGHT-SETTINGS-05 入力変更を画面へ反映する
+### PLAYWRIGHT-SETTINGS-05 Edited values update the actual Page
 
 カテゴリ: `interaction`
 
@@ -118,19 +126,35 @@ Then:
 
 Given:
 
-- 設定画面で言語は System、最大カード数は24、再生操作・詳細・スキップは表示、裏面操作は非表示である。
+- the settings fixture
 
 When:
 
-- 言語を日本語にし、四つの表示設定を切り替え、最大カード数を31にする。
+- Japanese is selected
 
 Then:
 
-- 変更後の選択と言語が表示され、最大カード数は31枚として確認できる。裏面操作には説明が関連付く。
+- language is applied
+
+When:
+
+- `{name}` is disabled
+
+Then:
+
+- its current input reflects the change
+
+When:
+
+- back-text swipe overlays are enabled and maximum cards becomes 31
+
+Then:
+
+- overlay explanation and localized value are available
 
 <a id="playwright-settings-06"></a>
 
-### PLAYWRIGHT-SETTINGS-06 復習の説明とバージョン情報を表示する
+### PLAYWRIGHT-SETTINGS-06 Review guidance and version metadata
 
 カテゴリ: `render`
 
@@ -138,19 +162,23 @@ Then:
 
 Given:
 
-- 復習予定を尊重する設定は有効、間隔は7秒、バージョンは1.2.3、commit は 0123456789abcdef0123456789abcdef01234567 である。
-
-When:
-
-- 設定画面を開く。
+- Settings with review scheduling enabled
 
 Then:
 
-- 復習期限に関する説明、7秒の値、バージョン1.2.3、短縮 commit 0123456 が表示され、commit のリンク先には完全な値が使われる。
+- review and interval are explained
+
+When:
+
+- Advanced is opened
+
+Then:
+
+- build version and commit are available
 
 <a id="playwright-settings-07"></a>
 
-### PLAYWRIGHT-SETTINGS-07 ラベルと説明を対応する入力に関連付ける
+### PLAYWRIGHT-SETTINGS-07 Headings, labels and explanations remain associated
 
 カテゴリ: `render`
 
@@ -158,19 +186,19 @@ Then:
 
 Given:
 
-- 説明付きの外観設定とダークモード入力がある。
+- Settings
 
 When:
 
-- 設定画面を開く。
+- Display the settings view.
 
 Then:
 
-- セクションは見出しで、入力はラベルで特定でき、説明が該当入力に関連付く。装飾アイコンは読み上げ対象にならない。
+- each section owns its heading and hidden icons
 
 <a id="playwright-settings-08"></a>
 
-### PLAYWRIGHT-SETTINGS-08 日本語の操作名と読み上げ値を表示する
+### PLAYWRIGHT-SETTINGS-08 Japanese labels and spoken values
 
 カテゴリ: `render`
 
@@ -178,19 +206,19 @@ Then:
 
 Given:
 
-- 表示言語は日本語で、最大カード数は24、再生間隔は7秒である。
+- Japanese Settings
 
 When:
 
-- 設定画面を開く。
+- Display the settings view.
 
 Then:
 
-- 裏面操作とダークモードを日本語の操作名で特定でき、最大カード数は24枚、再生間隔は7秒として読み上げられる。
+- controls have Japanese names and units
 
 <a id="playwright-settings-09"></a>
 
-### PLAYWRIGHT-SETTINGS-09 最大カード数0を全件として説明する
+### PLAYWRIGHT-SETTINGS-09 Explain a zero card limit as all matches
 
 カテゴリ: `interaction`
 
@@ -198,19 +226,25 @@ Then:
 
 Given:
 
-- 設定画面で最大カード数は0である。英語と日本語を独立した表示例とする。
-
-When:
-
-- 最大カード数を0、1、2、0と変更する。
+- maximum card boundaries en
+- maximum card boundaries ja
+- all matching cards in Settings
 
 Then:
 
-- 0は条件に一致する全件、正数はその枚数として表示・読み上げられ、0へ戻すと全件の説明が復元される。範囲は0から100である。
+- bounds and all-card guidance are exposed
+
+When:
+
+- maximum becomes `{value}`
+
+Then:
+
+- visible and spoken counts agree
 
 <a id="playwright-settings-10"></a>
 
-### PLAYWRIGHT-SETTINGS-10 再生間隔の境界値を説明する
+### PLAYWRIGHT-SETTINGS-10 Explain autoplay interval boundaries
 
 カテゴリ: `interaction`
 
@@ -218,19 +252,32 @@ Then:
 
 Given:
 
-- 設定画面の再生間隔は60秒である。言語と自動再生・再生操作表示の有効無効を独立した表示例とする。
-
-When:
-
-- 間隔を0秒、1秒、60秒へ変更する。
+- interval boundaries en autoplay=false playback=false
+- interval boundaries en autoplay=false playback=true
+- interval boundaries en autoplay=true playback=false
+- interval boundaries en autoplay=true playback=true
+- interval boundaries ja autoplay=false playback=false
+- interval boundaries ja autoplay=false playback=true
+- interval boundaries ja autoplay=true playback=false
+- interval boundaries ja autoplay=true playback=true
+- independent autoplay and playback settings
 
 Then:
 
-- 0は自動送りなし、正数はその秒数として表示・読み上げられる。0秒の操作非表示の説明が付き、関連スイッチの選択は勝手に変わらない。
+- interval bounds are exposed
+
+When:
+
+- interval becomes `{value}`
+
+Then:
+
+- the interval is described without changing the other preferences
+- zero interval explains both hidden controls
 
 <a id="playwright-settings-11"></a>
 
-### PLAYWRIGHT-SETTINGS-11 ショートカットでホームへ戻る
+### PLAYWRIGHT-SETTINGS-11 Home shortcut
 
 カテゴリ: `interaction`
 
@@ -238,19 +285,19 @@ Then:
 
 Given:
 
-- 設定画面を表示し、入力欄を編集していない。
+- the real page
 
 When:
 
-- t キーを押す。
+- t is pressed
 
 Then:
 
-- Deck 一覧画面へ遷移し、Decks の見出しが表示される。
+- Decks is shown
 
 <a id="playwright-settings-12"></a>
 
-### PLAYWRIGHT-SETTINGS-12 [TODO] 詳細設定をキーボードで開閉する
+### PLAYWRIGHT-SETTINGS-12 Navigate Advanced by keyboard with and without a commit link
 
 カテゴリ: `interaction`
 
@@ -258,20 +305,53 @@ Then:
 
 Given:
 
-- 詳細設定が閉じている Settings 画面を、狭い・広い画面と明暗両テーマで表示する。commit 情報がある・ない場合を独立した表示例とする。
+- Advanced keyboard focus 1100px dark=false commit=false
+- Advanced keyboard focus 1100px dark=false commit=true
+- Advanced keyboard focus 1100px dark=true commit=false
+- Advanced keyboard focus 1100px dark=true commit=true
+- Advanced keyboard focus 360px dark=false commit=false
+- Advanced keyboard focus 360px dark=false commit=true
+- Advanced keyboard focus 360px dark=true commit=false
+- Advanced keyboard focus 360px dark=true commit=true
+- closed Advanced at the chosen viewport and palette
 
 When:
 
-- Tab と Shift+Tab で間隔スライダーと詳細設定見出しを往復し、Enter・Space で開閉する。開いた状態で commit リンクがある場合は Tab で進んで戻る。
+- Tab reaches Advanced from the interval
 
 Then:
 
-- 見出しの四辺にフォーカス枠を表示し、余分な停止位置を作らない。開閉後も見出し名とバージョン・commit 表示を維持する。
-- commit 情報がある場合は完全な commit を指すリンク、ない場合は unknown を表示してリンクは作らない。設定・認証・Deck・Card・学習位置を変えない。
+- its closed focus outline is visible
+
+When:
+
+- Shift-Tab returns to the interval
+
+Then:
+
+- the interval is focused
+
+When:
+
+- Tab and Enter expand Advanced
+
+Then:
+
+- its open focus outline and version are visible
+- a full commit link supports keyboard traversal, or unknown is shown without a link
+
+When:
+
+- `{key}` toggles the disclosure
+
+Then:
+
+- focus remains on the disclosure
+- the final disclosure is open without preference or data changes
 
 <a id="playwright-settings-13"></a>
 
-### PLAYWRIGHT-SETTINGS-13 [TODO] 配色だけを変更して他の設定を保つ
+### PLAYWRIGHT-SETTINGS-13 Switching the palette preserves all study settings
 
 カテゴリ: `interaction`
 
@@ -279,19 +359,19 @@ Then:
 
 Given:
 
-- Settings の Maximum cards は0、再生間隔は3秒である。
+- light mode, no maximum and an interval of three seconds
 
 When:
 
-- Dark mode を現在と異なる状態へ切り替える。
+- Dark mode is selected
 
 Then:
 
-- チェック状態とアプリの配色が切り替わり、Maximum cards は0、間隔は3秒を維持し、他の設定を変えない。
+- the page changes palette and only the dark preference changes
 
 <a id="playwright-settings-14"></a>
 
-### PLAYWRIGHT-SETTINGS-14 Language の選択を画面とページの言語へ反映する
+### PLAYWRIGHT-SETTINGS-14 Apply language selection to the screen and document
 
 カテゴリ: `interaction`
 
@@ -299,19 +379,37 @@ Then:
 
 Given:
 
-- 英語の Settings を表示している。日本語を選択する場合と、ブラウザーが ja-JP の環境で System を選択する場合を独立した入力例とする。
+- ja resolves Japanese and survives a real preference rehydration
+- system resolves Japanese and survives a real preference rehydration
+- explicit English Settings in a Japanese browser
 
 When:
 
-- Language を指定した値へ切り替えて再読み込みし、Deck 一覧も開く。
+- the language selection changes
 
 Then:
 
-- 選んだ値を表示し、見出し・言語入力の読み上げ名・ページの言語が日本語へ変わる。保存済み設定の再読み込み後も選択を維持し、Deck 一覧の見出しと作成操作も日本語になる。
+- Japanese copy retains the selected preference
+
+When:
+
+- the browser reloads the real persisted preference store
+
+Then:
+
+- Japanese and the selection are restored
+
+When:
+
+- the Deck list and Add menu are opened
+
+Then:
+
+- deck creation is translated
 
 <a id="playwright-settings-15"></a>
 
-### PLAYWRIGHT-SETTINGS-15 [TODO] 学習条件の変更を次の開始へ渡す
+### PLAYWRIGHT-SETTINGS-15 Carry study options into the next session without changing existing progress
 
 カテゴリ: `interaction`
 
@@ -319,20 +417,25 @@ Then:
 
 Given:
 
-- Settings で Maximum cards と Respect review schedule を変更できる。
+- maximum 2, schedule true offers 2 matching cards
+- maximum 2, schedule false offers 2 matching cards
+- maximum 1, schedule true offers 1 matching cards
+- maximum 1, schedule false offers 1 matching cards
+- maximum 0, schedule true offers 3 matching cards
+- maximum 0, schedule false offers 4 matching cards
+- a session in progress and four cards tagged A, one due tomorrow, plus a card tagged only B
 
 When:
 
-- 正の上限・1・0と、復習予定尊重の有効・無効を独立した設定例として変更し、対象 Deck の学習開始画面へ進む。
+- change the maximum and toggle the review schedule, then open Study Start
 
 Then:
 
-- Settings の選択と、学習開始で使用する条件が一致する。0は全件を意味し、タグ条件・復習条件を無効にしない。
-- この操作だけでは進行中の学習の Card・順序・現在位置を変更しない。
+- Start applies the limit after the tag and due filters, with zero meaning all matches, without moving the current session
 
 <a id="playwright-settings-16"></a>
 
-### PLAYWRIGHT-SETTINGS-16 間隔スライダーの両端をキーボードで選んでも他の設定を保つ
+### PLAYWRIGHT-SETTINGS-16 Preserve other preferences at both keyboard slider limits
 
 カテゴリ: `interaction`
 
@@ -340,22 +443,32 @@ Then:
 
 Given:
 
-- 認証済みユーザーで、自動再生の間隔は初期設定から変更していない。
-- 「自動再生で開始」と「再生操作を表示」が有効・無効の場合を独立した状態例とし、他の設定の選択を確認できる。
-
-When:
-
-- Settings を開き、間隔スライダーを Home で0へ変更してから、End で正の上限へ戻す。
+- interval boundaries en autoplay=false playback=false
+- interval boundaries en autoplay=false playback=true
+- interval boundaries en autoplay=true playback=false
+- interval boundaries en autoplay=true playback=true
+- interval boundaries ja autoplay=false playback=false
+- interval boundaries ja autoplay=false playback=true
+- interval boundaries ja autoplay=true playback=false
+- interval boundaries ja autoplay=true playback=true
+- independent autoplay and playback settings
 
 Then:
 
-- 間隔の既定値は60、スライダーの範囲は0〜60であり、Home で0、End で60を選択できる。
-- 0では英語・日本語とも自動送りがないことと再生・一時停止・進捗スライダーが非表示になる説明を表示・読み上げ、正の値へ戻すと秒数表示に戻る。
-- 間隔以外の設定と「自動再生で開始」「再生操作を表示」の選択を維持する。
+- interval bounds are exposed
+
+When:
+
+- interval becomes `{value}`
+
+Then:
+
+- the interval is described without changing the other preferences
+- zero interval explains both hidden controls
 
 <a id="playwright-settings-17"></a>
 
-### PLAYWRIGHT-SETTINGS-17 [TODO] 旧既定の方向操作だけを現在の4評価へ移行できる
+### PLAYWRIGHT-SETTINGS-17 Migrate only the former default swipe assignments
 
 カテゴリ: `interaction`
 
@@ -363,22 +476,21 @@ Then:
 
 Given:
 
-- Deck と Card がないユーザーの Settings を対象とする。
-- 読み込める保存済み設定があり、方向操作は旧既定の割り当て（上＝習得済みにして次へ、下＝未習得として次へ、左＝前へ、右＝次へ）、または利用者が独自に変更した割り当てである。
-- 他の読み込める設定も保存されている。
+- reload legacy default swipe assignments
+- reload custom swipe assignments
+- a user without decks has version-one preferences and a saved swipe mapping
 
 When:
 
-- Settings 画面を再読み込みする。
+- Settings reloads from the browser's saved preferences
 
 Then:
 
-- 旧既定の方向操作が残っている場合は、現在の4評価（左＝again、下＝hard、右＝good、上＝easy）へまとめて切り替わる。
-- 読み込める他の設定と、利用者が独自に変更した方向の割り当ては維持される。
+- only legacy defaults migrate to easy up, hard down, again left and good right
 
 <a id="playwright-settings-18"></a>
 
-### PLAYWRIGHT-SETTINGS-18 アプリケーションシェルだけをスクロールする
+### PLAYWRIGHT-SETTINGS-18 Scroll only the application shell
 
 カテゴリ: `interaction`
 
@@ -386,22 +498,21 @@ Then:
 
 Given:
 
-- 匿名で認証済みのユーザーで、Deck 1件と Card 5件がある。表示言語は英語である。
-- 設定は、ダークモードとシャッフルが無効、最大カード数が24、再生間隔が7秒、復習予定の尊重が有効、自動再生で開始が無効である。サンプル Deck は読み込まない。
-- 設定画面の内容は画面より高い。狭い画面（390×844）と広い画面（1280×800）を独立した表示例とする。
+- only the application shell scrolls at 390x844
+- only the application shell scrolls at 1280x800
+- Settings at the chosen viewport with content taller than the viewport
 
 When:
 
-- アプリケーションシェルを末尾までスクロールする。
+- the application shell scrolls to its end
 
 Then:
 
-- ウィンドウ自体のスクロール範囲は画面の高さと一致し、内容の後に空白へスクロールできない。
-- 最後のセクションである「Advanced」の見出しが画面内に表示される。
+- the window has no blank scroll range and the last setting is visible
 
 <a id="playwright-settings-19"></a>
 
-### PLAYWRIGHT-SETTINGS-19 入力欄とスライダーの境界、オフのスイッチを背景から見分けられる
+### PLAYWRIGHT-SETTINGS-19 Distinguish fields, sliders and switches from their surroundings
 
 カテゴリ: `render`
 
@@ -409,16 +520,14 @@ Then:
 
 Given:
 
-- 匿名で認証済みのユーザーで、表示言語は英語である。「Show back text swipe overlays」はオフである。
-- ライトとダークの配色を独立した表示例とする。
+- control edges and the off switch thumb stand out dark=false
+- control edges and the off switch thumb stand out dark=true
+- Settings in the chosen palette with the overlay switch off
 
 When:
 
-- 設定画面で Language の選択欄、「Maximum cards」のスライダー、「Show back text swipe overlays」のスイッチを表示する。
+- the Language select, the Maximum cards slider track and the off switch track are measured
 
 Then:
 
-- Language の選択欄の枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
-- スライダーのトラックの縁は、その背後の背景に対して 3:1 以上のコントラストを持つ。
-- オフのスイッチのトラックの枠線は、その背後の背景に対して 3:1 以上のコントラストを持つ。
-- オフのスイッチのつまみは、トラックの塗りに対して 3:1 以上のコントラストを持つ。
+- each edge and the thumb reach 3:1 against what is behind them

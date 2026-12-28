@@ -1,4 +1,10 @@
-import sampleCards from "../../sample/build/output.json" with { type: "json" };
+import type sampleCardData from "../../sample/build/output.json";
+
+let sampleCards: typeof sampleCardData = [];
+
+test.beforeAll(async () => {
+  sampleCards = (await import("../../sample/build/output.json", { with: { type: "json" } })).default;
+});
 import {
   allowExpectedFirestoreWriteFailure,
   documentId,
@@ -10,6 +16,58 @@ import {
 import { downloadDeckCards } from "./utils/ui-helpers";
 import type { Page } from "@playwright/test";
 
+// @document e2e/deck-import Deck Import E2E | Check CSV and example imports, previews, failures, retries and the availability of saved cards.
+// @case DECK-IMPORT-21 deck-import 7 batch normal empty
+// | Example label | Deck | Expected cards |
+// | --- | --- | --- |
+// | Basic | basic-sample.csv | 3 |
+// | Math | math-sample.csv | 2 |
+// | Markdown | markdown-sample.csv | 2 |
+// | Sample deck | deck-sample.csv | Every sample card |
+test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous browser after reload", async ({
+  fixture,
+  page,
+}) => {
+  await test.step("Given: An anonymous browser has none of the example Decks", async () => {
+    await fixture.apply(page);
+    await page.goto("/import");
+  });
+  for (const example of [
+    { label: "Basic", name: "basic-sample.csv", count: 3 },
+    { label: "Math", name: "math-sample.csv", count: 2 },
+    { label: "Markdown", name: "markdown-sample.csv", count: 2 },
+    { label: "Sample deck", name: "deck-sample.csv", count: sampleCards.length },
+  ]) {
+    await test.step(`When: Preview and import the ${example.label} example`, async () => {
+      await page.goto("/import");
+      await page.getByRole("button", { name: example.label, exact: true }).click();
+      await page.getByRole("button", { name: "Try this example", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Review import", exact: true })).toBeVisible();
+      await expect(page.getByText(`${String(example.count)} valid`, { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: `Add ${String(example.count)} cards`, exact: true }).click();
+    });
+    await test.step(`Then: The ${example.label} Deck survives reload with unique card keys, both sides populated and no cloud writes`, async () => {
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true })).toBeVisible();
+      await page.reload();
+      await page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true }).click();
+      await expect(page.getByRole("article")).toHaveCount(example.count);
+      const downloaded = await downloadDeckCards(page, example.name, example.count);
+      expect(downloaded).toHaveLength(example.count);
+      expect(new Set(downloaded.map(({ uniqueKey }) => uniqueKey)).size).toBe(example.count);
+      for (const card of downloaded) {
+        expect(card.frontText).not.toBe("");
+        expect(card.backText).not.toBe("");
+      }
+      for (const collection of ["deck", "card"] as const) {
+        expect(
+          (await listDocuments(collection)).filter(({ fields }) => fields.uid?.stringValue === fixture.user().uid)
+        ).toEqual([]);
+      }
+    });
+  }
+});
+
 test.describe("import-sample", () => {
   type SampleCard = (typeof sampleCards)[number];
 
@@ -17,7 +75,7 @@ test.describe("import-sample", () => {
 
   const byKey = (left: SampleCard, right: SampleCard) => left.uniqueKey.localeCompare(right.uniqueKey);
 
-  const expectedCards = [...sampleCards].sort(byKey);
+  const expectedCards = () => [...sampleCards].sort(byKey);
 
   const documentsForUid = async (collection: "deck" | "card", uid: string) =>
     (await listDocuments(collection)).filter((document) => document.fields.uid?.stringValue === uid);
@@ -33,6 +91,7 @@ test.describe("import-sample", () => {
   const confirmSample = (page: Page) =>
     page.getByRole("button", { name: `Add ${sampleCards.length} cards`, exact: true }).click();
 
+  // @case DECK-IMPORT-10 deck-import 6 batch normal empty
   test("DECK-IMPORT-10 A fresh anonymous session keeps the imported Sample deck local", async ({ fixture, page }) => {
     await test.step("Given: A fresh browser without an authenticated account", async () => {
       await fixture.apply(page, { auth: false });
@@ -61,7 +120,7 @@ test.describe("import-sample", () => {
         (await downloadDeckCards(page, sampleName)).sort((a, b) =>
           String(a.uniqueKey).localeCompare(String(b.uniqueKey))
         )
-      ).toEqual(expectedCards);
+      ).toEqual(expectedCards());
       expect(await documentsForUid("deck", uid)).toEqual([]);
       expect(await documentsForUid("card", uid)).toEqual([]);
     });
@@ -80,6 +139,7 @@ test.describe("import-sample", () => {
     });
   });
 
+  // @case DECK-IMPORT-08 deck-import 4 batch normal empty
   test("DECK-IMPORT-08 A local Sample deck preserves every card and can be studied after reload", async ({
     fixture,
     page,
@@ -124,7 +184,7 @@ test.describe("import-sample", () => {
         (await downloadDeckCards(page, sampleName)).sort((a, b) =>
           String(a.uniqueKey).localeCompare(String(b.uniqueKey))
         )
-      ).toEqual(expectedCards);
+      ).toEqual(expectedCards());
       expect(await documentsForUid("deck", uid)).toEqual([]);
       expect(await documentsForUid("card", uid)).toEqual([]);
     });
@@ -140,6 +200,7 @@ test.describe("import-sample", () => {
     });
   });
 
+  // @case DECK-IMPORT-09 deck-import 5 batch normal empty
   test("DECK-IMPORT-09 A linked account syncs every Sample deck card without duplicates", async ({ fixture, page }) => {
     const { uid } = await test.step("Given: A linked account ready to import the Sample deck", async () => {
       const { uid } = fixture.user();
@@ -150,8 +211,9 @@ test.describe("import-sample", () => {
       await previewSample(page);
       await confirmSample(page);
     });
-    await test.step("Then: The imported deck appears with success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: The linked import finishes on the Decks page with success feedback", async () => {
+      // The route changes only after all card writes and their subscription results have arrived.
+      await page.waitForURL("/");
       await expect(page.getByRole("status").filter({ hasText: `Imported ${sampleCards.length} cards.` })).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true })).toBeVisible();
@@ -179,7 +241,7 @@ test.describe("import-sample", () => {
         tags: fields.tags?.arrayValue?.values?.map((tag) => String(tag.stringValue)) ?? [],
         uniqueKey: fields.uniqueKey?.stringValue ?? "",
       }));
-      expect(contents.sort(byKey)).toEqual(expectedCards);
+      expect(contents.sort(byKey)).toEqual(expectedCards());
       await expect(page.getByRole("article")).toHaveCount(sampleCards.length);
     });
   });
@@ -212,6 +274,7 @@ test.describe("import", () => {
       `"front ${namespace} two","back ${namespace} two","","${namespace}-key-2"`,
     ]);
 
+  // @case DECK-IMPORT-03 deck-import 1 batch normal empty
   test("DECK-IMPORT-03 A remote CSV import survives reload", async ({ fixture, page, namespace }) => {
     const { uid, csvNamespace, file } =
       await test.step("Given: A linked account with a valid CSV ready to import", async () => {
@@ -257,6 +320,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-04 deck-import 2 batch normal empty
   test("DECK-IMPORT-04 A local-only CSV import survives reload and can be studied", async ({
     fixture,
     page,
@@ -315,6 +379,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-07 deck-import 3 batch normal sample-bootstrap
   test("DECK-IMPORT-07 Sample Deck is initialized once", async ({ fixture, page }) => {
     const { sampleDeckId, initialSample } =
       await test.step("Given: Sample Deck initialization is enabled with its initial cards loaded", async () => {
@@ -342,6 +407,7 @@ test.describe("import", () => {
     });
   });
 
+  // @case DECK-IMPORT-05 deck-import 8 batch error empty
   test("DECK-IMPORT-05 A rejected queued import rolls back without automatic replay", async ({
     browserErrors,
     fixture,

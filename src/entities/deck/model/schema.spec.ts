@@ -20,7 +20,6 @@ describe("Deck operation schemas [DECK-MANAGEMENT-01 DECK-MANAGEMENT-05]", () =>
           id: "deck",
           name: "Deck",
 
-          isPublic: false,
           category: "",
           convertToBr: false,
         },

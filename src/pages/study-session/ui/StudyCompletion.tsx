@@ -1,17 +1,35 @@
+import cx from "classnames";
 import { useEffect, useRef, type FC } from "react";
+import { AiOutlineCheck } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
+import type { StudyRating } from "@/entities/study-answer";
 import { Button } from "@/shared/ui/button";
+
+const ratingLabels = [
+  ["again", "studySession.actionLabels.RateAgain"],
+  ["hard", "studySession.actionLabels.RateHard"],
+  ["good", "studySession.actionLabels.RateGood"],
+  ["easy", "studySession.actionLabels.RateEasy"],
+] as const;
 
 export interface StudyCompletionProps {
   cardCount: number;
+  /** Cards per rating in this session, or undefined while the saved answers are unknown. */
+  ratings: Record<StudyRating, number> | undefined;
   /** Review counts with the schedule on, eligible Cards with it off, or nothing left to study. */
   next: { status: "review"; due: number; new: number } | { status: "study" } | { status: "done" };
   onClickBack: () => void;
   onClickStudyNext: () => void;
 }
 
-export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, next, onClickBack, onClickStudyNext }) => {
+export const StudyCompletion: FC<StudyCompletionProps> = ({
+  cardCount,
+  ratings,
+  next,
+  onClickBack,
+  onClickStudyNext,
+}) => {
   const { t } = useTranslation();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -25,15 +43,53 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({ cardCount, next, onC
       aria-labelledby="study-completion-title"
       className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-6 text-center text-ink shadow-surface"
     >
-      <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">
+      <span
+        className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-accent-secondary/10 text-accent-secondary"
+        aria-hidden="true"
+      >
+        <AiOutlineCheck className="text-2xl" />
+      </span>
+      <p className="text-caption font-bold uppercase tracking-wider text-accent-secondary">
         {t("studySession.completion.eyebrow")}
       </p>
-      <h1 ref={titleRef} id="study-completion-title" tabIndex={-1} className="mt-1 text-display font-bold">
+      <h1
+        ref={titleRef}
+        id="study-completion-title"
+        tabIndex={-1}
+        className="mx-auto mt-3 w-fit rounded-control px-2 text-balance text-display font-bold"
+      >
         {t("studySession.completion.title")}
       </h1>
       <p className="mt-3 text-body text-ink-muted">{t("studySession.completion.summary", { count: cardCount })}</p>
+      {/* The tiles keep their place while the counts load, so the buttons below never move under a tap. */}
+      <ul
+        aria-label={t("studySession.completion.ratings")}
+        className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(3rem,1fr))] gap-2"
+      >
+        {ratingLabels.map(([rating, label]) => (
+          <li
+            key={rating}
+            className={cx(
+              "min-w-0 rounded-control border px-1 py-2",
+              rating === "again" && ratings?.again
+                ? "border-danger/30 bg-danger/5 text-danger"
+                : "border-border bg-surface-muted/60 text-ink"
+            )}
+          >
+            <p className="text-title font-bold">
+              {ratings?.[rating] ?? (
+                <>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">{t("studySession.completion.ratingUnknown")}</span>
+                </>
+              )}
+            </p>
+            <p className="break-words text-caption">{t(label)}</p>
+          </li>
+        ))}
+      </ul>
       {/* Stays mounted so screen readers announce counts that change while the screen is open. */}
-      <p role="status" className="mt-1 text-body text-ink-muted">
+      <p role="status" className="mt-2 text-body text-ink-muted">
         {next.status === "review" ? t("studySession.completion.remaining", { due: next.due, new: next.new }) : null}
         {next.status === "done" ? t("studySession.completion.nothingLeft") : null}
       </p>

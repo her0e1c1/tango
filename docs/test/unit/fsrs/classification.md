@@ -1,23 +1,21 @@
-# FSRS 復習期限判定 単体テスト仕様書
+# FSRS Classification Unit テスト仕様書
 
 ## 目的
 
-同じ基準時刻に対して、未評価・復習対象・未来の復習予定を一貫して区別できることを確認する。学習開始画面の表示、出題順、枚数制限、期限到来を検知するタイマーは対象外とする。
-
-共通前提は [AGENTS.md](./AGENTS.md) を参照する。
+Check how new cards and exact review boundaries affect eligibility. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-FSRS-CLASSIFICATION-01 | read | 正常系 | [明示的な未評価状態を新規として扱う](#unit-fsrs-classification-01) |
-| UNIT-FSRS-CLASSIFICATION-02 | read | 正常系 | [期限と基準時刻の境界で復習対象を判定する](#unit-fsrs-classification-02) |
-| UNIT-FSRS-CLASSIFICATION-03 | read | 異常系 | [不正な状態を新規や復習予定に読み替えない](#unit-fsrs-classification-03) |
-| UNIT-FSRS-CLASSIFICATION-04 | read | 異常系 | [不正な基準時刻では復習状態を判定しない](#unit-fsrs-classification-04) |
+| UNIT-FSRS-CLASSIFICATION-01 | read | 正常系 | [Classifies explicit absence as new](#unit-fsrs-classification-01) |
+| UNIT-FSRS-CLASSIFICATION-02 | read | 正常系 | [Become due at the exact review deadline](#unit-fsrs-classification-02) |
+| UNIT-FSRS-CLASSIFICATION-03 | read | 異常系 | [Reject missing or malformed learning states](#unit-fsrs-classification-03) |
+| UNIT-FSRS-CLASSIFICATION-04 | read | 異常系 | [Reject invalid reference times for new and reviewed cards](#unit-fsrs-classification-04) |
 
 <a id="unit-fsrs-classification-01"></a>
 
-### UNIT-FSRS-CLASSIFICATION-01 明示的な未評価状態を新規として扱う
+### UNIT-FSRS-CLASSIFICATION-01 Classifies explicit absence as new
 
 カテゴリ: `read`
 
@@ -25,20 +23,19 @@
 
 Given:
 
-- FSRS 状態が明示的な `null` で、基準時刻が `t0` である。
+- A card has an explicit null learning state.
 
 When:
 
-- この Card の復習状態を判定する。
+- Classify the card.
 
 Then:
 
-- 結果は `new` になる。
-- 存在しない復習期限や難易度を補って返さない。
+- It is new.
 
 <a id="unit-fsrs-classification-02"></a>
 
-### UNIT-FSRS-CLASSIFICATION-02 期限と基準時刻の境界で復習対象を判定する
+### UNIT-FSRS-CLASSIFICATION-02 Become due at the exact review deadline
 
 カテゴリ: `read`
 
@@ -46,29 +43,25 @@ Then:
 
 Given:
 
-- 有効な評価済み状態があり、期限は `t0 + 10日` である。
-- `learning`・`review`・`relearning` の各段階について、次の基準時刻を独立した入力例とする。
+- The card has a learning, review or relearning deadline.
 
-| 基準時刻 | 期待する判定 |
+| Reference time | Result |
 | --- | --- |
-| 期限の `1ミリ秒前` | future |
-| 期限と同時刻 | due |
-| 期限の `1ミリ秒後` | due |
+| 1 ms before due | future |
+| Due time | due |
+| 1 ms after due | due |
 
 When:
 
-- 指定した基準時刻で復習状態を一度判定する。
+- Compare the reference time to its due time.
 
 Then:
 
-- 判定は表の結果になり、期限と一致する時刻を復習対象に含める。
-- 結果には元の期限をそのまま返す。
-- 学習段階によって期限の比較条件は変わらず、日付単位への丸めを行わない。
-- 判定によって入力状態を更新しない。
+- Eligibility changes exactly at the deadline.
 
 <a id="unit-fsrs-classification-03"></a>
 
-### UNIT-FSRS-CLASSIFICATION-03 不正な状態を新規や復習予定に読み替えない
+### UNIT-FSRS-CLASSIFICATION-03 Reject missing or malformed learning states
 
 カテゴリ: `read`
 
@@ -76,21 +69,19 @@ Then:
 
 Given:
 
-- 基準時刻は `t0` とする。
-- `undefined`、必要な値を持たない空オブジェクト、有効な評価済み状態の期限だけを `NaN` にした値を、それぞれ独立した不正入力例とする。
+- The state is undefined, an empty object, or a reviewed card with a NaN deadline.
 
 When:
 
-- 不正な入力の復習状態を判定する。
+- Classify the card.
 
 Then:
 
-- 入力を拒否し、`new`・`due`・`future` のいずれの正常な判定結果も返さない。
-- 値の欠落や不正期限を、明示的な未評価状態 `null` と同一視しない。
+- The state is rejected.
 
 <a id="unit-fsrs-classification-04"></a>
 
-### UNIT-FSRS-CLASSIFICATION-04 不正な基準時刻では復習状態を判定しない
+### UNIT-FSRS-CLASSIFICATION-04 Reject invalid reference times for new and reviewed cards
 
 カテゴリ: `read`
 
@@ -98,15 +89,12 @@ Then:
 
 Given:
 
-- FSRS 状態は未評価の `null`、または有効な評価済み状態である。
-- 基準時刻は `-1`、`NaN`、`t0 + 0.5` のいずれかであり、有効な非負整数の Unix ミリ秒ではない。状態と時刻の各組み合わせを独立した入力例とする。
+- A new or reviewed Card is checked with a negative, NaN, or fractional reference time.
 
 When:
 
-- 指定した基準時刻で復習状態を判定する。
+- Classify the Card at each invalid reference time.
 
 Then:
 
-- 基準時刻を拒否し、`new`・`due`・`future` のいずれの正常な判定結果も返さない。
-- 未評価か評価済みかによって、不正な時刻を受け付ける条件を変えない。
-- 入力した学習状態は変更されない。
+- Reject that time without changing the original learning state.

@@ -1,30 +1,23 @@
-# Study History Firestore 結合テスト仕様書
+# Study History Firestore Integration テスト仕様書
 
 ## 目的
 
-StudySession の開始・完了履歴と回答履歴を、期間・Deck・所有者の条件に従って取得できることを確認する。
-サーバーから取得した結果と端末内の結果を区別し、日別集計や UI の表示形式は対象にしない。
-
-関連 E2E: [STUDY-SESSION-09](../../e2e/study-session.md#study-session-09)、[STUDY-SESSION-12](../../e2e/study-session.md#study-session-12)
-
-共通の実行・検証前提は [AGENTS.md](./AGENTS.md#共通前提) を参照する。
-
-購読中と再開後の変更反映は [同期](./incremental-sync.md) で確認する。
+Check bounded history queries, live updates, period and deck filters and offline results. [STUDY-SESSION-09](../../e2e/study-session.md#study-session-09) [STUDY-SESSION-12](../../e2e/study-session.md#study-session-12) [AGENTS](./AGENTS.md#共通前提) [incremental-sync](./incremental-sync.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-STUDY-HISTORY-01 | batch | 正常系 / 異常系 | [期間と Deck による履歴取得を cache と権限境界を含めて確認できる](#firestore-study-history-01) |
-| FIRESTORE-STUDY-HISTORY-02 | read | 正常系 / 異常系 | [回答履歴の期間・順序・上限・cacheを確認する](#firestore-study-history-02) |
-| FIRESTORE-STUDY-HISTORY-03 | read | 異常系 | [回答履歴の入力境界を検証する](#firestore-study-history-03) |
-| FIRESTORE-STUDY-HISTORY-04 | batch | 正常系 | [回答の追加と同期状態を購読で受け取り解除後は更新しない](#firestore-study-history-04) |
-| FIRESTORE-STUDY-HISTORY-05 | read | 正常系 | [回答履歴の条件と表示上限を保ちながら追加回答を反映する](#firestore-study-history-05) |
-| FIRESTORE-STUDY-HISTORY-06 | read | 正常系 | [回答履歴の購読開始時の追加を取り込む](#firestore-study-history-06) |
+| FIRESTORE-STUDY-HISTORY-01 | batch | 正常系 / 異常系 | [Reads period and Deck filters online and from cache](#firestore-study-history-01) |
+| FIRESTORE-STUDY-HISTORY-02 | read | 正常系 / 異常系 | [Reads bounded answers in stable order with source metadata](#firestore-study-history-02) |
+| FIRESTORE-STUDY-HISTORY-03 | read | 異常系 | [Rejects invalid bounds and foreign owners before subscribing](#firestore-study-history-03) |
+| FIRESTORE-STUDY-HISTORY-04 | batch | 正常系 | [Streams local writes, acknowledgements and remote changes until stopped](#firestore-study-history-04) |
+| FIRESTORE-STUDY-HISTORY-05 | read | 正常系 | [Maintains bounded live answer history independently for each Deck and period](#firestore-study-history-05) |
+| FIRESTORE-STUDY-HISTORY-06 | read | 正常系 | [Delivers answers arriving during initial history subscription without loss or duplication](#firestore-study-history-06) |
 
 <a id="firestore-study-history-01"></a>
 
-### FIRESTORE-STUDY-HISTORY-01 期間と Deck による履歴取得を cache と権限境界を含めて確認できる
+### FIRESTORE-STUDY-HISTORY-01 Reads period and Deck filters online and from cache
 
 カテゴリ: `batch`
 
@@ -32,43 +25,59 @@ StudySession の開始・完了履歴と回答履歴を、期間・Deck・所有
 
 Given:
 
-- 本人の UID に次の学習 session が保存されている。取得期間は `[start, start + 1)` とし、時刻の単位は Unix ミリ秒とする。
-- 各 session は異なる識別子を持ち、cardCount は `1` である。
+- Each one-card session has a unique ID. The requested period is [start, start + 1) in Unix milliseconds.
 
-| Deck | 件数 | startedAt | endedAt | endReason |
+| Deck | Count | startedAt | endedAt | endReason |
 | --- | --- | --- | --- | --- |
-| 対象 | 130 | start | null | null |
-| 別 Deck | 1 | start | start | completed |
-| 対象 | 1 | start - 1 | start | completed |
-| 対象 | 1 | start - 1 | start | abandoned |
-| 対象 | 1 | start + 1 | start + 1 | completed |
-
-- オンライン取得、対象 Deck の履歴を取得済みのオフライン取得、別 UID の StudySession 購読エラーの履歴への通知を、独立した条件として確認する。
+| Selected | 130 | start | null | null |
+| Other | 1 | start | start | completed |
+| Selected | 1 | start - 1 | start | completed |
+| Selected | 1 | start - 1 | start | abandoned |
+| Selected | 1 | start + 1 | start + 1 | completed |
 
 When:
 
-- 対象 UID の StudySession 購読を明示的に開始し、対象の通信状態・UID・Deck 条件で Store の履歴購読を開始する。開始履歴と完了履歴はそれぞれ指定して取得する。
+- Subscribe to the requested owner, period, Deck, and metric.
 
 Then:
 
-- 本人のオンライン取得では、サーバーと同期した結果が次の表に一致する。
+- Wait for the requested cache/server snapshot or propagate its error.
 
-| 指標 | Deck 条件 | 期待結果 |
+When:
+
+- Read starts and completions across both decks, then for the selected deck alone.
+
+Then:
+
+- Starts use the start time and completions use the end time. Abandoned sessions do not count as completed.
+
+| Metric | Deck | Expected server records |
 | --- | --- | --- |
-| started | 指定なし | 131件 |
-| completed | 指定なし | 対象 Deck と別 Deck の各1件 |
-| started | 対象 Deck | `{ deckId, occurredAt: start }` が130件 |
-| completed | 対象 Deck | `{ deckId, occurredAt: start }` が1件 |
+| Started | All | 131 |
+| Completed | All | One from each deck |
+| Started | Selected | 130 active sessions started at start |
+| Completed | Selected | One session started at start - 1 and completed at start |
 
-- started は開始日時、completed は完了日時を期間判定に使い、abandoned を完了に数えない。終了境界 `start + 1` は含めない。
-- 各 record の sessionId は文字列、cardCount は `1` である。対象 Deck の started record は startedAt `start`・endedAt `null`・endReason `null`、completed record は startedAt `start - 1`・endedAt `start`・endReason `completed` を持つ。
-- 本人のオフライン取得では、対象 Deck の開始履歴130件・完了履歴1件を cache の結果として返し、サーバーと同期済みの結果として扱わない。
-- 別 UID の StudySession 購読エラーの履歴への通知では、公開されたエラー通知に `permission-denied` が届く。
-- 130件という入力例を確認し、無制限の件数保証や負荷試験とは扱わない。
+When:
+
+- Disconnect the synchronized client.
+- Read starts and completions for the selected deck offline.
+
+Then:
+
+- The cache supplies 130 starts and one completion.
+
+When:
+
+- Replace the owner's subscriptions with subscriptions for another UID.
+
+Then:
+
+- The rejected history subscription reports permission-denied.
 
 <a id="firestore-study-history-02"></a>
 
-### FIRESTORE-STUDY-HISTORY-02 回答履歴の期間・順序・上限・cacheを確認する
+### FIRESTORE-STUDY-HISTORY-02 Reads bounded answers in stable order with source metadata
 
 カテゴリ: `read`
 
@@ -76,33 +85,79 @@ Then:
 
 Given:
 
-- 本人の回答が保存されている。対象期間の開始時刻に、対象 Deck の again / hard / good / easy の4回答と別 Deck の1回答がある。
-- 対象 Deck には、期間開始前・終了境界の回答が各1件と、不正な rating を持つ期間内の回答が1件ある。
-- 同時刻の回答は異なる document ID を持つ。不正 rating は保存データを読む Adapter の検証対象とする。
-- 独立した取得期間として、対象 Deck に `2040-01-01T00:00:00.500Z` の正常な回答が1件ある。
-- 次の取得条件をそれぞれ独立して確認する。
+- The requested period has several answers including ties.
 
-| 取得条件 | 前提 |
+| Source | Conditions |
 | --- | --- |
-| 本人のオンライン取得 | Deck 指定あり・なし、上限2件・10件をそれぞれ指定する |
-| ログイン済みのオフライン取得 | 対象範囲の履歴を端末内で参照できる |
-| 匿名の取得 | 匿名利用者自身の履歴を端末内で参照できる |
-| cache にない範囲の取得 | 通信がなく、指定した範囲の履歴が端末内にない |
+| Server | All decks or one, limits of 2 and 10 |
+| Signed-in offline | History cached for the requested dates |
+| Anonymous | Personal history cached |
+| Uncached dates | Offline, no local records |
 
 When:
 
-- 公開された回答履歴の購読操作へ、対象の期間・Deck・上限を指定する。
+- Read answer history from the prepared server fixtures.
 
 Then:
 
-- answeredAt 降順、同時刻は document ID 降順で返す。半開区間外を除き、上限10件では Deck 指定ありで正常4件・指定なしで正常5件を返す。
-- 独立した取得期間の回答は、保存された document ID・Deck・session・rating を保持し、answeredAt を Unix ミリ秒 `2208988800500` として返す。
-- 不正回答を正常な回答へ補完せず、invalidCount で知らせる。上限2件では truncated、全件取得では非 truncated となる。
-- オンラインの結果は server、オフラインと匿名の結果は cache と区別される。cache にない範囲は cache の0件となり、サーバー上にも履歴がないとは断定しない。
+- The server returns d, c, b and a in order, one invalid record, no pending writes and no truncation.
+
+When:
+
+- Query without a Deck constraint inside the following assertion.
+
+Then:
+
+- Include all five valid answers in the requested period.
+
+When:
+
+- Query with a limit of two documents.
+
+Then:
+
+- Report truncation and the invalid document while returning only the valid answer.
+
+When:
+
+- Query the independent millisecond-precision period.
+
+Then:
+
+- Preserve the answer's identifiers, rating and exact millisecond time.
+
+When:
+
+- Read the bounded history for each source.
+- Read answer history from cache while offline.
+
+Then:
+
+- Return the same records as the server read with a cache source.
+
+Given:
+
+- The same cached history is available to the application's anonymous-account path.
+
+When:
+
+- Read through that path inside the following assertion.
+
+Then:
+
+- Return the cached records without changing their source.
+
+When:
+
+- Read a period absent from cache inside the following assertion.
+
+Then:
+
+- Return an empty, non-truncated cache result.
 
 <a id="firestore-study-history-03"></a>
 
-### FIRESTORE-STUDY-HISTORY-03 回答履歴の入力境界を検証する
+### FIRESTORE-STUDY-HISTORY-03 Rejects invalid bounds and foreign owners before subscribing
 
 カテゴリ: `read`
 
@@ -110,28 +165,26 @@ Then:
 
 Given:
 
-- 現在の認証済み利用者は UID `uid` である。
-- ほかの条件は有効とし、次のいずれか一つだけが不正な取得条件を独立した入力例とする。
+- The requested scope has an invalid filter or owner.
 
-| 不正にする条件 | 入力例 |
+| Invalid filter | Examples |
 | --- | --- |
-| 所有者 | 空 UID、現在の利用者と異なる UID |
-| Deck | 空の Deck ID |
-| 期間 | 開始が終了より後、開始と終了が同じ、非有限の時刻 |
-| 取得上限 | 0、小数、1001件 |
+| Owner | Empty or different UID |
+| Deck | Empty ID |
+| Period | Reversed, equal or non-finite bounds |
+| Limit | 0, fractional or 1001 |
 
 When:
 
-- 公開された回答履歴の購読操作へ、対象の不正条件を指定する。
+- Start the history subscription.
 
 Then:
 
-- 入力を拒否し、正常な取得結果として返さない。
-- この拒否は Adapter の入力検証であり、Rules の認可成功・失敗を保証するものではない。
+- Invalid requests are rejected before delivery.
 
 <a id="firestore-study-history-04"></a>
 
-### FIRESTORE-STUDY-HISTORY-04 回答の追加と同期状態を購読で受け取り解除後は更新しない
+### FIRESTORE-STUDY-HISTORY-04 Streams local writes, acknowledgements and remote changes until stopped
 
 カテゴリ: `batch`
 
@@ -139,25 +192,46 @@ Then:
 
 Given:
 
-- 本人の対象 Deck と期間に回答はなく、上限10件で購読している。
-- 同じ本人 UID の別クライアントからも回答を保存できる。
+- Two clients share a single deck and a one-millisecond history range.
+- Subscribe to the initially empty answer-history scope.
+- Confirm the receiving subscription has synchronized with the empty server result.
 
 When:
 
-- オフラインで公開された回答保存操作を使って good の回答を1件保存し、再接続する。
-- 別クライアントから同じ範囲に easy の回答を追加する。
-- 購読を解除してから、別クライアントから同じ範囲に again の回答を追加する。
+- Disconnect the receiving client.
+- Save a new answer while offline.
 
 Then:
 
-- 最初は server の0件が届き、オフラインの保存は cache の1件かつ未同期として届く。
-- 再接続後は同じ1件が server かつ同期済みとなる。回答内容が同じでも同期状態の変化を通知する。
-- 購読し直さず、別クライアントの追加を含む2件が表示される。
-- 解除後に受信側の独立した監視が server の again を確認した時点でも、解除済みの購読には通知が増えず good と easy の2件の結果が残る。
+- The cache shows a pending Good answer.
+
+When:
+
+- Reconnect and wait for the write to commit.
+
+Then:
+
+- The server confirms the Good answer with no pending writes.
+
+When:
+
+- Add an Easy answer from the second client.
+
+Then:
+
+- The server reports both answers including the new Easy rating.
+
+When:
+
+- Unsubscribe and save an Again answer on the second client.
+
+Then:
+
+- An independent listener sees the new answer, while the stopped listener keeps its two results and receives no errors.
 
 <a id="firestore-study-history-05"></a>
 
-### FIRESTORE-STUDY-HISTORY-05 回答履歴の条件と表示上限を保ちながら追加回答を反映する
+### FIRESTORE-STUDY-HISTORY-05 Maintains bounded live answer history independently for each Deck and period
 
 カテゴリ: `read`
 
@@ -165,19 +239,36 @@ Then:
 
 Given:
 
-- 本人の回答履歴を期間・Deck・要求件数を変えて購読する。要求上限は2件または1000件とする。
+- Two independent clients have access to the same account.
+- Independent history limits are 2 and 1000 records. Save one answer and synchronize the selected-Deck, all-Deck, and past-period history scopes.
 
 When:
 
-- 購読中に要求件数より多い回答と、更新時刻は新しいが回答日時は古い回答を追加する。購読を続けてさらに過去日時の回答と最新日時の回答を順に追加する。
+- Add limit + 3 same-time answers, one backdated answer at 1000 milliseconds, and an answer for another Deck at 5000 milliseconds.
 
 Then:
 
-- 回答日時・ID の降順を保ち、最大要求件数まで表示して超過を通知する。別期間・Deck の値を混ぜず、過去日時の回答も対象スコープへ取り込む。上限到達後の連続追加でも並び順と超過判定を保ち、古い回答は表示へ戻らない。
+- Each scope keeps its newest matching records and reports whether older matches were truncated.
+
+When:
+
+- Add another answer in the earlier period.
+
+Then:
+
+- The earlier-period update leaves the current bounded history unchanged.
+
+When:
+
+- Add the newest answer in the current period.
+
+Then:
+
+- Each scope keeps its newest matching records and reports whether older matches were truncated.
 
 <a id="firestore-study-history-06"></a>
 
-### FIRESTORE-STUDY-HISTORY-06 回答履歴の購読開始時の追加を取り込む
+### FIRESTORE-STUDY-HISTORY-06 Delivers answers arriving during initial history subscription without loss or duplication
 
 カテゴリ: `read`
 
@@ -185,12 +276,13 @@ Then:
 
 Given:
 
-- 本人の対象期間には回答がない場合と既存回答がある場合をそれぞれ用意する。
+- Two independent clients have access to the same account.
+- Independent history subscriptions start with no saved answers or one initial answer at 3000 milliseconds. Both receive another answer at 2000 milliseconds during subscription.
 
 When:
 
-- 初回の履歴取得中に別クライアントから新しい回答を追加する。
+- Start the listener with or without existing answers.
 
 Then:
 
-- 購読結果が更新され、追加回答を欠落・重複なく返す。サーバー同期後は server かつ未送信なしとなる。
+- No incoming answer is lost or duplicated.

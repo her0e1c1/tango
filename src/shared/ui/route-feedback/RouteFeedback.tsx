@@ -4,7 +4,9 @@
  * and interaction rules.
  */
 
+import cx from "classnames";
 import type * as React from "react";
+import { FiAlertCircle, FiCompass, FiLoader } from "react-icons/fi";
 
 import { Button, type ButtonVariant } from "../button";
 import { Layout } from "../layout";
@@ -43,6 +45,7 @@ const ActionButton = ({ action, defaultVariant }: { action: RouteFeedbackAction;
  */
 export const RouteFeedback: React.FC<RouteFeedbackProps> = (props) => {
   const tone = props.tone ?? "loading";
+  const Icon = { loading: FiLoader, error: FiAlertCircle, "not-found": FiCompass }[tone];
   const role = tone === "error" ? "alert" : "status";
   const FeedbackLayout = props.layout ?? Layout;
 
@@ -51,8 +54,20 @@ export const RouteFeedback: React.FC<RouteFeedbackProps> = (props) => {
       <section
         role={role}
         aria-live={tone === "error" ? "assertive" : "polite"}
-        className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface p-4 text-center text-ink shadow-surface md:p-6"
+        className="mx-auto w-full max-w-reading rounded-surface border border-border bg-surface px-4 py-6 text-center text-ink shadow-surface md:p-10"
       >
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-surface-muted"
+        >
+          <Icon
+            size={28}
+            className={cx(
+              tone === "error" ? "text-danger" : "text-accent-primary",
+              tone === "loading" && "motion-safe:animate-spin"
+            )}
+          />
+        </span>
         <h1 className="text-title font-bold">{props.title}</h1>
         {props.description ? <p className="mt-2 text-body text-ink-muted">{props.description}</p> : null}
         {props.primaryAction || props.secondaryAction ? (

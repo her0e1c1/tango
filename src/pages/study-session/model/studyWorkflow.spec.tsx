@@ -267,7 +267,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => result.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
   });
 
   it("suppresses delayed swipe feedback after leaving the Page", async () => {
@@ -339,7 +339,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       });
       // Then: Verify the expected result in the assertions below.
       expect(result.current.pageState.swipePending).toBe(false);
-      expect(result.current.pageState.completion).toEqual(saved ? { cardCount: 2 } : undefined);
+      expect(result.current.pageState.completion?.cardCount).toBe(saved ? 2 : undefined);
       expect(result.current.query.status).toBe("invalid");
       expect(mocks.navigate).not.toHaveBeenCalled();
       // When: Exercise `act` with the prepared inputs.
@@ -348,7 +348,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
         await actAsync(async () => result.current.swipeRight());
       }
       // Then: Verify the expected result in the assertions below.
-      expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+      expect(result.current.pageState.completion?.cardCount).toBe(2);
     }
   );
 
@@ -550,7 +550,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // Then: Verify the expected result in the assertions below.
     expect(mocks.persistOperation).toHaveBeenCalledOnce();
     expect(getStudySession(deckId)).toBeUndefined();
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
   });
 
   it("shows a restored final Card instead of completion after a cloud rejection", async () => {
@@ -562,7 +562,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => result.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => restoreStudySession(previous));
     // Then: Verify the expected result in the assertions below.
@@ -571,7 +571,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => result.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
   });
 
   it("allows an explicit retry after Firestore rolls back a failed final Card save", async () => {
@@ -596,7 +596,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => result.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
   });
 
   it("reads the current Cards and action mapping when a previously bound callback is used", async () => {
@@ -649,7 +649,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => nextResult.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(nextResult.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(nextResult.current.pageState.completion?.cardCount).toBe(2);
   });
 
   it.each(["same Deck", "other Deck", "other UID"])(
@@ -663,7 +663,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       act(firstResult.current.openHelp);
       act(firstResult.current.toggleAutoPlay);
       // Then: Verify the expected result in the assertions below.
-      expect(firstResult.current.pageState.completion).toEqual({ cardCount: 2 });
+      expect(firstResult.current.pageState.completion?.cardCount).toBe(2);
       const nextDeckId = destination === "other Deck" ? "deck-2" : deckId;
       if (destination === "other UID") mocks.uid = "user-2";
       // When: Exercise `act` with the prepared inputs.
@@ -704,7 +704,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => result.current.swipeRight());
     // Then: Verify the expected result in the assertions below.
-    expect(result.current.pageState.completion).toEqual({ cardCount: 2 });
+    expect(result.current.pageState.completion?.cardCount).toBe(2);
     mocks.uid = "user-2";
     mocks.preferences = createPreferences({ defaultAutoPlay: true });
     presentations.length = 0;

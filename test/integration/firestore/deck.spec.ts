@@ -48,8 +48,9 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     updatedAt: 0,
   });
 
+  // @case FIRESTORE-DECK-01 deck 1 write normal
   it("[FIRESTORE-DECK-01] should create a deck and check if exists", async () => {
-    // Given: Prepare `d` and any shared test state below.
+    // Given: A new deck has a name, owner and obsolete fields.
     const d = {
       id: uuid(),
       name: "new deck name",
@@ -58,13 +59,14 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
       currentIndex: 1,
       cardOrderIds: ["card-1"],
     } satisfies RemoteDeckCreateInput & { currentIndex: number; cardOrderIds: string[]; tags: string[] };
-    // When: Exercise `createDeck` with the prepared inputs.
+    // When: Create the deck.
     await createDeck("uid", d);
     const data = (await getDoc(doc(db, "deck", d.id))).data();
-    // Then: Verify the expected result in the assertions below.
+    // Then: The deck exists with valid timestamps, isPublic: false for earlier app versions, and without obsolete fields.
     expect(data).toEqual({
       ...toFirestoreDeck(newDeck),
       id: d.id,
+      isPublic: false,
       createdAt: expect.any(Number),
       updatedAt: expect.any(Timestamp),
     });
@@ -75,8 +77,9 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     expect((await getDoc(doc(db, "deck", d.id))).exists()).toBe(true);
   });
 
+  // @case FIRESTORE-DECK-02 deck 2 write normal
   it("[FIRESTORE-DECK-02] should update a deck", async () => {
-    // Given: Prepare `d`, `created`, `n` and any shared test state below.
+    // Given: An owned deck already exists.
     const d = createRemoteDeckInput({ id: uuid(), name: newDeck.name });
     await createDeck("uid", d);
     const created = (await getDoc(doc(db, "deck", d.id))).data();
@@ -88,10 +91,10 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
       currentIndex: 1,
       cardOrderIds: ["card-1"],
     };
-    // When: Exercise `editDeck` with the prepared inputs.
+    // When: Edit its name and category.
     await editDeck("uid", n);
     const data = (await getDoc(doc(db, "deck", d.id))).data();
-    // Then: Verify the expected result in the assertions below.
+    // Then: The changed fields are saved under the original identity.
     expect(data).toEqual({ ...created, name: "updated", updatedAt: expect.any(Timestamp) });
     expect(data?.createdAt).toBe(created.createdAt);
     expect(data).not.toHaveProperty("tags");
@@ -100,11 +103,13 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     expect(data).not.toHaveProperty("cardOrderIds");
   });
 
+  // @case FIRESTORE-DECK-03 deck 3 write normal
+  // @title Preserve either legacy line-break setting and both filters through partial Deck edits
   it.each([false, true])(
     "[FIRESTORE-DECK-03] preserves legacy convertToBr=%s through partial edits and subscriptions",
     { concurrent: false },
     async (convertToBr) => {
-      // Given: Prepare `deck`, `reference`, `before` and any shared test state below.
+      // Given: Independent Deck inputs set convertToBr false or true, category language, study tags [study] with All matching, and browsing tags [browse] with Any matching.
       clearRemoteDecks();
       const deck = createRemoteDeckInput({
         id: uuid(),
@@ -121,13 +126,13 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
       // When: Subscribe to the saved Deck before applying the partial edit.
       const unsubscribe = subscribeDecks("uid", (error) => errors.push(error));
       try {
-        // Then: Receive the saved settings, including this row's legacy convertToBr value.
+        // Then: The subscription receives the saved false or true convertToBr value, original category, and independent study and browsing filters.
         await vi.waitFor(() => {
           expect(getDecks().find((value) => value.id === deck.id)).toMatchObject(deck);
         });
-        // When: Exercise `editDeck` with the prepared inputs.
+        // When: Partially edit the subscribed Deck name to updated and category to math, omitting convertToBr and both filters.
         await editDeck("uid", { id: deck.id, name: "updated", category: "math" });
-        // Then: Verify the expected result in the assertions below.
+        // Then: The subscription reflects the new values while preserving the creation time, legacy flag and both filters.
         expect((await getDocFromServer(reference)).data()).toEqual({
           ...before,
           name: "updated",
@@ -149,8 +154,10 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     }
   );
 
+  // @case FIRESTORE-DECK-04 deck 4 batch normal
+  // @related [FIRESTORE-INCREMENTAL-SYNC-02](./incremental-sync.md#firestore-incremental-sync-02)
   it("[FIRESTORE-DECK-04] tombstones the parent without rewriting child documents", async () => {
-    // Given: Prepare `d`, `cards`, `otherDeck` and any shared test state below.
+    // Given: Two active child cards belong to the target deck and another deck also has a card.
     const d = createRemoteDeckInput({ id: uuid(), name: newDeck.name });
     const cards = [
       createCard({ id: uuid(), deckId: d.id, uid: "uid" }),
@@ -168,10 +175,10 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
       ...[...cards, otherCard].map((card) => doc(db, "card", card.id)),
     ];
     const before = await Promise.all(references.map(async (reference) => (await getDoc(reference)).data()));
-    // When: Exercise `deleteDeck` with the prepared inputs.
+    // When: Delete the target deck.
     await deleteDeck("uid", d.id);
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only the parent receives a deletion time and all child and unrelated documents keep their contents.
     expect(await Promise.all(references.map(async (reference) => (await getDoc(reference)).data()))).toEqual(before);
     expect((await getDoc(doc(db, "deck", d.id))).data()?.deletedAt).toEqual(expect.any(Number));
     await Promise.all(
@@ -179,25 +186,20 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     );
   });
 
+  // @case FIRESTORE-DECK-05 deck 5 batch normal
   it("[FIRESTORE-DECK-05] tombstones an empty Deck", async () => {
-    // Given: Prepare `deck`, `reference`, `before` and any shared test state below.
+    // Given: An existing deck has no cards.
     const deck = createRemoteDeckInput({ id: uuid() });
     await createDeck("uid", deck);
     const reference = doc(db, "deck", deck.id);
     const before = (await getDoc(reference)).data();
 
-    // When: Exercise `deleteDeck` with the prepared inputs.
+    // When: Delete the deck.
     await deleteDeck("uid", deck.id);
 
     const deleted = await getDoc(reference);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The parent document remains with a deletion time.
     expect(deleted.exists()).toBe(true);
     expect(deleted.data()).toEqual({ ...before, deletedAt: expect.any(Number), updatedAt: expect.any(Timestamp) });
   });
-
-  // Child tombstoning is not implemented by the current parent-only deletion operation.
-  // Given: This specification case is pending implementation.
-  // When: The TODO placeholder executes no test operation.
-  // Then: No assertions are claimed for this pending case.
-  it.todo("[FIRESTORE-DECK-06] leaves the Deck and all child Cards unchanged when the delete batch is rejected");
 });

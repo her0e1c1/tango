@@ -1,4 +1,12 @@
-export { useCards, useCard, useCardsByDeckId, useHasCards, useInvalidCardIds, useSnapshotTime } from "./model/hooks";
+export {
+  useCards,
+  useCard,
+  useCardsByDeckId,
+  useHasCards,
+  useInvalidCardIds,
+  useInvalidCardCount,
+  useSnapshotTime,
+} from "./model/hooks";
 export { subscribeCards, createCard, deleteCard, editCard, waitForCardContent } from "./api/firestore";
 export { cardContentInputSchema } from "./model/schema";
 export { clearRemoteCards, findCardById, getCards } from "./model/store";
@@ -13,6 +21,7 @@ export type {
 export {
   filterCardsByDeckId,
   filterCardsByTags,
+  getCardContentChanges,
   getCardContentValidationErrors,
   mustFindCardById,
 } from "./model/rules";

@@ -6,9 +6,13 @@ import { showToast } from "@/shared/ui/toast";
 
 import { deckCreatePageStore as store } from "../store";
 
-export async function submitDeckCreation(
-  values: DeckFormFields
-): Promise<{ deckId: DeckId; name: string; mutationId: symbol } | undefined> {
+export interface SubmittedDeck {
+  deckId: DeckId;
+  name: string;
+  mutationId: symbol;
+}
+
+export async function submitDeckCreation(values: DeckFormFields): Promise<SubmittedDeck | undefined> {
   if (store.getState().mutationId !== undefined) return;
   // Lock synchronously so submissions cannot outrun the form's next render.
   const mutationId = Symbol();

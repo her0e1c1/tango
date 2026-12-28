@@ -1,20 +1,20 @@
-# Firestore の同期 テスト仕様書
+# Incremental Sync Firestore Integration テスト仕様書
 
 ## 目的
 
-購読中と再開後の変更が欠落・重複なく表示へ反映されることを確認する。[共通前提](./AGENTS.md#共通前提) に従う。オフライン復元は [Persistence](../../e2e/persistence.md)、不正データと rollback は [Snapshot](./snapshot.md)、日時と回答履歴は各 Entity の仕様で扱う。取得量や独自 cursor の利用を契約にしない。
+Check that successive updates and resumed subscriptions retain every unaffected document. [AGENTS](./AGENTS.md#共通前提) [persistence](../../e2e/persistence.md) [snapshot](./snapshot.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-INCREMENTAL-SYNC-01 | read | 正常系 | [連続する差分で変更のないデータと同時刻の更新を保持する](#firestore-incremental-sync-01) |
-| FIRESTORE-INCREMENTAL-SYNC-02 | batch | 正常系 | [購読中の論理削除を反映する](#firestore-incremental-sync-02) |
-| FIRESTORE-INCREMENTAL-SYNC-03 | read | 正常系 | [購読再開後に停止中の変更を反映する](#firestore-incremental-sync-03) |
+| FIRESTORE-INCREMENTAL-SYNC-01 | read | 正常系 | [Merges consecutive snapshots without losing unchanged or same-timestamp documents](#firestore-incremental-sync-01) |
+| FIRESTORE-INCREMENTAL-SYNC-02 | batch | 正常系 | [Hides remotely deleted Cards or their parent Deck while preserving unrelated Cards](#firestore-incremental-sync-02) |
+| FIRESTORE-INCREMENTAL-SYNC-03 | read | 正常系 | [Receives stopped changes when subscribing again](#firestore-incremental-sync-03) |
 
 <a id="firestore-incremental-sync-01"></a>
 
-### FIRESTORE-INCREMENTAL-SYNC-01 連続する差分で変更のないデータと同時刻の更新を保持する
+### FIRESTORE-INCREMENTAL-SYNC-01 Merges consecutive snapshots without losing unchanged or same-timestamp documents
 
 カテゴリ: `read`
 
@@ -22,19 +22,28 @@
 
 Given:
 
-- 本人の Deck・Card を空の状態から購読する。複数の document を同一 batch で作成し、取得済みとする。
+- Two independent clients have access to the same account.
+- Start with empty subscriptions, then load Decks and Cards created in one remote batch.
 
 When:
 
-- 購読を継続したまま別クライアントで異なる Card を順番に編集し、それぞれの確定を待つ。
+- Remotely edit Card A after receiving the same-timestamp batch.
 
 Then:
 
-- 空の初回取得は完了し、追加・編集を反映する。後続の差分を取り込んでも、それ以前に確定した変更を保持する。同一更新時刻の全 document と変更していない document を欠落・重複なく保持する。
+- Card A receives its first edit.
+
+When:
+
+- Remotely edit Card B in the next snapshot.
+
+Then:
+
+- Both Card identities and A's preceding edit survive B's update.
 
 <a id="firestore-incremental-sync-02"></a>
 
-### FIRESTORE-INCREMENTAL-SYNC-02 購読中の論理削除を反映する
+### FIRESTORE-INCREMENTAL-SYNC-02 Hides remotely deleted Cards or their parent Deck while preserving unrelated Cards
 
 カテゴリ: `batch`
 
@@ -42,19 +51,20 @@ Then:
 
 Given:
 
-- 本人の Deck と複数の Card を取得済みとし、購読を継続している。
+- Two independent clients have access to the same account.
+- Save two Decks with one Card each and receive both Cards before deleting either row's target.
 
 When:
 
-- 別クライアントで Card または親 Deck を論理削除する。
+- Delete a card or its parent on another client.
 
 Then:
 
-- 削除対象は表示から消える。他のデータは残り、サーバーの tombstone は保持される。
+- Deleted content disappears while unrelated data remains.
 
 <a id="firestore-incremental-sync-03"></a>
 
-### FIRESTORE-INCREMENTAL-SYNC-03 購読再開後に停止中の変更を反映する
+### FIRESTORE-INCREMENTAL-SYNC-03 Receives stopped changes when subscribing again
 
 カテゴリ: `read`
 
@@ -62,12 +72,13 @@ Then:
 
 Given:
 
-- 本人の Deck と Card A・B・変更対象外の Card を取得済みである。
+- Two independent clients have access to the same account.
+- Receive Cards A, B and unchanged before stopping their subscription.
 
 When:
 
-- 購読を停止する。別クライアントで A を編集し、B を論理削除し、C を追加してから購読を再開する。
+- Stop, edit A, tombstone B and add C remotely, then subscribe again.
 
 Then:
 
-- A の編集と C の追加が表示され、B は表示されない。変更対象外の Card は残る。欠落・重複なくサーバーの現在の状態に一致する。
+- Current cards are delivered without duplicates or lost edits.

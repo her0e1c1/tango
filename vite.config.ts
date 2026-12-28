@@ -30,7 +30,8 @@ export default defineConfig({
   },
   build: {
     outDir: "build",
-
+    // Every supported browser loads modulepreload links natively.
+    modulePreload: { polyfill: false },
   },
   server: {
     allowedHosts: ["app.test"],

@@ -1,30 +1,24 @@
-# Card Store 単体テスト仕様書
+# Card Store Unit テスト仕様書
 
 ## 目的
 
-取得済みカードの変更と消去が参照結果に反映され、参照可能なデックに属する同じ所有者のカードだけを取得できることを確認する。購読通知前後の一覧の変化と、購読エラー時に維持される内容も確認する。Firestore document の検証、実際の保存・通信、購読の停止は扱わない。
-
-関連仕様: [PLAYWRIGHT-CARD-LIST-42](../../integration/playwright/card-list.md#playwright-card-list-42)、[ACCOUNT-04](../../e2e/account.md#account-04)
-
-共通の検証前提は [AGENTS.md](./AGENTS.md) を参照する。
-
-購読中と再開後の状態反映は [同期](../../integration/firestore/incremental-sync.md) と [Persistence](../../e2e/persistence.md) で確認する。
+Check card visibility by owner and deck and the effects of subscription notifications. [PLAYWRIGHT-CARD-LIST-42](../../integration/playwright/card-list.md#playwright-card-list-42) [ACCOUNT-04](../../e2e/account.md#account-04) [AGENTS](./AGENTS.md) [incremental-sync](../../integration/firestore/incremental-sync.md) [persistence](../../e2e/persistence.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| UNIT-STORE-CARD-01 | state-change | 正常系 | [最新の取得結果だけをカード一覧として提供する](#unit-store-card-01) |
-| UNIT-STORE-CARD-02 | scope-reset | 正常系 | [カードのクリア後は以前のカードを参照できない](#unit-store-card-02) |
-| UNIT-STORE-CARD-03 | visibility | 正常系 | [所属デックと所有者が一致するカードだけを提供する](#unit-store-card-03) |
-| UNIT-STORE-CARD-04 | state-change | 正常系 | [作成したカードは購読通知を受けて一覧に加わる](#unit-store-card-04) |
-| UNIT-STORE-CARD-05 | state-change | 異常系 | [購読エラーでも取得済みのカード一覧を維持する](#unit-store-card-05) |
-| UNIT-STORE-CARD-06 | state-change | 正常系 | [編集したカードは購読通知を受けて内容が変わる](#unit-store-card-06) |
-| UNIT-STORE-CARD-07 | state-change | 正常系 | [削除したカードは購読通知を受けて一覧から外れる](#unit-store-card-07) |
+| UNIT-STORE-CARD-01 | state-change | 正常系 | [Receives the latest Card list after starting a fresh subscription](#unit-store-card-01) |
+| UNIT-STORE-CARD-02 | scope-reset | 正常系 | [Clears populated and empty received Card lists](#unit-store-card-02) |
+| UNIT-STORE-CARD-03 | visibility | 正常系 | [Updates Card references when the available Deck or owner changes](#unit-store-card-03) |
+| UNIT-STORE-CARD-04 | state-change | 正常系 | [Waits for creation notification and preserves another Card](#unit-store-card-04) |
+| UNIT-STORE-CARD-05 | state-change | 異常系 | [Preserves received Cards after a subscription failure](#unit-store-card-05) |
+| UNIT-STORE-CARD-06 | state-change | 正常系 | [Replaces edited Card content only after its notification](#unit-store-card-06) |
+| UNIT-STORE-CARD-07 | state-change | 正常系 | [Removes a deleted Card after its tombstone notification](#unit-store-card-07) |
 
 <a id="unit-store-card-01"></a>
 
-### UNIT-STORE-CARD-01 [TODO] 最新の取得結果だけをカード一覧として提供する
+### UNIT-STORE-CARD-01 Receives the latest Card list after starting a fresh subscription
 
 カテゴリ: `state-change`
 
@@ -32,25 +26,25 @@
 
 Given:
 
-入力カードの所属デックと所有者は参照可能なデックと一致している。各行を独立して検証する。
+- The model contains the previous Card list and has a visible owning Deck.
 
-| 変更前のカード | 新しい取得結果 |
+| Prior cards | New result |
 | --- | --- |
-| なし | A、B |
-| A（表面が旧内容）、B | A（表面が新内容）、C |
-| A、B | なし |
+| None | A, B |
+| A with old front, B | A with new front, C |
+| A, B | None |
 
 When:
 
-本人のカードの購読を開始した後、外部データソースから表の新しい取得結果が通知される。
+- Start the owner's subscription and receive its initial complete result.
 
 Then:
 
-公開 query で参照できるカードの ID と内容は新しい取得結果に一致する。以前だけ存在した B や A の旧内容は残らず、空の結果を受け取った場合は以前のカードを参照できない。
+- Only the newly received Cards and their current contents are available.
 
 <a id="unit-store-card-02"></a>
 
-### UNIT-STORE-CARD-02 [TODO] カードのクリア後は以前のカードを参照できない
+### UNIT-STORE-CARD-02 Clears populated and empty received Card lists
 
 カテゴリ: `scope-reset`
 
@@ -58,19 +52,19 @@ Then:
 
 Given:
 
-参照可能なデックに属するカード A、B を保持している場合と、カードを保持していない場合を用意する。
+- A subscription has received Cards belonging to the visible Deck.
 
 When:
 
-カードモデルのクリア操作を行う。
+- Clear the Card model twice.
 
 Then:
 
-どちらの場合もカード一覧は空となり、以前のカードを参照できない。既に空であっても操作は失敗しない。
+- Neither the list nor individual lookups expose a previous Card.
 
 <a id="unit-store-card-03"></a>
 
-### UNIT-STORE-CARD-03 所属デックと所有者が一致するカードだけを提供する
+### UNIT-STORE-CARD-03 Updates Card references when the available Deck or owner changes
 
 カテゴリ: `visibility`
 
@@ -78,25 +72,48 @@ Then:
 
 Given:
 
-カード A はデック X・利用者 a、カード B はデック X・利用者 b、カード C はデック Y・利用者 a に属する。カードを保持したまま、参照可能デックを次の各条件にする。
+- The initial Card and Deck lists are empty.
+- Available decks and card owners can change.
+- The visible deck is owned by a, owned by b or absent.
 
-| 参照可能なデック | 取得できるカード |
+| Available deck | Visible card |
 | --- | --- |
-| デック X・利用者 a | A のみ |
-| デック X・利用者 b | B のみ |
-| なし | なし |
+| X by a | A |
+| X by b | B |
+| None | None |
 
 When:
 
-現在のカード一覧を取得する。
+- Change the available deck or owner.
 
 Then:
 
-結果は表に一致する。デック ID だけが一致する別所有者のカードや、参照できるデックのないカードは含まれない。
+- Only cards belonging to a visible deck and the same owner are accessible.
+
+Given:
+
+- The initial Card and Deck lists are empty.
+- Only a foreign-owner Card exists in the visible Deck.
+
+When:
+
+- A matching-owner value is acquired.
+
+Then:
+
+- The availability hint becomes true.
+
+When:
+
+- The Deck becomes unavailable while the Card stays cached.
+
+Then:
+
+- Hidden Cards do not count as available.
 
 <a id="unit-store-card-04"></a>
 
-### UNIT-STORE-CARD-04 [TODO] 作成したカードは購読通知を受けて一覧に加わる
+### UNIT-STORE-CARD-04 Waits for creation notification and preserves another Card
 
 カテゴリ: `state-change`
 
@@ -104,19 +121,27 @@ Then:
 
 Given:
 
-本人のカードの購読を開始し、外部データソースからの通知でB だけを取得済みである。A は存在せず、B の表面・裏面の本文とタグは標準値から変更済みである。対象のカードはすべて本人の参照可能なデックに属する。
+- Only B has been received, with customized question, answer, and tags.
 
 When:
 
-A を作成する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから作成した A と既存の B を含む取得結果が通知される。
+- Create A before receiving its subscription notification.
 
 Then:
 
-通知前の公開 query の結果は B だけのままである。通知後は A と B がそれぞれ1件ずつ含まれ、A の内容は通知された値に一致する。すべての時点で、公開 query から取得できる B の ID と表面・裏面の本文とタグは変わらない。
+- Only B remains visible with its original contents.
+
+When:
+
+- Receive created A and unchanged B.
+
+Then:
+
+- Both Cards appear exactly once with the notified contents.
 
 <a id="unit-store-card-05"></a>
 
-### UNIT-STORE-CARD-05 [TODO] 購読エラーでも取得済みのカード一覧を維持する
+### UNIT-STORE-CARD-05 Preserves received Cards after a subscription failure
 
 カテゴリ: `state-change`
 
@@ -124,19 +149,19 @@ Then:
 
 Given:
 
-本人のカードの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の表面・裏面の本文とタグは異なる変更済みの値である。対象のカードはすべて本人の参照可能なデックに属する。
+- A and B have distinct customized content and tags.
 
 When:
 
-新しい取得結果の通知を受ける前に、外部データソースから購読エラーが通知される。
+- The external subscription reports an error before another result arrives.
 
 Then:
 
-公開 query の結果は直前に取得した A と B の ID と表面・裏面の本文とタグを保持し、空の一覧へ置き換わらない。利用側には購読の失敗が通知され、正常な取得完了としては扱われない。
+- Both Cards remain available and the failure is reported without completion.
 
 <a id="unit-store-card-06"></a>
 
-### UNIT-STORE-CARD-06 [TODO] 編集したカードは購読通知を受けて内容が変わる
+### UNIT-STORE-CARD-06 Replaces edited Card content only after its notification
 
 カテゴリ: `state-change`
 
@@ -144,19 +169,27 @@ Then:
 
 Given:
 
-本人のカードの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の表面・裏面の本文とタグは異なる変更済みの値である。対象のカードはすべて本人の参照可能なデックに属する。
+- A and B have been received with distinct non-default content and tags.
 
 When:
 
-A の表面・裏面の本文とタグを変更する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから変更後の A と既存の B を含む取得結果が通知される。
+- Edit A before receiving the updated data source result.
 
 Then:
 
-通知前の公開 query の結果は変更前の A と B のままである。通知後は A の表面・裏面の本文とタグが通知された値に変わり、同じ ID の古い内容や重複した A は残らない。すべての時点で、公開 query から取得できる B の ID と表面・裏面の本文とタグは変わらない。
+- The previous contents of A and B remain visible.
+
+When:
+
+- Receive edited A and unchanged B.
+
+Then:
+
+- A appears once with edited content and B retains all original values.
 
 <a id="unit-store-card-07"></a>
 
-### UNIT-STORE-CARD-07 [TODO] 削除したカードは購読通知を受けて一覧から外れる
+### UNIT-STORE-CARD-07 Removes a deleted Card after its tombstone notification
 
 カテゴリ: `state-change`
 
@@ -164,12 +197,20 @@ Then:
 
 Given:
 
-本人のカードの購読を開始し、外部データソースからの通知でA と B を取得済みである。両者の表面・裏面の本文とタグは異なる変更済みの値である。対象のカードはすべて本人の参照可能なデックに属する。
+- A and B have distinct content and both belong to the visible Deck.
 
 When:
 
-A を削除する。変更後の取得結果がまだ通知されていない間の一覧を参照し、その後、外部データソースから A が削除済みで B は変更されていない取得結果が通知される。
+- Delete A before its subscription result is delivered.
 
 Then:
 
-通知前の公開 query の結果には A と B が残る。通知後は B だけとなり、A は参照できない。すべての時点で、公開 query から取得できる B の ID と表面・裏面の本文とタグは変わらない。
+- Both previous Cards remain available until that result arrives.
+
+When:
+
+- Receive A's deletion and unchanged B.
+
+Then:
+
+- Only B remains and A cannot be individually retrieved.

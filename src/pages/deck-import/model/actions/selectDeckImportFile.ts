@@ -1,8 +1,9 @@
 import { generateId } from "@/shared/lib/generateId";
 import { ImportFailure } from "../../lib/importFailure";
-import { getAuthUid } from "@/entities/auth";
+import { authSessionStore, getAuthUid } from "@/entities/auth";
 import { parseCsv, type DeckImportRow } from "../../lib/cardCsv";
 import { deckImportStore } from "../store";
+import { resetDeckImportForAccount } from "./resetDeckImportForAccount";
 import type { PreparedDeckImport } from "./executePreparedDeckImport";
 
 function prepareDeckImport(name: string, rows: DeckImportRow[], uid: string): PreparedDeckImport {
@@ -21,10 +22,18 @@ export async function selectDeckImportFile(file: File, deckName = file.name.repl
   const uid = getAuthUid();
   if (deckImportStore.getState().status !== "idle") return;
 
-  // Keep the selection locked until the read finishes, even if the Page unmounts.
-  deckImportStore.setState({ status: "validating", source: { kind: "empty" } });
+  const source = { kind: "empty" } as const;
+  deckImportStore.setState({ status: "validating", ownerUid: uid, source });
+  // Observe every confirmed account change, including changes while the Page is unmounted or React batches renders.
+  const stopAuth = authSessionStore.subscribe((session) => {
+    if (session.status === "authenticated" && session.uid !== uid) {
+      if (deckImportStore.getState().source === source) resetDeckImportForAccount(session.uid);
+      stopAuth();
+    }
+  });
   try {
     const bytes = await file.arrayBuffer();
+    if (deckImportStore.getState().source !== source) return;
     let text: string;
     try {
       text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -32,9 +41,10 @@ export async function selectDeckImportFile(file: File, deckName = file.name.repl
       throw new ImportFailure("encoding");
     }
     const analysis = await parseCsv(text);
+    if (deckImportStore.getState().source !== source) return;
     // A read may outlive the session that selected it; never prepare it for a different account.
     if (getAuthUid() !== uid) {
-      deckImportStore.setState({ status: "idle", source: { kind: "empty" } });
+      resetDeckImportForAccount(getAuthUid());
       return;
     }
     const preparedImport =
@@ -46,10 +56,13 @@ export async function selectDeckImportFile(file: File, deckName = file.name.repl
       source: { kind: "selected", preview: { fileName: file.name, analysis }, preparedImport },
     });
   } catch (error: unknown) {
+    if (deckImportStore.getState().source !== source) return;
     if (getAuthUid() !== uid) {
-      deckImportStore.setState({ status: "idle", source: { kind: "empty" } });
+      resetDeckImportForAccount(getAuthUid());
       return;
     }
     deckImportStore.setState({ status: "idle", source: { kind: "error", error } });
+  } finally {
+    stopAuth();
   }
 }

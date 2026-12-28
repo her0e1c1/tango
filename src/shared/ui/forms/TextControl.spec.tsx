@@ -176,7 +176,17 @@ describe("shared text controls", () => {
     [
       "select",
       "combobox",
-      () => render(<Select empty required defaultValue="" options={[{ label: "Primary", value: "primary" }]} />),
+      () =>
+        render(
+          <Select
+            required
+            defaultValue=""
+            options={[
+              { label: "", value: "" },
+              { label: "Primary", value: "primary" },
+            ]}
+          />
+        ),
     ],
     ["textarea", "textbox", () => render(<Textarea required />)],
   ])("reports native invalid state for the %s", (_name, role, renderControl) => {

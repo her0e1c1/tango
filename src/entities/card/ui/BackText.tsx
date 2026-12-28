@@ -4,6 +4,7 @@
  * access stays outside the view.
  */
 
+import cx from "classnames";
 import type * as React from "react";
 import { Code, MathContent, Style } from "@/shared/ui/content";
 
@@ -12,6 +13,8 @@ export interface BackTextProps {
   category?: string;
   code?: boolean;
   dark?: boolean;
+  /** Shows plain text at the front's size. Code and math keep their own sizes. */
+  large?: boolean;
   onClick?: () => void;
 }
 
@@ -32,7 +35,15 @@ export const BackText: React.FC<BackTextProps> = (props) => (
       ) : props.code ? (
         <Code text={props.text} category={props.category ?? ""} dark={props.dark ?? false} />
       ) : (
-        <pre className="whitespace-pre-wrap break-words font-sans text-body">{props.text}</pre>
+        <pre
+          className={cx(
+            "whitespace-pre-wrap break-words font-sans",
+            // The title's own line height is too tight for an answer of several lines.
+            props.large ? "text-title leading-[var(--calm-leading-body)]" : "text-body"
+          )}
+        >
+          {props.text}
+        </pre>
       )}
       <div className="h-[calc(var(--spacing-section-gap)+env(safe-area-inset-bottom))]" />
     </div>

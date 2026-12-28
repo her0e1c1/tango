@@ -2,15 +2,7 @@
 
 import cx from "classnames";
 import * as React from "react";
-import {
-  AiOutlineBarChart,
-  AiFillMoon,
-  AiFillSetting,
-  AiOutlineSun,
-  AiOutlineUpload,
-  AiOutlineUser,
-  AiOutlineMenu,
-} from "react-icons/ai";
+import { FiBarChart2, FiMenu, FiMoon, FiSettings, FiSun, FiUpload, FiUser } from "react-icons/fi";
 
 import { ActionsMenu } from "../actions-menu";
 import { Logo } from "../logo";
@@ -48,7 +40,7 @@ const defaultLabels: HeaderLabels = {
 };
 
 const buttonClassName =
-  "inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink transition-colors duration-fast ease-calm hover:bg-surface-muted";
+  "inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-accent-primary";
 
 export const Header: React.FC<HeaderProps> = (props) => {
   const labels = { ...defaultLabels, ...props.labels };
@@ -57,25 +49,25 @@ export const Header: React.FC<HeaderProps> = (props) => {
     {
       key: "import",
       label: labels.importDecks,
-      icon: <AiOutlineUpload aria-hidden="true" size={24} />,
+      icon: <FiUpload aria-hidden="true" size={20} />,
       onSelect: () => props.onClickImport?.(),
     },
     {
       key: "account",
       label: labels.openAccount,
-      icon: <AiOutlineUser aria-hidden="true" size={24} />,
+      icon: <FiUser aria-hidden="true" size={20} />,
       onSelect: () => props.onClickAccount?.(),
     },
     {
       key: "settings",
       label: labels.openSettings,
-      icon: <AiFillSetting aria-hidden="true" size={24} />,
+      icon: <FiSettings aria-hidden="true" size={20} />,
       onSelect: () => props.onClickSettings?.(),
     },
     {
       key: "appearance",
       label: props.dark ? labels.switchToLightMode : labels.switchToDarkMode,
-      icon: props.dark ? <AiOutlineSun aria-hidden="true" size={24} /> : <AiFillMoon aria-hidden="true" size={24} />,
+      icon: props.dark ? <FiSun aria-hidden="true" size={20} /> : <FiMoon aria-hidden="true" size={20} />,
       onSelect: () => props.onClickDarkMode?.(!props.dark),
     },
   ];
@@ -83,50 +75,54 @@ export const Header: React.FC<HeaderProps> = (props) => {
   return (
     <header
       className={cx(
-        "flex w-full items-center gap-1 border-b border-border bg-surface-elevated pb-2 text-ink sm:gap-3",
-        "pl-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-left))]",
-        "pr-[calc(var(--spacing-shell-gutter)+env(safe-area-inset-right))]",
+        "w-full border-b border-border bg-surface-elevated pb-2 text-ink",
+        "pl-[env(safe-area-inset-left)]",
+        "pr-[env(safe-area-inset-right)]",
         "pt-[calc(0.5rem+env(safe-area-inset-top))]",
         props.fixed && ["fixed", "inset-x-0", "top-0", "z-50"]
       )}
     >
-      <Logo
-        className="flex min-h-touch min-w-0 flex-1 items-center rounded-control px-2"
-        {...(props.onClickLogo !== undefined ? { onClick: props.onClickLogo } : {})}
-      />
-      <button
-        type="button"
-        className={buttonClassName}
-        aria-label={labels.studyHistory}
-        onClick={props.onClickStudyHistory}
-      >
-        <AiOutlineBarChart aria-hidden="true" size={24} />
-      </button>
-      <div className="hidden items-center gap-3 sm:flex">
-        {items.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            className={buttonClassName}
-            aria-label={item.label}
-            onClick={item.onSelect}
-          >
-            {item.icon}
-          </button>
-        ))}
-      </div>
-      <div className="sm:hidden">
-        <ActionsMenu
-          mobileSheet
-          groupLabel={labels.menu}
-          triggerLabel={labels.menu}
-          triggerContent={<AiOutlineMenu aria-hidden="true" size={24} />}
-          menuLabel={labels.menu}
-          open={menuOpen}
-          onToggle={() => setMenuOpen((open) => !open)}
-          onClose={() => setMenuOpen(false)}
-          items={items}
+      <div className="mx-auto flex w-full max-w-content items-center gap-1 px-shell-gutter">
+        <Logo
+          className="mr-auto min-h-touch min-w-0 rounded-control"
+          {...(props.onClickLogo !== undefined ? { onClick: props.onClickLogo } : {})}
         />
+        <button
+          type="button"
+          className={buttonClassName}
+          aria-label={labels.studyHistory}
+          title={labels.studyHistory}
+          onClick={props.onClickStudyHistory}
+        >
+          <FiBarChart2 aria-hidden="true" size={20} />
+        </button>
+        <div className="hidden items-center gap-1 sm:flex">
+          {items.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={cx(buttonClassName, item.key === "appearance" && "ml-2 bg-surface-muted")}
+              title={item.label}
+              aria-label={item.label}
+              onClick={item.onSelect}
+            >
+              {item.icon}
+            </button>
+          ))}
+        </div>
+        <div className="sm:hidden">
+          <ActionsMenu
+            mobileSheet
+            groupLabel={labels.menu}
+            triggerLabel={labels.menu}
+            triggerContent={<FiMenu aria-hidden="true" size={20} />}
+            menuLabel={labels.menu}
+            open={menuOpen}
+            onToggle={() => setMenuOpen((open) => !open)}
+            onClose={() => setMenuOpen(false)}
+            items={items}
+          />
+        </div>
       </div>
     </header>
   );

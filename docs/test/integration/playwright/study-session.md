@@ -1,94 +1,97 @@
-# 学習画面 Playwright 結合テスト仕様書
+# Study Session Playwright Integration テスト仕様書
 
 ## 目的
 
-学習画面を入口とした Playwright テストで、セッション内の表示、回答・スキップ・再生・位置変更・完了とヘルプを確認する。操作部品が公開された境界へ渡す要求も独立した契約として確認する。検証境界と実行前提は [AGENTS.md](./AGENTS.md) に従う。
+Check reading and grading cards, control visibility, shortcuts and progress while saving. [AGENTS](./AGENTS.md)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| PLAYWRIGHT-STUDY-CONTROLS-01 | interaction | 正常系 | [再生を開始して一時停止表示にする](#playwright-study-controls-01) |
-| PLAYWRIGHT-STUDY-CONTROLS-02 | interaction | 正常系 | [Card を評価せずスキップする](#playwright-study-controls-02) |
-| PLAYWRIGHT-STUDY-CONTROLS-03 | interaction | 正常系 | [Enter で再生を開始する](#playwright-study-controls-03) |
-| PLAYWRIGHT-STUDY-CONTROLS-04 | interaction | 正常系 | [スライダーで表示位置を変える](#playwright-study-controls-04) |
-| PLAYWRIGHT-STUDY-CONTROLS-05 | interaction | 正常系 | [無効な方向操作を Tab 移動から除く](#playwright-study-controls-05) |
-| PLAYWRIGHT-STUDY-CONTROLS-06 | interaction | 正常系 | [Enter で有効な方向操作を実行する](#playwright-study-controls-06) |
-| PLAYWRIGHT-STUDY-CONTROLS-07 | interaction | 正常系 | [学習ヘルプをモーダルとして開く](#playwright-study-controls-07) |
-| PLAYWRIGHT-STUDY-CONTROLS-08 | interaction | 正常系 | [ヘルプ内にフォーカスを保ち Escape で戻る](#playwright-study-controls-08) |
-| PLAYWRIGHT-STUDY-CONTROLS-09 | interaction | 正常系 | [ヘルプ表示中は背景の通知を操作させない](#playwright-study-controls-09) |
-| PLAYWRIGHT-STUDY-CONTROLS-10 | interaction | 正常系 | [ヘルプを閉じて通知の操作を戻す](#playwright-study-controls-10) |
-| PLAYWRIGHT-STUDY-SESSION-01 | interaction | 正常系 | [解答を確認して評価すると次へ進む](#playwright-study-session-01) |
-| PLAYWRIGHT-STUDY-SESSION-02 | interaction | 正常系 | [最後の Card を終えると完了を表示する](#playwright-study-session-02) |
-| PLAYWRIGHT-STUDY-SESSION-03 | interaction | 異常系 | [回答処理の失敗を成功と扱わない](#playwright-study-session-03) |
-| PLAYWRIGHT-STUDY-SESSION-04 | interaction | 正常系 | [方向ボタンの名前が言語と現在の操作に追従する](#playwright-study-session-04) |
-| PLAYWRIGHT-STUDY-SESSION-05 | interaction | 正常系 | [主ボタンの上ドラッグで一つ先の表面へ進む](#playwright-study-session-05) |
-| PLAYWRIGHT-STUDY-SESSION-06 | interaction | 正常系 | [主ボタン以外のドラッグでは進まない](#playwright-study-session-06) |
-| PLAYWRIGHT-STUDY-SESSION-07 | interaction | 正常系 | [Help の説明を割り当てとボタン表示に合わせる](#playwright-study-session-07) |
-| PLAYWRIGHT-STUDY-SESSION-08 | interaction | 正常系 | [閲覧モードで本文を読む操作を学習操作から分離する](#playwright-study-session-08) |
-| PLAYWRIGHT-STUDY-SESSION-09 | interaction | 正常系 | [Space と b の長押しでは一度だけ切り替える](#playwright-study-session-09) |
-| PLAYWRIGHT-STUDY-SESSION-10 | interaction | 正常系 | [Help 内の入力と通知変化で背景を操作しない](#playwright-study-session-10) |
-| PLAYWRIGHT-STUDY-SESSION-11 | interaction | 正常系 | [閲覧モードのピンチ拡大では学習が進まない](#playwright-study-session-11) |
-| PLAYWRIGHT-STUDY-SESSION-12 | interaction | 正常系 | [Help ボタンの表示を切り替える](#playwright-study-session-12) |
-| PLAYWRIGHT-STUDY-SESSION-13 | interaction | 正常系 | [閲覧モードを終了する入力で Card を裏返さない](#playwright-study-session-13) |
-| PLAYWRIGHT-STUDY-SESSION-14 | interaction | 正常系 | [閲覧モードでも評価と自動再生の移動を利用する](#playwright-study-session-14) |
-| PLAYWRIGHT-STUDY-SESSION-15 | interaction | 正常系 | [閲覧モードとボタン表示を閲覧画面と共有する](#playwright-study-session-15) |
-| PLAYWRIGHT-STUDY-SESSION-16 | interaction | 正常系 | [短い横向き画面でも本文と各操作へ到達する](#playwright-study-session-16) |
-| PLAYWRIGHT-STUDY-SESSION-17 | interaction | 正常系 | [方向ボタンの名前と Help を現在の操作に一致させる](#playwright-study-session-17) |
-| PLAYWRIGHT-STUDY-SESSION-18 | interaction | 正常系 | [方向キーを押し続けても次の Card を評価しない](#playwright-study-session-18) |
-| PLAYWRIGHT-STUDY-SESSION-19 | interaction | 正常系 | [修飾付き入力を学習ショートカットと扱わない](#playwright-study-session-19) |
-| PLAYWRIGHT-STUDY-SESSION-20 | interaction | 正常系 | [Card・表裏・モードの変更でスクロールを戻す](#playwright-study-session-20) |
-| PLAYWRIGHT-STUDY-SESSION-21 | interaction | 正常系 | [裏面の表示・文字選択・タップを区別する](#playwright-study-session-21) |
-| PLAYWRIGHT-STUDY-SESSION-22 | interaction | 正常系 | [狭い裏面でも操作領域上から本文を読める](#playwright-study-session-22) |
-| PLAYWRIGHT-STUDY-SESSION-23 | interaction | 正常系 | [裏面の左右領域で割り当てた操作だけを実行する](#playwright-study-session-23) |
-| PLAYWRIGHT-STUDY-SESSION-24 | interaction | 正常系 | [スライダーの後方入力で前の Card へ戻らない](#playwright-study-session-24) |
-| PLAYWRIGHT-STUDY-SESSION-25 | interaction | 正常系 | [入力手段と方向の評価を一致させる](#playwright-study-session-25) |
-| PLAYWRIGHT-STUDY-SESSION-26 | interaction | 正常系 | [評価以外の操作で回答と記憶状態を変えない](#playwright-study-session-26) |
-| PLAYWRIGHT-STUDY-SESSION-27 | interaction | 正常系 | [保存結果の待機中は競合操作を受け付けない](#playwright-study-session-27) |
-| PLAYWRIGHT-STUDY-SESSION-28 | interaction | 正常系 | [古い学習の結果で現在の画面を変更しない](#playwright-study-session-28) |
-| PLAYWRIGHT-STUDY-SESSION-29 | interaction | 正常系 | [明示的な学習中止の成功で一覧へ戻る](#playwright-study-session-29) |
-| PLAYWRIGHT-STUDY-SESSION-30 | interaction | 異常系 | [一部の保存失敗を通知して後続の評価を続ける](#playwright-study-session-30) |
-| PLAYWRIGHT-STUDY-SESSION-31 | interaction | 異常系 | [匿名の操作受付後に届く診断で後続操作を妨げない](#playwright-study-session-31) |
-| PLAYWRIGHT-STUDY-SESSION-32 | interaction | 異常系 | [同期失敗と復元位置を受け取るとその Card を表示する](#playwright-study-session-32) |
-| PLAYWRIGHT-STUDY-SESSION-33 | interaction | 正常系 | [完了時は回答数によらず対象枚数を表示する](#playwright-study-session-33) |
-| PLAYWRIGHT-STUDY-SESSION-34 | interaction | 正常系 | [学習 URL の読み込み中と後から届く学習を表示する](#playwright-study-session-34) |
-| PLAYWRIGHT-STUDY-SESSION-35 | interaction | 正常系 | [間隔0では自動送りを止めて手動学習を続ける](#playwright-study-session-35) |
-| PLAYWRIGHT-STUDY-SESSION-36 | interaction | 正常系 | [間隔を戻して同じ学習の再生を利用する](#playwright-study-session-36) |
-| PLAYWRIGHT-STUDY-SESSION-37 | interaction | 異常系 | [狭い画面で復旧警告と正常な Card を操作する](#playwright-study-session-37) |
-| PLAYWRIGHT-STUDY-SESSION-38 | interaction | 異常系 | [保存失敗後は巻き戻しを待たず操作待ちを解除する](#playwright-study-session-38) |
-| PLAYWRIGHT-STUDY-SESSION-39 | interaction | 異常系 | [学習不在を案内し後から届く学習を表示する](#playwright-study-session-39) |
-| PLAYWRIGHT-STUDY-SESSION-40 | interaction | 正常系 | [修飾付き右方向入力を無視し通常の右方向入力で一度進む](#playwright-study-session-40) |
-| PLAYWRIGHT-STUDY-SESSION-41 | interaction | 異常系 | [アカウント変更後に以前の Card へ回答しない](#playwright-study-session-41) |
-| PLAYWRIGHT-STUDY-CONTROLS-11 | interaction | 正常系 | [Controller で再生を一度だけ要求する](#playwright-study-controls-11) |
-| PLAYWRIGHT-STUDY-CONTROLS-12 | interaction | 正常系 | [Controller の Enter で再生を一度だけ要求する](#playwright-study-controls-12) |
-| PLAYWRIGHT-STUDY-CONTROLS-13 | interaction | 正常系 | [Controller から数値の表示位置を渡す](#playwright-study-controls-13) |
-| PLAYWRIGHT-STUDY-CONTROLS-14 | interaction | 正常系 | [方向部品から Enter の操作を一度だけ要求する](#playwright-study-controls-14) |
-| PLAYWRIGHT-STUDY-CONTROLS-15 | interaction | 正常系 | [方向部品の無効な操作を Tab から除く](#playwright-study-controls-15) |
-| PLAYWRIGHT-STUDY-CONTROLS-16 | interaction | 正常系 | [保存操作部品から Skip を一度だけ要求する](#playwright-study-controls-16) |
-| PLAYWRIGHT-STUDY-SESSION-42 | interaction | 正常系 | [Good の右方向通知を表示して自動で消す](#playwright-study-session-42) |
-| PLAYWRIGHT-STUDY-SESSION-43 | interaction | 正常系 | [解答を表示したまま Good で評価し次の表面へ進む](#playwright-study-session-43) |
-| PLAYWRIGHT-STUDY-SESSION-44 | interaction | 異常系 | [解答の下の操作の余白を押しても裏面操作領域を実行しない](#playwright-study-session-44) |
-| PLAYWRIGHT-STUDY-SESSION-45 | interaction | 正常系 | [各評価の下に次に出題されるまでの間隔を表示し評価すると表示した間隔で保存する](#playwright-study-session-45) |
-| PLAYWRIGHT-STUDY-SESSION-46 | render | 正常系 | [評価しない方向には間隔を表示しない](#playwright-study-session-46) |
-| PLAYWRIGHT-STUDY-SESSION-47 | render | 正常系 | [復習スケジュールに従わない学習では間隔を表示しない](#playwright-study-session-47) |
-| PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [間隔を表示言語に合わせて分から年までの単位で表示する](#playwright-study-session-48) |
-| PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [狭い画面でも間隔付きの評価ボタンと解答を表示する](#playwright-study-session-49) |
-| PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける](#playwright-study-session-50) |
-| PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Card を表示したまま UTC の日付が変わると間隔を新しい日付で計算し直す](#playwright-study-session-51) |
-| PLAYWRIGHT-STUDY-SESSION-52 | interaction | 正常系 | [完了画面で残りの復習・新規件数を示し同じ Deck の学習開始を開く](#playwright-study-session-52) |
-| PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [完了画面を表示したまま Card の復習期限が来ると残り件数を更新する](#playwright-study-session-53) |
-| PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す](#playwright-study-session-54) |
-| PLAYWRIGHT-STUDY-SESSION-55 | interaction | 正常系 | [復習スケジュールに従わない完了画面では件数を示さず学習開始を開く](#playwright-study-session-55) |
-| PLAYWRIGHT-STUDY-SESSION-56 | interaction | 正常系 | [閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない](#playwright-study-session-56) |
-| PLAYWRIGHT-STUDY-SESSION-57 | interaction | 正常系 | [低い横向き画面でも1行の表面を上下のスワイプで評価する](#playwright-study-session-57) |
-| PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める](#playwright-study-session-58) |
-| PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [表面の見える操作で解答を表示する](#playwright-study-session-59) |
-| PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Enter またはタップで解答を表示した後も Space で自動再生を切り替える](#playwright-study-session-60) |
-| PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [戻るボタンの表示を切り替える](#playwright-study-session-61) |
+| PLAYWRIGHT-STUDY-CONTROLS-01 | interaction | 正常系 | [Plays the fourth card and supports Enter playback](#playwright-study-controls-01) |
+| PLAYWRIGHT-STUDY-CONTROLS-02 | interaction | 正常系 | [Skips without a recall grade](#playwright-study-controls-02) |
+| PLAYWRIGHT-STUDY-CONTROLS-03 | interaction | 正常系 | [Plays the fourth card and supports Enter playback](#playwright-study-controls-03) |
+| PLAYWRIGHT-STUDY-CONTROLS-04 | interaction | 正常系 | [Keeps slider, progress and card aligned](#playwright-study-controls-04) |
+| PLAYWRIGHT-STUDY-CONTROLS-05 | interaction | 正常系 | [Omits disabled directions from Tab navigation](#playwright-study-controls-05) |
+| PLAYWRIGHT-STUDY-CONTROLS-06 | interaction | 正常系 | [Runs the configured direction once with Enter](#playwright-study-controls-06) |
+| PLAYWRIGHT-STUDY-CONTROLS-07 | interaction | 正常系 | [Contains help focus and returns it on Escape help](#playwright-study-controls-07) |
+| PLAYWRIGHT-STUDY-CONTROLS-08 | interaction | 正常系 | [Contains help focus and returns it on Escape help](#playwright-study-controls-08) |
+| PLAYWRIGHT-STUDY-CONTROLS-09 | interaction | 正常系 | [Preserves modal focus through background notification changes help](#playwright-study-controls-09) |
+| PLAYWRIGHT-STUDY-CONTROLS-10 | interaction | 正常系 | [Preserves modal focus through background notification changes help](#playwright-study-controls-10) |
+| PLAYWRIGHT-STUDY-SESSION-01 | interaction | 正常系 | [Reveals and rates the first card, then completes the last](#playwright-study-session-01) |
+| PLAYWRIGHT-STUDY-SESSION-02 | interaction | 正常系 | [Reveals and rates the first card, then completes the last](#playwright-study-session-02) |
+| PLAYWRIGHT-STUDY-SESSION-03 | interaction | 異常系 | [Reports an unsuccessful answer without completing](#playwright-study-session-03) |
+| PLAYWRIGHT-STUDY-SESSION-04 | interaction | 正常系 | [Updates direction names without moving focus or answering](#playwright-study-session-04) |
+| PLAYWRIGHT-STUDY-SESSION-05 | interaction | 正常系 | [Advance once on an upward primary drag](#playwright-study-session-05) |
+| PLAYWRIGHT-STUDY-SESSION-06 | interaction | 正常系 | [Ignores non-primary mouse drags](#playwright-study-session-06) |
+| PLAYWRIGHT-STUDY-SESSION-07 | interaction | 正常系 | [Shows configured Study controls without changing the active session](#playwright-study-session-07) |
+| PLAYWRIGHT-STUDY-SESSION-08 | interaction | 正常系 | [Scrolls the entire front without gesture actions or accidental exit](#playwright-study-session-08) |
+| PLAYWRIGHT-STUDY-SESSION-09 | interaction | 正常系 | [Toggles playback and swipe controls only on fresh presses](#playwright-study-session-09) |
+| PLAYWRIGHT-STUDY-SESSION-10 | interaction | 正常系 | [Confines input and notification focus to Help](#playwright-study-session-10) |
+| PLAYWRIGHT-STUDY-SESSION-11 | interaction | 正常系 | [Allows touch scrolling and pinch enlargement without card actions](#playwright-study-session-11) |
+| PLAYWRIGHT-STUDY-SESSION-12 | interaction | 正常系 | [Toggles and persists the Study Help button](#playwright-study-session-12) |
+| PLAYWRIGHT-STUDY-SESSION-13 | interaction | 正常系 | [Exits view mode with a tap or Enter before flipping the card](#playwright-study-session-13) |
+| PLAYWRIGHT-STUDY-SESSION-14 | interaction | 正常系 | [Keeps button actions and autoplay available in view mode](#playwright-study-session-14) |
+| PLAYWRIGHT-STUDY-SESSION-15 | interaction | 正常系 | [Shares and persists view mode across Study and Deck viewing](#playwright-study-session-15) |
+| PLAYWRIGHT-STUDY-SESSION-16 | interaction | 正常系 | [Keeps long text and all controls reachable on a short viewport](#playwright-study-session-16) |
+| PLAYWRIGHT-STUDY-SESSION-17 | interaction | 正常系 | [Match button labels and Help to directional actions](#playwright-study-session-17) |
+| PLAYWRIGHT-STUDY-SESSION-18 | interaction | 正常系 | [Do not rate the next card on a held key](#playwright-study-session-18) |
+| PLAYWRIGHT-STUDY-SESSION-19 | interaction | 正常系 | [Ignore modified study shortcuts](#playwright-study-session-19) |
+| PLAYWRIGHT-STUDY-SESSION-20 | interaction | 正常系 | [Reset scroll position on card, side and mode changes](#playwright-study-session-20) |
+| PLAYWRIGHT-STUDY-SESSION-21 | interaction | 正常系 | [Distinguish revealing, tapping and text selection](#playwright-study-session-21) |
+| PLAYWRIGHT-STUDY-SESSION-22 | interaction | 正常系 | [Keep long answers readable above narrow controls](#playwright-study-session-22) |
+| PLAYWRIGHT-STUDY-SESSION-23 | interaction | 正常系 | [Trigger only the assigned action on each answer overlay](#playwright-study-session-23) |
+| PLAYWRIGHT-STUDY-SESSION-24 | interaction | 正常系 | [Prevents returning to previous Cards through study controls](#playwright-study-session-24) |
+| PLAYWRIGHT-STUDY-SESSION-25 | interaction | 正常系 | [Match directional grades across input methods](#playwright-study-session-25) |
+| PLAYWRIGHT-STUDY-SESSION-26 | interaction | 正常系 | [Preserve answers and memory during non-rating actions](#playwright-study-session-26) |
+| PLAYWRIGHT-STUDY-SESSION-27 | interaction | 正常系 | [Block conflicting actions during a pending save](#playwright-study-session-27) |
+| PLAYWRIGHT-STUDY-SESSION-28 | interaction | 正常系 | [Ignore stale session completions](#playwright-study-session-28) |
+| PLAYWRIGHT-STUDY-SESSION-29 | interaction | 正常系 | [Returns to Decks after explicit session abandonment](#playwright-study-session-29) |
+| PLAYWRIGHT-STUDY-SESSION-30 | interaction | 異常系 | [Continues after a partial answer-history failure](#playwright-study-session-30) |
+| PLAYWRIGHT-STUDY-SESSION-31 | interaction | 異常系 | [Preserves the next operation through a late anonymous diagnostic](#playwright-study-session-31) |
+| PLAYWRIGHT-STUDY-SESSION-32 | interaction | 異常系 | [Displays a restored position after saving memory and history](#playwright-study-session-32) |
+| PLAYWRIGHT-STUDY-SESSION-33 | interaction | 正常系 | [Report total cards on completion regardless of answer count](#playwright-study-session-33) |
+| PLAYWRIGHT-STUDY-SESSION-34 | interaction | 正常系 | [Retains the direct study URL during loading and displays late progress](#playwright-study-session-34) |
+| PLAYWRIGHT-STUDY-SESSION-35 | interaction | 正常系 | [Disables zero-interval autoplay while preserving manual learning](#playwright-study-session-35) |
+| PLAYWRIGHT-STUDY-SESSION-36 | interaction | 正常系 | [Restoring a positive interval preserves the active study session and playback preferences](#playwright-study-session-36) |
+| PLAYWRIGHT-STUDY-SESSION-37 | interaction | 異常系 | [Keeps recovery guidance and every study control inside a mobile viewport](#playwright-study-session-37) |
+| PLAYWRIGHT-STUDY-SESSION-38 | interaction | 異常系 | [Release the interaction lock on failure before rollback](#playwright-study-session-38) |
+| PLAYWRIGHT-STUDY-SESSION-39 | interaction | 異常系 | [Explains an absent session and displays late session delivery](#playwright-study-session-39) |
+| PLAYWRIGHT-STUDY-SESSION-40 | interaction | 正常系 | [Ignore modified right and accept ordinary right once](#playwright-study-session-40) |
+| PLAYWRIGHT-STUDY-SESSION-41 | interaction | 異常系 | [Rejects answers for the prior identity after an account change](#playwright-study-session-41) |
+| PLAYWRIGHT-STUDY-CONTROLS-11 | interaction | 正常系 | [Component requests playback once and updates pressed state](#playwright-study-controls-11) |
+| PLAYWRIGHT-STUDY-CONTROLS-12 | interaction | 正常系 | [Component requests playback once with Enter](#playwright-study-controls-12) |
+| PLAYWRIGHT-STUDY-CONTROLS-13 | interaction | 正常系 | [Component emits a numeric position](#playwright-study-controls-13) |
+| PLAYWRIGHT-STUDY-CONTROLS-14 | interaction | 正常系 | [Component handles directions keyboard activation](#playwright-study-controls-14) |
+| PLAYWRIGHT-STUDY-CONTROLS-15 | interaction | 正常系 | [Component handles directions keyboard activation](#playwright-study-controls-15) |
+| PLAYWRIGHT-STUDY-CONTROLS-16 | interaction | 正常系 | [Component requests Skip exactly once](#playwright-study-controls-16) |
+| PLAYWRIGHT-STUDY-SESSION-42 | interaction | 正常系 | [Shows right-direction feedback and expires it within two seconds](#playwright-study-session-42) |
+| PLAYWRIGHT-STUDY-SESSION-43 | interaction | 正常系 | [Rates Good from the answer and advances to the next card front](#playwright-study-session-43) |
+| PLAYWRIGHT-STUDY-SESSION-44 | interaction | 異常系 | [Ignores taps beside the answer dock instead of running answer overlays](#playwright-study-session-44) |
+| PLAYWRIGHT-STUDY-SESSION-45 | interaction | 正常系 | [Shows each rating's interval and saves the previewed review interval](#playwright-study-session-45) |
+| PLAYWRIGHT-STUDY-SESSION-46 | render | 正常系 | [Shows no interval for directions that do not rate](#playwright-study-session-46) |
+| PLAYWRIGHT-STUDY-SESSION-47 | render | 正常系 | [Shows no interval when the session ignores the review schedule](#playwright-study-session-47) |
+| PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [Localize review intervals from minutes through years](#playwright-study-session-48) |
+| PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [Keep grades, intervals and answers visible on narrow screens](#playwright-study-session-49) |
+| PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [Keeps the intervals when the shown card was rated on a later UTC day](#playwright-study-session-50) |
+| PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Refreshes rating intervals at consecutive UTC midnights](#playwright-study-session-51) |
+| PLAYWRIGHT-STUDY-SESSION-52 | interaction | 正常系 | [Shows what remains and opens Study Start for the same deck by keyboard](#playwright-study-session-52) |
+| PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [Updates the remaining counts when a card becomes due on the open screen](#playwright-study-session-53) |
+| PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [Says nothing remains and offers only the way back](#playwright-study-session-54) |
+| PLAYWRIGHT-STUDY-SESSION-55 | interaction | 正常系 | [Offers Study Start without counts when the schedule is off](#playwright-study-session-55) |
+| PLAYWRIGHT-STUDY-SESSION-56 | interaction | 正常系 | [Read a long front without advancing on scroll](#playwright-study-session-56) |
+| PLAYWRIGHT-STUDY-SESSION-57 | interaction | 正常系 | [Rates a one-line front with up and down touch swipes at 844x390](#playwright-study-session-57) |
+| PLAYWRIGHT-STUDY-SESSION-58 | interaction | 正常系 | [Keeps long Japanese captions, saving, and every control in one row at 568x320](#playwright-study-session-58) |
+| PLAYWRIGHT-STUDY-SESSION-59 | interaction | 正常系 | [Reveal the answer with a visible front control](#playwright-study-session-59) |
+| PLAYWRIGHT-STUDY-SESSION-60 | interaction | 正常系 | [Preserve Space after revealing the answer](#playwright-study-session-60) |
+| PLAYWRIGHT-STUDY-SESSION-61 | interaction | 正常系 | [Hides and restores the Back button through card actions](#playwright-study-session-61) |
+| PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [Moves the position without rating a Card on repeated progress slider keys](#playwright-study-session-62) |
+| PLAYWRIGHT-STUDY-SESSION-63 | interaction | 正常系 | [Counts every rating of a resumed session without skipped cards](#playwright-study-session-63) |
+| PLAYWRIGHT-STUDY-SESSION-64 | interaction | 異常系 | [Keeps the next actions when the answers cannot be read](#playwright-study-session-64) |
 
 <a id="playwright-study-controls-01"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-01 再生を開始して一時停止表示にする
+### PLAYWRIGHT-STUDY-CONTROLS-01 Plays the fourth card and supports Enter playback
 
 カテゴリ: `interaction`
 
@@ -96,19 +99,19 @@
 
 Given:
 
-- 学習画面で24件中の4件目を表示し、自動再生は停止している。
+- fourth of twenty-four cards and paused playback
 
 When:
 
-- Play を選ぶ。
+- select Play
 
 Then:
 
-- 再生状態になり、Pause が押下状態として表示される。
+- playback can be paused and restarted with Enter
 
 <a id="playwright-study-controls-02"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-02 Card を評価せずスキップする
+### PLAYWRIGHT-STUDY-CONTROLS-02 Skips without a recall grade
 
 カテゴリ: `interaction`
 
@@ -116,19 +119,19 @@ Then:
 
 Given:
 
-- 学習画面に次の Card があり、保存処理中ではない。
+- a ready session and Skip control
 
 When:
 
-- Skip を選ぶ。
+- Skip the first card
 
 Then:
 
-- 次の Card が表示され、スキップした Card の評価結果は表示されない。
+- the second card is aligned with progress and no rating exists
 
 <a id="playwright-study-controls-03"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-03 Enter で再生を開始する
+### PLAYWRIGHT-STUDY-CONTROLS-03 Plays the fourth card and supports Enter playback
 
 カテゴリ: `interaction`
 
@@ -136,19 +139,19 @@ Then:
 
 Given:
 
-- 学習画面で停止中の Play にフォーカスしている。
+- fourth of twenty-four cards and paused playback
 
 When:
 
-- Enter を押す。
+- select Play
 
 Then:
 
-- 再生状態へ切り替わり、一時停止の操作が表示される。
+- playback can be paused and restarted with Enter
 
 <a id="playwright-study-controls-04"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-04 スライダーで表示位置を変える
+### PLAYWRIGHT-STUDY-CONTROLS-04 Keeps slider, progress and card aligned
 
 カテゴリ: `interaction`
 
@@ -156,19 +159,19 @@ Then:
 
 Given:
 
-- 学習画面で5件のうち先頭を表示している。
+- the first of five cards
 
 When:
 
-- スライダーで別の表示位置を選ぶ。
+- select position two
 
 Then:
 
-- スライダーの位置、進捗の表示、表示中の Card が同じ学習位置を示す。
+- the third card and all progress displays agree
 
 <a id="playwright-study-controls-05"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-05 無効な方向操作を Tab 移動から除く
+### PLAYWRIGHT-STUDY-CONTROLS-05 Omits disabled directions from Tab navigation
 
 カテゴリ: `interaction`
 
@@ -176,19 +179,19 @@ Then:
 
 Given:
 
-- 学習画面で左方向の操作だけが無効である。
+- disabled left action
 
 When:
 
-- 左方向の操作を試み、操作列の前から Tab で移動する。
+- attempt left then Tab from the card
 
 Then:
 
-- 左方向の操作は実行されず、Tab は無効な操作を飛ばして次の有効な操作へ移る。
+- the next enabled direction receives focus
 
 <a id="playwright-study-controls-06"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-06 Enter で有効な方向操作を実行する
+### PLAYWRIGHT-STUDY-CONTROLS-06 Runs the configured direction once with Enter
 
 カテゴリ: `interaction`
 
@@ -196,19 +199,19 @@ Then:
 
 Given:
 
-- 学習画面で有効な左方向の操作にフォーカスしている。
+- left is Skip and focused
 
 When:
 
-- Enter を押す。
+- press Enter
 
 Then:
 
-- 操作説明に対応する学習画面の変化が起き、一回の操作で二重に処理されない。
+- one card is skipped
 
 <a id="playwright-study-controls-07"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-07 学習ヘルプをモーダルとして開く
+### PLAYWRIGHT-STUDY-CONTROLS-07 Contains help focus and returns it on Escape help
 
 カテゴリ: `interaction`
 
@@ -216,19 +219,19 @@ Then:
 
 Given:
 
-- 学習画面で上方向の評価と表裏切替が利用でき、ヘルプは閉じている。
+- help is closed and a Good action is configured
 
 When:
 
-- ヘルプを開く。
+- open help
 
 Then:
 
-- 名前と説明を持つモーダルが開き、Arrow Up / Swipe Up の説明が表示され、閉じる操作へフォーカスが移る。
+- named and described modal traps focus and restores its trigger
 
 <a id="playwright-study-controls-08"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-08 ヘルプ内にフォーカスを保ち Escape で戻る
+### PLAYWRIGHT-STUDY-CONTROLS-08 Contains help focus and returns it on Escape help
 
 カテゴリ: `interaction`
 
@@ -236,19 +239,19 @@ Then:
 
 Given:
 
-- 学習ヘルプを開き、閉じる操作にフォーカスしている。
+- help is closed and a Good action is configured
 
 When:
 
-- Tab、Shift+Tab、Escape の順に押す。
+- open help
 
 Then:
 
-- Tab 移動はヘルプ内に留まり、Escape で閉じるとヘルプを開いた操作へフォーカスが戻る。
+- named and described modal traps focus and restores its trigger
 
 <a id="playwright-study-controls-09"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-09 ヘルプ表示中は背景の通知を操作させない
+### PLAYWRIGHT-STUDY-CONTROLS-09 Preserves modal focus through background notification changes help
 
 カテゴリ: `interaction`
 
@@ -256,19 +259,19 @@ Then:
 
 Given:
 
-- 学習画面に手動で閉じられる通知がある。
+- a persistent dismissible notification
 
 When:
 
-- ヘルプを開き、その表示中に通知が消える。
+- open help and dismiss notification from the external boundary
 
 Then:
 
-- ヘルプ表示中は背景の通知を操作できず、通知が消えてもヘルプ内のフォーカスは保たれる。
+- focus stays inside help and notification interaction returns after close
 
 <a id="playwright-study-controls-10"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-10 ヘルプを閉じて通知の操作を戻す
+### PLAYWRIGHT-STUDY-CONTROLS-10 Preserves modal focus through background notification changes help
 
 カテゴリ: `interaction`
 
@@ -276,19 +279,19 @@ Then:
 
 Given:
 
-- 学習画面に通知とヘルプが表示されている。
+- a persistent dismissible notification
 
 When:
 
-- ヘルプを閉じる。
+- open help and dismiss notification from the external boundary
 
 Then:
 
-- ヘルプが消え、通知を閉じる操作を再び利用できる。
+- focus stays inside help and notification interaction returns after close
 
 <a id="playwright-study-session-01"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-01 解答を確認して評価すると次へ進む
+### PLAYWRIGHT-STUDY-SESSION-01 Reveals and rates the first card, then completes the last
 
 カテゴリ: `interaction`
 
@@ -296,19 +299,27 @@ Then:
 
 Given:
 
-- 学習画面に評価していない Card が2枚あり、回答の保存先は成功を返す。
+- a two-card session with successful saving
 
 When:
 
-- 解答を表示し、Good に対応する操作で評価する。
+- reveal the first answer and rate Good
 
 Then:
 
-- 次の Card と更新後の学習位置が表示される。回答の実保存や FSRS 計算の正しさはこの画面だけでは保証しない。
+- the second card and progress are aligned
+
+When:
+
+- reveal and rate the last card
+
+Then:
+
+- completion receives focus and no phantom next card exists
 
 <a id="playwright-study-session-02"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-02 最後の Card を終えると完了を表示する
+### PLAYWRIGHT-STUDY-SESSION-02 Reveals and rates the first card, then completes the last
 
 カテゴリ: `interaction`
 
@@ -316,20 +327,27 @@ Then:
 
 Given:
 
-- 学習画面で最後の Card を表示し、回答の保存先は成功を返す。
+- a two-card session with successful saving
 
 When:
 
-- 最後の Card を評価する。
+- reveal the first answer and rate Good
 
 Then:
 
-- 学習完了の表示になり、存在しない次の Card を操作させない。
-- 対象 Card 数を「Session: 2 cards」と表示し、完了見出しにフォーカスが移る。件数は回答数や閲覧数ではなく、session に含まれる Card 数を表す。
+- the second card and progress are aligned
+
+When:
+
+- reveal and rate the last card
+
+Then:
+
+- completion receives focus and no phantom next card exists
 
 <a id="playwright-study-session-03"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-03 回答処理の失敗を成功と扱わない
+### PLAYWRIGHT-STUDY-SESSION-03 Reports an unsuccessful answer without completing
 
 カテゴリ: `interaction`
 
@@ -337,19 +355,19 @@ Then:
 
 Given:
 
-- 学習画面で解答を表示し、回答の保存先は失敗を返す。
+- answer saving fails
 
 When:
 
-- 評価操作を行う。
+- reveal and rate the first card
 
 Then:
 
-- 失敗が利用者に示され、成功した回答として完了画面に進まない。
+- failure is visible and completion is absent
 
 <a id="playwright-study-session-04"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-04 方向ボタンの名前が言語と現在の操作に追従する
+### PLAYWRIGHT-STUDY-SESSION-04 Updates direction names without moving focus or answering
 
 カテゴリ: `interaction`
 
@@ -357,22 +375,19 @@ Then:
 
 Given:
 
-- 英語の学習画面で、既定の評価を持つ4方向ボタンと Card の表面を表示している。
+- four default rating controls
 
 When:
 
-- 左方向ボタンへフォーカスを移し、日本語へ切り替える。
-- 上を学習終了、下を操作なし、左をスキップ、右を Hard の有効な割り当てへ切り替える。
+- switch to Japanese and update direction mappings
 
 Then:
 
-- 各方向ボタンの名前に翻訳済みの方向と現在の caption が含まれ、言語と割り当ての変更に追従する。
-- 同じ左方向ボタンへフォーカスが残り、Card と学習位置は変わらない。
-- 操作なしのボタンは表示されたまま無効になる。名前の更新による回答の保存は発生しない。
+- names and captions follow mappings without a save
 
 <a id="playwright-study-session-05"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-05 主ボタンの上ドラッグで一つ先の表面へ進む
+### PLAYWRIGHT-STUDY-SESSION-05 Advance once on an upward primary drag
 
 カテゴリ: `interaction`
 
@@ -380,19 +395,41 @@ Then:
 
 Given:
 
-- 学習画面に複数の Card があり、現在の表面を表示している。上方向は Easy に割り当てられ、保存先は成功を返す。匿名・通常アカウントのそれぞれで確認する。
+- advances a remote session on a primary upward mouse drag without flipping
+- An unanswered remote study card with a following card
 
 When:
 
-- 主ボタンで Card を上方向へドラッグする。
+- Open study and drag the card upward with the primary mouse button
 
 Then:
 
-- Easy の評価に対応する結果となり、次の Card の表面へ一つ進む。ドラッグ後のクリックで次の Card を裏返さない。
+- Rated progress saves and the next card front appears
+
+Given:
+
+- saves local-only progress and advances on a primary upward mouse drag
+- An anonymous study session with two local cards
+
+When:
+
+- Open study and drag the current card upward
+
+Then:
+
+- The next local card front appears at the saved position
+
+When:
+
+- Open the rated local card
+
+Then:
+
+- Its FSRS memory records the rating
 
 <a id="playwright-study-session-06"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-06 主ボタン以外のドラッグでは進まない
+### PLAYWRIGHT-STUDY-SESSION-06 Ignores non-primary mouse drags
 
 カテゴリ: `interaction`
 
@@ -400,19 +437,19 @@ Then:
 
 Given:
 
-- 学習画面で現在の Card の表面を表示している。
+- A remote study session with unchanged current progress
 
 When:
 
-- マウスの主ボタン以外で Card を操作方向へドラッグする。
+- Open study and drag with the secondary and middle mouse buttons
 
 Then:
 
-- 同じ Card の表面と学習位置を維持し、回答や記憶状態を変更しない。
+- Non-primary drags leave the current card and session unchanged
 
 <a id="playwright-study-session-07"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-07 Help の説明を割り当てとボタン表示に合わせる
+### PLAYWRIGHT-STUDY-SESSION-07 Shows configured Study controls without changing the active session
 
 カテゴリ: `interaction`
 
@@ -420,20 +457,43 @@ Then:
 
 Given:
 
-- 学習画面の方向操作は既定と異なる割り当てで、一部のボタンは非表示である。英語・日本語と、通常・閲覧モードのそれぞれで確認する。
+- An active session with configured controls and hidden swipe buttons
 
 When:
 
-- Help を開く。
+- Open Study Help
 
 Then:
 
-- 方向操作・表裏・再生・ボタン表示・Card details・一覧へ戻る説明が現在の割り当てと表示設定に一致する。
-- 4段階評価の意味、スキップ、学習終了、操作なし、学習を保持して離れる Exit を区別する。前の Card へ戻る操作は示さない。
+- Help describes the configured actions and initially focuses Close
+
+When:
+
+- Tab inside the help dialog
+
+Then:
+
+- Focus stays within the dialog
+
+When:
+
+- Try study shortcuts while help is open
+
+Then:
+
+- Help blocks shortcuts without changing progress or position
+
+When:
+
+- Close help with Escape
+
+Then:
+
+- Focus returns to Help and swipe buttons stay hidden
 
 <a id="playwright-study-session-08"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-08 閲覧モードで本文を読む操作を学習操作から分離する
+### PLAYWRIGHT-STUDY-SESSION-08 Scrolls the entire front without gesture actions or accidental exit
 
 カテゴリ: `interaction`
 
@@ -441,20 +501,27 @@ Then:
 
 Given:
 
-- 学習画面に数式を含む長い表面があり、閲覧モードは ON である。
+- A long study card front open in reading mode on a narrow viewport
 
 When:
 
-- ホイール・タッチ・方向キー・Space・PageUp／PageDown でスクロールし、全方向へのドラッグと文字選択を行う。
+- Scroll, select and drag through the entire readable front
 
 Then:
 
-- 文字サイズと数式を保って末尾まで読め、本文と操作部が重ならない。
-- 評価、Card 移動、表裏切り替え、再生開始、モード終了は起こらず、回答・記憶状態・学習位置を維持する。
+- Reading preserves the route, card content and saved progress
+
+When:
+
+- Toggle reading controls, switch between Study and View, and open Help
+
+Then:
+
+- Help describes reading shortcuts and the current card retains its progress
 
 <a id="playwright-study-session-09"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-09 Space と b の長押しでは一度だけ切り替える
+### PLAYWRIGHT-STUDY-SESSION-09 Toggles playback and swipe controls only on fresh presses
 
 カテゴリ: `interaction`
 
@@ -462,20 +529,59 @@ Then:
 
 Given:
 
-- 学習画面は閲覧モード OFF、表面表示、自動再生停止、方向ボタン表示である。操作中に自動で Card が移らない再生間隔を使う。
-- Space では再生状態、b では方向ボタン表示を確認する。
+- A study session with playback stopped and swipe controls visible
 
 When:
 
-- 対象キーを押して保持し、離して再び押す。
+- Press and hold Space
 
 Then:
 
-- 最初の押下で対象状態が切り替わり、保持中は維持され、再押下でもう一度切り替わる。Card、回答、記憶状態、学習位置は変わらない。
+- Autoplay starts
+
+When:
+
+- Repeat Space keydown without releasing it
+
+Then:
+
+- Autoplay remains active
+
+When:
+
+- Release Space and press it freshly
+
+Then:
+
+- Autoplay pauses
+
+When:
+
+- Press and hold the swipe-controls shortcut
+
+Then:
+
+- Swipe buttons are hidden
+
+When:
+
+- Repeat the shortcut keydown without releasing it
+
+Then:
+
+- Swipe buttons remain hidden
+
+When:
+
+- Release the shortcut and press it freshly
+
+Then:
+
+- Swipe buttons return without recording an answer or advancing
 
 <a id="playwright-study-session-10"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-10 [TODO] Help 内の入力と通知変化で背景を操作しない
+### PLAYWRIGHT-STUDY-SESSION-10 Confines input and notification focus to Help
 
 カテゴリ: `interaction`
 
@@ -483,20 +589,27 @@ Then:
 
 Given:
 
-- 学習画面で Help を開き、Close help にフォーカスがある。背景には閉じることができる通知がある。
+- Help is open over a dismissible notification
 
 When:
 
-- 方向キーとボタン表示切替キーを入力し、通知の表示・消去・置き換え中にもフォーカスを移動して、Help を閉じる。
+- press direction and display keys while notifications change
 
 Then:
 
-- Card、回答、記憶状態、学習位置、ボタン表示設定を変更しない。通知に誤操作やフォーカス移動は起きず、Help 内にフォーカスを保つ。
-- 閉じると Help の起動ボタンへフォーカスが戻り、残った通知を再び操作できる。
+- Help keeps focus and no Card, setting, or progress changes
+
+When:
+
+- close Help
+
+Then:
+
+- the trigger regains focus and the remaining notification is interactive
 
 <a id="playwright-study-session-11"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-11 閲覧モードのピンチ拡大では学習が進まない
+### PLAYWRIGHT-STUDY-SESSION-11 Allows touch scrolling and pinch enlargement without card actions
 
 カテゴリ: `interaction`
 
@@ -504,19 +617,31 @@ Then:
 
 Given:
 
-- タッチ入力に対応するブラウザーの学習画面で長い表面を表示し、閲覧モードは ON である。
+- A mobile study card front open in reading mode
 
 When:
 
-- 本文を2本指でピンチ拡大する。
+- Touch-scroll the reading surface
 
 Then:
 
-- 表示倍率が上がり、評価・Card 移動・モード終了は起こらない。
+- The reading surface scrolls
+
+Given:
+
+- The reading surface geometry and mobile touch context are ready to pinch
+
+When:
+
+- Pinch outward across the reading surface
+
+Then:
+
+- The viewport enlarges without changing reading mode or position
 
 <a id="playwright-study-session-12"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-12 Help ボタンの表示を切り替える
+### PLAYWRIGHT-STUDY-SESSION-12 Toggles and persists the Study Help button
 
 カテゴリ: `interaction`
 
@@ -524,19 +649,35 @@ Then:
 
 Given:
 
-- 学習画面に Help ボタンと省略ボタンが重ならず表示されている。
+- Study Help and card actions are visible without overlapping
 
 When:
 
-- Study actions から Help ボタンの表示を OFF にする。
+- Hide the Help button through card actions
 
 Then:
 
-- Help ボタンが消え、他の操作と学習位置は維持される。
+- The Help button is removed
+
+When:
+
+- Reload study
+
+Then:
+
+- Help stays hidden
+
+When:
+
+- Reopen card actions
+
+Then:
+
+- The Help toggle restores its disabled state
 
 <a id="playwright-study-session-13"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-13 閲覧モードを終了する入力で Card を裏返さない
+### PLAYWRIGHT-STUDY-SESSION-13 Exits view mode with a tap or Enter before flipping the card
 
 カテゴリ: `interaction`
 
@@ -544,19 +685,43 @@ Then:
 
 Given:
 
-- 学習画面で Card の表面を表示し、閲覧モードは ON である。タップと Enter のそれぞれで確認する。
+- A study card front open in reading mode
 
 When:
 
-- 本文をタップするか、修飾なしの Enter を押して保持し、離して再び Enter を押す。
+- Tap the readable card front
 
 Then:
 
-- タップまたは最初の Enter は表面を維持して閲覧モードだけを OFF にする。保持中は裏返らず、次の Enter で裏面へ切り替わる。
+- Reading mode exits without revealing the answer
+
+When:
+
+- Reenter reading mode and hold Enter through repeated keydown
+
+Then:
+
+- Enter exits reading mode without accidentally flipping the card
+
+When:
+
+- Press Enter again outside reading mode
+
+Then:
+
+- The study answer appears
+
+When:
+
+- Click the revealed study answer
+
+Then:
+
+- The answer closes
 
 <a id="playwright-study-session-14"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-14 閲覧モードでも評価と自動再生の移動を利用する
+### PLAYWRIGHT-STUDY-SESSION-14 Keeps button actions and autoplay available in view mode
 
 カテゴリ: `interaction`
 
@@ -564,20 +729,35 @@ Then:
 
 Given:
 
-- 学習画面に複数の Card があり、閲覧モードは ON で本文をスクロールしている。保存先は成功を返し、自動再生間隔は正の値である。
-- 評価ボタンと自動再生のそれぞれで確認する。
+- Study uses reading mode and a positive autoplay interval
 
 When:
 
-- 評価ボタンで進むか、再生を開始して次の Card へ進む。
+- Rate the current readable card with the configured button
 
 Then:
 
-- 次の Card の表面を表示し、閲覧モードは ON のまま、本文のスクロール位置は先頭になる。
+- The next readable card starts at its top
+
+When:
+
+- Start autoplay while reading
+
+Then:
+
+- Autoplay advances to the following card
+
+When:
+
+- Pause autoplay
+
+Then:
+
+- Reading mode remains active with only the expected progress change
 
 <a id="playwright-study-session-15"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-15 閲覧モードとボタン表示を閲覧画面と共有する
+### PLAYWRIGHT-STUDY-SESSION-15 Shares and persists view mode across Study and Deck viewing
 
 カテゴリ: `interaction`
 
@@ -585,19 +765,35 @@ Then:
 
 Given:
 
-- 学習画面で閲覧モードは ON、閲覧モードボタンは表示されている。
+- An ordinary study card with reading mode disabled
 
 When:
 
-- 省略メニューで閲覧モードボタンを非表示にして Deck 閲覧へ移動し、再表示して学習画面へ戻る。閲覧モードの ON / OFF の反映も確認する。
+- Enable reading mode and reload Study
 
 Then:
 
-- 両画面で同じアイコンからボタン表示を切り替えられ、表示設定と閲覧モードが共有される。表示切替と画面移動だけでは閲覧モードと学習位置を変えず、他の設定も維持する。
+- Reading mode is restored
+
+When:
+
+- Open the same deck in View mode
+
+Then:
+
+- Reading mode is shared with deck browsing
+
+When:
+
+- Exit reading mode in View and reopen Study after reload
+
+Then:
+
+- Ordinary study controls return and the reading preference is disabled
 
 <a id="playwright-study-session-16"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-16 短い横向き画面でも本文と各操作へ到達する
+### PLAYWRIGHT-STUDY-SESSION-16 Keeps long text and all controls reachable on a short viewport
 
 カテゴリ: `interaction`
 
@@ -605,19 +801,36 @@ Then:
 
 Given:
 
-- 学習画面の viewport は568×320で長い表面を表示し、閲覧モード、Card 情報・評価・再生・Skip は ON である。
+- A short viewport with long text and all study controls enabled
 
 When:
 
-- 省略メニューを開き、本文と各操作部をスクロールする。
+- Expand card actions and scroll to the reading surface
 
 Then:
 
-- 本文は画面高の半分以上の領域で末尾まで読め、評価・再生・Skip もスクロールして操作できる。評価・Card 移動・モード終了は起こらない。
+- The reading surface retains a usable height inside the viewport
+
+When:
+
+- Focus the reading surface and move to End
+
+Then:
+
+- The entire long front can be reached
+
+When:
+
+- Scroll the current study control into view
+
+Then:
+
+- The current control remains reachable
+- Reading stays enabled without advancing the session
 
 <a id="playwright-study-session-17"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-17 方向ボタンの名前と Help を現在の操作に一致させる
+### PLAYWRIGHT-STUDY-SESSION-17 Match button labels and Help to directional actions
 
 カテゴリ: `interaction`
 
@@ -625,20 +838,44 @@ Then:
 
 Given:
 
-- 学習画面に4方向ボタンがあり、英語・日本語、既定の評価割り当てと上＝学習終了・下＝操作なし・左＝スキップ・右＝Hard の条件で確認する。
-
-When:
-
-- 英語・日本語と既定・変更後の割り当ての各状態で、読み上げ名、キャプション、Help の説明を確認する。
+- names the current direction actions (en, remapped=false)
+- names the current direction actions (en, remapped=true)
+- names the current direction actions (ja, remapped=false)
+- names the current direction actions (ja, remapped=true)
+- A study deck with the scenario language and direction mappings
+- Study is open with its settled entry baseline
 
 Then:
 
-- 方向と現在の操作を含む名前となり、既定の上方向は「Swipe up: Easy」または「上へスワイプ: Easy」となる。Help とキャプションも一致する。
-- 名前の更新でフォーカス・Card・回答・学習位置・他の設定を変えず、矢印・キャプション・ボタンの順序を維持する。操作なしは無効のまま表示し、Tab の対象外にする。
+- Direction buttons expose the current action names and descriptions
+
+When:
+
+- Move keyboard focus to the next enabled direction action
+
+Then:
+
+- Focus skips disabled actions when mappings require it
+
+When:
+
+- Open Study Help
+
+Then:
+
+- Help describes each mapped action and leaving the current session
+
+When:
+
+- Dismiss help with Escape
+
+Then:
+
+- Focus returns without changing progress, session or preferences
 
 <a id="playwright-study-session-18"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-18 方向キーを押し続けても次の Card を評価しない
+### PLAYWRIGHT-STUDY-SESSION-18 Do not rate the next card on a held key
 
 カテゴリ: `interaction`
 
@@ -646,19 +883,39 @@ Then:
 
 Given:
 
-- 学習画面に未評価 Card が複数あり、閲覧モードは OFF、方向キーには4段階評価が割り当てられている。保存先は成功を返す。
+- ignores held ArrowUp after saving and accepts a fresh press
+- ignores held ArrowDown after saving and accepts a fresh press
+- ignores held ArrowLeft after saving and accepts a fresh press
+- ignores held ArrowRight after saving and accepts a fresh press
+- A study session with an unanswered first card
 
 When:
 
-- 方向キーを押し、次の Card が操作可能になっても保持し、離して再び押す。
+- Press and hold the configured rating key
 
 Then:
 
-- 最初の押下で割当どおりの評価と一つ先への移動を行う。保持中は次の Card の回答・記憶状態・復習予定・位置を変えず、再押下で初めて次の評価を行う。
+- One answer saves and the next card becomes ready
+
+When:
+
+- Repeat keydown without releasing the held key
+
+Then:
+
+- No second answer or saved-state change occurs
+
+When:
+
+- Release the held key and press it freshly
+
+Then:
+
+- The next card is rated once with the configured rating
 
 <a id="playwright-study-session-19"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-19 修飾付き入力を学習ショートカットと扱わない
+### PLAYWRIGHT-STUDY-SESSION-19 Ignore modified study shortcuts
 
 カテゴリ: `interaction`
 
@@ -666,20 +923,83 @@ Then:
 
 Given:
 
-- 学習画面の表面を表示している。閲覧モード OFF と ON のそれぞれで確認し、自動再生は停止している。
+- ignores delivered modified keys and then accepts ordinary input
+- Study entry persistence has settled before card and session baselines
 
 When:
 
-- Ctrl・Meta・Alt を伴う方向キー・Enter・Space・b を入力する。Shift 併用も含め、続けて修飾なしの Enter と方向キーを入力する。
+- Deliver `{key}` with `{modifiers}`
 
 Then:
 
-- 修飾付き入力で表裏・再生・モード・ボタン表示・回答・記憶状態・復習予定・位置を変更しない。通常の Enter と方向キーは現在のモードと割当どおり動作する。
-- 無視した入力の既定動作と伝播を妨げず、入力欄・contenteditable・ボタン・スライダー・読取領域を操作できる。Shift 単独の割り当ては維持する。
+- Modified shortcuts are delivered and ignored
+- All modified shortcuts leave saved card, session and answer history unchanged
+
+When:
+
+- Reveal the answer with ordinary Enter
+
+Then:
+
+- The current card answer appears
+
+When:
+
+- Close the answer and rate the card with an ordinary ArrowRight
+
+Then:
+
+- One Good answer saves and study advances
+
+Given:
+
+- keeps view mode persisted until an unmodified Enter
+- A study card front open with reading mode persisted
+
+When:
+
+- Deliver Enter with `{modifiers}`
+
+Then:
+
+- Modified Enter leaves the readable front and preference unchanged
+- Modified Enter preserves held state before reload
+
+When:
+
+- Reload study after the modified shortcuts
+
+Then:
+
+- Reading mode remains visible
+
+When:
+
+- Focus the reading surface and press Enter
+
+Then:
+
+- Ordinary Enter exits reading mode
+
+When:
+
+- Repeat Enter keydown without releasing it
+
+Then:
+
+- The current card stays unflipped
+
+When:
+
+- Release Enter and press it freshly
+
+Then:
+
+- The answer appears without advancing or recording an answer
 
 <a id="playwright-study-session-20"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-20 [TODO] Card・表裏・モードの変更でスクロールを戻す
+### PLAYWRIGHT-STUDY-SESSION-20 Reset scroll position on card, side and mode changes
 
 カテゴリ: `interaction`
 
@@ -687,19 +1007,22 @@ Then:
 
 Given:
 
-- 学習画面の長い本文を先頭以外までスクロールしている。
+- resets long-text scrolling after changing card
+- resets long-text scrolling after changing side
+- resets long-text scrolling after changing mode
+- every Card has long text and the current reading surface is scrolled away from its beginning
 
 When:
 
-- Card、表裏、閲覧モードのいずれかを変更する。
+- change the Card, side, or reading mode
 
 Then:
 
-- 変更後の本文はスクロール位置が先頭になる。
+- the new reading surface begins at the top, including when the next Card is also scrollable
 
 <a id="playwright-study-session-21"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-21 裏面の表示・文字選択・タップを区別する
+### PLAYWRIGHT-STUDY-SESSION-21 Distinguish revealing, tapping and text selection
 
 カテゴリ: `interaction`
 
@@ -707,20 +1030,46 @@ Then:
 
 Given:
 
-- 学習画面の Card に表裏の本文がある。操作領域の表示 ON / OFF のそれぞれで確認する。
+- reveals the current Card answer without changing progress
+- An active study session with an unrevealed card
 
 When:
 
-- 表面から裏面へ切り替え、裏面の本文を主ボタンでドラッグ選択する。操作領域 OFF の場合は裏面をタップする。
+- Reveal the current card answer
 
 Then:
 
-- 表面の選択で同じ Card の裏面になり、文字選択では裏面を維持する。
-- 操作領域 OFF では左右領域を表示せず、裏面タップで同じ Card の表面へ戻る。これらの操作で回答・記憶状態・学習位置を変えない。
+- The answer is visible without changing progress or position
+
+Given:
+
+- selects answer text without changing the Card state
+- An active study session with answer text
+
+When:
+
+- Reveal and select the current card answer
+
+Then:
+
+- The answer text is selected without rating or advancing
+
+Given:
+
+- returns to the same Card front when answer overlays are disabled
+- The current answer is open with overlay actions disabled
+
+When:
+
+- Click the answer text
+
+Then:
+
+- The same card front returns without changing progress
 
 <a id="playwright-study-session-22"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-22 狭い裏面でも操作領域上から本文を読める
+### PLAYWRIGHT-STUDY-SESSION-22 Keep long answers readable above narrow controls
 
 カテゴリ: `interaction`
 
@@ -728,20 +1077,54 @@ Then:
 
 Given:
 
-- 学習画面の裏面は表示領域より長い。幅320pxで左右操作領域を ON とし、両領域に前方移動を割り当てた条件と、領域なしの条件で確認する。
+- scrolls a long answer without changing the Card state
+- A long answer open at the top of its scroll region
 
 When:
 
-- 裏面の解答領域をスクロールする。領域 ON では左領域上のホイールと右領域上のタッチで確認する。
+- Scroll the answer with the mouse wheel
 
 Then:
 
-- 本文は解答領域と同じ全幅で、左右領域は本文に重なる。下側の本文を読め、右領域と画面端の間のスクロールバーも操作できる。
-- 同じ Card の裏面を維持し、設定した評価・移動は実行せず、回答・記憶状態・学習位置を変えない。
+- The answer scrolls without changing the card or session
+
+Given:
+
+- keeps the full answer width beneath overlays on a narrow viewport
+- A narrow viewport with a long-answer study card
+
+When:
+
+- Open study and reveal the answer
+
+Then:
+
+- The answer fills the region beneath both overlays without advancing
+
+Given:
+
+- scrolls a long answer with wheel and touch from edge overlays
+- A long answer open at the top with visible edge overlays
+
+When:
+
+- Scroll from the left overlay with the mouse wheel
+
+Then:
+
+- The answer scrolls from the overlay
+
+When:
+
+- Reset scrolling and drag upward from the right overlay by touch
+
+Then:
+
+- Touch scrolls the answer without rating or advancing
 
 <a id="playwright-study-session-23"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-23 裏面の左右領域で割り当てた操作だけを実行する
+### PLAYWRIGHT-STUDY-SESSION-23 Trigger only the assigned action on each answer overlay
 
 カテゴリ: `interaction`
 
@@ -749,19 +1132,33 @@ Then:
 
 Given:
 
-- 学習画面に次の Card があり、裏面操作領域は ON、左＝Good・右＝Again である。保存先は成功を返す。左右を独立した状態で確認する。
+- runs the mapped left overlay action once and shows the next Card front
+- The current answer is open with a mapped left overlay
 
 When:
 
-- 裏面を開き、対象側の操作領域をタップする。
+- Activate the left answer overlay
 
 Then:
 
-- 対象側に割り当てた評価として処理し、次の Card の表面へ一つ進む。タップの伝播で次の Card を裏返さない。
+- The action saves once and shows the next card front
+
+Given:
+
+- runs the mapped right overlay action once and shows the next Card front
+- The current answer is open with a mapped right overlay
+
+When:
+
+- Activate the right answer overlay
+
+Then:
+
+- The action saves once and shows the next card front
 
 <a id="playwright-study-session-24"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-24 スライダーの後方入力で前の Card へ戻らない
+### PLAYWRIGHT-STUDY-SESSION-24 Prevents returning to previous Cards through study controls
 
 カテゴリ: `interaction`
 
@@ -769,19 +1166,27 @@ Then:
 
 Given:
 
-- 学習画面で先頭より後の Card を表示している。
+- An active study session with progress controls
 
 When:
 
-- 学習操作と Help を確認し、ポインターとキーボードで進捗スライダーを後方へ動かそうとする。
+- Try moving the progress slider to the beginning with Home
 
 Then:
 
-- 前の Card へ戻る操作・設定・表示はなく、後方入力では現在位置を維持する。前方移動は引き続き利用できる。
+- Keyboard input cannot change the current position
+
+When:
+
+- Try clicking an earlier progress position
+
+Then:
+
+- The current card, progress and saved position stay unchanged
 
 <a id="playwright-study-session-25"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-25 [TODO] 入力手段と方向の評価を一致させる
+### PLAYWRIGHT-STUDY-SESSION-25 Match directional grades across input methods
 
 カテゴリ: `interaction`
 
@@ -789,21 +1194,46 @@ Then:
 
 Given:
 
-- 学習画面の4方向は左＝Again・下＝Hard・右＝Good・上＝Easy で、各方向を独立した Card で確認する。
-- 評価ボタン・方向キー・スワイプ・裏面操作領域を利用でき、保存先は成功を返す。スワイプ通知は ON である。
+- saves an again answer and progress and advances to the next Card
+- A remote study session ready for an Again rating
 
 When:
 
-- 対象の入力手段で各方向の評価を行う。
+- Rate the current card Again
 
 Then:
 
-- どの入力手段でも同じ方向は同じ評価に対応し、選んだ評価とその記憶状態・復習予定を保存境界へ渡して次の表面へ進む。本文・タグ・所属・作成日時は維持する。
-- Again でも同じ学習の末尾へ追加し直さない。実行方向は言語に依存しないアイコンで短時間通知する。
+- The rating saves and study advances to the next card
+
+Given:
+
+- maps button left to again
+- maps button down to hard
+- maps button right to good
+- maps button up to easy
+- maps key left to again
+- maps key down to hard
+- maps key right to good
+- maps key up to easy
+- maps swipe left to again
+- maps swipe down to hard
+- maps swipe right to good
+- maps swipe up to easy
+- maps edge left to again
+- maps edge right to good
+- a fresh independent Card with default rating directions and successful saves
+
+When:
+
+- rate the Card using the chosen direction and input
+
+Then:
+
+- one matching answer and schedule reach the save boundary and only the next Card is shown
 
 <a id="playwright-study-session-26"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-26 [TODO] 評価以外の操作で回答と記憶状態を変えない
+### PLAYWRIGHT-STUDY-SESSION-26 Preserve answers and memory during non-rating actions
 
 カテゴリ: `interaction`
 
@@ -811,19 +1241,38 @@ Then:
 
 Given:
 
-- 学習画面に次の Card があり、裏面・Help・離脱・前方スライダー・自動再生・Skip を利用できる。必要な位置保存は成功を返す。
+- skips without creating an answer and advances
+- A remote study session ready to skip a card
 
 When:
 
-- 評価せずに対象操作を行う。各操作は独立した状態で確認する。
+- Skip the current card
 
 Then:
 
-- 回答を追加せず、Card の記憶状態・復習予定・最終復習・本文・タグを変更しない。Skip・前方スライダー・自動再生では対象の次の表面へ移動し、裏面表示と Help では学習位置も維持する。
+- Study advances without a rating or answer history
+
+Given:
+
+- preserves answers and memory during reveal
+- preserves answers and memory during help
+- preserves answers and memory during leave
+- preserves answers and memory during slider
+- preserves answers and memory during autoplay
+- preserves answers and memory during skip
+- an active session with navigation and non-rating controls
+
+When:
+
+- perform the selected operation without rating
+
+Then:
+
+- no answer or Card mutation occurs and only movement operations advance
 
 <a id="playwright-study-session-27"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-27 [TODO] 保存結果の待機中は競合操作を受け付けない
+### PLAYWRIGHT-STUDY-SESSION-27 Block conflicting actions during a pending save
 
 カテゴリ: `interaction`
 
@@ -831,20 +1280,51 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で、回答・位置変更・中止のいずれかの保存先が未完了である。最後の回答では、先に学習不在の状態が届く条件も確認する。
+- prevents conflicting inputs while answer is pending
+- prevents conflicting inputs while position is pending
+- prevents conflicting inputs while abandon is pending
+- the selected regular-account save remains unresolved
 
 When:
 
-- 保存中に評価・Skip・スライダー・自動再生移動を重ね、その後に成功結果が届く。
+- initiate the save and repeat rating, Skip, slider, and autoplay commands
 
 Then:
 
-- 保存中は回答の重複や飛び越しを防ぎ、最後の保存中は読み込み表示として完了・一覧へ自動遷移しない。
-- 成功の確定後は操作待ちを解除して受信内容を表示する。
+- no duplicate or additional movement is requested while the controls are blocked
+
+When:
+
+- the save is accepted
+
+Then:
+
+- the received session is usable or explicit abandonment returns to the list
+
+Given:
+
+- keeps the last pending answer in loading until success
+- a one-Card session whose answer acknowledgement is held
+
+When:
+
+- answer while the session becomes absent before acknowledgement
+
+Then:
+
+- loading stays on this route without premature completion
+
+When:
+
+- the acknowledgement succeeds
+
+Then:
+
+- completion appears only after success
 
 <a id="playwright-study-session-28"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-28 [TODO] 古い学習の結果で現在の画面を変更しない
+### PLAYWRIGHT-STUDY-SESSION-28 Ignore stale session completions
 
 カテゴリ: `interaction`
 
@@ -852,19 +1332,29 @@ Then:
 
 Given:
 
-- 学習画面の保存結果が届く前にアカウントまたは学習対象が切り替わっている。
+- ignores a delayed old save after changing account
+- ignores a delayed old save after changing session
+- an answer is pending before a new account or session arrives
 
 When:
 
-- 以前の保存結果が届く。
+- the old answer fails after the replacement
 
 Then:
 
-- 以前の結果で現在の Card を進めず、以前の学習の通知を表示しない。
+- the replacement becomes usable after the old save settles without an old failure or extra movement
+
+When:
+
+- in the replacement-session case, reveal its current Card after saving unlocks
+
+Then:
+
+- the replacement Card's answer is available without the old save failure
 
 <a id="playwright-study-session-29"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-29 [TODO] 明示的な学習中止の成功で一覧へ戻る
+### PLAYWRIGHT-STUDY-SESSION-29 Returns to Decks after explicit session abandonment
 
 カテゴリ: `interaction`
 
@@ -872,19 +1362,19 @@ Then:
 
 Given:
 
-- 学習画面に未完了の学習があり、中止の保存先は成功を返す。
+- an unfinished session with an End session direction
 
 When:
 
-- 明示的に学習を中止する。
+- explicitly end the session
 
 Then:
 
-- 成功後に Deck 一覧へ戻る。完了メッセージとして表示しない。
+- the Deck list replaces the session without a completion message
 
 <a id="playwright-study-session-30"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-30 [TODO] 一部の保存失敗を通知して後続の評価を続ける
+### PLAYWRIGHT-STUDY-SESSION-30 Continues after a partial answer-history failure
 
 カテゴリ: `interaction`
 
@@ -892,20 +1382,27 @@ Then:
 
 Given:
 
-- 学習画面に現在の Card の後ろに2枚以上がある。回答履歴だけは失敗を返し、学習状態と位置は成功を返す。次の評価はすべて成功を返す。スワイプ通知は ON である。
+- history fails once while memory and position saves succeed
 
 When:
 
-- 現在の Card を評価し、失敗の表示後に次の Card を評価する。
+- answer the first Card
 
 Then:
 
-- 最初は失敗を通知してスワイプ通知は表示しない。受信済みの次の位置を表示し、失敗した回答を画面側で自動再登録しない。
-- 次の評価はさらに次の表面へ進み、成功した方向のスワイプ通知を表示する。
+- failure is visible at the received next Card without success feedback
+
+When:
+
+- answer the next Card successfully
+
+Then:
+
+- the third front and success direction appear without retrying the failed answer
 
 <a id="playwright-study-session-31"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-31 [TODO] 匿名の操作受付後に届く診断で後続操作を妨げない
+### PLAYWRIGHT-STUDY-SESSION-31 Preserves the next operation through a late anonymous diagnostic
 
 カテゴリ: `interaction`
 
@@ -913,19 +1410,19 @@ Then:
 
 Given:
 
-- 匿名の学習画面で保存境界は受付済みとして応答し、表示状態は別に届く。次の操作中に先の保存エラー診断が届く。
+- anonymous saves are locally accepted before remote state and diagnostics arrive
 
 When:
 
-- 次の学習操作を行い、その後に以前の保存エラー診断が届く。
+- answer before receiving the next position and start another accepted operation
 
 Then:
 
-- 先のサーバー応答や表示状態の到着だけを待って次の操作を拒まない。古い診断で後続操作の待機状態を変えず、画面は受信内容に従う。
+- the old diagnostic leaves the current session usable and received progress controls the view
 
 <a id="playwright-study-session-32"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-32 [TODO] 同期失敗と復元位置を受け取るとその Card を表示する
+### PLAYWRIGHT-STUDY-SESSION-32 Displays a restored position after saving memory and history
 
 カテゴリ: `interaction`
 
@@ -933,19 +1430,19 @@ Then:
 
 Given:
 
-- 学習画面では評価後の学習状態と回答履歴が成功を返した後、位置の失敗と復元された学習位置を受け取れる。
+- memory and history succeed while position saving fails
 
 When:
 
-- 位置の失敗と復元された状態が届く。
+- rate the Card and receive the failed position with restored state
 
 Then:
 
-- 失敗を通知し、復元された位置の Card を表示する。成功済みの学習状態と回答履歴を画面側で取り消さない。
+- failure and restored Card appear while accepted memory and history remain
 
 <a id="playwright-study-session-33"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-33 [TODO] 完了時は回答数によらず対象枚数を表示する
+### PLAYWRIGHT-STUDY-SESSION-33 Report total cards on completion regardless of answer count
 
 カテゴリ: `interaction`
 
@@ -953,20 +1450,33 @@ Then:
 
 Given:
 
-- 学習画面で最後の Card を表示し、対象は1枚または複数枚で、途中を Skip・スライダーで通過した条件も確認する。英語・日本語で保存先は成功を返す。
+- shows total target Cards after single completion in en
+- shows total target Cards after skip completion in en
+- shows total target Cards after slider completion in en
+- shows total target Cards after single completion in ja
+- shows total target Cards after skip completion in ja
+- shows total target Cards after slider completion in ja
+- a one-Card or three-Card session in the selected language
 
 When:
 
-- 最後の Card を評価して完了し、Deck 一覧へ戻る。
+- bypass earlier Cards without rating and rate the final Card
 
 Then:
 
-- 対象枚数を「対象カード: ○枚」、1枚は「Session: 1 card」、複数は「Session: ○ cards」と表示する。回答数・閲覧数に置き換えない。
-- 完了見出しへフォーカスを移し、自動で遷移せず一覧へ戻る操作を示す。戻ると対象 Deck の Continue は表示しない。
+- completion uses the target count, receives focus, and waits for explicit return
+
+When:
+
+- return to the Deck list
+
+Then:
+
+- this Deck has no Continue action
 
 <a id="playwright-study-session-34"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-34 [TODO] 学習 URL の読み込み中と後から届く学習を表示する
+### PLAYWRIGHT-STUDY-SESSION-34 Retains the direct study URL during loading and displays late progress
 
 カテゴリ: `interaction`
 
@@ -974,20 +1484,27 @@ Then:
 
 Given:
 
-- 学習画面の URL を直接開き、学習は読込中である。その後に利用可能な学習が届く。
+- the direct study URL has an unresolved session load
 
 When:
 
-- 学習画面を開き、利用可能な学習と現在位置の状態が届く。
+- inspect the loading route and Deck list actions
 
 Then:
 
-- 読込中に一覧へ戻らず、待機だけでは Start / Restart を無効にしない。
-- 学習が届くと、その順序と現在位置の Card を表示する。
+- loading alone leaves the Start action available
+
+When:
+
+- return to the study URL and receive a session at position two
+
+Then:
+
+- the received ordered position becomes visible
 
 <a id="playwright-study-session-35"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-35 [TODO] 間隔0では自動送りを止めて手動学習を続ける
+### PLAYWRIGHT-STUDY-SESSION-35 Disables zero-interval autoplay while preserving manual learning
 
 カテゴリ: `interaction`
 
@@ -995,20 +1512,35 @@ Then:
 
 Given:
 
-- 学習画面で間隔は0、シャッフルは OFF、「自動再生で開始」と「再生操作を表示」は ON である。
+- interval zero with autoplay and playback preferences enabled
 
 When:
 
-- 時間が経過し、Help を開閉して Space を押してから手動で次の Card へ進む。
+- time passes and Help is opened
 
 Then:
 
-- 自動送りを行わず、再生・一時停止・進捗スライダーを表示しない。Help は利用不可を説明する。
-- Space で設定を変更せず、手動の移動は利用でき、学習の進行を維持する。
+- Help explains unavailable autoplay and the position has not moved
+
+When:
+
+- close Help, press Space, and manually Skip
+
+Then:
+
+- zero-interval controls stay absent and preferences are unchanged
+
+When:
+
+- manually move to the next Card
+
+Then:
+
+- manual learning advances normally
 
 <a id="playwright-study-session-36"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-36 間隔を戻して同じ学習の再生を利用する
+### PLAYWRIGHT-STUDY-SESSION-36 Restoring a positive interval preserves the active study session and playback preferences
 
 カテゴリ: `interaction`
 
@@ -1016,20 +1548,83 @@ Then:
 
 Given:
 
-- 間隔0で手動移動した位置の学習があり、「自動再生で開始」と「再生操作を表示」は ON である。学習画面への再入場時は間隔が正の値に変更されている。
+- A deck configured with zero interval and autoplay enabled
 
 When:
 
-- 同じ学習画面へ入り、再生を一時停止する。
+- Start a study session with zero interval
 
 Then:
 
-- 同じ対象・出題順・位置で再開し、再生操作を表示する。入場時は自動再生設定に従い、一時停止してもその設定を無効にしない。
-- 他の設定と Deck・Card 内容は変わらず、手動移動後の位置を保持する。
+- The session starts without playback controls or a progress slider
+
+When:
+
+- Let time pass without a manual answer
+
+Then:
+
+- The session identity and position remain unchanged
+
+When:
+
+- Open Study Help
+
+Then:
+
+- Help explains why autoplay and playback controls are unavailable
+
+When:
+
+- Close help and try Space after clearing control focus
+
+Then:
+
+- Neither playback nor the current session changes
+
+When:
+
+- Rate the current card Good manually
+
+Then:
+
+- Manual rating advances and saves the next position
+
+When:
+
+- Leave study and open autoplay settings
+
+Then:
+
+- The saved interval is still zero
+
+When:
+
+- Restore a positive autoplay interval
+
+Then:
+
+- Only the interval changes while the session position is preserved
+
+When:
+
+- Continue the active deck
+
+Then:
+
+- Playback resumes with controls at the saved card
+
+When:
+
+- Pause playback
+
+Then:
+
+- Playback pauses without changing preferences, deck or cards
 
 <a id="playwright-study-session-37"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-37 狭い画面で復旧警告と正常な Card を操作する
+### PLAYWRIGHT-STUDY-SESSION-37 Keeps recovery guidance and every study control inside a mobile viewport
 
 カテゴリ: `interaction`
 
@@ -1037,19 +1632,35 @@ Then:
 
 Given:
 
-- 匿名の学習画面で正常な Card 1枚と読取不能な Card 1枚の判定結果、および復旧警告がある。viewport は390×844で、既定の評価・再生操作を表示している。保存先は成功を返す。
+- an anonymous deck with one healthy card and one incoming invalid card
 
 When:
 
-- スクロールせずに再生・停止を操作し、正常な Card を評価して完了する。
+- start the healthy card and use a mobile viewport
 
 Then:
 
-- 初期 viewport 内に警告・正常な本文・評価・再生操作が収まり、警告によって操作が隠れない。正常な Card で完了し、「Session: 1 card」を表示する。
+- the warning, front, all ratings, playback and progress fit without page scrolling
+
+When:
+
+- play then pause without answering
+
+Then:
+
+- the session remains incomplete
+
+When:
+
+- rate the healthy card Good
+
+Then:
+
+- the single-card session completes
 
 <a id="playwright-study-session-38"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-38 [TODO] 保存失敗後は巻き戻しを待たず操作待ちを解除する
+### PLAYWRIGHT-STUDY-SESSION-38 Release the interaction lock on failure before rollback
 
 カテゴリ: `interaction`
 
@@ -1057,19 +1668,30 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で回答・位置変更・中止のいずれかの保存先が未完了で、その後に失敗を返す。
+- unlocks after failed answer before rollback arrives
+- unlocks after failed position before rollback arrives
+- unlocks after failed abandon before rollback arrives
+- a regular-account save is held pending
 
 When:
 
-- 保存失敗が届き、その後に復元された表示状態が届く。
+- the save fails before restored state arrives
 
 Then:
 
-- 失敗を通知して操作待ちを解除する。巻き戻しを待つだけで操作を制限し続けず、復元状態が届くとその内容を表示する。
+- failure is visible and controls unlock immediately
+
+When:
+
+- restored position zero subsequently arrives
+
+Then:
+
+- the restored first Card is displayed
 
 <a id="playwright-study-session-39"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-39 [TODO] 学習不在を案内し後から届く学習を表示する
+### PLAYWRIGHT-STUDY-SESSION-39 Explains an absent session and displays late session delivery
 
 カテゴリ: `interaction`
 
@@ -1077,19 +1699,27 @@ Then:
 
 Given:
 
-- 学習画面で読込完了を受け取ったが、対象の学習は存在しない。
+- loading has finished with no session for this URL
 
 When:
 
-- 学習画面を確認し、その後に利用可能な学習が届く。
+- inspect the unavailable state
 
 Then:
 
-- 利用できない旨と一覧へ戻る操作を示し、自動遷移しない。学習が届くと、その内容と現在位置の Card を表示する。
+- an explicit return is offered while the URL is retained
+
+When:
+
+- a session arrives at its third Card
+
+Then:
+
+- received Card and progress replace the unavailable explanation
 
 <a id="playwright-study-session-40"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-40 修飾付き右方向入力を無視し通常の右方向入力で一度進む
+### PLAYWRIGHT-STUDY-SESSION-40 Ignore modified right and accept ordinary right once
 
 カテゴリ: `interaction`
 
@@ -1097,22 +1727,21 @@ Then:
 
 Given:
 
-- 認証とデータの読み込みが完了した学習画面で、順序が固定された3枚の Card の先頭の表面を表示している。
-- 閲覧モードと自動再生は OFF、右方向の割り当ては Good 評価である。方向ボタンの表示 OFF と ON を独立した状態例として確認する。
-- 現在の回答・記憶状態・復習予定・設定を確認でき、外部の保存先は成功応答と次の位置を返せる。
+- ignores modified ArrowRight then rates normally with controls off
+- ignores modified ArrowRight then rates normally with controls on
+- first of three fixed cards with controls configured
 
 When:
 
-- Ctrl、Meta、Alt のそれぞれを伴う右方向キーの入力をアプリに届け、その後に修飾のない右方向キーを一度入力する。
+- deliver Ctrl, Meta and Alt ArrowRight
 
 Then:
 
-- 修飾付き入力はアプリに届いても既定動作を妨げず、同じ先頭の表面と「1 / 3」を維持する。回答・記憶状態・復習予定・学習位置・設定を変えず、保存を要求しない。
-- 通常の右方向入力では Good 評価の保存を一度だけ要求し、その成功後に2枚目の表面と「2 / 3」を表示する。
+- one unmodified direction rates once and updates the real card
 
 <a id="playwright-study-session-41"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-41 [TODO] アカウント変更後に以前の Card へ回答しない
+### PLAYWRIGHT-STUDY-SESSION-41 Rejects answers for the prior identity after an account change
 
 カテゴリ: `interaction`
 
@@ -1120,19 +1749,19 @@ Then:
 
 Given:
 
-- アカウントの Deck の学習画面を開いた後に、認証状態が別のアカウントへ切り替わっている。
+- a session was opened before authentication changes
 
 When:
 
-- 以前のアカウントの Card を評価しようとする。
+- attempt a rating with the old keyboard gesture
 
 Then:
 
-- 以前のアカウントの Card に回答できず、回答の保存を要求しない。
+- no old Card answer reaches persistence
 
 <a id="playwright-study-controls-11"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-11 Controller で再生を一度だけ要求する
+### PLAYWRIGHT-STUDY-CONTROLS-11 Component requests playback once and updates pressed state
 
 カテゴリ: `interaction`
 
@@ -1140,19 +1769,19 @@ Then:
 
 Given:
 
-- 停止中の Controller を表示している。
+- stopped controller
 
 When:
 
-- Play をクリックする。
+- click Play
 
 Then:
 
-- 再生の切替を一度だけ要求し、Pause は押下状態になる。
+- playback is requested once
 
 <a id="playwright-study-controls-12"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-12 Controller の Enter で再生を一度だけ要求する
+### PLAYWRIGHT-STUDY-CONTROLS-12 Component requests playback once with Enter
 
 カテゴリ: `interaction`
 
@@ -1160,19 +1789,19 @@ Then:
 
 Given:
 
-- 停止中の Controller の Play にフォーカスしている。
+- focused stopped controller
 
 When:
 
-- Enter を押す。
+- press Enter
 
 Then:
 
-- 再生の切替を一度だけ要求する。
+- playback is requested once
 
 <a id="playwright-study-controls-13"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-13 Controller から数値の表示位置を渡す
+### PLAYWRIGHT-STUDY-CONTROLS-13 Component emits a numeric position
 
 カテゴリ: `interaction`
 
@@ -1180,19 +1809,19 @@ Then:
 
 Given:
 
-- Controller の進捗スライダーは5枚の先頭を指している。
+- controller slider
 
 When:
 
-- スライダーの値を3へ変更する。
+- select position three
 
 Then:
 
-- 位置変更の要求は文字列ではなく数値3を渡す。
+- position callback carries a number
 
 <a id="playwright-study-controls-14"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-14 方向部品から Enter の操作を一度だけ要求する
+### PLAYWRIGHT-STUDY-CONTROLS-14 Component handles directions keyboard activation
 
 カテゴリ: `interaction`
 
@@ -1200,19 +1829,21 @@ Then:
 
 Given:
 
-- SwipeButtonList の有効な左方向にフォーカスしている。
+- component handles directions keyboard activation
+- component handles disabled-direction keyboard activation
+- direction control
 
 When:
 
-- Enter を押す。
+- activate or tab past left
 
 Then:
 
-- 左方向の操作を一度だけ要求する。
+- enabled activation runs once and disabled stays excluded
 
 <a id="playwright-study-controls-15"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-15 方向部品の無効な操作を Tab から除く
+### PLAYWRIGHT-STUDY-CONTROLS-15 Component handles directions keyboard activation
 
 カテゴリ: `interaction`
 
@@ -1220,19 +1851,21 @@ Then:
 
 Given:
 
-- SwipeButtonList の左方向だけは無効で、方向列の前にボタンがある。
+- component handles directions keyboard activation
+- component handles disabled-direction keyboard activation
+- direction control
 
 When:
 
-- 無効な左方向へのクリックを試み、前のボタンから Tab を押す。
+- activate or tab past left
 
 Then:
 
-- 左方向の操作を要求せず、次の有効な上方向へフォーカスが移る。
+- enabled activation runs once and disabled stays excluded
 
 <a id="playwright-study-controls-16"></a>
 
-### PLAYWRIGHT-STUDY-CONTROLS-16 保存操作部品から Skip を一度だけ要求する
+### PLAYWRIGHT-STUDY-CONTROLS-16 Component requests Skip exactly once
 
 カテゴリ: `interaction`
 
@@ -1240,19 +1873,19 @@ Then:
 
 Given:
 
-- StudySaveControls は保存待機中ではない。
+- ready Skip
 
 When:
 
-- Skip をクリックする。
+- click Skip
 
 Then:
 
-- Skip の操作を一度だけ要求する。
+- the callback runs once
 
 <a id="playwright-study-session-42"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-42 Good の右方向通知を表示して自動で消す
+### PLAYWRIGHT-STUDY-SESSION-42 Shows right-direction feedback and expires it within two seconds
 
 カテゴリ: `interaction`
 
@@ -1260,21 +1893,27 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で2枚の Card の先頭を表示し、右方向は Good、スワイプ通知は ON、自動再生は OFF である。保存先は成功を返す。
+- visible feedback is enabled for a ready real study session
 
 When:
 
-- 右方向の Good ボタンで評価し、その後2秒を経過する。
+- rate the first card Good using the right direction
 
 Then:
 
-- 評価後は次の Card を表示し、Good の回答を一度だけ保存境界へ渡し、現在の Card の実際の記憶状態の復習回数は1になる。
-- 通知は Swiped right と読み上げられ、表示中の方向アイコンは cardSwipeRight を示す。閉じる操作は表示しない。
-- 2秒以内に通知と方向アイコンが消える。
+- the nondismissible feedback shows the mapped icon and the real rating advances
+
+When:
+
+- two seconds elapse
+
+Then:
+
+- feedback and its direction icon have disappeared
 
 <a id="playwright-study-session-43"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-43 解答を表示したまま Good で評価し次の表面へ進む
+### PLAYWRIGHT-STUDY-SESSION-43 Rates Good from the answer and advances to the next card front
 
 カテゴリ: `interaction`
 
@@ -1282,20 +1921,27 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で評価していない3枚の Card の先頭を表示し、方向ボタンと Skip は ON、右方向は Good、裏面操作領域は OFF である。保存先は成功を返す。
+- first of three unrated cards with direction buttons, Skip, and no answer overlays
 
 When:
 
-- 先頭の Card の解答を表示し、表面へ戻らずに解答の下にある右方向の Good ボタンで評価する。
+- reveal the answer
 
 Then:
 
-- 解答の表示中も方向ボタン・再生操作・Skip を表示し、戻る操作・操作一覧の起点・裏面操作領域は表示しない。
-- 評価後は次の Card の表面と「2 / 3」を表示し、先頭の Card の Good の回答を一度だけ保存境界へ渡す。
+- the answer keeps the study dock and Skip without the toolbar or answer overlays
+
+When:
+
+- rate Good from the answer without returning to the front
+
+Then:
+
+- the next card front is shown and one Good answer is saved
 
 <a id="playwright-study-session-44"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-44 解答の下の操作の余白を押しても裏面操作領域を実行しない
+### PLAYWRIGHT-STUDY-SESSION-44 Ignores taps beside the answer dock instead of running answer overlays
 
 カテゴリ: `interaction`
 
@@ -1303,19 +1949,19 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面を幅 375 で表示し、2枚の Card の先頭の解答を開いている。方向ボタンと裏面操作領域は ON、左方向は Again である。保存先は成功を返す。
+- the first answer of two cards at 375px with direction buttons and answer overlays
 
 When:
 
-- 解答の下に並ぶ方向ボタンと再生操作の左の余白と、その下の余白を押す。
+- tap the margins left of and below the dock
 
 Then:
 
-- 解答と1枚目の進捗を表示したまま、回答を保存境界へ渡さない。
+- the first answer stays and nothing is rated
 
 <a id="playwright-study-session-45"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-45 各評価の下に次に出題されるまでの間隔を表示し評価すると表示した間隔で保存する
+### PLAYWRIGHT-STUDY-SESSION-45 Shows each rating's interval and saves the previewed review interval
 
 カテゴリ: `interaction`
 
@@ -1323,24 +1969,31 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で2枚の Card の先頭を表示し、Respect review schedule は ON、方向は既定の左 Again・下 Hard・右 Good・上 Easy、判定時刻は固定である。
-- 先頭の Card は未学習である。2枚目の Card は判定時刻の2日と10分前に未学習の状態から Good で評価し、10分後の期限に再び Good で評価した復習中の Card で、判定時刻に期限を迎える。保存先は成功を返す。
-
-When:
-
-- 先頭の Card を表示し、右方向の Good ボタンで評価する。
-- 続いて表示した2枚目の Card を右方向の Good ボタンで評価する。
+- a new first card and a review card due at the fixed study time, with the schedule on
 
 Then:
 
-- 先頭の Card では Again に 1 min、Hard に 6 min、Good に 10 min、Easy に 8 days を評価名の下に表示する。
-- 読み上げ名は Swipe left: Again などのまま変えず、読み上げの説明は Again 1 min のように評価名と間隔を含む。
-- 2枚目の Card ではその予定に合わせて Again に 10 min、Hard に 8 days、Good に 11 days、Easy に 19 days を表示する。
-- 保存した2枚目の Card の次回期限は最終復習時刻の11日後で、評価前に Good に表示した間隔と一致する。
+- the new card shows the scheduler's intervals under each rating
+
+When:
+
+- rate the first card Good
+
+Then:
+
+- the review card shows its own intervals
+
+When:
+
+- rate the review card Good
+
+Then:
+
+- the saved review interval is the 11 days its Good button showed
 
 <a id="playwright-study-session-46"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-46 評価しない方向には間隔を表示しない
+### PLAYWRIGHT-STUDY-SESSION-46 Shows no interval for directions that do not rate
 
 カテゴリ: `render`
 
@@ -1348,20 +2001,19 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は ON、方向は左 Skip・上 End session・下 No action・右 Good、判定時刻は固定である。
+- the schedule is on and only right rates a card
 
 When:
 
-- 学習画面を表示する。
+- Display the study session view.
 
 Then:
 
-- 右方向の Good だけに 10 min を表示し、読み上げの説明は Good 10 min である。
-- 左・上・下の方向は間隔を表示せず、読み上げの説明はそれぞれ Skip、End session、No action のままである。
+- only Good shows an interval and the other descriptions keep their captions
 
 <a id="playwright-study-session-47"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-47 復習スケジュールに従わない学習では間隔を表示しない
+### PLAYWRIGHT-STUDY-SESSION-47 Shows no interval when the session ignores the review schedule
 
 カテゴリ: `render`
 
@@ -1369,19 +2021,19 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は OFF、方向は既定である。この学習は期限を考慮しないため、間隔は次に出題される時期を表さない。
+- the schedule is off with the default rating directions
 
 When:
 
-- 学習画面を表示する。
+- Display the study session view.
 
 Then:
 
-- どの方向にも間隔を表示せず、読み上げ名は Swipe left: Again などのまま、読み上げの説明は評価名だけである。
+- every rating keeps its name and shows only its caption
 
 <a id="playwright-study-session-48"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-48 [TODO] 間隔を表示言語に合わせて分から年までの単位で表示する
+### PLAYWRIGHT-STUDY-SESSION-48 Localize review intervals from minutes through years
 
 カテゴリ: `render`
 
@@ -1389,29 +2041,35 @@ Then:
 
 Given:
 
-- Respect review schedule が ON の学習画面で、評価ボタンに次に出題されるまでの間隔を表示する。表示言語は English または日本語である。
+- localizes scheduled rating intervals for stability 0.01 in en
+- localizes scheduled rating intervals for stability 1 in en
+- localizes scheduled rating intervals for stability 10 in en
+- localizes scheduled rating intervals for stability 1000 in en
+- localizes scheduled rating intervals for stability 0.01 in ja
+- localizes scheduled rating intervals for stability 1 in ja
+- localizes scheduled rating intervals for stability 10 in ja
+- localizes scheduled rating intervals for stability 1000 in ja
+- the schedule is enabled for a reviewed Card with an independently calculated reference interval
+
+| Unit | Length | Upper bound | Precision |
+| --- | --- | --- | --- |
+| Minute | 1 minute | 60 | Integer, minimum 1 |
+| Hour | 60 minutes | 24 | Integer |
+| Day | 24 hours | 30 | Integer |
+| Month | 30.4375 days | 12 | One decimal |
+| Year | 365.25 days | None | One decimal |
 
 When:
 
-- 間隔が分から年までのいずれかの長さになる Card を表示する。
+- receive the saved Card's specified memory stability
 
 Then:
 
-- 次の表の上から順に、丸めた値が上限未満になる最初の単位で、表示言語の短い単位表記を使って表示する。
-
-| 単位 | 1単位の長さ | 上限 | 小数 |
-| --- | --- | --- | --- |
-| 分 | 1分 | 60 | なし。1未満は1とする |
-| 時間 | 60分 | 24 | なし |
-| 日 | 24時間 | 30 | なし |
-| 月 | 30.4375日 | 12 | 1桁まで |
-| 年 | 365.25日 | なし | 1桁まで |
-
-- 例えば English では 1 min、3 hr、8 days、1.5 mths、2 yrs、日本語では 1 分、3 時間、8 日、1.5 か月、2 年と表示する。
+- all four ratings display the reference values with localized short units
 
 <a id="playwright-study-session-49"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-49 狭い画面でも間隔付きの評価ボタンと解答を表示する
+### PLAYWRIGHT-STUDY-SESSION-49 Keep grades, intervals and answers visible on narrow screens
 
 カテゴリ: `render`
 
@@ -1419,20 +2077,21 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面を幅 320・高さ 568、または幅 812・高さ 375 で表示する。Respect review schedule は ON、方向ボタンは ON、方向は既定である。
+- fits the rating intervals beside a visible answer at 320x568
+- fits the rating intervals beside a visible answer at 812x375
+- a narrow or short viewport with the schedule on
 
 When:
 
-- 先頭の未学習の Card の解答を表示する。
+- reveal the first answer
 
 Then:
 
-- 4つの評価ボタンに評価名と間隔を表示し、間隔の文字はボタンからはみ出さず、ボタン同士は重ならない。
-- 解答は方向ボタンを含む操作領域より上で画面内に表示する。
+- the four intervals fit inside separate buttons and the answer stays above the dock
 
 <a id="playwright-study-session-50"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-50 表示中の Card が判定時刻より後の UTC 日付で評価されても学習画面と間隔を表示し続ける
+### PLAYWRIGHT-STUDY-SESSION-50 Keeps the intervals when the shown card was rated on a later UTC day
 
 カテゴリ: `interaction`
 
@@ -1440,20 +2099,19 @@ Then:
 
 Given:
 
-- 通常アカウントの学習画面で未学習の Card を表示し、Respect review schedule は ON、方向は既定、判定時刻は 2026-07-01 12:00 UTC に固定である。
+- the new first card is shown with the schedule on
 
 When:
 
-- 別端末がこの Card を翌日 00:30 UTC に Good で評価し、準備した store の Card の予定が更新される。
+- another device rates the shown card Good at 00:30 UTC on the next day
 
 Then:
 
-- 学習画面はエラー表示に替わらず同じ Card を表示し続ける。
-- 間隔は更新された最終復習時刻から計算し、Again に 1 min、Hard に 6 min、Good に 2 days、Easy に 4 days を表示する。
+- the card stays and its intervals are measured from that later review
 
 <a id="playwright-study-session-51"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-51 [TODO] Card を表示したまま UTC の日付が変わると間隔を新しい日付で計算し直す
+### PLAYWRIGHT-STUDY-SESSION-51 Refreshes rating intervals at consecutive UTC midnights
 
 カテゴリ: `interaction`
 
@@ -1461,20 +2119,27 @@ Then:
 
 Given:
 
-- Respect review schedule が ON の学習画面で、評価ボタンに間隔を表示した Card を 00:00 UTC の直前から表示している。
+- a reviewed Card remains visible immediately before UTC midnight
 
 When:
 
-- Card を切り替えず、画面を離れずに 00:00 UTC を迎える。
+- midnight arrives without any Card or focus change
 
 Then:
 
-- スケジューラーは経過日数を UTC の日付で数えるため、00:00 UTC に判定時刻を更新し、その時刻に評価した場合に保存する間隔を表示する。
-- 以後も 00:00 UTC ごとに判定時刻を更新する。
+- intervals reflect the new UTC day's independent scheduler reference
+
+When:
+
+- the next UTC midnight arrives with the same Card still shown
+
+Then:
+
+- a second daily update occurs without answering or moving
 
 <a id="playwright-study-session-52"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-52 完了画面で残りの復習・新規件数を示し同じ Deck の学習開始を開く
+### PLAYWRIGHT-STUDY-SESSION-52 Shows what remains and opens Study Start for the same deck by keyboard
 
 カテゴリ: `interaction`
 
@@ -1482,41 +2147,45 @@ Then:
 
 Given:
 
-- Respect review schedule が ON で、Deck の5枚のうち未学習の2枚を学習している。残りは期限が来た復習 Card 1枚、未学習 Card 1枚、30秒後に期限が来る Card 1枚で、回答の保存先は成功を返す。
-
-When:
-
-- 2枚とも評価して完了画面を表示し、キーボードで「Keep studying」へ移動して Enter を押す。
+- the schedule is on and the deck keeps one due, one new, and one soon-due card
 
 Then:
 
-- 完了画面は完了見出しにフォーカスを置き、Deck 一覧と同じ数え方で「Still to study: 1 due · 1 new」と表示する。
-- Tab で「Back to deck list」、次に「Keep studying」へ移動できる。
-- Enter で学習を自動開始せず、同じ Deck の学習開始画面を開き、残りの2枚を開始できる。
+- the remaining due and new counts follow the deck list's counts
+
+When:
+
+- Tab past Back to deck list to Keep studying and press Enter
+
+Then:
+
+- Study Start for the same deck opens without starting a session
 
 <a id="playwright-study-session-53"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-53 完了画面を表示したまま Card の復習期限が来ると残り件数を更新する
+### PLAYWRIGHT-STUDY-SESSION-53 Updates the remaining counts when a card becomes due on the open screen
 
 カテゴリ: `interaction`
 
 区分: 正常系
 
+関連仕様: [PLAYWRIGHT-STUDY-SESSION-52](#playwright-study-session-52)
+
 Given:
 
-- [PLAYWRIGHT-STUDY-SESSION-52](#playwright-study-session-52) と同じ Deck で学習を終え、完了画面に「Still to study: 1 due · 1 new」を表示している。
+- the completion screen shows one due and one new card
 
 When:
 
-- 画面を離れずに、30秒後に期限が来る Card の期限を過ぎる。
+- the soon-due card's due time passes
 
 Then:
 
-- 残り件数を「Still to study: 2 due · 1 new」に更新する。
+- the due count includes it
 
 <a id="playwright-study-session-54"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-54 学習できる Card が残らない完了画面では一覧へ戻る操作だけを示す
+### PLAYWRIGHT-STUDY-SESSION-54 Says nothing remains and offers only the way back
 
 カテゴリ: `interaction`
 
@@ -1524,20 +2193,23 @@ Then:
 
 Given:
 
-- Respect review schedule が ON で、Deck の未学習 Card 2枚をすべて学習している。回答の保存先は成功を返す。
-
-When:
-
-- 2枚とも評価して完了画面を表示し、キーボードで「Back to deck list」へ移動して Enter を押す。
+- the schedule is on and the session studied every card in the deck
 
 Then:
 
-- 完了画面は「No cards left to study right now.」と表示し、学習開始を開く操作を示さない。
-- Enter で Deck 一覧へ戻る。
+- the screen says nothing remains and hides Keep studying
+
+When:
+
+- Tab to Back to deck list and press Enter
+
+Then:
+
+- the deck list opens
 
 <a id="playwright-study-session-55"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-55 復習スケジュールに従わない完了画面では件数を示さず学習開始を開く
+### PLAYWRIGHT-STUDY-SESSION-55 Offers Study Start without counts when the schedule is off
 
 カテゴリ: `interaction`
 
@@ -1545,20 +2217,23 @@ Then:
 
 Given:
 
-- Respect review schedule が OFF で、Deck の Card 2枚をすべて学習している。回答の保存先は成功を返す。
-
-When:
-
-- 2枚とも評価して完了画面を表示し、「Keep studying」を選ぶ。
+- the schedule is off and the session studied both cards
 
 Then:
 
-- 完了画面は残りの復習・新規件数も、Card が残っていない案内も表示しない。
-- 同じ Deck の学習開始画面を開き、評価済みの2枚を再び開始できる。
+- neither remaining counts nor the nothing-left note appear
+
+When:
+
+- select Keep studying
+
+Then:
+
+- Study Start for the same deck can start both cards again
 
 <a id="playwright-study-session-56"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-56 閲覧モード外でも長い表面を先頭から末尾まで読み、縦のドラッグで評価しない
+### PLAYWRIGHT-STUDY-SESSION-56 Read a long front without advancing on scroll
 
 カテゴリ: `interaction`
 
@@ -1566,21 +2241,43 @@ Then:
 
 Given:
 
-- 学習画面の Card の表面が画面より長い。閲覧モードは OFF で、Card 情報・評価・再生を表示する。viewport は390×844と1280×800を独立して確認する。
+- reads a long front from its first line to its last at 390x844
+- reads a long front from its first line to its last at 1280x800
+- A card front taller than the screen, with view mode off and card details and controls on
 
 When:
 
-- 表面を開き、ホイールで末尾までスクロールする。
-- 別の確認では、閲覧モード外で開いた表面を上方向へタッチでドラッグする。
+- Open the front
 
 Then:
 
-- 表面は閲覧モード外で開き、1行目はツールバーと Card 情報より下に表示される。末尾までスクロールすると最終行は評価を含む操作部より上に表示される。
-- タッチのドラッグは表面をスクロールし、評価・Card 移動・表裏切替を起こさず、学習位置と記憶状態を維持する。
+- The front opens outside view mode with its first line below the toolbar and card details
+
+When:
+
+- Scroll the front to its end with the wheel
+
+Then:
+
+- The last line shows above the controls
+
+Given:
+
+- scrolls a long front with touch without rating it at 390x844
+- scrolls a long front with touch without rating it at 1280x800
+- The long front is open outside view mode
+
+When:
+
+- Drag the front upward with touch
+
+Then:
+
+- The front scrolls without rating, moving, or flipping the card
 
 <a id="playwright-study-session-57"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-57 低い横向き画面でも1行の表面を上下のスワイプで評価する
+### PLAYWRIGHT-STUDY-SESSION-57 Rates a one-line front with up and down touch swipes at 844x390
 
 カテゴリ: `interaction`
 
@@ -1588,21 +2285,27 @@ Then:
 
 Given:
 
-- 844×390 の学習画面で、1行の表面を閲覧モード外で表示している。Card 情報・評価・再生・Skip を表示し、上は Easy、下は Hard に割り当てている。
+- A one-line front in Study at 844x390 with the default controls
 
 When:
 
-- 表面を上方向へタッチでスワイプする。
-- 次の Card の表面を下方向へタッチでスワイプする。
+- Swipe the front up with touch
 
 Then:
 
-- 上のスワイプで1枚目を Easy として記録し、2枚目の表面を表示する。
-- 下のスワイプで2枚目を Hard として記録し、3枚目の表面を表示する。
+- The card is rated Easy and the next front appears
+
+When:
+
+- Swipe the next front down with touch
+
+Then:
+
+- That card is rated Hard and the third front appears
 
 <a id="playwright-study-session-58"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-58 最小の横向き画面で長い説明と保存中の表示があっても操作を1行に収める
+### PLAYWRIGHT-STUDY-SESSION-58 Keeps long Japanese captions, saving, and every control in one row at 568x320
 
 カテゴリ: `interaction`
 
@@ -1610,22 +2313,27 @@ Then:
 
 Given:
 
-- 568×320 の学習画面を日本語で表示している。左はスキップ、右は学習を終了、下は何もしない、上は Easy に割り当て、方向ボタン・再生・Skip を表示している。
-- 回答の保存は完了を保留している。
+- Study in Japanese at 568x320 with three long swipe captions and answer saving on hold
 
 When:
 
-- 1行の表面を上方向へタッチでスワイプする。
-- 保留していた回答の保存を完了する。
+- Swipe the front up with touch
 
 Then:
 
-- 保存中は「保存中…」を表示し、方向ボタン・再生・進捗スライダー・Skip がすべて操作部と画面の内側に収まり、それぞれ44×44以上で、スライダーは幅64以上を保つ。方向ボタンの読み上げ名は割り当てた操作の全文を保つ。
-- 保存が完了すると1枚目を Easy として記録し、2枚目の表面を表示する。
+- While the answer saves, every control stays in the row with its full name
+
+When:
+
+- The held answer finishes saving
+
+Then:
+
+- The card is rated Easy and the next front appears
 
 <a id="playwright-study-session-59"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-59 表面の見える操作で解答を表示する
+### PLAYWRIGHT-STUDY-SESSION-59 Reveal the answer with a visible front control
 
 カテゴリ: `interaction`
 
@@ -1633,24 +2341,50 @@ Then:
 
 Given:
 
-- 学習画面に評価していない Card が2枚あり、1枚目の表面を表示している。方向ボタンと再生操作を表示し、Skip は表示しない。表示言語は英語と日本語のそれぞれで確認する。
+- reveals the answer from a visible control in en
+- reveals the answer from a visible control in ja
+- the first card front of a two-card session
 
 When:
 
-- 操作パネルの「Show answer」（日本語では「答えを表示」）を選択する。
-- 英語の表面で、閲覧モードを ON にする。続けて閲覧モードを OFF にし、方向ボタンと再生操作を非表示にしてから、方向ボタンを再び表示する。
+- select `{showAnswer}`
 
 Then:
 
-- 同じ Card の解答の領域が表示される。
-- 「Show answer」は解答の表示中に表示されない。学習位置は変わらず、回答を保存しない。
-- 閲覧モード中は表面でも「Show answer」を表示しない。
-- 方向ボタン・再生操作・Skip をすべて表示しないと、操作パネルも「Show answer」も表示しない。方向ボタンを再び表示すると「Show answer」もその操作パネルに戻る。
-- 回答の保存中は「Show answer」を表示しない。この状態の表示は PLAYWRIGHT-STUDY-SESSION-58 で確認する。
+- the same card's answer opens with progress unchanged
+
+Given:
+
+- offers Show answer only outside view mode and beside another dock control
+- the first card front with swipe and playback controls and Skip hidden
+
+When:
+
+- turn on View mode
+
+Then:
+
+- Show answer is hidden
+
+When:
+
+- turn off View mode and hide swipe and playback controls
+
+Then:
+
+- the front shows no dock and no Show answer
+
+When:
+
+- show swipe controls again
+
+Then:
+
+- Show answer returns beside them
 
 <a id="playwright-study-session-60"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-60 Enter またはタップで解答を表示した後も Space で自動再生を切り替える
+### PLAYWRIGHT-STUDY-SESSION-60 Preserve Space after revealing the answer
 
 カテゴリ: `interaction`
 
@@ -1658,20 +2392,21 @@ Then:
 
 Given:
 
-- 学習画面は閲覧モード OFF、自動再生停止、再生操作表示である。操作中に自動で Card が移らない再生間隔を使う。
-- 1枚目の表面で Enter を押すか表面をタップして、解答を表示している。Enter とタップを独立して確認する。
+- toggles autoplay with Space after Enter reveals the answer in study
+- toggles autoplay with Space after tap reveals the answer in study
+- Playback is stopped and `{reveal}` reveals the first answer
 
 When:
 
-- Space を押す。
+- Press Space
 
 Then:
 
-- 自動再生が始まり、一時停止の操作を押された状態で表示する。回答を記録しない。
+- Autoplay starts without recording an answer
 
 <a id="playwright-study-session-61"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-61 戻るボタンの表示を切り替える
+### PLAYWRIGHT-STUDY-SESSION-61 Hides and restores the Back button through card actions
 
 カテゴリ: `interaction`
 
@@ -1679,16 +2414,108 @@ Then:
 
 Given:
 
-- 学習画面の左上に戻るボタンを表示している。
+- Study shows the Back button at the top left
 
 When:
 
-- 「…」を開き、同じ位置に表示される戻るボタンの表示切り替えを OFF にしてから「…」を閉じる。
-- 「…」を開いて戻るボタンの表示切り替えを ON にし、「…」を閉じる。
-- 戻るボタンを選択する。
+- Hide the Back button through card actions and close them
 
 Then:
 
-- 「…」を開いている間、戻るボタンは同じ左上の位置で表示切り替えとして表示され、押された状態が現在の表示設定を示す。
-- OFF にして「…」を閉じると戻るボタンは表示されず、「…」は表示されたままである。
-- ON に戻すと戻るボタンは元の左上の位置に表示され、選択するとデッキ一覧へ戻る。
+- The Back button is removed while the card actions remain
+
+When:
+
+- Show the Back button again through card actions and close them
+
+Then:
+
+- The Back button returns at the top left
+
+When:
+
+- Choose the Back button
+
+Then:
+
+- The deck list opens
+
+<a id="playwright-study-session-62"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-62 Moves the position without rating a Card on repeated progress slider keys
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A focused slider on an unrated card, with saving on hold
+
+When:
+
+- Press Right Arrow, then press it again while the position is saving
+
+Then:
+
+- The slider keeps focus and the position until saving finishes
+
+When:
+
+- Saving finishes and Right Arrow is pressed once more
+
+Then:
+
+- The third card is shown and no card is rated
+
+<a id="playwright-study-session-63"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-63 Counts every rating of a resumed session without skipped cards
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a 320x568 screen shows the last of three cards after one Easy and one skipped, and another session has a Hard answer
+
+When:
+
+- rate the last card Again
+
+Then:
+
+- three cards show as Again 1, Hard 0, Good 0 and Easy 1 within the screen width
+
+When:
+
+- the text size is raised to 200%
+
+Then:
+
+- every rating name still fits its tile on one line
+
+<a id="playwright-study-session-64"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-64 Keeps the next actions when the answers cannot be read
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the schedule is off and a two-card session completed, but its saved answers cannot be read
+
+Then:
+
+- every rating shows a dash that is read as unknown, without an error notice
+
+When:
+
+- select Keep studying
+
+Then:
+
+- Study Start opens for the same deck

@@ -28,14 +28,6 @@ export const Disabled: Story = {
   args: { checked: true, disabled: true },
 };
 
-export const Small: Story = {
-  args: { small: true },
-};
-
-export const Large: Story = {
-  args: { large: true },
-};
-
 export const LightAndDark: Story = {
   render: (args) => (
     <div className="grid gap-4">
@@ -72,13 +64,9 @@ function ResponsiveSwitch(args: ComponentProps<typeof Switch>) {
 
 export const Tablet: Story = {
   render: (args) => (
-    <div className="grid min-w-0 gap-4">
-      {[{ name: "small", small: true }, { name: "medium" }, { name: "large", large: true }].map(({ name, ...size }) => (
-        <div key={name} className="flex gap-4">
-          <ResponsiveSwitch {...args} {...size} />
-          <ResponsiveSwitch {...args} {...size} checked />
-        </div>
-      ))}
+    <div className="flex gap-4">
+      <ResponsiveSwitch {...args} />
+      <ResponsiveSwitch {...args} checked />
     </div>
   ),
   globals: { theme: "light", viewport: { value: "ipad", isRotated: false } },

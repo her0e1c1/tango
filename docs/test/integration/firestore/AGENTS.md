@@ -3,12 +3,12 @@
 ## Scope and case format
 
 - Document persistence, subscription, and security-rule contracts here. Keep browser-facing user flows in `docs/test/e2e`; related E2E links are optional.
-- Follow the shared format and ID-only correspondence rules in `../../AGENTS.md`. Do not add implementation file or test-title mappings.
+- Generate specifications from test titles, English phase comments, and adjacent metadata using `npm run generate:test-specs`. Follow the shared format and ID-only correspondence rules in `../../AGENTS.md`. Do not add implementation file or test-title mappings.
 - ID は `FIRESTORE-<UPPERCASE-SPEC-FILENAME>-<NN>` とし、文書順に `01` から欠番なく採番する。仕様書内のケース一覧、anchor、見出しを同時に更新する。
 - Use the categories `read` (reads and subscriptions), `write` (a single save or authorization), and `batch` (multiple operations). Describe case-specific setup inline; do not add fixture files.
 - 正常系・異常系の区分は [共通規約](../../AGENTS.md#正常系異常系の区分) に従い、カテゴリとは別に明示する。
 - Parameterized inputs may share a case ID when all authentication actors, inputs, and expected results are documented.
-- Distinguish Adapter validation from Rules authorization. Keep unverified expectations explicit instead of treating proposed or skipped tests as verified behavior.
+- Distinguish Adapter validation from Rules authorization. Implement and execute the complete contract for each generated case. Generation alone does not verify behavior.
 - Keep common execution, authentication, isolation, asynchronous verification, and cleanup prerequisites in this file instead of duplicating them in specifications or README.
 - Link specifications to the common prerequisites below. Keep domain-specific data and terminology in the specification, and case-specific states, actors, operations, and expected results in Given / When / Then.
 

@@ -113,20 +113,24 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
   });
 
   it("shows held-data counts and opens Study new without replacing an active session", async () => {
-    // Given: Prepare `session` and any shared test state below.
+    // Given: The deck list shows two new cards and a separate active session.
     mocks.preferences = createPreferences({ useCardInterval: true });
     const session = getStudySession(activeDeck.id);
     renderPage();
     expect(screen.getByText("0 due · 2 new")).toBeVisible();
-    // When: Exercise `userEvent.click` with the prepared inputs.
+    // When: Open the explanation of the deck counts.
     await userEvent.click(screen.getByText("About counts"));
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("Counts use data currently held on this device and saved filters.")).toBeVisible();
+    // Then: It explains both the source of the counts and which study settings leave them unchanged.
+    expect(
+      screen.getByText(
+        "Counts use data currently held on this device and saved filters. Maximum cards and shuffle do not change these counts."
+      )
+    ).toBeVisible();
     expect(screen.getByRole("button", { name: "Continue Active deck" })).toBeVisible();
     expect(screen.getByText("Studying · Card 1 of 1")).toBeVisible();
-    // When: Exercise `userEvent.click` with the prepared inputs.
+    // When: Choose to study new cards in the other deck.
     await userEvent.click(screen.getByRole("button", { name: "Study new cards in Fresh deck" }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: Study setup opens without creating or replacing either session.
     expect(screen.getByRole("heading", { name: "Study start destination" })).toBeVisible();
     expect(getStudySession(freshDeck.id)).toBeUndefined();
     expect(getStudySession(activeDeck.id)).toEqual(session);

@@ -2,20 +2,20 @@
 
 ## 目的
 
-表示設定を保存して再読み込み後も利用でき、破損した設定から復旧できることを確認する。
+Check preference changes across navigation and reloads.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| SETTINGS-01 | write | 正常系 | [Dark mode を自動保存して再読み込み後も反映できる](#settings-01) |
-| SETTINGS-04 | write | 正常系 | [日本語設定を自動保存して再読み込み後も反映できる](#settings-04) |
-| SETTINGS-07 | read | 正常系 | [保存した Dark mode をアプリの読み込み前から反映できる](#settings-07) |
-| SETTINGS-06 | read | 異常系 | [無効な保存済み設定から現在の既定値へ復旧できる](#settings-06) |
+| SETTINGS-01 | write | 正常系 | [Dark mode is auto-saved across reload](#settings-01) |
+| SETTINGS-04 | write | 正常系 | [Explicit Japanese language is auto-saved across reload](#settings-04) |
+| SETTINGS-07 | read | 正常系 | [Saved dark mode applies before the app script loads](#settings-07) |
+| SETTINGS-06 | read | 異常系 | [Recovers current defaults from invalid persisted preferences](#settings-06) |
 
 <a id="settings-01"></a>
 
-### SETTINGS-01 Dark mode を自動保存して再読み込み後も反映できる
+### SETTINGS-01 Dark mode is auto-saved across reload
 
 カテゴリ: `write`
 
@@ -24,21 +24,27 @@
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 認証済みユーザーが Settings 画面を開き、変更前の Dark mode 設定が画面に反映されている。
-- Maximum cards は0、自動再生の間隔は3秒で保存されており、どちらのスライダーも操作しない。
+- Dark mode matches the saved appearance preference
 
 When:
 
-- Dark mode を現在と異なる状態に変更し、自動保存後にページを再読み込みする。
+- Toggle dark mode
 
 Then:
 
-- 選んだチェック状態と配色が、再読み込み後も反映される。
-- 他の設定は変わらず、Maximum cards は0、自動再生の間隔は3秒を維持する。
+- The changed appearance preference saves automatically
+
+When:
+
+- Reload settings
+
+Then:
+
+- The checkbox and page theme restore the saved mode
 
 <a id="settings-04"></a>
 
-### SETTINGS-04 日本語設定を自動保存して再読み込み後も反映できる
+### SETTINGS-04 Explicit Japanese language is auto-saved across reload
 
 カテゴリ: `write`
 
@@ -47,20 +53,43 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 認証済みユーザーが、英語表示の Settings 画面を開いている。
+- Settings initially use English
 
 When:
 
-- Language selector で `日本語` を選択し、自動保存後にページを再読み込みする。
+- Choose explicit Japanese
 
 Then:
 
-- `日本語` が選ばれ、Settings の見出し・言語選択の読み上げ名・ページの言語が日本語になる。再読み込み後も維持される。
-- 再読み込み後に Deck 一覧を開くと、見出しと作成操作が日本語で表示される。
+- The interface and saved language switch to Japanese
+
+When:
+
+- Reload settings
+
+Then:
+
+- Japanese remains the saved interface language
+
+When:
+
+- Return to the deck list
+
+Then:
+
+- The deck list is translated
+
+When:
+
+- Open the Add menu
+
+Then:
+
+- Deck creation is translated
 
 <a id="settings-07"></a>
 
-### SETTINGS-07 保存した Dark mode をアプリの読み込み前から反映できる
+### SETTINGS-07 Saved dark mode applies before the app script loads
 
 カテゴリ: `read`
 
@@ -69,19 +98,19 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- このブラウザーに Dark mode を有効にした設定が保存されている。
+- Dark mode is saved and app scripts cannot load
 
 When:
 
-- アプリのスクリプトを読み込めない状態でアプリを開く。
+- Open the app
 
 Then:
 
-- 起動直後の画面が明るい配色を経ず、Dark mode の配色で表示される。
+- The page uses the dark theme
 
 <a id="settings-06"></a>
 
-### SETTINGS-06 無効な保存済み設定から現在の既定値へ復旧できる
+### SETTINGS-06 Recovers current defaults from invalid persisted preferences
 
 カテゴリ: `read`
 
@@ -90,12 +119,12 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- このブラウザーに読み込めない設定が保存されている。
+- Settings contain an invalid persisted preferences value
 
 When:
 
-- Settings 画面を再読み込みする。
+- Reload settings
 
 Then:
 
-- Settings を利用でき、既定値（Dark mode: 無効、Maximum cards: `10`、Language: `System`）へ復旧する。
+- Current defaults recover the preferences screen
