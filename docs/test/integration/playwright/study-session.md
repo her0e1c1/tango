@@ -1008,7 +1008,7 @@ Given:
 - resets long-text scrolling after changing card
 - resets long-text scrolling after changing side
 - resets long-text scrolling after changing mode
-- a long answer scrolled away from its beginning
+- every Card has long text and the current reading surface is scrolled away from its beginning
 
 When:
 
@@ -1016,7 +1016,7 @@ When:
 
 Then:
 
-- the new reading surface begins at the top
+- the new reading surface begins at the top, including when the next Card is also scrollable
 
 <a id="playwright-study-session-21"></a>
 
@@ -1340,7 +1340,15 @@ When:
 
 Then:
 
-- the new screen has no old failure or extra movement
+- the replacement becomes usable after the old save settles without an old failure or extra movement
+
+When:
+
+- in the replacement-session case, reveal its current Card after saving unlocks
+
+Then:
+
+- the replacement Card's answer is available without the old save failure
 
 <a id="playwright-study-session-29"></a>
 

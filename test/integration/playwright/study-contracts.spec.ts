@@ -218,23 +218,48 @@ test("PLAYWRIGHT-STUDY-SESSION-START-12 retains previous progress after a failed
   });
 });
 
-// @case PLAYWRIGHT-STUDY-SESSION-START-13 study-session-start 13 render error
-test("PLAYWRIGHT-STUDY-SESSION-START-13 explains unreadable saved study data instead of an empty candidate result", async ({
-  page,
-}) => {
-  await test.step("Given: the persisted Card's study data cannot be read", async () => {
-    await open(page, domain, "start-invalid");
+for (const count of [1, 2]) {
+  // @case PLAYWRIGHT-STUDY-SESSION-START-13 study-session-start 13 render error
+  // @title Explain unreadable cards only in their own deck's study summary
+  test(`PLAYWRIGHT-STUDY-SESSION-START-13 shows an unreadable card count of ${count} in this deck's summary`, async ({
+    page,
+  }) => {
+    const summary = page.getByRole("region", { name: "0 cards in this session", exact: true });
+    await test.step("Given: one or two saved Cards in this Deck have unreadable study data", async () => {
+      await open(page, domain, "start-invalid", { invalidCount: String(count) });
+    });
+    await test.step("When: render the study-start summary", async () => {
+      await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+    });
+    await test.step("Then: the summary names its unreadable Card count and disables Start without a normal empty-result explanation", async () => {
+      await expect(summary.getByText("No cards held on this device.", { exact: true })).toHaveCount(0);
+      await expect(summary.getByText("No cards match your filters.", { exact: true })).toHaveCount(0);
+      await expect(summary.getByText(/Some saved cards could not be loaded/)).toContainText(`(${count})`);
+      await expect(summary.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
+    });
   });
-  await test.step("When: render the study-start summary", async () => {
-    await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+}
+
+for (const scope of ["other-deck", "other-owner", "unknown"]) {
+  test(`PLAYWRIGHT-STUDY-SESSION-START-13 retains this deck's next review for an unreadable card with scope ${scope}`, async ({
+    page,
+  }) => {
+    const summary = page.getByRole("region", { name: "0 cards in this session", exact: true });
+    await test.step("Given: this Deck has one future review and unreadable data belongs to another Deck, another owner, or an unknown Deck", async () => {
+      await open(page, domain, "start-unrelated-invalid", { invalidScope: scope });
+    });
+    await test.step("When: read this Deck's study-start summary", async () => {
+      await expect(summary).toBeVisible();
+    });
+    await test.step("Then: its next review remains visible while only the global warning describes the unrelated unreadable Card", async () => {
+      await expect(summary.getByText("Next review: Jul 2, 2026, 12:00 PM.", { exact: true })).toBeVisible();
+      await expect(summary.getByText(/Some saved cards could not be loaded/)).toHaveCount(0);
+      await expect(page.getByText(/Some saved cards could not be loaded/)).toHaveCount(1);
+      await expect(page.getByText(/Some saved cards could not be loaded/)).toContainText("(1)");
+      await expect(summary.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
+    });
   });
-  await test.step("Then: unreadable data is explained and no normal empty-result explanation is shown", async () => {
-    await expect(page.getByText("No cards held on this device.", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("No cards match your filters.", { exact: true })).toHaveCount(0);
-    await expect(page.getByText(/Some saved cards could not be loaded/).last()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Start 0 cards", exact: true })).toBeDisabled();
-  });
-});
+}
 
 // @case PLAYWRIGHT-STUDY-SESSION-START-14 study-session-start 14 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded hidden choices", async ({ page }) => {
@@ -313,10 +338,14 @@ for (const change of ["card", "side", "mode"] as const) {
   // @case PLAYWRIGHT-STUDY-SESSION-20 study-session 30 interaction normal
   // @title Reset scroll position on card, side and mode changes
   test(`PLAYWRIGHT-STUDY-SESSION-20 resets long-text scrolling after changing ${change}`, async ({ page }) => {
-    await test.step("Given: a long answer scrolled away from its beginning", async () => {
+    await test.step("Given: every Card has long text and the current reading surface is scrolled away from its beginning", async () => {
       await open(page, domain, "long");
-      await page.getByRole("button", { name: "Show answer", exact: true }).click();
-      const surface = page.getByRole("region", { name: "Study answer", exact: true });
+      if (change === "card") await page.getByRole("button", { name: "View mode", exact: true }).click();
+      else await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      const surface = page.getByRole("region", {
+        name: change === "card" ? "Card front text" : "Study answer",
+        exact: true,
+      });
       await surface.evaluate((element) => {
         element.scrollTop = 600;
       });
@@ -329,7 +358,14 @@ for (const change of ["card", "side", "mode"] as const) {
         if (change === "mode") await page.getByRole("button", { name: "View mode", exact: true }).click();
       }
     });
-    await test.step("Then: the new reading surface begins at the top", async () => {
+    await test.step("Then: the new reading surface begins at the top, including when the next Card is also scrollable", async () => {
+      if (change === "card") {
+        const surface = page.getByRole("region", { name: "Card front text", exact: true });
+        await expect(surface).toContainText("Second");
+        expect(await surface.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+        await expect.poll(() => surface.evaluate((element) => element.scrollTop)).toBe(0);
+        return;
+      }
       await expect
         .poll(() =>
           page
@@ -499,25 +535,40 @@ for (const change of ["account", "session"] as const) {
   // @title Ignore stale session completions
   test(`PLAYWRIGHT-STUDY-SESSION-28 ignores a delayed old save after changing ${change}`, async ({ page }) => {
     await test.step("Given: an answer is pending before a new account or session arrives", async () => {
+      await page.clock.install({ time: now });
+      await page.clock.pauseAt(now);
       await open(page, domain, "stale");
       await direction(page).click();
+      await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
       await callScenario(page, domain, change === "account" ? "changeAccount" : "replaceRun");
+      if (change === "session") {
+        await nextCard(page, "Third");
+        await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+      }
     });
     await test.step("When: the old answer fails after the replacement", async () => {
       await callScenario(page, domain, "rejectPending");
     });
-    await test.step("Then: the new screen has no old failure or extra movement", async () => {
+    await test.step("Then: the replacement becomes usable after the old save settles without an old failure or extra movement", async () => {
       if (change === "session") {
         await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
-        await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
-        await expect(page.getByRole("alert")).toHaveCount(0);
         await nextCard(page, "Third");
         expect((await inspect(page)).session?.currentIndex).toBe(2);
+        await expect(page.getByRole("alert")).toHaveCount(0);
       } else {
         expect((await inspect(page)).session).toBeUndefined();
         await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
       }
     });
+    if (change === "session") {
+      await test.step("When: in the replacement-session case, reveal its current Card after saving unlocks", async () => {
+        await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      });
+      await test.step("Then: the replacement Card's answer is available without the old save failure", async () => {
+        await expect(page.getByRole("region", { name: "Study answer", exact: true })).toContainText("Third answer");
+        await expect(page.getByRole("alert")).toHaveCount(0);
+      });
+    }
   });
 }
 

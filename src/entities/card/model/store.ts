@@ -8,13 +8,13 @@ import type { Card, CardId, RemoteCard } from "./types";
 interface CardState {
   cardsById: Record<CardId, RemoteCard>;
   cardIdsByDeckId: ReadonlyMap<string, readonly CardId[]>;
-  invalidCardIds: readonly CardId[];
+  invalidCards: ReadonlyMap<CardId, Pick<RemoteCard, "deckId" | "uid"> | undefined>;
 }
 
 export const cardStore = createStore<CardState>(() => ({
   cardsById: {},
   cardIdsByDeckId: new Map(),
-  invalidCardIds: [],
+  invalidCards: new Map(),
 }));
 
 export function getCards(): Card[] {
@@ -30,7 +30,7 @@ export const findCardById = (id: CardId): Card | undefined => {
 };
 
 export const clearRemoteCards = (): void => {
-  cardStore.setState({ cardsById: {}, cardIdsByDeckId: new Map(), invalidCardIds: [] });
+  cardStore.setState({ cardsById: {}, cardIdsByDeckId: new Map(), invalidCards: new Map() });
 };
 
 function updateDeckIndex(
@@ -68,15 +68,21 @@ export function applyCardChanges(
   cards: readonly RemoteCard[],
   {
     removedCardIds = [],
-    invalidCardIds = [],
-  }: { removedCardIds?: readonly CardId[]; invalidCardIds?: readonly CardId[] } = {}
+    invalidCards = new Map(),
+  }: {
+    removedCardIds?: readonly CardId[];
+    invalidCards?: CardState["invalidCards"];
+  } = {}
 ): void {
-  if (cards.length + removedCardIds.length + invalidCardIds.length === 0) return;
-  const changedIds = new Set([...cards.map((card) => card.id), ...removedCardIds, ...invalidCardIds]);
-  cardStore.setState(({ cardsById, cardIdsByDeckId, invalidCardIds: previousInvalidIds }) => {
+  if (cards.length + removedCardIds.length + invalidCards.size === 0) return;
+  const changedIds = new Set([...cards.map((card) => card.id), ...removedCardIds, ...invalidCards.keys()]);
+  cardStore.setState(({ cardsById, cardIdsByDeckId, invalidCards: previousInvalidCards }) => {
     const next = { ...cardsById };
+    const nextInvalidCards = new Map(previousInvalidCards);
+    for (const id of changedIds) nextInvalidCards.delete(id);
+    for (const [id, scope] of invalidCards) nextInvalidCards.set(id, scope);
     // Invalid changes hide the previous valid value without rewriting the saved document.
-    for (const id of [...removedCardIds, ...invalidCardIds]) delete next[id];
+    for (const id of [...removedCardIds, ...invalidCards.keys()]) delete next[id];
     for (const card of cards) {
       if (card.deletedAt === null) next[card.id] = card;
       else delete next[card.id];
@@ -84,12 +90,7 @@ export function applyCardChanges(
     return {
       cardsById: next,
       cardIdsByDeckId: updateDeckIndex(cardsById, next, cardIdsByDeckId, changedIds),
-      invalidCardIds:
-        invalidCardIds.length > 0 || previousInvalidIds.some((id) => changedIds.has(id))
-          ? [...previousInvalidIds.filter((id) => !changedIds.has(id)), ...invalidCardIds].sort((left, right) =>
-              left < right ? -1 : left > right ? 1 : 0
-            )
-          : previousInvalidIds,
+      invalidCards: nextInvalidCards,
     };
   });
 }

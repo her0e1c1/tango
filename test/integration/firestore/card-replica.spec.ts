@@ -150,7 +150,7 @@ describe("Card replica and Store deltas", () => {
     });
   });
   beforeEach(async () => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The owner starts with a saved Deck and no Cards in memory.
     await environment.clearFirestore();
     uid = crypto.randomUUID();
     connection.isAnonymous = false;
@@ -589,7 +589,7 @@ describe("Card replica and Store deltas", () => {
 
       // Then: Loading completes with no valid cards and reports the invalid data.
       expect(getCards()).toEqual([]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       expect((await getDocFromCache(doc(connection.db, "card", cardA.id))).data()?.fsrs).toEqual(cardA.fsrs);
       expect(errors).toEqual([]);
       expect(await indexedDB.databases()).toEqual([]);
@@ -607,28 +607,28 @@ describe("Card replica and Store deltas", () => {
       const cardB = card("card-b");
       await seed([damagedCardA]);
       await subscribeCachedAnonymousCards();
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       await enableNetwork(connection.db);
 
       // When: Repair Card A and add Card B in the same notification.
       await seed([cardA, cardB]);
       // Then: Display A and B without an invalid-Card diagnostic.
       await loaded([cardA.id, cardB.id]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]);
 
       // When: Re-isolate Card A while publishing Card B's update.
       await seed([damagedCardA, { ...cardB, frontText: "changed" }]);
       // Then: Display only changed B and diagnose only A without repairing its saved FSRS.
       await loaded([cardB.id]);
       expect(getCards()[0]?.frontText).toBe("changed");
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       expect((await getDocFromCache(doc(connection.db, "card", cardA.id))).data()?.fsrs).toEqual(damagedCardA.fsrs);
 
       // When: Repair Card A a second time.
       await seed([cardA]);
       // Then: Restore A without reverting B or retaining diagnostics.
       await loaded([cardA.id, cardB.id]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]);
       expect(getCards().find(({ id }) => id === cardB.id)?.frontText).toBe("changed");
       expect(errors).toEqual([]);
       expect(await indexedDB.databases()).toEqual([]);
@@ -647,32 +647,32 @@ describe("Card replica and Store deltas", () => {
       await seed([damagedCardA, cardB]);
       await subscribeCachedAnonymousCards();
       expect(getCards().map(({ id }) => id)).toEqual([cardB.id]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       await enableNetwork(connection.db);
 
       // When: Logically delete Card B.
       await seed([{ ...cardB, deletedAt: 2000 }]);
       // Then: Hide B, preserve its tombstone and retain A's diagnostic.
       await loaded([]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       expect((await getDocFromCache(doc(connection.db, "card", cardB.id))).data()?.deletedAt).toBe(2000);
 
       // When: Repair Card A.
       await seed([cardA]);
       // Then: Display A and clear its diagnostic.
       await loaded([cardA.id]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]);
 
       // When: Re-isolate Card A with the same damaged FSRS.
       await seed([damagedCardA]);
       // Then: Hide A and restore its diagnostic.
-      await vi.waitFor(() => expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]));
+      await vi.waitFor(() => expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]));
       expect(getCards()).toEqual([]);
 
       // When: Replace the re-isolated Card A with a valid tombstone.
       await seed([{ ...cardA, deletedAt: 3000 }]);
       // Then: Clear A's diagnostic while keeping it hidden and preserving its tombstone.
-      await vi.waitFor(() => expect(store.cardStore.getState().invalidCardIds).toEqual([]));
+      await vi.waitFor(() => expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]));
       expect(getCards()).toEqual([]);
       expect((await getDocFromCache(doc(connection.db, "card", cardA.id))).data()?.deletedAt).toBe(3000);
       expect(errors).toEqual([]);
@@ -691,7 +691,7 @@ describe("Card replica and Store deltas", () => {
       await seed([cardA, cardB]);
       await subscribeCachedAnonymousCards();
       expect(getCards().map(({ id }) => id)).toEqual([cardB.id]);
-      expect(store.cardStore.getState().invalidCardIds).toEqual([cardA.id]);
+      expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([cardA.id]);
       await enableNetwork(connection.db);
 
       // When: Physically delete A and B together through the external Rules-disabled setup context.
@@ -704,7 +704,7 @@ describe("Card replica and Store deltas", () => {
       // Then: The removed cards and their diagnostics disappear.
       await vi.waitFor(() => {
         expect(getCards()).toEqual([]);
-        expect(store.cardStore.getState().invalidCardIds).toEqual([]);
+        expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]);
       });
       expect(errors).toEqual([]);
       expect(await indexedDB.databases()).toEqual([]);
@@ -723,7 +723,7 @@ describe("Card replica and Store deltas", () => {
     const ready = vi.fn();
     stops.push(subscribeCards(uid, (error) => errors.push(error), ready));
     await loaded(["card-a"]);
-    await vi.waitFor(() => expect(store.cardStore.getState().invalidCardIds).toEqual(["card-b"]));
+    await vi.waitFor(() => expect([...store.cardStore.getState().invalidCards.keys()]).toEqual(["card-b"]));
     // When: Change the active user.
     stop();
     const readyCount = ready.mock.calls.length;
@@ -735,7 +735,7 @@ describe("Card replica and Store deltas", () => {
     start();
     // Then: Display only UID B's Card and clear UID A's diagnostics.
     await loaded(["card-c"]);
-    expect(store.cardStore.getState().invalidCardIds).toEqual([]);
+    expect([...store.cardStore.getState().invalidCards.keys()]).toEqual([]);
     const state = store.cardStore.getState();
     // Observe arrival on the old receiving client before checking that its stopped subscriber stayed silent.
     const received = new Promise<void>((resolve, reject) =>

@@ -20,7 +20,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-10 | interaction | 正常系 | [Prevent duplicate starts and restarts during a save](#playwright-study-session-start-10) |
 | PLAYWRIGHT-STUDY-SESSION-START-11 | interaction | 正常系 | [Starts a new first Card after Restart](#playwright-study-session-start-11) |
 | PLAYWRIGHT-STUDY-SESSION-START-12 | interaction | 異常系 | [Retains previous progress after a failed Restart and permits retry](#playwright-study-session-start-12) |
-| PLAYWRIGHT-STUDY-SESSION-START-13 | render | 異常系 | [Explains unreadable saved study data instead of an empty candidate result](#playwright-study-session-start-13) |
+| PLAYWRIGHT-STUDY-SESSION-START-13 | render | 異常系 | [Explain unreadable cards only in their own deck's study summary](#playwright-study-session-start-13) |
 | PLAYWRIGHT-STUDY-SESSION-START-14 | interaction | 正常系 | [Autosaves a tag selected from expanded hidden choices](#playwright-study-session-start-14) |
 | PLAYWRIGHT-STUDY-SESSION-START-15 | interaction | 正常系 | [Prevents creating a zero-candidate session](#playwright-study-session-start-15) |
 | PLAYWRIGHT-STUDY-SESSION-START-16 | interaction | 正常系 | [Updates the open start screen across the public review minute](#playwright-study-session-start-16) |
@@ -392,7 +392,7 @@ Then:
 
 <a id="playwright-study-session-start-13"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-START-13 Explains unreadable saved study data instead of an empty candidate result
+### PLAYWRIGHT-STUDY-SESSION-START-13 Explain unreadable cards only in their own deck's study summary
 
 カテゴリ: `render`
 
@@ -400,7 +400,9 @@ Then:
 
 Given:
 
-- the persisted Card's study data cannot be read
+- shows an unreadable card count of 1 in this deck's summary
+- shows an unreadable card count of 2 in this deck's summary
+- one or two saved Cards in this Deck have unreadable study data
 
 When:
 
@@ -408,7 +410,22 @@ When:
 
 Then:
 
-- unreadable data is explained and no normal empty-result explanation is shown
+- the summary names its unreadable Card count and disables Start without a normal empty-result explanation
+
+Given:
+
+- retains this deck's next review for an unreadable card with scope other-deck
+- retains this deck's next review for an unreadable card with scope other-owner
+- retains this deck's next review for an unreadable card with scope unknown
+- this Deck has one future review and unreadable data belongs to another Deck, another owner, or an unknown Deck
+
+When:
+
+- read this Deck's study-start summary
+
+Then:
+
+- its next review remains visible while only the global warning describes the unrelated unreadable Card
 
 <a id="playwright-study-session-start-14"></a>
 

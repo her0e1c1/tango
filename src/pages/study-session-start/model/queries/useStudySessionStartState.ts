@@ -1,4 +1,4 @@
-import { useCardsByDeckId, useInvalidCardIds } from "@/entities/card";
+import { useCardsByDeckId, useInvalidCardCount } from "@/entities/card";
 import type { DeckId } from "@/entities/deck";
 import type { DeckFilterValues } from "@/features/deck-filter";
 import { usePreferences } from "@/entities/preference";
@@ -7,7 +7,7 @@ import { selectStudyCardsWithDeadline } from "@/entities/study-session";
 
 export const useStudySessionStartState = (deckId: DeckId, filter: DeckFilterValues) => {
   const preferences = usePreferences();
-  const unreadableCardCount = useInvalidCardIds().length;
+  const unreadableCardCount = useInvalidCardCount(deckId);
   const { cards: deckCards, tags } = useCardsByDeckId(deckId);
 
   const { cards, nextDueAt } = useDeadlineQuery(selectStudyCardsWithDeadline, [

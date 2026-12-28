@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { doc, getFirestore } from "firebase/firestore";
+import { doc, getFirestore, Timestamp } from "firebase/firestore";
 import { waitForLocalWrite } from "@/shared/api";
 import { AppErrorBoundary } from "@/app/error-boundary";
 import { getI18n } from "react-i18next";
@@ -9,12 +9,9 @@ import { getDecks } from "@/entities/deck";
 import { getPreferences, updatePreferences } from "@/entities/preference";
 import { getStudySession, clearStudySessions } from "@/entities/study-session";
 import { studySessionStore } from "@/entities/study-session/model/store";
-import {
-  replaceRemoteCards,
-  replaceRemoteDecks,
-  restoreStudySession,
-  replaceInvalidCardIds,
-} from "@/test/utils/entityFixtures";
+import { parseLocalCardDocuments } from "@/entities/card/api/document";
+import { applyCardChanges } from "@/entities/card/model/store";
+import { replaceRemoteCards, replaceRemoteDecks, restoreStudySession } from "@/test/utils/entityFixtures";
 import { showToast } from "@/shared/ui/toast";
 import { dismissToast } from "@/shared/ui/toast/model";
 import { prepareApp, renderRoutes, io, events, deck, cards, now, uid, session, state } from "../support";
@@ -197,16 +194,34 @@ function sessionCards(variant: string, count: number) {
         frontText: `${card.frontText} ${"Long question. ".repeat(600)}`,
         backText: "Long answer paragraph.\n\n".repeat(400),
       }))
-    : variant === "start-clock" || variant === "start-expired"
-      ? [{ ...cards[0]!, fsrs: { ...schedule, dueAt: now + 60_000 } }, cards[1]!]
-      : variant === "intervals" || variant === "midnight"
-        ? [{ ...cards[0]!, fsrs: schedule }, ...cards.slice(1)]
-        : cards.slice(0, count);
+    : variant === "start-unrelated-invalid"
+      ? [{ ...cards[0]!, fsrs: { ...schedule, dueAt: now + day } }]
+      : variant === "start-clock" || variant === "start-expired"
+        ? [{ ...cards[0]!, fsrs: { ...schedule, dueAt: now + 60_000 } }, cards[1]!]
+        : variant === "intervals" || variant === "midnight"
+          ? [{ ...cards[0]!, fsrs: schedule }, ...cards.slice(1)]
+          : cards.slice(0, count);
 }
 
-function prepareSpecialState(variant: string) {
+function prepareSpecialState(variant: string, params: URLSearchParams) {
   if (variant === "loading") studySessionStore.setState({ remoteLoading: true });
-  if (variant === "start-invalid") replaceInvalidCardIds([cards[0]!.id]);
+  if (variant === "start-invalid" || variant === "start-unrelated-invalid") {
+    const scope = params.get("invalidScope") ?? "current";
+    if (scope === "other-deck") replaceRemoteDecks([...getDecks(), { ...deck, id: "other-deck", name: "Other deck" }]);
+    const count = Number(params.get("invalidCount") ?? "1");
+    const damaged = Array.from({ length: count }, (_, index) => ({
+      id: `unreadable-${index}`,
+      value: {
+        ...cards[0]!,
+        deckId: scope === "other-deck" ? "other-deck" : scope === "unknown" ? undefined : deck.id,
+        uid: scope === "other-owner" ? "other-owner" : uid,
+        fsrs: {},
+        updatedAt: Timestamp.fromMillis(now),
+      },
+    }));
+    const parsed = parseLocalCardDocuments(damaged);
+    applyCardChanges(parsed.cards, { invalidCards: parsed.invalidCards });
+  }
   if (variant === "start-many-tags")
     replaceRemoteCards(
       Array.from({ length: 20 }, (_, position) => ({
@@ -247,7 +262,14 @@ export default function scenario(params: URLSearchParams) {
       study: {
         shuffled: false,
         maxNumberOfCardsToLearn: 0,
-        useCardInterval: ["start-clock", "start-expired", "start-invalid", "intervals", "midnight"].includes(variant),
+        useCardInterval: [
+          "start-clock",
+          "start-expired",
+          "start-invalid",
+          "start-unrelated-invalid",
+          "intervals",
+          "midnight",
+        ].includes(variant),
         cardInterval: variant === "zero" ? 0 : 1,
         defaultAutoPlay: variant === "zero",
       },
@@ -265,7 +287,7 @@ export default function scenario(params: URLSearchParams) {
         ? { sessionsByDeckId: session(2, pageCards) }
         : {}),
   });
-  prepareSpecialState(variant);
+  prepareSpecialState(variant, params);
   configureResponses(variant);
   return <AppErrorBoundary>{renderRoutes(`/deck/${deck.id}/${starting ? "start" : "study"}`)}</AppErrorBoundary>;
 }

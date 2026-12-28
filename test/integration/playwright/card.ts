@@ -7,6 +7,7 @@ export {
   useCardsByDeckId,
   useHasCards,
   useInvalidCardIds,
+  useInvalidCardCount,
   useSnapshotTime,
   waitForCardContent,
   cardContentInputSchema,
