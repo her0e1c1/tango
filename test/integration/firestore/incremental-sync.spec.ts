@@ -485,7 +485,7 @@ describe("Firestore synchronization contracts", () => {
     }
   }
 
-  // @document integration/firestore/rules-deck Rules Deck Firestore Integration | Check deck ownership, visibility, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @document integration/firestore/rules-deck Rules Deck Firestore Integration | Check deck ownership, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
   // @case FIRESTORE-RULES-DECK-27 rules-deck 27 write error
   it("[FIRESTORE-RULES-DECK-27] requires server update times for deck writes", async () => {
     // Given: An owner write requires a trusted update time.
@@ -495,7 +495,7 @@ describe("Firestore synchronization contracts", () => {
     expect((await getDoc(doc(remote, "deck", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
-  // @document integration/firestore/rules-card Rules Card Firestore Integration | Check card ownership, public visibility, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @document integration/firestore/rules-card Rules Card Firestore Integration | Check card ownership, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
   // @case FIRESTORE-RULES-CARD-27 rules-card 27 write error
   it("[FIRESTORE-RULES-CARD-27] requires server update times for card writes", async () => {
     // Given: An owner write requires a trusted update time.

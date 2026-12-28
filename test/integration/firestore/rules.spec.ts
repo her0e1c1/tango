@@ -221,7 +221,7 @@ describe("Firestore ownership and guest write restrictions", () => {
                 })
                 .firestore();
         // When: Read the active Card under the deleted Deck as another user, anonymous user, or signed-out visitor.
-        // Then: Rules deny access through the deleted parent in every requester row.
+        // Then: Rules deny access to another owner's Card in every requester row.
         await assertFails(getDoc(doc(db, "card", "child")));
         // When: Read the deleted Card under the active Deck.
         // Then: Rules deny access to the deleted Card in every requester row.
@@ -436,7 +436,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         // When: Create an owned Deck that includes isPublic: true.
         // Then: Rules reject the create.
         await assertFails(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: true }));
-        // When: Create an owned Deck that includes isPublic: false, as earlier app versions queued before sign-in.
+        // When: Create an owned Deck that includes isPublic: false, as the app queues it before sign-in.
         // Then: Rules allow the create so that the queued Deck is not lost.
         await assertSucceeds(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: false }));
       });
@@ -445,6 +445,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @title Allow only updates that keep or remove legacy isPublic
       it.each([
         [{}, { isPublic: false }, false],
+        [{}, { isPublic: null }, false],
         [{ isPublic: false }, { isPublic: true }, false],
         [{ isPublic: true }, { isPublic: false }, false],
         [{ isPublic: true }, { name: "Updated" }, true],

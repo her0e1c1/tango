@@ -35,9 +35,9 @@ service cloud.firestore {
       // Legacy documents may still carry isPublic; it grants nothing, may stay unchanged, and may be removed.
       function keepsLegacyVisibility() {
         return !('isPublic' in request.resource.data) ||
-               request.resource.data.isPublic == resource.data.get('isPublic', null);
+               ('isPublic' in resource.data && request.resource.data.isPublic == resource.data.isPublic);
       }
-      // A Deck made before isPublic was removed can wait in a device's write queue with isPublic: false until sign-in.
+      // Decks can wait in a device's write queue with isPublic: false until sign-in, so only a public create is rejected.
       function createsNonPublic() {
         return request.resource.data.get('isPublic', false) == false;
       }

@@ -2,7 +2,7 @@
 
 ## 目的
 
-Check card ownership, public visibility, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+Check card ownership, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
@@ -54,7 +54,7 @@ When:
 
 Then:
 
-- Rules deny access through the deleted parent in every requester row.
+- Rules deny access to another owner's Card in every requester row.
 
 When:
 

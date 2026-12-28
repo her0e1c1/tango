@@ -34,7 +34,7 @@ When:
 
 Then:
 
-- The deck exists with valid timestamps and without obsolete fields.
+- The deck exists with valid timestamps, isPublic: false for earlier app versions, and without obsolete fields.
 
 <a id="firestore-deck-02"></a>
 

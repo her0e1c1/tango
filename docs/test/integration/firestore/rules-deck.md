@@ -2,7 +2,7 @@
 
 ## 目的
 
-Check deck ownership, visibility, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+Check deck ownership, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
@@ -690,7 +690,7 @@ Then:
 
 When:
 
-- Create an owned Deck that includes isPublic: false, as earlier app versions queued before sign-in.
+- Create an owned Deck that includes isPublic: false, as the app queues it before sign-in.
 
 Then:
 

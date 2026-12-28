@@ -6,11 +6,11 @@ import { omitUndefined } from "@/shared/lib/omitUndefined";
 import { cardFilterSchema, type deckCreateSchema } from "../model/schema";
 import type { Deck, DeckId } from "../model/types";
 
+// Unknown keys, such as the stored isPublic, are stripped and never reach the Deck.
 const deckDocumentSchema = z.object({
   // Older documents duplicate the Firestore document id in their data.
   id: z.string().optional(),
   name: z.string(),
-  // Legacy documents may still carry isPublic; the default object schema strips it so it never reaches the Deck.
   uid: z.string(),
   createdAt: z.number(),
   updatedAt: firestoreTimestampSchema,
@@ -43,6 +43,8 @@ export const toDeckDocument = (uid: string, deck: z.infer<typeof deckCreateSchem
   omitUndefined({
     ...deck,
     uid,
+    // App versions up to 2.3.1 stop syncing every Deck when one lacks isPublic. Remove this once they are out of use.
+    isPublic: false,
     deletedAt: null,
     createdAt: timestamp,
     updatedAt: serverTimestamp(),

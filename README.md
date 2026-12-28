@@ -247,8 +247,8 @@ independently; successful writes remain even if another write fails. Session cre
 The last rating time remains `fsrs.lastReviewedAt`. Content comparison in imports uses editable fields, and
 Card ordering uses creation time or FSRS deadlines, so a rating is not treated as a content edit.
 
-**Anyone allowed to read a public Card can also read its FSRS, including review timestamps and difficulty.**
-UI visibility is not access control. Private Cards remain private; FSRS writes require the Card and Deck owner.
+**Only the owner UID can read a Deck, a Card, and its FSRS, including review timestamps and difficulty.**
+UI visibility is not access control. FSRS writes require the Card and Deck owner with a non-anonymous account.
 Rules validate the outer Card shape and nullable FSRS map; the application validates all FSRS fields and ranges.
 Malformed or missing FSRS fails parsing instead of becoming an unrated Card. Card/Deck tombstones hide the Card
 and its embedded state together; physically removing a Card cannot leave a separate state document.
