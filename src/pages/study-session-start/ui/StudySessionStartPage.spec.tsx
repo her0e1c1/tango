@@ -123,6 +123,12 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
 
+    // When: Press Enter on the slider that limits the session size.
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Maximum cards" }), { key: "Enter" });
+    // Then: The session does not start while the limit is being set.
+    expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
+    expect(getStudySession(deckId)).toBeUndefined();
+
     // When: Repeat Enter from a held key, then press Enter with Control, Alt and Meta outside the controls.
     fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
     fireEvent.keyDown(document.body, { key: "Enter", ctrlKey: true });
