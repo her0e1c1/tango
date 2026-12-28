@@ -92,7 +92,6 @@
 
 | 仕様書 | Storybook上の分類 |
 | --- | --- |
-| [TagFilter](./features/tag-filter.md) | `Features/Deck Filter/TagFilter` |
 | [DeckFilterForm](./features/deck-filter-form.md) | `Features/Deck Filter/DeckFilterForm` |
 | [DeckForm](./features/deck-form.md) | `Features/Deck Form/DeckForm` |
 | [CardFields](./features/card-fields.md) | `Features/Card Form/CardFields` |
