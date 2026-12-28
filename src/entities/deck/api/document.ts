@@ -43,7 +43,7 @@ export const toDeckDocument = (uid: string, deck: z.infer<typeof deckCreateSchem
   omitUndefined({
     ...deck,
     uid,
-    // App versions up to 2.3.1 stop syncing every Deck when one lacks isPublic. Remove this once they are out of use.
+    // App versions up to 2.3.2 stop syncing every Deck when one lacks isPublic. Remove this once they are out of use.
     isPublic: false,
     deletedAt: null,
     createdAt: timestamp,
