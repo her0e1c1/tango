@@ -13,6 +13,7 @@ import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
 import { actAsync } from "@/test/act";
 import { createLocalDeck, createPreferences } from "@/test/factories";
+import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 
 const mocks = vi.hoisted(() => ({
   beforeDeckWrite: undefined as (() => Promise<void>) | undefined,
@@ -121,25 +122,41 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     {
       field: "name",
       edit: () => userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), " renamed"),
-      expected: { id: deckId, name: "Deck name renamed" },
+      written: { name: "Deck name renamed" },
+      confirmedName: "Deck name renamed",
     },
     {
-      field: "category",
-      edit: () => userEvent.selectOptions(screen.getByRole("combobox", { name: /Display format/ }), "math"),
-      expected: { id: deckId, category: "math" },
+      field: "display format",
+      edit: () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Display format" }), "math"),
+      written: { category: "math" },
+      confirmedName: "Name saved by another client",
     },
-  ])("writes only the edited $field so other saved Deck fields stay as they are", async ({ edit, expected }) => {
-    // Given: An editor opened for the saved Deck.
-    render(<RouterProvider router={createDeckEditRouter(deckId)} />);
+  ])(
+    "PERSISTENCE-20 writes only the edited $field and names the Deck by its current name",
+    async ({ edit, written, confirmedName }) => {
+      // Given: Another client saved a newer name and display format after this editor opened.
+      render(
+        <>
+          <RouterProvider router={createDeckEditRouter(deckId)} />
+          <ToastViewport />
+        </>
+      );
+      await actAsync(async () =>
+        replaceRemoteDecks([
+          createLocalDeck({ id: deckId, name: "Name saved by another client", category: "typescript" }),
+        ])
+      );
 
-    // When: Change one field and save.
-    await edit();
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+      // When: Change one field and save.
+      await edit();
+      await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-    // Then: The Deck write contains only that field.
-    expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
-    expect(mocks.editInputs).toEqual([expected]);
-  });
+      // Then: The Deck write contains only that field, and the success toast does not show an outdated name.
+      expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+      expect(mocks.editInputs).toEqual([{ id: deckId, ...written }]);
+      expect(screen.getByText(`Updated deck “${confirmedName}”.`)).toBeVisible();
+    }
+  );
 
   it.each(["deck-edit-submit-deck", "another-deck"])(
     "keeps the new editor submission pending when an earlier visit finishes (%s)",

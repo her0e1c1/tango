@@ -127,7 +127,7 @@ test("PERSISTENCE-13 retains an anonymous CSV import after an offline reload wit
   });
 });
 
-// @case PERSISTENCE-12 persistence 11 batch normal local-deck-with-cards
+// @case PERSISTENCE-12 persistence 12 batch normal local-deck-with-cards
 test("PERSISTENCE-12 retains an anonymous offline Card deletion after reload and preserves the other Card", async ({
   baseURL,
   browserErrors,
@@ -173,7 +173,7 @@ test("PERSISTENCE-12 retains an anonymous offline Card deletion after reload and
   });
 });
 
-// @case PERSISTENCE-06 persistence 9 batch normal google-study-session-middle
+// @case PERSISTENCE-06 persistence 10 batch normal google-study-session-middle
 test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes its next Card in another browser", async ({
   baseURL,
   browser,
@@ -372,6 +372,63 @@ test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves 
   }
 });
 
+// @case PERSISTENCE-20 persistence 8 write normal remote-deck-with-cards
+test("PERSISTENCE-20 keeps another client's display format when an open Deck editor saves only the name", async ({
+  baseURL,
+  browser,
+  fixture,
+  namespace,
+  page,
+}) => {
+  const { deck, editorName, otherFormat, otherContext, otherErrors, otherPage } =
+    await test.step("Given: Two clients of the same account have the same deck open for editing", async () => {
+      const deck = fixture.deck();
+      const editorName = `${namespace.caseId} name from editor`;
+      const otherFormat = "typescript";
+      await fixture.seedRemote();
+      await fixture.seedPage(page);
+
+      const otherContext = await browser.newContext();
+      const otherErrors = collectBrowserErrors(otherContext, baseURL);
+      const otherPage = await otherContext.newPage();
+      await fixture.seedPage(otherPage);
+      await Promise.all([page.goto(`/deck/${deck.id}/edit`), otherPage.goto(`/deck/${deck.id}/edit`)]);
+      await Promise.all([
+        expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deck.name),
+        expect(otherPage.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(deck.name),
+      ]);
+      return { deck, editorName, otherFormat, otherContext, otherErrors, otherPage };
+    });
+
+  try {
+    await test.step("When: Another client saves a new display format, then the open editor saves only a new name", async () => {
+      await otherPage.getByRole("combobox", { name: "Display format" }).selectOption(otherFormat);
+      await otherPage.getByRole("button", { name: "Save changes" }).click();
+      await expect(otherPage).toHaveURL(/\/$/);
+
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill(editorName);
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page).toHaveURL(/\/$/);
+    });
+    await test.step("Then: Both clients show the new name with the other client's display format", async () => {
+      for (const client of [page, otherPage]) {
+        await client.getByRole("button", { name: `Open actions for ${editorName}` }).click();
+        await client.getByRole("menuitem", { name: "Edit" }).click();
+        await expect(client.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(editorName);
+        await expect(client.getByRole("combobox", { name: "Display format" })).toHaveValue(otherFormat);
+      }
+      const { fields } = await requireDocument("deck", deck.id);
+      expect({ name: fields.name?.stringValue, category: fields.category?.stringValue }).toEqual({
+        name: editorName,
+        category: otherFormat,
+      });
+      otherErrors.assert();
+    });
+  } finally {
+    await otherContext.close();
+  }
+});
+
 // @case PERSISTENCE-01 persistence 1 read normal two-users
 test("PERSISTENCE-01 keeps remote Decks and Cards isolated by UID across reloads", async ({
   baseURL,
@@ -530,7 +587,7 @@ test("PERSISTENCE-02 syncs an offline cached Card edit after reconnecting", asyn
   });
 });
 
-// @case PERSISTENCE-04 persistence 8 batch normal local-deck-with-cards
+// @case PERSISTENCE-04 persistence 9 batch normal local-deck-with-cards
 test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async ({ fixture, page, namespace }) => {
   const { updatedName, updatedFrontText, deck, card } =
     await test.step("Given: An anonymous deck and card ready for local edits", async () => {
@@ -578,7 +635,7 @@ test("PERSISTENCE-04 restores anonymous Deck and Card edits after reload", async
   });
 });
 
-// @case PERSISTENCE-18 persistence 12 read error empty
+// @case PERSISTENCE-18 persistence 13 read error empty
 test("PERSISTENCE-18 tells an anonymous second tab that it cannot save", async ({ fixture, page, context }) => {
   const secondTab = await test.step("Given: An anonymous tab shows the deck list", async () => {
     await fixture.apply(page);
@@ -622,7 +679,7 @@ async function openStorageMaintenance(page: import("@playwright/test").Page) {
   });
 }
 
-// @case PERSISTENCE-07 persistence 13 batch error remote-deck-with-cards
+// @case PERSISTENCE-07 persistence 14 batch error remote-deck-with-cards
 test("PERSISTENCE-07 reloads server data after the SDK cache and Card replica are evicted", async ({
   fixture,
   page,
@@ -671,7 +728,7 @@ test("PERSISTENCE-08 restores study progress from the SDK cache offline", async 
   });
 });
 
-// @case PERSISTENCE-09 persistence 10 batch normal remote-deck-with-cards
+// @case PERSISTENCE-09 persistence 11 batch normal remote-deck-with-cards
 test("PERSISTENCE-09 receives remote edits and tombstones after reopening", async ({ fixture, page }) => {
   const { deck, edited, deleted, unchanged } =
     await test.step("Given: A remote deck with all cards loaded before closing the application", async () => {
@@ -727,8 +784,8 @@ test("PERSISTENCE-09 receives remote edits and tombstones after reopening", asyn
 });
 
 for (const allInvalid of [false, true]) {
-  // @case PERSISTENCE-10 persistence 14 batch error local-deck-with-cards
-  // @case PERSISTENCE-17 persistence 15 batch error local-deck-with-cards
+  // @case PERSISTENCE-10 persistence 15 batch error local-deck-with-cards
+  // @case PERSISTENCE-17 persistence 16 batch error local-deck-with-cards
   test(`${allInvalid ? "PERSISTENCE-17" : "PERSISTENCE-10"} starts after reopening ${allInvalid ? "all" : "one"} malformed local Cards`, async ({
     fixture,
     page,

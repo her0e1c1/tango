@@ -1,15 +1,11 @@
 import { getAuthUid } from "@/entities/auth";
-import { type DeckId, editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
+import { type Deck, editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
 import { showToast } from "@/shared/ui/toast";
 
 import { deckEditPageStore as store } from "../store";
 
-export async function submitDeckEdit(
-  deckId: DeckId,
-  values: DeckFormFields,
-  dirtyFields: Partial<Record<keyof DeckFormFields, boolean>>
-): Promise<boolean> {
+export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Promise<boolean> {
   const { deletionTarget, deletionId, submission: pending } = store.getState();
   if (deletionTarget !== undefined || deletionId !== undefined) return false;
   if (pending !== undefined) {
@@ -19,21 +15,22 @@ export async function submitDeckEdit(
   }
 
   const uid = getAuthUid();
-  // Write only the fields this editor changed so the save keeps newer values from another client.
+  // Write only the fields this editor changed, so newer values saved by another client survive.
   const changes = {
-    name: dirtyFields.name ? values.name : undefined,
-    category: dirtyFields.category ? values.category : undefined,
+    name: values.name === opening.name ? undefined : values.name,
+    category: values.category === opening.category ? undefined : values.category,
   };
-  const save = async (): Promise<void> => {
-    const deck = mustFindDeckById(getDecks(), deckId);
+  const save = async (): Promise<string> => {
+    const deck = mustFindDeckById(getDecks(), opening.id);
     if (deck.uid !== uid) throw new Error("Deck owner does not match the authenticated user");
-    await editDeck(uid, { ...changes, id: deckId });
+    await editDeck(uid, { ...changes, id: opening.id });
+    return changes.name ?? deck.name;
   };
   const submission = save()
-    .then(() => {
+    .then((name) => {
       if (getAuthUid() !== uid) return false;
       // Shared Toast lifetime covers persistence that finishes after the editor unmounts.
-      showToast({ messageKey: "deckForm.toast.updated", messageParams: { name: values.name }, tone: "success" });
+      showToast({ messageKey: "deckForm.toast.updated", messageParams: { name }, tone: "success" });
       return true;
     })
     .catch(() => {
