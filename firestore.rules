@@ -37,8 +37,12 @@ service cloud.firestore {
         return !('isPublic' in request.resource.data) ||
                request.resource.data.isPublic == resource.data.get('isPublic', null);
       }
+      // A Deck made before isPublic was removed can wait in a device's write queue with isPublic: false until sign-in.
+      function createsNonPublic() {
+        return request.resource.data.get('isPublic', false) == false;
+      }
       allow read: if isOwner();
-      allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && !('isPublic' in request.resource.data);
+      allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && createsNonPublic();
       allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime() && preservesDeletion() &&
                     keepsLegacyVisibility();
     }

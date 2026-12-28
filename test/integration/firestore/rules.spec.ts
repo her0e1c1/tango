@@ -429,14 +429,16 @@ describe("Firestore ownership and guest write restrictions", () => {
         }
       );
 
-      // @case FIRESTORE-RULES-DECK-28 rules-deck 28 write error
-      // @title Deny Deck creation with isPublic
-      it("[FIRESTORE-RULES-DECK-28] rejects creating a deck with isPublic", async () => {
+      // @case FIRESTORE-RULES-DECK-28 rules-deck 28 write both
+      // @title Deny Deck creation as public and accept queued creates with isPublic false
+      it("[FIRESTORE-RULES-DECK-28] rejects creating a public deck but accepts isPublic: false", async () => {
         // Given: The requester is the non-anonymous owner uid.
-        const id = uuid();
-        // When: Create an owned Deck that includes isPublic: false.
-        // Then: Rules reject the create because new Decks carry no isPublic.
-        await assertFails(setDoc(doc(db, "deck", id), { uid: "uid", isPublic: false }));
+        // When: Create an owned Deck that includes isPublic: true.
+        // Then: Rules reject the create.
+        await assertFails(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: true }));
+        // When: Create an owned Deck that includes isPublic: false, as earlier app versions queued before sign-in.
+        // Then: Rules allow the create so that the queued Deck is not lost.
+        await assertSucceeds(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: false }));
       });
 
       // @case FIRESTORE-RULES-DECK-29 rules-deck 29 write both

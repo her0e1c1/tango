@@ -35,7 +35,7 @@ Check deck ownership, visibility, authorized queries, server timestamps and dele
 | FIRESTORE-RULES-DECK-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Deck deletion](#firestore-rules-deck-25) |
 | FIRESTORE-RULES-DECK-26 | write | 異常系 | [Deny clearing or omitting an existing Deck tombstone](#firestore-rules-deck-26) |
 | FIRESTORE-RULES-DECK-27 | write | 異常系 | [Requires server update times for deck writes](#firestore-rules-deck-27) |
-| FIRESTORE-RULES-DECK-28 | write | 異常系 | [Deny Deck creation with isPublic](#firestore-rules-deck-28) |
+| FIRESTORE-RULES-DECK-28 | write | 正常系 / 異常系 | [Deny Deck creation as public and accept queued creates with isPublic false](#firestore-rules-deck-28) |
 | FIRESTORE-RULES-DECK-29 | write | 正常系 / 異常系 | [Allow only updates that keep or remove legacy isPublic](#firestore-rules-deck-29) |
 
 <a id="firestore-rules-deck-01"></a>
@@ -669,11 +669,11 @@ Then:
 
 <a id="firestore-rules-deck-28"></a>
 
-### FIRESTORE-RULES-DECK-28 Deny Deck creation with isPublic
+### FIRESTORE-RULES-DECK-28 Deny Deck creation as public and accept queued creates with isPublic false
 
 カテゴリ: `write`
 
-区分: 異常系
+区分: 正常系 / 異常系
 
 Given:
 
@@ -682,11 +682,19 @@ Given:
 
 When:
 
-- Create an owned Deck that includes isPublic: false.
+- Create an owned Deck that includes isPublic: true.
 
 Then:
 
-- Rules reject the create because new Decks carry no isPublic.
+- Rules reject the create.
+
+When:
+
+- Create an owned Deck that includes isPublic: false, as earlier app versions queued before sign-in.
+
+Then:
+
+- Rules allow the create so that the queued Deck is not lost.
 
 <a id="firestore-rules-deck-29"></a>
 
