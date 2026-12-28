@@ -282,7 +282,7 @@ function createSessionCards(variant: string) {
       }))
     : variant === "answer" || variant.startsWith("next-")
       ? cards.slice(0, 2)
-      : variant === "pilot"
+      : variant === "pilot" || variant === "resumed"
         ? cards.slice(0, 3)
         : variant === "intervals"
           ? [cards[0]!, { ...cards[1]!, fsrs: createDueReviewSchedule() }]
@@ -335,6 +335,26 @@ function createSessionPreferences(variant: string, params: URLSearchParams) {
   };
 }
 
+const startIndexes: Partial<Record<string, number>> = { playback: 3, resumed: 2 };
+
+function prepareAnswers(variant: string) {
+  if (variant === "resumed") {
+    // The first card was rated before the session was left, and the second was skipped.
+    const answer = { deckId: deck.id, answeredAt: now };
+    record("writeStudyAnswer")({ ...answer, id: "earlier", sessionId: "contract-session", rating: "easy" });
+    record("writeStudyAnswer")({ ...answer, id: "other", sessionId: "previous-session", rating: "hard" });
+  }
+  if (variant === "next-unreadable")
+    io.subscribeStudyAnswerHistory = (_request, _receive, onError) => {
+      onError(new Error("Offline"));
+      return () => undefined;
+    };
+  if (variant === "failure")
+    io.writeStudyAnswer = async () => {
+      throw new Error("Offline");
+    };
+}
+
 export default function study(params: URLSearchParams) {
   const variant = params.get("variant") ?? "session";
   if (["feedback", "review-deadline"].includes(variant)) return renderTimingScenario(variant);
@@ -352,13 +372,10 @@ export default function study(params: URLSearchParams) {
     ...(variant === "no-matches"
       ? { decks: [{ ...deck, studyFilter: { selectedTags: ["missing"], tagAndFilter: false } }] }
       : {}),
-    ...(starting ? {} : { sessionsByDeckId: session(variant === "playback" ? 3 : 0, pageCards) }),
+    ...(starting ? {} : { sessionsByDeckId: session(startIndexes[variant] ?? 0, pageCards) }),
   });
   if (variant.startsWith("widget-")) return renderWidget(variant, params);
-  if (variant === "failure")
-    io.writeStudyAnswer = async () => {
-      throw new Error("Offline");
-    };
+  prepareAnswers(variant);
   if (variant === "start-retry") {
     const start = io.startStudy;
     let failed = false;

@@ -1,8 +1,11 @@
 import { createStore } from "zustand/vanilla";
 import type { DeckId } from "@/entities/deck";
 
-interface StudyCompletion {
+export interface StudyCompletion {
   cardCount: number;
+  sessionId: string;
+  startedAt: number;
+  completedAt: number;
 }
 
 interface StudySessionPageState {
