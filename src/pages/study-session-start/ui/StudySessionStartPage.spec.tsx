@@ -10,7 +10,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
-import { clearStudySessions, useStudySession } from "@/entities/study-session";
+import { clearStudySessions, getStudySession, useStudySession } from "@/entities/study-session";
 import { createCard, createDeck, createPreferences } from "@/test/factories";
 
 const mocks = vi.hoisted(() => ({
@@ -123,11 +123,32 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
 
+    // When: Repeat Enter from a held key, then press Enter with Control, Alt and Meta outside the controls.
+    fireEvent.keyDown(document.body, { key: "Enter", repeat: true });
+    fireEvent.keyDown(document.body, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "Enter", altKey: true });
+    fireEvent.keyDown(document.body, { key: "Enter", metaKey: true });
+    // Then: The page stays open so the target count and options can be checked first.
+    expect(screen.getByRole("heading", { level: 1, name: "Japanese vocabulary" })).toBeVisible();
+    expect(getStudySession(deckId)).toBeUndefined();
+
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(document.body, { key: "Enter" });
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Study session" })).toBeVisible();
     expect(screen.getByText(`Studying ${cardId}`)).toBeVisible();
+  });
+
+  it("returns to the deck list from Enter on the logo without starting a session", async () => {
+    // Given: Use this case's inputs and any shared test setup.
+    renderPage();
+
+    // When: Press Enter on the logo, a role="button" element rather than a native button.
+    fireEvent.keyDown(screen.getByRole("button", { name: "tango" }), { key: "Enter" });
+
+    // Then: Only the logo's navigation runs, and no session is created.
+    expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+    expect(getStudySession(deckId)).toBeUndefined();
   });
 
   it("updates the session size immediately when a tag filter changes", async () => {
