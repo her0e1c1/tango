@@ -47,7 +47,6 @@ vi.mock("@/entities/deck", async (importOriginal) => {
       const fields = {
         id: deck.id,
         name: deck.name,
-        isPublic: deck.isPublic ?? false,
         studyFilter: deck.studyFilter,
         category: deck.category ?? "",
         convertToBr: deck.convertToBr ?? false,

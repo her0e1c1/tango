@@ -62,10 +62,11 @@ describe.concurrent("firestore/deck", { retry: 3 }, () => {
     // When: Create the deck.
     await createDeck("uid", d);
     const data = (await getDoc(doc(db, "deck", d.id))).data();
-    // Then: The deck exists with valid timestamps and without obsolete fields.
+    // Then: The deck exists with valid timestamps, isPublic: false for earlier app versions, and without obsolete fields.
     expect(data).toEqual({
       ...toFirestoreDeck(newDeck),
       id: d.id,
+      isPublic: false,
       createdAt: expect.any(Number),
       updatedAt: expect.any(Timestamp),
     });

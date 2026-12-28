@@ -2,34 +2,34 @@
 
 ## 目的
 
-Check card ownership, public visibility, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+Check card ownership, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-CARD-01 | read | 異常系 | [Deny public Card reads when the Card or its parent is deleted](#firestore-rules-card-01) |
+| FIRESTORE-RULES-CARD-01 | read | 異常系 | [Deny foreign and guest reads of Cards under Decks that keep legacy isPublic](#firestore-rules-card-01) |
 | FIRESTORE-RULES-CARD-02 | read | 正常系 | [Allow Card reads by the non-anonymous owner](#firestore-rules-card-02) |
 | FIRESTORE-RULES-CARD-03 | write | 正常系 | [Allow Card creation by the non-anonymous owner](#firestore-rules-card-03) |
 | FIRESTORE-RULES-CARD-04 | write | 正常系 | [Allow Card updates by the non-anonymous owner](#firestore-rules-card-04) |
 | FIRESTORE-RULES-CARD-05 | write | 異常系 | [Deny Card physical deletion by the non-anonymous owner](#firestore-rules-card-05) |
 | FIRESTORE-RULES-CARD-06 | read | 異常系 | [Deny Card reads by a different authenticated user](#firestore-rules-card-06) |
-| FIRESTORE-RULES-CARD-07 | read | 正常系 | [Allow a different authenticated user to read public Card content](#firestore-rules-card-07) |
+| FIRESTORE-RULES-CARD-07 | read | 異常系 | [Deny a different authenticated user reads of a Card under a Deck with legacy isPublic](#firestore-rules-card-07) |
 | FIRESTORE-RULES-CARD-08 | write | 異常系 | [Deny Card creation by a different authenticated user](#firestore-rules-card-08) |
 | FIRESTORE-RULES-CARD-09 | write | 異常系 | [Deny Card updates by a different authenticated user](#firestore-rules-card-09) |
 | FIRESTORE-RULES-CARD-10 | write | 異常系 | [Deny Card physical deletion by a different authenticated user](#firestore-rules-card-10) |
 | FIRESTORE-RULES-CARD-11 | write | 異常系 | [Deny Card creation by an anonymous account with the owner UID](#firestore-rules-card-11) |
 | FIRESTORE-RULES-CARD-12 | write | 異常系 | [Deny Card updates by an anonymous account with the owner UID](#firestore-rules-card-12) |
 | FIRESTORE-RULES-CARD-13 | write | 異常系 | [Deny Card physical deletion by an anonymous account with the owner UID](#firestore-rules-card-13) |
-| FIRESTORE-RULES-CARD-14 | read | 正常系 | [Allow an anonymous user to read public Card content](#firestore-rules-card-14) |
+| FIRESTORE-RULES-CARD-14 | read | 正常系 / 異常系 | [Allow an anonymous user to read only Cards with the same UID](#firestore-rules-card-14) |
 | FIRESTORE-RULES-CARD-15 | read | 異常系 | [Deny Card reads by an unauthenticated visitor](#firestore-rules-card-15) |
-| FIRESTORE-RULES-CARD-16 | read | 正常系 | [Allow an unauthenticated visitor to read public Card content](#firestore-rules-card-16) |
+| FIRESTORE-RULES-CARD-16 | read | 異常系 | [Deny unauthenticated reads of a Card under a Deck with legacy isPublic](#firestore-rules-card-16) |
 | FIRESTORE-RULES-CARD-17 | write | 異常系 | [Deny Card creation by an unauthenticated visitor](#firestore-rules-card-17) |
 | FIRESTORE-RULES-CARD-18 | write | 異常系 | [Deny Card updates by an unauthenticated visitor](#firestore-rules-card-18) |
 | FIRESTORE-RULES-CARD-19 | write | 異常系 | [Deny Card physical deletion by an unauthenticated visitor](#firestore-rules-card-19) |
 | FIRESTORE-RULES-CARD-20 | write | 異常系 | [Reject obsolete personal study fields on creation and update](#firestore-rules-card-20) |
 | FIRESTORE-RULES-CARD-21 | write | 正常系 / 異常系 | [Allow owner FSRS writes while protecting Card identity](#firestore-rules-card-21) |
-| FIRESTORE-RULES-CARD-22 | write | 正常系 / 異常系 | [Expose public FSRS while denying foreign and guest Card writes](#firestore-rules-card-22) |
+| FIRESTORE-RULES-CARD-22 | write | 正常系 / 異常系 | [Limit FSRS reads to the owner UID under a Deck with legacy isPublic and deny foreign and guest Card writes](#firestore-rules-card-22) |
 | FIRESTORE-RULES-CARD-23 | write | 正常系 / 異常系 | [Validate FSRS map shape and ownership without numeric validation](#firestore-rules-card-23) |
 | FIRESTORE-RULES-CARD-24 | write | 異常系 | [Prevent FSRS updates from recreating a physically deleted Card](#firestore-rules-card-24) |
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Card deletion](#firestore-rules-card-25) |
@@ -38,7 +38,7 @@ Check card ownership, public visibility, valid study states, immutable fields an
 
 <a id="firestore-rules-card-01"></a>
 
-### FIRESTORE-RULES-CARD-01 Deny public Card reads when the Card or its parent is deleted
+### FIRESTORE-RULES-CARD-01 Deny foreign and guest reads of Cards under Decks that keep legacy isPublic
 
 カテゴリ: `read`
 
@@ -46,23 +46,31 @@ Check card ownership, public visibility, valid study states, immutable fields an
 
 Given:
 
-- Another owner has active and deleted public Decks, an active child of the deleted Deck, and a deleted child of the active Deck.
+- Another owner has active and deleted Decks that keep legacy isPublic: true, an active child of the deleted Deck, and deleted and active children of the active Deck.
 
 When:
 
-- Read the active Card under a deleted public Deck as another user, anonymous user, or signed-out visitor.
+- Read the active Card under the deleted Deck as another user, anonymous user, or signed-out visitor.
 
 Then:
 
-- Rules deny access through the deleted parent in every requester row.
+- Rules deny access to another owner's Card in every requester row.
 
 When:
 
-- Read the deleted Card under the active public Deck.
+- Read the deleted Card under the active Deck.
 
 Then:
 
 - Rules deny access to the deleted Card in every requester row.
+
+When:
+
+- Read the active Card under the active Deck.
+
+Then:
+
+- Rules deny access because legacy isPublic grants no read permission.
 
 <a id="firestore-rules-card-02"></a>
 
@@ -171,24 +179,24 @@ Then:
 
 <a id="firestore-rules-card-07"></a>
 
-### FIRESTORE-RULES-CARD-07 Allow a different authenticated user to read public Card content
+### FIRESTORE-RULES-CARD-07 Deny a different authenticated user reads of a Card under a Deck with legacy isPublic
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - Authenticate the Rules-enabled client as non-owner invalid through google.com.
-- The requester is a different authenticated user. An existing Card belongs to uid and has a public parent Deck.
+- The requester is a different authenticated user. An existing Card belongs to uid and its parent Deck keeps legacy isPublic: true.
 
 When:
 
-- Read the public Card document through the Rules-enabled SDK.
+- Read the Card document through the Rules-enabled SDK.
 
 Then:
 
-- Rules authorize this Card read request.
+- Rules deny this Card read request.
 
 <a id="firestore-rules-card-08"></a>
 
@@ -318,24 +326,32 @@ Then:
 
 <a id="firestore-rules-card-14"></a>
 
-### FIRESTORE-RULES-CARD-14 Allow an anonymous user to read public Card content
+### FIRESTORE-RULES-CARD-14 Allow an anonymous user to read only Cards with the same UID
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 正常系 / 異常系
 
 Given:
 
 - Authenticate the Rules-enabled client anonymously with UID uid.
-- The requester is an anonymous user. An existing Card belongs to another-user and has a public parent Deck.
+- The requester is an anonymous user uid. A Card belongs to uid, and another-user's Card sits under a Deck that keeps legacy isPublic: true.
 
 When:
 
-- Read the public Card document through the Rules-enabled SDK.
+- Read the Card with the same UID.
 
 Then:
 
-- Rules authorize this Card read request.
+- Rules authorize it because reads match the owner UID, not the sign-in provider.
+
+When:
+
+- Read another-user's Card under the Deck with legacy isPublic.
+
+Then:
+
+- Rules deny the read.
 
 <a id="firestore-rules-card-15"></a>
 
@@ -360,24 +376,24 @@ Then:
 
 <a id="firestore-rules-card-16"></a>
 
-### FIRESTORE-RULES-CARD-16 Allow an unauthenticated visitor to read public Card content
+### FIRESTORE-RULES-CARD-16 Deny unauthenticated reads of a Card under a Deck with legacy isPublic
 
 カテゴリ: `read`
 
-区分: 正常系
+区分: 異常系
 
 Given:
 
 - Use a Rules-enabled client without authentication credentials.
-- The requester is an unauthenticated visitor. An existing Card belongs to uid and has a public parent Deck.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid and its parent Deck keeps legacy isPublic: true.
 
 When:
 
-- Read the public Card document through the Rules-enabled SDK.
+- Read the Card document through the Rules-enabled SDK.
 
 Then:
 
-- Rules authorize this Card read request.
+- Rules deny this Card read request.
 
 <a id="firestore-rules-card-17"></a>
 
@@ -542,7 +558,7 @@ Then:
 
 <a id="firestore-rules-card-22"></a>
 
-### FIRESTORE-RULES-CARD-22 Expose public FSRS while denying foreign and guest Card writes
+### FIRESTORE-RULES-CARD-22 Limit FSRS reads to the owner UID under a Deck with legacy isPublic and deny foreign and guest Card writes
 
 カテゴリ: `write`
 
@@ -551,15 +567,15 @@ Then:
 Given:
 
 - Seed the owner's public Deck and active Card with null FSRS.
-- An owned public Deck contains an active Card with valid FSRS. Rows use another account, an anonymous account with owner UID, or no authentication.
+- An owned Deck with legacy isPublic contains an active Card with valid FSRS. Rows use another account, an anonymous account with owner UID, or no authentication.
 
 When:
 
-- Read the public Card and its FSRS.
+- Read the Card and keep either its FSRS or the rejection code.
 
 Then:
 
-- Rules allow the public read and return the exact saved FSRS map.
+- Only the owner UID reads the saved FSRS.
 
 When:
 
