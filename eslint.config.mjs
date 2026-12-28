@@ -1,6 +1,7 @@
 import tseslint from "@typescript-eslint/eslint-plugin";
 import * as tsParser from "@typescript-eslint/parser";
 import { defineConfig } from "eslint/config";
+import baselineJs from "eslint-plugin-baseline-js";
 import { createConfig as createBoundariesConfig } from "eslint-plugin-boundaries/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import testingLibrary from "eslint-plugin-testing-library";
@@ -25,8 +26,10 @@ const vitestFiles = [
 const playwrightFiles = [
   "test/e2e/**/*.{ts,tsx}",
   "test/integration/playwright/**/*.{ts,tsx}",
+  "test/storybook/**/*.ts",
   "playwright.config.ts",
   "playwright.integration.config.ts",
+  "playwright.storybook.config.ts",
 ];
 // A later flat-config block replaces a rule's options for the files it matches, so policies sharing
 // no-restricted-syntax would switch each other off. Each policy gets its own alias of this selector rule instead.
@@ -105,6 +108,27 @@ export default defineConfig(
         { selector: "Literal[value=/^!/], TemplateElement[value.raw=/^!/]",
           message: "Do not exclude files from Knip; remove unused code or configure real entry points." },
       ],
+    },
+  },
+  // Support only browsers in Baseline Widely Available. Biome's useBaseline covers CSS, and Vite's default build target
+  // covers syntax. Vite adds no API polyfills, so shipped code must not call newer APIs.
+  {
+    files: sourceFiles,
+    ignores: nonProductionFiles,
+    plugins: { "baseline-js": baselineJs },
+    rules: {
+      "baseline-js/use-baseline": ["error", {
+        available: "widely",
+        includeWebApis: { preset: "type-aware" },
+        includeJsBuiltins: { preset: "type-aware" },
+        ignoreFeatures: [
+          // isComposing and repeat work in every supported browser except for edge cases in IME and multi-key input.
+          // The plugin can only ignore the whole feature, so this also allows KeyboardEvent.code.
+          "keyboard-events",
+          // indexedDB.databases() became widely available in November 2026, after the plugin's bundled data.
+          "indexeddb",
+        ],
+      }],
     },
   },
   // Hook correctness and React Compiler compatibility must hold in production, tests, and stories alike.
@@ -342,13 +366,6 @@ export default defineConfig(
         { selector: "Program > ExportNamedDeclaration[exportKind='value'] ~ ExportNamedDeclaration[exportKind='value']",
           message: "Give each action its own file." },
       ],
-    },
-  },
-  {
-    files: ["src/shared/router/navigationGuard.tsx"],
-    rules: {
-      // BeforeUnloadEvent.returnValue is required alongside preventDefault for legacy browsers.
-      "@typescript-eslint/no-deprecated": ["error", { allow: [{ from: "lib", name: "returnValue" }] }],
     },
   },
   {

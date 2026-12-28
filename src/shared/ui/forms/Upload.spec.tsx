@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import { Upload } from "./Upload";
 
 describe("Upload [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-DECK-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-02]", () => {
-  it("forwards the same file on every selection while keeping the displayed name and focus", async () => {
+  it("forwards the same file on every selection while keeping focus", async () => {
     // Given: Prepare `user`, `onChange`, `file` and any shared test state below.
     const user = userEvent.setup();
     const onChange = vi.fn();
     const file = new File(["front,back,,key"], "deck.csv", { type: "text/csv" });
-    render(<Upload fileName={file.name} onChange={onChange} />);
-    const input = screen.getByLabelText(/Upload a csv file/);
+    render(<Upload onChange={onChange} />);
+    const input = screen.getByLabelText("Upload a csv file");
 
     // When: Exercise `user.tab` with the prepared inputs.
     await user.tab();
@@ -27,14 +27,13 @@ describe("Upload [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-DECK
     expect(onChange.mock.calls).toEqual([[file], [file], [file]]);
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
-    expect(screen.getByText(file.name)).toBeVisible();
   });
 
-  it("keeps the selection when the picker is cancelled and ignores an empty change", async () => {
+  it("ignores a cancelled picker and an empty change", async () => {
     // Given: Prepare `onChange`, `input` and any shared test state below.
     const onChange = vi.fn();
-    render(<Upload fileName="deck.csv" onChange={onChange} />);
-    const input = screen.getByLabelText(/Upload a csv file/);
+    render(<Upload onChange={onChange} />);
+    const input = screen.getByLabelText("Upload a csv file");
 
     fireEvent(input, new Event("cancel", { bubbles: true }));
     // When: Exercise `userEvent.upload` with the prepared inputs.
@@ -42,7 +41,6 @@ describe("Upload [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-DECK
 
     // Then: Verify the expected result in the assertions below.
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByText("deck.csv")).toBeVisible();
   });
 
   it("does not select files while disabled", async () => {

@@ -2,17 +2,17 @@
 
 ## 目的
 
-Card 一覧で保存したタグフィルターを再読み込み後も利用できることを確認する。
+Check card selection, tag filtering, sorting and bulk actions from the card list.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| CARD-LIST-ACTIONS-01 | write | 正常系 | [タグフィルターを保存して Card 一覧へ反映できる](#card-list-actions-01) |
+| CARD-LIST-ACTIONS-01 | write | 正常系 | [Restores the selected tag filter and matching cards after reload](#card-list-actions-01) |
 
 <a id="card-list-actions-01"></a>
 
-### CARD-LIST-ACTIONS-01 タグフィルターを保存して Card 一覧へ反映できる
+### CARD-LIST-ACTIONS-01 Restores the selected tag filter and matching cards after reload
 
 カテゴリ: `write`
 
@@ -21,13 +21,20 @@ Card 一覧で保存したタグフィルターを再読み込み後も利用で
 Given:
 
 - Fixture: [`remote-deck-with-cards`](./fixture/remote-deck-with-cards.yaml)
-- ログイン中のアカウントが所有する Deck に、タグが異なる複数の Card がある。
+- a deck with cards carrying different tags
 
 When:
 
-- Card 一覧でタグフィルターを変更し、保存後に再読み込みする。
+- select the tag to save the filter
 
 Then:
 
-- 保存ボタンなしで自動保存し、最後のタグフィルターを復元する。
-- 選択したタグが付いた Card だけを表示する。
+- matching cards appear and the filter is accepted
+
+When:
+
+- reload the deck and open its filters
+
+Then:
+
+- the saved selection still limits the card list

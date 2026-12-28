@@ -1,6 +1,8 @@
 import { expect, test } from "./utils/fixtures";
 import { createAnonymousDeck } from "./utils/ui-helpers";
 
+// @document e2e/card-view Card View E2E | Check reading both sides of a card and its memory state, including offline access.
+// @case CARD-VIEW-06 card-view 1 write normal local-deck-with-cards
 test("CARD-VIEW-06 shows FSRS memory after a rating, reload, and offline navigation", async ({
   fixture,
   page,
@@ -61,5 +63,9 @@ test("CARD-VIEW-06 shows FSRS memory after a rating, reload, and offline navigat
   });
   await test.step("When: Reconnect the browser", async () => {
     await context.setOffline(false);
+  });
+  await test.step("Then: The same rated card still displays its memory estimate", async () => {
+    await expect(page).toHaveURL(`/card/${ratedId}`);
+    await expect(page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
   });
 });

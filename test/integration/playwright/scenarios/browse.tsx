@@ -11,7 +11,7 @@ import { CardList } from "@/pages/card-list/ui/CardList";
 import { CardActionsMenu } from "@/pages/card-list/ui/CardActionsMenu";
 import { showToast } from "@/shared/ui/toast";
 import { createCard, createDeck } from "@/test/factories";
-import { replaceRemoteCards } from "@/test/utils/entityFixtures";
+import { replaceRemoteCards, replaceRemoteDecks, replaceInvalidCardIds } from "@/test/utils/entityFixtures";
 import { prepareApp, renderRoutes, io } from "../support";
 
 const now = Date.UTC(2026, 6, 1, 12);
@@ -91,6 +91,16 @@ export const getNonFilterState = () =>
   });
 export function updateCards(kind: string) {
   if (kind === "empty") replaceRemoteCards([]);
+  if (kind === "add")
+    replaceRemoteCards([
+      ...getCards(),
+      { ...cards[0]!, id: "added-card", uniqueKey: "added", frontText: "Added prompt", createdAt: now + 100 },
+    ]);
+  if (kind === "remove-first") replaceRemoteCards(getCards().filter((card) => card.id !== cards[0]!.id));
+  if (kind === "update-second")
+    replaceRemoteCards(
+      getCards().map((card) => (card.id === cards[1]!.id ? { ...card, frontText: "Changed second" } : card))
+    );
   if (kind === "remove-second") replaceRemoteCards(getCards().filter((card) => card.id !== cards[1]!.id));
   if (kind === "restore") replaceRemoteCards(cards);
   if (kind === "reorder")
@@ -105,6 +115,38 @@ export function updateCards(kind: string) {
     );
 }
 
+export function prepareFilterSave(fail: boolean) {
+  const save = io.editDeck;
+  deletion = Promise.withResolvers<void>();
+  const wait = deletion.promise;
+  let first = true;
+  io.editDeck = async (...args) => {
+    if (first) {
+      first = false;
+      await wait;
+      if (fail) throw new Error("Unavailable");
+    }
+    await save(...args);
+  };
+}
+export function prepareDeleteFailure() {
+  const save = io.deleteCard;
+  let first = true;
+  io.deleteCard = async (...args) => {
+    if (first) {
+      first = false;
+      throw new Error("Unavailable");
+    }
+    await save(...args);
+  };
+}
+export function invalidCards(count: number) {
+  replaceRemoteCards([...cards.slice(count, 2), otherCard]);
+  replaceInvalidCardIds(cards.slice(0, count).map((card) => card.id));
+}
+export function clearFilter() {
+  replaceRemoteDecks(getDecks().map((item) => ({ ...item, cardFilter: { selectedTags: [], tagAndFilter: false } })));
+}
 function ComponentFilter({ variant }: { variant: string }) {
   let options = Array.from({ length: 12 }, (_, i) => `tag-${i + 1}`);
   let selected: string[] = [];
@@ -189,8 +231,7 @@ function ComponentList({ variant }: { variant: string }) {
       </button>
       <CardList
         deckName="Japanese verbs"
-        cards={["unknown", "interval", "empty-add", "empty-clear"].includes(variant) ? [] : values}
-        {...(variant === "interval" ? { empty: { reason: "interval-zero" as const } } : {})}
+        cards={["unknown", "empty-add", "empty-clear"].includes(variant) ? [] : values}
         {...(variant === "empty-add"
           ? { empty: { reason: "no-cards" as const, onAddCard: () => record("empty-add") } }
           : {})}
@@ -207,8 +248,12 @@ function ComponentList({ variant }: { variant: string }) {
         {...(previewOpen
           ? {
               preview: {
+                cardId: "browse-card-0",
                 title: "Code answer",
-                content: "Preview content",
+                tags: [],
+                children: "Preview content",
+                onEdit: () => record("edit-preview"),
+                onShowCard: (id) => record("view", id),
                 onClose: () => {
                   record("close");
                   setPreviewOpen(false);
@@ -289,7 +334,36 @@ function playerCards(variant: string) {
     ];
   return [...cards, otherCard];
 }
+function specialCards(variant: string) {
+  if (variant === "exclusive") return cards.slice(0, 2);
+  if (variant === "memory-short" || variant === "memory-long")
+    return cards.slice(0, 2).map((card, index) => ({
+      ...card,
+      fsrs: calculateFsrsState(null, index === 0 ? "good" : "easy", now - (variant === "memory-long" ? 86400000 : 0)),
+    }));
+  if (variant === "memory-mature")
+    return cards.slice(0, 1).map((card) => ({
+      ...card,
+      fsrs: {
+        state: "review" as const,
+        lastReviewedAt: now,
+        dueAt: now + 180 * 86_400_000,
+        stability: 180,
+        difficulty: 5,
+        reps: 5,
+        lapses: 0,
+        scheduledDays: 180,
+        learningSteps: 0,
+      },
+    }));
+  if (variant === "single") return [cards[0]!, otherCard];
+  if (variant === "interactive")
+    return [{ ...cards[0]!, backText: "[Reference](#reference)\n\n- [ ] Read-only task\n\n" + longAnswer }];
+  return undefined;
+}
 function cardValues(variant: string) {
+  const special = specialCards(variant);
+  if (special) return special;
   if (variant.startsWith("mixed")) return mixedCards();
   if (variant.startsWith("sort"))
     return cards.slice(0, 3).map((card, i) => ({
@@ -321,6 +395,27 @@ function cardValues(variant: string) {
       }));
     case "no-tags":
       return cards.map((card) => ({ ...card, tags: [] }));
+    case "row-long-front":
+      return [
+        {
+          ...cards[0]!,
+          frontText:
+            "Could you walk us through the proposal and explain how it changes the schedule, the budget and the team we agreed on last month?",
+        },
+      ];
+    case "plain-backs":
+      return ["短い答え。".repeat(12), "長い答え。".repeat(13), "長い\n答え\nが\n五行\nある"].map((backText, i) => ({
+        ...cards[i]!,
+        backText,
+        tags: ["raw"],
+      }));
+    case "row-long-tags":
+      return [
+        {
+          ...cards[0]!,
+          tags: ["A", "Business communication and presentations with international customers", "B", "Review", "Later"],
+        },
+      ];
     case "long-list":
       return [{ ...cards[0]!, tags: [longTag] }];
     case "snapshot":
@@ -388,7 +483,7 @@ export default function browse(params: URLSearchParams) {
     showHelp: true,
     showCardDetails: true,
   };
-  const cardInterval = variant === "unavailable" ? 0 : 60;
+  const cardInterval = variant === "unavailable" ? 0 : Number(params.get("interval") ?? "60");
   prepareApp({
     decks: [
       {
@@ -399,11 +494,17 @@ export default function browse(params: URLSearchParams) {
       otherDeck,
     ],
     cards: values,
+    auth: { status: "authenticated", uid, isAnonymous: params.get("account") !== "linked", displayName: null },
     preferences: {
+      language: params.get("language") === "ja" ? "ja" : "en",
       loadSample: false,
       study: {
         cardInterval,
-        useCardInterval: variant === "future" || variant === "order" || variant.startsWith("mixed"),
+        useCardInterval:
+          params.get("schedule") === "true" ||
+          variant === "future" ||
+          variant === "order" ||
+          variant.startsWith("mixed"),
         maxNumberOfCardsToLearn: variant.startsWith("mixed") ? 1 : 100,
         shuffled: variant.startsWith("mixed"),
       },

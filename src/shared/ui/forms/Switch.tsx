@@ -9,18 +9,14 @@ import type * as React from "react";
 
 /**
  * Renders the Switch user interface.
- * Renders an accessible checkbox switch whose size, checked state, disabled state, and change
- * handler come from its owner.
+ * Renders an accessible checkbox switch whose checked state, disabled state, and change handler
+ * come from its owner.
  */
 export const Switch: React.FC<{
   id?: string;
-  className?: string;
-  small?: boolean;
-  large?: boolean;
   checked?: boolean;
   disabled?: boolean;
   name?: string;
-  value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   ref?: React.Ref<HTMLInputElement>;
@@ -28,26 +24,21 @@ export const Switch: React.FC<{
   "aria-describedby"?: string;
 }> = ({
   id,
-  className,
-  small,
-  large,
   checked,
   disabled,
   name,
-  value,
   onChange,
   onBlur,
   ref,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
 }) => (
-  <label className={cx("inline-flex min-h-touch min-w-touch items-center justify-center", className)}>
+  <label className="inline-flex min-h-touch min-w-touch items-center justify-center">
     <input
       ref={ref}
       id={id}
       name={name}
       checked={checked}
-      value={value}
       onChange={onChange}
       onBlur={onBlur}
       type="checkbox"
@@ -63,11 +54,9 @@ export const Switch: React.FC<{
         "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
         "peer-checked:border-accent-secondary peer-checked:bg-accent-secondary",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        small
-          ? ["w-8 h-5", "after:w-4 after:h-4", "peer-checked:after:translate-x-2"]
-          : large
-            ? ["w-16 h-10", "after:w-8 after:h-8", "peer-checked:after:translate-x-6"]
-            : ["w-10 h-6", "after:w-5 after:h-5", "peer-checked:after:translate-x-3"],
+        "w-10 h-6",
+        "after:w-5 after:h-5",
+        "peer-checked:after:translate-x-3",
         "after:rounded-full after:bg-ink-muted after:shadow-surface peer-checked:after:bg-surface-elevated",
         "after:transition after:duration-normal after:ease-calm"
       )}

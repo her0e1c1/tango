@@ -41,7 +41,7 @@ describe("useAuth [ACCOUNT-01] [ACCOUNT-03] [ACCOUNT-04]", () => {
     const { result } = renderHook(useAuth);
 
     // When: Exercise `act` with the prepared inputs.
-    act(() => replaceAuthSession({ status: "unauthenticated" }));
+    act(() => replaceAuthSession({ status: "initializing" }));
 
     // Then: Verify the expected result in the assertions below.
     expect(result.current).toEqual({ uid: "", displayName: null, isAnonymous: true });
@@ -62,8 +62,7 @@ describe("useAuth [ACCOUNT-01] [ACCOUNT-03] [ACCOUNT-04]", () => {
   it.each([
     { status: "error" as const, source: "auth" as const, error: new Error("authentication failed") },
     { status: "initializing" as const },
-    { status: "unauthenticated" as const },
-    { status: "authenticating" as const, attemptId: Symbol("attempt") },
+    { status: "authenticating" as const },
   ])("does not expose an identity while authentication is $status", (session) => {
     // Given: Use this case's inputs and any shared test setup.
     replaceAuthSession(session);

@@ -18,10 +18,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const FileChosen: Story = {
-  args: { fileName: "biology-cards.csv" },
-};
-
 export const Disabled: Story = {
   args: { disabled: true },
 };
@@ -30,22 +26,20 @@ export const LightAndDark: Story = {
   render: () => (
     <div className="grid gap-4">
       <div className="bg-canvas p-4">
-        <Upload fileName="light-cards.csv" />
+        <Upload />
       </div>
       <div className="dark bg-canvas p-4">
-        <Upload fileName="dark-cards.csv" />
+        <Upload />
       </div>
     </div>
   ),
 };
 
 export const NarrowViewport: Story = {
-  args: { fileName: "a-long-file-name-on-a-narrow-mobile-viewport.csv" },
   globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 
 export const Tablet: Story = {
-  ...NarrowViewport,
   decorators: [
     (StoryComponent) => (
       <div className="max-w-sm min-w-0">
@@ -60,7 +54,6 @@ export const Desktop: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
       <Upload {...args} />
-      <Upload {...args} fileName="biology-cards.csv" />
       <Upload {...args} disabled />
     </div>
   ),
@@ -78,7 +71,6 @@ export const MobileDark: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
       <Upload {...args} />
-      <Upload {...args} {...NarrowViewport.args} />
       <Upload {...args} disabled />
     </div>
   ),

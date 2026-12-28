@@ -6,7 +6,59 @@ import {
   test,
 } from "./utils/fixtures";
 import { readProgress, readSession } from "./utils/study-helpers";
+import { allowOfflineDiagnostics } from "./utils/offline";
 
+// @document e2e/study-actions Study Actions E2E | Check grading, skipping and saving answers during connected and offline study.
+// @case STUDY-ACTIONS-11 study-actions 2 write normal study-session-start
+test("STUDY-ACTIONS-11 saves one answer after reconnecting and rejects additional offline ratings", async ({
+  browserErrors,
+  context,
+  fixture,
+  page,
+}) => {
+  const { deck, session, currentCard, nextCard } =
+    await test.step("Given: A linked user's loaded study session is disconnected", async () => {
+      await fixture.apply(page);
+      const deck = fixture.deck();
+      const session = fixture.session();
+      const currentCard = fixture.card("card-1");
+      const nextCard = fixture.card("card-2");
+      await page.goto(`/deck/${deck.id}/study`);
+      await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
+      allowOfflineDiagnostics(browserErrors);
+      await context.setOffline(true);
+      return { deck, session, currentCard, nextCard };
+    });
+  await test.step("When: Rate Good and attempt another rating while its save is pending", async () => {
+    await page.getByRole("button", { name: "Swipe right: Good" }).click();
+    await expect(page.getByRole("button", { name: "Swipe right: Good" })).toBeDisabled();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: Saving stays pending and the remote result has not advanced", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Saving…" })).toBeVisible();
+    expect(await readProgress(currentCard.id)).toEqual({ reps: 0 });
+    expect((await readSession(fixture.user().uid, deck.id))?.currentIndex).toBe(session.currentIndex);
+  });
+  await test.step("When: Reconnect and reload after the pending save completes", async () => {
+    await context.setOffline(false);
+    await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Swipe right: Good" })).toBeEnabled();
+    await page.reload();
+  });
+  await test.step("Then: One answer and the next saved position survive reload", async () => {
+    await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue(String(session.currentIndex + 1));
+    expect(await readProgress(currentCard.id)).toEqual({ reps: 1 });
+    expect(await readProgress(nextCard.id)).toEqual({ reps: 0 });
+    const answers = (await listDocuments("studyAnswer")).filter(
+      ({ fields }) => fields.sessionId?.stringValue === session.sessionId
+    );
+    expect(answers).toHaveLength(1);
+    expect(answers[0]?.fields.answer?.mapValue?.fields?.rating?.stringValue).toBe("good");
+  });
+});
+
+// @case STUDY-ACTIONS-01 study-actions 1 write normal study-session-start
 test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next Card", async ({ fixture, page }) => {
   const { deck, session, currentCard, nextCard, beforeAnswer } =
     await test.step("Given: A remote study session with an unanswered current card", async () => {
@@ -40,6 +92,7 @@ test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next
   });
 });
 
+// @case STUDY-ACTIONS-05 study-actions 3 write error study-session-start
 test("STUDY-ACTIONS-05 keeps saved progress and continues after an answer history failure", async ({
   browserErrors,
   fixture,

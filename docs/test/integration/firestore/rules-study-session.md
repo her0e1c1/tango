@@ -1,24 +1,22 @@
-# StudySession Firestore Rules 結合テスト仕様書
+# Rules Study Session Firestore Integration テスト仕様書
 
 ## 目的
 
-実際の `firestore.rules` に対する StudySession entity の許可・拒否を、認証主体と SDK 操作の組み合わせで確認する。
-
-共通前提は [AGENTS.md](./AGENTS.md#security-rules-common-prerequisites) を参照する。
+Check read and write access to private sessions and restrictions on changing ownership. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| FIRESTORE-RULES-STUDY-SESSION-01 | batch | 正常系 | [本人が private session を作成・取得・更新できる](#firestore-rules-study-session-01) |
-| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [公開 Deck でも他ユーザー・匿名・未認証から session にアクセスできない](#firestore-rules-study-session-02) |
-| FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [本人でも session の所有者変更と物理削除はできない](#firestore-rules-study-session-03) |
-| FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [StudySession の書き込みにサーバー時刻を要求する](#firestore-rules-study-session-04) |
-| FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [不正な形の session と学習対象を変える更新を拒否する](#firestore-rules-study-session-05) |
+| FIRESTORE-RULES-STUDY-SESSION-01 | batch | 正常系 | [Allow owner session creation, reads, progress, and completion](#firestore-rules-study-session-01) |
+| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [Deny guest and foreign access to a session under a public Deck](#firestore-rules-study-session-02) |
+| FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [Deny owner session transfer and physical deletion](#firestore-rules-study-session-03) |
+| FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [Requires server update times for studySession writes](#firestore-rules-study-session-04) |
+| FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [Deny malformed sessions and updates that change the studied Cards](#firestore-rules-study-session-05) |
 
 <a id="firestore-rules-study-session-01"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-01 本人が private session を作成・取得・更新できる
+### FIRESTORE-RULES-STUDY-SESSION-01 Allow owner session creation, reads, progress, and completion
 
 カテゴリ: `batch`
 
@@ -26,21 +24,51 @@
 
 Given:
 
-- 非匿名認証の UID `uid` で、同じ UID の新しい session 入力を用意する。
-- 入力は2枚の順序と位置 `0`、未終了の状態を持つ。親 Deck の存在はこのケースでは準備しない。
+- The non-anonymous requester uid has a new session ID and two ordered Cards.
 
 When:
 
-- SDK で session を作成し、単体 get と `where("uid", "==", "uid")` の query を行う。
-- 位置を `1` に更新し、その後 endReason `completed` と endedAt を保存する。
+- Create a private session owned by uid.
 
 Then:
 
-- 作成・単体取得・本人に限定した query・位置更新・完了更新がすべて許可される。
+- Rules accept owner session creation.
+
+When:
+
+- Read the created session by document ID.
+
+Then:
+
+- Rules allow the owner document read.
+
+When:
+
+- Query sessions restricted to owner uid.
+
+Then:
+
+- Rules allow the owner-scoped query.
+
+When:
+
+- Advance the session to its second Card.
+
+Then:
+
+- Rules accept the owner progress update.
+
+When:
+
+- Mark the session completed with an end timestamp.
+
+Then:
+
+- Rules accept the owner completion update.
 
 <a id="firestore-rules-study-session-02"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-02 公開 Deck でも他ユーザー・匿名・未認証から session にアクセスできない
+### FIRESTORE-RULES-STUDY-SESSION-02 Deny guest and foreign access to a session under a public Deck
 
 カテゴリ: `batch`
 
@@ -48,20 +76,51 @@ Then:
 
 Given:
 
-- UID `uid` の公開 Deck と、その UID の session が存在する。
-- 認証主体は他ユーザー `other-user`、所有者と同じ UID の匿名認証、未認証の3通りとする。
+- An owner uid session refers to a public Deck. Rows use another account, an anonymous account with uid, or an unauthenticated visitor.
 
 When:
 
-- 既存 session の get、所有者 UID 条件付き query、同じ所有者を指定した新規作成、位置更新、削除を行う。
+- Read the private session by ID.
 
 Then:
 
-- 3通りの主体すべてで、5種類の操作が拒否される。
+- Rules deny the session read.
+
+When:
+
+- Query sessions belonging to uid.
+
+Then:
+
+- Rules deny the private owner-scope query.
+
+When:
+
+- Create a new session claiming uid.
+
+Then:
+
+- Rules deny creation for the requester.
+
+When:
+
+- Update the existing session position.
+
+Then:
+
+- Rules deny the progress update.
+
+When:
+
+- Physically delete the existing session.
+
+Then:
+
+- Rules deny physical deletion.
 
 <a id="firestore-rules-study-session-03"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-03 本人でも session の所有者変更と物理削除はできない
+### FIRESTORE-RULES-STUDY-SESSION-03 Deny owner session transfer and physical deletion
 
 カテゴリ: `write`
 
@@ -69,19 +128,27 @@ Then:
 
 Given:
 
-- 非匿名認証の本人が所有する session が存在する。
+- The non-anonymous owner has created a session.
 
 When:
 
-- UID を `another-user` に変更する update と、`deleteDoc` を個別に実行する。
+- Change the session UID to another-user.
 
 Then:
 
-- 所有者変更と物理削除はどちらも拒否される。
+- Rules reject ownership transfer.
+
+When:
+
+- Physically delete the owned session.
+
+Then:
+
+- Rules reject physical deletion even by the owner.
 
 <a id="firestore-rules-study-session-04"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-04 StudySession の書き込みにサーバー時刻を要求する
+### FIRESTORE-RULES-STUDY-SESSION-04 Requires server update times for studySession writes
 
 カテゴリ: `write`
 
@@ -89,19 +156,20 @@ Then:
 
 Given:
 
-- 本人の StudySession と必要な参照先を用意し、有効な保存内容がある。
+- Two independent clients have access to the same account.
+- An owner write requires a trusted update time.
 
 When:
 
-- SDK から updatedAt を数値、端末生成 Timestamp、または省略した値で保存する。続いて serverTimestamp を指定する。
+- Attempt the timestamp variants through the shared write helper.
 
 Then:
 
-- 前者を Rules が拒否し、serverTimestamp の書き込みだけを許可する。学習進行にも同じ制約が適用される。
+- The authorized write has a saved Timestamp.
 
 <a id="firestore-rules-study-session-05"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-05 不正な形の session と学習対象を変える更新を拒否する
+### FIRESTORE-RULES-STUDY-SESSION-05 Deny malformed sessions and updates that change the studied Cards
 
 カテゴリ: `write`
 
@@ -109,15 +177,28 @@ Then:
 
 Given:
 
-- 非匿名認証の本人が、2枚の順序と位置 `0` を持つ未終了の session を所有する。
-- 有効な session は uid・deckId・cardOrderIds・currentIndex・startedAt・lastStudiedAt・endedAt・endReason・createdAt・updatedAt を持つ。
+- The owner has an active two-Card session.
 
 When:
 
-- uid と updatedAt だけの session、未知の field を加えた session、endReason `completed` で endedAt が null の session を新規作成する。
-- 既存 session の deckId・cardOrderIds・createdAt を個別に変える update と、currentIndex を `-5`・`2`・`0.5` にする update を実行する。
-- 対照として currentIndex を `1` にする update を実行する。
+- Create a session missing its study fields, with an unknown field, or ended without endedAt.
 
 Then:
 
-- 新規作成と学習対象を変える update はすべて拒否され、対照の位置更新だけが許可される。
+- Rules reject each create.
+
+When:
+
+- Change the Deck, the Card order, the creation time, or move the index outside the order.
+
+Then:
+
+- Rules reject each update.
+
+When:
+
+- Advance to the second Card as the control.
+
+Then:
+
+- Rules permit the position update.

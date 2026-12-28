@@ -1,0 +1,409 @@
+import { callScenario, expect, open, readEvents, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+const launch = (page: Page, variant = "list", params: Record<string, string> = {}) =>
+  open(page, "browse", variant, { account: "linked", ...params });
+const command = (page: Page, name: string, arg?: unknown) => callScenario(page, "browse", name, arg);
+const filters = (page: Page) => page.getByRole("button", { name: /Filters/ });
+
+async function confirmHelloDeletion(page: Page) {
+  await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true }).click();
+}
+
+async function expectOnlyOtherDeckCard(page: Page) {
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
+  await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Deleted card");
+  await page.getByRole("button", { name: "tango", exact: true }).click();
+  await page.getByRole("button", { name: "Open cards in Other deck", exact: true }).click();
+  await expect(page.getByRole("button", { name: "View Other prompt", exact: true })).toBeVisible();
+}
+
+for (const count of [1, 2]) {
+  // @case PLAYWRIGHT-CARD-LIST-47 card-list 77 interaction error
+  // @title Explain unreadable card counts and recovery
+  test(`PLAYWRIGHT-CARD-LIST-47 unreadable cards recover progressively from ${count} excluded records`, async ({
+    page,
+  }) => {
+    await test.step("Given: two saved cards with the specified unreadable subset", async () => {
+      await launch(page);
+      await command(page, "invalidCards", count);
+    });
+    await test.step("When: the list renders the usable subset", async () => {
+      await expect(page.getByRole("article")).toHaveCount(2 - count);
+    });
+    await test.step("Then: unreadable data is warned about without changing saved values", async () => {
+      await expect(page.getByText(/saved cards could not be loaded/)).toContainText(`(${count})`);
+      await expect(page.getByRole("heading", { name: "Japanese verbs", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Add card", exact: true }).first()).toBeEnabled();
+    });
+    for (let remaining = count - 1; remaining >= 0; remaining--) {
+      await test.step("When: another excluded record becomes readable", async () => {
+        await command(page, "invalidCards", remaining);
+      });
+      await test.step("Then: its original card returns and the warning count falls", async () => {
+        await expect(page.getByRole("article")).toHaveCount(2 - remaining);
+        if (remaining === 0) await expect(page.getByText(/saved cards could not be loaded/)).toHaveCount(0);
+        else await expect(page.getByText(/saved cards could not be loaded/)).toContainText(`(${remaining})`);
+      });
+    }
+    expect(await readEvents(page)).toEqual([]);
+  });
+}
+
+// @case PLAYWRIGHT-CARD-LIST-42 card-list 72 render normal
+test("PLAYWRIGHT-CARD-LIST-42 displays the selected deck's card text and tags", async ({ page }) => {
+  await test.step("Given: tagged cards belong to the current and another deck", async () => {
+    await launch(page);
+  });
+  await test.step("When: the selected deck list is read", async () => {
+    await expect(page.getByRole("article")).toHaveCount(5);
+  });
+  await test.step("Then: front text and tags belong to the selected deck", async () => {
+    const first = page
+      .getByRole("article")
+      .filter({ has: page.getByRole("button", { name: "View Hello", exact: true }) });
+    await expect(first).toContainText("Hello");
+    await expect(first.getByText("A", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Other prompt", exact: true })).toHaveCount(0);
+  });
+});
+
+for (const kind of ["add", "update-second", "remove-second", "remove-first"]) {
+  // @case PLAYWRIGHT-CARD-LIST-29 card-list 50 interaction normal
+  // @title Preserve the focused menu when another card changes
+  test(`PLAYWRIGHT-CARD-LIST-29 row menus remain stable after ${kind}`, async ({ page }) => {
+    await test.step("Given: the newest-first list has the first card's menu open", async () => {
+      await launch(page);
+      await page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest");
+      await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+    });
+    await test.step("When: another card changes or the menu's own card is removed", async () => {
+      await command(page, "updateCards", kind);
+    });
+    await test.step("Then: only removal of the menu target closes its menu", async () => {
+      if (kind === "remove-first") await expect(page.getByRole("menu")).toHaveCount(0);
+      else {
+        await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Open actions for Hello", exact: true })).toHaveAttribute(
+          "aria-expanded",
+          "true"
+        );
+      }
+    });
+  });
+}
+
+for (const failure of [false, true]) {
+  // @case PLAYWRIGHT-CARD-LIST-32 card-list 53 interaction normal
+  // @case PLAYWRIGHT-CARD-LIST-34 card-list 55 interaction error
+  test(`${failure ? "PLAYWRIGHT-CARD-LIST-34" : "PLAYWRIGHT-CARD-LIST-32"} filter changes retain the latest choice after pending save failure=${failure}`, async ({
+    page,
+  }) => {
+    await test.step("Given: a card filter save can be delayed and fails only when specified", async () => {
+      await launch(page);
+      await command(page, "prepareFilterSave", failure);
+      await filters(page).click();
+    });
+    await test.step("When: the user selects A then B while the first save is pending", async () => {
+      await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+      await page.getByRole("checkbox", { name: "B", exact: true }).locator("..").click();
+      await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
+      await expect(page.getByRole("checkbox", { name: "B", exact: true })).toBeChecked();
+      await command(page, "finishDelete");
+    });
+    await test.step("Then: the current choice stays available after the response", async () => {
+      if (failure) await expect(page.getByRole("alert")).toBeVisible();
+      await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
+      await expect(page.getByRole("checkbox", { name: "B", exact: true })).toBeChecked();
+    });
+    await test.step("When: another choice is saved and the list is revisited", async () => {
+      await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+      await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+      await filters(page).click();
+    });
+    await test.step("Then: the last full filter is restored", async () => {
+      await expect(page.getByRole("checkbox", { name: "A", exact: true })).not.toBeChecked();
+      await expect(page.getByRole("checkbox", { name: "B", exact: true })).toBeChecked();
+    });
+  });
+}
+
+// @case PLAYWRIGHT-CARD-LIST-30 card-list 51 interaction normal
+test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting available while row deletion stays guarded", async ({
+  page,
+}) => {
+  await test.step("Given: a filter save is waiting on external persistence", async () => {
+    await launch(page);
+    await command(page, "prepareFilterSave", false);
+    await filters(page).click();
+    await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+  });
+  await test.step("When: a different sort order is selected during the pending save", async () => {
+    await page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest");
+  });
+  await test.step("Then: sorting is accepted and retains its value", async () => {
+    await expect(page.getByRole("combobox", { name: "Sort order", exact: true })).toHaveValue("newest");
+    await command(page, "finishDelete");
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-33 card-list 54 interaction normal
+test("PLAYWRIGHT-CARD-LIST-33 language and zero-result filters preserve the selected sort order", async ({ page }) => {
+  await test.step("Given: newest-first sorting and tagged cards", async () => {
+    await launch(page, "exclusive");
+    await page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest");
+  });
+  await test.step("When: language changes and an All filter is selected", async () => {
+    await command(page, "changeLanguage", "ja");
+  });
+  await test.step("Then: the sorting choice survives translation", async () => {
+    await expect(page.getByRole("combobox", { name: "並び順", exact: true })).toHaveValue("newest");
+  });
+  await test.step("When: language returns and a filter with no matches is selected", async () => {
+    await command(page, "changeLanguage", "en");
+    await filters(page).click();
+    await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+    await page.getByRole("checkbox", { name: "B", exact: true }).locator("..").click();
+    await page.getByRole("radio", { name: "All", exact: true }).locator("..").click();
+  });
+  await test.step("Then: sort order remains newest after filtering", async () => {
+    await expect(page.getByRole("combobox", { name: "Sort order", exact: true })).toHaveValue("newest");
+    await expect(page.getByRole("heading", { name: "No cards match the active filters", exact: true })).toBeVisible();
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-45 card-list 75 interaction normal
+test("PLAYWRIGHT-CARD-LIST-45 deleting the last card shows the empty list", async ({ page }) => {
+  await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
+    await launch(page, "single");
+  });
+  await test.step("When: deletion is confirmed", () => confirmHelloDeletion(page));
+  await test.step("Then: success closes confirmation and the card list becomes empty", () =>
+    expectOnlyOtherDeckCard(page));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
+test("PLAYWRIGHT-CARD-LIST-46 deleting the last card recovers from rejection", async ({ page }) => {
+  await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
+    await launch(page, "single");
+    await command(page, "prepareDeleteFailure");
+  });
+  await test.step("When: deletion is confirmed", () => confirmHelloDeletion(page));
+  await test.step("Then: rejected deletion leaves the same card available", async () => {
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeEnabled();
+  });
+  await test.step("When: deletion is reopened and retried", () => confirmHelloDeletion(page));
+  await test.step("Then: success closes confirmation and the card list becomes empty", () =>
+    expectOnlyOtherDeckCard(page));
+});
+
+for (const account of ["anonymous", "linked"]) {
+  // @document integration/playwright/deck-view Deck View Playwright Integration | Check deck reading, filters, playback and navigation across cards. [AGENTS](./AGENTS.md)
+  // @case PLAYWRIGHT-DECK-VIEW-19 deck-view 71 interaction normal
+  // @title Do not start autoplay with a zero interval
+  test(`PLAYWRIGHT-DECK-VIEW-19 zero-interval viewing never auto-advances for ${account}`, async ({ page }) => {
+    await test.step("Given: viewing with a zero card interval", async () => {
+      await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 12));
+      await launch(page, "unavailable", { page: "deck", account });
+    });
+    await test.step("When: time passes and Help is opened", async () => {
+      await page.clock.runFor(120000);
+      await page.getByRole("button", { name: "Open viewing help", exact: true }).click();
+    });
+    await test.step("Then: the original card remains and Help explains unavailable playback", async () => {
+      await expect(page.getByRole("dialog")).toContainText("interval is 0");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+      await expect(page.getByRole("slider")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Play", exact: true })).toHaveCount(0);
+    });
+  });
+  // @case PLAYWRIGHT-DECK-VIEW-20 deck-view 72 interaction normal
+  // @title Pause autoplay while Help is open
+  test(`PLAYWRIGHT-DECK-VIEW-20 Help suspends automatic viewing and resumes the interval for ${account}`, async ({
+    page,
+  }) => {
+    await test.step("Given: positive-interval viewing is playing", async () => {
+      await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 12));
+      await launch(page, "list", { page: "deck", account, interval: "2" });
+      await page.getByRole("button", { name: "Play", exact: true }).click();
+    });
+    await test.step("When: Help remains open longer than the interval", async () => {
+      await page.getByRole("button", { name: "Open viewing help", exact: true }).click();
+      await page.clock.runFor(4000);
+    });
+    await test.step("Then: the original card is retained under the modal", async () => {
+      await expect(page.getByRole("dialog")).toBeVisible();
+    });
+    await test.step("When: Help closes and one full interval elapses", async () => {
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+      await page.clock.runFor(2000);
+    });
+    await test.step("Then: the next card appears with playback still selected", async () => {
+      await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second");
+      await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+    });
+  });
+}
+
+// @case PLAYWRIGHT-DECK-VIEW-17 deck-view 69 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-17 Help describes viewing actions and blocks background shortcuts", async ({ page }) => {
+  await test.step("Given: the first card is open in Deck View", async () => {
+    await launch(page, "list", { page: "deck" });
+  });
+  const before = await command(page, "getPreviewState");
+  await test.step("When: Help opens and background navigation shortcuts are pressed", async () => {
+    await page.getByRole("button", { name: "Open viewing help", exact: true }).click();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowUp");
+  });
+  await test.step("Then: viewing guidance stays open and closing restores the Help trigger", async () => {
+    await expect(page.getByRole("dialog")).toContainText("Left");
+    await expect(page.getByRole("dialog")).toContainText("Right");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Open viewing help", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+    expect(await command(page, "getPreviewState")).toBe(before);
+  });
+});
+
+for (const language of ["en", "ja"]) {
+  // @case PLAYWRIGHT-DECK-VIEW-18 deck-view 70 interaction normal
+  // @title Edit the card currently in view
+  test(`PLAYWRIGHT-DECK-VIEW-18 the current edit link is keyboard accessible on a narrow ${language} screen`, async ({
+    page,
+  }) => {
+    await test.step("Given: Deck View on a narrow screen in the selected language", async () => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await launch(page, "list", { page: "deck", language });
+    });
+    const name = language === "en" ? "Edit card" : "カードを編集";
+    await test.step("When: the edit link is focused and activated", async () => {
+      await page.getByRole("link", { name, exact: true }).focus();
+      await page.keyboard.press("Enter");
+    });
+    await test.step("Then: the currently viewed card editor opens", async () => {
+      await expect(page).toHaveURL(/\/card\/browse-card-0\/edit$/);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-DECK-VIEW-11 deck-view 63 interaction error
+test("PLAYWRIGHT-DECK-VIEW-11 a missing deck offers recovery without any card controls", async ({ page }) => {
+  await test.step("Given: a URL identifying an unavailable deck", async () => {
+    await launch(page, "list", { page: "deck", missing: "true" });
+  });
+  await test.step("When: the missing-deck screen is read", async () => {
+    await expect(page.getByRole("heading", { name: "Deck not found", exact: true })).toBeVisible();
+  });
+  await test.step("Then: card controls are absent and returning home preserves other data", async () => {
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await page.getByRole("button", { name: "Go home", exact: true }).click();
+    await expect(page.getByRole("article")).toHaveCount(2);
+    expect(await readEvents(page)).toEqual([]);
+  });
+});
+
+for (const back of [false, true]) {
+  // @case PLAYWRIGHT-DECK-VIEW-16 deck-view 68 interaction normal
+  // @title Ignore vertical keys and drags while browsing
+  test(`PLAYWRIGHT-DECK-VIEW-16 vertical arrows and gestures do not rate or move the ${back ? "answer" : "front"}`, async ({
+    page,
+  }) => {
+    await test.step("Given: Deck View with study direction assignments still enabled", async () => {
+      await launch(page, "list", { page: "deck" });
+      if (back) await page.getByRole("button", { name: "Card front", exact: true }).click();
+    });
+    const before = await command(page, "getPreviewState");
+    await test.step("When: vertical keys and drag gestures are performed", async () => {
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowDown");
+      const body = back
+        ? page.getByRole("region", { name: "Card answer", exact: true })
+        : page.getByRole("button", { name: "Card front", exact: true });
+      const box = await body.boundingBox();
+      if (!box) throw new Error("Card body missing");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 100, { steps: 8 });
+      await page.mouse.up();
+    });
+    await test.step("Then: card side, position and learning data remain unchanged", async () => {
+      await expect(
+        page.getByRole(back ? "region" : "button", { name: back ? "Card answer" : "Card front", exact: true })
+      ).toContainText(back ? "Hola" : "Hello");
+      expect(await command(page, "getPreviewState")).toBe(before);
+      expect(await readEvents(page)).toEqual([]);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-DECK-VIEW-15 deck-view 67 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current side", async ({ page }) => {
+  await test.step("Given: a card answer containing a reference link and a task checkbox", async () => {
+    await launch(page, "interactive", { page: "deck" });
+    await page.getByRole("button", { name: "Card front", exact: true }).click();
+  });
+  const before = await command(page, "getPreviewState");
+  await test.step("When: the answer's reference link is activated", async () => {
+    await page.getByRole("link", { name: "Reference", exact: true }).click();
+  });
+  await test.step("Then: the link fragment changes and the answer remains open", async () => {
+    await expect(page).toHaveURL(/#reference$/);
+    await expect(page.getByRole("region", { name: "Card answer", exact: true })).toBeVisible();
+    await expect(page.getByRole("checkbox")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Open card actions", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("slider", { name: "Viewing progress", exact: true })).toBeVisible();
+    expect(await command(page, "getPreviewState")).toBe(before);
+  });
+});
+
+// @case PLAYWRIGHT-DECK-VIEW-25 deck-view 77 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-25 body shortcuts preserve native toolbar and answer scrolling actions", async ({
+  page,
+}) => {
+  await test.step("Given: Deck View with playback and a long answer", async () => {
+    await launch(page, "reading", { page: "deck", account: "anonymous" });
+  });
+  await test.step("When: the body receives Enter, Space and b", async () => {
+    await page.locator("main").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("region", { name: "Card answer", exact: true })).toBeVisible();
+    await page.locator("main").focus();
+    await page.keyboard.press(" ");
+    await page.locator("main").focus();
+    await page.keyboard.press("b");
+  });
+  await test.step("Then: the answer is open and playback is selected", async () => {
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  });
+  await test.step("When: the focused answer scroll area receives Space", async () => {
+    const answer = page.getByRole("region", { name: "Card answer", exact: true });
+    await answer.focus();
+    await page.keyboard.press(" ");
+  });
+  await test.step("Then: Space scrolls the answer without pausing playback or flipping it", async () => {
+    await expect
+      .poll(() =>
+        page.getByRole("region", { name: "Card answer", exact: true }).evaluate((element) => element.scrollTop)
+      )
+      .toBeGreaterThan(0);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  });
+  await test.step("When: the playback progress input receives its standard arrow key", async () => {
+    const progress = page.getByRole("slider", { name: "Viewing progress", exact: true });
+    await progress.focus();
+    await progress.press("ArrowRight");
+  });
+  await test.step("Then: the next card appears through the range input without an extra flip", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second");
+    expect(await readEvents(page)).toEqual([]);
+  });
+});

@@ -12,6 +12,7 @@ const meta = {
   tags: ["autodocs"],
   args: {
     label: "tag",
+    onChange: fn(),
   },
 } satisfies Meta<typeof Tag>;
 
@@ -20,33 +21,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Small: Story = {
-  args: { small: true },
-};
-
-export const Large: Story = {
-  args: { large: true },
-};
-
 export const Checked: Story = {
   args: { checked: true },
 };
 
 export const Disabled: Story = {
-  args: { checked: true, disabled: true, label: "disabled tag" },
-};
-
-export const Clickable: Story = {
-  args: {
-    onChange: fn(),
-  },
-};
-
-export const ClickableChecked: Story = {
-  args: {
-    onChange: fn(),
-    checked: true,
-  },
+  args: { checked: true, label: "disabled tag" },
+  decorators: [
+    // Tag has no `disabled` prop. The card form disables its tags through an ancestor fieldset while it saves.
+    (StoryComponent) => (
+      <fieldset className="contents" disabled>
+        <StoryComponent />
+      </fieldset>
+    ),
+  ],
 };
 
 export const LongLabel: Story = {
@@ -61,42 +49,35 @@ export const LongLabel: Story = {
 };
 
 export const LightAndDark: Story = {
-  render: () => (
+  render: (args) => (
     <div className="grid gap-4">
       <div className="flex gap-3 bg-canvas p-4 text-ink">
-        <Tag label="Light" />
-        <Tag checked label="Selected" />
+        <Tag {...args} label="Light" />
+        <Tag {...args} checked label="Selected" />
       </div>
       <div className="dark flex gap-3 bg-canvas p-4 text-ink">
-        <Tag label="Dark" />
-        <Tag checked label="Selected" />
+        <Tag {...args} label="Dark" />
+        <Tag {...args} checked label="Selected" />
       </div>
     </div>
   ),
 };
 
 export const NarrowViewport: Story = {
-  args: { checked: true, label: "Selected on mobile", round: true },
+  args: { checked: true, label: "Selected on mobile" },
   globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 
 export const Tablet: Story = {
-  render: (args) => (
-    <div className="grid min-w-0 gap-4">
-      {[{ name: "small", small: true }, { name: "medium" }, { name: "large", large: true }].map(({ name, ...size }) => (
-        <Tag {...args} {...LongLabel.args} {...size} key={name} />
-      ))}
-    </div>
-  ),
+  args: { ...LongLabel.args },
   globals: { theme: "light", viewport: { value: "ipad", isRotated: false } },
 };
 
 export const Desktop: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      <Tag {...args} onChange={fn()} />
-      <Tag {...args} checked onChange={fn()} />
-      <Tag {...args} disabled />
+      <Tag {...args} />
+      <Tag {...args} checked />
     </div>
   ),
   globals: { theme: "light", viewport: { value: "desktop1280", isRotated: false } },
@@ -105,9 +86,8 @@ export const Desktop: Story = {
 export const MobileDark: Story = {
   render: (args) => (
     <div className="grid min-w-0 gap-4">
-      <Tag {...args} {...LongLabel.args} onChange={fn()} />
-      <Tag {...args} {...LongLabel.args} checked onChange={fn()} />
-      <Tag {...args} {...LongLabel.args} disabled />
+      <Tag {...args} {...LongLabel.args} />
+      <Tag {...args} {...LongLabel.args} checked />
     </div>
   ),
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },

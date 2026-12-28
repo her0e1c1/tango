@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Slider } from "@/shared/ui/forms";
 
 export interface ControllerProps {
+  // The slider ignores input but keeps focus while disabled. A native `disabled` would drop focus to the page, where the
+  // next arrow key rates the Card.
   disabled?: boolean;
   autoPlay?: boolean;
   progressLabel?: string;
@@ -28,7 +30,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         aria-label={autoPlay ? t("studySession.controller.pause") : t("studySession.controller.play")}
         aria-pressed={autoPlay}
         className={cx(
-          "inline-flex size-touch shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+          "inline-flex size-touch shrink-0 items-center justify-center rounded-control bg-surface-muted/60 text-ink-muted transition-colors duration-fast ease-calm hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           autoPlay && "bg-surface-muted text-ink"
         )}
         onClick={props.onToggleAutoPlay}
@@ -43,7 +45,8 @@ export const Controller: React.FC<ControllerProps> = (props) => {
         <Slider
           min={0}
           max={Math.max(numberOfCards - 1, 0)}
-          disabled={props.disabled || numberOfCards === 0 || index >= numberOfCards}
+          disabled={numberOfCards === 0 || index >= numberOfCards}
+          aria-disabled={props.disabled ?? false}
           value={String(index)}
           aria-label={props.progressLabel ?? t("studySession.controller.progress")}
           aria-valuetext={t("studySession.controller.progressValue", {
@@ -51,12 +54,12 @@ export const Controller: React.FC<ControllerProps> = (props) => {
             total: numberOfCards,
           })}
           onChange={(e) => {
-            props.onChange?.(Number.parseInt(e.target.value, 10));
+            if (!props.disabled) props.onChange?.(Number.parseInt(e.target.value, 10));
           }}
         />
       </div>
       {index < numberOfCards ? (
-        <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink-muted">
+        <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink">
           {`${String(index + 1)} / ${String(numberOfCards)}`}
         </span>
       ) : null}

@@ -50,7 +50,7 @@ export const CardViewPage: React.FC = () => {
           onClick={state.toggleSide}
         />
       )}
-      <MemoryState memory={state.memory} />
+      <MemoryState memory={state.memory} range={state.memoryRange} onRangeChange={state.changeMemoryRange} />
     </AppLayout>
   );
 };

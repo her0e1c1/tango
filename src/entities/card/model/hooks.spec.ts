@@ -1,28 +1,82 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase/firestore";
 
 vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 import { createCard, createDeck } from "@/test/factories";
 import { replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { calculateFsrsState } from "./fsrs";
-import { useCard, useCards, useCardsByDeckId, useHasCards, useSnapshotTime } from "./hooks";
+import {
+  useCard,
+  useCards,
+  useCardsByDeckId,
+  useHasCards,
+  useInvalidCardCount,
+  useInvalidCardIds,
+  useSnapshotTime,
+} from "./hooks";
 import { applyCardChanges, clearRemoteCards } from "./store";
+import { parseLocalCardDocuments } from "../api/document";
 
 describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04]", () => {
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
-    replaceRemoteCards([]);
+    // Given: The initial Card and Deck lists are empty.
+    clearRemoteCards();
     replaceRemoteDecks([]);
   });
 
   afterEach(() => {
-    replaceRemoteCards([]);
+    clearRemoteCards();
     replaceRemoteDecks([]);
   });
 
+  it("PLAYWRIGHT-STUDY-SESSION-START-13 scopes unreadable Cards by their readable Deck and owner fields", () => {
+    // Given: Two visible Decks have damaged Cards and a third damaged Card has no readable Deck identity.
+    const firstDeck = createDeck({ id: "first-deck", uid: "owner" });
+    const otherDeck = createDeck({ id: "other-deck", uid: "owner" });
+    const first = createCard({ id: "first-card", deckId: firstDeck.id, uid: firstDeck.uid });
+    const other = createCard({ id: "other-card", deckId: otherDeck.id, uid: otherDeck.uid });
+    replaceRemoteDecks([firstDeck, otherDeck]);
+    const parsed = parseLocalCardDocuments([
+      { id: first.id, value: { ...first, fsrs: {}, updatedAt: Timestamp.fromMillis(first.updatedAt) } },
+      { id: other.id, value: { ...other, fsrs: {}, updatedAt: Timestamp.fromMillis(other.updatedAt) } },
+      {
+        id: "unknown-card",
+        value: { ...first, deckId: undefined, fsrs: {}, updatedAt: Timestamp.fromMillis(first.updatedAt) },
+      },
+    ]);
+    applyCardChanges(parsed.cards, { invalidCards: parsed.invalidCards });
+    // When: Read the unreadable counts for each Deck and the global warning.
+    const { result } = renderHook(() => ({
+      first: useInvalidCardCount(firstDeck.id),
+      other: useInvalidCardCount(otherDeck.id),
+      all: useInvalidCardIds(),
+    }));
+
+    // Then: Each Deck counts only its own Card while the global warning also includes unknown data.
+    expect(result.current).toEqual({ first: 1, other: 1, all: [first.id, other.id, "unknown-card"] });
+
+    // When: A valid replacement repairs the first Card.
+    act(() => applyCardChanges([first]));
+    // Then: Its Deck's warning clears without removing the other Deck's or unknown diagnostics.
+    expect(result.current).toEqual({ first: 0, other: 1, all: [other.id, "unknown-card"] });
+
+    // When: The other Deck becomes visible under a different owner.
+    act(() => replaceRemoteDecks([firstDeck, { ...otherDeck, uid: "different-owner" }]));
+    // Then: The prior owner's unreadable Card cannot explain the new owner's empty Deck.
+    expect(result.current).toEqual({ first: 0, other: 0, all: [other.id, "unknown-card"] });
+  });
+
+  // @document unit/store/card Card Store Unit | Check card visibility by owner and deck and the effects of subscription notifications. [PLAYWRIGHT-CARD-LIST-42](../../integration/playwright/card-list.md#playwright-card-list-42) [ACCOUNT-04](../../e2e/account.md#account-04) [AGENTS](./AGENTS.md) [incremental-sync](../../integration/firestore/incremental-sync.md) [persistence](../../e2e/persistence.md)
+  // @case UNIT-STORE-CARD-03 card 3 visibility normal
+  // | Available deck | Visible card |
+  // | --- | --- |
+  // | X by a | A |
+  // | X by b | B |
+  // | None | None |
   it("UNIT-STORE-CARD-03 updates Card references when the available Deck or owner changes", () => {
-    // Given: Prepare `cardA`, `cardB`, `cardC` and any shared test state below.
+    // Given: Available decks and card owners can change.
     const cardA = createCard({ id: "card-a", deckId: "deck-x", uid: "user-a", tags: ["z", "a"] });
     const cardB = createCard({ id: "card-b", deckId: "deck-x", uid: "user-b", tags: ["foreign"] });
     const cardC = createCard({ id: "card-c", deckId: "deck-y", uid: "user-a", tags: ["orphan"] });
@@ -55,11 +109,11 @@ describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04
     ];
 
     for (const scenario of visibilityCases) {
-      // Given: Use the current iteration or branch inputs from the enclosing case.
-      // When: Exercise `act` with the prepared inputs.
+      // Given: The visible deck is owned by a, owned by b or absent.
+      // When: Change the available deck or owner.
       act(() => replaceRemoteDecks(scenario.decks));
 
-      // Then: Verify the expected result in the assertions below.
+      // Then: Only cards belonging to a visible deck and the same owner are accessible.
       expect(result.current).toEqual({
         cards: scenario.cards,
         cardA: scenario.cardA,
@@ -146,7 +200,7 @@ describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04
       act(() => {
         if (removal === "tombstone") applyCardChanges([{ ...cardA, deletedAt: 1 }]);
         else if (removal === "removed") applyCardChanges([], { removedCardIds: [cardA.id] });
-        else applyCardChanges([], { invalidCardIds: [cardA.id] });
+        else applyCardChanges([], { invalidCards: new Map([[cardA.id, { uid: cardA.uid, deckId: cardA.deckId }]]) });
       });
 
       // Then: Only Deck A loses its Card and tags.

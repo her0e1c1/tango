@@ -109,7 +109,7 @@ async function relatedDocuments(deckId: string) {
 
 describe("Card filter persistence", () => {
   beforeEach(() => {
-    // Given: Establish the shared setup used by the following cases.
+    // Given: The owner starts a new Deck subscription with no previously received Decks.
     clearRemoteDecks();
     errors.length = 0;
     start();
@@ -122,116 +122,142 @@ describe("Card filter persistence", () => {
     await Promise.all(getApps().map(deleteApp));
   });
 
+  // @document integration/firestore/card-filter Card Filter Firestore Integration | Check that tag choices and Any or All matching persist independently per deck and browsing mode. [card-list](../playwright/card-list.md) [deck-view](../playwright/deck-view.md) [CARD-LIST-ACTIONS-01](../../e2e/card-list-actions.md#card-list-actions-01) [AGENTS](./AGENTS.md#共通前提)
+  // @case FIRESTORE-CARD-FILTER-01 card-filter 1 read normal
+  // @title Restores independent empty browsing defaults without changing saved data
   it.each([false, true])("[FIRESTORE-CARD-FILTER-01] defaults independently with cards: %s", async (withCards) => {
-    // Given: Prepare `id`, `other`, `before` and any shared test state below.
+    // Given: A deck has no browsing filter, with or without cards.
     const id = await seed();
     const other = await seed({ selectedTags: ["tag-other"], tagAndFilter: true });
     if (withCards) await relatedDocuments(id);
     const before = await saved(id);
-    // When: Exercise `restore` with the prepared inputs.
+    // When: Subscribe to the deck.
     await restore([
       [id, empty],
       [other, { selectedTags: ["tag-other"], tagAndFilter: true }],
     ]);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The selection is empty and Any is used independently of study tags.
     expect(await saved(id)).toEqual(before);
     expect(await saved(id)).not.toHaveProperty("cardFilter");
   });
 
+  // @case FIRESTORE-CARD-FILTER-02 card-filter 2 write normal
+  // @title Persists and restores selected browsing tags and matching modes
+  // | Selected tags | Match |
+  // | --- | --- |
+  // | tag-a | Any |
+  // | tag-a, tag-b | All |
+  // | tag-a, tag-b | Any |
   it.each([
     { selectedTags: ["tag-a"], tagAndFilter: false },
     original,
     { selectedTags: ["tag-a", "tag-b"], tagAndFilter: false },
   ])("[FIRESTORE-CARD-FILTER-02] saves and restores $selectedTags / $tagAndFilter", async (value) => {
-    // Given: Prepare `id`, `before` and any shared test state below.
+    // Given: The deck has a study filter and the browsing choices in the table.
     const id = await seed();
     const before = await saved(id);
-    // When: Exercise `editDeck` with the prepared inputs.
+    // When: Save the selected browsing tags and matching mode.
     await editDeck(uid, { id, cardFilter: value });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The saved Deck retains its other fields and contains the selected browsing filter.
     expect(await saved(id)).toEqual({ ...before, cardFilter: value, updatedAt: expect.any(Timestamp) });
-    // When: Exercise `restore` with the prepared inputs.
+    // When: Restore the Deck subscription after clearing previously received Decks.
+    // Then: The subscription restores the saved browsing choices.
     await restore([[id, value]]);
   });
 
+  // @case FIRESTORE-CARD-FILTER-03 card-filter 3 write normal
   it("[FIRESTORE-CARD-FILTER-03] replaces selections without changing study data", async () => {
-    // Given: Prepare `id`, `related`, `before` and any shared test state below.
+    // Given: The deck already has selected browsing tags.
     const id = await seed(original);
     const related = await relatedDocuments(id);
     const before = await saved(id);
-    // When: Exercise `editDeck` with the prepared inputs.
+    // When: Replace the selection and read the saved deck.
     await editDeck(uid, { id, cardFilter: replacement });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Only the replacement choices are active and study settings are unchanged.
     expect(await saved(id)).toEqual({ ...before, cardFilter: replacement, updatedAt: expect.any(Timestamp) });
-    // When: Exercise `restore` with the prepared inputs.
+    // When: Restart the Deck subscription after clearing its in-memory state.
     await restore([[id, replacement]]);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Related Cards and learning records retain their saved values.
     expect(await related.read()).toEqual(related.before);
   });
 
+  // @case FIRESTORE-CARD-FILTER-04 card-filter 4 write normal
   it("[FIRESTORE-CARD-FILTER-04] persists cleared filters without changing study data", async () => {
-    // Given: Prepare `id`, `related`, `before` and any shared test state below.
+    // Given: A browsing filter and a study filter are active.
     const id = await seed(original);
     const related = await relatedDocuments(id);
     const before = await saved(id);
-    // When: Exercise `editDeck` with the prepared inputs.
+    // When: Clear the browsing filter.
     await editDeck(uid, { id, cardFilter: empty });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The saved selection is empty with Any matching and study choices survive.
     expect(await saved(id)).toEqual({ ...before, cardFilter: empty, updatedAt: expect.any(Timestamp) });
-    // When: Exercise `restore` with the prepared inputs.
+    // When: Restart the Deck subscription to restore the cleared filter.
     await restore([[id, empty]]);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Related Cards and learning records remain unchanged.
     expect(await related.read()).toEqual(related.before);
   });
 
+  // @case FIRESTORE-CARD-FILTER-05 card-filter 5 write normal
+  // @title Changes one Deck filter without changing other Decks
+  // | Change to deck A | Expected filter |
+  // | --- | --- |
+  // | Save tag-c with Any | tag-c, Any |
+  // | Clear | No tags, Any |
   it.each([{ selectedTags: ["tag-c"], tagAndFilter: false }, empty])(
     "[FIRESTORE-CARD-FILTER-05] isolates Deck changes: $selectedTags",
     async (value) => {
-      // Given: Prepare `a`, `bFilter`, `b` and any shared test state below.
+      // Given: Two decks have independent saved filters.
       const a = await seed({ selectedTags: ["tag-a"], tagAndFilter: true });
       const bFilter = { selectedTags: ["tag-b"], tagAndFilter: false };
       const b = await seed(bFilter);
       const c = await seed();
       const unchanged = await Promise.all([saved(b), saved(c)]);
-      // When: Exercise `editDeck` with the prepared inputs.
+      // When: Change or clear the first selection.
       await editDeck(uid, { id: a, cardFilter: value });
-      // Then: Verify the expected result in the assertions below.
+      // Then: The changed Deck stores the requested replacement filter.
       expect((await saved(a))?.cardFilter).toEqual(value);
-      // When: Exercise `restore` with the prepared inputs.
+      // When: Restore subscriptions for the changed and unchanged Decks.
       await restore([
         [a, value],
         [b, bFilter],
         [c, empty],
       ]);
-      // Then: Verify the expected result in the assertions below.
+      // Then: Both other Decks retain their original saved data.
       expect(await Promise.all([saved(b), saved(c)])).toEqual(unchanged);
     }
   );
 
+  // @case FIRESTORE-CARD-FILTER-06 card-filter 6 write normal
   it("[FIRESTORE-CARD-FILTER-06] keeps browsing filters when study tags change", async () => {
-    // Given: Prepare `browse`, `id` and any shared test state below.
+    // Given: The deck has saved browsing and study tags.
     const browse = { selectedTags: ["browse-a", "browse-b"], tagAndFilter: true };
     const id = await seed(browse);
-    // When: Exercise `editDeck` with the prepared inputs.
+    // When: Change the study tags.
     await editDeck(uid, { id, studyFilter: { selectedTags: ["study-b"], tagAndFilter: false } });
-    // Then: Verify the expected result in the assertions below.
+    // Then: The browsing filter remains intact.
     expect(await saved(id)).toMatchObject({
       cardFilter: browse,
       studyFilter: { selectedTags: ["study-b"], tagAndFilter: false },
     });
-    // When: Exercise `restore` with the prepared inputs.
+    // When: Restart the subscription to restore both saved filter types.
     await restore([[id, browse]]);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The changed study tags are restored alongside the unchanged browsing filter.
     expect(getDecks().find((deck) => deck.id === id)?.studyFilter).toEqual({
       selectedTags: ["study-b"],
       tagAndFilter: false,
     });
   });
 
+  // @case FIRESTORE-CARD-FILTER-07 card-filter 7 read normal
+  // @title Delivers independent-client filter changes without changing another Deck
+  // | Incoming change | Expected filter |
+  // | --- | --- |
+  // | tag-c and tag-d with no matches | tag-c and tag-d, All |
+  // | Clear | No tags, Any |
   it.each([{ selectedTags: ["tag-c", "tag-d"], tagAndFilter: true }, empty])(
     "[FIRESTORE-CARD-FILTER-07] receives independent connection updates: $selectedTags",
     async (value) => {
-      // Given: Prepare `a`, `bFilter`, `b` and any shared test state below.
+      // Given: One client is subscribed to a deck.
       const a = await seed({ selectedTags: ["tag-a"], tagAndFilter: false });
       const bFilter = { selectedTags: ["tag-b"], tagAndFilter: true };
       const b = await seed(bFilter);
@@ -242,10 +268,10 @@ describe("Card filter persistence", () => {
         mockUserToken: { user_id: uid, firebase: { sign_in_provider: "google.com", identities: {} } },
       });
       try {
-        // When: Exercise `updateDoc` with the prepared inputs.
+        // When: Save the browsing filter from an independent client.
         await updateDoc(doc(writer, "deck", a), { cardFilter: value, updatedAt: serverTimestamp() });
         await waitForPendingWrites(writer);
-        // Then: Verify the expected result in the assertions below.
+        // Then: The subscriber receives the new selection even with zero matches.
         expect((await getDocFromServer(doc(writer, "deck", a))).data()?.cardFilter).toEqual(value);
         await vi.waitFor(() => expect(filter(a)).toEqual(value));
         expect(filter(b)).toEqual(bFilter);

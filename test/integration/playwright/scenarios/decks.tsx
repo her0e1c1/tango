@@ -1,11 +1,17 @@
 import { appI18n } from "@/app/i18n/instance";
 import { calculateFsrsState } from "@/entities/card";
+import { replaceAuthSession } from "@/entities/auth";
+import { updatePreferences } from "@/entities/preference";
+import { replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
+import { showToast } from "@/shared/ui/toast";
+import { dismissToast } from "@/shared/ui/toast/model";
 import { getCards } from "@/entities/card";
 import { getDecks } from "@/entities/deck";
 import { getStudySession } from "@/entities/study-session";
+import { applyStudySessionSnapshot } from "@/entities/study-session/model/store";
 import { ImportFailure } from "@/pages/deck-import/lib/importFailure";
 import { deckImportStore } from "@/pages/deck-import/model/store";
-import { createCard } from "@/test/factories";
+import { createCard, createDeck } from "@/test/factories";
 import {
   cards,
   deck,
@@ -46,6 +52,144 @@ export function inspect() {
     cards: getCards(),
     sessions: getDecks().map(({ id }) => getStudySession(id)),
   };
+}
+
+export function accountChanged() {
+  replaceAuthSession({ status: "authenticated", uid: "another-user", isAnonymous: false, displayName: "Another user" });
+  replaceRemoteDecks([]);
+  replaceRemoteCards([]);
+}
+export function switchAccountsBack() {
+  accountChanged();
+  replaceAuthSession({ status: "authenticated", uid, isAnonymous: false, displayName: "Playwright user" });
+}
+export function notification(change: string) {
+  if (change === "dismiss") dismissToast();
+  else showToast({ messageKey: "toast.saveFailure", tone: "warning", durationMs: null });
+}
+export function receivePreviousSession(unreadable: boolean) {
+  const current = getStudySession(deck.id);
+  if (!current) throw new Error("Current session missing");
+  applyStudySessionSnapshot(uid, {
+    fromCache: true,
+    values: [
+      unreadable
+        ? null
+        : {
+            session: {
+              ...current,
+              sessionId: "ended-future-clock",
+              lastStudiedAt: now + 86400000,
+              remote: { ...current.remote, startedAt: now + 86400000, createdAt: now - 1000 },
+            },
+            endedAt: now + 86400000,
+            endReason: "completed",
+          },
+      { session: { ...current, remote: { ...current.remote, createdAt: now } }, endedAt: null, endReason: null },
+    ],
+  });
+}
+export function prepareRejectedCreate() {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  io.createDeck = async (owner, input) => {
+    replaceRemoteDecks([
+      ...getDecks(),
+      createDeck({
+        id: input.id,
+        name: input.name,
+        category: input.category ?? "",
+        uid: owner,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    ]);
+    try {
+      await wait;
+    } catch (error) {
+      replaceRemoteDecks(getDecks().filter((item) => item.id !== input.id));
+      throw error;
+    }
+  };
+}
+export function prepareDeleteRetry() {
+  const save = io.deleteDeck;
+  let first = true;
+  io.deleteDeck = async (...args) => {
+    if (first) {
+      first = false;
+      throw new Error("Unavailable");
+    }
+    await save(...args);
+  };
+}
+export function prepareImportFailure(kind: string) {
+  const save = io.createDeck;
+  let first = true;
+  io.createDeck = async (...args) => {
+    if (first) {
+      first = false;
+      throw failure(kind);
+    }
+    await save(...args);
+  };
+}
+export function prepareDelayedRead() {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  const read = File.prototype.arrayBuffer;
+  File.prototype.arrayBuffer = async function () {
+    File.prototype.arrayBuffer = read;
+    await wait;
+    return read.call(this);
+  };
+}
+export function prepareDelayedImportFailure(operation: string) {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  if (operation === "Deck") {
+    const save = io.createDeck;
+    io.createDeck = async (...args) => {
+      io.createDeck = save;
+      await wait;
+      await save(...args);
+    };
+  } else {
+    const save = io.createCard;
+    io.createCard = async (...args) => {
+      io.createCard = save;
+      await wait;
+      await save(...args);
+    };
+  }
+}
+export function preparePartialImportFailure() {
+  const saveDeck = io.createDeck;
+  io.createDeck = async (owner, input) => {
+    if (getDecks().some((item) => item.id === input.id)) return;
+    await saveDeck(owner, input);
+  };
+  const save = io.createCard;
+  let fail = true;
+  io.createCard = async (...args) => {
+    await save(...args);
+    if (fail) {
+      fail = false;
+      throw new Error("Storage unavailable");
+    }
+  };
+}
+export function reject() {
+  pending?.reject(new Error("Storage unavailable"));
+}
+export function changeReviewState(kind: string) {
+  if (kind === "disabled") updatePreferences({ study: { useCardInterval: false } });
+  if (kind === "cards") replaceRemoteCards(getCards().map((card) => ({ ...card, fsrs: null })));
+  if (kind === "filter")
+    replaceRemoteDecks(
+      getDecks().map((item) => ({ ...item, studyFilter: { selectedTags: ["missing"], tagAndFilter: true } }))
+    );
+  if (kind === "deck") replaceRemoteDecks(getDecks().map((item) => ({ ...item, name: `Renamed ${item.name}` })));
 }
 
 function failure(kind: string) {
@@ -168,6 +312,74 @@ function prepareStudyPosition(configuration: AppParameters, variant: string): Ap
 }
 
 function prepareListState(configuration: AppParameters, variant: string): AppParameters {
+  if (variant === "matrix") {
+    const names = [
+      "Active recent",
+      "Active older",
+      "Active unknown",
+      "Review first",
+      "Review later",
+      "New only",
+      "Empty",
+      "Filtered",
+      "Future",
+    ];
+    const decks = names.map((name, index) => ({
+      ...deck,
+      id: `matrix-${index}`,
+      name,
+      ...(index === 7 ? { studyFilter: { selectedTags: ["missing"], tagAndFilter: true } } : {}),
+    }));
+    const reviewOffsets = new Map([
+      ["Review first", -2000],
+      ["Review later", -1000],
+      ["Future", 1000],
+    ]);
+    const values = decks
+      .filter((item) => item.name !== "Empty")
+      .map((item) => {
+        const offset = reviewOffsets.get(item.name);
+        return createCard({
+          ...cards[0]!,
+          id: `${item.id}-card`,
+          uniqueKey: item.id,
+          deckId: item.id,
+          fsrs:
+            offset === undefined
+              ? null
+              : { ...calculateFsrsState(null, "good", now - 86_400_000), dueAt: now + offset },
+        });
+      });
+    configuration = {
+      ...configuration,
+      decks,
+      cards: values,
+      sessionsByDeckId: Object.fromEntries(
+        decks.slice(0, 3).map((item, index) => [
+          item.id,
+          {
+            sessionId: `${item.id}-session`,
+            cardOrderIds: [`${item.id}-card`],
+            currentIndex: 0,
+            startedAt: now - 10000,
+            lastStudiedAt: index === 2 ? 0 : now - index * 1000,
+          },
+        ])
+      ),
+      preferences: {
+        ...configuration.preferences,
+        study: { useCardInterval: true, maxNumberOfCardsToLearn: 1, shuffled: true },
+      },
+    };
+  }
+  if (variant === "sample-success")
+    configuration = {
+      ...configuration,
+      decks: [],
+      cards: [],
+      preferences: { ...configuration.preferences, loadSample: true },
+    };
+
   if (["empty", "checking", "bootstrap-failure"].includes(variant)) {
     configuration = {
       ...configuration,

@@ -38,6 +38,8 @@ function allowOfflineErrors(errors: BrowserErrorCollector) {
   );
 }
 
+// @document e2e/card-tag-management Card Tag Management E2E | Check adding, reusing and removing tags while editing cards.
+// @case CARD-TAG-MANAGEMENT-01 card-tag-management 1 write normal deck-tag-management
 test("CARD-TAG-MANAGEMENT-01 saves only the current Card text and tags across reload", async ({
   fixture,
   page,
@@ -97,6 +99,7 @@ test("CARD-TAG-MANAGEMENT-01 saves only the current Card text and tags across re
   });
 });
 
+// @case CARD-TAG-MANAGEMENT-05 card-tag-management 2 write normal deck-tag-management
 test("CARD-TAG-MANAGEMENT-05 keeps offline Card tag edits across reload and reconnect", async ({
   fixture,
   page,
@@ -163,6 +166,7 @@ test("CARD-TAG-MANAGEMENT-05 keeps offline Card tag edits across reload and reco
   });
 });
 
+// @case CARD-TAG-MANAGEMENT-06 card-tag-management 3 write normal deck-tag-management
 test("CARD-TAG-MANAGEMENT-06 keeps anonymous tags locally across offline reload", async ({
   fixture,
   page,

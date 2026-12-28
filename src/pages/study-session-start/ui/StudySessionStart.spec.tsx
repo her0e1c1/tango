@@ -17,6 +17,7 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
       hasHeldCards
       nextDueAt={undefined}
       onClickStart={onClickStart}
+      selectedTagCount={0}
       filterSlot={<div>Filter controls</div>}
       {...overrides}
     />
@@ -25,7 +26,7 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
 };
 
 describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 StudySessionStart", () => {
-  it("shows deck context, capped session size, the limit, and filters", async () => {
+  it("shows deck context, capped session size, the limit, and closed filters", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderView();
 
@@ -33,13 +34,24 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     expect(screen.getByRole("heading", { level: 2, name: "24 cards in this session" })).toBeVisible();
     expect(screen.getByText("Maximum cards: 24 of 123.")).toBeVisible();
     expect(screen.queryByText("123 cards match your filters.")).not.toBeInTheDocument();
-    expect(screen.getByText("Filter controls")).toBeVisible();
+    expect(screen.getByText("No filter")).toBeVisible();
+    expect(screen.getByText("Filter controls")).not.toBeVisible();
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Start 24 cards" }));
     // Then: Verify the expected result in the assertions below.
     expect(view.onClickStart).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the selected tag count visible and opens the filters on request", async () => {
+    // Given: Two tags limit the session.
+    renderView({ selectedTagCount: 2 });
+    expect(screen.getByText("2 selected")).toBeVisible();
+    // When: Open the tags.
+    await userEvent.click(screen.getByText("Tags"));
+    // Then: The filter controls are shown.
+    expect(screen.getByText("Filter controls")).toBeVisible();
   });
 
   it("uses singular wording", () => {
@@ -98,6 +110,7 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     // Given: Prepare `user` and any shared test state below.
     const user = userEvent.setup();
     renderView({ filterSlot: <button type="button">Filter control</button> });
+    await user.click(screen.getByText("Tags"));
 
     // When: Exercise `user.tab` with the prepared inputs.
     await user.tab();

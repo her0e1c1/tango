@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BackText, cardContentInputSchema, getCards, useCard, type Card } from "@/entities/card";
+import { calculateFsrsState, BackText, cardContentInputSchema, getCards, useCard, type Card } from "@/entities/card";
 import { CATEGORY, getDecks } from "@/entities/deck";
 import { updatePreferences } from "@/entities/preference";
 import { useCardPreviewContent, type CardFormFields, useCardTagFields } from "@/features/card-form";
@@ -11,7 +11,9 @@ import { CardCreator } from "@/pages/card-create/ui/CardCreator";
 import { submit } from "@/pages/card-create/model/actions/submit";
 import { AppLayout } from "@/widgets/app-layout";
 import { createCard, createDeck } from "@/test/factories";
-import { replaceRemoteCards } from "@/test/utils/entityFixtures";
+import { replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
+import { showToast } from "@/shared/ui/toast";
+import { dismissToast } from "@/shared/ui/toast/model";
 import { io, now, prepareApp, renderRoutes, uid } from "../support";
 
 const deck = createDeck({
@@ -65,6 +67,25 @@ export function readData() {
   return { cards: getCards(), decks: getDecks(), study: localStorage.getItem("tango-study") };
 }
 
+export function notification(change: string) {
+  if (change === "dismiss") dismissToast();
+  else showToast({ messageKey: "toast.saveFailure", tone: "warning", durationMs: null });
+}
+export function removeDeck() {
+  replaceRemoteDecks([]);
+  replaceRemoteCards([]);
+}
+export function prepareTags(empty: boolean) {
+  replaceRemoteCards(
+    empty
+      ? [{ ...currentCard, tags: ["custom"] }]
+      : [
+          { ...currentCard, tags: ["custom"] },
+          { ...candidate, tags: ["chapter-1"] },
+          { ...candidate, id: "foreign-card", deckId: "foreign-deck", tags: ["python"] },
+        ]
+  );
+}
 function UnknownErrorPage() {
   const value = useCard(card.id)!;
   const model = useCardEditPageModel(value);
@@ -144,6 +165,7 @@ export default function scenario(params: URLSearchParams) {
     },
   };
   let value: Card = { ...card, ...values[variant] };
+  if (variant === "edit-contract") value = { ...value, fsrs: calculateFsrsState(null, "good", now) };
   let selectedDeck = { ...deck };
   if (variant === "code") {
     selectedDeck = { ...selectedDeck, category: params.get("category") ?? "math" };
@@ -157,7 +179,12 @@ export default function scenario(params: URLSearchParams) {
   prepareApp({
     decks: mobile ? [selectedDeck, foreignDeck] : [selectedDeck],
     cards: cardsForScenario(variant, value, foreignDeck.id),
-    auth: { status: "authenticated", uid, isAnonymous: !mobile, displayName: mobile ? "Linked user" : null },
+    auth: {
+      status: "authenticated",
+      uid,
+      isAnonymous: !(mobile || params.get("account") === "linked"),
+      displayName: mobile ? "Linked user" : null,
+    },
     preferences: {
       loadSample: false,
       language: variant.startsWith("system-") ? "system" : variant === "japanese-error" ? "ja" : "en",

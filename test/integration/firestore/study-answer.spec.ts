@@ -137,7 +137,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     connection.db = environment.authenticatedContext(uid, linkedToken).firestore() as unknown as Firestore;
   });
   beforeEach(async () => {
-    // Given: Reset authentication and data; seed the owner's Deck, ten Cards and session, then subscribe to Cards.
+    // Given: Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
     await environment.clearFirestore();
     cardStore.setState({ cardsById: Object.fromEntries(cardIds.map((id) => [id, createCard({ id, deckId, uid })])) });
     deckStore.setState({ remoteDecks: [createDeck({ id: deckId, uid })] });
@@ -168,14 +168,17 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     );
   const answers = () => getDocs(query(collection(connection.db, "studyAnswer"), where("uid", "==", uid)));
 
+  // @document integration/firestore/study-answer Study Answer Firestore Integration | Check recorded answers, learning state and session progress, including partial write failures. [STUDY-ACTIONS-01](../../e2e/study-actions.md#study-actions-01) [STUDY-SESSION-03](../../e2e/study-session.md#study-session-03) [AGENTS](./AGENTS.md#共通前提)
+  // @case FIRESTORE-STUDY-ANSWER-01 study-answer 1 batch normal
+  // @title Save each recall grade with an answer, FSRS, and one session advance
   it.each(["again", "hard", "good", "easy"] as const)(
     "[FIRESTORE-STUDY-ANSWER-01] records %s with progress and one advance",
     async (rating) => {
-      // Given: Prepare `input` and any shared test state below.
+      // Given: The owner has an active session at its first Card. Independent inputs grade that Card again, hard, good, or easy.
       const input = operation({ rating });
-      // When: Exercise `saveStudyOperation` with the prepared inputs.
+      // When: Save the operation using the selected again, hard, good, or easy grade.
       const result = await saveStudyOperation(input);
-      // Then: Verify the expected result in the assertions below.
+      // Then: One answer is recorded and progress advances once.
       expect(result.session.currentIndex).toBe(1);
       const answer = (await getDoc(doc(connection.db, "studyAnswer", input.id))).data();
       expect(answer).toEqual({
@@ -199,6 +202,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     }
   );
 
+  // @case FIRESTORE-STUDY-ANSWER-02 study-answer 2 batch error
   it("[FIRESTORE-STUDY-ANSWER-02] rejects stale positions without another answer", async () => {
     // Given: Save this operation once so its original session position is stale.
     const input = operation();
@@ -210,14 +214,15 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await getDoc(stateReference(input.cardId))).data()?.fsrs.reps).toBe(1);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-03 study-answer 3 batch normal
   it("[FIRESTORE-STUDY-ANSWER-03] preserves Card content and creation time when rating", async () => {
-    // Given: Prepare `input`, `before` and any shared test state below.
+    // Given: An existing card has saved content and a creation timestamp.
     const input = operation();
     await updateDoc(doc(connection.db, "card", input.cardId), { frontText: "Edited", updatedAt: 500 });
     const before = (await getDoc(doc(connection.db, "card", input.cardId))).data();
-    // When: Exercise `saveStudyOperation` with the prepared inputs.
+    // When: Grade it.
     await saveStudyOperation(input);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Study state changes but content and creation time remain intact.
     expect((await getDoc(doc(connection.db, "card", input.cardId))).data()).toEqual({
       ...before,
       fsrs: input.fsrs,
@@ -226,6 +231,8 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await getDoc(stateReference())).data()?.createdAt).toBe(0);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-04 study-answer 4 batch normal
+  // @related [FIRESTORE-STUDY-ANSWER-09](#firestore-study-answer-09) [FIRESTORE-STUDY-ANSWER-10](#firestore-study-answer-10)
   it("[FIRESTORE-STUDY-ANSWER-04] records ten answers and completes", async () => {
     // Given: beforeEach provides the owner's ten-Card session at position zero.
     let final = operation();
@@ -234,7 +241,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
       final = operation({ cardId, currentIndex: index, answeredAt: 2000 + index });
       await saveStudyOperation(final);
     }
-    // Then: Verify the expected result in the assertions below.
+    // Then: Ten answers exist and the session is complete.
     expect((await answers()).size).toBe(10);
     expect((await getDoc(doc(connection.db, "studySession", sessionId))).data()).toMatchObject({
       currentIndex: 9,
@@ -244,6 +251,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await answers()).size).toBe(10);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-05 study-answer 5 batch normal
   it("[FIRESTORE-STUDY-ANSWER-05] preserves answers across abandonment and restart", async () => {
     // Given: Save the first answer, abandon its session and prepare a new session with the same Cards.
     const first = operation();
@@ -261,16 +269,17 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
         sessionId: nextSessionId,
       })
     );
-    // Then: Verify the expected result in the assertions below.
+    // Then: Previous answers are retained.
     expect((await answers()).size).toBe(2);
     expect((await getDoc(stateReference(first.cardId))).data()?.fsrs.reps).toBe(2);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-06 study-answer 6 batch both
   it("[FIRESTORE-STUDY-ANSWER-06] skips without a state or answer", async () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Exercise `saveStudyOperation` with the prepared inputs.
+    // Given: The current card has a following card.
+    // When: Skip the current card.
     await saveStudyOperation(operation({ rating: undefined }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: Progress advances without an answer or a learning-state change.
     expect((await answers()).size).toBe(0);
     expect(await hasState()).toBe(false);
     expect((await getDoc(doc(connection.db, "studySession", sessionId))).data()?.currentIndex).toBe(1);
@@ -279,23 +288,25 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     await expect(saveStudyOperation(operation())).rejects.toBeDefined();
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-07 study-answer 7 batch normal
   it("[FIRESTORE-STUDY-ANSWER-07] completes a final skip without an answer", async () => {
-    // Given: Prepare `input` and any shared test state below.
+    // Given: Only the last card remains.
     await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 9 });
     const input = operation({ cardId: "card-9", currentIndex: 9, rating: undefined });
-    // When: Exercise `saveStudyOperation` with the prepared inputs.
+    // When: Skip it.
     await saveStudyOperation(input);
-    // Then: Verify the expected result in the assertions below.
+    // Then: Study ends without a new answer.
     expect((await answers()).size).toBe(0);
     expect(await hasState("card-9")).toBe(false);
     expect((await getDoc(doc(connection.db, "studySession", sessionId))).data()?.endReason).toBe("completed");
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-08 study-answer 8 write normal
   it("[FIRESTORE-STUDY-ANSWER-08] saves despite an offline browser flag", async () => {
-    // Given: Prepare `online` and any shared test state below.
+    // Given: The browser reports offline but the storage connection is available.
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     try {
-      // When: Exercise `saveStudyOperation` with the prepared inputs.
+      // When: Save a rating.
       await saveStudyOperation(operation());
     } finally {
       online.mockRestore();
@@ -304,8 +315,9 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await answers()).size).toBe(1);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-09 study-answer 9 batch error
   it("[FIRESTORE-STUDY-ANSWER-09] preserves earlier writes when session saving fails and rejects changed authentication", async () => {
-    // Given: Prepare `input`, `session` and any shared test state below.
+    // Given: Earlier writes can succeed before a session save fails.
     const input = operation({ sessionId: "not-saved" });
     const session = {
       sessionId: input.sessionId,
@@ -327,14 +339,15 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await getDoc(doc(connection.db, "studySession", sessionId))).data()?.currentIndex).toBe(0);
     // When: Switch the authenticated owner and attempt the previous owner's operation.
     replaceAuthSession({ status: "authenticated", uid: "other-user", isAnonymous: false, displayName: null });
-    // Then: Verify the expected result in the assertions below.
+    // Then: Completed writes persist and the foreign operation is refused.
     await expect(saveStudyOperation(operation())).rejects.toThrow("user changed");
     expect((await answers()).size).toBe(1);
     expect(await hasState()).toBe(true);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-10 study-answer 10 batch error
   it("[FIRESTORE-STUDY-ANSWER-10] keeps the answer and position when the Card write is denied", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+    // Given: A card write is denied.
     const input = operation();
     await environment.withSecurityRulesDisabled(async (context) => {
       await updateDoc(doc(context.firestore(), "deck", deckId), { uid: "another-owner" });
@@ -356,29 +369,34 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     );
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-11 study-answer 11 read both
+  // @title Query answers by session, Card, or Deck with required owner scoping
   it.each(["sessionId", "cardId", "deckId"] as const)("[FIRESTORE-STUDY-ANSWER-11] queries by %s", async (field) => {
-    // Given: Prepare `input` and any shared test state below.
+    // Given: The owner has one saved answer. Independent queries filter its sessionId, cardId, or deckId. Card and Deck queries also order answeredAt descending.
     const input = operation();
     await saveStudyOperation(input);
     const constraints: QueryConstraint[] = [where("uid", "==", uid), where(field, "==", input[field])];
     if (field !== "sessionId") constraints.push(orderBy("answeredAt", "desc"));
-    // When: Query the saved answer using the owner and this row's indexed field.
+    // When: Query answers with uid equal to the owner and the selected sessionId, cardId, or deckId equal to the saved answer's value.
     const result = await assertSucceeds(getDocs(query(collection(connection.db, "studyAnswer"), ...constraints)));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The authorized query returns exactly the saved answer ID.
     expect(result.docs.map(({ id }) => id)).toEqual([input.id]);
     // When: Attempt the same field query without its required owner constraint.
-    // Then: Verify the expected result in the assertions below.
+    // Then: Rules reject the query without the required owner constraint.
     await assertFails(getDocs(query(collection(connection.db, "studyAnswer"), where(field, "==", input[field]))));
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-12 study-answer 12 write error
   it("[FIRESTORE-STUDY-ANSWER-12] rejects an answer owned by another UID", async () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // Given: The submitted answer belongs to another UID.
+    // When: Attempt to create it.
+    // Then: The write is refused.
     await assertFails(setDoc(doc(collection(connection.db, "studyAnswer")), { ...answerData(), uid: "other" }));
     expect((await answers()).size).toBe(0);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-13 study-answer 13 write normal
+  // @related [FIRESTORE-RULES-STUDY-ANSWER-06](./rules-study-answer.md#firestore-rules-study-answer-06)
   it("[FIRESTORE-STUDY-ANSWER-13] leaves answer references to the application", async () => {
     // Given: Prepare a valid answer that references a missing session and Card.
     const reference = doc(collection(connection.db, "studyAnswer"));
@@ -389,135 +407,149 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await getDoc(reference)).data()).toEqual({ ...data, updatedAt: expect.any(Timestamp) });
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-14 study-answer 14 batch normal
   it("[FIRESTORE-STUDY-ANSWER-14] allows standalone answers without transitions", async () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // Given: The current owner supplies an independent answer.
+    // When: Create it without changing a session.
+    // Then: The write is allowed.
     await assertSucceeds(setDoc(doc(collection(connection.db, "studyAnswer")), answerData()));
     expect((await answers()).size).toBe(1);
     expect(await hasState()).toBe(false);
     expect((await getDoc(doc(connection.db, "studySession", sessionId))).data()?.currentIndex).toBe(0);
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-15 study-answer 15 batch normal
+  // @title Persist the calculated FSRS state for every supported recall grade
   it.each(["again", "hard", "good", "easy"] as const)(
     "[FIRESTORE-STUDY-ANSWER-15] records valid FSRS state for %s",
     async (rating) => {
-      // Given: Prepare `input` and any shared test state below.
+      // Given: An owned unrated Card is ready for independent again, hard, good, and easy rating inputs.
       const input = operation({ rating });
-      // When: Exercise `saveStudyOperation` with the prepared inputs.
+      // When: Save each selected rating through the application operation.
       await saveStudyOperation(input);
       const saved = parseCardDocument(stateReference().id, (await getDoc(stateReference())).data());
-      // Then: Verify the expected result in the assertions below.
+      // Then: The persisted FSRS exactly matches the operation's calculated state and records one review.
       expect(saved.fsrs).toEqual(input.fsrs);
       expect(saved.fsrs?.reps).toBe(1);
     }
   );
 
+  // @case FIRESTORE-STUDY-ANSWER-16 study-answer 16 write both
   it("[FIRESTORE-STUDY-ANSWER-16] rejects session ownership changes and reopening an ended session", async () => {
-    // Given: Prepare `reference` and any shared test state below.
+    // Given: A linked owner has an existing session from the shared setup.
     const reference = doc(connection.db, "studySession", sessionId);
-    // When: Evaluate `updateDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Attempt to transfer its ownership to another UID.
+    // Then: Rules reject the ownership change.
     await assertFails(updateDoc(reference, { uid: "other" }));
-    // When: Evaluate `updateDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Mark the owned session complete at index one with its end time through the SDK.
+    // Then: Rules allow the owner's completion write.
     await assertSucceeds(updateDoc(reference, { currentIndex: 1, endReason: "completed", endedAt: serverTimestamp() }));
     // When: Return the completed session to the first Card as an active run.
     // Then: Rules reject reopening it.
     await assertFails(updateDoc(reference, { currentIndex: 0, endReason: null, endedAt: null }));
     const otherDb = environment.authenticatedContext("other", linkedToken).firestore();
-    // When: Evaluate `updateDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: A different linked account attempts to change the session position.
+    // Then: Rules reject the foreign account's update.
     await assertFails(updateDoc(doc(otherDb, "studySession", sessionId), { currentIndex: 1 }));
-    // When: Evaluate `deleteDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: The owner attempts to delete the session document.
+    // Then: Rules reject physical deletion.
     await assertFails(deleteDoc(reference));
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-17 study-answer 17 write error
   it("[FIRESTORE-STUDY-ANSWER-17] denies answer updates, overwrites and deletion", async () => {
-    // Given: Prepare `input`, `reference` and any shared test state below.
+    // Given: The owner has saved an immutable answer document.
     const input = operation();
     await saveStudyOperation(input);
     const reference = doc(connection.db, "studyAnswer", input.id);
-    // When: Evaluate `updateDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Attempt to change the recorded answer's rating.
+    // Then: Rules reject the update.
     await assertFails(updateDoc(reference, { answer: { type: "rating", rating: "again" } }));
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Attempt to overwrite the existing answer document.
+    // Then: Rules reject the replacement.
     await assertFails(setDoc(reference, answerData()));
-    // When: Evaluate `deleteDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // When: Attempt to delete the recorded answer document.
+    // Then: Rules reject deletion.
     await assertFails(deleteDoc(reference));
   });
 
+  // @case FIRESTORE-STUDY-ANSWER-18 study-answer 18 read error
   it("[FIRESTORE-STUDY-ANSWER-18] denies reading missing answer IDs", async () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Observe the prepared result through the following checks.
-    // Then: Verify the expected result in the assertions below.
+    // Given: The requested answer does not exist.
+    // When: Read its ID directly.
+    // Then: The read is denied.
     await assertFails(getDoc(doc(connection.db, "studyAnswer", "missing-answer")));
   });
 
-  it.each(["other-user", "anonymous", "unauthenticated"])("[FIRESTORE-STUDY-ANSWER-19] denies %s", async (actor) => {
-    // Given: Prepare `input`, `db` and any shared test state below.
-    const input = operation();
-    await saveStudyOperation(input);
-    const db = (
-      actor === "unauthenticated"
-        ? environment.unauthenticatedContext()
-        : environment.authenticatedContext(actor === "anonymous" ? uid : actor, {
-            firebase: { sign_in_provider: actor === "anonymous" ? "anonymous" : "google.com", identities: {} },
-          })
-    ).firestore();
-    // When: Observe the prepared result through the following checks.
-    // Then: Verify the expected result in the assertions below.
-    await assertFails(getDoc(doc(db, "studyAnswer", input.id)));
-    // When: Observe the prepared result through the following checks.
-    // Then: Verify the expected result in the assertions below.
-    await assertFails(getDocs(query(collection(db, "studyAnswer"), where("uid", "==", uid))));
-    // When: Evaluate `setDoc` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    await assertFails(setDoc(doc(collection(db, "studyAnswer")), answerData()));
-  });
-  it("[FIRESTORE-STUDY-ANSWER-20] restores FSRS and preserves it across content edits and skip", async () => {
-    // Given: Prepare `reference`, `input` and any shared test state below.
+  // @case FIRESTORE-STUDY-ANSWER-19 study-answer 19 batch error
+  // @title Deny private answer access by foreign, anonymous, and unauthenticated requesters
+  it.each(["other-user", "anonymous", "unauthenticated"])(
+    "[FIRESTORE-STUDY-ANSWER-19] denies answer reads, queries, and creation for %s",
+    async (actor) => {
+      // Given: An answer belongs to a linked owner and this row selects another user, the anonymous owner, or an unauthenticated caller.
+      const input = operation();
+      await saveStudyOperation(input);
+      const db = (
+        actor === "unauthenticated"
+          ? environment.unauthenticatedContext()
+          : environment.authenticatedContext(actor === "anonymous" ? uid : actor, {
+              firebase: { sign_in_provider: actor === "anonymous" ? "anonymous" : "google.com", identities: {} },
+            })
+      ).firestore();
+      // When: Read the existing answer directly by ID.
+      // Then: Rules reject the unauthorized document read.
+      await assertFails(getDoc(doc(db, "studyAnswer", input.id)));
+      // When: Query the answer collection using the owner's UID.
+      // Then: Rules reject the unauthorized collection query.
+      await assertFails(getDocs(query(collection(db, "studyAnswer"), where("uid", "==", uid))));
+      // When: Create a new answer document containing that owner's UID.
+      // Then: Rules reject the unauthorized write.
+      await assertFails(setDoc(doc(collection(db, "studyAnswer")), answerData()));
+    }
+  );
+  // @case FIRESTORE-STUDY-ANSWER-20 study-answer 20 batch normal
+  it("[FIRESTORE-STUDY-ANSWER-20] restores FSRS across edits and skips and advances it after another rating", async () => {
+    // Given: The owner has an unrated Card and a valid first rating operation.
     const reference = doc(connection.db, "card", "card-0");
     await setDoc(reference, createCard({ id: "card-0", uid, deckId }));
     const input = operation();
-    // When: Exercise `saveStudyOperation` with the prepared inputs.
+    // When: Save the first rating and restore its Card document through persistence parsing.
     await saveStudyOperation(input);
     const data = (await getDoc(stateReference())).data();
     const restored = parseCardDocument(stateReference().id, data);
-    // Then: Verify the expected result in the assertions below.
+    // Then: The restored learning state matches the saved rating and produces the same next review calculation.
     expect(restored.fsrs).toEqual(input.fsrs);
     expect(calculateFsrsState(restored.fsrs, "good", 602_000)).toEqual(
       calculateFsrsState(input.fsrs ?? null, "good", 602_000)
     );
-    // When: Exercise `editCard` with the prepared inputs.
+    // When: Edit the Card content, reset the session position, and skip the same Card.
     await editCard(uid, { id: "card-0", frontText: "Edited" });
     await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ rating: undefined }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The saved learning state is unchanged and no second answer is recorded.
     expect((await getDoc(stateReference())).data()?.fsrs).toEqual(data?.fsrs);
     expect((await answers()).size).toBe(1);
-    // When: Parse an otherwise saved Card with invalid FSRS inside the following assertion.
+    // When: Parse the saved Card with a malformed FSRS state.
     // Then: Reject the malformed state instead of restoring it.
     expect(() => parseCardDocument(stateReference().id, { ...data, fsrs: {} })).toThrow();
     // When: Reset the session and save another rating at time 602000.
     await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ answeredAt: 602_000 }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The second rating increments reviews to two while preserving creation time and updating its modification timestamp.
     expect((await getDoc(stateReference())).data()).toMatchObject({
       createdAt: 0,
       updatedAt: expect.any(Timestamp),
       fsrs: { reps: 2 },
     });
   });
+  // @case FIRESTORE-STUDY-ANSWER-21 study-answer 21 batch error
+  // @title Reject negative, fractional, and out-of-range answer timestamps before persistence
   it.each([-1, 0.5, 253_402_300_800_000])(
     "[FIRESTORE-STUDY-ANSWER-21] rejects invalid answer time %s before saving",
     async (answeredAt) => {
-      // Given: Use this case's inputs and any shared test setup.
+      // Given: Independent answer inputs use answeredAt -1, 0.5, or 253402300800000 Unix milliseconds, covering a negative value, a fractional millisecond, and the excluded upper limit.
       const input = { ...operation(), answeredAt };
-      // When: Attempt to save the operation with this row's invalid answer time.
+      // When: Submit the operation with the selected invalid answeredAt value.
       // Then: Reject validation before changing the Card, answer collection, or session.
       await expect(saveStudyOperation(input)).rejects.toBeDefined();
       expect((await getDoc(stateReference())).data()?.fsrs).toBeNull();

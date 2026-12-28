@@ -25,6 +25,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Large: Story = { args: { large: true } };
+
 export const MathContent: Story = {
   args: {
     text: fixture.math.block,

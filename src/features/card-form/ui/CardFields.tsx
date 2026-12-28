@@ -246,8 +246,8 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
               <Textarea
                 {...side.field}
                 id={inputId}
-                rows={12}
-                className="min-h-[min(45dvh,24rem)] text-lg leading-relaxed"
+                rows={9}
+                className="block text-lg leading-relaxed"
                 aria-invalid={error != null || undefined}
                 aria-describedby={error ? errorId : undefined}
               />
@@ -446,7 +446,6 @@ const CardTagFields = ({
                 key={tag}
                 label={tag}
                 value={tag}
-                wrap
                 checked={tags.includes(tag)}
                 onChange={(event) => {
                   const selected = event.target.checked;

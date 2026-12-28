@@ -2,31 +2,31 @@
 
 ## 目的
 
-認証失敗からの復旧と、アカウント切り替え時のデータ・学習位置の引き継ぎと分離を確認する。
+Check Google linking, cancellation, sign-out and account isolation while keeping the correct decks and study progress.
 
 ## テストケース
 
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
-| ACCOUNT-01 | batch | 正常系 | [匿名アカウントと同じ UID で Google 連携の完了を確認できる](#account-01) |
-| ACCOUNT-03 | batch | 正常系 | [sign-out 後に新しい匿名アカウントへ切り替えられる](#account-03) |
-| ACCOUNT-06 | batch | 正常系 | [Google 連携後も Deck と Card を利用・同期できる](#account-06) |
-| ACCOUNT-07 | batch | 正常系 | [Google 連携後も同じ位置から学習を再開できる](#account-07) |
-| ACCOUNT-08 | batch | 正常系 | [Google 連携後も以前の学習結果を利用できる](#account-08) |
-| ACCOUNT-10 | batch | 正常系 | [既存の別アカウントへログインするとそのデータだけを利用できる](#account-10) |
-| ACCOUNT-11 | batch | 正常系 | [Google sign-in をキャンセルしても匿名データを利用できる](#account-11) |
-| ACCOUNT-14 | batch | 正常系 | [sign-out 後に以前のアカウントのデータを利用できない](#account-14) |
-| ACCOUNT-16 | batch | 正常系 | [アカウント切り替え中もデータを混在させない](#account-16) |
-| ACCOUNT-18 | write | 正常系 | [Google sign-in の popup を閉じても通知せず再試行できる](#account-18) |
-| ACCOUNT-04 | read | 異常系 | [認証初期化失敗から Reload で復帰できる](#account-04) |
-| ACCOUNT-02 | write | 異常系 | [Google sign-in のエラー表示から再試行できる](#account-02) |
-| ACCOUNT-12 | batch | 異常系 | [Google sign-in に失敗しても匿名データを利用できる](#account-12) |
-| ACCOUNT-15 | batch | 異常系 | [未同期の変更があると sign-out を中止して同期を案内する](#account-15) |
-| ACCOUNT-17 | batch | 異常系 | [アカウント切り替えの中断後も元のデータを利用できる](#account-17) |
+| ACCOUNT-01 | batch | 正常系 | [Google linking retains the anonymous UID and announces the linked identity](#account-01) |
+| ACCOUNT-03 | batch | 正常系 | [Sign-out announces a new anonymous identity](#account-03) |
+| ACCOUNT-06 | batch | 正常系 | [Google linking preserves Decks and Cards after reload and synchronization](#account-06) |
+| ACCOUNT-07 | batch | 正常系 | [Google linking preserves the current study card and resume position](#account-07) |
+| ACCOUNT-08 | batch | 正常系 | [Retains anonymous learning results after Google linking and synchronization](#account-08) |
+| ACCOUNT-10 | batch | 正常系 | [Shows only the existing Google account's data when anonymous linking switches identity](#account-10) |
+| ACCOUNT-11 | batch | 正常系 | [Keeps anonymous Cards available after cancelling Google sign-in](#account-11) |
+| ACCOUNT-14 | batch | 正常系 | [Sign-out isolates the previous account's Decks, Cards, and study session](#account-14) |
+| ACCOUNT-16 | batch | 正常系 | [Hides the old account's data throughout a delayed sign-out transition](#account-16) |
+| ACCOUNT-18 | write | 正常系 | [Closing the Google popup ends sign-in silently and a retry succeeds](#account-18) |
+| ACCOUNT-04 | read | 異常系 | [Authentication initialization recovers after Reload](#account-04) |
+| ACCOUNT-02 | write | 異常系 | [A failed Google sign-in can be retried successfully](#account-02) |
+| ACCOUNT-12 | batch | 異常系 | [Keeps anonymous Cards available when Google sign-in fails](#account-12) |
+| ACCOUNT-15 | batch | 異常系 | [Refuses sign-out while an offline answer is pending and advises synchronization](#account-15) |
+| ACCOUNT-17 | batch | 異常系 | [Recovers interrupted account changes and ignores stale failures after identity changes or cleanup](#account-17) |
 
 <a id="account-01"></a>
 
-### ACCOUNT-01 匿名アカウントと同じ UID で Google 連携の完了を確認できる
+### ACCOUNT-01 Google linking retains the anonymous UID and announces the linked identity
 
 カテゴリ: `batch`
 
@@ -35,21 +35,19 @@
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名アカウントで Account 画面を開き、UID を確認できる。
-- Google アカウントへ新規連携できる。
+- An anonymous account can link to Google
 
 When:
 
-- Account 画面から Google アカウントへ sign-in する。
+- Link Google to the anonymous account
 
 Then:
 
-- sign-in 成功が通知される。
-- Account 画面に Google アカウントとの連携状態と、匿名アカウントと同じ UID が表示される。
+- Announce the linked account with the same UID
 
 <a id="account-03"></a>
 
-### ACCOUNT-03 sign-out 後に新しい匿名アカウントへ切り替えられる
+### ACCOUNT-03 Sign-out announces a new anonymous identity
 
 カテゴリ: `batch`
 
@@ -58,20 +56,19 @@ Then:
 Given:
 
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
-- Google アカウントに連携済みで、Account 画面で UID を確認できる。変更は同期済みである。
+- A linked account can sign out
 
 When:
 
-- Account 画面から sign-out する。
+- Sign out of the Google account
 
 Then:
 
-- sign-out 成功が通知される。
-- Account 画面に匿名アカウントと、sign-out 前とは異なる UID が表示される。
+- Announce sign-out and display a different anonymous UID
 
 <a id="account-06"></a>
 
-### ACCOUNT-06 Google 連携後も Deck と Card を利用・同期できる
+### ACCOUNT-06 Google linking preserves Decks and Cards after reload and synchronization
 
 カテゴリ: `batch`
 
@@ -80,20 +77,19 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- Google アカウントへ新規連携できる。
+- Decks and Cards exist only in this anonymous browser
 
 When:
 
-- Account 画面から Google アカウントへ sign-in する。
+- Link Google to the anonymous account
 
 Then:
 
-- 連携前の Deck と Card を再読み込み後も利用でき、同期後は連携先アカウントのデータとして利用できる。
+- Retain the Deck and Card contents after reload and synchronize them
 
 <a id="account-07"></a>
 
-### ACCOUNT-07 Google 連携後も同じ位置から学習を再開できる
+### ACCOUNT-07 Google linking preserves the current study card and resume position
 
 カテゴリ: `batch`
 
@@ -102,21 +98,19 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- Deck に進行中の学習があり、現在の Card と再開位置を確認できる。
-- Google アカウントへ新規連携できる。
+- An anonymous study session has a known current card
 
 When:
 
-- Account 画面から Google アカウントへ sign-in する。
+- Link Google to the anonymous account
 
 Then:
 
-- 再読み込み後も連携前と同じ Card・位置から学習を再開でき、同期後は連携先アカウントでも同じ位置を利用できる。
+- Resume the same card and position after reload and synchronization
 
 <a id="account-08"></a>
 
-### ACCOUNT-08 [TODO] Google 連携後も以前の学習結果を利用できる
+### ACCOUNT-08 Retains anonymous learning results after Google linking and synchronization
 
 カテゴリ: `batch`
 
@@ -125,21 +119,27 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- 連携前に Card へ回答し、学習結果を確認できる。
-- Google アカウントへ新規連携できる。
+- An anonymous account has answered one Card and can see its saved memory
 
 When:
 
-- Account 画面から Google アカウントへ sign-in する。
+- Link a new Google account and reload
 
 Then:
 
-- 連携前の学習結果が失われず、同期後は連携したアカウントのデータとして利用できる。
+- The same account keeps its learning result and syncs it once
+
+When:
+
+- Open the linked account in an independent browser
+
+Then:
+
+- The synchronized Card and its memory are available to the linked identity
 
 <a id="account-10"></a>
 
-### ACCOUNT-10 [TODO] 既存の別アカウントへログインするとそのデータだけを利用できる
+### ACCOUNT-10 Shows only the existing Google account's data when anonymous linking switches identity
 
 カテゴリ: `batch`
 
@@ -148,20 +148,19 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- データを持つ既存の別の Google アカウントへログインできる。
+- An anonymous browser and a different existing Google account own distinct Decks
 
 When:
 
-- Account 画面から既存の別アカウントへログインする。
+- Choose the existing Google identity in the sign-in popup
 
 Then:
 
-- ログインしたアカウントのデータだけが表示され、匿名データは引き継がれない。
+- The existing identity owns the displayed data and anonymous data is not transferred
 
 <a id="account-11"></a>
 
-### ACCOUNT-11 [TODO] Google sign-in をキャンセルしても匿名データを利用できる
+### ACCOUNT-11 Keeps anonymous Cards available after cancelling Google sign-in
 
 カテゴリ: `batch`
 
@@ -170,21 +169,19 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- Account 画面から Google sign-in を開始している。
+- An anonymous account owns a Deck and Cards before starting Google sign-in
 
 When:
 
-- Google sign-in をキャンセルする。
+- Cancel Google sign-in by closing its popup
 
 Then:
 
-- エラーを通知せず、Google sign-in を再び選択できる。
-- 匿名データを失わず、引き続き利用できる。
+- Sign-in becomes available without an error and the anonymous Cards survive reload
 
 <a id="account-14"></a>
 
-### ACCOUNT-14 sign-out 後に以前のアカウントのデータを利用できない
+### ACCOUNT-14 Sign-out isolates the previous account's Decks, Cards, and study session
 
 カテゴリ: `batch`
 
@@ -193,20 +190,19 @@ Then:
 Given:
 
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
-- Google アカウントに連携済みで、Deck・Card の閲覧と進行中の学習を利用できる。変更は同期済みである。
+- The linked account can view its Cards and continue studying
 
 When:
 
-- Account 画面から sign-out して新しい匿名アカウントに切り替える。
+- Sign out into a new anonymous account
 
 Then:
 
-- 元のアカウントの Deck・Card は表示されず、直接開いても利用できない。
-- 元の学習は再読み込み後も再開できない。
+- Deny access to the previous account's data, including after reload
 
 <a id="account-16"></a>
 
-### ACCOUNT-16 [TODO] アカウント切り替え中もデータを混在させない
+### ACCOUNT-16 Hides the old account's data throughout a delayed sign-out transition
 
 カテゴリ: `batch`
 
@@ -215,19 +211,27 @@ Then:
 Given:
 
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
-- Google アカウントに連携済みで Deck と Card があり、変更は同期済みである。
+- A synchronized Google account can view its Deck and Cards
 
 When:
 
-- Account 画面から sign-out を開始する。
+- Start sign-out while its network preparation is delayed
 
 Then:
 
-- 切り替え中も、元のデータを新しいアカウントのデータとして表示しない。
+- The transition offers no old account data as the next identity
+
+When:
+
+- Let sign-out finish and open the new account's deck list
+
+Then:
+
+- The new account cannot view or resume the old Deck
 
 <a id="account-18"></a>
 
-### ACCOUNT-18 Google sign-in の popup を閉じても通知せず再試行できる
+### ACCOUNT-18 Closing the Google popup ends sign-in silently and a retry succeeds
 
 カテゴリ: `write`
 
@@ -236,22 +240,27 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名アカウントで Account 画面を開いている。
-- 再試行では Google アカウントへ新規連携できる。
+- An anonymous account opens the Account page
 
 When:
 
-- Google sign-in の popup を sign-in せずに閉じる。
-- `Sign in with Google` を再び選択できるようになったら、Google sign-in を再試行する。
+- Close the Google popup without signing in
 
 Then:
 
-- popup を閉じた後はエラーを通知せず、`Sign in with Google` を再び選択できる。
-- 再試行すると sign-in 成功が通知され、Account 画面に Google アカウントとの連携状態が表示される。
+- End sign-in without an error
+
+When:
+
+- Retry Google sign-in successfully
+
+Then:
+
+- Announce success and the linked account
 
 <a id="account-04"></a>
 
-### ACCOUNT-04 認証初期化失敗から Reload で復帰できる
+### ACCOUNT-04 Authentication initialization recovers after Reload
 
 カテゴリ: `read`
 
@@ -260,20 +269,19 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 認証の開始に失敗した画面に `Reload` が表示されている。
-- 次の認証は成功でき、Sample Deck の自動生成は無効である。
+- Authentication initialization has failed and offers Reload
 
 When:
 
-- `Reload` を選択する。
+- Reload after the failure
 
 Then:
 
-- 再試行の完了後に Deck 一覧を利用でき、認証画面や通知が重複しない。
+- Recover to one Deck list without stale authentication UI or notifications
 
 <a id="account-02"></a>
 
-### ACCOUNT-02 Google sign-in のエラー表示から再試行できる
+### ACCOUNT-02 A failed Google sign-in can be retried successfully
 
 カテゴリ: `write`
 
@@ -282,20 +290,19 @@ Then:
 Given:
 
 - Fixture: [`empty`](./fixture/empty.yaml)
-- 匿名アカウントの Account 画面に Google sign-in の失敗が通知されている。再試行は成功できる。
+- A failed Google sign-in leaves sign-in available
 
 When:
 
-- `Sign in with Google` を選択して Google sign-in を再試行する。
+- Retry Google sign-in successfully
 
 Then:
 
-- エラー通知に代わって sign-in 成功が通知される。
-- Account 画面に Google アカウントとの連携状態が表示される。
+- Replace the failure with success and the linked account
 
 <a id="account-12"></a>
 
-### ACCOUNT-12 [TODO] Google sign-in に失敗しても匿名データを利用できる
+### ACCOUNT-12 Keeps anonymous Cards available when Google sign-in fails
 
 カテゴリ: `batch`
 
@@ -304,20 +311,19 @@ Then:
 Given:
 
 - Fixture: [`study-session-start-local`](./fixture/study-session-start-local.yaml)
-- 匿名ユーザーがこのブラウザーで作成した Deck と Card を利用できる。
-- Account 画面から Google sign-in を開始している。
+- An anonymous account owns Cards and Google sign-in cannot reach the network
 
 When:
 
-- Google sign-in が失敗する。
+- Attempt Google sign-in
 
 Then:
 
-- 匿名データを失わず、引き続き利用できる。
+- The failure keeps the anonymous identity and every Card usable
 
 <a id="account-15"></a>
 
-### ACCOUNT-15 [TODO] 未同期の変更があると sign-out を中止して同期を案内する
+### ACCOUNT-15 Refuses sign-out while an offline answer is pending and advises synchronization
 
 カテゴリ: `batch`
 
@@ -326,19 +332,19 @@ Then:
 Given:
 
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
-- 未同期の変更がある Google アカウントで Account 画面を開いている。
+- A linked account has an unsynchronized answer and opens Account
 
 When:
 
-- Account 画面から sign-out する。
+- Sign out before the pending answer has synchronized
 
 Then:
 
-- sign-out せず、同期後に再操作するよう案内される。
+- The current Google identity remains available with synchronization guidance
 
 <a id="account-17"></a>
 
-### ACCOUNT-17 [TODO] アカウント切り替えの中断後も元のデータを利用できる
+### ACCOUNT-17 Recovers interrupted account changes and ignores stale failures after identity changes or cleanup
 
 カテゴリ: `batch`
 
@@ -347,14 +353,19 @@ Then:
 Given:
 
 - Fixture: [`google-study-session-middle`](./fixture/google-study-session-middle.yaml)
-- Google アカウントに連携したユーザーに閲覧・変更・同期できるデータがある。
-- 対象ユーザーの変更は同期済みで、sign-out によるアカウント切り替えを開始している。
+- A synchronized Google account can read data before `{interruption}`
+
+| Interruption | Expected behavior |
+| --- | --- |
+| Later authentication callback rejects sign-out | Show retry guidance, retain the Google UID and synchronize another edit |
+| Network shutdown fails | Keep the original account usable for reading, editing and synchronization |
+| A new identity arrives before failure | Keep the anonymous UID and hide the former account's deck |
+| The authentication lifecycle ends before failure | Keep recovery visible without showing the previous account |
 
 When:
 
-- アカウントの切り替えが完了前に中断される。切り替え準備のネットワーク停止に失敗する場合も含む。
+- Interrupt sign-out through `{interruption}`
 
 Then:
 
-- 元のアカウントでデータの閲覧・変更・同期を続けられる。認証確認の表示に取り残されない。
-- 待機中に本人が変わった場合や認証の管理処理が終了した場合は、遅れて届く失敗で元の本人を復活させない。
+- After `{interruption}`, only the current account or recovery screen remains available

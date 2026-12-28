@@ -30,7 +30,7 @@ export function useCardEditPageModel(card: Card) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!isMounted()) return;
-    const submitted = await submit({ cardId: snapshot.id, values });
+    const submitted = await submit({ cardId: snapshot.id, opening: snapshot, values });
     if (!submitted || !isMounted()) return;
     void guard.allowNavigation({ historyAction: "REPLACE", to: cardListPath }, () =>
       navigate(cardListPath, { replace: true })

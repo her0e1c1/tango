@@ -14,7 +14,7 @@ describe("CARD-VIEW-06 PLAYWRIGHT-CARD-VIEW-06 memory presentation", () => {
     const at = Date.UTC(2026, 8, 21);
     const schedule = calculateFsrsState(null, "good", at);
     // When: Exercise `render` with the prepared inputs.
-    render(<MemoryState memory={getMemoryState(schedule, schedule.dueAt)} />);
+    render(<MemoryState range="short" onRangeChange={vi.fn()} memory={getMemoryState(schedule, schedule.dueAt)} />);
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
     expect(screen.getByText(/Estimated recall:/)).toBeVisible();
@@ -29,7 +29,9 @@ describe("CARD-VIEW-06 PLAYWRIGHT-CARD-VIEW-06 memory presentation", () => {
     const reviewedAt = Date.UTC(2026, 8, 21);
     const schedule = calculateFsrsState(null, "good", reviewedAt);
     // When: Exercise `render` with the prepared inputs.
-    render(<MemoryState memory={getMemoryState(schedule, Date.UTC(2026, 8, 21, 1))} />);
+    render(
+      <MemoryState range="short" onRangeChange={vi.fn()} memory={getMemoryState(schedule, Date.UTC(2026, 8, 21, 1))} />
+    );
 
     const chart = screen.getByRole("img", { name: /Forgetting curve/ });
     // Then: Verify the expected result in the assertions below.
@@ -44,7 +46,7 @@ describe("CARD-VIEW-06 PLAYWRIGHT-CARD-VIEW-06 memory presentation", () => {
   it("shows an empty state with no curve or invented percentage", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<MemoryState memory={undefined} />);
+    render(<MemoryState range="short" onRangeChange={vi.fn()} memory={undefined} />);
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("region", { name: "Memory state" })).toHaveTextContent("No FSRS memory state yet.");
     expect(screen.queryByRole("img")).not.toBeInTheDocument();

@@ -4,11 +4,12 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions: {}
+permissions:
+  pull-requests: read
 
 jobs:
-  verification-table:
-    name: Fill the Verification table
+  evidence:
+    name: Require evidence
     # Dependabot writes its own pull request bodies.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
@@ -16,19 +17,45 @@ jobs:
       - env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          # Passes when the "## Verification" section has a table row with every cell filled.
+          # Passes when the "## Verification" section has a table row with every cell filled,
+          # and an attachment under both "### Before" and "### After".
           # Template comments are removed first so their example text cannot count as evidence.
-          if ! printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
-            /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); afterHeader = 0; next }
-            inVerification && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
+          printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
+            /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); part = ""; afterHeader = 0; next }
+            inVerification && /^### / { part = ($0 ~ /^### (Before|After)[[:space:]]*$/) ? $2 : ""; afterHeader = 0; next }
+            inVerification && /https:\/\/github\.com\/user-attachments\/(assets|files)\/[0-9A-Za-z]/ { attached[part] = 1 }
+            inVerification && part == "" && /^\|[-:| ]+\|[[:space:]]*$/ { afterHeader = 1; next }
             inVerification && afterHeader && /^\|/ {
               cells = split($0, cell, "|")
               filled = cells > 2
               for (i = 2; i < cells; i++) if (cell[i] ~ /^[[:space:]]*$/) filled = 0
-              if (filled) found = 1
+              if (filled) hasRow = 1
             }
-            END { exit !found }
-          '; then
-            echo "::error::Add evidence to \"## Verification\": one table row per claim with How and the observed Result, as in .github/PULL_REQUEST_TEMPLATE.md."
-            exit 1
+            END {
+              if (!hasRow) print "::error::Add evidence to \"## Verification\": one table row per claim with How and the observed Result, as in .github/PULL_REQUEST_TEMPLATE.md."
+              if (!attached["Before"]) print "::error::Attach a screenshot, video, or file from the merge base under \"### Before\" in \"## Verification\"."
+              if (!attached["After"]) print "::error::Attach a screenshot, video, or file from the pull request head under \"### After\" in \"## Verification\"."
+              exit !(hasRow && attached["Before"] && attached["After"])
+            }
+          '
+
+      - name: Require GitHub PR artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # By default, GitHub omits artifacts published for an earlier head.
+          artifacts=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts")
+          # Prints the body of the named HTML artifact, and fails when there is none.
+          body() { jq -re --arg name "$1" 'first(.[] | select(.name == $name and .type == "embedded_html")).body' <<<"$artifacts"; }
+          failed=0
+          if ! body evidence.html >/dev/null; then
+            echo "::error::Publish the verification report as evidence.html with 'gh pr-artifact publish $PR_NUMBER <EVIDENCE>/report.html#evidence.html', then re-run this job."
+            failed=1
           fi
+          screenshots=$(body beforeAfter.html | grep -oE '<img[^>]+src="data:image/' | wc -l)
+          if [ "$screenshots" -lt 2 ]; then
+            echo "::error::Publish beforeAfter.html with at least a Before and an After screenshot (found $screenshots): generate it with .claude/skills/verify-tango/scripts/before-after.mjs, then run 'gh pr-artifact publish $PR_NUMBER beforeAfter.html' and re-run this job."
+            failed=1
+          fi
+          exit "$failed"

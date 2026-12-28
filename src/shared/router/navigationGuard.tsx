@@ -9,8 +9,6 @@ const BeforeUnloadGuard = () => {
   useBeforeUnload(
     (event) => {
       event.preventDefault();
-      // Legacy browsers require returnValue in addition to the modern preventDefault contract.
-      event.returnValue = "";
     },
     { capture: true }
   );

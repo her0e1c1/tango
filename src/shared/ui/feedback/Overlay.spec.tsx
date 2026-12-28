@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Overlay } from "./Overlay";
 
-describe("shared overlay surface", () => {
+describe("shared overlay", () => {
   it("reports clicks from an accessibly named overlay", () => {
     // Given: Prepare `onClick`, `overlay` and any shared test state below.
     const onClick = vi.fn();

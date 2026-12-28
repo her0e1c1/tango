@@ -4,64 +4,17 @@
  * normal containers, hooks, and route parameters.
  */
 
-import type { CardId } from "@/entities/card";
-import type { Deck, DeckId } from "@/entities/deck";
-
 import type { Decorator, StoryContext } from "@storybook/react";
 import { MemoryRouter } from "react-router-dom";
-
-import { replaceAuthSession } from "@/entities/auth";
-import { clearStudySessions } from "@/entities/study-session";
-import {
-  type RemoteCard,
-  type PreferencesFixture,
-  restoreStudySession,
-  replaceRemoteCards,
-  replaceRemoteDecks,
-  replacePreferences,
-} from "@/test/utils/entityFixtures";
-
-import { deckFilterStore } from "@/features/deck-filter/model/store";
-import { dismissToast } from "@/test/utils/toast";
-
-import { accountPageStore } from "@/pages/account/model/store";
-import { cardListStore } from "@/pages/card-list/model/store";
-import { deckCreatePageStore } from "@/pages/deck-create/model/store";
-import { deckEditPageStore } from "@/pages/deck-edit/model/store";
+import { prepareApp, type AppParameters } from "@/test/integration/playwright/support";
+import { studySessionStore } from "@/entities/study-session/model/store";
+import type { StudySessionSnapshot } from "@/entities/study-session/model/types";
 import { deckImportStore } from "@/pages/deck-import/model/store";
-import { deckListStore } from "@/pages/deck-list/model/store";
-import { deckViewStore } from "@/pages/deck-view/model/store";
-import { studySessionPageStore } from "@/pages/study-session/model/store";
 
-const APP_STORY_UID = "storybook-user";
-
-type StudySessionFixtures = Partial<
-  Record<
-    DeckId,
-    { sessionId: string; cardOrderIds: CardId[]; currentIndex: number; lastStudiedAt: number; startedAt: number }
-  >
->;
-
-export interface AppStoryParameters {
+export interface AppStoryParameters extends AppParameters {
   path: string;
-  decks?: Deck[];
-  cards?: RemoteCard[];
-  preferences?: PreferencesFixture;
-  sessionsByDeckId?: StudySessionFixtures;
-  autoPlay?: boolean;
+  history?: StudySessionSnapshot[];
 }
-
-const cloneDeck = (deck: Deck): Deck => ({
-  ...deck,
-  studyFilter: deck.studyFilter && { ...deck.studyFilter, selectedTags: [...deck.studyFilter.selectedTags] },
-  cardFilter: deck.cardFilter && { ...deck.cardFilter, selectedTags: [...deck.cardFilter.selectedTags] },
-});
-
-const cloneCard = (card: RemoteCard): RemoteCard => ({
-  ...card,
-  tags: [...card.tags],
-  fsrs: card.fsrs == null ? null : { ...card.fsrs },
-});
 
 const preparedRuns = new WeakSet<AbortSignal>();
 
@@ -91,48 +44,8 @@ export const prepareAppStory = async ({
   }
   if (abortSignal.aborted) return;
 
-  // Page stores deliberately survive navigation in production; a new Story starts a separate scenario.
-  accountPageStore.setState(accountPageStore.getInitialState(), true);
-  cardListStore.setState(cardListStore.getInitialState(), true);
-  deckCreatePageStore.setState(deckCreatePageStore.getInitialState(), true);
-  deckEditPageStore.setState(deckEditPageStore.getInitialState(), true);
-  deckImportStore.setState(deckImportStore.getInitialState(), true);
-  deckListStore.setState(deckListStore.getInitialState(), true);
-  deckViewStore.setState(deckViewStore.getInitialState(), true);
-  studySessionPageStore.setState(studySessionPageStore.getInitialState(), true);
-  deckFilterStore.setState(deckFilterStore.getInitialState(), true);
-  dismissToast();
-  clearStudySessions();
-
-  replaceAuthSession({
-    status: "authenticated",
-    uid: APP_STORY_UID,
-    isAnonymous: true,
-    displayName: null,
-  });
-
-  const decks = (parameters.decks ?? []).map(cloneDeck);
-  const cards = (parameters.cards ?? []).map(cloneCard);
-  replacePreferences({
-    ...parameters.preferences,
-    study: {
-      ...(parameters.preferences?.study ?? {}),
-      ...(parameters.autoPlay !== undefined ? { defaultAutoPlay: parameters.autoPlay } : {}),
-    },
-  });
-  Object.entries(parameters.sessionsByDeckId ?? {}).forEach(([deckId, session]) => {
-    if (session == null) return;
-    restoreStudySession({
-      sessionId: session.sessionId,
-      deckId,
-      cardOrderIds: [...session.cardOrderIds],
-      currentIndex: session.currentIndex,
-      lastStudiedAt: session.lastStudiedAt,
-      remote: { uid: APP_STORY_UID, startedAt: session.startedAt },
-    });
-  });
-  replaceRemoteDecks(decks);
-  replaceRemoteCards(cards);
+  prepareApp(parameters);
+  if (parameters.history) studySessionStore.setState({ history: structuredClone(parameters.history) });
   preparedRuns.add(abortSignal);
   return () => {
     preparedRuns.delete(abortSignal);

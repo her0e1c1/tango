@@ -91,3 +91,13 @@ export function resetIO() {
   Object.assign(io, defaults);
   events.length = 0;
 }
+
+export const subscriptions = new Set<() => void>();
+
+export const holdSubscription: typeof import("../../../src/entities/card").subscribeCards = (_uid, _error, ready) => {
+  if (!ready) return () => undefined;
+  subscriptions.add(ready);
+  return () => {
+    subscriptions.delete(ready);
+  };
+};
