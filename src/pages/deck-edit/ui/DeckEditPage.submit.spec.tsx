@@ -17,7 +17,6 @@ import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 
 const mocks = vi.hoisted(() => ({
   beforeDeckWrite: undefined as (() => Promise<void>) | undefined,
-  editCalls: 0,
   editInputs: [] as unknown[],
   preferences: null as unknown as Preferences,
 }));
@@ -32,7 +31,6 @@ vi.mock("@/entities/deck", async (importOriginal) => {
   return {
     ...actual,
     editDeck: async (_uid: string, input: unknown) => {
-      mocks.editCalls += 1;
       mocks.editInputs.push(input);
       await mocks.beforeDeckWrite?.();
     },
@@ -58,7 +56,6 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     // Given: Establish the shared setup used by the following cases.
     dismissToast();
     mocks.beforeDeckWrite = undefined;
-    mocks.editCalls = 0;
     mocks.editInputs = [];
     mocks.preferences = createPreferences({ appearance: { darkMode: false } });
     await createDeck("user-id", createLocalDeck({ id: deckId, name: "Deck name" }));
@@ -85,7 +82,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     fireEvent.submit(submitButton);
 
     // Then: Verify the expected result in the assertions below.
-    await waitFor(() => expect(mocks.editCalls).toBe(1));
+    await waitFor(() => expect(mocks.editInputs).toHaveLength(1));
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => finishSave());
@@ -202,7 +199,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
       fireEvent.submit(saving);
       await actAsync(async () => undefined);
       // Then: Verify the expected result in the assertions below.
-      expect(mocks.editCalls).toBe(2);
+      expect(mocks.editInputs).toHaveLength(2);
 
       // When: Exercise `actAsync` with the prepared inputs.
       await actAsync(async () => finishNewSave());
@@ -224,13 +221,13 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     await actAsync(async () => undefined);
 
     // Then: Verify the expected result in the assertions below.
-    expect(mocks.editCalls).toBe(0);
+    expect(mocks.editInputs).toHaveLength(0);
     expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
-    expect(mocks.editCalls).toBe(1);
+    expect(mocks.editInputs).toHaveLength(1);
   });
 
   it("publishes success after Page unmount without navigating the old visit", async () => {

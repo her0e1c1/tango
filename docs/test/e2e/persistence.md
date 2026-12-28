@@ -236,7 +236,7 @@ When:
 
 Then:
 
-- Both clients show the new name with the other client's display format
+- Both clients list the new name and the other client keeps its display format
 
 <a id="persistence-04"></a>
 

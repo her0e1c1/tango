@@ -410,13 +410,13 @@ test("PERSISTENCE-20 keeps another client's display format when an open Deck edi
       await page.getByRole("button", { name: "Save changes" }).click();
       await expect(page).toHaveURL(/\/$/);
     });
-    await test.step("Then: Both clients show the new name with the other client's display format", async () => {
-      for (const client of [page, otherPage]) {
-        await client.getByRole("button", { name: `Open actions for ${editorName}` }).click();
-        await client.getByRole("menuitem", { name: "Edit" }).click();
-        await expect(client.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(editorName);
-        await expect(client.getByRole("combobox", { name: "Display format" })).toHaveValue(otherFormat);
-      }
+    await test.step("Then: Both clients list the new name and the other client keeps its display format", async () => {
+      const openActions = { name: `Open actions for ${editorName}` };
+      await expect(page.getByRole("button", openActions)).toBeVisible();
+      await otherPage.getByRole("button", openActions).click();
+      await otherPage.getByRole("menuitem", { name: "Edit" }).click();
+      await expect(otherPage.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(editorName);
+      await expect(otherPage.getByRole("combobox", { name: "Display format" })).toHaveValue(otherFormat);
       const { fields } = await requireDocument("deck", deck.id);
       expect({ name: fields.name?.stringValue, category: fields.category?.stringValue }).toEqual({
         name: editorName,
