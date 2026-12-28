@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { doc, getFirestore, Timestamp } from "firebase/firestore";
-import { waitForLocalWrite } from "@/shared/api";
+import { waitForWrite } from "@/shared/api";
+import { auth } from "../firebase";
 import { AppErrorBoundary } from "@/app/error-boundary";
 import { getI18n } from "react-i18next";
 import { replaceAuthSession } from "@/entities/auth";
@@ -168,6 +169,7 @@ function configureResponses(variant: string) {
     io.writeStudySessionPosition = () => Promise.reject(new Error("Position rejected"));
   }
   if (variant === "anonymous") {
+    Object.assign(auth, { currentUser: { uid, isAnonymous: true } });
     const { promise, reject } = Promise.withResolvers<void>();
     oldDiagnostic = reject;
     // The external save has been accepted locally, while its server diagnostic is still pending.
@@ -176,7 +178,7 @@ function configureResponses(variant: string) {
     io.writeStudyAnswer = () => {
       if (!recorded) {
         recorded = true;
-        return waitForLocalWrite(promise, doc(diagnosticDb, "card", "diagnostic"));
+        return waitForWrite(promise, doc(diagnosticDb, "card", "diagnostic"));
       }
       return hold(() => Promise.resolve());
     };

@@ -30,7 +30,6 @@ export const fsrsStateSchema = z
 const authenticatedUidSchema = z.string().min(1, "A confirmed user is required for remote Card writes");
 export const cardIdSchema = z.string().min(1, "Card id is required");
 const cardDeckIdSchema = z.string().min(1, "Card deck is required");
-const cardUidSchema = z.string().min(1, "Card owner is required");
 
 const cardFrontTextSchema = z.string().refine(isNonBlank, { error: "Front text is required." });
 const cardBackTextSchema = z.string().refine(isNonBlank, { error: "Back text is required." });
@@ -57,66 +56,22 @@ export const cardContentInputSchema = cardContentSchema.omit({ uniqueKey: true }
   }),
 });
 
-const cardCreateFieldsSchema = cardContentSchema.extend({
-  /** Stable identity of the Card document. */
-  id: cardIdSchema,
-  /** Non-empty identity of the containing Deck. */
-  deckId: cardDeckIdSchema,
-  /** Deletion time in Unix milliseconds; omitted or undefined defaults to null (active). */
-  deletedAt: z.number().nullable().default(null),
+// The owner comes from the authenticated session and is never selectable through the Card payload.
+export const createCardSchema = z.object({
+  uid: authenticatedUidSchema,
+  card: cardContentSchema.extend({
+    /** Stable identity of the Card document. */
+    id: cardIdSchema,
+    /** Non-empty identity of the containing Deck. */
+    deckId: cardDeckIdSchema,
+    /** Deletion time in Unix milliseconds; omitted or undefined defaults to null (active). */
+    deletedAt: z.number().nullable().default(null),
+  }),
 });
 
-const cardCreateSchema = cardCreateFieldsSchema.extend({
-  /** Non-empty Firebase UID of the Card owner. */
-  uid: cardUidSchema,
-});
-
-const cardContentEditSchema = cardContentSchema.partial().extend({
+export const editCardSchema = cardContentSchema.partial().extend({
   /** Stable identity of the Card to update. */
   id: cardIdSchema,
-});
-const cardEditSchema = cardContentEditSchema.extend({
   /** Review schedule update; omitted preserves the schedule and null resets it. */
   fsrs: fsrsStateSchema.nullable().optional(),
-  /** Non-empty Firebase UID of the Card owner. */
-  uid: cardUidSchema,
 });
-const cardIdentitySchema = z.object({
-  /** Stable identity of the Card to delete. */
-  id: cardIdSchema,
-  /** Non-empty Firebase UID of the Card owner. */
-  uid: cardUidSchema,
-});
-
-// Ownership is established by the authenticated session and must never be selectable by a remote mutation payload.
-const validateCardOwner = (input: { uid: string; card: { uid: string } }, context: z.RefinementCtx): void => {
-  if (input.card.uid !== input.uid) {
-    context.addIssue({
-      code: "custom",
-      message: "Card owner does not match the authenticated user",
-      path: ["card", "uid"],
-    });
-  }
-};
-
-export const createCardSchema = z
-  .object({ uid: authenticatedUidSchema, card: cardCreateSchema })
-  .superRefine(validateCardOwner);
-
-export const editCardSchema = z
-  .object({
-    /** Confirmed Firebase UID, which must match the payload owner. */
-    uid: authenticatedUidSchema,
-    /** Validated identity, ownership, and partial content update. */
-    card: cardEditSchema,
-  })
-  .superRefine(validateCardOwner);
-
-export const deleteCardSchema = z
-  .object({
-    /** Confirmed Firebase UID, which must match the payload owner. */
-    uid: authenticatedUidSchema,
-    /** Identity and ownership of the Card to delete. */
-    card: cardIdentitySchema,
-  })
-  .superRefine(validateCardOwner);

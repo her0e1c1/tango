@@ -1,5 +1,3 @@
-export { firestoreTimestampSchema, parseFirestoreDocument } from "./firestoreDocument";
+export { firestoreTimestampSchema, parseFirestoreDocument, timestampToMillis } from "./firestoreDocument";
 export { firestoreMetadataSchema } from "./firestoreMetadata";
-export { waitForLocalWrite } from "./waitForLocalWrite";
-
-export { isBackgroundWriteError } from "./backgroundWriteError";
+export { waitForWrite } from "./waitForWrite";

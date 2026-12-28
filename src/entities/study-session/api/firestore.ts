@@ -9,8 +9,9 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
-import { waitForLocalWrite } from "@/shared/api";
-import { auth, db } from "@/shared/firebase";
+import { waitForWrite } from "@/shared/api";
+import { db } from "@/shared/firebase";
+import { toError } from "@/shared/lib/toError";
 import { applyStudySessionSnapshot } from "../model/store";
 import { getStudyHistory } from "../model/rules";
 import { studySessionSchema } from "../model/schema";
@@ -37,8 +38,7 @@ async function createStudySession(session: StudySession, previous: StudySession 
     batch.update(previousReference, { endReason: "abandoned", endedAt: now, updatedAt: serverTimestamp() });
   }
   const write = batch.commit();
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 async function updateStudySession(session: StudySession, endReason: StudySessionSnapshot["endReason"]): Promise<void> {
@@ -51,8 +51,7 @@ async function updateStudySession(session: StudySession, endReason: StudySession
     lastStudiedAt: Date.now(),
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
 
 export function subscribeStudySessions(uid: string, onError: (error: Error) => void, onReady?: () => void): () => void {
@@ -74,7 +73,7 @@ export function subscribeStudySessions(uid: string, onError: (error: Error) => v
         applyStudySessionSnapshot(uid, { values, fromCache: snapshot.metadata.fromCache });
         onReady?.();
       } catch (error) {
-        reportError(error instanceof Error ? error : new Error(String(error)));
+        reportError(toError(error));
       }
     },
     reportError
@@ -92,8 +91,7 @@ export async function writeStudySessionPosition(session: StudySession, targetInd
     lastStudiedAt: session.lastStudiedAt,
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
   return { session: { ...session, currentIndex }, endReason };
 }
 
@@ -181,6 +179,5 @@ export async function touchStudySession(deckId: string): Promise<void> {
     lastStudiedAt: Date.now(),
     updatedAt: serverTimestamp(),
   });
-  if (auth.currentUser?.isAnonymous) await waitForLocalWrite(write, reference);
-  else await write;
+  await waitForWrite(write, reference);
 }
