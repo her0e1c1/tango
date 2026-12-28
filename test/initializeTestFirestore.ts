@@ -8,6 +8,12 @@ initializeApp({
 });
 
 export const testDb = getFirestore();
-connectFirestoreEmulator(testDb, import.meta.env.VITE_DB_HOST, Number.parseInt(import.meta.env.VITE_DB_PORT, 10), {
+const host = import.meta.env.VITE_DB_HOST;
+const port = Number.parseInt(import.meta.env.VITE_DB_PORT, 10);
+connectFirestoreEmulator(testDb, host, port, {
   mockUserToken: { user_id: "uid", firebase: { sign_in_provider: "google.com", identities: {} } },
 });
+
+/** Bypasses the Rules, to seed documents saved before the current Rules existed. */
+export const adminDb = getFirestore(initializeApp({ projectId: "test" }, "admin"));
+connectFirestoreEmulator(adminDb, host, port, { mockUserToken: "owner" });

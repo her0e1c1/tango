@@ -12,6 +12,7 @@ Check read and write access to private sessions and restrictions on changing own
 | FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [Deny guest and foreign access to a session under a Deck with legacy isPublic](#firestore-rules-study-session-02) |
 | FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [Deny owner session transfer and physical deletion](#firestore-rules-study-session-03) |
 | FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [Requires server update times for studySession writes](#firestore-rules-study-session-04) |
+| FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [Deny malformed sessions and updates that change the studied Cards](#firestore-rules-study-session-05) |
 
 <a id="firestore-rules-study-session-01"></a>
 
@@ -165,3 +166,39 @@ When:
 Then:
 
 - The authorized write has a saved Timestamp.
+
+<a id="firestore-rules-study-session-05"></a>
+
+### FIRESTORE-RULES-STUDY-SESSION-05 Deny malformed sessions and updates that change the studied Cards
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- The owner has an active two-Card session.
+
+When:
+
+- Create a session missing its study fields, with an unknown field, or ended without endedAt.
+
+Then:
+
+- Rules reject each create.
+
+When:
+
+- Change the Deck, the Card order, the creation time, or move the index outside the order.
+
+Then:
+
+- Rules reject each update.
+
+When:
+
+- Advance to the second Card as the control.
+
+Then:
+
+- Rules permit the position update.

@@ -20,10 +20,10 @@ Check recorded answers, learning state and session progress, including partial w
 | FIRESTORE-STUDY-ANSWER-10 | batch | 異常系 | [Keeps the answer and position when the Card write is denied](#firestore-study-answer-10) |
 | FIRESTORE-STUDY-ANSWER-11 | read | 正常系 / 異常系 | [Query answers by session, Card, or Deck with required owner scoping](#firestore-study-answer-11) |
 | FIRESTORE-STUDY-ANSWER-12 | write | 異常系 | [Rejects an answer owned by another UID](#firestore-study-answer-12) |
-| FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [Leaves payload and references to the application](#firestore-study-answer-13) |
+| FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [Leaves answer references to the application](#firestore-study-answer-13) |
 | FIRESTORE-STUDY-ANSWER-14 | batch | 正常系 | [Allows standalone answers without transitions](#firestore-study-answer-14) |
 | FIRESTORE-STUDY-ANSWER-15 | batch | 正常系 | [Persist the calculated FSRS state for every supported recall grade](#firestore-study-answer-15) |
-| FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [Enforces session ownership and deletion restrictions across SDK progress writes](#firestore-study-answer-16) |
+| FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [Rejects session ownership changes and reopening an ended session](#firestore-study-answer-16) |
 | FIRESTORE-STUDY-ANSWER-17 | write | 異常系 | [Denies answer updates, overwrites and deletion](#firestore-study-answer-17) |
 | FIRESTORE-STUDY-ANSWER-18 | read | 異常系 | [Denies reading missing answer IDs](#firestore-study-answer-18) |
 | FIRESTORE-STUDY-ANSWER-19 | batch | 異常系 | [Deny private answer access by foreign, anonymous, and unauthenticated requesters](#firestore-study-answer-19) |
@@ -318,24 +318,26 @@ Then:
 
 <a id="firestore-study-answer-13"></a>
 
-### FIRESTORE-STUDY-ANSWER-13 Leaves payload and references to the application
+### FIRESTORE-STUDY-ANSWER-13 Leaves answer references to the application
 
 カテゴリ: `write`
 
 区分: 正常系
 
+関連仕様: [FIRESTORE-RULES-STUDY-ANSWER-06](./rules-study-answer.md#firestore-rules-study-answer-06)
+
 Given:
 
 - Reset authentication and data. Seed the owner's Deck, ten Cards and session, then subscribe to Cards.
-- An owner provides an answer with application-level payload or reference differences.
+- Prepare a valid answer that references a missing session and Card.
 
 When:
 
-- Write the document through the SDK.
+- Create it directly through the SDK.
 
 Then:
 
-- Authorization does not enforce application-specific sequencing or references.
+- Rules permit it and the saved values match the input.
 
 <a id="firestore-study-answer-14"></a>
 
@@ -381,7 +383,7 @@ Then:
 
 <a id="firestore-study-answer-16"></a>
 
-### FIRESTORE-STUDY-ANSWER-16 Enforces session ownership and deletion restrictions across SDK progress writes
+### FIRESTORE-STUDY-ANSWER-16 Rejects session ownership changes and reopening an ended session
 
 カテゴリ: `write`
 
@@ -402,19 +404,19 @@ Then:
 
 When:
 
-- Mark the owned session complete at index one through the SDK.
+- Mark the owned session complete at index one with its end time through the SDK.
 
 Then:
 
-- Rules allow the owner's write without enforcing the application's completion sequence.
+- Rules allow the owner's completion write.
 
 When:
 
-- Reset the owned session to index zero and an open end reason through the SDK.
+- Return the completed session to the first Card as an active run.
 
 Then:
 
-- Rules allow the owner's write without enforcing the application's lifecycle transitions.
+- Rules reject reopening it.
 
 When:
 

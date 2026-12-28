@@ -87,6 +87,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       cardOrderIds: ["first", "second"],
       currentIndex: 0,
       startedAt: Timestamp.fromMillis(1000),
+      lastStudiedAt: 1000,
       endedAt: null,
       endReason: null,
       createdAt: serverTimestamp(),
@@ -173,6 +174,34 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Then: Rules reject physical deletion even by the owner.
       await assertFails(deleteDoc(reference));
     });
+
+    // @case FIRESTORE-RULES-STUDY-SESSION-05 rules-study-session 5 write error
+    // @title Deny malformed sessions and updates that change the studied Cards
+    it("[FIRESTORE-RULES-STUDY-SESSION-05] rejects malformed sessions and updates that change the studied Cards", async () => {
+      // Given: The owner has an active two-Card session.
+      const db = ownerDb();
+      const reference = doc(db, "studySession", uuid());
+      await setDoc(reference, sessionData());
+      // When: Create a session missing its study fields, with an unknown field, or ended without endedAt.
+      // Then: Rules reject each create.
+      await assertFails(setDoc(doc(db, "studySession", uuid()), { uid: "uid" }));
+      await assertFails(setDoc(doc(db, "studySession", uuid()), { ...sessionData(), extra: true }));
+      await assertFails(setDoc(doc(db, "studySession", uuid()), { ...sessionData(), endReason: "completed" }));
+      // When: Change the Deck, the Card order, the creation time, or move the index outside the order.
+      // Then: Rules reject each update.
+      for (const fields of [
+        { deckId: "other-deck" },
+        { cardOrderIds: ["second", "first"] },
+        { createdAt: Timestamp.fromMillis(1) },
+        { currentIndex: -5 },
+        { currentIndex: 2 },
+        { currentIndex: 0.5 },
+      ])
+        await assertFails(updateDoc(reference, fields));
+      // When: Advance to the second Card as the control.
+      // Then: Rules permit the position update.
+      await assertSucceeds(updateDoc(reference, { currentIndex: 1 }));
+    });
   });
 
   describe("Legacy public content", () => {
@@ -258,8 +287,11 @@ describe("Firestore ownership and guest write restrictions", () => {
         deckId: "deck",
         cardOrderIds: ["first", "last"],
         currentIndex: 0,
+        startedAt: Timestamp.fromMillis(1000),
+        lastStudiedAt: 1000,
         endReason: null,
         endedAt: null,
+        createdAt: Timestamp.fromMillis(1000),
       });
     });
     // @case FIRESTORE-RULES-STUDY-ANSWER-01 rules-study-answer 1 batch normal
@@ -294,7 +326,10 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Then: Rules accept the standalone owner answer without enforcing Card order.
       await assertSucceeds(setDoc(doc(db, "studyAnswer", "standalone"), answer("last")));
       // Given: Mark the session completed before preparing another standalone answer.
-      await updateDoc(doc(db, "studySession", "session"), { endReason: "completed" });
+      await updateDoc(doc(db, "studySession", "session"), {
+        endReason: "completed",
+        endedAt: Timestamp.fromMillis(3000),
+      });
       // When: Create another final-Card answer under a different answer ID.
       // Then: Rules accept the additional owner answer after session completion.
       await assertSucceeds(setDoc(doc(db, "studyAnswer", "another-id"), answer("last")));
@@ -337,6 +372,26 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(batch.commit());
       }
     );
+    // @case FIRESTORE-RULES-STUDY-ANSWER-06 rules-study-answer 6 write error
+    // @title Deny malformed answer creation
+    it("[FIRESTORE-RULES-STUDY-ANSWER-06] rejects malformed answers", async () => {
+      // Given: The owner can create answers.
+      const db = ownerDb();
+      // When: Create an answer with missing or unknown fields, an unknown rating or type, a text time, or an empty Card ID.
+      // Then: Rules reject each create.
+      for (const data of [
+        { uid: "owner", extra: true },
+        { ...answer(), extra: true },
+        { ...answer(), answer: { type: "rating", rating: "perfect" } },
+        { ...answer(), answer: { type: "text", rating: "good" } },
+        { ...answer(), answeredAt: "2000" },
+        { ...answer(), cardId: "" },
+      ])
+        await assertFails(setDoc(doc(db, "studyAnswer", uuid()), data));
+      // When: Create a valid answer as the control.
+      // Then: Rules permit it.
+      await assertSucceeds(setDoc(doc(db, "studyAnswer", uuid()), answer()));
+    });
   });
 
   describe("authenticated context", () => {

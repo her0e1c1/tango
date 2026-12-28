@@ -80,15 +80,29 @@ async function relatedDocuments(deckId: string) {
     doc(testDb, "studySession", crypto.randomUUID()),
   ] as const;
   await setDoc(references[0], { ...card, deletedAt: null, updatedAt: serverTimestamp() });
+  const time = Timestamp.fromMillis(123);
   await setDoc(references[1], {
     uid,
+    sessionId: references[2].id,
     deckId,
     cardId: card.id,
-    rating: "good",
-    answeredAt: 123,
+    answer: { type: "rating", rating: "good" },
+    answeredAt: time,
+    createdAt: time,
     updatedAt: serverTimestamp(),
   });
-  await setDoc(references[2], { uid, deckId, cardOrderIds: [card.id], currentIndex: 0, updatedAt: serverTimestamp() });
+  await setDoc(references[2], {
+    uid,
+    deckId,
+    cardOrderIds: [card.id],
+    currentIndex: 0,
+    startedAt: time,
+    lastStudiedAt: 123,
+    endedAt: null,
+    endReason: null,
+    createdAt: time,
+    updatedAt: serverTimestamp(),
+  });
   const read = () => Promise.all(references.map(async (reference) => (await getDocFromServer(reference)).data()));
   return { read, before: await read() };
 }

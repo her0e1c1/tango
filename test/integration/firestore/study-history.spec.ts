@@ -19,7 +19,7 @@ import { afterAll, onTestFinished, describe, expect, it, vi } from "vitest";
 import { subscribeStudyHistory, subscribeStudySessions, type StudyHistoryRecord } from "@/entities/study-session";
 import { subscribeStudyAnswerHistory, writeStudyAnswer, type StudyAnswerHistory } from "@/entities/study-answer";
 import { auth } from "@/shared/firebase";
-import { testDb } from "@/test/initializeTestFirestore";
+import { adminDb, testDb } from "@/test/initializeTestFirestore";
 
 vi.mock("@/shared/firebase", async () => ({
   db: (await import("@/test/initializeTestFirestore")).testDb,
@@ -218,8 +218,9 @@ describe("Bounded answer history", () => {
     const millisecondId = `${prefix}-milliseconds`;
     const millisecondTime = Date.UTC(2040, 0, 1) + 500;
     const millisecondTimestamp = Timestamp.fromMillis(millisecondTime);
-    const batch = writeBatch(testDb);
-    batch.set(doc(testDb, "studyAnswer", millisecondId), {
+    // Seed without the Rules, which reject the invalid rating in row h.
+    const batch = writeBatch(adminDb);
+    batch.set(doc(adminDb, "studyAnswer", millisecondId), {
       uid: "uid",
       deckId,
       sessionId: "millisecond-session",
@@ -240,7 +241,7 @@ describe("Bounded answer history", () => {
       ["h", "invalid", from, deckId],
     ] as const) {
       const timestamp = Timestamp.fromMillis(time);
-      batch.set(doc(testDb, "studyAnswer", `${prefix}-${id}`), {
+      batch.set(doc(adminDb, "studyAnswer", `${prefix}-${id}`), {
         uid: "uid",
         deckId: deck,
         sessionId: "session",

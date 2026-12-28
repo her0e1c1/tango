@@ -396,12 +396,13 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
   });
 
   // @case FIRESTORE-STUDY-ANSWER-13 study-answer 13 write normal
-  it("[FIRESTORE-STUDY-ANSWER-13] leaves payload and references to the application", async () => {
-    // Given: An owner provides an answer with application-level payload or reference differences.
+  // @related [FIRESTORE-RULES-STUDY-ANSWER-06](./rules-study-answer.md#firestore-rules-study-answer-06)
+  it("[FIRESTORE-STUDY-ANSWER-13] leaves answer references to the application", async () => {
+    // Given: Prepare a valid answer that references a missing session and Card.
     const reference = doc(collection(connection.db, "studyAnswer"));
-    const data = { uid, sessionId: "missing", cardId: "missing", answer: { type: "text", text: "custom" } };
-    // When: Write the document through the SDK.
-    // Then: Authorization does not enforce application-specific sequencing or references.
+    const data = { ...answerData(), sessionId: "missing", cardId: "missing" };
+    // When: Create it directly through the SDK.
+    // Then: Rules permit it and the saved values match the input.
     await assertSucceeds(setDoc(reference, data));
     expect((await getDoc(reference)).data()).toEqual({ ...data, updatedAt: expect.any(Timestamp) });
   });
@@ -434,18 +435,18 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
   );
 
   // @case FIRESTORE-STUDY-ANSWER-16 study-answer 16 write both
-  it("[FIRESTORE-STUDY-ANSWER-16] enforces session ownership and deletion restrictions across SDK progress writes", async () => {
+  it("[FIRESTORE-STUDY-ANSWER-16] rejects session ownership changes and reopening an ended session", async () => {
     // Given: A linked owner has an existing session from the shared setup.
     const reference = doc(connection.db, "studySession", sessionId);
     // When: Attempt to transfer its ownership to another UID.
     // Then: Rules reject the ownership change.
     await assertFails(updateDoc(reference, { uid: "other" }));
-    // When: Mark the owned session complete at index one through the SDK.
-    // Then: Rules allow the owner's write without enforcing the application's completion sequence.
-    await assertSucceeds(updateDoc(reference, { currentIndex: 1, endReason: "completed" }));
-    // When: Reset the owned session to index zero and an open end reason through the SDK.
-    // Then: Rules allow the owner's write without enforcing the application's lifecycle transitions.
-    await assertSucceeds(updateDoc(reference, { currentIndex: 0, endReason: null }));
+    // When: Mark the owned session complete at index one with its end time through the SDK.
+    // Then: Rules allow the owner's completion write.
+    await assertSucceeds(updateDoc(reference, { currentIndex: 1, endReason: "completed", endedAt: serverTimestamp() }));
+    // When: Return the completed session to the first Card as an active run.
+    // Then: Rules reject reopening it.
+    await assertFails(updateDoc(reference, { currentIndex: 0, endReason: null, endedAt: null }));
     const otherDb = environment.authenticatedContext("other", linkedToken).firestore();
     // When: A different linked account attempts to change the session position.
     // Then: Rules reject the foreign account's update.
@@ -523,7 +524,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     );
     // When: Edit the Card content, reset the session position, and skip the same Card.
     await editCard(uid, { id: "card-0", frontText: "Edited" });
-    await setDoc(doc(connection.db, "studySession", sessionId), sessionData());
+    await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ rating: undefined }));
     // Then: The saved learning state is unchanged and no second answer is recorded.
     expect((await getDoc(stateReference())).data()?.fsrs).toEqual(data?.fsrs);
@@ -532,7 +533,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     // Then: Reject the malformed state instead of restoring it.
     expect(() => parseCardDocument(stateReference().id, { ...data, fsrs: {} })).toThrow();
     // When: Reset the session and save another rating at time 602000.
-    await setDoc(doc(connection.db, "studySession", sessionId), sessionData());
+    await updateDoc(doc(connection.db, "studySession", sessionId), { currentIndex: 0 });
     await saveStudyOperation(operation({ answeredAt: 602_000 }));
     // Then: The second rating increments reviews to two while preserving creation time and updating its modification timestamp.
     expect((await getDoc(stateReference())).data()).toMatchObject({

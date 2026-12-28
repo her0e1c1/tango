@@ -13,6 +13,7 @@ Check authorization and immutability of private answer history. [AGENTS](./AGENT
 | FIRESTORE-RULES-STUDY-ANSWER-03 | write | 異常系 | [Deny saved answer updates and physical deletion](#firestore-rules-study-answer-03) |
 | FIRESTORE-RULES-STUDY-ANSWER-04 | batch | 異常系 | [Deny foreign and anonymous answer reads and batches](#firestore-rules-study-answer-04) |
 | FIRESTORE-RULES-STUDY-ANSWER-05 | write | 異常系 | [Requires server update times for studyAnswer writes](#firestore-rules-study-answer-05) |
+| FIRESTORE-RULES-STUDY-ANSWER-06 | write | 異常系 | [Deny malformed answer creation](#firestore-rules-study-answer-06) |
 
 <a id="firestore-rules-study-answer-01"></a>
 
@@ -159,3 +160,32 @@ When:
 Then:
 
 - The authorized write has a saved Timestamp.
+
+<a id="firestore-rules-study-answer-06"></a>
+
+### FIRESTORE-RULES-STUDY-ANSWER-06 Deny malformed answer creation
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
+- The owner can create answers.
+
+When:
+
+- Create an answer with missing or unknown fields, an unknown rating or type, a text time, or an empty Card ID.
+
+Then:
+
+- Rules reject each create.
+
+When:
+
+- Create a valid answer as the control.
+
+Then:
+
+- Rules permit it.
