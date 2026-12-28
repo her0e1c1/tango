@@ -10,7 +10,7 @@ Check initial and changed Card and Deck results, including validation, recovery,
 | --- | --- | --- | --- |
 | FIRESTORE-SNAPSHOT-01 | read | 正常系 | [Replaces stale state with an empty initial result](#firestore-snapshot-01) |
 | FIRESTORE-SNAPSHOT-02 | read | 正常系 | [Initially exposes only active documents](#firestore-snapshot-02) |
-| FIRESTORE-SNAPSHOT-03 | read | 正常系 | [Excludes publicly readable documents owned by someone else](#firestore-snapshot-03) |
+| FIRESTORE-SNAPSHOT-03 | read | 正常系 | [Excludes documents that keep legacy isPublic and are owned by someone else](#firestore-snapshot-03) |
 | FIRESTORE-SNAPSHOT-04 | batch | 正常系 | [Removes a deleted document without affecting other items](#firestore-snapshot-04) |
 | FIRESTORE-SNAPSHOT-05 | batch | 正常系 | [Receives remote creation and editing through one subscription](#firestore-snapshot-05) |
 | FIRESTORE-SNAPSHOT-06 | read | 異常系 | [Preserves the complete previous result after an invalid batch](#firestore-snapshot-06) |
@@ -69,7 +69,7 @@ Then:
 <a id="owner-isolation"></a>
 <a id="firestore-snapshot-03"></a>
 
-### FIRESTORE-SNAPSHOT-03 Excludes publicly readable documents owned by someone else
+### FIRESTORE-SNAPSHOT-03 Excludes documents that keep legacy isPublic and are owned by someone else
 
 カテゴリ: `read`
 
@@ -78,7 +78,7 @@ Then:
 Given:
 
 - Start each case with independent clients, a new owner, clean stores, and a valid parent Deck.
-- A belongs to this owner and publicly readable B belongs to another owner.
+- A belongs to this owner. B belongs to another owner whose Deck keeps legacy isPublic: true.
 
 When:
 
@@ -86,7 +86,7 @@ When:
 
 Then:
 
-- Public read permission does not add another owner's B to the owner-scoped result.
+- Legacy isPublic does not add another owner's B to the owner-scoped result.
 
 <a id="physical-deletion"></a>
 <a id="firestore-snapshot-04"></a>

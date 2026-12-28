@@ -485,7 +485,7 @@ describe("Firestore synchronization contracts", () => {
     }
   }
 
-  // @document integration/firestore/rules-deck Rules Deck Firestore Integration | Check deck ownership, visibility, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @document integration/firestore/rules-deck Rules Deck Firestore Integration | Check deck ownership, authorized queries, server timestamps and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
   // @case FIRESTORE-RULES-DECK-27 rules-deck 27 write error
   it("[FIRESTORE-RULES-DECK-27] requires server update times for deck writes", async () => {
     // Given: An owner write requires a trusted update time.
@@ -495,7 +495,7 @@ describe("Firestore synchronization contracts", () => {
     expect((await getDoc(doc(remote, "deck", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
   });
 
-  // @document integration/firestore/rules-card Rules Card Firestore Integration | Check card ownership, public visibility, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
+  // @document integration/firestore/rules-card Rules Card Firestore Integration | Check card ownership, valid study states, immutable fields and deletion restrictions. [AGENTS](./AGENTS.md#security-rules-common-prerequisites)
   // @case FIRESTORE-RULES-CARD-27 rules-card 27 write error
   it("[FIRESTORE-RULES-CARD-27] requires server update times for card writes", async () => {
     // Given: An owner write requires a trusted update time.
@@ -523,5 +523,25 @@ describe("Firestore synchronization contracts", () => {
     await expectServerUpdateTime("studyAnswer");
     // Then: The authorized write has a saved Timestamp.
     expect((await getDoc(doc(remote, "studyAnswer", "new"))).data()?.updatedAt).toBeInstanceOf(Timestamp);
+  });
+
+  // @case FIRESTORE-DECK-07 deck 7 write normal
+  it("[FIRESTORE-DECK-07] reads and edits a legacy Deck without exposing or changing isPublic", async () => {
+    // Given: A Deck saved before visibility was removed still stores isPublic: true.
+    await seed("deck", "deck", { ...deckData("deck"), isPublic: true });
+    // When: Subscribe to the owner's Decks.
+    await startContent();
+    await vi.waitFor(() => expect(getDecks().map(({ id }) => id)).toEqual(["deck"]));
+    // Then: The application Deck carries no visibility field.
+    expect(getDecks()[0]).not.toHaveProperty("isPublic");
+    // When: The owner renames the Deck through the Entity operation.
+    await editDeck(uid, { id: "deck", name: "renamed" });
+    // Then: Rules accept the edit and the untouched legacy field stays on the server.
+    await vi.waitFor(async () =>
+      expect((await getDoc(doc(remote, "deck", "deck"))).data()).toMatchObject({ name: "renamed", isPublic: true })
+    );
+    await vi.waitFor(() => expect(getDecks()[0]).toMatchObject({ id: "deck", name: "renamed" }));
+    expect(getDecks()[0]).not.toHaveProperty("isPublic");
+    expect(errors).toEqual([]);
   });
 });

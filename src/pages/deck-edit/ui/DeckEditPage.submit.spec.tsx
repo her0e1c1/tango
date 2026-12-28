@@ -13,10 +13,11 @@ import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
 import { actAsync } from "@/test/act";
 import { createLocalDeck, createPreferences } from "@/test/factories";
+import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 
 const mocks = vi.hoisted(() => ({
   beforeDeckWrite: undefined as (() => Promise<void>) | undefined,
-  editCalls: 0,
+  editInputs: [] as unknown[],
   preferences: null as unknown as Preferences,
 }));
 
@@ -29,8 +30,8 @@ vi.mock("@/entities/deck", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/entities/deck")>();
   return {
     ...actual,
-    editDeck: async () => {
-      mocks.editCalls += 1;
+    editDeck: async (_uid: string, input: unknown) => {
+      mocks.editInputs.push(input);
       await mocks.beforeDeckWrite?.();
     },
   };
@@ -55,7 +56,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     // Given: Establish the shared setup used by the following cases.
     dismissToast();
     mocks.beforeDeckWrite = undefined;
-    mocks.editCalls = 0;
+    mocks.editInputs = [];
     mocks.preferences = createPreferences({ appearance: { darkMode: false } });
     await createDeck("user-id", createLocalDeck({ id: deckId, name: "Deck name" }));
   });
@@ -81,7 +82,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     fireEvent.submit(submitButton);
 
     // Then: Verify the expected result in the assertions below.
-    await waitFor(() => expect(mocks.editCalls).toBe(1));
+    await waitFor(() => expect(mocks.editInputs).toHaveLength(1));
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => finishSave());
@@ -113,6 +114,46 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
     expect(screen.getByText("Updated deck “Corrected deck”.")).toBeVisible();
   });
+
+  it.each([
+    {
+      field: "name",
+      edit: () => userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), " renamed"),
+      written: { name: "Deck name renamed" },
+      confirmedName: "Deck name renamed",
+    },
+    {
+      field: "display format",
+      edit: () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Display format" }), "math"),
+      written: { category: "math" },
+      confirmedName: "Name saved by another client",
+    },
+  ])(
+    "PERSISTENCE-20 writes only the edited $field and names the Deck by its current name",
+    async ({ edit, written, confirmedName }) => {
+      // Given: Another client saved a newer name and display format after this editor opened.
+      render(
+        <>
+          <RouterProvider router={createDeckEditRouter(deckId)} />
+          <ToastViewport />
+        </>
+      );
+      await actAsync(async () =>
+        replaceRemoteDecks([
+          createLocalDeck({ id: deckId, name: "Name saved by another client", category: "typescript" }),
+        ])
+      );
+
+      // When: Change one field and save.
+      await edit();
+      await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+      // Then: The Deck write contains only that field, and the success toast does not show an outdated name.
+      expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+      expect(mocks.editInputs).toEqual([{ id: deckId, ...written }]);
+      expect(screen.getByText(`Updated deck “${confirmedName}”.`)).toBeVisible();
+    }
+  );
 
   it.each(["deck-edit-submit-deck", "another-deck"])(
     "keeps the new editor submission pending when an earlier visit finishes (%s)",
@@ -158,7 +199,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
       fireEvent.submit(saving);
       await actAsync(async () => undefined);
       // Then: Verify the expected result in the assertions below.
-      expect(mocks.editCalls).toBe(2);
+      expect(mocks.editInputs).toHaveLength(2);
 
       // When: Exercise `actAsync` with the prepared inputs.
       await actAsync(async () => finishNewSave());
@@ -180,13 +221,13 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     await actAsync(async () => undefined);
 
     // Then: Verify the expected result in the assertions below.
-    expect(mocks.editCalls).toBe(0);
+    expect(mocks.editInputs).toHaveLength(0);
     expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
-    expect(mocks.editCalls).toBe(1);
+    expect(mocks.editInputs).toHaveLength(1);
   });
 
   it("publishes success after Page unmount without navigating the old visit", async () => {

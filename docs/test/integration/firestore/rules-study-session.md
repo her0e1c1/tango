@@ -9,7 +9,7 @@ Check read and write access to private sessions and restrictions on changing own
 | ID | カテゴリ | 区分 | テストケース |
 | --- | --- | --- | --- |
 | FIRESTORE-RULES-STUDY-SESSION-01 | batch | 正常系 | [Allow owner session creation, reads, progress, and completion](#firestore-rules-study-session-01) |
-| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [Deny guest and foreign access to a session under a public Deck](#firestore-rules-study-session-02) |
+| FIRESTORE-RULES-STUDY-SESSION-02 | batch | 異常系 | [Deny guest and foreign access to a session under a Deck with legacy isPublic](#firestore-rules-study-session-02) |
 | FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [Deny owner session transfer and physical deletion](#firestore-rules-study-session-03) |
 | FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [Requires server update times for studySession writes](#firestore-rules-study-session-04) |
 | FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [Deny malformed sessions and updates that change the studied Cards](#firestore-rules-study-session-05) |
@@ -68,7 +68,7 @@ Then:
 
 <a id="firestore-rules-study-session-02"></a>
 
-### FIRESTORE-RULES-STUDY-SESSION-02 Deny guest and foreign access to a session under a public Deck
+### FIRESTORE-RULES-STUDY-SESSION-02 Deny guest and foreign access to a session under a Deck with legacy isPublic
 
 カテゴリ: `batch`
 
@@ -76,7 +76,7 @@ Then:
 
 Given:
 
-- An owner uid session refers to a public Deck. Rows use another account, an anonymous account with uid, or an unauthenticated visitor.
+- An owner uid session refers to a Deck that keeps legacy isPublic: true. Rows use another account, an anonymous account with uid, or an unauthenticated visitor.
 
 When:
 

@@ -14,6 +14,7 @@ Check deck creation, partial updates and parent-only deletion while preserving c
 | FIRESTORE-DECK-04 | batch | 正常系 | [Tombstones the parent without rewriting child documents](#firestore-deck-04) |
 | FIRESTORE-DECK-05 | batch | 正常系 | [Tombstones an empty Deck](#firestore-deck-05) |
 | FIRESTORE-DECK-06 | write | 異常系 | [Leaves the parent and children unchanged when deleting the parent is forbidden](#firestore-deck-06) |
+| FIRESTORE-DECK-07 | write | 正常系 | [Reads and edits a legacy Deck without exposing or changing isPublic](#firestore-deck-07) |
 
 <a id="firestore-deck-01"></a>
 
@@ -33,7 +34,7 @@ When:
 
 Then:
 
-- The deck exists with valid timestamps and without obsolete fields.
+- The deck exists with valid timestamps, isPublic: false for earlier app versions, and without obsolete fields.
 
 <a id="firestore-deck-02"></a>
 
@@ -144,3 +145,32 @@ When:
 Then:
 
 - Rules reject the operation and every original parent and child value remains unchanged.
+
+<a id="firestore-deck-07"></a>
+
+### FIRESTORE-DECK-07 Reads and edits a legacy Deck without exposing or changing isPublic
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Two independent clients have access to the same account.
+- A Deck saved before visibility was removed still stores isPublic: true.
+
+When:
+
+- Subscribe to the owner's Decks.
+
+Then:
+
+- The application Deck carries no visibility field.
+
+When:
+
+- The owner renames the Deck through the Entity operation.
+
+Then:
+
+- Rules accept the edit and the untouched legacy field stays on the server.

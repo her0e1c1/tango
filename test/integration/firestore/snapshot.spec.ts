@@ -174,12 +174,12 @@ describe("Firestore snapshot contracts", () => {
   });
 
   // @case FIRESTORE-SNAPSHOT-03 snapshot 3 read normal
-  // @title excludes publicly readable documents owned by someone else
+  // @title excludes documents that keep legacy isPublic and are owned by someone else
   // @anchor owner-isolation
   it.each(kinds)(
-    "FIRESTORE-SNAPSHOT-03 excludes publicly readable %s documents owned by someone else",
+    "FIRESTORE-SNAPSHOT-03 excludes %s documents that keep legacy isPublic and are owned by someone else",
     async (kind) => {
-      // Given: A belongs to this owner and publicly readable B belongs to another owner.
+      // Given: A belongs to this owner. B belongs to another owner whose Deck keeps legacy isPublic: true.
       await prepare(kind);
       await seed("deck", "other-parent", { ...data("deck", "other-parent", "Other", "other"), isPublic: true });
       await seed(kind, "a", data(kind, "a", "A"));
@@ -187,7 +187,7 @@ describe("Firestore snapshot contracts", () => {
       // When: Subscribe to this owner's data using their real non-anonymous authentication.
       const observer = start(kind);
       await ready(observer);
-      // Then: Public read permission does not add another owner's B to the owner-scoped result.
+      // Then: Legacy isPublic does not add another owner's B to the owner-scoped result.
       const expected = [{ id: "a", display: "A" }];
       await received(kind, expected);
       expect(observer.error).not.toHaveBeenCalled();
