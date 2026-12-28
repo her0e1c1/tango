@@ -513,6 +513,8 @@
       "title": "Study complete",
       "summary_one": "Session: {{count}} card",
       "summary_other": "Session: {{count}} cards",
+      "ratings": "Cards per rating",
+      "ratingUnknown": "Unknown",
       "back": "Back to deck list",
       "remaining": "Still to study: {{due}} due · {{new}} new",
       "nothingLeft": "No cards left to study right now.",
