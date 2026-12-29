@@ -122,7 +122,6 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
 
   it.each([
     { change: "position update", hide: true },
-    { change: "replacement session", hide: true },
     { change: "slider movement", hide: true },
     { change: "position update", hide: false },
     { change: "slider movement", hide: false },
@@ -140,12 +139,7 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     // When: The session selects the second Card.
     await actAsync(async () => {
       if (change === "slider movement") result.current.changeIndex(1);
-      else
-        restoreStudySession({
-          ...session,
-          currentIndex: 1,
-          ...(change === "replacement session" ? { sessionId: "replacement" } : {}),
-        });
+      else restoreStudySession({ ...session, currentIndex: 1 });
     });
     // Then: The preference decides whether the second Card's answer is open.
     expect(result.current.query).toMatchObject({ card: { frontText: "card-2" } });

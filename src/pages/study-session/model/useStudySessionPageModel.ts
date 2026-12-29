@@ -42,7 +42,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
   useEffect(() => maintainStudySession(deckId), [deckId, query.sessionState.status]);
   // Any session update can change the Card, such as one from another device or a local move whose save is still pending.
   // The layout phase closes the previous Card's answer before the browser paints the next Card.
-  useLayoutEffect(() => hideBackText, [studyingCard?.id]);
+  useLayoutEffect(() => hideBackText(), [studyingCard?.id]);
   useAutoPlay(query.sessionState);
   const swipe = async (direction: SwipeDirection) => {
     if (await swipeCard(deckId, direction)) await navigate(routes.deckList.to(), { replace: true });
