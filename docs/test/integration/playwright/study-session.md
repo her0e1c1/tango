@@ -88,6 +88,8 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [Moves the position without rating a Card on repeated progress slider keys](#playwright-study-session-62) |
 | PLAYWRIGHT-STUDY-SESSION-63 | interaction | 正常系 | [Counts every rating of a resumed session without skipped cards](#playwright-study-session-63) |
 | PLAYWRIGHT-STUDY-SESSION-64 | interaction | 異常系 | [Keeps the next actions when the answers cannot be read](#playwright-study-session-64) |
+| PLAYWRIGHT-STUDY-SESSION-65 | interaction | 正常系 | [Hide the next answer when a session update changes the Card](#playwright-study-session-65) |
+| PLAYWRIGHT-STUDY-SESSION-66 | interaction | 正常系 | [Leaves the next answer to the learner while a rating saves](#playwright-study-session-66) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2535,3 +2537,61 @@ When:
 Then:
 
 - Study Start opens for the same deck
+
+<a id="playwright-study-session-65"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-65 Hide the next answer when a session update changes the Card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- shows the next front after a session position update
+- shows the next front after a session replacement update
+- the first Card's answer is open
+
+When:
+
+- a session update for the same Card arrives
+
+Then:
+
+- its answer stays open
+
+When:
+
+- a session update that selects the second Card arrives
+
+Then:
+
+- the second front appears without its answer
+
+<a id="playwright-study-session-66"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-66 Leaves the next answer to the learner while a rating saves
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first Card's answer is open and answer saves are held
+
+When:
+
+- rate the first Card
+
+Then:
+
+- the second front appears without its answer before the save settles
+
+When:
+
+- reveal the second answer and let the save succeed
+
+Then:
+
+- the second answer stays open with the controls ready
