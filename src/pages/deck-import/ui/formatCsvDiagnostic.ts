@@ -9,6 +9,8 @@ export function formatCsvDiagnostic(diagnostic: CsvDiagnostic, t: TFunction): st
       return t("deckImport.diagnostics.duplicate", { uniqueKey: diagnostic.uniqueKey });
     case "columns":
       return t("deckImport.diagnostics.columns", { count: diagnostic.count });
+    case "size":
+      return t("deckImport.diagnostics.size");
     case "empty":
       return t("deckImport.diagnostics.empty");
     case "parser":

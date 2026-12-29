@@ -635,6 +635,7 @@
     "diagnostics": {
       "duplicate": "uniqueKey \"{{uniqueKey}}\" is duplicated in this file.",
       "columns": "Expected 4 columns, found {{count}}.",
+      "size": "This row is too large to save as one card.",
       "empty": "The CSV file is empty.",
       "missingQuotes": "Quoted field unterminated",
       "invalidQuotes": "Trailing quote on quoted field is malformed",

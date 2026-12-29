@@ -11,6 +11,7 @@ export type CsvDiagnostic =
   | { kind: "card"; field: keyof CardRaw; reason: "required" | "invalid" }
   | { kind: "duplicate"; uniqueKey: string }
   | { kind: "columns"; count: number }
+  | { kind: "size" }
   | { kind: "parser"; type: string; code: string }
   | { kind: "empty" };
 
@@ -37,6 +38,20 @@ const fromRow = (row: string[]): CardRaw => ({
 
 const rowContext = (columns: string[]) => JSON.stringify(columns);
 
+// Firestore rejects a document over 1 MiB. Reserve room for the fields a Card write adds beyond its content.
+const maxCardContentBytes = 1_048_576 - 1_024;
+const encoder = new TextEncoder();
+// Firestore stores each string as its UTF-8 bytes plus one, and each field name the same way.
+const stringSize = (value: string) => encoder.encode(value).length + 1;
+const cardContentSize = (card: CardRaw) =>
+  Object.entries(card).reduce(
+    (size, [field, value]) =>
+      size +
+      stringSize(field) +
+      (Array.isArray(value) ? value.reduce((tagsSize, tag) => tagsSize + stringSize(tag), 0) : stringSize(value)),
+    0
+  );
+
 const validateCard = (columns: string[], rowNumber: number, uniqueKeys: Set<string>) => {
   const card = fromRow(columns);
   const context = rowContext(columns);
@@ -46,6 +61,7 @@ const validateCard = (columns: string[], rowNumber: number, uniqueKeys: Set<stri
     diagnostic: { kind: "card", ...error },
     context,
   }));
+  if (cardContentSize(card) > maxCardContentBytes) issues.push({ rowNumber, diagnostic: { kind: "size" }, context });
 
   const uniqueKeyIsValid = validationErrors.uniqueKey === undefined;
   if (uniqueKeyIsValid && uniqueKeys.has(card.uniqueKey)) {

@@ -433,6 +433,35 @@ test("PLAYWRIGHT-DECK-IMPORT-11 treats a whitespace-only file as a whole-file fa
   });
 });
 
+for (const { answer, size, valid } of [
+  { answer: "x".repeat(1_100_000), size: "1,100,000 ASCII bytes", valid: false },
+  { answer: "あ".repeat(400_000), size: "400,000 three-byte characters", valid: false },
+  { answer: "x".repeat(1_000_000), size: "1,000,000 ASCII bytes", valid: true },
+]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-27 deck-import 39 interaction error
+  // @title Reject a row that cannot fit in one Card document before saving
+  test(`PLAYWRIGHT-DECK-IMPORT-27 reviews an answer of ${size} by its encoded size`, async ({ page }) => {
+    await test.step("Given: a linked account on the import screen with no pending writes", async () => {
+      await launch(page, "import", { account: "linked" });
+    });
+    await test.step("When: a CSV whose only answer has the given encoded size is selected", async () => {
+      await page.getByLabel("Upload a csv file").setInputFiles(csv(`front,${answer},,big\n`));
+    });
+    await test.step("Then: a row over the Firestore document limit is diagnosed and cannot be confirmed", async () => {
+      if (valid) {
+        await expect(page.getByText("1 valid", { exact: true })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
+      } else {
+        await expect(page.getByText("1 invalid", { exact: true })).toBeVisible();
+        await expect(page.getByRole("alert")).toContainText("Row 1");
+        await expect(page.getByRole("alert")).toContainText("This row is too large to save as one card.");
+        await expect(page.getByRole("button", { name: "Add 0 cards", exact: true })).toBeDisabled();
+      }
+      expect((await inspect(page)).deckWrites).toEqual([]);
+    });
+  });
+}
+
 for (const example of [false, true]) {
   // @case PLAYWRIGHT-DECK-IMPORT-12 deck-import 24 interaction error
   // @title Retry the same preview after a failed save

@@ -46,6 +46,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-25 | render | 正常系 | [Distinguish the file input border from the background](#playwright-deck-import-25) |
 | PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [Make the selected filename readable and offer one replacement action](#playwright-deck-import-24) |
 | PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [Confirm import from anywhere in a long preview](#playwright-deck-import-26) |
+| PLAYWRIGHT-DECK-IMPORT-27 | interaction | 異常系 | [Reject a row that cannot fit in one Card document before saving](#playwright-deck-import-27) |
 
 <a id="playwright-import-01"></a>
 
@@ -1317,3 +1318,26 @@ When:
 Then:
 
 - the confirmation stays in place without covering the card
+
+<a id="playwright-deck-import-27"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-27 Reject a row that cannot fit in one Card document before saving
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- reviews an answer of 1,100,000 ASCII bytes by its encoded size
+- reviews an answer of 400,000 three-byte characters by its encoded size
+- reviews an answer of 1,000,000 ASCII bytes by its encoded size
+- a linked account on the import screen with no pending writes
+
+When:
+
+- a CSV whose only answer has the given encoded size is selected
+
+Then:
+
+- a row over the Firestore document limit is diagnosed and cannot be confirmed
