@@ -79,8 +79,8 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
 
   it.each([
     [{}, true, "exit"],
-    [{ exit: "exitView" }, true, "exitView"],
-    [{ exit: "exitView" }, false, "exitHidden"],
+    [{ exit: "returnToDeckList" }, true, "returnToDeckList"],
+    [{ exit: "returnToDeckList" }, false, "exitHidden"],
   ] as const)("describes Back for mappings %j with showBack=%s as %s", (mappings, showBack, action) => {
     // Given: A study or viewing screen shows or hides its Back button.
     const preferences = createPreferences({ controls: { showBack } });

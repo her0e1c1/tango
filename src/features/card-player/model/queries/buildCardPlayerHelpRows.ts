@@ -33,7 +33,7 @@ type StudyHelpActionId =
   | "skipControlsHidden"
   | "cardDetails"
   | "exit"
-  | "exitView"
+  | "returnToDeckList"
   | "exitHidden";
 
 interface StudyHelpRow {
@@ -45,7 +45,7 @@ const directionOrder: readonly SwipeDirection[] = ["cardSwipeUp", "cardSwipeDown
 
 export const buildCardPlayerHelpRows = (
   preferences: Preferences,
-  mappings: Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & { exit?: "exitView" } = {},
+  mappings: Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & { exit?: "returnToDeckList" } = {},
   includeSkipControl = true
 ): readonly StudyHelpRow[] => {
   const viewMode = preferences.controls.viewMode;
