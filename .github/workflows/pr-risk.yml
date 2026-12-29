@@ -1,0 +1,29 @@
+name: Pull request risk
+
+# Auto-merge assigns risk only after Test and Require evidence pass.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: pr-risk-${{ github.event.pull_request.number }}
+
+jobs:
+  risk:
+    name: Require risk label
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Re-runs keep the original event, so read the current labels.
+          labeled=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq 'any(.labels[].name; IN("risk:low", "risk:mid", "risk:high", "risk:critical"))')
+          if [ "$labeled" != true ]; then
+            echo "::error::This PR needs a risk label from AUTO_MERGE.md (risk:low, risk:mid, risk:high, or risk:critical)."
+            exit 1
+          fi
