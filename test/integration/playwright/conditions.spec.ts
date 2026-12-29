@@ -728,6 +728,65 @@ test.describe("study-controls conditions", () => {
       });
     });
 
+    // @case PLAYWRIGHT-STUDY-SESSION-65 study-session 81 interaction normal
+    test("PLAYWRIGHT-STUDY-SESSION-65 cancels a touch swipe that returns to its start", async ({ page }) => {
+      const fixture = createFixture("study-session-start", false);
+      const deck = fixture.deck();
+      const card = fixture.card("card-1");
+      const sessionId = fixture.session().sessionId;
+      const front = page.locator("#frontText");
+      const answer = page.getByRole("region", { name: "Study answer" });
+      const swipeRightAndReturn = async (releaseX: number) => {
+        const area = await visibleCardArea(page, front);
+        const start = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+        const session = await page.context().newCDPSession(page);
+        await session.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+        await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ id: 0, ...start }] });
+        for (const dx of [60, 120, 60, releaseX]) {
+          await session.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ id: 0, x: start.x + dx, y: start.y }],
+          });
+        }
+        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await session.detach();
+      };
+
+      const before =
+        await test.step("Given: The first front in Study at 390x844 with the default rating directions", async () => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await fixture.apply(page);
+          await goto(page, `/deck/${deck.id}/study`);
+          await expect(front).toHaveText(card.frontText);
+          return readProgress(page, card.id);
+        });
+      for (const { releaseX, place } of [
+        { releaseX: -3, place: "3px left of its start" },
+        { releaseX: 3, place: "3px right of its start" },
+        { releaseX: 0, place: "exactly at its start" },
+      ]) {
+        await test.step(`When: Swipe the front 120px right with touch, return, and release ${place}`, async () => {
+          await swipeRightAndReturn(releaseX);
+        });
+        await test.step("Then: The same front stays without a rating, a move, or a flip", async () => {
+          await expect(front).toHaveText(card.frontText);
+          await expect(answer).toHaveCount(0);
+          expect(await readAnswers(page, sessionId)).toEqual([]);
+          expect((await readSession(page, fixture.user().uid, deck.id))?.currentIndex).toBe(0);
+          expect(await readProgress(page, card.id)).toEqual(before);
+        });
+      }
+      await test.step("When: Swipe the front right with touch and release away from its start", async () => {
+        await touchGesture(page, front, "right");
+      });
+      await test.step("Then: The card is rated Good once and the next front appears", async () => {
+        await expect(front).toHaveText(fixture.card("card-2").frontText);
+        await expect
+          .poll(async () => (await readAnswers(page, sessionId)).map(({ cardId, rating }) => ({ cardId, rating })))
+          .toEqual([{ cardId: card.id, rating: "good" }]);
+      });
+    });
+
     // @case PLAYWRIGHT-STUDY-SESSION-58 study-session 74 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-58 keeps long Japanese captions, saving, and every control in one row at 568x320", async ({
       page,

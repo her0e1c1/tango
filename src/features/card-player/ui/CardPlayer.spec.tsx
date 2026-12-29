@@ -37,23 +37,28 @@ const toolbarProps = () => ({
   },
 });
 
-const swipeLeft = (target: HTMLElement) => {
-  const start = { identifier: 1, target, clientX: 200, clientY: 24 };
-  const end = { identifier: 1, target, clientX: 20, clientY: 24 };
+const touchThrough = (target: HTMLElement, points: { clientX: number; clientY: number }[]) => {
+  const touches = points.map((point) => ({ identifier: 1, target, ...point }));
+  const [start, ...moves] = touches;
+  const end = touches.at(-1);
 
   fireEvent.touchStart(target, { touches: [start], targetTouches: [start], changedTouches: [start] });
-  fireEvent.touchMove(target, { touches: [end], targetTouches: [end], changedTouches: [end] });
+  for (const move of moves)
+    fireEvent.touchMove(target, { touches: [move], targetTouches: [move], changedTouches: [move] });
   fireEvent.touchEnd(target, { touches: [], targetTouches: [], changedTouches: [end] });
 };
 
-const swipeUp = (target: HTMLElement) => {
-  const start = { identifier: 1, target, clientX: 24, clientY: 200 };
-  const end = { identifier: 1, target, clientX: 24, clientY: 20 };
+const swipeLeft = (target: HTMLElement) =>
+  touchThrough(target, [
+    { clientX: 200, clientY: 24 },
+    { clientX: 20, clientY: 24 },
+  ]);
 
-  fireEvent.touchStart(target, { touches: [start], targetTouches: [start], changedTouches: [start] });
-  fireEvent.touchMove(target, { touches: [end], targetTouches: [end], changedTouches: [end] });
-  fireEvent.touchEnd(target, { touches: [], targetTouches: [], changedTouches: [end] });
-};
+const swipeUp = (target: HTMLElement) =>
+  touchThrough(target, [
+    { clientX: 24, clientY: 200 },
+    { clientX: 24, clientY: 20 },
+  ]);
 
 const swipeWithMouse = (
   target: HTMLElement,
@@ -66,7 +71,7 @@ const swipeWithMouse = (
   fireEvent.mouseUp(document, { ...end, button });
 };
 
-describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
+describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-65] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
   it("ignores reading gestures and their trailing click while keeping explicit buttons active", () => {
     // Given: Prepare `props`, `onSwipeUp`, `onSwipeLeft` and any shared test state below.
     const props = toolbarProps();
@@ -772,6 +777,68 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-61]
 
     // Then: Verify the expected result in the assertions below.
     expect(onSwipeUp).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { name: "left of its start", x: -24, y: 0, swiped: undefined },
+    { name: "right of its start", x: 24, y: 0, swiped: undefined },
+    { name: "above its start", x: 0, y: -24, swiped: undefined },
+    { name: "below its start", x: 0, y: 24, swiped: undefined },
+    { name: "at its start", x: 0, y: 0, swiped: undefined },
+    { name: "far enough to the left", x: -25, y: 0, swiped: "left" },
+    { name: "far enough to the right", x: 25, y: 0, swiped: "right" },
+    { name: "far enough above", x: 0, y: -25, swiped: "up" },
+    { name: "far enough below", x: 0, y: 25, swiped: "down" },
+  ])("decides a touch swipe by where it ends: $name", ({ x, y, swiped }) => {
+    // Given: Every swipe direction on the front has its own action.
+    const onSwipe = vi.fn();
+    render(
+      <CardPlayer
+        {...toolbarProps()}
+        frontTextSlot={<div>Front</div>}
+        onSwipeLeft={() => onSwipe("left")}
+        onSwipeRight={() => onSwipe("right")}
+        onSwipeUp={() => onSwipe("up")}
+        onSwipeDown={() => onSwipe("down")}
+      />
+    );
+    const front = screen.getByText("Front");
+
+    // When: Move the finger 120px right, bring it back near its start, and release it there.
+    touchThrough(front, [
+      { clientX: 200, clientY: 200 },
+      { clientX: 320, clientY: 200 },
+      { clientX: 200 + x, clientY: 200 + y },
+    ]);
+
+    // Then: Only a release far enough from the start runs that direction's action, once.
+    expect(onSwipe.mock.calls).toEqual(swiped === undefined ? [] : [[swiped]]);
+  });
+
+  it("treats a mouse swipe that returns to its start as neither a swipe nor a click", () => {
+    // Given: The front has a swipe action and a click action.
+    const onSwipeUp = vi.fn();
+    const onFrontClick = vi.fn();
+    render(
+      <CardPlayer
+        {...toolbarProps()}
+        frontTextSlot={<div>Front</div>}
+        onSwipeUp={onSwipeUp}
+        onFrontClick={onFrontClick}
+      />
+    );
+    const front = screen.getByText("Front");
+
+    // When: Drag up, return to the start, and deliver the trailing click.
+    fireEvent.mouseDown(front, { clientX: 24, clientY: 200, button: 0 });
+    fireEvent.mouseMove(document, { clientX: 24, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 24, clientY: 200 });
+    fireEvent.mouseUp(document, { clientX: 24, clientY: 200 });
+    fireEvent.click(front);
+
+    // Then: Neither action runs.
+    expect(onSwipeUp).not.toHaveBeenCalled();
+    expect(onFrontClick).not.toHaveBeenCalled();
   });
 
   it("treats a primary-button mouse swipe as only a swipe", () => {
