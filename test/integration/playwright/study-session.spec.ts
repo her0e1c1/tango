@@ -694,11 +694,11 @@ test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals and saves a rating when th
   });
 });
 
-async function completeTwoCardSession(page: Page, variant: string) {
+async function completeTwoCardSession(page: Page, variant: string, rating = "Swipe right: Good") {
   await open(page, "study", variant);
   for (const front of ["Hello", "Second"]) {
     await expect(page.getByRole("button", { name: front, exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+    await page.getByRole("button", { name: rating, exact: true }).click();
   }
   await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeFocused();
 }
@@ -771,9 +771,10 @@ test("PLAYWRIGHT-STUDY-SESSION-55 offers Study Start without counts when the sch
   await test.step("Given: the schedule is off and the session studied both cards", async () => {
     await completeTwoCardSession(page, "next-unscheduled");
   });
-  await test.step("Then: neither remaining counts nor the nothing-left note appear", async () => {
+  await test.step("Then: neither remaining counts, the nothing-left note, nor the next review time appear", async () => {
     await expect(page.getByText(/^Still to study/u)).toHaveCount(0);
     await expect(page.getByText("No cards left to study right now.", { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Next review/u)).toHaveCount(0);
   });
   await test.step("When: select Keep studying", async () => {
     await page.getByRole("button", { name: "Keep studying", exact: true }).click();
@@ -781,6 +782,30 @@ test("PLAYWRIGHT-STUDY-SESSION-55 offers Study Start without counts when the sch
   await test.step("Then: Study Start for the same deck can start both cards again", async () => {
     await expect(page).toHaveURL(/\/deck\/contract-deck\/start$/u);
     await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-68 study-session 84 interaction normal
+// @related [PLAYWRIGHT-STUDY-SESSION-54](#playwright-study-session-54)
+test("PLAYWRIGHT-STUDY-SESSION-68 shows the next review time until it arrives", async ({ page }) => {
+  await test.step("Given: the schedule is on, no card is left now, and tomorrow cards with the study tag are due at 9:00 and 11:00 and one without it at 8:00", async () => {
+    await completeTwoCardSession(page, "next-scheduled", "Swipe up: Easy");
+  });
+  await test.step("Then: the screen gives tomorrow at 9:00 as the next review and offers only the way back", async () => {
+    await expect(page.getByText("No cards left to study right now.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Next review: Jul 2, 2026, 9:00 AM.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back to deck list", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep studying", exact: true })).toHaveCount(0);
+  });
+  await test.step("When: the clock reaches 9:00 with the screen open", async () => {
+    await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+    await page.clock.fastForward("21:00:00");
+  });
+  await test.step("Then: the remaining count and Keep studying replace the time without starting a session", async () => {
+    await expect(page.getByText("Still to study: 1 due · 0 new", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Keep studying", exact: true })).toBeVisible();
+    await expect(page.getByText(/^Next review/u)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeVisible();
   });
 });
 

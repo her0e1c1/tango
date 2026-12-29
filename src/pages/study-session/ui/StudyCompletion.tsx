@@ -4,6 +4,7 @@ import { AiOutlineCheck } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import type { StudyRating } from "@/entities/study-answer";
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { Button } from "@/shared/ui/button";
 
 const ratingLabels = [
@@ -17,8 +18,11 @@ export interface StudyCompletionProps {
   cardCount: number;
   /** Cards per rating in this session, or undefined while the saved answers are unknown. */
   ratings: Record<StudyRating, number> | undefined;
-  /** Review counts with the schedule on, eligible Cards with it off, or nothing left to study. */
-  next: { status: "review"; due: number; new: number } | { status: "study" } | { status: "done" };
+  /** Review counts with the schedule on, eligible Cards with it off, or nothing left until the next review, if any. */
+  next:
+    | { status: "review"; due: number; new: number }
+    | { status: "study" }
+    | { status: "done"; nextDueAt: number | undefined };
   onClickBack: () => void;
   onClickStudyNext: () => void;
 }
@@ -30,7 +34,7 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({
   onClickBack,
   onClickStudyNext,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -88,11 +92,26 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({
           </li>
         ))}
       </ul>
-      {/* Stays mounted so screen readers announce counts that change while the screen is open. */}
-      <p role="status" className="mt-2 text-body text-ink-muted">
-        {next.status === "review" ? t("studySession.completion.remaining", { due: next.due, new: next.new }) : null}
-        {next.status === "done" ? t("studySession.completion.nothingLeft") : null}
-      </p>
+      {/* Stays mounted so screen readers announce what remains when it changes while the screen is open. */}
+      <div role="status" className="mt-2 text-balance text-body text-ink-muted">
+        {next.status === "review" ? (
+          <p>{t("studySession.completion.remaining", { due: next.due, new: next.new })}</p>
+        ) : null}
+        {next.status === "done" ? (
+          <>
+            <p>{t("studySession.completion.nothingLeft")}</p>
+            {next.nextDueAt === undefined ? null : (
+              <p>
+                {t("studyStart.nextReview", {
+                  date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
+                    next.nextDueAt
+                  ),
+                })}
+              </p>
+            )}
+          </>
+        ) : null}
+      </div>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <Button variant="primary" size="lg" onClick={onClickBack}>
           {t("studySession.completion.back")}

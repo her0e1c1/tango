@@ -68,8 +68,8 @@ Run these steps after the history checks with the review schedule off.
 3. Create a deck with one new card. Open `Study new cards in <deck>` from the deck list and click `Start 1 card`.
    Reveal the answer. With the default ratings, verify that `Swipe right: Good` shows `10 min` and
    `Swipe up: Easy` shows `8 days`.
-4. Rate the card Easy. Verify that `Study complete` receives focus and shows `No cards left to study right now.`
-   and `Back to deck list`.
+4. Rate the card Easy. Verify that `Study complete` receives focus and shows `No cards left to study right now.`,
+   a date after `Next review:`, and `Back to deck list`.
 5. Return to the deck list and open `Study <deck>`. Verify that `Start 0 cards` is disabled and the summary
    shows a date after `Next review:`. Turn off `Respect review schedule` and check that `Start 1 card` is enabled.
 6. Before repeating a recipe that assumes defaults, restore `Shuffle cards` to off and `Maximum cards` to `10` in Settings.
