@@ -730,4 +730,40 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       expect(getStudySession(deckId)).toEqual(started);
     }
   );
+
+  // @case FIRESTORE-STUDY-SESSION-18 study-session 18 batch normal
+  // @title Restart offline without overwriting a run that another device completed
+  it("[FIRESTORE-STUDY-SESSION-18] restarts offline without abandoning a run another device completed", async () => {
+    // Given: The owner has a saved open session at index one.
+    stop = subscribeStudySessions("uid", vi.fn());
+    const previous = await startRemote();
+    await setStudySessionIndex(deckId, 1);
+    await waitForPendingWrites(testDb);
+    // Given: This device goes offline while another device completes the session at 2000.
+    await disableNetwork(testDb);
+    await updateDoc(doc(adminDb, "studySession", previous.sessionId), {
+      endReason: "completed",
+      endedAt: Timestamp.fromMillis(2000),
+      updatedAt: serverTimestamp(),
+    });
+    // When: Restart the Deck offline, which still shows the open session, and advance the new run to index one.
+    const restart = startStudy({ deckId, cardOrderIds: cards.map(({ id }) => id), uid: "uid" });
+    await waitForCloud(() => expect(getStudySession(deckId)?.sessionId).not.toBe(previous.sessionId));
+    const restarted = getStudySession(deckId);
+    if (restarted === undefined) throw new Error("Expected a restarted session");
+    const advance = setStudySessionIndex(deckId, 1);
+    await waitForCloud(() => expect(getStudySession(deckId)?.currentIndex).toBe(1));
+    // When: Reconnect and wait for the pending writes to finish.
+    await enableNetwork(testDb);
+    // Then: The restart and the progress succeed, the new run stays open at index one, and the previous run stays completed at 2000.
+    await expect(restart).resolves.toBe(restarted.sessionId);
+    await expect(advance).resolves.toBe(true);
+    await waitForPendingWrites(testDb);
+    expect((await readSession(restarted.sessionId)).data()).toMatchObject({ currentIndex: 1, endReason: null });
+    expect((await readSession(previous.sessionId)).data()).toMatchObject({
+      currentIndex: 1,
+      endReason: "completed",
+      endedAt: Timestamp.fromMillis(2000),
+    });
+  });
 });

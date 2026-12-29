@@ -25,6 +25,7 @@ Check saved position and order, restart, completion, abandonment and recovery ac
 | FIRESTORE-STUDY-SESSION-15 | write | 異常系 | [Reject duplicate or empty Card IDs without replacing the saved run](#firestore-study-session-15) |
 | FIRESTORE-STUDY-SESSION-16 | write | 異常系 | [Reject start, position, answer, abandonment, and touch operations after the owner changes](#firestore-study-session-16) |
 | FIRESTORE-STUDY-SESSION-17 | read | 正常系 | [Shares ended sessions with history while preserving event times](#firestore-study-session-17) |
+| FIRESTORE-STUDY-SESSION-18 | batch | 正常系 | [Restart offline without overwriting a run that another device completed](#firestore-study-session-18) |
 
 <a id="firestore-study-session-01"></a>
 
@@ -545,3 +546,26 @@ When:
 Then:
 
 - Completion removes the active session and preserves event time 2000 without exposing foreign history.
+
+<a id="firestore-study-session-18"></a>
+
+### FIRESTORE-STUDY-SESSION-18 Restart offline without overwriting a run that another device completed
+
+カテゴリ: `batch`
+
+区分: 正常系
+
+Given:
+
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
+- The owner has a saved open session at index one.
+- This device goes offline while another device completes the session at 2000.
+
+When:
+
+- Restart the Deck offline, which still shows the open session, and advance the new run to index one.
+- Reconnect and wait for the pending writes to finish.
+
+Then:
+
+- The restart and the progress succeed, the new run stays open at index one, and the previous run stays completed at 2000.

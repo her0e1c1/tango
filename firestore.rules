@@ -39,11 +39,12 @@ service cloud.firestore {
       }
       allow read: if isSignedIn() && isOwner();
       allow create: if isSignedIn() && isValid() && hasServerUpdateTime() && validSession();
-      // A run keeps its Deck, Card order and start, and an ended run never becomes active again.
+      // A run keeps its Deck, Card order and start, and an ended run keeps how and when it ended.
       allow update: if isSignedIn() && isValidOwner() && hasServerUpdateTime() && validSession() &&
                     request.resource.data.diff(resource.data).unchangedKeys()
                       .hasAll(['deckId', 'cardOrderIds', 'startedAt', 'createdAt']) &&
-                    (resource.data.endReason == null || request.resource.data.endReason != null);
+                    (resource.data.endReason == null ||
+                     request.resource.data.diff(resource.data).unchangedKeys().hasAll(['endReason', 'endedAt']));
     }
     match /studyAnswer/{answerId} {
       function validAnswer() {
