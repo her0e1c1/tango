@@ -1,7 +1,8 @@
 name: Auto-merge
 
-# Labels each ready pull request by risk, as AUTO_MERGE.md defines. Changes that fixed rules prove to be low merge
-# after CI alone. Claude reviews the others and merges what it approves as low or mid.
+# Labels each ready pull request by risk and merges risk:low and risk:mid, as AUTO_MERGE.md defines.
+# Documentation and added tests are low by rule and merge after CI alone. Claude reviews the others.
+# dependabot-auto-merge.yml handles Dependabot patch and minor updates.
 # workflow_run always uses the copy of this file on main, so a pull request cannot change its own approval.
 on:
   workflow_run:
@@ -130,22 +131,20 @@ jobs:
             jq -rs '(.[1].packages | keys) - (.[0].packages | keys) | join(", ")')"
           [ -z "$added_packages" ] || reasons+=("It adds packages: $added_packages.")
 
-          floor="$(jq -nc '$ARGS.positional' --args -- "${reasons[@]}")"
-          echo "floor=$floor" | tee -a "$GITHUB_OUTPUT"
-
           low=''
           if [ "${#reasons[@]}" -gt 0 ]; then
             : # A human must merge it; the reviewer still tells risk:high from risk:critical.
           elif [ "$AUTHOR" = 'dependabot[bot]' ]; then
-            # Dependabot names each update in its commit, but omits the type of some grouped and indirect ones.
-            # Require its one signed commit: an amended commit keeps the message but may change anything.
-            message="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
-              if length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
-                .[0].commit.verification.verified then .[0].commit.message else "" end')"
-            updates="$(grep -c '^- dependency-name:' <<< "$message" || true)"
-            small="$(grep -cE '^  update-type: version-update:semver-(patch|minor)$' <<< "$message" || true)"
-            if [ "$updates" -gt 0 ] && [ "$small" -eq "$updates" ]; then
-              low="Dependabot patch or minor update."
+            # Keep this check the same as in dependabot-auto-merge.yml, which merges what passes it.
+            small="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
+              length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
+              .[0].commit.verification.verified and (.[0].commit.message | split("\n") |
+                [map(select(startswith("- dependency-name:"))),
+                  map(select(test("^  update-type: version-update:semver-(patch|minor)$")))] |
+                map(length) | .[0] > 0 and .[0] == .[1])')"
+            if [ "$small" = true ]; then
+              echo "skipped=dependabot-auto-merge.yml handles it" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           else
             # The path allowlist above already limits these files, and every pull request raises the version.
@@ -164,6 +163,9 @@ jobs:
               low="It changes only documentation or adds tests or stories."
             fi
           fi
+          floor="$(jq -nc '$ARGS.positional' --args -- "${reasons[@]}")"
+          echo "floor=$floor" | tee -a "$GITHUB_OUTPUT"
+
           if [ -n "$low" ]; then
             review="$(jq -nc --arg reason "$low" '{rule: true, risk: "low", approved: true, reasons: [$reason]}')"
             echo "review=$review" | tee -a "$GITHUB_OUTPUT"

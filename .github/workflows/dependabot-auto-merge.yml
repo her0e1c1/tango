@@ -1,0 +1,93 @@
+name: Dependabot Auto-merge
+
+# Merges Dependabot patch and minor updates after CI, without a review: risk:low in AUTO_MERGE.md.
+# auto-merge.yml handles every other pull request, including the other Dependabot updates.
+on:
+  workflow_run:
+    workflows:
+      - Test
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    name: Merge Dependabot update
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.pull_requests[0] != null
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge Dependabot update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          REPOSITORY: ${{ github.repository }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        # Naming the shell also enables pipefail.
+        shell: bash
+        run: |
+          pr="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER")"
+
+          if [ "$(jq -r '.user.login' <<< "$pr")" != "dependabot[bot]" ]; then
+            exit 0
+          fi
+
+          if [ "$(jq -r '.head.sha' <<< "$pr")" != "$TESTED_SHA" ]; then
+            echo "PR head changed after CI; skipping merge."
+            exit 0
+          fi
+
+          if jq -e 'any(.labels[].name; IN("risk:high", "risk:critical"))' <<< "$pr" > /dev/null; then
+            echo "The label needs a human; skipping merge."
+            exit 0
+          fi
+
+          # Keep this check the same as in auto-merge.yml, which skips the pull requests that pass it.
+          # Require one signed Dependabot commit: an amended commit keeps the message but may change anything.
+          small="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
+            length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
+            .[0].commit.verification.verified and (.[0].commit.message | split("\n") |
+              [map(select(startswith("- dependency-name:"))),
+                map(select(test("^  update-type: version-update:semver-(patch|minor)$")))] |
+              map(length) | .[0] > 0 and .[0] == .[1])')"
+          if [ "$small" != true ]; then
+            echo "Not only patch and minor updates; leaving it to auto-merge.yml."
+            exit 0
+          fi
+
+          base="$(gh api "repos/$REPOSITORY/compare/main...$TESTED_SHA" --jq .merge_base_commit.sha)"
+          lockfile() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPOSITORY/contents/package-lock.json?ref=$1"
+          }
+          base_packages="$(lockfile "$base" | jq -ec '.packages | keys')"
+          packages="$(lockfile "$TESTED_SHA" | jq -ec '.packages | keys')"
+          if [ "$(jq -s '.[1] - .[0] == []' <<< "$base_packages $packages")" != true ]; then
+            echo "It adds a package; leaving it to auto-merge.yml."
+            exit 0
+          fi
+
+          gh api --method POST "repos/$REPOSITORY/issues/$PR_NUMBER/labels" -f 'labels[]=risk:low' > /dev/null
+
+          result="$(gh api \
+            --method PUT \
+            "repos/$REPOSITORY/pulls/$PR_NUMBER/merge" \
+            -f merge_method=squash \
+            -f sha="$TESTED_SHA")"
+
+          merge_sha="$(jq -er 'select(.merged == true) | .sha' <<< "$result")"
+          [[ "$merge_sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "Merged PR #$PR_NUMBER as candidate $merge_sha." >> "$GITHUB_STEP_SUMMARY"
+
+          # Dependabot PRs are auto-merged with GITHUB_TOKEN, not a user's token.
+          # The resulting push to main does not trigger deployment workflows.
+          # This workflow explicitly sends repository_dispatch to start them.
+          jq -n --arg sha "$merge_sha" \
+            '{event_type: "auto-merged", client_payload: {sha: $sha}}' | \
+            gh api --method POST "repos/$REPOSITORY/dispatches" --input -

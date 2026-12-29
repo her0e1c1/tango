@@ -9,12 +9,12 @@
 
 `risk:low` and `risk:mid` auto-merge. If several labels apply, use the highest.
 
-`.github/workflows/auto-merge.yml` applies this policy when CI passes on a PR that is not a draft. A merge to `main` deploys to production, so keep a PR as a draft until it is ready to merge.
+Two workflows apply this policy when CI passes on a PR that is not a draft. `dependabot-auto-merge.yml` handles Dependabot patch and minor updates that add no package. `auto-merge.yml` handles every other PR. A merge to `main` deploys to production, so keep a PR as a draft until it is ready to merge.
 
-- Fixed rules label a PR `risk:low` when it is a Dependabot patch or minor update, or when it changes only documentation or adds tests or stories. It merges after CI, without an AI review.
+- Fixed rules label those Dependabot updates `risk:low`, and also PRs that only change documentation or add tests or stories. They merge after CI, without an AI review.
 - The AI merge reviewer, Claude with `/pstack:poteto-mode`, reviews every other PR and chooses its label. A PR that it does not approve becomes at least `risk:high`.
 - A comment on the PR gives the label and the reasons.
-- The workflow itself enforces `risk:high` for removed test files, added packages, and, except for Dependabot, changed `package.json` scripts or files outside its safe list.
+- `auto-merge.yml` itself enforces `risk:high` for removed test files, added packages, and, except for Dependabot, changed `package.json` scripts or files outside its safe list.
 - `risk:high` and `risk:critical` stay until a human removes them.
 - The `Auto-merge` status on the PR says why it did not merge. After you fix the cause without a push, such as a resolved review thread or a removed label, re-run the workflow run that the status links to.
 - The reviewer uses a Claude subscription token. Run `mise run setup-claude` to create or replace it.
