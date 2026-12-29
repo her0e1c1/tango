@@ -74,7 +74,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [Localize review intervals from minutes through years](#playwright-study-session-48) |
 | PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [Keep grades, intervals and answers visible on narrow screens](#playwright-study-session-49) |
 | PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [Keeps the intervals and saves a rating when the shown card was rated on a later UTC day](#playwright-study-session-50) |
-| PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Refreshes rating intervals at consecutive UTC midnights](#playwright-study-session-51) |
+| PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Refreshes rating intervals when the days counted since the last review increase](#playwright-study-session-51) |
 | PLAYWRIGHT-STUDY-SESSION-52 | interaction | 正常系 | [Shows what remains and opens Study Start for the same deck by keyboard](#playwright-study-session-52) |
 | PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [Updates the remaining counts when a card becomes due on the open screen](#playwright-study-session-53) |
 | PLAYWRIGHT-STUDY-SESSION-54 | interaction | 正常系 | [Says nothing remains and offers only the way back](#playwright-study-session-54) |
@@ -88,6 +88,8 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [Moves the position without rating a Card on repeated progress slider keys](#playwright-study-session-62) |
 | PLAYWRIGHT-STUDY-SESSION-63 | interaction | 正常系 | [Counts every rating of a resumed session without skipped cards](#playwright-study-session-63) |
 | PLAYWRIGHT-STUDY-SESSION-64 | interaction | 異常系 | [Keeps the next actions when the answers cannot be read](#playwright-study-session-64) |
+| PLAYWRIGHT-STUDY-SESSION-65 | interaction | 正常系 | [Hide the next answer when a session update changes the Card](#playwright-study-session-65) |
+| PLAYWRIGHT-STUDY-SESSION-66 | interaction | 正常系 | [Leaves the next answer to the learner while a rating saves](#playwright-study-session-66) |
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 
 <a id="playwright-study-controls-01"></a>
@@ -2120,7 +2122,7 @@ Then:
 
 <a id="playwright-study-session-51"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-51 Refreshes rating intervals at consecutive UTC midnights
+### PLAYWRIGHT-STUDY-SESSION-51 Refreshes rating intervals when the days counted since the last review increase
 
 カテゴリ: `interaction`
 
@@ -2128,7 +2130,7 @@ Then:
 
 Given:
 
-- a reviewed Card remains visible immediately before UTC midnight
+- a Card last reviewed ten days earlier at 18:00 UTC remains visible immediately before UTC midnight
 
 When:
 
@@ -2136,11 +2138,19 @@ When:
 
 Then:
 
-- intervals reflect the new UTC day's independent scheduler reference
+- intervals stay because ten days are still counted
 
 When:
 
-- the next UTC midnight arrives with the same Card still shown
+- ten and a half days have passed since the last review
+
+Then:
+
+- intervals match the independent scheduler reference for eleven days
+
+When:
+
+- another 24 hours pass with the same Card still shown
 
 Then:
 
@@ -2528,6 +2538,64 @@ When:
 Then:
 
 - Study Start opens for the same deck
+
+<a id="playwright-study-session-65"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-65 Hide the next answer when a session update changes the Card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- shows the next front after a session position update
+- shows the next front after a session replacement update
+- the first Card's answer is open
+
+When:
+
+- a session update for the same Card arrives
+
+Then:
+
+- its answer stays open
+
+When:
+
+- a session update that selects the second Card arrives
+
+Then:
+
+- the second front appears without its answer
+
+<a id="playwright-study-session-66"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-66 Leaves the next answer to the learner while a rating saves
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first Card's answer is open and answer saves are held
+
+When:
+
+- rate the first Card
+
+Then:
+
+- the second front appears without its answer before the save settles
+
+When:
+
+- reveal the second answer and let the save succeed
+
+Then:
+
+- the second answer stays open with the controls ready
 
 <a id="playwright-study-session-67"></a>
 

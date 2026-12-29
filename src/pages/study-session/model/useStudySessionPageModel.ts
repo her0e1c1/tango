@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   type SwipeDirection,
@@ -18,6 +18,7 @@ import { useSnapshotTime } from "@/entities/card";
 import type { DeckId } from "@/entities/deck";
 import { closeHelp } from "./actions/closeHelp";
 import { enterStudySessionPage } from "./actions/enterStudySessionPage";
+import { hideBackText } from "./actions/hideBackText";
 import { maintainStudySession } from "./actions/maintainStudySession";
 import { openHelp } from "./actions/openHelp";
 import { swipeCard } from "./actions/swipeCard";
@@ -39,6 +40,9 @@ export function useStudySessionPageModel(deckId: DeckId) {
   const pageState = useStudySessionPageState(uid, deckId);
   useEffect(() => enterStudySessionPage(uid, deckId), [uid, deckId]);
   useEffect(() => maintainStudySession(deckId), [deckId, query.sessionState.status]);
+  // Any session update can change the Card, such as one from another device or a local move whose save is still pending.
+  // The layout phase closes the previous Card's answer before the browser paints the next Card.
+  useLayoutEffect(() => hideBackText(), [studyingCard?.id]);
   useAutoPlay(query.sessionState);
   const swipe = async (direction: SwipeDirection) => {
     if (await swipeCard(deckId, direction)) await navigate(routes.deckList.to(), { replace: true });

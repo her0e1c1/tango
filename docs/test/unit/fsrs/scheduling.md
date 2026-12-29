@@ -13,6 +13,7 @@ Check FSRS scheduling, state transitions and validation against the reference al
 | UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [Continue restored history with the same schedule as uninterrupted learning](#unit-fsrs-scheduling-03) |
 | UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [Reject an invalid answer time or prior learning state](#unit-fsrs-scheduling-04) |
 | UNIT-FSRS-SCHEDULING-05 | write | 異常系 | [Schedule from the last review when the answer time is earlier](#unit-fsrs-scheduling-05) |
+| UNIT-FSRS-SCHEDULING-06 | write | 正常系 | [Count the nearest number of elapsed days across a UTC date change](#unit-fsrs-scheduling-06) |
 
 <a id="unit-fsrs-scheduling-01"></a>
 
@@ -142,3 +143,32 @@ When:
 Then:
 
 - The state equals answering at the last review time and the input is unchanged.
+
+<a id="unit-fsrs-scheduling-06"></a>
+
+### UNIT-FSRS-SCHEDULING-06 Count the nearest number of elapsed days across a UTC date change
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- A new card was first rated at 23:55 UTC, five minutes before the UTC date changes.
+
+| First rating | Time since the first rating | Days counted | Days until the next review |
+| --- | --- | --- | --- |
+| good | 11 min | 0 | 2 |
+| good | 12 hours - 1 ms | 0 | 2 |
+| good | 12 hours | 1 | 7 |
+| good | 23 hours 45 min | 1 | 7 |
+| easy | 11 min | 0 | 9 |
+| easy | 23 hours 45 min | 1 | 13 |
+
+When:
+
+- Rate it good after the listed time.
+
+Then:
+
+- The next review follows the table and the state equals a reference rating after the counted days.

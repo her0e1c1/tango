@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
+import { getTimeToNextElapsedDay } from "./fsrs";
 import { listVisibleCards } from "./rules";
 import { cardStore } from "./store";
 import type { Card, CardId, FsrsState } from "./types";
@@ -63,8 +64,6 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
   };
 };
 
-const day = 86_400_000;
-
 // Holds the reference time for schedule-dependent displays so they do not change on every render.
 export function useSnapshotTime(cardId: string | undefined, schedule: FsrsState | null): number {
   // Firestore snapshots can replace schedule objects without changing their values.
@@ -82,11 +81,13 @@ export function useSnapshotTime(cardId: string | undefined, schedule: FsrsState 
       window.removeEventListener("focus", refresh);
     };
   }, [cardId, scheduleKey]);
-  // The scheduler counts elapsed days by UTC date, so a time from before UTC midnight would preview a different
-  // interval than a rating saved after it.
+  // A rating counts the days since the last review, so a time from before that count increases would preview a
+  // different interval than a rating saved after it.
+  const lastReviewedAt = schedule?.lastReviewedAt;
   useEffect(() => {
-    const timer = setTimeout(() => setAt(Date.now()), day - (at % day));
+    if (lastReviewedAt === undefined) return;
+    const timer = setTimeout(() => setAt(Date.now()), getTimeToNextElapsedDay(lastReviewedAt, at));
     return () => clearTimeout(timer);
-  }, [at]);
+  }, [at, lastReviewedAt]);
   return at;
 }

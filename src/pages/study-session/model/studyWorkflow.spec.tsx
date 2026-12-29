@@ -66,7 +66,7 @@ const cards: Card[] = ["card-1", "card-2"].map((id) => ({
   deletedAt: null,
 }));
 
-describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STUDY-SESSION-03] [STUDY-SESSION-04] [STUDY-SESSION-05] [STUDY-SESSION-06] [STUDY-ACTIONS-05 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-31 PLAYWRIGHT-STUDY-SESSION-32 PLAYWRIGHT-STUDY-SESSION-28 PLAYWRIGHT-STUDY-SESSION-38 PLAYWRIGHT-STUDY-SESSION-29] [PLAYWRIGHT-STUDY-SESSION-07]", () => {
+describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STUDY-SESSION-03] [STUDY-SESSION-04] [STUDY-SESSION-05] [STUDY-SESSION-06] [STUDY-ACTIONS-05 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-27 PLAYWRIGHT-STUDY-SESSION-31 PLAYWRIGHT-STUDY-SESSION-32 PLAYWRIGHT-STUDY-SESSION-28 PLAYWRIGHT-STUDY-SESSION-38 PLAYWRIGHT-STUDY-SESSION-29] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-STUDY-SESSION-65]", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     mocks.uid = "user-1";
@@ -118,6 +118,32 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     expect(result.current.pageState.showBackText).toBe(false);
     expect(mocks.onSwipeFeedback).toHaveBeenCalledExactlyOnceWith("cardSwipeRight");
     expect(mocks.persistOperation).toHaveBeenCalledWith("user-1", expect.objectContaining({ cardId: "card-1" }));
+  });
+
+  it.each([
+    { change: "position update", hide: true },
+    { change: "slider movement", hide: true },
+    { change: "position update", hide: false },
+    { change: "slider movement", hide: false },
+  ])("follows the hide preference ($hide) when a $change selects another Card", async ({ change, hide }) => {
+    // Given: The first Card's answer is open.
+    mocks.preferences = createPreferences({ hideBodyWhenCardChanged: hide });
+    const { result } = renderHook(() => useStudySessionPageModel(deckId));
+    const session = getStudySession(deckId);
+    if (!session) throw new Error("Expected active session");
+    act(() => result.current.toggleBackText());
+    // When: A snapshot changes only the timestamp of the same Card's session.
+    act(() => restoreStudySession({ ...session, lastStudiedAt: session.lastStudiedAt + 1 }));
+    // Then: The answer stays open.
+    expect(result.current.pageState.showBackText).toBe(true);
+    // When: The session selects the second Card.
+    await actAsync(async () => {
+      if (change === "slider movement") result.current.changeIndex(1);
+      else restoreStudySession({ ...session, currentIndex: 1 });
+    });
+    // Then: The preference decides whether the second Card's answer is open.
+    expect(result.current.query).toMatchObject({ card: { frontText: "card-2" } });
+    expect(result.current.pageState.showBackText).toBe(!hide);
   });
 
   it("preserves the session while the Card cache is empty", () => {

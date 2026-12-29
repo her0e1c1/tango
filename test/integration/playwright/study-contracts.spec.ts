@@ -882,12 +882,25 @@ for (const locale of ["en", "ja"] as const)
   }
 
 // @case PLAYWRIGHT-STUDY-SESSION-51 study-session 67 interaction normal
-test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC midnights", async ({ page }) => {
-  await test.step("Given: a reviewed Card remains visible immediately before UTC midnight", async () => {
+test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals when the days counted since the last review increase", async ({
+  page,
+}) => {
+  await test.step("Given: a Card last reviewed ten days earlier at 18:00 UTC remains visible immediately before UTC midnight", async () => {
     const beforeMidnight = Date.UTC(2026, 6, 1, 23, 59, 59);
     await page.clock.install({ time: beforeMidnight });
     await page.clock.pauseAt(beforeMidnight);
-    await open(page, domain, "midnight");
+    await open(page, domain, "intervals");
+    await callScenario(page, domain, "setSchedule", {
+      state: "review",
+      dueAt: now,
+      lastReviewedAt: Date.UTC(2026, 5, 21, 18),
+      stability: 10,
+      difficulty: 5,
+      reps: 3,
+      lapses: 1,
+      scheduledDays: 10,
+      learningSteps: 0,
+    });
     await expect(direction(page, "down")).toContainText("23 days");
     await expect(direction(page)).toContainText("1.1 mths");
     await expect(direction(page, "up")).toContainText("1.7 mths");
@@ -895,13 +908,20 @@ test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC 
   await test.step("When: midnight arrives without any Card or focus change", async () => {
     await page.clock.runFor(1001);
   });
-  await test.step("Then: intervals reflect the new UTC day's independent scheduler reference", async () => {
+  await test.step("Then: intervals stay because ten days are still counted", async () => {
+    await expect(direction(page, "down")).toContainText("23 days");
+    await expect(direction(page, "up")).toContainText("1.7 mths");
+  });
+  await test.step("When: ten and a half days have passed since the last review", async () => {
+    await page.clock.runFor(6 * 3_600_000);
+  });
+  await test.step("Then: intervals match the independent scheduler reference for eleven days", async () => {
     await expect(direction(page, "down")).toContainText("24 days");
     await expect(direction(page)).toContainText("1.1 mths");
     await expect(direction(page, "up")).toContainText("1.8 mths");
     await nextCard(page, "Hello");
   });
-  await test.step("When: the next UTC midnight arrives with the same Card still shown", async () => {
+  await test.step("When: another 24 hours pass with the same Card still shown", async () => {
     await page.clock.runFor(86_400_000);
   });
   await test.step("Then: a second daily update occurs without answering or moving", async () => {
@@ -910,5 +930,61 @@ test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC 
     await expect(direction(page, "up")).toContainText("1.9 mths");
     expect((await inspect(page)).session?.currentIndex).toBe(0);
     expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+  });
+});
+
+for (const [update, scenario] of [
+  ["position", "restorePosition"],
+  ["replacement", "receiveSession"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-65 study-session 81 interaction normal
+  // @title Hide the next answer when a session update changes the Card
+  test(`PLAYWRIGHT-STUDY-SESSION-65 shows the next front after a session ${update} update`, async ({ page }) => {
+    const answer = page.getByRole("region", { name: "Study answer", exact: true });
+    await test.step("Given: the first Card's answer is open", async () => {
+      await open(page, domain, "session");
+      await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      await expect(answer).toContainText("Hola");
+    });
+    await test.step("When: a session update for the same Card arrives", async () => {
+      await callScenario(page, domain, scenario, 0);
+    });
+    await test.step("Then: its answer stays open", async () => {
+      await expect(answer).toContainText("Hola");
+    });
+    await test.step("When: a session update that selects the second Card arrives", async () => {
+      await callScenario(page, domain, scenario, 1);
+    });
+    await test.step("Then: the second front appears without its answer", async () => {
+      await nextCard(page);
+      await expect(answer).toHaveCount(0);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-STUDY-SESSION-66 study-session 82 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-66 leaves the next answer to the learner while a rating saves", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Study answer", exact: true });
+  await test.step("Given: the first Card's answer is open and answer saves are held", async () => {
+    await open(page, domain, "pending-answer");
+    await page.getByRole("button", { name: "Show answer", exact: true }).click();
+    await expect(answer).toContainText("Hola");
+  });
+  await test.step("When: rate the first Card", async () => {
+    await direction(page).click();
+  });
+  await test.step("Then: the second front appears without its answer before the save settles", async () => {
+    await nextCard(page);
+    await expect(answer).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+  });
+  await test.step("When: reveal the second answer and let the save succeed", async () => {
+    await page.getByRole("button", { name: "Second", exact: true }).click();
+    await expect(answer).toContainText("Second answer");
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the second answer stays open with the controls ready", async () => {
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+    await expect(answer).toContainText("Second answer");
   });
 });
