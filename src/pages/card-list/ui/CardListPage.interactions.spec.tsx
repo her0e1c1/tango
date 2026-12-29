@@ -109,7 +109,7 @@ const staleMutationCases = [
   { mutation: "deletion", outcome: "failure" },
 ] as const;
 
-describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIGHT-CARD-LIST-44 CARD-LIST-ACTIONS-01 PLAYWRIGHT-CARD-LIST-26 PLAYWRIGHT-CARD-LIST-27 PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-28 PLAYWRIGHT-CARD-LIST-33 PLAYWRIGHT-CARD-LIST-30 CardListPage interactions", () => {
+describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIGHT-CARD-LIST-44 CARD-LIST-ACTIONS-01 PLAYWRIGHT-CARD-LIST-26 PLAYWRIGHT-CARD-LIST-27 PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-28 PLAYWRIGHT-CARD-LIST-33 PLAYWRIGHT-CARD-LIST-30 PLAYWRIGHT-CARD-LIST-68 PLAYWRIGHT-CARD-LIST-69 CardListPage interactions", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     dismissToast();
@@ -193,6 +193,39 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(sort).toHaveValue("newest");
     expect(screen.getByRole("checkbox", { name: "typescript" })).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "react" })).toBeVisible();
+  });
+
+  it("searches while a filter is being saved and follows Card updates without other writes", async () => {
+    // Given: A tag change is still being saved.
+    const saving = Promise.withResolvers<void>();
+    mocks.editDeck.mockReturnValue(saving.promise);
+    const other = createCard({ ...card, id: "other", frontText: "Other", backText: "Second answer" });
+    const view = renderCardList({ cards: [card, other] });
+    await userEvent.click(screen.getByRole("button", { name: "Remove react filter" }));
+    const search = screen.getByRole("searchbox", { name: "Search front or back" });
+    // When: Text with both route shortcut letters is typed.
+    await userEvent.type(search, "Second ans");
+    await userEvent.type(search, "t");
+    // Then: The Page stays open and explains that nothing matches.
+    expect(search).toHaveValue("Second anst");
+    expect(screen.getByRole("heading", { name: "No cards match your search" })).toBeVisible();
+    // When: The last letter is removed.
+    await userEvent.type(search, "{Backspace}");
+    // Then: The Card with that answer is shown and counted.
+    expect(screen.getByRole("button", { name: "View Other" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "View Front" })).not.toBeInTheDocument();
+    expect(screen.getByText("1 card")).toBeVisible();
+    // When: Another client gives the first Card a matching answer.
+    mocks.cards = [{ ...card, backText: "A second answer" }, other];
+    view.rerender(createCardListPage(deck.id));
+    // Then: Both Cards match, and searching saved nothing.
+    expect(screen.getAllByRole("button", { name: /^View / })).toHaveLength(2);
+    expect(mocks.editDeck).toHaveBeenCalledOnce();
+    expect(mocks.deleteCard).not.toHaveBeenCalled();
+    await actAsync(async () => {
+      saving.resolve();
+      await saving.promise;
+    });
   });
 
   it("keeps the filter panel open while the first tag is selected and saved", async () => {

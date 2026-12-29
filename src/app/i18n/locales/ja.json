@@ -383,11 +383,17 @@
       "noCardsDescription": "カードを追加してこのデッキの学習を始めましょう。",
       "filterZeroTitle": "フィルターに一致するカードがありません",
       "filterZeroDescription": "フィルター条件を変更するか解除してカードを表示してください。",
+      "searchZeroTitle": "検索に一致するカードがありません",
+      "searchZeroDescription": "別の言葉で探すか、検索やタグの絞り込みを解除してください。",
       "clearFilters": "フィルターを解除"
     },
     "showFront": "表面を見る",
     "showBack": "裏面を見る",
     "closeCard": "カードを閉じる",
+    "search": {
+      "label": "表面・裏面の文字で検索",
+      "clear": "検索を解除"
+    },
     "sort": {
       "label": "並び順",
       "standard": "標準",

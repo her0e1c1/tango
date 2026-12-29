@@ -56,8 +56,9 @@ export function useDeckImportPageModel() {
       void importDeckPreviewAction(settings);
     })(event);
   useEffect(() => {
-    if (!completeDeckImport()) return;
-    if (initiatedHere.current && isMounted()) void navigate(routes.deckList.to());
+    const deckId = completeDeckImport();
+    if (deckId === undefined) return;
+    if (initiatedHere.current && isMounted()) void navigate(routes.cardList.to(deckId), { replace: true });
     initiatedHere.current = false;
   }, [cards, decks, isMounted, navigate, pendingImport]);
   return {

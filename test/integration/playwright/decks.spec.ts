@@ -996,9 +996,9 @@ test("PLAYWRIGHT-IMPORT-10 Preview, choose again and confirmed import are separa
     await page.getByLabel("Upload a csv file").setInputFiles(csvFile());
     await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
   });
-  await test.step("Then: imported deck and completion notification appear", async () => {
-    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Study deck", exact: true })).toBeVisible();
+  await test.step("Then: the imported deck's card list and completion notification appear", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "deck", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View front", exact: true })).toBeVisible();
     await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Imported 1 card");
   });
 });
@@ -1241,8 +1241,8 @@ test("PLAYWRIGHT-IMPORT-10 Explicit confirmation holds selection until import co
   await test.step("When: creation I/O finishes", async () => {
     await callScenario(page, "decks", "finish");
   });
-  await test.step("Then: the real route returns to the deck list", async () => {
-    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  await test.step("Then: the real route opens the new deck's card list", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "deck", exact: true })).toBeVisible();
   });
 });
 
@@ -1279,7 +1279,7 @@ test("PLAYWRIGHT-DECK-IMPORT-18 Review import suggests the file name and saves t
     await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
   });
   await test.step("Then: the saved Deck uses the entered name and format", async () => {
-    await expect(page.getByRole("button", { name: "Study Python tests", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Python tests", exact: true })).toBeVisible();
     const result = (await inspect(page)) as {
       deckWrites: { args: [string, { id: string; name: string; category: string }] }[];
       decks: { id: string; name: string; category: string }[];
@@ -1357,7 +1357,7 @@ test("PLAYWRIGHT-DECK-IMPORT-20 A retry after a failed save keeps the entered na
     await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
   });
   await test.step("Then: the retry saves the entered values to the same single Deck", async () => {
-    await expect(page.getByRole("button", { name: "Study Orders 2026", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Orders 2026", exact: true })).toBeVisible();
     const result = (await inspect(page)) as {
       deckWrites: { args: [string, { id: string; name: string; category: string }] }[];
       decks: { id: string; name: string; category: string }[];
@@ -2081,7 +2081,7 @@ for (const example of [
         await page.getByRole("button", { name: `Add ${example.count} cards`, exact: true }).click();
       });
       await test.step("Then: the imported deck and every card field are available through the real store and route", async () => {
-        await expect(page).toHaveURL(/\/$/);
+        await expect(page.getByRole("heading", { level: 1, name: example.file, exact: true })).toBeVisible();
         await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText(
           `Imported ${example.count} cards.`
         );
@@ -2091,6 +2091,7 @@ for (const example of [
         };
         const imported = snapshot.decks.filter((deck) => deck.name === example.file);
         expect(imported).toHaveLength(1);
+        await expect(page).toHaveURL(`/deck/${imported[0]!.id}`);
         const importedCards = snapshot.cards.filter((card) => card.deckId === imported[0]!.id);
         const byKey = (left: string[], right: string[]) => left[3]!.localeCompare(right[3]!);
         // CSV identity is the unique key; the store's display order is independent of file order.
@@ -2099,8 +2100,6 @@ for (const example of [
             .map((card) => [card.frontText, card.backText, card.tags.join(","), card.uniqueKey])
             .toSorted(byKey)
         ).toEqual(parsed.data.toSorted(byKey));
-        await page.getByRole("button", { name: `Open cards in ${example.file}`, exact: true }).click();
-        await expect(page.getByRole("heading", { level: 1, name: example.file, exact: true })).toBeVisible();
         await expect(page.getByRole("article")).toHaveCount(example.count);
       });
     });

@@ -1,5 +1,6 @@
+import type { TFunction } from "i18next";
 import type React from "react";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { AiOutlinePlayCircle } from "react-icons/ai";
 import { FiChevronDown, FiFilter } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ export interface StudySessionStartProps {
   filterSlot?: React.ReactNode;
   optionsSlot?: React.ReactNode;
   onClickStart?: () => void;
+  onClearFilters: () => void;
 }
 
 export interface StudySessionOptionsProps {
@@ -108,32 +110,38 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
   );
 };
 
+const getEmptyCopy = (props: StudySessionStartProps, t: TFunction, language: string) => {
+  if ((props.unreadableCardCount ?? 0) > 0) return t("savedCards.invalid", { count: props.unreadableCardCount });
+  if (!props.hasHeldCards) return t("studyStart.noCards");
+  if (props.nextDueAt === undefined) return t("studyStart.noMatchingCards");
+  const date = getDateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(props.nextDueAt);
+  return t("studyStart.nextReview", { date });
+};
+
 export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
   const { t, i18n } = useTranslation();
-  const emptyCopy =
-    (props.unreadableCardCount ?? 0) > 0
-      ? t("savedCards.invalid", { count: props.unreadableCardCount })
-      : !props.hasHeldCards
-        ? t("studyStart.noCards")
-        : props.nextDueAt === undefined
-          ? t("studyStart.noMatchingCards")
-          : t("studyStart.nextReview", {
-              date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
-                props.nextDueAt
-              ),
-            });
+  const tagsRef = useRef<HTMLElement>(null);
   const sessionCardsLength =
     props.maxNumberOfCardsToLearn <= 0 ? props.cardsLength : Math.min(props.cardsLength, props.maxNumberOfCardsToLearn);
   const hasCards = props.cardsLength > 0;
+  // Held Cards that neither match nor wait for a review can only be left out by the tag filter.
+  const filteredOut = !hasCards && props.hasHeldCards && props.nextDueAt === undefined;
   const matchingCopy = !hasCards
-    ? emptyCopy
+    ? getEmptyCopy(props, t, i18n.language)
     : sessionCardsLength < props.cardsLength
       ? t("studyStart.limitedCards", { max: sessionCardsLength, matching: props.cardsLength })
       : t("studyStart.matchingCards", { count: props.cardsLength });
   const sessionCardCount = t("studyStart.cardCount", { count: sessionCardsLength });
+  const clearFilters = () => {
+    // Clearing removes the pressed button, so first move focus to the control that shows the tag filter.
+    tagsRef.current?.focus();
+    props.onClearFilters();
+  };
 
   return (
-    <div className="mx-auto w-full max-w-content space-y-section-gap pb-[calc(8.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div
+      className={`mx-auto w-full max-w-content space-y-section-gap md:pb-0 ${filteredOut ? "pb-[calc(12rem+env(safe-area-inset-bottom))]" : "pb-[calc(8.5rem+env(safe-area-inset-bottom))]"}`}
+    >
       <header className="max-w-reading">
         <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">{t("studyStart.eyebrow")}</p>
         <h1 className="mt-1 line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
@@ -142,7 +150,10 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
         <div className="min-w-0 space-y-section-gap lg:col-start-1 lg:row-start-1">
           <section aria-label={t("studyStart.filtersAria")} className="min-w-0">
             <details className="group">
-              <summary className="flex min-h-touch cursor-pointer list-none items-center gap-2 rounded-surface border border-border bg-surface px-3 py-2 text-body font-semibold text-ink shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
+              <summary
+                ref={tagsRef}
+                className="flex min-h-touch cursor-pointer list-none items-center gap-2 rounded-surface border border-border bg-surface px-3 py-2 text-body font-semibold text-ink shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden"
+              >
                 <FiFilter aria-hidden="true" className="shrink-0 text-accent-primary" />
                 <span>{t("deckFilter.tagFilter.title")}</span>
                 <span
@@ -184,15 +195,22 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
                 {matchingCopy}
               </p>
             </div>
-            <Button
-              variant="primary"
-              size="md"
-              className="shrink-0 @max-2xs:w-full @max-2xs:px-2 md:mt-5 md:w-full md:px-6 md:py-3 md:text-lg"
-              disabled={!hasCards || Boolean(props.disabled)}
-              {...(props.onClickStart !== undefined ? { onClick: props.onClickStart } : {})}
-            >
-              {t("studyStart.start", { count: sessionCardsLength })}
-            </Button>
+            <div className="flex shrink-0 flex-col gap-2 @max-2xs:w-full md:mt-5">
+              {filteredOut ? (
+                <Button variant="secondary" size="md" className="@max-2xs:px-2" onClick={clearFilters}>
+                  {t("cardList.empty.clearFilters")}
+                </Button>
+              ) : null}
+              <Button
+                variant="primary"
+                size="md"
+                className="@max-2xs:px-2 md:px-6 md:py-3 md:text-lg"
+                disabled={!hasCards || Boolean(props.disabled)}
+                {...(props.onClickStart !== undefined ? { onClick: props.onClickStart } : {})}
+              >
+                {t("studyStart.start", { count: sessionCardsLength })}
+              </Button>
+            </div>
           </div>
         </section>
       </div>

@@ -70,6 +70,7 @@ const meta = {
     filterSlot: filters(),
     optionsSlot: <Options maxNumberOfCardsToLearn={24} />,
     onClickStart: fn(),
+    onClearFilters: fn(),
   },
 } satisfies Meta<typeof StudySessionStart>;
 

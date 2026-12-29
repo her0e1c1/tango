@@ -34,7 +34,7 @@ const NextDeckButton = () => {
   );
 };
 
-describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-43 PLAYWRIGHT-CARD-LIST-42 CARD-LIST-ACTIONS-01 CARD-MANAGEMENT-05 PLAYWRIGHT-CARD-LIST-27 PLAYWRIGHT-CARD-LIST-31 CardListPage", () => {
+describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-43 PLAYWRIGHT-CARD-LIST-42 CARD-LIST-ACTIONS-01 CARD-MANAGEMENT-05 PLAYWRIGHT-CARD-LIST-27 PLAYWRIGHT-CARD-LIST-31 PLAYWRIGHT-CARD-LIST-70 CardListPage", () => {
   const deckId = "deck-id";
   const nextDeckId = "next-deck";
   const cardId = "card-id";
@@ -161,14 +161,17 @@ describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-4
     expect(screen.getByRole("checkbox", { name: "tag-12" })).toBeVisible();
   });
 
-  it("resets sorting on a Deck change and after leaving the Page", async () => {
+  it("resets sorting and the search on a Deck change and after leaving the Page", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderPage();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort order" }), "newest");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search front or back" }), "back one");
     await userEvent.click(screen.getByRole("button", { name: "Open next deck" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("combobox", { name: "Sort order" })).toHaveValue("standard");
+    expect(screen.getByRole("searchbox", { name: "Search front or back" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "View Front two" })).toBeVisible();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort order" }), "newest");
     view.unmount();

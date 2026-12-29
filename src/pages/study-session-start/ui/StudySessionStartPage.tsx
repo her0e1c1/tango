@@ -38,6 +38,7 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
         nextDueAt={model.nextDueAt}
         disabled={model.saving}
         onClickStart={model.start}
+        onClearFilters={model.clearFilters}
         selectedTagCount={model.filter.selectedTags.length}
         filterSlot={
           <DeckFilterForm

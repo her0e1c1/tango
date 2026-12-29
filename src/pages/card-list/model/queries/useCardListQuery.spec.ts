@@ -28,7 +28,7 @@ vi.mock("@/entities/preference", () => ({
   usePreferences: () => repository.preferences,
 }));
 
-describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAYWRIGHT-DECK-VIEW-02 PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-DECK-VIEW-03 PLAYWRIGHT-CARD-LIST-49]", () => {
+describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAYWRIGHT-DECK-VIEW-02 PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-DECK-VIEW-03 PLAYWRIGHT-CARD-LIST-49 PLAYWRIGHT-CARD-LIST-68]", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     repository.preferences = createPreferences({
@@ -53,6 +53,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
           deck,
           filter: emptyFilter,
           sortOrder: "standard",
+          searchText: "",
         })
       ).result.current.emptyReason
     ).toBeUndefined();
@@ -64,6 +65,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
           deck,
           filter: emptyFilter,
           sortOrder: "standard",
+          searchText: "",
         })
       ).result.current.emptyReason
     ).toBe("no-cards");
@@ -75,6 +77,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
           deck,
           filter: { ...emptyFilter, selectedTags: ["missing"] },
           sortOrder: "standard",
+          searchText: "",
         })
       ).result.current.emptyReason
     ).toBe("filter-zero");
@@ -95,6 +98,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
           deck,
           filter: emptyFilter,
           sortOrder: "standard",
+          searchText: "",
         })
       ).result.current.emptyReason
     ).toBeUndefined();
@@ -115,6 +119,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         deck,
         filter,
         sortOrder: "standard",
+        searchText: "",
       })
     );
 
@@ -143,6 +148,7 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         deck,
         filter,
         sortOrder: "standard",
+        searchText: "",
       })
     );
 
@@ -173,11 +179,62 @@ describe("useCardListQuery [PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-02 PLAY
         deck,
         filter,
         sortOrder: "standard",
+        searchText: "",
       })
     );
 
     // Then: Verify the expected result in the assertions below.
     expect(result.current.cards).toHaveLength(1);
     expect(result.current.emptyReason).toBeUndefined();
+  });
+
+  it.each([
+    ["front only", "PRESENT", ["present"]],
+    ["back only", "予定", ["schedule"]],
+    ["both sides, once each", "to", ["present", "schedule"]],
+    ["surrounding spaces, including full-width ones", " \u3000present ", ["present"]],
+    ["a phrase with a space", "to show", ["present"]],
+    ["words that are apart", "show present", []],
+    ["pattern characters as plain text", ".*", ["symbols"]],
+    ["spaces only", "   ", ["present", "schedule", "symbols"]],
+  ])("finds Cards by %s", (_, searchText, expected) => {
+    // Given: Three Cards differ on their fronts and backs.
+    repository.cards = [
+      createCard({ id: "present", frontText: "Present", backText: "to show" }),
+      createCard({ id: "schedule", frontText: "To schedule", backText: "予定を決める" }),
+      createCard({ id: "symbols", frontText: "Regex", backText: "a.*b" }),
+    ];
+    const deck = createDeck({ id: "deck-1" });
+    const filter = { selectedTags: [], tagAndFilter: false };
+
+    // When: The list is searched.
+    const { result } = renderHook(() => useCardListQuery({ deck, filter, sortOrder: "standard", searchText }));
+
+    // Then: Only matching Cards remain, in the list order.
+    expect(result.current.cards.map(({ id }) => id)).toEqual(expected);
+  });
+
+  it("searches within the tag filter and keeps the newest order", () => {
+    // Given: Three Cards contain the word, and one of them lacks the selected tag.
+    repository.cards = [
+      createCard({ id: "old", frontText: "word 1", tags: ["kept"], createdAt: 1 }),
+      createCard({ id: "new", frontText: "word 2", tags: ["kept"], createdAt: 2 }),
+      createCard({ id: "other", frontText: "word 3", tags: [], createdAt: 3 }),
+    ];
+    const deck = createDeck({ id: "deck-1" });
+    const search = (searchText: string, selectedTags = ["kept"]) =>
+      renderHook(() =>
+        useCardListQuery({ deck, filter: { selectedTags, tagAndFilter: false }, sortOrder: "newest", searchText })
+      ).result.current;
+
+    // When: A word on every Card is searched.
+    // Then: The tagged Cards remain, newest first.
+    expect(search("word").cards.map(({ id }) => id)).toEqual(["new", "old"]);
+    // When: The search matches only a Card outside the tag filter.
+    // Then: The search is the reason for the empty list.
+    expect(search("word 3").emptyReason).toBe("search-zero");
+    // When: The tag filter alone already leaves no Cards.
+    // Then: The filter stays the reason.
+    expect(search("word", ["missing"]).emptyReason).toBe("filter-zero");
   });
 });

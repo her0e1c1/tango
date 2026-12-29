@@ -44,11 +44,11 @@ When:
 
 Then:
 
-- One deck and its two cards are saved with success feedback
+- One saved deck opens with both cards and success feedback
 
 When:
 
-- Reload and open the imported deck
+- Reload the imported deck
 
 Then:
 
@@ -81,11 +81,11 @@ When:
 
 Then:
 
-- The deck appears with import success feedback
+- The new deck's card list opens with import success feedback
 
 When:
 
-- Reload the deck list
+- Return to the deck list and reload
 
 Then:
 
@@ -155,11 +155,11 @@ When:
 
 Then:
 
-- The imported deck appears with success feedback
+- The imported deck's card list opens with success feedback
 
 When:
 
-- Reload and open the imported deck
+- Reload the imported deck
 
 Then:
 
@@ -192,11 +192,11 @@ When:
 
 Then:
 
-- The linked import finishes on the Decks page with success feedback
+- The linked import finishes on the imported deck's card list with success feedback
 
 When:
 
-- Reload and open the imported deck
+- Reload the imported deck
 
 Then:
 
@@ -221,7 +221,7 @@ When:
 
 Then:
 
-- The imported deck appears with success feedback
+- The imported deck's card list opens with success feedback
 
 When:
 

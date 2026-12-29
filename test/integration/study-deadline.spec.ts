@@ -44,6 +44,7 @@ describe("mounted deadline consumers [PLAYWRIGHT-STUDY-SESSION-START-07 PLAYWRIG
           deck,
           filter: getCardFilter(deck),
           sortOrder: "standard",
+          searchText: "",
         });
         const view = useDeckViewQuery(deck, getCardFilter(deck), "card", false);
         return page === "start" ? start.cardsLength : page === "list" ? list.cards.length : view.total;
