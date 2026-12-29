@@ -161,32 +161,23 @@ describe("PLAYWRIGHT-DECK-LIST-49 PLAYWRIGHT-CARD-LIST-48 PLAYWRIGHT-CARD-LIST-4
     expect(screen.getByRole("checkbox", { name: "tag-12" })).toBeVisible();
   });
 
-  it("resets sorting on a Deck change and after leaving the Page", async () => {
+  it("resets sorting and the search on a Deck change and after leaving the Page", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderPage();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort order" }), "newest");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search front or back" }), "back one");
     await userEvent.click(screen.getByRole("button", { name: "Open next deck" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("combobox", { name: "Sort order" })).toHaveValue("standard");
+    expect(screen.getByRole("searchbox", { name: "Search front or back" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "View Front two" })).toBeVisible();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort order" }), "newest");
     view.unmount();
     renderPage();
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("combobox", { name: "Sort order" })).toHaveValue("standard");
-  });
-
-  it("clears the search on a Deck change", async () => {
-    // Given: The first Deck is searched by the answer of its Card.
-    renderPage();
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search front or back" }), "back one");
-    expect(screen.getByRole("button", { name: "View Front one" })).toBeVisible();
-    // When: Navigation changes the route Deck.
-    await userEvent.click(screen.getByRole("button", { name: "Open next deck" }));
-    // Then: The next Deck starts without a search.
-    expect(screen.getByRole("searchbox", { name: "Search front or back" })).toHaveValue("");
-    expect(screen.getByRole("button", { name: "View Front two" })).toBeVisible();
   });
 
   it("navigates from both route shortcuts", async () => {

@@ -19,10 +19,16 @@ function searchCards(cards: Card[], searchText: string) {
   );
 }
 
-function getEmptyReason(deckCards: Card[], taggedCards: Card[], cards: Card[]) {
-  if (cards.length > 0) return;
+// Each list narrows the one before it, so the first empty list is the reason.
+function getEmptyReason(
+  deckCards: Card[],
+  taggedCards: Card[],
+  cards: Card[]
+): "no-cards" | "filter-zero" | "search-zero" | undefined {
   if (deckCards.length === 0) return "no-cards";
-  return taggedCards.length === 0 ? "filter-zero" : "search-zero";
+  if (taggedCards.length === 0) return "filter-zero";
+  if (cards.length === 0) return "search-zero";
+  return undefined;
 }
 
 export const useCardListQuery = ({ deck, filter, sortOrder, searchText }: CardListQueryOptions) => {

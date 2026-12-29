@@ -3483,6 +3483,14 @@ Then:
 
 - the committed text appears once and finds the card with that answer
 
+When:
+
+- Enter is pressed
+
+Then:
+
+- the search loses focus, which closes a phone's keyboard, and its result stays
+
 <a id="playwright-card-list-70"></a>
 
 ### PLAYWRIGHT-CARD-LIST-70 Keeps the search through the preview and language and resets it on departure

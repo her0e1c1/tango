@@ -2715,6 +2715,12 @@ test("PLAYWRIGHT-CARD-LIST-69 types shortcut letters and composed text in the se
     await expect(page.getByRole("article")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
   });
+  await test.step("When: Enter is pressed", () => page.keyboard.press("Enter"));
+  await test.step("Then: the search loses focus, which closes a phone's keyboard, and its result stays", async () => {
+    await expect(search).not.toBeFocused();
+    await expect(search).toHaveValue("Hola");
+    await expect(page.getByRole("article")).toHaveCount(1);
+  });
 });
 
 // @case PLAYWRIGHT-CARD-LIST-70 card-list 86 interaction normal
@@ -2752,6 +2758,7 @@ test("PLAYWRIGHT-CARD-LIST-70 keeps the search through the preview and language 
   await test.step("When: the Deck list opens and browser Back returns", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(search).toHaveCount(0);
     await page.goBack();
   });
   await test.step("Then: the search is empty and every card is shown", async () => {

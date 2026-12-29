@@ -56,7 +56,6 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       sortDisabled={list.mutationPending}
       searchText={list.searchText}
       onSearchTextChange={list.changeSearchText}
-      searchDisabled={list.mutationPending}
       filterDisabled={list.mutationPending}
       disabled={list.busy}
       onAddCard={list.goToCardCreate}

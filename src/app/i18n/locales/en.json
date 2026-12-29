@@ -384,7 +384,7 @@
       "filterZeroTitle": "No cards match the active filters",
       "filterZeroDescription": "Adjust or clear your filters to view cards in this deck.",
       "searchZeroTitle": "No cards match your search",
-      "searchZeroDescription": "Try another word, or clear the search.",
+      "searchZeroDescription": "Try another word, or clear the search or the tag filters.",
       "clearFilters": "Clear filters"
     },
     "showFront": "Show front",

@@ -46,7 +46,6 @@ export interface CardListProps {
   sortDisabled?: boolean;
   searchText?: string;
   onSearchTextChange?: (value: string) => void;
-  searchDisabled?: boolean;
   filterDisabled?: boolean;
   disabled?: boolean;
   filter?: CardListFilterState;
@@ -114,15 +113,18 @@ const CardListRows: React.FC<
   );
 };
 
-const CardSearch: React.FC<{ text: string; disabled: boolean; onChange: (value: string) => void }> = ({
-  text,
-  disabled,
-  onChange,
-}) => {
+const CardSearch: React.FC<{ text: string; onChange: (value: string) => void }> = ({ text, onChange }) => {
   const { t } = useTranslation();
   const inputRef = React.useRef<HTMLInputElement>(null);
   return (
-    <div className="relative">
+    // Results already follow the text, so Enter only closes the phone's keyboard that covers them.
+    <form
+      className="relative"
+      onSubmit={(event) => {
+        event.preventDefault();
+        inputRef.current?.blur();
+      }}
+    >
       <FiSearch
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
@@ -131,11 +133,11 @@ const CardSearch: React.FC<{ text: string; disabled: boolean; onChange: (value: 
       <Input
         ref={inputRef}
         type="search"
+        enterKeyHint="search"
         aria-label={t("cardList.search.label")}
         placeholder={t("cardList.search.label")}
         className="pl-10 pr-12 [&::-webkit-search-cancel-button]:hidden"
         value={text}
-        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
       />
       {text !== "" && (
@@ -143,8 +145,7 @@ const CardSearch: React.FC<{ text: string; disabled: boolean; onChange: (value: 
           type="button"
           aria-label={t("cardList.search.clear")}
           title={t("cardList.search.clear")}
-          className="absolute right-0 top-1/2 inline-flex size-touch -translate-y-1/2 items-center justify-center rounded-control text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={disabled}
+          className="absolute right-0 top-1/2 inline-flex size-touch -translate-y-1/2 items-center justify-center rounded-control text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => {
             // This button disappears with the text, so keep keyboard focus in the search.
             inputRef.current?.focus();
@@ -154,7 +155,7 @@ const CardSearch: React.FC<{ text: string; disabled: boolean; onChange: (value: 
           <AiOutlineClose aria-hidden="true" />
         </button>
       )}
-    </div>
+    </form>
   );
 };
 
@@ -261,11 +262,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </p>
       </div>
 
-      <CardSearch
-        text={props.searchText ?? ""}
-        disabled={Boolean(props.searchDisabled)}
-        onChange={(value) => props.onSearchTextChange?.(value)}
-      />
+      <CardSearch text={props.searchText ?? ""} onChange={(value) => props.onSearchTextChange?.(value)} />
 
       {/* With large text the controls wrap instead of shrinking. */}
       <div className="flex flex-wrap items-center gap-2">

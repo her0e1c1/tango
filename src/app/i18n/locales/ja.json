@@ -384,7 +384,7 @@
       "filterZeroTitle": "フィルターに一致するカードがありません",
       "filterZeroDescription": "フィルター条件を変更するか解除してカードを表示してください。",
       "searchZeroTitle": "検索に一致するカードがありません",
-      "searchZeroDescription": "別の言葉で探すか、検索を解除してください。",
+      "searchZeroDescription": "別の言葉で探すか、検索やタグの絞り込みを解除してください。",
       "clearFilters": "フィルターを解除"
     },
     "showFront": "表面を見る",
