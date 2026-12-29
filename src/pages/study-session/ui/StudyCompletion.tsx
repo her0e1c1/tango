@@ -93,7 +93,7 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({
         ))}
       </ul>
       {/* Stays mounted so screen readers announce what remains when it changes while the screen is open. */}
-      <div role="status" className="mt-2 text-balance text-body text-ink-muted">
+      <div role="status" className="mt-2 text-body text-ink-muted">
         {next.status === "review" ? (
           <p>{t("studySession.completion.remaining", { due: next.due, new: next.new })}</p>
         ) : null}
@@ -101,7 +101,7 @@ export const StudyCompletion: FC<StudyCompletionProps> = ({
           <>
             <p>{t("studySession.completion.nothingLeft")}</p>
             {next.nextDueAt === undefined ? null : (
-              <p>
+              <p className="text-balance">
                 {t("studyStart.nextReview", {
                   date: getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
                     next.nextDueAt
