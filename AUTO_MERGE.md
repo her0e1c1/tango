@@ -17,21 +17,22 @@ Only `low` and `mid` PRs can auto-merge. Every change in the PR must be on one o
 
 # [low]
 
-These changes have no runtime impact.
+CI is enough to verify these changes. It enforces the unit test coverage thresholds in `vitest.config.ts`.
 
 - Wording fixes in documentation and comments.
 - Link fixes in documentation.
 - Automatic linter fixes that preserve behavior.
 - New tests that preserve existing checks.
 - New Storybook stories without production code changes.
+- Removal of unused code.
+- Refactors where the PR adds no more lines of production code than it removes.
+- Dependabot patch and minor updates.
 
 # [mid]
 
 These changes have limited impact that a revert can fully undo.
 
-- Removal of unused code.
-- Refactors where the PR adds no more lines of production code than it removes.
-- Dependabot patch and minor updates.
+- Refactors where the PR adds more lines of production code than it removes.
 
 # [high]
 
