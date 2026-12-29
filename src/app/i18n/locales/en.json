@@ -407,7 +407,7 @@
       "selectedTags": "Selected tags"
     },
     "card": {
-      "notStudied": "not studied yet",
+      "notStudied": "Not studied yet",
       "view": "View {{cardText}}",
       "tags": "Tags: {{tags}}"
     },
