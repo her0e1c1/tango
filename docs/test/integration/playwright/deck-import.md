@@ -331,7 +331,7 @@ When:
 
 Then:
 
-- imported deck and completion notification appear
+- the imported deck's card list and completion notification appear
 
 Given:
 
@@ -360,7 +360,7 @@ When:
 
 Then:
 
-- the real route returns to the deck list
+- the real route opens the new deck's card list
 
 <a id="playwright-import-11"></a>
 
@@ -561,7 +561,15 @@ When:
 
 Then:
 
-- the new deck is added without replacing earlier imports
+- the new deck is added without replacing earlier imports and its card list opens
+
+When:
+
+- the browser goes back from the second import
+
+Then:
+
+- the deck list opens instead of an emptied import page
 
 <a id="playwright-deck-import-05"></a>
 
@@ -583,7 +591,7 @@ When:
 
 Then:
 
-- the imported count and complete card content are available from the deck list
+- the new deck's card list opens with the imported count and complete card content
 
 Given:
 
@@ -660,7 +668,15 @@ When:
 
 Then:
 
-- the new deck is added without replacing earlier imports
+- the new deck is added without replacing earlier imports and its card list opens
+
+When:
+
+- the browser goes back from the second import
+
+Then:
+
+- the deck list opens instead of an emptied import page
 
 <a id="playwright-deck-import-07"></a>
 
@@ -908,7 +924,7 @@ When:
 
 Then:
 
-- the final result reuses the deck and contains each key once
+- the final result reuses the deck, contains each key once and opens its card list
 
 <a id="playwright-deck-import-13"></a>
 

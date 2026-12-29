@@ -104,6 +104,9 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
       await actAsync(async () => result.current.importPreview());
       // Then: Verify the expected result in the assertions below.
       await waitFor(() => expect(result.current.view.preview).toBeUndefined());
+      const destination = vi.mocked(createDeck).mock.calls[attempt]![1];
+      expect(controls.navigate).toHaveBeenCalledTimes(attempt + 1);
+      expect(controls.navigate).toHaveBeenLastCalledWith(`/deck/${destination.id}`, { replace: true });
     }
 
     // When: Exercise `getDecks` with the prepared inputs.
@@ -168,7 +171,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
         messageParams: { count: 2 },
         tone: "success",
       });
-      expect(controls.navigate).toHaveBeenCalledExactlyOnceWith("/");
+      expect(controls.navigate).toHaveBeenCalledExactlyOnceWith(`/deck/${destination.id}`, { replace: true });
 
       // When: Exercise `act` with the prepared inputs.
       act(() => {
@@ -224,11 +227,12 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     expect(result.current.form.getValues()).toEqual({ name: "Orders", category: "python" });
     // When: the import is retried.
     await actAsync(() => result.current.importPreview());
-    // Then: both attempts save the same Deck with the submitted settings.
+    // Then: both attempts save the same Deck with the submitted settings, and only the success opens it.
     await waitFor(() => expect(controls.navigate).toHaveBeenCalledOnce());
     const [failed, retried] = vi.mocked(createDeck).mock.calls.map(([, deck]) => deck);
     expect(retried).toEqual(failed);
     expect(retried).toMatchObject({ name: "Orders", category: "python" });
+    expect(controls.navigate).toHaveBeenCalledWith(`/deck/${retried!.id}`, { replace: true });
     expect(getDecks()).toEqual([expect.objectContaining({ id: retried!.id, name: "Orders" })]);
   });
 

@@ -1,10 +1,11 @@
 import { findCardById } from "@/entities/card";
-import { getDecks } from "@/entities/deck";
+import { type DeckId, getDecks } from "@/entities/deck";
 import { showToast } from "@/shared/ui/toast";
 
 import { deckImportStore } from "../store";
 
-export function completeDeckImport(): boolean {
+// Returns the Deck this import created, because the selection that identifies it is cleared here.
+export function completeDeckImport(): DeckId | undefined {
   const { status, source, persistenceConfirmed } = deckImportStore.getState();
   if (
     !persistenceConfirmed ||
@@ -12,11 +13,11 @@ export function completeDeckImport(): boolean {
     source.kind !== "selected" ||
     source.preparedImport === undefined
   )
-    return false;
+    return undefined;
 
   const { destination, cards } = source.preparedImport;
-  if (!getDecks().some((deck) => deck.id === destination.id)) return false;
-  if (cards.some(({ id }) => findCardById(id) === undefined)) return false;
+  if (!getDecks().some((deck) => deck.id === destination.id)) return undefined;
+  if (cards.some(({ id }) => findCardById(id) === undefined)) return undefined;
 
   showToast({
     messageKey: "deckImport.toast.imported",
@@ -24,5 +25,5 @@ export function completeDeckImport(): boolean {
     tone: "success",
   });
   deckImportStore.setState({ status: "idle", source: { kind: "empty" } });
-  return true;
+  return destination.id;
 }
