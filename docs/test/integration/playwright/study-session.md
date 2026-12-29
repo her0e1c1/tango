@@ -88,7 +88,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-62 | interaction | 正常系 | [Moves the position without rating a Card on repeated progress slider keys](#playwright-study-session-62) |
 | PLAYWRIGHT-STUDY-SESSION-63 | interaction | 正常系 | [Counts every rating of a resumed session without skipped cards](#playwright-study-session-63) |
 | PLAYWRIGHT-STUDY-SESSION-64 | interaction | 異常系 | [Keeps the next actions when the answers cannot be read](#playwright-study-session-64) |
-| PLAYWRIGHT-STUDY-SESSION-65 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-65) |
+| PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2529,9 +2529,9 @@ Then:
 
 - Study Start opens for the same deck
 
-<a id="playwright-study-session-65"></a>
+<a id="playwright-study-session-67"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-65 Cancels a touch swipe that returns to its start
+### PLAYWRIGHT-STUDY-SESSION-67 Cancels a touch swipe that returns to its start
 
 カテゴリ: `interaction`
 

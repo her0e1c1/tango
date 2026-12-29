@@ -71,7 +71,7 @@ const swipeWithMouse = (
   fireEvent.mouseUp(document, { ...end, button });
 };
 
-describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-65] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
+describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
   it("ignores reading gestures and their trailing click while keeping explicit buttons active", () => {
     // Given: Prepare `props`, `onSwipeUp`, `onSwipeLeft` and any shared test state below.
     const props = toolbarProps();

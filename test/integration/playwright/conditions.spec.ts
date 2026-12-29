@@ -728,8 +728,8 @@ test.describe("study-controls conditions", () => {
       });
     });
 
-    // @case PLAYWRIGHT-STUDY-SESSION-65 study-session 81 interaction normal
-    test("PLAYWRIGHT-STUDY-SESSION-65 cancels a touch swipe that returns to its start", async ({ page }) => {
+    // @case PLAYWRIGHT-STUDY-SESSION-67 study-session 83 interaction normal
+    test("PLAYWRIGHT-STUDY-SESSION-67 cancels a touch swipe that returns to its start", async ({ page }) => {
       const fixture = createFixture("study-session-start", false);
       const deck = fixture.deck();
       const card = fixture.card("card-1");
