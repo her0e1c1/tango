@@ -151,8 +151,8 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png
    ```
 
-4. Keep the `## Verification` table for every pull request. Stop here for `risk:low`, `risk:mid`, or an unclassified pull
-   request. Continue only when the pull request has a `risk:high` or `risk:critical` label.
+4. Stop here unless the pull request has a `risk:high` or `risk:critical` label, or `AUTO_MERGE.md` clearly gives the
+   change one of them.
 5. Launch and drive a worktree of the merge base too. Attach the screenshots that prove the main claim to the pull request
    body, because CI does not read comments. In a copy of the body, reference the merge base's screenshot under
    `### Before` and the pull request head's under `### After`, in `## Verification`:

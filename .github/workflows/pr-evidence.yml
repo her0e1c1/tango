@@ -48,7 +48,8 @@ jobs:
           '
 
       - name: Require GitHub PR artifacts
-        if: steps.verification.outputs.human_review == 'true'
+        # Run even when the step above fails, so one run reports everything that is missing.
+        if: ${{ !cancelled() && steps.verification.outputs.human_review == 'true' }}
         run: |
           # By default, GitHub omits artifacts published for an earlier head.
           artifacts=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts")

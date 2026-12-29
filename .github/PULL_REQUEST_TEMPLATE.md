@@ -28,8 +28,9 @@ One row per claim a reviewer would check: the spec case ID or behavior, how it w
 Not verified:
 
 <!--
-Omit Before and After for risk:low, risk:mid, and pull requests awaiting classification.
-For risk:high or risk:critical, add both sections below and attach a screenshot, video, or file to each.
+Before and After are required only for risk:high and risk:critical. Add them before classification when
+AUTO_MERGE.md clearly gives the change one of those labels.
+Move both sections below out of this comment and attach a screenshot, video, or file to each.
 For changes without a UI, use screenshots of command output.
 
 ### Before
