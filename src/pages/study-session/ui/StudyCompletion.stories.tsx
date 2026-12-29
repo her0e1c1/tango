@@ -35,7 +35,17 @@ export const WithoutReviewSchedule: Story = {
 };
 
 export const NothingLeft: Story = {
-  args: { next: { status: "done" } },
+  args: { next: { status: "done", nextDueAt: undefined } },
+};
+
+export const NextReview: Story = {
+  args: { next: { status: "done", nextDueAt: new Date(2026, 6, 2, 9).getTime() } },
+};
+
+export const MobileNextReview: Story = {
+  ...NextReview,
+  parameters: { locale: "ja" },
+  globals: { theme: "light", viewport: { value: "iphone5", isRotated: false } },
 };
 
 export const RatingsUnknown: Story = {

@@ -91,6 +91,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-65 | interaction | 正常系 | [Hide the next answer when a session update changes the Card](#playwright-study-session-65) |
 | PLAYWRIGHT-STUDY-SESSION-66 | interaction | 正常系 | [Leaves the next answer to the learner while a rating saves](#playwright-study-session-66) |
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
+| PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2240,7 +2241,7 @@ Given:
 
 Then:
 
-- neither remaining counts nor the nothing-left note appear
+- neither remaining counts, the nothing-left note, nor the next review time appear
 
 When:
 
@@ -2624,3 +2625,29 @@ When:
 Then:
 
 - The card is rated Good once and the next front appears
+
+<a id="playwright-study-session-68"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-68 Shows the next review time until it arrives
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+関連仕様: [PLAYWRIGHT-STUDY-SESSION-54](#playwright-study-session-54)
+
+Given:
+
+- the schedule is on, no card is left now, and tomorrow cards with the study tag are due at 9:00 and 11:00 and one without it at 8:00
+
+Then:
+
+- the screen gives tomorrow at 9:00 as the next review and offers only the way back
+
+When:
+
+- the clock reaches 9:00 with the screen open
+
+Then:
+
+- the remaining count and Keep studying replace the time without starting a session

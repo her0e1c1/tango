@@ -291,12 +291,23 @@ function createSessionCards(variant: string) {
 
 // After the two-card session, one review is due, one card is new, and one becomes due 30 seconds later.
 function createDeckCards(variant: string, pageCards: typeof cards) {
+  if (variant === "next-scheduled") return [...pageCards, ...createCardsDueTomorrow()];
   if (variant !== "next-review") return pageCards;
   return [
     ...pageCards,
     { ...cards[2]!, fsrs: createDueReviewSchedule() },
     cards[3]!,
     { ...cards[4]!, fsrs: calculateFsrsState(null, "again", now - 30_000) },
+  ];
+}
+
+// The earliest card is outside the "A" study tag, so the next review of the study target is at 9:00.
+function createCardsDueTomorrow() {
+  const fsrs = calculateFsrsState(null, "easy", now);
+  return [
+    { ...cards[2]!, tags: ["B"], fsrs: { ...fsrs, dueAt: Date.UTC(2026, 6, 2, 8) } },
+    { ...cards[3]!, fsrs: { ...fsrs, dueAt: Date.UTC(2026, 6, 2, 11) } },
+    { ...cards[4]!, fsrs: { ...fsrs, dueAt: Date.UTC(2026, 6, 2, 9) } },
   ];
 }
 
@@ -312,7 +323,7 @@ function createSessionPreferences(variant: string, params: URLSearchParams) {
     study: {
       ...state.preferences.study,
       defaultAutoPlay: false,
-      useCardInterval: ["intervals", "next-review", "next-done"].includes(variant),
+      useCardInterval: ["intervals", "next-review", "next-done", "next-scheduled"].includes(variant),
     },
     controls: {
       ...state.preferences.controls,
@@ -336,6 +347,7 @@ function createSessionPreferences(variant: string, params: URLSearchParams) {
 }
 
 const startIndexes: Partial<Record<string, number>> = { playback: 3, resumed: 2 };
+const studyTags: Partial<Record<string, string>> = { "no-matches": "missing", "next-scheduled": "A" };
 
 function prepareAnswers(variant: string) {
   if (variant === "resumed") {
@@ -361,6 +373,7 @@ export default function study(params: URLSearchParams) {
   const starting = variant.startsWith("start") || variant === "no-matches";
   const pageCards = createSessionCards(variant);
   const preferences = createSessionPreferences(variant, params);
+  const studyTag = studyTags[variant];
   prepareApp({
     ...state,
     auth: { status: "authenticated", uid: deck.uid, isAnonymous: false, displayName: "Playwright user" },
@@ -369,9 +382,9 @@ export default function study(params: URLSearchParams) {
         ? createDeckCards(variant, pageCards)
         : state.cards,
     preferences,
-    ...(variant === "no-matches"
-      ? { decks: [{ ...deck, studyFilter: { selectedTags: ["missing"], tagAndFilter: false } }] }
-      : {}),
+    ...(studyTag === undefined
+      ? {}
+      : { decks: [{ ...deck, studyFilter: { selectedTags: [studyTag], tagAndFilter: false } }] }),
     ...(starting ? {} : { sessionsByDeckId: session(startIndexes[variant] ?? 0, pageCards) }),
   });
   if (variant.startsWith("widget-")) return renderWidget(variant, params);

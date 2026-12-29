@@ -5,7 +5,10 @@ import { countReviewCards, selectStudyCards } from "@/entities/study-session";
 import { useDeadlineQuery } from "@/shared/lib/useDeadlineQuery";
 
 /** What the Deck offers after a session: review counts, unscheduled eligible Cards, or nothing. */
-type NextStudy = { status: "review"; due: number; new: number } | { status: "study" } | { status: "done" };
+type NextStudy =
+  | { status: "review"; due: number; new: number }
+  | { status: "study" }
+  | { status: "done"; nextDueAt: number | undefined };
 
 function getNextStudy(
   cards: Card[],
@@ -14,13 +17,13 @@ function getNextStudy(
   now: number
 ): { next: NextStudy; nextDueAt: number | undefined } {
   if (!useCardInterval) {
-    const next = selectStudyCards(cards, filter, false, now).length > 0 ? "study" : "done";
-    return { next: { status: next }, nextDueAt: undefined };
+    const hasCards = selectStudyCards(cards, filter, false, now).length > 0;
+    return { next: hasCards ? { status: "study" } : { status: "done", nextDueAt: undefined }, nextDueAt: undefined };
   }
   // Use the Deck List's counts so both screens agree on what remains.
   const { due, new: newCount, nextDueAt } = countReviewCards(cards, filter, now);
   return {
-    next: due + newCount > 0 ? { status: "review", due, new: newCount } : { status: "done" },
+    next: due + newCount > 0 ? { status: "review", due, new: newCount } : { status: "done", nextDueAt },
     nextDueAt,
   };
 }

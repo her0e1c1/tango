@@ -21,7 +21,7 @@ describe("STUDY-SESSION-05 StudyCompletion", () => {
         <StudyCompletion
           cardCount={cardCount}
           ratings={undefined}
-          next={{ status: "done" }}
+          next={{ status: "done", nextDueAt: undefined }}
           onClickBack={onClickBack}
           onClickStudyNext={vi.fn()}
         />
@@ -37,6 +37,8 @@ describe("STUDY-SESSION-05 StudyCompletion", () => {
     }
   );
 });
+
+const nextDueAt = new Date(2026, 6, 2, 9).getTime();
 
 const nextStudyCases: {
   id: string;
@@ -81,15 +83,29 @@ const nextStudyCases: {
   {
     id: "PLAYWRIGHT-STUDY-SESSION-54",
     language: "en",
-    next: { status: "done" },
+    next: { status: "done", nextDueAt: undefined },
     note: "No cards left to study right now.",
     buttons: ["Back to deck list"],
   },
   {
     id: "PLAYWRIGHT-STUDY-SESSION-54",
     language: "ja",
-    next: { status: "done" },
+    next: { status: "done", nextDueAt: undefined },
     note: "今学習できるカードはありません。",
+    buttons: ["デッキ一覧へ戻る"],
+  },
+  {
+    id: "PLAYWRIGHT-STUDY-SESSION-68",
+    language: "en",
+    next: { status: "done", nextDueAt },
+    note: "No cards left to study right now.Next review: Jul 2, 2026, 9:00 AM.",
+    buttons: ["Back to deck list"],
+  },
+  {
+    id: "PLAYWRIGHT-STUDY-SESSION-68",
+    language: "ja",
+    next: { status: "done", nextDueAt },
+    note: "今学習できるカードはありません。次回の復習は2026/07/02 9:00です。",
     buttons: ["デッキ一覧へ戻る"],
   },
 ];
@@ -112,7 +128,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-52 StudyCompletion next study", () => {
         />
       );
 
-      // Then: The status line shows only the row's note, or neither note when the row has none,
+      // Then: The status line shows only the row's note, or no note when the row has none,
       // and the next-study action appears only when Cards remain.
       expect(screen.getByRole("status").textContent).toBe(note ?? "");
       expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(buttons);
