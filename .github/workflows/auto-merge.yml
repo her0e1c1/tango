@@ -237,6 +237,7 @@ jobs:
       queue: max
     permissions:
       actions: write
+      checks: read
       contents: write
       pull-requests: write
     outputs:
@@ -297,6 +298,18 @@ jobs:
           run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pr-evidence.yml/runs?head_sha=$TESTED_SHA" \
             --jq '.workflow_runs | max_by(.id).id')"
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/rerun" > /dev/null
+
+      - name: Recheck the risk label
+        if: ${{ steps.label.outputs.risk }}
+        run: |
+          # Labels added with GITHUB_TOKEN do not trigger pull_request workflows.
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pr-risk.yml/runs?head_sha=$TESTED_SHA" \
+            --jq '[.workflow_runs[] | select(any(.pull_requests[]; .number == (env.PR_NUMBER | tonumber)))]
+              | max_by(.id) | .id // empty')"
+          if [ -n "$run" ] && ! gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status; then
+            gh run rerun "$run" --repo "$GITHUB_REPOSITORY"
+            gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status
+          fi
 
       - name: Merge and start the deployment
         id: merge

@@ -20,8 +20,6 @@ Fixes #
 <!--
 One row per claim a reviewer would check: the spec case ID or behavior, how it was checked
 (command, test, or real-app scenario), and the observed result. Say what was not verified and why.
-Attach a screenshot, video, or file from the merge base under "Before" and from the pull request head under "After". CI
-checks for both. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
 -->
 | Claim | How | Result |
 | --- | --- | --- |
@@ -29,6 +27,15 @@ checks for both. With no UI or nothing to show before, a screenshot of the comma
 
 Not verified:
 
+<!--
+Before and After are required only for risk:high and risk:critical. Add them before classification when
+AUTO_MERGE.md clearly gives the change one of those labels.
+Move both sections below out of this comment and attach a screenshot, video, or file to each.
+For changes without a UI, use screenshots of command output.
+
 ### Before
+Evidence from the merge base
 
 ### After
+Evidence from the pull request head
+-->
