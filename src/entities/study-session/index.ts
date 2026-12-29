@@ -14,6 +14,7 @@ export {
 export {
   touchStudySession,
   subscribeStudySessions,
+  retryStudySessionSync,
   startStudy,
   setStudySessionIndex,
   abandonStudySession,

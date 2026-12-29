@@ -63,30 +63,50 @@ async function updateStudySession(session: StudySession, endReason: StudySession
   await waitForWrite(write, reference);
 }
 
+// Firestore ends a listener after it reports an error, so the failed owner's listener is reopened only on request.
+let reopenFailedSessions: (() => void) | undefined;
+
 export function subscribeStudySessions(uid: string, onError: (error: Error) => void, onReady?: () => void): () => void {
   setStudySessionOwner(uid);
   const reportError = (error: Error) => {
     if (studySessionStore.getState().ownerUid !== uid) return;
+    reopenFailedSessions = reopen;
     setStudySessionSyncError(error);
     onError(error);
   };
-  return onSnapshot(
-    query(collection(db, "studySession"), where("uid", "==", uid)),
-    { includeMetadataChanges: true },
-    (snapshot) => {
-      try {
-        const values = snapshot.docs.map((item) => {
-          const document = parseStudySessionDocument(item.data({ serverTimestamps: "estimate" }));
-          return document ? toStudySessionWrite(item.id, document) : null;
-        });
-        applyStudySessionSnapshot(uid, { values, fromCache: snapshot.metadata.fromCache });
-        onReady?.();
-      } catch (error) {
-        reportError(toError(error));
-      }
-    },
-    reportError
-  );
+  const listen = () =>
+    onSnapshot(
+      query(collection(db, "studySession"), where("uid", "==", uid)),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        try {
+          const values = snapshot.docs.map((item) => {
+            const document = parseStudySessionDocument(item.data({ serverTimestamps: "estimate" }));
+            return document ? toStudySessionWrite(item.id, document) : null;
+          });
+          applyStudySessionSnapshot(uid, { values, fromCache: snapshot.metadata.fromCache });
+          onReady?.();
+        } catch (error) {
+          reportError(toError(error));
+        }
+      },
+      reportError
+    );
+  let stopListener = listen();
+  function reopen() {
+    reopenFailedSessions = undefined;
+    stopListener();
+    setStudySessionOwner(uid);
+    stopListener = listen();
+  }
+  return () => {
+    if (reopenFailedSessions === reopen) reopenFailedSessions = undefined;
+    stopListener();
+  };
+}
+
+export function retryStudySessionSync(): void {
+  reopenFailedSessions?.();
 }
 
 export async function writeStudySessionPosition(session: StudySession, targetIndex: number) {

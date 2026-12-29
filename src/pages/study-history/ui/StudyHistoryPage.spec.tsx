@@ -7,12 +7,12 @@ import "@testing-library/jest-dom/vitest";
 import { replaceAuthSession } from "@/entities/auth";
 import { replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { createDeck } from "@/test/factories";
-import { subscribeStudyHistory, type StudyHistoryRecord } from "@/entities/study-session";
+import { retryStudySessionSync, subscribeStudyHistory, type StudyHistoryRecord } from "@/entities/study-session";
 import { getI18n } from "react-i18next";
 import { StudyHistoryPage } from "./StudyHistoryPage";
 
 vi.mock("@/shared/firebase", () => ({ db: {}, auth: {} }));
-vi.mock("@/entities/study-session", () => ({ subscribeStudyHistory: vi.fn() }));
+vi.mock("@/entities/study-session", () => ({ subscribeStudyHistory: vi.fn(), retryStudySessionSync: vi.fn() }));
 
 const subscriptions: {
   uid: string;
@@ -116,7 +116,8 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     const previous = subscriptions.slice();
     // When: Exercise `user.click` with the prepared inputs.
     await user.click(screen.getByRole("button", { name: "Retry" }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The stopped Session read is reopened and both page reads are replaced.
+    expect(retryStudySessionSync).toHaveBeenCalledTimes(1);
     expect(previous.every((sub) => sub.stop.mock.calls.length === 1)).toBe(true);
     // When: Exercise `act` with the prepared inputs.
     act(() => previous[1]?.emit([completedRecord()], false));
@@ -126,6 +127,25 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     emit();
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("No study records in this period.")).toBeVisible();
+  });
+
+  it("replaces a read error with complete results that arrive later without another retry", () => {
+    // Given: Both reads have reported the shared Session read error.
+    renderPage();
+    act(() => {
+      for (const sub of subscriptions) sub.fail(new Error("failed"));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("Unable to load");
+    // When: The recovered Session read delivers one result, then the other.
+    act(() => subscriptions[0]?.emit([completedRecord()], false));
+    // Then: The error is gone, but the incomplete result is not shown yet.
+    expect(screen.queryByText(/Unable to load/u)).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    // When: The second result arrives.
+    act(() => subscriptions[1]?.emit([completedRecord()], false));
+    // Then: The complete results are shown without an error.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
   it("recalculates the shared period on retry after the calendar day changes", async () => {

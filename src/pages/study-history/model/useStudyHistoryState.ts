@@ -23,8 +23,9 @@ export function useStudyHistoryState(uid: string | null, deckId: string | null, 
     };
     const onRead = (metric: "started" | "completed") => (records: StudyHistoryRecord[], fromCache: boolean) => {
       if (!active) return;
+      // A later result means the Session read recovered, so the earlier error no longer describes it.
       setResult((previous) => ({
-        ...(previous.request === request ? previous : { request }),
+        ...(previous.request === request && !previous.error ? previous : { request }),
         [metric]: { records, fromCache },
       }));
     };

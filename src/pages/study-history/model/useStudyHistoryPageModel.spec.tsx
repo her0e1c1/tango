@@ -16,6 +16,7 @@ vi.mock("@/entities/study-session", () => ({
     next([], false);
     return vi.fn();
   }),
+  retryStudySessionSync: vi.fn(),
 }));
 const subscriptions: {
   input: Parameters<typeof subscribeStudyAnswerHistory>[0];
