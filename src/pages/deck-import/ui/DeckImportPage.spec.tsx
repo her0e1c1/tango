@@ -3,12 +3,13 @@ import { getI18n } from "react-i18next";
 import { selectDeckImportFile } from "../model/actions/selectDeckImportFile";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { useCards } from "@/entities/card";
-import { useDeck } from "@/entities/deck";
+import { useDecks } from "@/entities/deck";
+import { routes } from "@/shared/router";
 import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
 import { actAsync } from "@/test/act";
@@ -58,7 +59,8 @@ import { deckImportStore } from "../model/store";
 import { DeckImportPage } from "./DeckImportPage";
 
 const CardListDestination = () => {
-  const deck = useDeck(useParams().id);
+  const { pathname } = useLocation();
+  const deck = useDecks().find(({ id }) => routes.cardList.to(id) === pathname);
   const cards = useCards();
   return (
     <>
@@ -80,7 +82,7 @@ const renderPage = () =>
         <Routes>
           <Route path="/previous" element={<h1>Previous page</h1>} />
           <Route path="/" element={<h1>Deck list destination</h1>} />
-          <Route path="/deck/:id" element={<CardListDestination />} />
+          <Route path={routes.cardList.path} element={<CardListDestination />} />
           <Route path="/settings" element={<h1>Settings destination</h1>} />
           <Route path="/import" element={<DeckImportPage />} />
         </Routes>
