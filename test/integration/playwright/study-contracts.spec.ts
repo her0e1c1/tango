@@ -912,3 +912,59 @@ test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC 
     expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
   });
 });
+
+for (const [update, scenario] of [
+  ["position", "restorePosition"],
+  ["replacement", "receiveSession"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-65 study-session 81 interaction normal
+  // @title Hide the next answer when a session update changes the Card
+  test(`PLAYWRIGHT-STUDY-SESSION-65 shows the next front after a session ${update} update`, async ({ page }) => {
+    const answer = page.getByRole("region", { name: "Study answer", exact: true });
+    await test.step("Given: the first Card's answer is open", async () => {
+      await open(page, domain, "session");
+      await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      await expect(answer).toContainText("Hola");
+    });
+    await test.step("When: a session update for the same Card arrives", async () => {
+      await callScenario(page, domain, scenario, 0);
+    });
+    await test.step("Then: its answer stays open", async () => {
+      await expect(answer).toContainText("Hola");
+    });
+    await test.step("When: a session update that selects the second Card arrives", async () => {
+      await callScenario(page, domain, scenario, 1);
+    });
+    await test.step("Then: the second front appears without its answer", async () => {
+      await nextCard(page);
+      await expect(answer).toHaveCount(0);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-STUDY-SESSION-66 study-session 82 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-66 leaves the next answer to the learner while a rating saves", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Study answer", exact: true });
+  await test.step("Given: the first Card's answer is open and answer saves are held", async () => {
+    await open(page, domain, "pending-answer");
+    await page.getByRole("button", { name: "Show answer", exact: true }).click();
+    await expect(answer).toContainText("Hola");
+  });
+  await test.step("When: rate the first Card", async () => {
+    await direction(page).click();
+  });
+  await test.step("Then: the second front appears without its answer before the save settles", async () => {
+    await nextCard(page);
+    await expect(answer).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeDisabled();
+  });
+  await test.step("When: reveal the second answer and let the save succeed", async () => {
+    await page.getByRole("button", { name: "Second", exact: true }).click();
+    await expect(answer).toContainText("Second answer");
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the second answer stays open with the controls ready", async () => {
+    await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeEnabled();
+    await expect(answer).toContainText("Second answer");
+  });
+});
