@@ -1,17 +1,17 @@
 # Auto-merge policy
 
-| Label | Change | Required to merge |
-| --- | --- | --- |
-| `low` | Listed below | CI |
-| `mid` | Behavior stays the same, or a minor bug fix | CI and AI merge reviewer |
-| `high` | Behavior changes | CI and human |
-| `critical` | A revert cannot undo it | CI and human |
+| Label | Required to merge |
+| --- | --- |
+| `low` | CI |
+| `mid` | CI and AI merge reviewer |
+| `high` | CI and human |
+| `critical` | CI and human |
 
-Only `low` and `mid` auto-merge. If a PR mixes changes, use the highest label. If the AI merge reviewer rejects a `mid` PR, relabel it `high`.
+`low` and `mid` auto-merge. If several labels apply, use the highest.
 
-## Low-risk changes
+## low
 
-CI covers these changes, including the coverage thresholds in `vitest.config.ts`.
+CI covers the change, including the coverage thresholds in `vitest.config.ts`.
 
 - Wording fixes in documentation and comments.
 - Link fixes in documentation.
@@ -22,3 +22,28 @@ CI covers these changes, including the coverage thresholds in `vitest.config.ts`
 - Refactors where the PR adds no more lines of production code than it removes.
 - Dependabot patch and minor updates.
 - The required version bump.
+
+## mid
+
+Behavior stays the same, or the change is a minor bug fix. If the AI merge reviewer rejects it, use `high`.
+
+- Refactors where the PR adds more lines of production code than it removes.
+- Performance improvements that keep the same results.
+- Minor bug fixes, such as a misaligned button or a typo on a screen.
+
+## high
+
+Behavior changes, and a revert can undo it.
+
+- New features.
+- Changes to how an existing screen works.
+- Bug fixes that are not minor, such as a fix to the order of study cards.
+- Dependabot major updates.
+
+## critical
+
+A revert cannot undo the change.
+
+- Migration or deletion of stored data.
+- Changes to the format of data saved in Firestore.
+- Firestore security rule changes that widen access.
