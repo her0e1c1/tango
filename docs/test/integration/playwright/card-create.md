@@ -27,6 +27,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-12 | interaction | 正常系 | [Select existing tags and add new tags](#playwright-card-create-12) |
 | PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Save with the platform keyboard shortcut](#playwright-card-create-13) |
 | PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
+| PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -655,3 +656,34 @@ When:
 Then:
 
 - `{submit}` is fully visible with the `{side}` input
+
+<a id="playwright-card-create-16"></a>
+
+### PLAYWRIGHT-CARD-CREATE-16 Types into the added tag name at once
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- types into the added tag name after click
+- types into the added tag name after Enter
+- types into the added tag name after Space
+- the tag editor of the `{scenario}` form
+
+When:
+
+- add a tag with `{press}`
+
+Then:
+
+- focus its empty name without an error
+
+When:
+
+- type without selecting the input
+
+Then:
+
+- enter the text as the tag name

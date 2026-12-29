@@ -51,6 +51,8 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-20 | interaction | 異常系 | [Shows the same errors and focus as Save changes for Control+Enter](#playwright-card-edit-20) |
 | PLAYWRIGHT-CARD-EDIT-21 | interaction | 正常系 | [Ignores the save shortcut during composition, in a dialog, and while saving](#playwright-card-edit-21) |
 | PLAYWRIGHT-CARD-EDIT-22 | render | 正常系 | [Shows Save changes on a phone without scrolling](#playwright-card-edit-22) |
+| PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
+| PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1671,3 +1673,70 @@ When:
 Then:
 
 - `{submit}` is fully visible with the `{side}` input
+
+<a id="playwright-card-edit-23"></a>
+
+### PLAYWRIGHT-CARD-EDIT-23 Types into the added tag name at once
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- types into the added tag name after click
+- types into the added tag name after Enter
+- types into the added tag name after Space
+- the tag editor of the `{scenario}` form
+
+When:
+
+- add a tag with `{press}`
+
+Then:
+
+- focus its empty name without an error
+
+When:
+
+- type without selecting the input
+
+Then:
+
+- enter the text as the tag name
+
+<a id="playwright-card-edit-24"></a>
+
+### PLAYWRIGHT-CARD-EDIT-24 Requires an added tag name after leaving it empty
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a duplicate tag name in the tag editor on a 375x812 screen
+
+When:
+
+- add a tag
+
+Then:
+
+- focus it without an error and keep the duplicate error
+
+When:
+
+- leave it empty by adding another tag
+
+Then:
+
+- require the name that was left, but not the new one
+
+When:
+
+- close the tag editor and try saving
+
+Then:
+
+- ask for a correction without persistence

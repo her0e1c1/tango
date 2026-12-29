@@ -10,5 +10,6 @@ export function addCardTag(
 ): void {
   const rowId = crypto.randomUUID();
   setTagRowIds((ids) => [...ids, rowId]);
-  setValue("tags", [...getValues("tags"), name], { shouldDirty: true, shouldValidate: true });
+  // A new blank row is reported once it is left, closed, or saved, not before the user can type.
+  setValue("tags", [...getValues("tags"), name], { shouldDirty: true, shouldValidate: name !== "" });
 }

@@ -3,7 +3,7 @@ import { useCardPreviewContent } from "../model/queries/useCardPreviewContent";
 import { actAsync } from "@/test/act";
 import { getI18n } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type FieldErrors, useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
@@ -272,6 +272,41 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     await user.click(screen.getByRole("button", { name: "Save" }));
     // Then: Verify the expected result in the assertions below.
     expect(onSubmit).toHaveBeenCalledWith({ ...initialValues, tags: ["language", "custom", "new tag"] });
+  });
+});
+
+describe("PLAYWRIGHT-CARD-EDIT-24 CardFields added tag", () => {
+  it("reports only the empty row being left when the click does not blur it first", async () => {
+    // Given: Add an empty tag row, which takes focus.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    const add = screen.getByRole("button", { name: "Add tag" });
+    await user.click(add);
+    const left = screen.getByRole("textbox", { name: "Tag name 3" });
+    expect(left).toHaveFocus();
+    // When: Activate Add tag as assistive technology does, without a pointer press.
+    fireEvent.click(add);
+    // Then: The left row is required and the new row has focus without an error.
+    await waitFor(() => expect(left).toHaveAccessibleDescription("Tag name is required."));
+    const added = screen.getByRole("textbox", { name: "Tag name 4" });
+    expect(added).toHaveFocus();
+    expect(added).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("rejects an untouched empty row on Escape", async () => {
+    // Given: Add an empty tag row.
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<FormHarness onSubmit={onSubmit} />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    // When: Close the editor and try to save.
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    // Then: The form asks for a correction and submits nothing.
+    expect(await screen.findByText("Fix the tag names before saving.")).toBeVisible();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
 
