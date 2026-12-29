@@ -9,7 +9,7 @@ const inspect = (page: Page) =>
     cards: unknown[];
     sessions: unknown[];
     requests: { name: string; args: unknown[] }[];
-    deckWrites: unknown[];
+    deckWrites: { args: [string, { id: string }] }[];
   }>(page, "decks", "inspect");
 const csv = (
   text = '"Question, 日本語","Answer ""quoted""\ncontinued �","one,two",unique-key\n',
@@ -249,10 +249,9 @@ for (const account of ["anonymous", "linked"]) {
     await test.step("When: the user confirms the reviewed import", async () => {
       await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
     });
-    await test.step("Then: the imported count and complete card content are available from the deck list", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: the new deck's card list opens with the imported count and complete card content", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "contract", exact: true })).toBeVisible();
       await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText("Imported 1 card.");
-      await page.getByRole("button", { name: "Open cards in contract", exact: true }).click();
       await expect(page.getByRole("article")).toHaveCount(1);
       const result = await inspect(page);
       expect(result.cards).toContainEqual(
@@ -281,6 +280,7 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
     for (let attempt = 0; attempt < 2; attempt++) {
       await test.step(`When: the source is selected for import ${attempt + 1}`, async () => {
         if (attempt > 0) {
+          await page.getByRole("button", { name: "tango", exact: true }).click();
           await page.getByRole("button", { name: "Add", exact: true }).click();
           await page.getByRole("menuitem", { name: "Import decks", exact: true }).click();
         }
@@ -297,13 +297,21 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
       await test.step("When: the preview is explicitly confirmed", async () => {
         await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();
       });
-      await test.step("Then: the new deck is added without replacing earlier imports", async () => {
-        await expect(page).toHaveURL(/\/$/);
+      await test.step("Then: the new deck is added without replacing earlier imports and its card list opens", async () => {
+        await expect(page).toHaveURL(/\/deck\/[^/]+$/);
         const result = await inspect(page);
         expect(result.decks).toHaveLength(3 + attempt);
         expect(new Set(result.decks.map(({ id }) => id)).size).toBe(result.decks.length);
+        await expect(page).toHaveURL(`/deck/${result.deckWrites.at(-1)!.args[1].id}`);
       });
     }
+    await test.step("When: the browser goes back from the second import", async () => {
+      await page.goBack();
+    });
+    await test.step("Then: the deck list opens instead of an emptied import page", async () => {
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
+    });
   });
 }
 
@@ -488,8 +496,8 @@ for (const example of [false, true]) {
     await test.step("When: the user explicitly retries the retained preview", async () => {
       await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();
     });
-    await test.step("Then: the final result reuses the deck and contains each key once", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: the final result reuses the deck, contains each key once and opens its card list", async () => {
+      await expect(page).toHaveURL(`/deck/${before.deckWrites[0]!.args[1].id}`);
       const after = await inspect(page);
       expect(after.decks.map(({ id }) => id)).toEqual(before.decks.map(({ id }) => id));
       const cards = after.cards as { deckId: string; uniqueKey: string }[];
@@ -855,8 +863,8 @@ for (const kind of ["authentication", "permission", "network", "storage", "unkno
       await page.getByRole("button", { name: "1枚のカードを追加", exact: true }).click();
     });
     await test.step("Then: the original content is imported successfully", async () => {
-      await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole("article", { name: "contract", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "contract", exact: true })).toBeVisible();
+      await expect(page.getByRole("article")).toHaveCount(1);
     });
   });
 }
@@ -965,7 +973,8 @@ for (const outcome of ["success", "failure"]) {
       await expect(page.getByText("Old front", { exact: true })).toHaveCount(0);
       await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("new");
       await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByRole("heading", { level: 1, name: "new", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "tango", exact: true }).click();
       await expect(page.getByRole("article", { name: "new", exact: true })).toBeVisible();
       await expect(page.getByRole("article", { name: "old", exact: true })).toHaveCount(0);
     });
@@ -1005,8 +1014,7 @@ for (const operation of ["Deck", "Card"]) {
       await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
     });
     await test.step("Then: the completed Deck contains account B's selected content", async () => {
-      await expect(page).toHaveURL(/\/$/);
-      await page.getByRole("button", { name: "Open cards in account-b", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "account-b", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "View Account B front", exact: true })).toBeVisible();
       await expect(page.getByText("Account A secret", { exact: true })).toHaveCount(0);
     });

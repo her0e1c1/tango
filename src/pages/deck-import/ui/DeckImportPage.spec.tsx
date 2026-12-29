@@ -3,12 +3,12 @@ import { getI18n } from "react-i18next";
 import { selectDeckImportFile } from "../model/actions/selectDeckImportFile";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { useCards } from "@/entities/card";
-import { useDecks } from "@/entities/deck";
+import { useDeck } from "@/entities/deck";
 import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
 import { actAsync } from "@/test/act";
@@ -57,18 +57,18 @@ import { deckImportStore } from "../model/store";
 
 import { DeckImportPage } from "./DeckImportPage";
 
-const DeckListDestination = () => {
-  const decks = useDecks();
+const CardListDestination = () => {
+  const deck = useDeck(useParams().id);
   const cards = useCards();
   return (
     <>
-      <h1>Deck list destination</h1>
-      {decks.map((deck) => (
-        <p key={deck.id}>{deck.name}</p>
-      ))}
-      {cards.map((card) => (
-        <p key={card.id}>{`${card.frontText}: ${card.backText}`}</p>
-      ))}
+      <h1>Card list destination</h1>
+      <p>{deck?.name}</p>
+      {cards
+        .filter((card) => card.deckId === deck?.id)
+        .map((card) => (
+          <p key={card.id}>{`${card.frontText}: ${card.backText}`}</p>
+        ))}
     </>
   );
 };
@@ -79,7 +79,8 @@ const renderPage = () =>
       <MemoryRouter initialEntries={["/previous", "/import"]} initialIndex={1}>
         <Routes>
           <Route path="/previous" element={<h1>Previous page</h1>} />
-          <Route path="/" element={<DeckListDestination />} />
+          <Route path="/" element={<h1>Deck list destination</h1>} />
+          <Route path="/deck/:id" element={<CardListDestination />} />
           <Route path="/settings" element={<h1>Settings destination</h1>} />
           <Route path="/import" element={<DeckImportPage />} />
         </Routes>
@@ -194,7 +195,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "1枚のカードを追加" }));
     // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("heading", { name: "Deck list destination" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Card list destination" })).toBeVisible();
     expect(screen.getByText("front: 回答")).toBeVisible();
   });
 
@@ -222,7 +223,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     expect(screen.getByRole("heading", { level: 1, name: destination })).toBeVisible();
   });
 
-  it("saves a reviewed local CSV before navigating to the Deck list", async () => {
+  it("saves a reviewed local CSV before opening the new Deck's Card list", async () => {
     // Given: Prepare `name` and any shared test state below.
     const name = "page-behavior-import";
     renderPage();
@@ -230,12 +231,12 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     await selectLocalFile(`${name}.csv`, "saved back");
 
     expect(screen.getByText("1 valid")).toBeVisible();
-    expect(screen.queryByRole("heading", { level: 1, name: "Deck list destination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Card list destination" })).not.toBeInTheDocument();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Add 1 card" }));
 
     // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("heading", { level: 1, name: "Deck list destination" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Card list destination" })).toBeVisible();
     expect(screen.getByText(name)).toBeVisible();
     expect(screen.getByText("front: saved back")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Imported 1 card.");
@@ -259,7 +260,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     await userEvent.click(screen.getByRole("button", { name: "Add 1 card" }));
 
     // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("heading", { level: 1, name: "Deck list destination" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: "Card list destination" })).toBeVisible();
     expect(screen.getByText(name)).toBeVisible();
     expect(screen.getByText("front: retry back")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Imported 1 card.");
@@ -275,7 +276,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     await userEvent.click(screen.getByRole("button", { name: "Try this example" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { name: "Review import" })).toBeVisible();
-    expect(screen.queryByRole("heading", { name: "Deck list destination" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Card list destination" })).not.toBeInTheDocument();
     controls.nextMutationWait = request.promise;
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Add 11 cards" }));
@@ -285,7 +286,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     // When: Apply the operation or event under test.
     request.resolve();
     // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("heading", { name: "Deck list destination" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Card list destination" })).toBeVisible();
     expect(screen.getByText("deck-sample.csv")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Imported 11 cards.");
   });

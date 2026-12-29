@@ -97,9 +97,9 @@ test("PERSISTENCE-13 retains an anonymous CSV import after an offline reload wit
     });
     await expect(page.getByText("2 valid", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Add 2 cards", exact: true }).click();
-    await page.getByRole("button", { name: "Open cards in Offline import", exact: true }).click();
   });
   await test.step("Then: Both imported Cards appear exactly once", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Offline import", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: /^View / })).toHaveCount(2);
     await expect(page.getByRole("button", { name: "View offline front one", exact: true })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "View offline front two", exact: true })).toHaveCount(1);

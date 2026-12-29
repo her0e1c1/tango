@@ -47,10 +47,8 @@ test("DECK-IMPORT-21 keeps every example Deck and its Cards in the anonymous bro
       await page.getByRole("button", { name: `Add ${String(example.count)} cards`, exact: true }).click();
     });
     await test.step(`Then: The ${example.label} Deck survives reload with unique card keys, both sides populated and no cloud writes`, async () => {
-      await expect(page).toHaveURL(/\/$/);
-      await expect(page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: example.name, exact: true })).toBeVisible();
       await page.reload();
-      await page.getByRole("button", { name: `Open cards in ${example.name}`, exact: true }).click();
       await expect(page.getByRole("article")).toHaveCount(example.count);
       const downloaded = await downloadDeckCards(page, example.name, example.count);
       expect(downloaded).toHaveLength(example.count);
@@ -100,11 +98,9 @@ test.describe("import-sample", () => {
       await previewSample(page);
       await confirmSample(page);
     });
-    await test.step("Then: The imported deck appears with success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: The imported deck's card list opens with success feedback", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: sampleName, exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: `Imported ${sampleCards.length} cards.` })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true })).toBeVisible();
     });
     await test.step("When: Open the account screen", async () => {
       await page.getByRole("button", { name: "Open account", exact: true }).click();
@@ -166,15 +162,12 @@ test.describe("import-sample", () => {
     await test.step("When: Confirm the Sample deck import", async () => {
       await confirmSample(page);
     });
-    await test.step("Then: The imported deck appears with success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: The imported deck's card list opens with success feedback", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: sampleName, exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: `Imported ${sampleCards.length} cards.` })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true })).toBeVisible();
     });
-    await test.step("When: Reload and open the imported deck", async () => {
+    await test.step("When: Reload the imported deck", async () => {
       await page.reload();
-      await page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true }).click();
     });
     await test.step("Then: Every imported card is restored locally without a remote duplicate", async () => {
       await expect(page.getByRole("article")).toHaveCount(sampleCards.length);
@@ -211,16 +204,14 @@ test.describe("import-sample", () => {
       await previewSample(page);
       await confirmSample(page);
     });
-    await test.step("Then: The linked import finishes on the Decks page with success feedback", async () => {
+    await test.step("Then: The linked import finishes on the imported deck's card list with success feedback", async () => {
       // The route changes only after all card writes and their subscription results have arrived.
-      await page.waitForURL("/");
+      await page.waitForURL(/\/deck\/[^/]+$/);
       await expect(page.getByRole("status").filter({ hasText: `Imported ${sampleCards.length} cards.` })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: sampleName, exact: true })).toBeVisible();
     });
-    await test.step("When: Reload and open the imported deck", async () => {
+    await test.step("When: Reload the imported deck", async () => {
       await page.reload();
-      await page.getByRole("button", { name: `Open cards in ${sampleName}`, exact: true }).click();
     });
     await test.step("Then: All Sample deck fields sync once without duplicate cards", async () => {
       await expect(page.getByRole("article")).toHaveCount(sampleCards.length);
@@ -294,8 +285,7 @@ test.describe("import", () => {
     await test.step("When: Confirm the remote CSV import", async () => {
       await page.getByRole("button", { name: /^Add \d+ cards?$/u }).click();
     });
-    const { deckId } = await test.step("Then: One deck and its two cards are saved with success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    const { deckId } = await test.step("Then: One saved deck opens with both cards and success feedback", async () => {
       await expect(page.getByRole("status").filter({ hasText: "Imported 2 cards." })).toBeVisible();
 
       await expect.poll(async () => (await documentsForUid("deck", uid)).length).toBe(1);
@@ -305,11 +295,11 @@ test.describe("import", () => {
       expect(remoteDeck.fields.name?.stringValue).toBe(csvNamespace);
       const deckId = documentId(remoteDeck);
       if (deckId === "") throw new Error("Imported remote Deck id was not found");
+      await expect(page).toHaveURL(`/deck/${deckId}`);
       return { deckId };
     });
-    await test.step("When: Reload and open the imported deck", async () => {
+    await test.step("When: Reload the imported deck", async () => {
       await page.reload();
-      await page.getByRole("button", { name: `Open cards in ${csvNamespace}` }).click();
     });
     await test.step("Then: Both cards remain associated with the imported deck", async () => {
       await expect(page.getByText(`front ${csvNamespace} one`, { exact: true })).toBeVisible();
@@ -349,11 +339,14 @@ test.describe("import", () => {
     await test.step("When: Confirm the local CSV import", async () => {
       await page.getByRole("button", { name: /^Add \d+ cards?$/u }).click();
     });
-    await test.step("Then: The deck appears with import success feedback", async () => {
-      await expect(page).toHaveURL(/\/$/);
+    await test.step("Then: The new deck's card list opens with import success feedback", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: csvNamespace, exact: true })).toBeVisible();
       await expect(page.getByRole("status").filter({ hasText: "Imported 2 cards." })).toBeVisible();
+      await expect(page.getByRole("article")).toHaveCount(2);
     });
-    await test.step("When: Reload the deck list", async () => {
+    await test.step("When: Return to the deck list and reload", async () => {
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+      await expect(page).toHaveURL(/\/$/);
       await page.reload();
     });
     await test.step("Then: One local deck retains every imported field without remote writes", async () => {
