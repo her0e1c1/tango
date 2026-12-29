@@ -20,7 +20,8 @@ Only `low` and `mid` PRs can auto-merge. Every change must be on one of those li
 
 # [mid]
 
-**Auto-merge. A human reviews the PR summary afterward.** These changes have limited impact that a revert can fully undo.
+**Auto-merge once CI and AI review pass. No human review is required.**
+These changes have limited impact that a revert can fully undo.
 
 - Removal of unused code.
 - Refactors where the PR adds no more lines of production code than it removes.
