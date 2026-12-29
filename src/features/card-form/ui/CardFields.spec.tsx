@@ -275,6 +275,72 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
   });
 });
 
+describe("PLAYWRIGHT-CARD-EDIT-23 PLAYWRIGHT-CARD-EDIT-24 CardFields added tag", () => {
+  it.each(["click", "{Enter}", " "])("types into the added row after %j without an error", async (press) => {
+    // Given: Open the tag editor on a Card with two valid tags.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    const add = screen.getByRole("button", { name: "Add tag" });
+    // When: Add a tag with the pointer or the keyboard.
+    if (press === "click") await user.click(add);
+    else {
+      add.focus();
+      await user.keyboard(press);
+    }
+    // Then: The empty row has focus and reports nothing.
+    const input = screen.getByRole("textbox", { name: "Tag name 3" });
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText("Tag name is required.")).not.toBeInTheDocument();
+    // When: Type without selecting the input.
+    await user.keyboard("verb");
+    // Then: The added row receives the text.
+    expect(input).toHaveValue("verb");
+  });
+
+  it("requires the empty row once it is left and keeps the errors of other rows", async () => {
+    // Given: Open the tag editor with a duplicate second tag.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    const duplicate = screen.getByRole("textbox", { name: "Tag name 2" });
+    await user.clear(duplicate);
+    await user.type(duplicate, "language");
+    expect(duplicate).toHaveAccessibleDescription("Tag names must be unique.");
+    // When: Add a tag.
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    // Then: Only the existing error remains.
+    const added = screen.getByRole("textbox", { name: "Tag name 3" });
+    expect(duplicate).toHaveAccessibleDescription("Tag names must be unique.");
+    expect(added).not.toHaveAttribute("aria-invalid");
+    // When: Leave the added row empty.
+    await user.tab();
+    // Then: Both rows report their own error.
+    expect(added).toHaveAccessibleDescription("Tag name is required.");
+    expect(duplicate).toHaveAccessibleDescription("Tag names must be unique.");
+  });
+
+  it.each(["Close tag editor", "Escape"])("rejects the empty row on %s", async (close) => {
+    // Given: Add an empty tag row.
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<FormHarness onSubmit={onSubmit} />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    // When: Close the editor and try to save.
+    if (close === "Escape") await user.keyboard("{Escape}");
+    else await user.click(screen.getByRole("button", { name: close }));
+    // Then: The form asks for a correction.
+    expect(await screen.findByText("Fix the tag names before saving.")).toBeVisible();
+    // When: Save the Card.
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    // Then: Nothing is submitted.
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
 describe("CARD-TAG-MANAGEMENT-01 CardFields tag save boundary PLAYWRIGHT-CARD-EDIT-06", () => {
   it("preserves the tag and text drafts on Enter until the Card is explicitly saved", async () => {
     // Given: Prepare `user`, `onSubmit`, `front` and any shared test state below.
