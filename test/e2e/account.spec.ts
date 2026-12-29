@@ -363,6 +363,8 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
   browser,
   fixture,
 }) => {
+  // Four sign-out scenarios each open a fresh context, so the case needs more than the default per-test budget.
+  test.slow();
   for (const interruption of ["later auth callback", "network stop", "new identity", "lifecycle cleanup"] as const) {
     const client =
       await test.step(`Given: A synchronized Google account can read data before ${interruption}`, async () => {
