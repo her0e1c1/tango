@@ -92,15 +92,22 @@ export const Pending: Story = {
 };
 
 export const Validating: Story = { args: { validating: true } };
-export const MathExample: Story = { args: { initialExampleId: "math" } };
-export const MarkdownExample: Story = { args: { initialExampleId: "markdown" } };
-export const SampleDeckExample: Story = { args: { initialExampleId: "deck" } };
+
+const selectExample =
+  (index: number): NonNullable<Story["play"]> =>
+  ({ canvasElement }) => {
+    canvasElement.querySelectorAll<HTMLElement>('[aria-controls="import-example-content"]')[index]?.click();
+  };
+export const MathExample: Story = { play: selectExample(1) };
+export const MarkdownExample: Story = { play: selectExample(2) };
+export const SampleDeckExample: Story = { play: selectExample(3) };
 export const DarkReview: Story = {
-  args: { initialExampleId: "deck", dark: true },
+  play: selectExample(3),
+  args: { dark: true },
   globals: { theme: "dark" },
 };
 export const IphoneReview: Story = {
-  args: { initialExampleId: "deck" },
+  play: selectExample(3),
   globals: { viewport: { value: "iphonex", isRotated: false } },
 };
 
