@@ -37,15 +37,18 @@ function restoreCard(schedule: FsrsState): FsrsCard {
 }
 
 export function calculateFsrsState(schedule: FsrsState | null, rating: StudyRating, answeredAt: number): FsrsState {
-  const now = new Date(instantSchema.parse(answeredAt));
-  const previous = schedule === null ? createEmptyCard(now) : restoreCard(schedule);
-  const { card } = scheduler.next(previous, now, ratings[rating]);
+  const at = instantSchema.parse(answeredAt);
+  const previous = schedule === null ? createEmptyCard(new Date(at)) : restoreCard(schedule);
+  // Another device with a clock ahead can save a later review. The scheduler throws for a time before the last
+  // review's UTC date, so schedule from the last review at the earliest.
+  const reviewedAt = Math.max(at, schedule?.lastReviewedAt ?? at);
+  const { card } = scheduler.next(previous, new Date(reviewedAt), ratings[rating]);
   return fsrsStateSchema.parse({
     state: card.state === State.Learning ? "learning" : card.state === State.Review ? "review" : "relearning",
     dueAt: card.due.getTime(),
     stability: card.stability,
     difficulty: card.difficulty,
-    lastReviewedAt: answeredAt,
+    lastReviewedAt: reviewedAt,
     reps: card.reps,
     lapses: card.lapses,
     scheduledDays: card.scheduled_days,

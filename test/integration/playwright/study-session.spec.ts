@@ -662,7 +662,7 @@ for (const viewport of [
 }
 
 // @case PLAYWRIGHT-STUDY-SESSION-50 study-session 66 interaction error
-test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals when the shown card was rated on a later UTC day", async ({
+test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals and saves a rating when the shown card was rated on a later UTC day", async ({
   page,
 }) => {
   await test.step("Given: the new first card is shown with the schedule on", async () => {
@@ -675,6 +675,22 @@ test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals when the shown card was ra
   await test.step("Then: the card stays and its intervals are measured from that later review", async () => {
     await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
     await expectIntervals(page, ["1 min", "6 min", "2 days", "4 days"]);
+  });
+  await test.step("When: rate the shown card Good", () =>
+    page.getByRole("button", { name: "Swipe right: Good", exact: true }).click());
+  await test.step("Then: the rating is saved from that later review and the next card is shown", async () => {
+    await expect(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+    const saved = await callScenario<{ cards: { fsrs: { reps: number; lastReviewedAt: number; dueAt: number } }[] }>(
+      page,
+      "study",
+      "snapshot"
+    );
+    const reviewedAt = Date.UTC(2026, 6, 2, 0, 30);
+    expect(saved.cards[0]?.fsrs).toMatchObject({
+      reps: 2,
+      lastReviewedAt: reviewedAt,
+      dueAt: reviewedAt + 2 * 86_400_000,
+    });
   });
 });
 
