@@ -13,6 +13,7 @@ Check read and write access to private sessions and restrictions on changing own
 | FIRESTORE-RULES-STUDY-SESSION-03 | write | 異常系 | [Deny owner session transfer and physical deletion](#firestore-rules-study-session-03) |
 | FIRESTORE-RULES-STUDY-SESSION-04 | write | 異常系 | [Requires server update times for studySession writes](#firestore-rules-study-session-04) |
 | FIRESTORE-RULES-STUDY-SESSION-05 | write | 異常系 | [Deny malformed sessions and updates that change the studied Cards](#firestore-rules-study-session-05) |
+| FIRESTORE-RULES-STUDY-SESSION-06 | write | 異常系 | [Keep how and when an ended session ended](#firestore-rules-study-session-06) |
 
 <a id="firestore-rules-study-session-01"></a>
 
@@ -202,3 +203,31 @@ When:
 Then:
 
 - Rules permit the position update.
+
+<a id="firestore-rules-study-session-06"></a>
+
+### FIRESTORE-RULES-STUDY-SESSION-06 Keep how and when an ended session ended
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- The owner has completed a two-Card session at 2000.
+
+When:
+
+- Mark it abandoned at 3000, abandoned with the same end time, or completed again at 3000.
+
+Then:
+
+- Rules reject each update.
+
+When:
+
+- Refresh only its last study time as the control.
+
+Then:
+
+- Rules permit the update, and the session stays completed at 2000.

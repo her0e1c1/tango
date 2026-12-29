@@ -202,6 +202,28 @@ describe("Firestore ownership and guest write restrictions", () => {
       // Then: Rules permit the position update.
       await assertSucceeds(updateDoc(reference, { currentIndex: 1 }));
     });
+
+    // @case FIRESTORE-RULES-STUDY-SESSION-06 rules-study-session 6 write error
+    // @title Keep how and when an ended session ended
+    it("[FIRESTORE-RULES-STUDY-SESSION-06] keeps the end reason and end time of an ended session", async () => {
+      // Given: The owner has completed a two-Card session at 2000.
+      const reference = doc(ownerDb(), "studySession", uuid());
+      await setDoc(reference, sessionData());
+      await updateDoc(reference, { endReason: "completed", endedAt: Timestamp.fromMillis(2000) });
+      // When: Mark it abandoned at 3000, abandoned with the same end time, or completed again at 3000.
+      // Then: Rules reject each update.
+      for (const fields of [
+        { endReason: "abandoned", endedAt: Timestamp.fromMillis(3000) },
+        { endReason: "abandoned" },
+        { endedAt: Timestamp.fromMillis(3000) },
+      ])
+        await assertFails(updateDoc(reference, fields));
+      // When: Refresh only its last study time as the control.
+      // Then: Rules permit the update, and the session stays completed at 2000.
+      await assertSucceeds(updateDoc(reference, { lastStudiedAt: 4000 }));
+      const saved = (await getDoc(reference)).data();
+      expect(saved).toMatchObject({ endReason: "completed", endedAt: Timestamp.fromMillis(2000) });
+    });
   });
 
   describe("Legacy public content", () => {

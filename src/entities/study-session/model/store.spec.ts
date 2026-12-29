@@ -282,7 +282,7 @@ async function currentListener() {
 vi.mock("firebase/firestore", async (importOriginal) => ({
   ...(await importOriginal<typeof import("firebase/firestore")>()),
   updateDoc: vi.fn().mockResolvedValue(undefined),
-  writeBatch: () => ({ set: vi.fn(), update: vi.fn(), commit: vi.fn().mockResolvedValue(undefined) }),
+  setDoc: vi.fn().mockResolvedValue(undefined),
   onSnapshot: (
     _query: unknown,
     _options: unknown,

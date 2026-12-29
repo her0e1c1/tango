@@ -6,9 +6,10 @@ import {
   query,
   Timestamp,
   updateDoc,
+  setDoc,
   where,
-  writeBatch,
 } from "firebase/firestore";
+import { FirebaseError } from "firebase/app";
 import { waitForWrite } from "@/shared/api";
 import { db } from "@/shared/firebase";
 import { toError } from "@/shared/lib/toError";
@@ -24,20 +25,26 @@ async function createStudySession(session: StudySession, previous: StudySession 
   const value = studySessionSchema.parse(session);
   const reference = doc(db, "studySession", value.sessionId);
   const now = Timestamp.now();
-  const batch = writeBatch(db);
-  batch.set(reference, {
+  if (previous && previous.remote.uid !== value.remote.uid) throw new Error("Study session owner changed");
+  const write = setDoc(reference, {
     ...toStudySessionDocument(value),
     endedAt: null,
     endReason: null,
     createdAt: now,
     updatedAt: serverTimestamp(),
   });
-  if (previous) {
-    if (previous.remote.uid !== value.remote.uid) throw new Error("Study session owner changed");
-    const previousReference = doc(db, "studySession", previous.sessionId);
-    batch.update(previousReference, { endReason: "abandoned", endedAt: now, updatedAt: serverTimestamp() });
-  }
-  const write = batch.commit();
+  await Promise.all([waitForWrite(write, reference), previous && abandonPreviousSession(previous, now)]);
+}
+
+// Another device may already have ended the previous run, and Rules then reject this write. It stays separate
+// from the new run so that rejection cannot discard the new run or the progress saved on it.
+async function abandonPreviousSession(previous: StudySession, endedAt: Timestamp): Promise<void> {
+  const reference = doc(db, "studySession", previous.sessionId);
+  const write = updateDoc(reference, { endReason: "abandoned", endedAt, updatedAt: serverTimestamp() }).catch(
+    (error: unknown) => {
+      if (!(error instanceof FirebaseError && error.code === "permission-denied")) throw error;
+    }
+  );
   await waitForWrite(write, reference);
 }
 
