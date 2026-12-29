@@ -21,8 +21,9 @@ Run Storybook locally with:
 mise run storybook
 ```
 
-The `Page` stories render every application route with deterministic authentication, remote collections, configuration,
-and study progress. They do not require a Firebase project or emulator.
+The `Integration/Screens` stories render every application route with deterministic authentication, remote collections,
+configuration, and study progress; `Integration/AppLayout` shows the layout that most routes share. Neither requires a
+Firebase project or emulator.
 
 ## Development
 
@@ -152,9 +153,9 @@ mise run coverage
 ```
 
 Coverage includes `src/**/*.{ts,tsx}`, including files that no test imports. Specs, stories, and declaration files
-are excluded. The committed global thresholds are 86% statements, 78% branches,
-85% functions, and 92% lines. When the full-suite result improves, raise the relevant integer threshold manually
-in `vitest.config.ts`. Do not auto-update thresholds.
+are excluded. The committed global thresholds are in `coverage.thresholds` in [`vitest.config.ts`](./vitest.config.ts).
+When the full-suite result improves, raise the relevant integer threshold there manually. Do not auto-update
+thresholds.
 
 The terminal summary, HTML report, LCOV data, and JSON summary are written to `coverage/`. Open
 `coverage/index.html` for details after a failure. These percentages cover Vitest only: sample Python tests use
@@ -240,12 +241,12 @@ same acceptance suite with its configured worker and retry limits.
 
 ### Card FSRS
 
-`Card.fsrs` is the sole scheduling state. New and copied Cards start at `null`; content edits and update imports
-preserve it. Ratings partially update only `fsrs` and `updatedAt`. Card, Answer, and Session progress are saved
+`Card.fsrs` is the sole scheduling state. New, copied, and imported Cards start at `null`; content edits preserve
+it. Ratings partially update only `fsrs` and `updatedAt`. Card, Answer, and Session progress are saved
 independently; successful writes remain even if another write fails. Session creation and restart use a batch.
 `createdAt` remains Card creation time; `updatedAt` is the last document update, including ratings.
-The last rating time remains `fsrs.lastReviewedAt`. Content comparison in imports uses editable fields, and
-Card ordering uses creation time or FSRS deadlines, so a rating is not treated as a content edit.
+The last rating time remains `fsrs.lastReviewedAt`. Card ordering uses creation time or FSRS deadlines, so a rating
+is not treated as a content edit.
 
 **Only the owner UID can read a Deck, a Card, and its FSRS, including review timestamps and difficulty.**
 UI visibility is not access control. FSRS writes require the Card and Deck owner with a non-anonymous account.
