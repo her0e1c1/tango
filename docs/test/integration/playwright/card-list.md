@@ -91,6 +91,9 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-51 | interaction | 正常系 | [Removes the last tag assignment and individually clears the retained orphan selection](#playwright-card-list-51) |
 | PLAYWRIGHT-CARD-LIST-53 | render | 正常系 | [Center the deletion confirmation](#playwright-card-list-53) |
 | PLAYWRIGHT-CARD-LIST-56 | render | 正常系 | [Keep tag borders and overflow counts visible on mobile](#playwright-card-list-56) |
+| PLAYWRIGHT-CARD-LIST-68 | interaction | 正常系 | [Finds cards by front or answer text within the current list](#playwright-card-list-68) |
+| PLAYWRIGHT-CARD-LIST-69 | interaction | 正常系 | [Types shortcut letters and composed text in the search](#playwright-card-list-69) |
+| PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3407,3 +3410,111 @@ When:
 Then:
 
 - complete badges and a remaining count fit without clipping, with every name accessible
+
+<a id="playwright-card-list-68"></a>
+
+### PLAYWRIGHT-CARD-LIST-68 Finds cards by front or answer text within the current list
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a tag filter shows two of three cards, newest first
+
+When:
+
+- a word found only in the answers is searched in capitals
+
+Then:
+
+- both filtered cards remain, newest first
+
+When:
+
+- part of one front is searched with surrounding spaces
+
+Then:
+
+- only that card is shown and counted
+
+When:
+
+- a card outside the tag filter is searched
+
+Then:
+
+- no match is explained while the search and the tag remain
+
+When:
+
+- the search is cleared
+
+Then:
+
+- the filtered newest list returns without changing data and the search keeps focus
+
+<a id="playwright-card-list-69"></a>
+
+### PLAYWRIGHT-CARD-LIST-69 Types shortcut letters and composed text in the search
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the search of a Deck with five cards has focus
+
+When:
+
+- t and s are typed
+
+Then:
+
+- the letters stay in the search and the list remains open
+
+When:
+
+- the letters are replaced with text committed from an input method
+
+Then:
+
+- the committed text appears once and finds the card with that answer
+
+<a id="playwright-card-list-70"></a>
+
+### PLAYWRIGHT-CARD-LIST-70 Keeps the search through the preview and language and resets it on departure
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a search leaves two of three cards
+
+When:
+
+- the first result opens and the next card is chosen
+
+Then:
+
+- the preview moves only through the results
+
+When:
+
+- the preview closes and the language changes
+
+Then:
+
+- the same search and results remain
+
+When:
+
+- the Deck list opens and browser Back returns
+
+Then:
+
+- the search is empty and every card is shown

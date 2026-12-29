@@ -5,13 +5,14 @@
 
 import type { TFunction } from "i18next";
 import * as React from "react";
-import { FiFilter, FiPlus } from "react-icons/fi";
+import { AiOutlineClose } from "react-icons/ai";
+import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
-import { Select } from "@/shared/ui/forms";
+import { Input, Select } from "@/shared/ui/forms";
 
 import { Card, type CardActionsProps } from "./Card";
 import { CardAnswerPreview, type CardAnswerPreviewProps } from "./CardAnswerPreview";
@@ -28,7 +29,7 @@ interface CardListFilterState {
   selectedTags: string[];
 }
 
-type CardListEmptyReason = "no-cards" | "filter-zero";
+type CardListEmptyReason = "no-cards" | "filter-zero" | "search-zero";
 
 interface CardListEmptyProps {
   reason: CardListEmptyReason;
@@ -43,6 +44,9 @@ export interface CardListProps {
   sortOrder?: "standard" | "newest";
   onSortOrderChange?: (value: "standard" | "newest") => void;
   sortDisabled?: boolean;
+  searchText?: string;
+  onSearchTextChange?: (value: string) => void;
+  searchDisabled?: boolean;
   filterDisabled?: boolean;
   disabled?: boolean;
   filter?: CardListFilterState;
@@ -110,11 +114,56 @@ const CardListRows: React.FC<
   );
 };
 
+const CardSearch: React.FC<{ text: string; disabled: boolean; onChange: (value: string) => void }> = ({
+  text,
+  disabled,
+  onChange,
+}) => {
+  const { t } = useTranslation();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  return (
+    <div className="relative">
+      <FiSearch
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
+      />
+      {/* The browser's own clear button has no accessible name and no keyboard access. */}
+      <Input
+        ref={inputRef}
+        type="search"
+        aria-label={t("cardList.search.label")}
+        placeholder={t("cardList.search.label")}
+        className="pl-10 pr-12 [&::-webkit-search-cancel-button]:hidden"
+        value={text}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {text !== "" && (
+        <button
+          type="button"
+          aria-label={t("cardList.search.clear")}
+          title={t("cardList.search.clear")}
+          className="absolute right-0 top-1/2 inline-flex size-touch -translate-y-1/2 items-center justify-center rounded-control text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disabled}
+          onClick={() => {
+            // This button disappears with the text, so keep keyboard focus in the search.
+            inputRef.current?.focus();
+            onChange("");
+          }}
+        >
+          <AiOutlineClose aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+};
+
 const CardListEmpty = ({ empty }: { empty: CardListEmptyProps }) => {
   const { t } = useTranslation();
   const copy = {
     "no-cards": { title: "cardList.empty.noCardsTitle", description: "cardList.empty.noCardsDescription" },
     "filter-zero": { title: "cardList.empty.filterZeroTitle", description: "cardList.empty.filterZeroDescription" },
+    "search-zero": { title: "cardList.empty.searchZeroTitle", description: "cardList.empty.searchZeroDescription" },
   } as const;
   return (
     <section
@@ -207,8 +256,16 @@ export const CardList: React.FC<CardListProps> = (props) => {
       <div>
         {/* Three lines keep a long name from pushing the list down. */}
         <h1 className="line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
-        <p className="mt-1 text-caption text-ink-muted">{t("cardList.count", { count: props.cards.length })}</p>
+        <p aria-live="polite" className="mt-1 text-caption text-ink-muted">
+          {t("cardList.count", { count: props.cards.length })}
+        </p>
       </div>
+
+      <CardSearch
+        text={props.searchText ?? ""}
+        disabled={Boolean(props.searchDisabled)}
+        onChange={(value) => props.onSearchTextChange?.(value)}
+      />
 
       {/* With large text the controls wrap instead of shrinking. */}
       <div className="flex flex-wrap items-center gap-2">

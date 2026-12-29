@@ -4,6 +4,7 @@ import type { CardId } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import type { DeckFilterValues } from "@/features/deck-filter";
 import { routes } from "@/shared/router";
+import { changeCardSearchText } from "./actions/changeCardSearchText";
 import { changeCardSortOrder } from "./actions/changeCardSortOrder";
 import { requestCardDeletion } from "./actions/requestCardDeletion";
 import { getCardListEmptyState } from "./queries/getCardListEmptyState";
@@ -19,8 +20,9 @@ interface CardListFilter {
 export function useCardListModel(deck: Deck, filter: CardListFilter) {
   const navigate = useNavigate();
   const sortOrder = useStore(cardListStore, (state) => state.sortOrder);
+  const searchText = useStore(cardListStore, (state) => state.searchText);
   const mutationPending = useStore(cardListStore, (state) => state.mutationId !== undefined);
-  const { cards, tags, emptyReason } = useCardListQuery({ deck, filter: filter.values, sortOrder });
+  const { cards, tags, emptyReason } = useCardListQuery({ deck, filter: filter.values, sortOrder, searchText });
   const goToCardCreate = () => void navigate(routes.cardCreate.to(deck.id));
 
   return {
@@ -28,9 +30,11 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     tags,
     empty: getCardListEmptyState(emptyReason, goToCardCreate, filter.clear),
     sortOrder,
+    searchText,
     mutationPending,
     busy: mutationPending || filter.saving,
     changeSortOrder: changeCardSortOrder,
+    changeSearchText: changeCardSearchText,
     requestDeletion: requestCardDeletion,
     goToCardCreate,
     goToCardEdit: (id: CardId) => void navigate(routes.cardForm.to(id)),
