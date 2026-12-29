@@ -45,7 +45,9 @@ const directionOrder: readonly SwipeDirection[] = ["cardSwipeUp", "cardSwipeDown
 
 export const buildCardPlayerHelpRows = (
   preferences: Preferences,
-  mappings: Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & { exit?: "returnToDeckList" } = {},
+  { exit = "exit", ...mappings }: Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & {
+    exit?: "exit" | "returnToDeckList";
+  } = {},
   includeSkipControl = true
 ): readonly StudyHelpRow[] => {
   const viewMode = preferences.controls.viewMode;
@@ -86,7 +88,7 @@ export const buildCardPlayerHelpRows = (
   }
   rows.push(
     { control: "cardDetails", action: "cardDetails" },
-    { control: "exit", action: preferences.controls.showBack ? (mappings.exit ?? "exit") : "exitHidden" }
+    { control: "exit", action: preferences.controls.showBack ? exit : "exitHidden" }
   );
 
   return rows;
