@@ -138,7 +138,10 @@ jobs:
             : # A human must merge it; the reviewer still tells risk:high from risk:critical.
           elif [ "$AUTHOR" = 'dependabot[bot]' ]; then
             # Dependabot names each update in its commit, but omits the type of some grouped and indirect ones.
-            message="$(git log -1 --format=%B "$TESTED_SHA")"
+            # Require its one signed commit: an amended commit keeps the message but may change anything.
+            message="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
+              if length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
+                .[0].commit.verification.verified then .[0].commit.message else "" end')"
             updates="$(grep -c '^- dependency-name:' <<< "$message" || true)"
             small="$(grep -cE '^  update-type: version-update:semver-(patch|minor)$' <<< "$message" || true)"
             if [ "$updates" -gt 0 ] && [ "$small" -eq "$updates" ]; then
