@@ -259,6 +259,8 @@ jobs:
             -f merge_method=squash \
             -f sha="$TESTED_SHA")"
           merge_sha="$(jq -er 'select(.merged == true) | .sha' <<< "$result")"
+          # Replaced below unless the dispatch fails. A re-run cannot merge again.
+          echo "result=Merged, but not deployed: run the Deploy workflow" >> "$GITHUB_OUTPUT"
 
           # A push made with GITHUB_TOKEN does not trigger the deployment workflows.
           # This workflow explicitly sends repository_dispatch to start them.
@@ -276,7 +278,8 @@ jobs:
     permissions:
       statuses: write
     env:
-      FAILED: ${{ needs.review.result == 'failure' || needs.merge.result == 'failure' }}
+      # A job that times out may count as cancelled.
+      FAILED: ${{ needs.review.result != 'success' || contains(fromJSON('["failure", "cancelled"]'), needs.merge.result) }}
       SKIPPED: ${{ needs.review.outputs.skipped }}
       RESULT: ${{ needs.merge.outputs.result }}
     steps:
@@ -286,7 +289,8 @@ jobs:
           description="${RESULT:-Not merged: $SKIPPED}"
           if [ "$FAILED" = true ]; then
             state=failure
-            description="Not finished: read the run, fix the cause, and re-run it"
+            [[ "$RESULT" = "Merged, but not deployed"* ]] ||
+              description="Not finished: read the run, fix the cause, and re-run it"
           fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$TESTED_SHA" \
             -f state="$state" \
