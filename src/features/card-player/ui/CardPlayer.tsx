@@ -681,6 +681,9 @@ function clickCardSurface(
   if (event.target instanceof Element && event.target.closest("[data-study-front-content]")) props.onToggleViewMode();
 }
 
+// A swipe starts after 10px, but a finger that returns to cancel it rarely lands that close to its start.
+const minimumSwipeReleaseDistance = 25;
+
 const useCardSurfaceGestures = (
   surfaceRef: React.RefObject<HTMLDivElement | null>,
   viewMode: boolean,
@@ -718,17 +721,19 @@ const useCardSurfaceGestures = (
   };
 
   const allowVerticalSwipe = !viewMode && !props.showBackText;
-  const whenPromptFits = (action: (() => void) | undefined) => () => {
+  const promptFits = () => {
     const surface = surfaceRef.current;
-    if (surface === null || surface.scrollHeight <= surface.clientHeight) action?.();
+    return surface === null || surface.scrollHeight <= surface.clientHeight;
   };
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({
-    onSwiped: suppressTrailingCardClick,
-    ...(allowHorizontalSwipe ? { onSwipedLeft: props.onSwipeLeft, onSwipedRight: props.onSwipeRight } : {}),
-    ...(allowVerticalSwipe
-      ? { onSwipedUp: whenPromptFits(props.onSwipeUp), onSwipedDown: whenPromptFits(props.onSwipeDown) }
-      : {}),
+    onSwiped: ({ absX, absY, dir }) => {
+      suppressTrailingCardClick();
+      // react-swipeable reports every started swipe on release, however close to its start the pointer returned.
+      if (Math.max(absX, absY) < minimumSwipeReleaseDistance) return;
+      const allowed = dir === "Left" || dir === "Right" ? allowHorizontalSwipe : allowVerticalSwipe && promptFits();
+      if (allowed) props[`onSwipe${dir}`]?.();
+    },
     trackMouse: true,
   });
 
