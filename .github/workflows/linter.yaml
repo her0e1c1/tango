@@ -29,9 +29,19 @@ jobs:
 
       - run: npm ci
 
-      - name: Check syntax, Markdown, and test specifications
+      - name: Check generated test specifications
+        run: |
+          npm run generate:test-specs
+          changes=$(git status --porcelain --untracked-files=all -- docs/test)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::Run npm run generate:test-specs and commit the changes under docs/test."
+            exit 1
+          fi
+
+      - name: Check syntax and Markdown
         if: ${{ inputs.lightweight }}
-        run: npm run lint:syntax && npm run lint:markdown && npm run lint:test-specs
+        run: npm run lint:syntax && npm run lint:markdown
 
       - name: Build sample data
         if: ${{ !inputs.lightweight }}
