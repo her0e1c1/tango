@@ -12,7 +12,6 @@ on:
 
 concurrency:
   group: auto-merge-${{ github.event.workflow_run.pull_requests[0].number || github.run_id }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -37,70 +36,75 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
+      checks: read
       contents: read
       pull-requests: read
     outputs:
+      # Why the pull request was not reviewed; empty when it was.
+      skipped: ${{ steps.ready.outputs.skipped || steps.floor.outputs.skipped }}
+      # A JSON array of the reasons why a human must merge, whatever the reviewer says.
       floor: ${{ steps.floor.outputs.floor }}
       review: ${{ steps.claude.outputs.structured_output }}
     steps:
       - name: Check that the pull request is ready
         id: ready
         run: |
-          # GitHub computes mergeable_state in the background and reports "unknown" until it finishes.
-          for _ in 1 2 3 4 5 6; do
-            pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
-            [ "$(jq -r 'select(.state == "open") | .mergeable_state' <<< "$pr")" = unknown ] || break
-            sleep 10
-          done
+          # Read the required checks directly: mergeable_state hides unfinished ones from a read-only token.
+          conclusion() {
+            gh api "repos/$GITHUB_REPOSITORY/commits/$TESTED_SHA/check-runs?check_name=$1" \
+              --jq '[.check_runs[] | select(.app.slug == "github-actions")] | max_by(.id).conclusion'
+          }
+          tests="$(conclusion Test)"
+          evidence="$(conclusion Require%20evidence)"
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
 
-          # "clean" and "unstable" mean that the rulesets allow the merge; "unstable" has optional checks left.
-          reason="$(jq -r --arg sha "$TESTED_SHA" --arg repo "$GITHUB_REPOSITORY" --arg owner "$GITHUB_REPOSITORY_OWNER" '
+          skipped="$(jq -r --arg tests "$tests" --arg evidence "$evidence" '
             if .state != "open" then "it is not open"
             elif .draft then "it is a draft"
             elif .base.ref != "main" then "its base is not main"
-            elif .head.repo.full_name != $repo then "it comes from a fork"
-            elif (.user.login | IN($owner, "dependabot[bot]") | not) then "its author is not allowed"
-            elif .head.sha != $sha then "its head changed after CI"
-            elif any(.labels[].name; . == "risk:high" or . == "risk:critical") then "a human must merge it"
-            elif (.mergeable_state | IN("clean", "unstable") | not) then "its merge state is \(.mergeable_state)"
+            elif .head.repo.full_name != env.GITHUB_REPOSITORY then "it comes from a fork"
+            elif (.user.login | IN(env.GITHUB_REPOSITORY_OWNER, "dependabot[bot]") | not) then "its author is not allowed"
+            elif .head.sha != env.TESTED_SHA then "its head changed after CI"
+            elif any(.labels[].name; IN("risk:high", "risk:critical")) then "its label needs a human"
+            elif $tests != "success" then "Test has not passed"
+            # The evidence job skips Dependabot.
+            elif ($evidence | IN("success", "skipped") | not) then "Require evidence has not passed"
             else "" end' <<< "$pr")"
-          if [ -n "$reason" ]; then
-            echo "Skipping PR #$PR_NUMBER: $reason." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           {
-            echo "ready=true"
+            echo "skipped=$skipped"
             echo "author=$(jq -r .user.login <<< "$pr")"
           } >> "$GITHUB_OUTPUT"
 
       # Keep main checked out: nothing from the pull request may run in this job.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ steps.ready.outputs.ready == 'true' }}
+        if: ${{ !steps.ready.outputs.skipped }}
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Find the lowest risk that the changed files allow
+      - name: Find reasons that a human must merge
         id: floor
-        if: ${{ steps.ready.outputs.ready == 'true' }}
+        if: ${{ !steps.ready.outputs.skipped }}
         env:
           AUTHOR: ${{ steps.ready.outputs.author }}
         run: |
+          git config core.quotepath false
           git fetch --no-tags origin "$TESTED_SHA"
           base="$(git merge-base HEAD "$TESTED_SHA")"
-          # Assign each result to a variable, because a failure inside a test or <() would not stop the script.
-          field() { git show "$1:$2" | jq -erS "$3"; }
-
-          # Two pull requests with the same version merge without a conflict and lose one bump.
-          main_version="$(field HEAD package.json .version)"
-          version="$(field "$TESTED_SHA" package.json .version)"
-          if [ "$AUTHOR" != 'dependabot[bot]' ] && [ "$version" = "$main_version" ]; then
-            echo "Skipping PR #$PR_NUMBER: main already has its version. Rebase it and raise the version." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
+          # Assign each result to a variable, because a failure inside a test would not stop the script.
+          field() { git show "$1:package.json" | jq -erS "$2"; }
           reasons=()
+
+          # Dependabot cannot raise the version, and its workflow and manifest updates may auto-merge.
           if [ "$AUTHOR" != 'dependabot[bot]' ]; then
+            main_version="$(field HEAD .version)"
+            version="$(field "$TESTED_SHA" .version)"
+            # The merge job repeats this check; here it saves a review.
+            if [ "$version" = "$main_version" ]; then
+              echo "skipped=main already has its version; rebase and raise it" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
             # List the paths that may auto-merge, so a new kind of file needs a human by default.
             # --no-renames also reports the old path of a renamed file.
             protected="$(git diff --no-renames --name-only "$base" "$TESTED_SHA" | awk '
@@ -110,24 +114,23 @@ jobs:
               { print }')"
             [ -z "$protected" ] || reasons+=("It changes files that need a human: ${protected//$'\n'/, }.")
 
-            base_scripts="$(field "$base" package.json .scripts)"
-            scripts="$(field "$TESTED_SHA" package.json .scripts)"
+            base_scripts="$(field "$base" .scripts)"
+            scripts="$(field "$TESTED_SHA" .scripts)"
             [ "$scripts" = "$base_scripts" ] || reasons+=("It changes the scripts in package.json.")
           fi
 
-          removed_tests="$(git diff --find-renames --diff-filter=D --name-only "$base" "$TESTED_SHA" |
-            awk '/\.(spec|test)\.[jt]sx?$/ || /(^|\/)test_[^\/]*\.py$/')"
+          # A test renamed to a name that no runner picks up is also a removed test.
+          removed_tests="$(git diff --find-renames --name-status "$base" "$TESTED_SHA" | awk -F '\t' '
+            function is_test(path) { return path ~ /\.(spec|test)\.[jt]sx?$/ || path ~ /(^|\/)test_[^\/]*\.py$/ }
+            is_test($2) && ($1 == "D" || $1 ~ /^R/ && !is_test($3)) { print $2 }')"
           [ -z "$removed_tests" ] || reasons+=("It removes tests: ${removed_tests//$'\n'/, }.")
 
-          base_packages="$(field "$base" package-lock.json '.packages | keys[]')"
-          packages="$(field "$TESTED_SHA" package-lock.json '.packages | keys[]')"
-          added_packages="$(comm -13 <(sort <<< "$base_packages") <(sort <<< "$packages") | paste -sd, -)"
+          added_packages="$({ git show "$base:package-lock.json"; git show "$TESTED_SHA:package-lock.json"; } |
+            jq -rs '(.[1].packages | keys) - (.[0].packages | keys) | join(", ")')"
           [ -z "$added_packages" ] || reasons+=("It adds packages: $added_packages.")
 
-          floor=low
-          [ "${#reasons[@]}" -eq 0 ] || floor=high
-          jq -nc --arg risk "$floor" '{risk: $risk, reasons: $ARGS.positional}' --args -- "${reasons[@]}" |
-            sed 's/^/floor=/' | tee -a "$GITHUB_OUTPUT"
+          floor="$(jq -nc '$ARGS.positional' --args -- "${reasons[@]}")"
+          echo "floor=$floor" | tee -a "$GITHUB_OUTPUT"
 
           git diff "$base" "$TESTED_SHA" > pr.diff
           git diff --numstat "$base" "$TESTED_SHA" > pr.numstat
@@ -135,7 +138,7 @@ jobs:
 
       - name: Classify and review the pull request
         id: claude
-        if: ${{ steps.floor.outputs.floor != '' }}
+        if: ${{ steps.floor.outputs.floor }}
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -172,11 +175,17 @@ jobs:
   merge:
     name: Label and merge
     needs: review
-    if: ${{ needs.review.outputs.floor != '' }}
+    if: ${{ needs.review.outputs.floor }}
     runs-on: ubuntu-latest
+    # One merge at a time, so the version check below sees every earlier merge.
+    concurrency:
+      group: auto-merge
+      queue: max
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      result: ${{ steps.merge.outputs.result || steps.label.outputs.result }}
     env:
       FLOOR: ${{ needs.review.outputs.floor }}
       REVIEW: ${{ needs.review.outputs.review }}
@@ -186,54 +195,101 @@ jobs:
         run: |
           # Fails, and merges nothing, when the review is missing or malformed.
           risk="$(jq -ner '
-            ["low", "mid", "high", "critical"] as $order |
             (env.REVIEW | fromjson) as $review | (env.FLOOR | fromjson) as $floor |
-            [$review.risk, $floor.risk, if $review.approved == true then "low" else "high" end] | map(. as $risk | $order | index($risk) // error("unknown risk")) |
-            $order[max]')"
+            if ($review.risk | IN("low", "mid", "high", "critical") | not) then error("unknown risk")
+            elif $review.risk == "critical" or ($review.approved == true and $floor == []) then $review.risk
+            else "high" end')"
 
-          labels="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --jq '.[].name | select(startswith("risk:"))')"
-          # A human may have added the label during the review.
-          if grep -qxE 'risk:(high|critical)' <<< "$labels"; then
-            echo "A human must merge PR #$PR_NUMBER." | tee -a "$GITHUB_STEP_SUMMARY"
+          # The pull request may have changed during the review.
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")"
+          if [ "$(jq -r .head.sha <<< "$pr")" != "$TESTED_SHA" ]; then
+            echo "result=Not merged: its head changed during the review" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          labels="$(jq -r '.labels[].name | select(startswith("risk:"))' <<< "$pr")"
+          if grep -qxE 'risk:(high|critical)' <<< "$labels"; then
+            echo "result=Not merged: its label needs a human" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           for label in $labels; do
             [ "$label" = "risk:$risk" ] ||
               gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/$label" > /dev/null
           done
           gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" -f "labels[]=risk:$risk" > /dev/null
 
-          case "$risk" in
-            low | mid) next="Merging automatically." ;;
-            *) next="A human must merge this pull request." ;;
-          esac
-          jq -nr --arg risk "$risk" --arg next "$next" '
+          jq -nr --arg risk "$risk" '
             (env.REVIEW | fromjson) as $review | (env.FLOOR | fromjson) as $floor |
-            "**`risk:\($risk)`** for \(env.TESTED_SHA). \($next)",
+            "**`risk:\($risk)`** for \(env.TESTED_SHA)",
             "",
             "AI merge reviewer: `\($review.risk)`, \(if $review.approved then "approved" else "not approved" end).",
             "",
-            (($floor.reasons + $review.reasons)[] | "- \(.)"),
+            (($floor + $review.reasons)[] | "- \(.)"),
             "",
             "See [AUTO_MERGE.md](\(env.GITHUB_SERVER_URL)/\(env.GITHUB_REPOSITORY)/blob/main/AUTO_MERGE.md)."' > comment.md
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file comment.md
-          echo "risk=$risk" >> "$GITHUB_OUTPUT"
+          {
+            echo "author=$(jq -r .user.login <<< "$pr")"
+            echo "risk=$risk"
+            echo "result=risk:$risk: a human must merge it"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Merge and start the deployment
+        id: merge
         if: ${{ steps.label.outputs.risk == 'low' || steps.label.outputs.risk == 'mid' }}
+        env:
+          AUTHOR: ${{ steps.label.outputs.author }}
+          RISK: ${{ steps.label.outputs.risk }}
         run: |
+          # Two pull requests with the same version merge without a conflict and lose one bump.
+          version() {
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$1" | jq -er .version
+          }
+          main_version="$(version main)"
+          version="$(version "$TESTED_SHA")"
+          if [ "$AUTHOR" != 'dependabot[bot]' ] && [ "$version" = "$main_version" ]; then
+            echo "result=Not merged: main already has its version; rebase and raise it" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           result="$(gh api \
             --method PUT \
             "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
             -f merge_method=squash \
             -f sha="$TESTED_SHA")"
-
           merge_sha="$(jq -er 'select(.merged == true) | .sha' <<< "$result")"
-          [[ "$merge_sha" =~ ^[0-9a-f]{40}$ ]]
-          echo "Merged PR #$PR_NUMBER as candidate $merge_sha." >> "$GITHUB_STEP_SUMMARY"
 
           # A push made with GITHUB_TOKEN does not trigger the deployment workflows.
           # This workflow explicitly sends repository_dispatch to start them.
           jq -n --arg sha "$merge_sha" \
             '{event_type: "auto-merged", client_payload: {sha: $sha}}' | \
             gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input -
+          echo "result=risk:$RISK: merged" >> "$GITHUB_OUTPUT"
+
+  # Pull requests do not show workflow_run runs, so without this a stopped one looks like nothing happened.
+  report:
+    name: Report the result
+    needs: [review, merge]
+    if: ${{ !cancelled() && needs.review.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    env:
+      FAILED: ${{ needs.review.result == 'failure' || needs.merge.result == 'failure' }}
+      SKIPPED: ${{ needs.review.outputs.skipped }}
+      RESULT: ${{ needs.merge.outputs.result }}
+    steps:
+      - name: Set the Auto-merge status
+        run: |
+          state=success
+          description="${RESULT:-Not merged: $SKIPPED}"
+          if [ "$FAILED" = true ]; then
+            state=failure
+            description="Not finished: read the run, fix the cause, and re-run it"
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$TESTED_SHA" \
+            -f state="$state" \
+            -f context=Auto-merge \
+            -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null

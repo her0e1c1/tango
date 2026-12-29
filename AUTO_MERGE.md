@@ -2,21 +2,19 @@
 
 | Label | Behavior | Rollback | Required to merge |
 | --- | --- | --- | --- |
-| `risk:low` | Same | Possible | CI |
+| `risk:low` | Same | Possible | CI and AI merge reviewer |
 | `risk:mid` | Same, or change (small user impact) | Possible | CI and AI merge reviewer |
 | `risk:high` | Change (large user impact) | Possible | CI and human |
 | `risk:critical` | Any | Impossible or difficult | CI and human |
 
 `risk:low` and `risk:mid` auto-merge. If several labels apply, use the highest.
 
-`.github/workflows/auto-merge.yml` applies this policy when CI passes on a PR that is not a draft:
+`.github/workflows/auto-merge.yml` applies this policy when CI passes on a PR that is not a draft. A merge to `main` deploys to production, so keep a PR as a draft until it is ready to merge.
 
-- The AI merge reviewer chooses the label and reviews the change. A comment on the PR gives its reasons.
-- A PR that the AI merge reviewer does not approve becomes at least `risk:high`, even if its label would be `risk:low`.
-- The workflow raises the label to `risk:high` when a PR removes a test file or adds a package. It does the same when a PR changes the `package.json` scripts or a file outside the paths that the workflow lists as safe. Only the package and test rules apply to Dependabot.
-- `risk:high` and `risk:critical` stay until a human removes them. The workflow does not review the PR again before that.
-
-A merge to `main` deploys to production. Keep a PR as a draft until it is ready to merge.
+- The AI merge reviewer chooses the label and comments its reasons on the PR. A PR that it does not approve becomes at least `risk:high`.
+- The workflow itself enforces `risk:high` for removed test files, added packages, and, except for Dependabot, changed `package.json` scripts or files outside its safe list.
+- `risk:high` and `risk:critical` stay until a human removes them.
+- The `Auto-merge` status on the PR says why it did not merge. After you fix the cause without a push, such as a resolved review thread or a removed label, re-run the workflow run that the status links to.
 
 ## risk:low
 
@@ -33,8 +31,6 @@ CI covers the change, including the coverage thresholds in `vitest.config.ts`.
 - The required version bump.
 
 ## risk:mid
-
-If the AI merge reviewer rejects the PR, use `risk:high`.
 
 - Refactors where the PR adds more lines of production code than it removes.
 - Performance improvements that keep the same results.
