@@ -2,7 +2,7 @@ name: Pull request evidence
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [opened, edited, reopened, synchronize, ready_for_review, labeled, unlabeled]
 
 permissions:
   pull-requests: read
@@ -13,14 +13,21 @@ jobs:
     # Dependabot writes its own pull request bodies.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - env:
-          BODY: ${{ github.event.pull_request.body }}
+      - name: Check the verification table and required attachments
+        id: verification
         run: |
-          # Passes when the "## Verification" section has a table row with every cell filled,
-          # and an attachment under both "### Before" and "### After".
+          # Auto-merge labels the PR after this check first passes, then re-runs it for human review.
+          # A re-run keeps the original event, so read the current labels and body together.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          human_review=$(jq 'any(.labels[].name; IN("risk:high", "risk:critical"))' <<< "$pr")
+          echo "human_review=$human_review" >> "$GITHUB_OUTPUT"
+
           # Template comments are removed first so their example text cannot count as evidence.
-          printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk '
+          jq -r '.body // ""' <<< "$pr" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' | awk -v humanReview="$human_review" '
             /^## / { inVerification = ($0 ~ /^## Verification[[:space:]]*$/); part = ""; afterHeader = 0; next }
             inVerification && /^### / { part = ($0 ~ /^### (Before|After)[[:space:]]*$/) ? $2 : ""; afterHeader = 0; next }
             inVerification && /https:\/\/github\.com\/user-attachments\/(assets|files)\/[0-9A-Za-z]/ { attached[part] = 1 }
@@ -33,6 +40,7 @@ jobs:
             }
             END {
               if (!hasRow) print "::error::Add evidence to \"## Verification\": one table row per claim with How and the observed Result, as in .github/PULL_REQUEST_TEMPLATE.md."
+              if (humanReview == "false") exit !hasRow
               if (!attached["Before"]) print "::error::Attach a screenshot, video, or file from the merge base under \"### Before\" in \"## Verification\"."
               if (!attached["After"]) print "::error::Attach a screenshot, video, or file from the pull request head under \"### After\" in \"## Verification\"."
               exit !(hasRow && attached["Before"] && attached["After"])
@@ -40,19 +48,9 @@ jobs:
           '
 
       - name: Require GitHub PR artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # Run even when the step above fails, so one run reports everything that is missing.
+        if: ${{ !cancelled() && steps.verification.outputs.human_review == 'true' }}
         run: |
-          # Only risk:high and risk:critical need them. auto-merge.yml adds the label after this check first passes and
-          # then re-runs it, so read the current labels instead of the ones in the event.
-          human=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
-            --jq 'any(.labels[].name; IN("risk:high", "risk:critical"))')
-          if [ "$human" = false ]; then
-            echo "No risk:high or risk:critical label; PR artifacts are not required."
-            exit 0
-          fi
-
           # By default, GitHub omits artifacts published for an earlier head.
           artifacts=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts")
           # Prints the body of the named HTML artifact, and fails when there is none.
