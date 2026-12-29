@@ -21,8 +21,8 @@ Run Storybook locally with:
 mise run storybook
 ```
 
-The `Page` stories render every application route with deterministic authentication, remote collections, configuration,
-and study progress. They do not require a Firebase project or emulator.
+The `Integration/Screens` stories render every application route with deterministic authentication, remote collections,
+configuration, and study progress. `Integration/AppLayout` shows the layout those routes share. They do not require a Firebase project or emulator.
 
 ## Development
 
