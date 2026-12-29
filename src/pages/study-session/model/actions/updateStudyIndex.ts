@@ -2,7 +2,6 @@ import { getAuthUid } from "@/entities/auth";
 import { getStudySession, setStudySessionIndex } from "@/entities/study-session";
 import { showToast } from "@/shared/ui/toast";
 import { studySessionPageStore as store } from "../store";
-import { hideBackText } from "./hideBackText";
 
 export async function updateStudyIndex(deckId: string, targetIndex: number): Promise<void> {
   const { owner, isSaving } = store.getState();
@@ -10,8 +9,7 @@ export async function updateStudyIndex(deckId: string, targetIndex: number): Pro
   if (getStudySession(deckId) === undefined) return;
   store.setState({ isSaving: true });
   try {
-    const accepted = await setStudySessionIndex(deckId, targetIndex);
-    if (accepted && store.getState().owner === owner && getAuthUid() === owner.uid) hideBackText();
+    await setStudySessionIndex(deckId, targetIndex);
   } catch {
     if (store.getState().owner === owner && getAuthUid() === owner.uid)
       showToast({ messageKey: "toast.saveFailure", tone: "error" });
