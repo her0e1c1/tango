@@ -93,21 +93,23 @@ export const Pending: Story = {
 
 export const Validating: Story = { args: { validating: true } };
 
-const selectExample =
-  (index: number): NonNullable<Story["play"]> =>
-  ({ canvasElement }) => {
+const exampleStory = (index: number): Story => ({
+  // The Docs page runs play only with autoplay, and would otherwise show the basic example.
+  parameters: { docs: { story: { autoplay: true } } },
+  play: ({ canvasElement }) => {
     canvasElement.querySelectorAll<HTMLElement>('[aria-controls="import-example-content"]')[index]?.click();
-  };
-export const MathExample: Story = { play: selectExample(1) };
-export const MarkdownExample: Story = { play: selectExample(2) };
-export const SampleDeckExample: Story = { play: selectExample(3) };
+  },
+});
+export const MathExample: Story = exampleStory(1);
+export const MarkdownExample: Story = exampleStory(2);
+export const SampleDeckExample: Story = exampleStory(3);
 export const DarkReview: Story = {
-  play: selectExample(3),
+  ...exampleStory(3),
   args: { dark: true },
   globals: { theme: "dark" },
 };
 export const IphoneReview: Story = {
-  play: selectExample(3),
+  ...exampleStory(3),
   globals: { viewport: { value: "iphonex", isRotated: false } },
 };
 
