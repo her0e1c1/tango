@@ -56,6 +56,25 @@ file = "scripts/ci-setup.sh"
 [tasks.setup-github-oidc]
 file = "scripts/setup-github-oidc.sh"
 
+[tasks.setup-claude]
+description = "Create a Claude token and save it to GitHub for the AI merge reviewer"
+interactive = true
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+repo=her0e1c1/tango
+gh auth status >/dev/null
+claude setup-token
+# Hide the token, and pass it through stdin so it never appears in a process list.
+read -rsp 'Paste the token: ' token
+echo
+[[ -n "$token" ]] || { echo 'No token was entered.' >&2; exit 1; }
+# Runs that Dependabot starts read their own secret store.
+for app in actions dependabot; do
+  printf '%s' "$token" | gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo "$repo" --app "$app"
+done
+"""
+
 [tasks.init]
 alias = "i"
 depends = ["init-deps"]

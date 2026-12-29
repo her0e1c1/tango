@@ -15,6 +15,7 @@
 - The workflow itself enforces `risk:high` for removed test files, added packages, and, except for Dependabot, changed `package.json` scripts or files outside its safe list.
 - `risk:high` and `risk:critical` stay until a human removes them.
 - The `Auto-merge` status on the PR says why it did not merge. After you fix the cause without a push, such as a resolved review thread or a removed label, re-run the workflow run that the status links to.
+- The reviewer uses a Claude subscription token. Run `mise run setup-claude` to create or replace it.
 
 ## risk:low
 
