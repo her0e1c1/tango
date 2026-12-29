@@ -236,6 +236,7 @@ jobs:
       group: auto-merge
       queue: max
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     outputs:
@@ -288,6 +289,14 @@ jobs:
             echo "risk=$risk"
             echo "result=risk:$risk: a human must merge it"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Require PR artifacts for the human reviewer
+        if: ${{ steps.label.outputs.risk == 'high' || steps.label.outputs.risk == 'critical' }}
+        run: |
+          # A label added with GITHUB_TOKEN triggers no workflow, so re-run the evidence check to make it read the label.
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pr-evidence.yml/runs?head_sha=$TESTED_SHA" \
+            --jq '.workflow_runs | max_by(.id).id')"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/rerun" > /dev/null
 
       - name: Merge and start the deployment
         id: merge

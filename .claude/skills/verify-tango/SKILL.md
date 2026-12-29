@@ -159,9 +159,9 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh pr edit <pr> --body-file <body.md> --attach <BASE_EVIDENCE>/NN-<step>.png --attach <EVIDENCE>/NN-<step>.png
    ```
 
-5. Put the same pairs side by side in one page, one caption, Before, and After per claim. Publish it as the
-   `beforeAfter.html` PR artifact, together with the drive's report as `evidence.html`. CI requires both, with at least
-   one pair:
+5. Only for a `risk:high` or `risk:critical` pull request, put the same pairs side by side in one page, one caption,
+   Before, and After per claim. Publish it as the `beforeAfter.html` PR artifact, together with the drive's report as
+   `evidence.html`. CI requires both, with at least one pair:
 
    ```bash
    node .claude/skills/verify-tango/scripts/before-after.mjs <EVIDENCE>/beforeAfter.html \
