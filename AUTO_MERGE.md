@@ -9,16 +9,6 @@
 
 `risk:low` and `risk:mid` auto-merge. If several labels apply, use the highest.
 
-Two workflows apply this policy when CI passes on a PR that is not a draft. `dependabot-auto-merge.yml` handles Dependabot patch and minor updates that add no package. `auto-merge.yml` handles every other PR. A merge to `main` deploys to production, so keep a PR as a draft until it is ready to merge.
-
-- Fixed rules label those Dependabot updates `risk:low`, and also PRs that only change documentation or add tests or stories. They merge after CI, without an AI review.
-- The AI merge reviewer, Claude with `/pstack:poteto-mode`, reviews every other PR and chooses its label. A PR that it does not approve becomes at least `risk:high`.
-- A comment on the PR gives the label and the reasons.
-- `auto-merge.yml` itself enforces `risk:high` for removed test files, added packages, and, except for Dependabot, changed `package.json` scripts or files outside its safe list.
-- `risk:high` and `risk:critical` stay until a human removes them.
-- The `Auto-merge` status on the PR says why it did not merge. After you fix the cause without a push, such as a resolved review thread or a removed label, re-run the workflow run that the status links to.
-- The reviewer uses a Claude subscription token. Run `mise run setup-claude` to create or replace it.
-
 ## risk:low
 
 CI covers the change, including the coverage thresholds in `vitest.config.ts`.
@@ -34,6 +24,8 @@ CI covers the change, including the coverage thresholds in `vitest.config.ts`.
 - The required version bump.
 
 ## risk:mid
+
+If the AI merge reviewer rejects the PR, use `risk:high`.
 
 - Refactors where the PR adds more lines of production code than it removes.
 - Performance improvements that keep the same results.
