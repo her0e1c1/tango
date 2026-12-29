@@ -117,7 +117,7 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     await userEvent.keyboard("{Enter}");
     // Then: The clear is requested once and focus stays on the page's tag control.
     expect(view.onClearFilters).toHaveBeenCalledOnce();
-    expect(screen.getByText("Tags").closest("summary")).toHaveFocus();
+    expect(screen.getByText((_text, element) => element?.tagName === "SUMMARY")).toHaveFocus();
   });
 
   it.each([

@@ -196,11 +196,11 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 @max-2xs:w-full md:mt-5">
-              {filteredOut && (
+              {filteredOut ? (
                 <Button variant="secondary" size="md" className="@max-2xs:px-2" onClick={clearFilters}>
                   {t("cardList.empty.clearFilters")}
                 </Button>
-              )}
+              ) : null}
               <Button
                 variant="primary"
                 size="md"
