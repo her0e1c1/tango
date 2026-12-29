@@ -22,7 +22,8 @@ mise run storybook
 ```
 
 The `Integration/Screens` stories render every application route with deterministic authentication, remote collections,
-configuration, and study progress. `Integration/AppLayout` shows the layout those routes share. They do not require a Firebase project or emulator.
+configuration, and study progress; `Integration/AppLayout` shows the layout that most routes share. Neither requires a
+Firebase project or emulator.
 
 ## Development
 
