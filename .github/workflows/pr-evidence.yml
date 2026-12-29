@@ -2,7 +2,7 @@ name: Pull request evidence
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
 
 permissions:
   pull-requests: read
@@ -44,6 +44,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          # Only risk:high and risk:critical need them. auto-merge.yml adds the label after this check first passes and
+          # then re-runs it, so read the current labels instead of the ones in the event.
+          human=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq 'any(.labels[].name; IN("risk:high", "risk:critical"))')
+          if [ "$human" = false ]; then
+            echo "No risk:high or risk:critical label; PR artifacts are not required."
+            exit 0
+          fi
+
           # By default, GitHub omits artifacts published for an earlier head.
           artifacts=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/artifacts")
           # Prints the body of the named HTML artifact, and fails when there is none.
