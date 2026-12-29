@@ -173,6 +173,28 @@ describe("Card FSRS scheduling", () => {
     expect(() => calculateFsrsState(input, "good", answeredAt)).toThrow();
     expect(input).toEqual(unchanged);
   });
+
+  // @case UNIT-FSRS-SCHEDULING-05 scheduling 5 write error
+  // @title Schedule from the last review when the answer time is earlier
+  // | Answer time | Last review |
+  // | --- | --- |
+  // | t0 + 1 day - 1 min | t0 + 1 day + 30 min |
+  it.each(["again", "hard", "good", "easy"] as const)(
+    "UNIT-FSRS-SCHEDULING-05 schedules %s from a last review on a later UTC day",
+    (rating) => {
+      // Given: Another device with a clock ahead reviewed the card at 00:30 UTC on the next day.
+      const reviewedAt = at + day + 30 * 60_000;
+      const input = calculateFsrsState(null, "good", reviewedAt);
+      const unchanged = structuredClone(input);
+      // When: Answer at 23:59 UTC on the earlier day.
+      const result = calculateFsrsState(input, rating, at + day - 60_000);
+
+      // Then: The state equals answering at the last review time and the input is unchanged.
+      expect(result).toEqual(calculateFsrsState(input, rating, reviewedAt));
+      expect(result).toMatchObject({ lastReviewedAt: reviewedAt, reps: 2 });
+      expect(input).toEqual(unchanged);
+    }
+  );
 });
 
 describe("Card FSRS classification", () => {

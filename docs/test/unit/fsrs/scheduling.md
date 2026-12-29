@@ -12,6 +12,7 @@ Check FSRS scheduling, state transitions and validation against the reference al
 | UNIT-FSRS-SCHEDULING-02 | write | 正常系 | [Update the learning phase and lapse count at the due time](#unit-fsrs-scheduling-02) |
 | UNIT-FSRS-SCHEDULING-03 | write | 正常系 | [Continue restored history with the same schedule as uninterrupted learning](#unit-fsrs-scheduling-03) |
 | UNIT-FSRS-SCHEDULING-04 | write | 異常系 | [Reject an invalid answer time or prior learning state](#unit-fsrs-scheduling-04) |
+| UNIT-FSRS-SCHEDULING-05 | write | 異常系 | [Schedule from the last review when the answer time is earlier](#unit-fsrs-scheduling-05) |
 
 <a id="unit-fsrs-scheduling-01"></a>
 
@@ -117,3 +118,27 @@ When:
 Then:
 
 - The rating is rejected and the original state remains unchanged.
+
+<a id="unit-fsrs-scheduling-05"></a>
+
+### UNIT-FSRS-SCHEDULING-05 Schedule from the last review when the answer time is earlier
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Another device with a clock ahead reviewed the card at 00:30 UTC on the next day.
+
+| Answer time | Last review |
+| --- | --- |
+| t0 + 1 day - 1 min | t0 + 1 day + 30 min |
+
+When:
+
+- Answer at 23:59 UTC on the earlier day.
+
+Then:
+
+- The state equals answering at the last review time and the input is unchanged.

@@ -73,7 +73,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-47 | render | 正常系 | [Shows no interval when the session ignores the review schedule](#playwright-study-session-47) |
 | PLAYWRIGHT-STUDY-SESSION-48 | render | 正常系 | [Localize review intervals from minutes through years](#playwright-study-session-48) |
 | PLAYWRIGHT-STUDY-SESSION-49 | render | 正常系 | [Keep grades, intervals and answers visible on narrow screens](#playwright-study-session-49) |
-| PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [Keeps the intervals when the shown card was rated on a later UTC day](#playwright-study-session-50) |
+| PLAYWRIGHT-STUDY-SESSION-50 | interaction | 異常系 | [Keeps the intervals and saves a rating when the shown card was rated on a later UTC day](#playwright-study-session-50) |
 | PLAYWRIGHT-STUDY-SESSION-51 | interaction | 正常系 | [Refreshes rating intervals at consecutive UTC midnights](#playwright-study-session-51) |
 | PLAYWRIGHT-STUDY-SESSION-52 | interaction | 正常系 | [Shows what remains and opens Study Start for the same deck by keyboard](#playwright-study-session-52) |
 | PLAYWRIGHT-STUDY-SESSION-53 | interaction | 正常系 | [Updates the remaining counts when a card becomes due on the open screen](#playwright-study-session-53) |
@@ -2091,7 +2091,7 @@ Then:
 
 <a id="playwright-study-session-50"></a>
 
-### PLAYWRIGHT-STUDY-SESSION-50 Keeps the intervals when the shown card was rated on a later UTC day
+### PLAYWRIGHT-STUDY-SESSION-50 Keeps the intervals and saves a rating when the shown card was rated on a later UTC day
 
 カテゴリ: `interaction`
 
@@ -2108,6 +2108,14 @@ When:
 Then:
 
 - the card stays and its intervals are measured from that later review
+
+When:
+
+- rate the shown card Good
+
+Then:
+
+- the rating is saved from that later review and the next card is shown
 
 <a id="playwright-study-session-51"></a>
 
