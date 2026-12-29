@@ -41,13 +41,15 @@ interface StudyHelpRow {
   action: StudyHelpActionId;
 }
 
+type HelpActionOverrides = Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & {
+  exit?: "exit" | "returnToDeckList";
+};
+
 const directionOrder: readonly SwipeDirection[] = ["cardSwipeUp", "cardSwipeDown", "cardSwipeLeft", "cardSwipeRight"];
 
 export const buildCardPlayerHelpRows = (
   preferences: Preferences,
-  { exit = "exit", ...mappings }: Partial<Record<SwipeDirection, SwipeAction | "previousCard">> & {
-    exit?: "exit" | "returnToDeckList";
-  } = {},
+  { exit = "exit", ...mappings }: HelpActionOverrides = {},
   includeSkipControl = true
 ): readonly StudyHelpRow[] => {
   const viewMode = preferences.controls.viewMode;
