@@ -13,6 +13,7 @@
 - If `gh` fails in the sandbox, rerun it outside the sandbox.
 - Before finishing non-documentation changes, run `mise run check`.
 - Always commit and push worktree changes, then create a pull request.
+- Open the pull request as a draft and mark it ready only after the review findings are resolved: a ready pull request can merge and deploy automatically ([policy](AUTO_MERGE.md)).
 
 ## Review
 

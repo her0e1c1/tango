@@ -6,7 +6,7 @@ on:
       - main
   workflow_dispatch:
   repository_dispatch:
-    types: [dependabot-merged]
+    types: [auto-merged]
 
 concurrency:
   group: pages

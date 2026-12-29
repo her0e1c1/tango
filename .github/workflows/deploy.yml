@@ -5,7 +5,7 @@ on:
     branches:
       - main
   repository_dispatch:
-    types: [dependabot-merged]
+    types: [auto-merged]
 
 permissions:
   contents: read

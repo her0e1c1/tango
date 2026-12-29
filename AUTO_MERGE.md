@@ -9,6 +9,15 @@
 
 `risk:low` and `risk:mid` auto-merge. If several labels apply, use the highest.
 
+`.github/workflows/auto-merge.yml` applies this policy when CI passes on a PR that is not a draft:
+
+- The AI merge reviewer chooses the label and reviews the change. A comment on the PR gives its reasons.
+- A PR that the AI merge reviewer does not approve becomes at least `risk:high`, even if its label would be `risk:low`.
+- The workflow raises the label to `risk:high` when a PR removes a test file or adds a package. It does the same when a PR changes the `package.json` scripts or a file outside the paths that the workflow lists as safe. Only the package and test rules apply to Dependabot.
+- `risk:high` and `risk:critical` stay until a human removes them. The workflow does not review the PR again before that.
+
+A merge to `main` deploys to production. Keep a PR as a draft until it is ready to merge.
+
 ## risk:low
 
 CI covers the change, including the coverage thresholds in `vitest.config.ts`.
