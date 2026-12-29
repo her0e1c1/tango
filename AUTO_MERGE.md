@@ -3,9 +3,9 @@
 | Label | Behavior | Rollback | Required to merge |
 | --- | --- | --- | --- |
 | `low` | Same | Possible | CI |
-| `mid` | Same, or a minor bug fix | Possible | CI and AI merge reviewer |
-| `high` | Changes | Possible | CI and human |
-| `critical` | Same or changes | Impossible | CI and human |
+| `mid` | Same, or change (small user impact) | Possible | CI and AI merge reviewer |
+| `high` | Change (large user impact) | Possible | CI and human |
+| `critical` | Any | Impossible or difficult | CI and human |
 
 `low` and `mid` auto-merge. If several labels apply, use the highest.
 
@@ -30,13 +30,14 @@ If the AI merge reviewer rejects the PR, use `high`.
 - Refactors where the PR adds more lines of production code than it removes.
 - Performance improvements that keep the same results.
 - Minor bug fixes, such as a misaligned button or a typo on a screen.
+- Small feature improvements, such as a clearer message or a new sort option.
 - Dependabot major updates that keep the same behavior.
 
 ## high
 
-- New features.
-- Changes to how an existing screen works.
-- Bug fixes that are not minor, such as a fix to the order of study cards.
+- New features, such as a new screen.
+- Large changes to how an existing screen works.
+- Bug fixes with a large user impact, such as a fix to the order of study cards.
 - Any refactor, feature, or bug fix that makes the code more complex.
 - Dependabot major updates that change behavior.
 - Any PR that adds a package to `package-lock.json`, including Dependabot updates.
@@ -47,3 +48,4 @@ If the AI merge reviewer rejects the PR, use `high`.
 - Migration or deletion of stored data.
 - Changes to the format of data saved in Firestore.
 - Firestore security rule changes that widen access.
+- Design or architecture changes that do not follow existing patterns.
