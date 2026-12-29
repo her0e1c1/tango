@@ -9,6 +9,7 @@ import { StudySessionStart } from "./StudySessionStart";
 
 const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionStart>> = {}) => {
   const onClickStart = vi.fn();
+  const onClearFilters = vi.fn();
   const view = render(
     <StudySessionStart
       deckName="Japanese vocabulary"
@@ -17,15 +18,16 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
       hasHeldCards
       nextDueAt={undefined}
       onClickStart={onClickStart}
+      onClearFilters={onClearFilters}
       selectedTagCount={0}
       filterSlot={<div>Filter controls</div>}
       {...overrides}
     />
   );
-  return { ...view, onClickStart };
+  return { ...view, onClickStart, onClearFilters };
 };
 
-describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 StudySessionStart", () => {
+describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 PLAYWRIGHT-STUDY-SESSION-START-25 StudySessionStart", () => {
   it("shows deck context, capped session size, the limit, and closed filters", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderView();
@@ -104,6 +106,30 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     // Then: The summary names that reason and Start stays disabled.
     expect(screen.getByText(message, { exact: true })).toBeVisible();
     expect(screen.getByRole("button", { name: language === "en" ? "Start 0 cards" : "0枚で開始" })).toBeDisabled();
+  });
+
+  it("clears the tag filter that leaves no card and moves focus to the tags", async () => {
+    // Given: Two selected tags match none of the held Cards.
+    const view = renderView({ cardsLength: 0, selectedTagCount: 2 });
+    const clear = screen.getByRole("button", { name: "Clear filters" });
+    clear.focus();
+    // When: Press Clear filters with the keyboard.
+    await userEvent.keyboard("{Enter}");
+    // Then: The clear is requested once and focus stays on the page's tag control.
+    expect(view.onClearFilters).toHaveBeenCalledOnce();
+    expect(screen.getByText((_text, element) => element?.tagName === "SUMMARY")).toHaveFocus();
+  });
+
+  it.each([
+    ["Cards are ready", { cardsLength: 1 }],
+    ["no Card is held", { cardsLength: 0, hasHeldCards: false }],
+    ["matching Cards wait for review", { cardsLength: 0, nextDueAt }],
+  ])("does not offer to clear the tag filter when %s", (_reason, overrides) => {
+    // Given: Two tags are selected, but they are not what leaves the session empty.
+    // When: Render the summary.
+    renderView({ selectedTagCount: 2, ...overrides });
+    // Then: Clear filters is not offered.
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
   });
 
   it("places filter controls before the start action in keyboard order", async () => {
