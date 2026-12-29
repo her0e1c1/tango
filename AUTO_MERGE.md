@@ -37,6 +37,7 @@ If the AI merge reviewer rejects the PR, use `high`.
 - New features.
 - Changes to how an existing screen works.
 - Bug fixes that are not minor, such as a fix to the order of study cards.
+- Any refactor, feature, or bug fix that makes the code more complex.
 - Dependabot major updates that change behavior.
 - Any PR that adds a package to `package-lock.json`, including Dependabot updates.
 - Any change to `AUTO_MERGE.md` or an `AGENTS.md` file. A human keeps these rules concise.
