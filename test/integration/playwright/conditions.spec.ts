@@ -3261,13 +3261,14 @@ test.describe("study-session conditions", () => {
         await test.step("When: Open Study Start", async () => {
           await goto(page, `/deck/${fixture.deck().id}/start`);
         });
-        await test.step("Then: The summary names the whole reason and Start stays disabled", async () => {
+        await test.step("Then: The summary names the whole reason without Clear filters and Start stays disabled", async () => {
           const reasonText = page.getByText(message, { exact: true });
           await expect(reasonText).toBeVisible();
           expect(await reasonText.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
           await expect(
             page.getByText(/No cards match your filters\.|フィルターに一致するカードはありません。/u)
           ).toHaveCount(0);
+          await expect(page.getByRole("button", { name: /^(?:Clear filters|フィルターを解除)$/u })).toHaveCount(0);
           await expect(page.getByRole("button", { name: start, exact: true })).toBeDisabled();
           expect(await readSession(page, fixture.user().uid, fixture.deck().id)).toBeUndefined();
         });
@@ -3910,6 +3911,41 @@ test.describe("study start options", () => {
       await expect(target).toBeChecked();
       await expect(page.getByRole("button", { name: "Start 2 cards", exact: true })).toBeEnabled();
       expect(await readSession(page, fixture.user().uid, fixture.deck().id)).toBeUndefined();
+    });
+  });
+
+  // @case PLAYWRIGHT-STUDY-SESSION-START-25 study-session-start 25 interaction normal
+  test("PLAYWRIGHT-STUDY-SESSION-START-25 clears the tag filter that leaves no card and starts", async ({ page }) => {
+    const fixture = createFixture("study-filter-no-matches");
+    const cardIds = fixture.state.remote.cards.map((card) => card.id);
+    const count = `${cardIds.length} ${cardIds.length === 1 ? "card" : "cards"}`;
+    const clear = page.getByRole("button", { name: "Clear filters", exact: true });
+    const start = page.getByRole("button", { name: `Start ${count}`, exact: true });
+    await test.step("Given: A 320 by 568 viewport and a deck whose saved study tag matches no cards", async () => {
+      await fixture.apply(page);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+      await expect(page.getByText("No cards match your filters.", { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(clear).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole("button", { name: "Start 0 cards", exact: true })).toBeInViewport({ ratio: 1 });
+    });
+    await test.step("When: Press Clear filters with the keyboard", async () => {
+      await clear.focus();
+      await page.keyboard.press("Enter");
+    });
+    await test.step("Then: No tag stays selected, focus is on the tags, every card can be started and the button is gone", async () => {
+      const tags = page.locator("summary");
+      await expect(tags.getByText("No filter", { exact: true })).toBeVisible();
+      await expect(tags).toBeFocused();
+      await expect(start).toBeEnabled();
+      await expect(clear).toHaveCount(0);
+      expect((await snapshot(page)).decks[0]?.studyFilter?.selectedTags).toEqual([]);
+    });
+    await test.step("When: Start the session", () => start.click());
+    await test.step("Then: The session holds every card of the deck", async () => {
+      await expect
+        .poll(async () => (await readSession(page, fixture.user().uid, fixture.deck().id))?.cardOrderIds)
+        .toEqual(cardIds);
     });
   });
 });

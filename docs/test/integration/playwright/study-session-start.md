@@ -32,6 +32,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-22 | interaction | 正常系 | [Keep the limit and Start visible at double text size](#playwright-study-session-start-22) |
 | PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [Shows a concise Japanese count on one line at desktop width](#playwright-study-session-start-23) |
 | PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
+| PLAYWRIGHT-STUDY-SESSION-START-25 | interaction | 正常系 | [Clears the tag filter that leaves no card and starts](#playwright-study-session-start-25) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -87,7 +88,7 @@ When:
 
 Then:
 
-- The summary names the whole reason and Start stays disabled
+- The summary names the whole reason without Clear filters and Start stays disabled
 
 Given:
 
@@ -718,3 +719,31 @@ When:
 Then:
 
 - The selected tag is shown and no session has started
+
+<a id="playwright-study-session-start-25"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-25 Clears the tag filter that leaves no card and starts
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A 320 by 568 viewport and a deck whose saved study tag matches no cards
+
+When:
+
+- Press Clear filters with the keyboard
+
+Then:
+
+- No tag stays selected, focus is on the tags, every card can be started and the button is gone
+
+When:
+
+- Start the session
+
+Then:
+
+- The session holds every card of the deck
