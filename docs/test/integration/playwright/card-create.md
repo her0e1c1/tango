@@ -28,7 +28,6 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Save with the platform keyboard shortcut](#playwright-card-create-13) |
 | PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
 | PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
-| PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-create-17) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -688,31 +687,3 @@ When:
 Then:
 
 - enter the text as the tag name
-
-<a id="playwright-card-create-17"></a>
-
-### PLAYWRIGHT-CARD-CREATE-17 Requires an added tag name after leaving it empty
-
-カテゴリ: `interaction`
-
-区分: 異常系
-
-Given:
-
-- an added empty tag in the `{scenario}` form on a 375x812 screen
-
-When:
-
-- press Add tag again
-
-Then:
-
-- require only the name that was left and focus the new one
-
-When:
-
-- close the tag editor and try saving
-
-Then:
-
-- ask for a correction without persistence

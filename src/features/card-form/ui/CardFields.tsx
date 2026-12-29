@@ -1,5 +1,6 @@
 import * as React from "react";
 import cx from "classnames";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { type FieldError, type UseFormReturn, useController, useFormState } from "react-hook-form";
 import { AiOutlineExpandAlt, AiOutlineRight } from "react-icons/ai";
@@ -291,6 +292,7 @@ const CardTagFields = ({
   const { field: tagsField } = useController({ name: "tags", control: form.control });
   const [openTagOptions, setOpenTagOptions] = React.useState<readonly string[] | null>(null);
   const id = React.useId();
+  const lastTagInput = React.useRef<HTMLInputElement>(null);
   const focusedTagValue = React.useRef("");
   const pendingTagEdit = React.useRef<{ index: number; name: string } | null>(null);
   const tags = tagsField.value;
@@ -300,6 +302,12 @@ const CardTagFields = ({
     const edit = pendingTagEdit.current;
     pendingTagEdit.current = null;
     if (edit !== null) onRenameTag(edit.index, edit.name, true);
+  };
+
+  const leaveTagInput = () => {
+    // Finish the focused edit before its row list changes or unmounts, even when a click did not blur it first.
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+    finishTagEdit();
   };
 
   const handleTagBlur = (event: React.FocusEvent<HTMLInputElement>) => {
@@ -354,9 +362,7 @@ const CardTagFields = ({
           title={t("cardForm.tags.select")}
           closeLabel={t("cardForm.tags.close")}
           onClose={() => {
-            // Escape must finish the focused edit before unmounting its input.
-            if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
-            finishTagEdit();
+            leaveTagInput();
             setOpenTagOptions(null);
           }}
         >
@@ -370,6 +376,7 @@ const CardTagFields = ({
                     <label className="min-w-0 flex-1 text-caption" htmlFor={rowId}>
                       {t("cardForm.tags.name", { count: index + 1 })}
                       <Input
+                        ref={index === tags.length - 1 ? lastTagInput : undefined}
                         id={rowId}
                         value={tag}
                         onChange={(event) => onRenameTag(index, event.target.value)}
@@ -378,7 +385,8 @@ const CardTagFields = ({
                         }}
                         onBlur={(event) => {
                           // Preserve untouched saved values and allow internal spaces while typing or composing.
-                          if (event.target.value !== focusedTagValue.current) {
+                          // An added row left empty counts as edited so that its missing name is reported.
+                          if (event.target.value !== focusedTagValue.current || event.target.value === "") {
                             pendingTagEdit.current = { index, name: event.target.value };
                           }
                           handleTagBlur(event);
@@ -407,10 +415,15 @@ const CardTagFields = ({
                       {t("cardForm.tags.removeAction")}
                     </button>
                   </div>
-                  {error !== undefined && (
-                    <p id={`${rowId}-error`} role="alert" className="text-caption text-danger">
-                      {t(error.message === "duplicate" ? "cardForm.tags.duplicate" : "cardForm.tags.required")}
-                    </p>
+                  {/* Pressing a button blurs an empty row and reports it, so reserve the line to keep that button in place. */}
+                  {(error !== undefined || tag === "") && (
+                    <div className="min-h-[1lh] text-caption text-danger">
+                      {error !== undefined && (
+                        <p id={`${rowId}-error`} role="alert">
+                          {t(error.message === "duplicate" ? "cardForm.tags.duplicate" : "cardForm.tags.required")}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               );
@@ -419,7 +432,12 @@ const CardTagFields = ({
               type="button"
               data-add-tag
               className="min-h-touch rounded-control px-3 text-accent-primary hover:bg-surface-muted"
-              onClick={onAddTag}
+              onClick={() => {
+                leaveTagInput();
+                // Focus within the click because mobile browsers open the keyboard only during a user action.
+                flushSync(onAddTag);
+                lastTagInput.current?.focus();
+              }}
             >
               {t("cardForm.tags.add")}
             </button>

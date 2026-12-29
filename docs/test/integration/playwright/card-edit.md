@@ -1715,15 +1715,23 @@ Then:
 
 Given:
 
-- an added empty tag in the `{scenario}` form on a 375x812 screen
+- a duplicate tag name in the tag editor on a 375x812 screen
 
 When:
 
-- press Add tag again
+- add a tag
 
 Then:
 
-- require only the name that was left and focus the new one
+- focus it without an error and keep the duplicate error
+
+When:
+
+- leave it empty by adding another tag
+
+Then:
+
+- require the name that was left, but not the new one
 
 When:
 

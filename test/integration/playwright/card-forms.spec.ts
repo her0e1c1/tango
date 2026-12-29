@@ -1794,50 +1794,36 @@ for (const { id, scenario, name } of [
         expect(page.getByRole("textbox", { name, exact: true })).toHaveValue("verb"));
     });
 
-// @case PLAYWRIGHT-CARD-CREATE-17 card-create 21 interaction error
 // @case PLAYWRIGHT-CARD-EDIT-24 card-edit 45 interaction error
-for (const { id, scenario, first, second, submit } of [
-  {
-    id: "PLAYWRIGHT-CARD-CREATE-17",
-    scenario: "create",
-    first: "Tag name 1",
-    second: "Tag name 2",
-    submit: "Create card",
-  },
-  {
-    id: "PLAYWRIGHT-CARD-EDIT-24",
-    scenario: "edit",
-    first: "Tag name 3",
-    second: "Tag name 4",
-    submit: "Save changes",
-  },
-])
-  test(`${id} requires an added tag name after leaving it empty`, async ({ page }) => {
-    await test.step(`Given: an added empty tag in the ${scenario} form on a 375x812 screen`, async () => {
-      await page.setViewportSize({ width: 375, height: 812 });
-      await open(page, domain, scenario);
-      await fill(page);
-      await page.getByRole("button", { name: "Edit tags", exact: true }).click();
-      await page.getByRole("button", { name: "Add tag", exact: true }).click();
-      await expect(page.getByRole("textbox", { name: first, exact: true })).toBeFocused();
-    });
-    await test.step("When: press Add tag again", () =>
-      page.getByRole("button", { name: "Add tag", exact: true }).click());
-    await test.step("Then: require only the name that was left and focus the new one", async () => {
-      await expect(page.getByRole("textbox", { name: first, exact: true })).toHaveAccessibleDescription(
-        "Tag name is required."
-      );
-      const added = page.getByRole("textbox", { name: second, exact: true });
-      await expect(added).toBeFocused();
-      await expect(added).not.toHaveAttribute("aria-invalid");
-    });
-    await test.step("When: close the tag editor and try saving", async () => {
-      await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
-      await page.getByRole("button", { name: submit, exact: true }).click();
-    });
-    await test.step("Then: ask for a correction without persistence", async () => {
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByRole("alert")).toHaveText("Fix the tag names before saving.");
-      expect(await requests(page)).toEqual([]);
-    });
+test("PLAYWRIGHT-CARD-EDIT-24 requires an added tag name after leaving it empty", async ({ page }) => {
+  const name = (row: number) => page.getByRole("textbox", { name: `Tag name ${row}`, exact: true });
+  await test.step("Given: a duplicate tag name in the tag editor on a 375x812 screen", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page, domain, "edit");
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await name(2).fill("language");
+    await expect(name(2)).toHaveAccessibleDescription("Tag names must be unique.");
   });
+  await test.step("When: add a tag", () => page.getByRole("button", { name: "Add tag", exact: true }).click());
+  await test.step("Then: focus it without an error and keep the duplicate error", async () => {
+    await expect(name(3)).toBeFocused();
+    await expect(name(3)).not.toHaveAttribute("aria-invalid");
+    await expect(name(2)).toHaveAccessibleDescription("Tag names must be unique.");
+  });
+  await test.step("When: leave it empty by adding another tag", () =>
+    page.getByRole("button", { name: "Add tag", exact: true }).click());
+  await test.step("Then: require the name that was left, but not the new one", async () => {
+    await expect(name(3)).toHaveAccessibleDescription("Tag name is required.");
+    await expect(name(4)).toBeFocused();
+    await expect(name(4)).not.toHaveAttribute("aria-invalid");
+  });
+  await test.step("When: close the tag editor and try saving", async () => {
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: ask for a correction without persistence", async () => {
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveText("Fix the tag names before saving.");
+    expect(await requests(page)).toEqual([]);
+  });
+});
