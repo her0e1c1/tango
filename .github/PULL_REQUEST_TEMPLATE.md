@@ -20,8 +20,6 @@ Fixes #
 <!--
 One row per claim a reviewer would check: the spec case ID or behavior, how it was checked
 (command, test, or real-app scenario), and the observed result. Say what was not verified and why.
-Attach a screenshot, video, or file from the merge base under "Before" and from the pull request head under "After". CI
-checks for both. With no UI or nothing to show before, a screenshot of the command output or of the old state works.
 -->
 | Claim | How | Result |
 | --- | --- | --- |
@@ -29,6 +27,14 @@ checks for both. With no UI or nothing to show before, a screenshot of the comma
 
 Not verified:
 
+<!--
+Omit Before and After for risk:low, risk:mid, and pull requests awaiting classification.
+For risk:high or risk:critical, add both sections below and attach a screenshot, video, or file to each.
+For changes without a UI, use screenshots of command output.
+
 ### Before
+Evidence from the merge base
 
 ### After
+Evidence from the pull request head
+-->

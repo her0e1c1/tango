@@ -151,7 +151,9 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh pr comment <pr> --body-file <EVIDENCE>/pr-comment.md --attach <EVIDENCE>/NN-<step>.png
    ```
 
-4. Launch and drive a worktree of the merge base too. Attach the screenshots that prove the main claim to the pull request
+4. Keep the `## Verification` table for every pull request. Stop here for `risk:low`, `risk:mid`, or an unclassified pull
+   request. Continue only when the pull request has a `risk:high` or `risk:critical` label.
+5. Launch and drive a worktree of the merge base too. Attach the screenshots that prove the main claim to the pull request
    body, because CI does not read comments. In a copy of the body, reference the merge base's screenshot under
    `### Before` and the pull request head's under `### After`, in `## Verification`:
 
@@ -159,8 +161,8 @@ When a pull request claims a result from a drive, post that drive's proof on it 
    gh pr edit <pr> --body-file <body.md> --attach <BASE_EVIDENCE>/NN-<step>.png --attach <EVIDENCE>/NN-<step>.png
    ```
 
-5. Only for a `risk:high` or `risk:critical` pull request, put the same pairs side by side in one page, one caption,
-   Before, and After per claim. Publish it as the `beforeAfter.html` PR artifact, together with the drive's report as
+6. Put the same pairs side by side on one page with a caption, Before, and After per claim.
+   Publish it as the `beforeAfter.html` PR artifact, together with the drive's report as
    `evidence.html`. CI requires both, with at least one pair:
 
    ```bash
