@@ -267,7 +267,7 @@ describe("PLAYWRIGHT-CARD-VIEW-07 memory reference time", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
-  it("holds a snapshot within a UTC day until the card, schedule, or foreground changes", () => {
+  it("holds a snapshot until the card, schedule, or foreground changes", () => {
     // Given: Prepare `at`, `clock`, `schedule` and any shared test state below.
     const at = Date.UTC(2026, 8, 21);
     const clock = vi.spyOn(Date, "now").mockReturnValue(at);
@@ -306,21 +306,25 @@ describe("PLAYWRIGHT-CARD-VIEW-07 memory reference time", () => {
     // Then: Verify the expected result in the assertions below.
     expect(result.current).toBe(at + 180_000);
   });
-  it("PLAYWRIGHT-STUDY-SESSION-51 refreshes the snapshot at each UTC midnight", () => {
-    // Given: The wall clock is one minute before 00:00 UTC while a Card is shown.
-    vi.useFakeTimers({ now: Date.UTC(2026, 6, 1, 23, 59) });
-    const { result } = renderHook(() => useSnapshotTime("first", null));
-    // When: Advance to one millisecond before UTC midnight.
-    act(() => vi.advanceTimersByTime(59_999));
-    // Then: Keep the snapshot from the same UTC day.
-    expect(result.current).toBe(Date.UTC(2026, 6, 1, 23, 59));
-    // When: Reach UTC midnight.
+  it("PLAYWRIGHT-STUDY-SESSION-51 refreshes the snapshot when the days counted since the last review increase", () => {
+    // Given: A Card last reviewed at 18:00 UTC is shown one minute before 00:00 UTC.
+    const lastReviewedAt = Date.UTC(2026, 6, 1, 18);
+    const openedAt = Date.UTC(2026, 6, 1, 23, 59);
+    const nextDayAt = Date.UTC(2026, 6, 2, 6);
+    vi.useFakeTimers({ now: openedAt });
+    const schedule = calculateFsrsState(null, "good", lastReviewedAt);
+    const { result } = renderHook(() => useSnapshotTime("first", schedule));
+    // When: Pass UTC midnight and advance to one millisecond before 12 hours since the last review.
+    act(() => vi.advanceTimersByTime(nextDayAt - 1 - openedAt));
+    // Then: Keep the snapshot while the counted days stay the same.
+    expect(result.current).toBe(openedAt);
+    // When: Reach 12 hours since the last review.
     act(() => vi.advanceTimersByTime(1));
-    // Then: Refresh the snapshot on the new UTC day.
-    expect(result.current).toBe(Date.UTC(2026, 6, 2));
+    // Then: Refresh the snapshot as the first day is counted.
+    expect(result.current).toBe(nextDayAt);
     // When: Keep the Card on screen for another day.
     act(() => vi.advanceTimersByTime(86_400_000));
-    // Then: Refresh the snapshot again at the following UTC midnight.
-    expect(result.current).toBe(Date.UTC(2026, 6, 3));
+    // Then: Refresh the snapshot again as the second day is counted.
+    expect(result.current).toBe(nextDayAt + 86_400_000);
   });
 });
