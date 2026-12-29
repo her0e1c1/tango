@@ -36,6 +36,7 @@ If the AI merge reviewer rejects the PR, use `high`.
 - New features.
 - Changes to how an existing screen works.
 - Bug fixes that are not minor, such as a fix to the order of study cards.
+- New dependencies.
 - Dependabot major updates.
 
 ## critical
