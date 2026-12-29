@@ -2651,3 +2651,118 @@ for (const viewport of [
     });
   });
 }
+
+// @case PLAYWRIGHT-CARD-LIST-68 card-list 84 interaction normal
+test("PLAYWRIGHT-CARD-LIST-68 finds cards by front or answer text within the current list", async ({ page }) => {
+  let before: unknown;
+  const search = page.getByRole("searchbox", { name: "Search front or back", exact: true });
+  const names = () =>
+    page
+      .getByRole("button", { name: /^View / })
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("aria-label")));
+  await test.step("Given: a tag filter shows two of three cards, newest first", async () => {
+    await start(page, "sort-filtered");
+    before = await call(page, "getPreviewState");
+    await page.getByRole("combobox", { name: "Sort order" }).selectOption("newest");
+  });
+  await test.step("When: a word found only in the answers is searched in capitals", () => search.fill("ANSWER"));
+  await test.step("Then: both filtered cards remain, newest first", () =>
+    expect.poll(names).toEqual(["View newest question", "View oldest question"]));
+  await test.step("When: part of one front is searched with surrounding spaces", () => search.fill("  oldest q "));
+  await test.step("Then: only that card is shown and counted", async () => {
+    await expect.poll(names).toEqual(["View oldest question"]);
+    await expect(page.getByText("1 card", { exact: true })).toBeVisible();
+  });
+  await test.step("When: a card outside the tag filter is searched", () => search.fill("tied"));
+  await test.step("Then: no match is explained while the search and the tag remain", async () => {
+    await expect(page.getByRole("heading", { name: "No cards match your search", exact: true })).toBeVisible();
+    await expect(page.getByText("0 cards", { exact: true })).toBeVisible();
+    await expect(search).toHaveValue("tied");
+    await expect(page.getByRole("button", { name: "Remove shared filter" })).toBeVisible();
+  });
+  await test.step("When: the search is cleared", () =>
+    page.getByRole("button", { name: "Clear search", exact: true }).click());
+  await test.step("Then: the filtered newest list returns without changing data and the search keeps focus", async () => {
+    await expect.poll(names).toEqual(["View newest question", "View oldest question"]);
+    await expect(search).toHaveValue("");
+    await expect(search).toBeFocused();
+    await expect(page.getByRole("button", { name: "Clear search", exact: true })).toHaveCount(0);
+    expect(await call(page, "getPreviewState")).toBe(before);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-69 card-list 85 interaction normal
+test("PLAYWRIGHT-CARD-LIST-69 types shortcut letters and composed text in the search", async ({ page }) => {
+  const search = page.getByRole("searchbox", { name: "Search front or back", exact: true });
+  await test.step("Given: the search of a Deck with five cards has focus", async () => {
+    await start(page);
+    await search.focus();
+  });
+  await test.step("When: t and s are typed", () => page.keyboard.type("ts"));
+  await test.step("Then: the letters stay in the search and the list remains open", async () => {
+    await expect(search).toHaveValue("ts");
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+  });
+  await test.step("When: the letters are replaced with text committed from an input method", async () => {
+    await search.fill("");
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.imeSetComposition", { text: "ほ", selectionStart: 1, selectionEnd: 1 });
+    await expect(search).toHaveValue("ほ");
+    await session.send("Input.insertText", { text: "Hola" });
+  });
+  await test.step("Then: the committed text appears once and finds the card with that answer", async () => {
+    await expect(search).toHaveValue("Hola");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
+  });
+  await test.step("When: Enter is pressed", () => page.keyboard.press("Enter"));
+  await test.step("Then: the search loses focus, which closes a phone's keyboard, and its result stays", async () => {
+    await expect(search).not.toBeFocused();
+    await expect(search).toHaveValue("Hola");
+    await expect(page.getByRole("article")).toHaveCount(1);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-70 card-list 86 interaction normal
+test("PLAYWRIGHT-CARD-LIST-70 keeps the search through the preview and language and resets it on departure", async ({
+  page,
+}) => {
+  const search = page.getByRole("searchbox");
+  const next = page.getByRole("button", { name: "Next card", exact: true });
+  await test.step("Given: a search leaves two of three cards", async () => {
+    await start(page, "sort");
+    await search.fill("est question");
+    await expect(page.getByRole("article")).toHaveCount(2);
+  });
+  await test.step("When: the first result opens and the next card is chosen", async () => {
+    await page.getByRole("button", { name: "View oldest question", exact: true }).click();
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+    await next.click();
+  });
+  await test.step("Then: the preview moves only through the results", async () => {
+    await expect(page.getByRole("dialog", { name: "newest question", exact: true })).toBeVisible();
+    await expect(page.getByText("2 / 2", { exact: true })).toBeVisible();
+    await expect(next).toBeDisabled();
+  });
+  await test.step("When: the preview closes and the language changes", async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await call(page, "changeLanguage", "ja");
+  });
+  await test.step("Then: the same search and results remain", async () => {
+    await expect(page.getByRole("searchbox", { name: "表面・裏面の文字で検索", exact: true })).toHaveValue(
+      "est question"
+    );
+    await expect(page.getByRole("article")).toHaveCount(2);
+  });
+  await test.step("When: the Deck list opens and browser Back returns", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(search).toHaveCount(0);
+    await page.goBack();
+  });
+  await test.step("Then: the search is empty and every card is shown", async () => {
+    await expect(search).toHaveValue("");
+    await expect(page.getByRole("article")).toHaveCount(3);
+  });
+});

@@ -1,5 +1,5 @@
 export function getCardListEmptyState(
-  reason: "no-cards" | "filter-zero" | undefined,
+  reason: "no-cards" | "filter-zero" | "search-zero" | undefined,
   onAddCard: () => void,
   onClearFilters: () => void
 ) {

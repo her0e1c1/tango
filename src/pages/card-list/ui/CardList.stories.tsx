@@ -113,6 +113,19 @@ export const FilterZero: Story = {
   },
 };
 
+export const Search: Story = {
+  args: { searchText: "card", onSearchTextChange: fn() },
+};
+
+export const SearchZero: Story = {
+  args: {
+    cards: [],
+    empty: { reason: "search-zero" },
+    filter: { selectedTags: [] },
+    searchText: "no such word",
+  },
+};
+
 export const ViewCard: Story = {
   args: { onShowCard: fn() },
 };

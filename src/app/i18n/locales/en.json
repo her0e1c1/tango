@@ -383,11 +383,17 @@
       "noCardsDescription": "Add cards to start studying this deck.",
       "filterZeroTitle": "No cards match the active filters",
       "filterZeroDescription": "Adjust or clear your filters to view cards in this deck.",
+      "searchZeroTitle": "No cards match your search",
+      "searchZeroDescription": "Try another word, or clear the search or the tag filters.",
       "clearFilters": "Clear filters"
     },
     "showFront": "Show front",
     "showBack": "Show back",
     "closeCard": "Close card",
+    "search": {
+      "label": "Search front or back",
+      "clear": "Clear search"
+    },
     "sort": {
       "label": "Sort order",
       "standard": "Standard",
