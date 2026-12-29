@@ -61,11 +61,11 @@ test("PLAYWRIGHT-CARD-VIEW-06 an unrated card shows no invented numeric memory s
   });
 });
 
-for (const operation of ["switch", "return", "midnight"]) {
+for (const operation of ["switch", "return", "day-change"]) {
   // @case PLAYWRIGHT-CARD-VIEW-07 card-view 7 interaction normal
-  // @title Refresh memory estimates on card changes, reopening and UTC rollover
+  // @title Refresh memory estimates on card changes, reopening and each day counted from the last review
   test(`PLAYWRIGHT-CARD-VIEW-07 refreshes the reference time after ${operation}`, async ({ page }) => {
-    await test.step("Given: a rated card displayed before UTC midnight", async () => {
+    await test.step("Given: a rated card displayed one second before another day is counted since its last review", async () => {
       await page.clock.install({ time: Date.UTC(2026, 6, 1, 23, 59, 59) });
       await page.clock.pauseAt(Date.UTC(2026, 6, 1, 23, 59, 59));
       await open(page, "browse", "memory-short", { page: "card" });
@@ -79,7 +79,7 @@ for (const operation of ["switch", "return", "midnight"]) {
         await callScenario(page, "browse", "navigate", "/card/browse-card-0");
       }
     });
-    await test.step("Then: the reference label and chart belong to the currently displayed card and UTC day", async () => {
+    await test.step("Then: the reference label and chart belong to the currently displayed card and the new reference time", async () => {
       await expect(page.getByText("As of Jul 2, 2026, 12:00 AM", { exact: true })).toBeVisible();
       await expect(page.getByRole("region", { name: "Memory state", exact: true }).getByRole("img")).toBeVisible();
       if (operation === "switch")

@@ -882,12 +882,25 @@ for (const locale of ["en", "ja"] as const)
   }
 
 // @case PLAYWRIGHT-STUDY-SESSION-51 study-session 67 interaction normal
-test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC midnights", async ({ page }) => {
-  await test.step("Given: a reviewed Card remains visible immediately before UTC midnight", async () => {
+test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals when the days counted since the last review increase", async ({
+  page,
+}) => {
+  await test.step("Given: a Card last reviewed ten days earlier at 18:00 UTC remains visible immediately before UTC midnight", async () => {
     const beforeMidnight = Date.UTC(2026, 6, 1, 23, 59, 59);
     await page.clock.install({ time: beforeMidnight });
     await page.clock.pauseAt(beforeMidnight);
-    await open(page, domain, "midnight");
+    await open(page, domain, "intervals");
+    await callScenario(page, domain, "setSchedule", {
+      state: "review",
+      dueAt: now,
+      lastReviewedAt: Date.UTC(2026, 5, 21, 18),
+      stability: 10,
+      difficulty: 5,
+      reps: 3,
+      lapses: 1,
+      scheduledDays: 10,
+      learningSteps: 0,
+    });
     await expect(direction(page, "down")).toContainText("23 days");
     await expect(direction(page)).toContainText("1.1 mths");
     await expect(direction(page, "up")).toContainText("1.7 mths");
@@ -895,13 +908,20 @@ test("PLAYWRIGHT-STUDY-SESSION-51 refreshes rating intervals at consecutive UTC 
   await test.step("When: midnight arrives without any Card or focus change", async () => {
     await page.clock.runFor(1001);
   });
-  await test.step("Then: intervals reflect the new UTC day's independent scheduler reference", async () => {
+  await test.step("Then: intervals stay because ten days are still counted", async () => {
+    await expect(direction(page, "down")).toContainText("23 days");
+    await expect(direction(page, "up")).toContainText("1.7 mths");
+  });
+  await test.step("When: ten and a half days have passed since the last review", async () => {
+    await page.clock.runFor(6 * 3_600_000);
+  });
+  await test.step("Then: intervals match the independent scheduler reference for eleven days", async () => {
     await expect(direction(page, "down")).toContainText("24 days");
     await expect(direction(page)).toContainText("1.1 mths");
     await expect(direction(page, "up")).toContainText("1.8 mths");
     await nextCard(page, "Hello");
   });
-  await test.step("When: the next UTC midnight arrives with the same Card still shown", async () => {
+  await test.step("When: another 24 hours pass with the same Card still shown", async () => {
     await page.clock.runFor(86_400_000);
   });
   await test.step("Then: a second daily update occurs without answering or moving", async () => {

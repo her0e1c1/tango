@@ -200,7 +200,7 @@ function sessionCards(variant: string, count: number) {
       ? [{ ...cards[0]!, fsrs: { ...schedule, dueAt: now + day } }]
       : variant === "start-clock" || variant === "start-expired"
         ? [{ ...cards[0]!, fsrs: { ...schedule, dueAt: now + 60_000 } }, cards[1]!]
-        : variant === "intervals" || variant === "midnight"
+        : variant === "intervals"
           ? [{ ...cards[0]!, fsrs: schedule }, ...cards.slice(1)]
           : cards.slice(0, count);
 }
@@ -270,7 +270,6 @@ export default function scenario(params: URLSearchParams) {
           "start-invalid",
           "start-unrelated-invalid",
           "intervals",
-          "midnight",
         ].includes(variant),
         cardInterval: variant === "zero" ? 0 : 1,
         defaultAutoPlay: variant === "zero",

@@ -195,6 +195,45 @@ describe("Card FSRS scheduling", () => {
       expect(input).toEqual(unchanged);
     }
   );
+
+  // @case UNIT-FSRS-SCHEDULING-06 scheduling 6 write normal
+  // @title Count the nearest number of elapsed days across a UTC date change
+  // | First rating | Time since the first rating | Days counted | Days until the next review |
+  // | --- | --- | --- | --- |
+  // | good | 11 min | 0 | 2 |
+  // | good | 12 hours - 1 ms | 0 | 2 |
+  // | good | 12 hours | 1 | 7 |
+  // | good | 23 hours 45 min | 1 | 7 |
+  // | easy | 11 min | 0 | 9 |
+  // | easy | 23 hours 45 min | 1 | 13 |
+  it.each([
+    ["good", 11 * 60_000, 0, 2],
+    ["good", day / 2 - 1, 0, 2],
+    ["good", day / 2, 1, 7],
+    ["good", day - 15 * 60_000, 1, 7],
+    ["easy", 11 * 60_000, 0, 9],
+    ["easy", day - 15 * 60_000, 1, 13],
+  ] as const)(
+    "UNIT-FSRS-SCHEDULING-06 schedules a card first rated %s after %i ms as %i days later in %i days",
+    (firstRating, elapsed, countedDays, scheduledDays) => {
+      // Given: A new card was first rated at 23:55 UTC, five minutes before the UTC date changes.
+      const reviewedAt = at + day - 5 * 60_000;
+      const input = calculateFsrsState(null, firstRating, reviewedAt);
+      const first = library.next(createEmptyCard(new Date(at)), at, grades[firstRating]).card;
+      const expected = referenceState(library.next(first, at + countedDays * day, Rating.Good).card);
+      // When: Rate it good after the listed time.
+      const answeredAt = reviewedAt + elapsed;
+      const result = calculateFsrsState(input, "good", answeredAt);
+
+      // Then: The next review follows the table and the state equals a reference rating after the counted days.
+      expect(result).toEqual({
+        ...expected,
+        scheduledDays,
+        dueAt: answeredAt + scheduledDays * day,
+        lastReviewedAt: answeredAt,
+      });
+    }
+  );
 });
 
 describe("Card FSRS classification", () => {

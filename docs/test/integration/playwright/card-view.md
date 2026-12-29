@@ -14,7 +14,7 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-04 | interaction | 正常系 | [Consumes a changed Card route inside the application shell](#playwright-card-view-04) |
 | PLAYWRIGHT-CARD-VIEW-05 | interaction | 正常系 | [Consumes a changed Card route inside the application shell](#playwright-card-view-05) |
 | PLAYWRIGHT-CARD-VIEW-06 | render | 正常系 | [An unrated card shows no invented numeric memory state](#playwright-card-view-06) |
-| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Refresh memory estimates on card changes, reopening and UTC rollover](#playwright-card-view-07) |
+| PLAYWRIGHT-CARD-VIEW-07 | interaction | 正常系 | [Refresh memory estimates on card changes, reopening and each day counted from the last review](#playwright-card-view-07) |
 | PLAYWRIGHT-CARD-VIEW-08 | interaction | 正常系 | [Show rated memory at the current time and switch chart ranges](#playwright-card-view-08) |
 | PLAYWRIGHT-CARD-VIEW-09 | interaction | 異常系 | [Retains recovery guidance on an unavailable card route view](#playwright-card-view-09) |
 | PLAYWRIGHT-CARD-VIEW-10 | interaction | 異常系 | [Explains a missing card and returns home](#playwright-card-view-10) |
@@ -186,7 +186,7 @@ Then:
 
 <a id="playwright-card-view-07"></a>
 
-### PLAYWRIGHT-CARD-VIEW-07 Refresh memory estimates on card changes, reopening and UTC rollover
+### PLAYWRIGHT-CARD-VIEW-07 Refresh memory estimates on card changes, reopening and each day counted from the last review
 
 カテゴリ: `interaction`
 
@@ -196,8 +196,8 @@ Given:
 
 - refreshes the reference time after switch
 - refreshes the reference time after return
-- refreshes the reference time after midnight
-- a rated card displayed before UTC midnight
+- refreshes the reference time after day-change
+- a rated card displayed one second before another day is counted since its last review
 
 When:
 
@@ -205,7 +205,7 @@ When:
 
 Then:
 
-- the reference label and chart belong to the currently displayed card and UTC day
+- the reference label and chart belong to the currently displayed card and the new reference time
 
 <a id="playwright-card-view-08"></a>
 
