@@ -33,11 +33,13 @@ async function createStudySession(session: StudySession, previous: StudySession 
     createdAt: now,
     updatedAt: serverTimestamp(),
   });
-  await Promise.all([waitForWrite(write, reference), previous && abandonPreviousSession(previous, now)]);
+  await waitForWrite(write, reference);
+  if (previous) await abandonPreviousSession(previous, now);
 }
 
-// Another device may already have ended the previous run, and Rules then reject this write. It stays separate
-// from the new run so that rejection cannot discard the new run or the progress saved on it.
+// The previous run is abandoned only after the new run is saved, so a failed start leaves it unchanged. Another
+// device may already have ended it, and Rules then reject this write; as a separate write, that rejection cannot
+// discard the new run or the progress saved on it.
 async function abandonPreviousSession(previous: StudySession, endedAt: Timestamp): Promise<void> {
   const reference = doc(db, "studySession", previous.sessionId);
   const write = updateDoc(reference, { endReason: "abandoned", endedAt, updatedAt: serverTimestamp() }).catch(
