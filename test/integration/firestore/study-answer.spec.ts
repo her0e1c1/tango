@@ -407,7 +407,7 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     expect((await getDoc(reference)).data()).toEqual({ ...data, updatedAt: expect.any(Timestamp) });
   });
 
-  // @case FIRESTORE-STUDY-ANSWER-14 study-answer 14 batch normal
+  // @case FIRESTORE-STUDY-ANSWER-14 study-answer 14 write normal
   it("[FIRESTORE-STUDY-ANSWER-14] allows standalone answers without transitions", async () => {
     // Given: The current owner supplies an independent answer.
     // When: Create it without changing a session.
