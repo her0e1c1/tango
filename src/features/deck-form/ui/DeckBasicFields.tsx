@@ -43,7 +43,7 @@ export const DeckBasicFields: React.FC<DeckBasicFieldsProps> = ({ categories, fo
           className="min-h-14 text-lg font-medium"
         />
         {error !== undefined && (
-          <p id={nameErrorId} className="mt-2 text-caption text-danger">
+          <p id={nameErrorId} role="alert" className="mt-2 text-caption text-danger">
             {error}
           </p>
         )}
