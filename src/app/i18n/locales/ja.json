@@ -765,7 +765,7 @@
       },
       "showCardDetails": {
         "label": "カードの詳細を表示",
-        "help": "セッション中に難易度と学習履歴を表示します"
+        "help": "セッション中に FSRS の難易度と最終評価日を表示します"
       },
       "showSwipeFeedback": {
         "label": "スワイプ結果を表示",
