@@ -74,6 +74,8 @@ describe("Card FSRS scheduling", () => {
   // | --- | --- | --- | --- |
   // | learning | again | learning | 0 |
   // | learning | easy | review | 0 |
+  // | learning, last step | hard | learning | 0 |
+  // | learning, last step | good | review | 0 |
   // | review | again | relearning | 1 |
   // | review | hard / good / easy | review | 0 |
   // | relearning | again | relearning | 0 |
@@ -81,6 +83,8 @@ describe("Card FSRS scheduling", () => {
   it.each([
     ["learning", "again", "learning", 0],
     ["learning", "easy", "review", 0],
+    ["lastStep", "hard", "learning", 0],
+    ["lastStep", "good", "review", 0],
     ["review", "again", "relearning", 1],
     ["review", "hard", "review", 0],
     ["review", "good", "review", 0],
@@ -91,11 +95,12 @@ describe("Card FSRS scheduling", () => {
   ] as const)(
     "UNIT-FSRS-SCHEDULING-02 updates %s with %s to %s and adds %i lapses",
     (phase, rating, nextPhase, addedLapses) => {
-      // Given: A card is learning, reviewing or relearning.
+      // Given: A card is learning, reviewing or relearning. The last learning step follows a first Good.
       const learning = library.next(createEmptyCard(new Date(at)), at, Rating.Again).card;
       const review = library.next(learning, learning.due, Rating.Easy).card;
       const relearning = library.next(review, review.due, Rating.Again).card;
-      const previous = { learning, review, relearning }[phase];
+      const lastStep = library.next(createEmptyCard(new Date(at)), at, Rating.Good).card;
+      const previous = { learning, lastStep, review, relearning }[phase];
       const input = referenceState(previous);
       const unchanged = structuredClone(input);
       const answeredAt = previous.due.getTime();
@@ -124,12 +129,16 @@ describe("Card FSRS scheduling", () => {
   // | again → hard | easy | Previous due + 1 day |
   // | again → hard → easy | again | Previous due + 1 day |
   // | again → hard → easy → again | good | Previous due + 1 day |
+  // | good | good | Previous due + 1 day |
+  // | good | hard | Previous due + 1 day |
   it.each([
     [[], "again"],
     [["again"], "hard"],
     [["again", "hard"], "easy"],
     [["again", "hard", "easy"], "again"],
     [["again", "hard", "easy", "again"], "good"],
+    [["good"], "good"],
+    [["good"], "hard"],
   ] as const)("UNIT-FSRS-SCHEDULING-03 continues restored history %j with %s", (history, rating) => {
     // Given: A prior history has been restored.
     let previous = createEmptyCard(new Date(at));

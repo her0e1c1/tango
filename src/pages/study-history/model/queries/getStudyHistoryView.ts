@@ -11,7 +11,9 @@ export function getStudyHistoryView(
   state: ReturnType<typeof useStudyHistoryState>
 ) {
   // Authentication becomes ready only after the current UID's Deck cache snapshot has loaded.
-  const visibleDecks = decks.filter((deck) => deck.uid === uid);
+  const visibleDecks = decks
+    .filter((deck) => deck.uid === uid)
+    .toSorted((left, right) => left.name.localeCompare(right.name));
   const selectedDecks = visibleDecks.filter((deck) => deckId === null || deck.id === deckId);
   const { result, period } = state;
   const { started, completed } = result ?? {};
