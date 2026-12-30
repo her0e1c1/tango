@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { AiOutlineEye } from "react-icons/ai";
 import { MemoryRouter } from "react-router-dom";
@@ -18,6 +18,7 @@ import { Style } from "@/shared/ui/content/Style";
 import { Slider } from "@/shared/ui/forms/Slider";
 import { Switch } from "@/shared/ui/forms/Switch";
 import { Layout } from "@/shared/ui/layout";
+import { showToast, type ToastTone } from "@/shared/ui/toast";
 import { AppLayout } from "@/widgets/app-layout";
 import { createPreferences } from "@/test/factories";
 import { events, prepareApp, renderFixture } from "../support";
@@ -154,6 +155,13 @@ function AccountExample({ params }: { params: URLSearchParams }) {
     />
   );
 }
+function ToastExample({ tone, dark }: { tone: ToastTone; dark: boolean }) {
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    showToast({ messageKey: "account.toast.signInSuccess", tone, durationMs: null });
+  }, [dark, tone]);
+  return <p>Page behind the notification</p>;
+}
 function contents(params: URLSearchParams): ReactNode {
   prepareApp({ preferences: { language: params.get("locale") === "ja" ? "ja" : "en" } });
   const variant = params.get("variant");
@@ -205,6 +213,8 @@ function contents(params: URLSearchParams): ReactNode {
       return <SummaryExample params={params} />;
     case "recent":
       return <RecentStudySessions sessions={sessions(params.get("more") === "true")} />;
+    case "toast":
+      return <ToastExample tone={params.get("tone") as ToastTone} dark={params.get("dark") === "true"} />;
     case "account":
       return <AccountExample params={params} />;
     case "layout":

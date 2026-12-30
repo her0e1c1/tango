@@ -30,6 +30,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-18 | interaction | 正常系 | [Maximum card boundaries en](#playwright-shared-18) |
 | PLAYWRIGHT-SHARED-19 | interaction | 正常系 | [Interval boundaries en autoplay=false playback=false](#playwright-shared-19) |
 | PLAYWRIGHT-SHARED-22 | render | 正常系 | [Caller classes override text control defaults](#playwright-shared-22) |
+| PLAYWRIGHT-SHARED-23 | render | 正常系 | [The focused notification dismiss control stands out from every tone](#playwright-shared-23) |
 
 <a id="playwright-shared-01"></a>
 
@@ -565,3 +566,31 @@ When:
 Then:
 
 - each control uses the caller's value instead of its default
+
+<a id="playwright-shared-23"></a>
+
+### PLAYWRIGHT-SHARED-23 The focused notification dismiss control stands out from every tone
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- the focused dismiss control stands out tone=neutral dark=false
+- the focused dismiss control stands out tone=neutral dark=true
+- the focused dismiss control stands out tone=success dark=false
+- the focused dismiss control stands out tone=success dark=true
+- the focused dismiss control stands out tone=warning dark=false
+- the focused dismiss control stands out tone=warning dark=true
+- the focused dismiss control stands out tone=error dark=false
+- the focused dismiss control stands out tone=error dark=true
+- a neutral, success, warning or error notification in the light or dark theme
+
+When:
+
+- the keyboard moves focus to its dismiss control
+
+Then:
+
+- the focus outline has at least 3:1 contrast with the notification

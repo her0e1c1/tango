@@ -48,6 +48,7 @@ export const markContrast = async (mark: Locator) => {
  * Measures WCAG contrast ratios for a control's bottom edge against the first opaque background behind it,
  * and for its `::after` thumb, when it draws one, against the control's own fill.
  * A control without a bottom border shows its edge with its own fill; a transparent edge measures 1.
+ * Also measures the focus outline, when one is drawn, against that background.
  */
 export const controlContrast = (control: Locator) =>
   control.evaluate((element) => {
@@ -77,5 +78,6 @@ export const controlContrast = (control: Locator) =>
     return {
       edge: ratio(opaque(edge) ? edge : behind, behind),
       thumb: opaque(thumb) ? ratio(thumb, background(element)) : undefined,
+      outline: style.outlineStyle === "none" ? undefined : ratio(style.outlineColor, behind),
     };
   });
