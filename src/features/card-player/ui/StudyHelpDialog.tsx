@@ -41,6 +41,7 @@ type StudyHelpDialogAction =
   | "skipControlsHidden"
   | "cardDetails"
   | "exit"
+  | "returnToDeckList"
   | "exitHidden";
 
 interface StudyHelpDialogRow {
@@ -89,6 +90,7 @@ const actionKeys = {
   skipControlsHidden: "studySession.help.actions.skipControlsHidden",
   cardDetails: "studySession.help.actions.cardDetails",
   exit: "studySession.help.actions.exit",
+  returnToDeckList: "deckView.helpExit",
   exitHidden: "studySession.help.actions.exitHidden",
 } as const satisfies Record<StudyHelpDialogAction, string>;
 

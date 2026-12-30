@@ -29,6 +29,7 @@ for (const destination of ["/", "/card/form-candidate/edit"]) {
         await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
         await page.getByRole("button", { name: "Open actions for Candidate", exact: true }).click();
         await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+        await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeEnabled();
       }
       await command(page, "finish");
     });
