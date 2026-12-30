@@ -21,7 +21,7 @@ Check recorded answers, learning state and session progress, including partial w
 | FIRESTORE-STUDY-ANSWER-11 | read | 正常系 / 異常系 | [Query answers by session, Card, or Deck with required owner scoping](#firestore-study-answer-11) |
 | FIRESTORE-STUDY-ANSWER-12 | write | 異常系 | [Rejects an answer owned by another UID](#firestore-study-answer-12) |
 | FIRESTORE-STUDY-ANSWER-13 | write | 正常系 | [Leaves answer references to the application](#firestore-study-answer-13) |
-| FIRESTORE-STUDY-ANSWER-14 | batch | 正常系 | [Allows standalone answers without transitions](#firestore-study-answer-14) |
+| FIRESTORE-STUDY-ANSWER-14 | write | 正常系 | [Allows standalone answers without transitions](#firestore-study-answer-14) |
 | FIRESTORE-STUDY-ANSWER-15 | batch | 正常系 | [Persist the calculated FSRS state for every supported recall grade](#firestore-study-answer-15) |
 | FIRESTORE-STUDY-ANSWER-16 | write | 正常系 / 異常系 | [Rejects session ownership changes and reopening an ended session](#firestore-study-answer-16) |
 | FIRESTORE-STUDY-ANSWER-17 | write | 異常系 | [Denies answer updates, overwrites and deletion](#firestore-study-answer-17) |
@@ -343,7 +343,7 @@ Then:
 
 ### FIRESTORE-STUDY-ANSWER-14 Allows standalone answers without transitions
 
-カテゴリ: `batch`
+カテゴリ: `write`
 
 区分: 正常系
 

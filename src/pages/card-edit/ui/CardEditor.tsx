@@ -4,6 +4,7 @@ import { useFormState } from "react-hook-form";
 
 import type { CardId } from "@/entities/card";
 import { CardFields, CardFormHeader, type CardFieldsProps } from "@/features/card-form";
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
@@ -14,7 +15,8 @@ export interface CardEditorProps extends CardFieldsProps {
   onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
 }
 
-const formatDate = (timestamp: number, locale: string): string => new Date(timestamp).toLocaleDateString(locale);
+const formatDate = (timestamp: number, locale: string): string =>
+  getDateTimeFormat(locale, { dateStyle: "medium" }).format(timestamp);
 
 export const CardEditor: React.FC<CardEditorProps> = ({
   cardInfo,
