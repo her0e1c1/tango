@@ -2349,3 +2349,30 @@ for (const [variant, rows] of [
     }
   });
 }
+
+// @case PLAYWRIGHT-DECK-LIST-53 deck-list 55 interaction normal
+test("PLAYWRIGHT-DECK-LIST-53 route shortcuts wait until the deletion dialog closes", async ({ page }) => {
+  const dialog = page.getByRole("alertdialog", { name: "Delete deck?" });
+  await test.step("Given: the deletion of a deck waits for confirmation", async () => {
+    await launch(page);
+    await page.getByRole("button", { name: `Open actions for ${deckName}`, exact: true }).click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  });
+  const before = await inspect(page);
+  await test.step("When: the Settings and Import shortcuts are pressed", async () => {
+    await page.keyboard.press("s");
+    await page.keyboard.press("i");
+  });
+  await test.step("Then: the dialog stays open on the deck list without writes", async () => {
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await inspect(page)).toEqual(before);
+  });
+  await test.step("When: the deletion is canceled and the Settings shortcut is pressed again", async () => {
+    await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.keyboard.press("s");
+  });
+  await test.step("Then: Settings opens", () => expect(page).toHaveURL(/\/settings$/));
+});

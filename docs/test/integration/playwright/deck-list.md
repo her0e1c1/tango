@@ -62,6 +62,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-50 | interaction | 正常系 | [Keyboard Review opens existing settings without saving the deck or starting a study](#playwright-deck-list-50) |
 | PLAYWRIGHT-DECK-LIST-51 | interaction | 正常系 | [Create a card in an empty deck](#playwright-deck-list-51) |
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
+| PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1586,3 +1587,31 @@ When:
 Then:
 
 - `{action}` sits to the right of the count without overlap
+
+<a id="playwright-deck-list-53"></a>
+
+### PLAYWRIGHT-DECK-LIST-53 Route shortcuts wait until the deletion dialog closes
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the deletion of a deck waits for confirmation
+
+When:
+
+- the Settings and Import shortcuts are pressed
+
+Then:
+
+- the dialog stays open on the deck list without writes
+
+When:
+
+- the deletion is canceled and the Settings shortcut is pressed again
+
+Then:
+
+- Settings opens
