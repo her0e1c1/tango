@@ -1049,6 +1049,21 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(mocks.touchStudySession).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["Go home", "Deck list destination"],
+    ["Go back", "Previous destination"],
+  ])("offers %s when the Deck Entity is unavailable", async (action, destination) => {
+    // Given: The study URL of a missing Deck is opened from another page.
+    renderPage("/deck/missing-deck/study", "/previous");
+    expect(screen.getByText("The requested deck is unavailable or has been removed.")).toBeVisible();
+
+    // When: Choose the offered action.
+    await userEvent.click(screen.getByRole("button", { name: action }));
+
+    // Then: The matching page opens.
+    expect(await screen.findByRole("heading", { level: 1, name: destination })).toBeVisible();
+  });
+
   it("rejects a route without a deck id", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Evaluate `render` as part of the following checks.

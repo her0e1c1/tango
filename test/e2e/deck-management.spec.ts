@@ -330,6 +330,14 @@ test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the
     await expect.poll(fault.wasTriggered).toBe(true);
     await fault.waitForFailure();
   });
+  await test.step("Then: The form explains the failure, keeps the input and can be submitted again", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to create this deck.");
+    await expect(page.getByText(`Created deck “${name}”.`)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/deck\/new$/);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(name);
+    await expect(page.getByRole("combobox")).toHaveValue(category);
+    await expect(page.getByRole("button", { name: "Create deck", exact: true })).toBeEnabled();
+  });
   await test.step("When: Remove the injected fault", async () => {
     await fault.dispose();
   });
@@ -344,7 +352,8 @@ test("DECK-MANAGEMENT-06 rolls back a rejected remote create without locking the
   await test.step("When: Return to the deck list", async () => {
     await page.goto("/");
   });
-  await test.step("Then: No failed deck creation is shown", async () => {
+  await test.step("Then: The loaded list shows no failed deck creation", async () => {
+    await expect(page.getByRole("heading", { name: "No decks yet", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: `Open cards in ${name}`, exact: true })).toHaveCount(0);
   });
 });

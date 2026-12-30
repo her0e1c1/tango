@@ -31,7 +31,8 @@ When:
 
 Then:
 
-- The answer, progress and next position are saved
+- One good answer for the current card, its progress and the next position are saved
+- The current card keeps its text, tags, deck and creation time
 
 <a id="study-actions-11"></a>
 

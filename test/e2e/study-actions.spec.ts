@@ -3,6 +3,7 @@ import {
   expect,
   failNextFirestoreWrite,
   listDocuments,
+  requireDocument,
   test,
 } from "./utils/fixtures";
 import { readProgress, readSession } from "./utils/study-helpers";
@@ -60,7 +61,11 @@ test("STUDY-ACTIONS-11 saves one answer after reconnecting and rejects additiona
 
 // @case STUDY-ACTIONS-01 study-actions 1 write normal study-session-start
 test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next Card", async ({ fixture, page }) => {
-  const { deck, session, currentCard, nextCard, beforeAnswer } =
+  const readContent = async (cardId: string) => {
+    const { frontText, backText, tags, deckId, createdAt } = (await requireDocument("card", cardId)).fields;
+    return { frontText, backText, tags, deckId, createdAt };
+  };
+  const { deck, session, currentCard, nextCard, beforeAnswer, beforeContent } =
     await test.step("Given: A remote study session with an unanswered current card", async () => {
       const deck = fixture.deck();
       const session = fixture.session();
@@ -71,12 +76,13 @@ test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next
       await page.goto(`/deck/${deck.id}/study`);
       await expect(page.getByText(currentCard.frontText, { exact: true })).toBeVisible();
       const beforeAnswer = await readSession(fixture.user().uid, deck.id);
-      return { deck, session, currentCard, nextCard, beforeAnswer };
+      const beforeContent = await readContent(currentCard.id);
+      return { deck, session, currentCard, nextCard, beforeAnswer, beforeContent };
     });
   await test.step("When: Rate the current card Good", async () => {
     await page.getByRole("button", { name: "Swipe right: Good" }).click();
   });
-  await test.step("Then: The answer, progress and next position are saved", async () => {
+  await test.step("Then: One good answer for the current card, its progress and the next position are saved", async () => {
     await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
     await expect.poll(() => readProgress(currentCard.id)).toEqual({ reps: 1 });
     await expect
@@ -89,6 +95,16 @@ test("STUDY-ACTIONS-01 saves a good answer and progress and advances to the next
       (item) => item.fields.sessionId?.stringValue === session.sessionId
     );
     expect(answers).toHaveLength(1);
+    expect(answers[0]?.fields.cardId?.stringValue).toBe(currentCard.id);
+    expect(answers[0]?.fields.answer?.mapValue?.fields?.rating?.stringValue).toBe("good");
+    const { fsrs } = (await requireDocument("card", currentCard.id)).fields;
+    expect(Number(fsrs?.mapValue?.fields?.lastReviewedAt?.integerValue)).toBe(
+      Date.parse(answers[0]?.fields.answeredAt?.timestampValue ?? "")
+    );
+  });
+  await test.step("Then: The current card keeps its text, tags, deck and creation time", async () => {
+    expect(beforeContent.frontText?.stringValue).toBe(currentCard.frontText);
+    expect(await readContent(currentCard.id)).toEqual(beforeContent);
   });
 });
 

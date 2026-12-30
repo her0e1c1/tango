@@ -92,6 +92,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-66 | interaction | 正常系 | [Leaves the next answer to the learner while a rating saves](#playwright-study-session-66) |
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
+| PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2651,3 +2652,31 @@ When:
 Then:
 
 - the remaining count and Keep studying replace the time without starting a session
+
+<a id="playwright-study-session-69"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-69 Offers a way out when the Deck does not exist
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the study URL of a missing Deck is opened from an existing study session
+
+When:
+
+- choose Go back
+
+Then:
+
+- the previous study session returns
+
+When:
+
+- open the missing Deck again and choose Go home
+
+Then:
+
+- the Deck list opens
