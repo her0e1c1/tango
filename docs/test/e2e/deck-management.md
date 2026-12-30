@@ -186,7 +186,15 @@ When:
 
 Then:
 
-- The other deck, cards and session remain available
+- The other deck and its study session remain available
+
+When:
+
+- Open the other deck's cards
+
+Then:
+
+- Only its original cards are listed with unchanged front and back text
 
 <a id="deck-management-08"></a>
 
