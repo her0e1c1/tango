@@ -292,7 +292,7 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
       });
       await test.step("Then: the complete preview is available before any new save", async () => {
         await expect(page.getByRole("heading", { name: "Review import", exact: true })).toBeVisible();
-        await expect(page.getByText(/uniqueKey:/).first()).toBeVisible();
+        await expect(page.getByText(/Unique key:/).first()).toBeVisible();
       });
       await test.step("When: the preview is explicitly confirmed", async () => {
         await page.getByRole("button", { name: /^Add \d+ cards?$/ }).click();
