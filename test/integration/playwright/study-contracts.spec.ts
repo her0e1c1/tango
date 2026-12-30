@@ -988,3 +988,34 @@ test("PLAYWRIGHT-STUDY-SESSION-66 leaves the next answer to the learner while a 
     await expect(answer).toContainText("Second answer");
   });
 });
+
+// @case PLAYWRIGHT-STUDY-SESSION-69 study-session 85 interaction error
+test("PLAYWRIGHT-STUDY-SESSION-69 offers a way out when the Deck does not exist", async ({ page }) => {
+  const missingPath = "/deck/missing-deck/study";
+  const heading = page.getByRole("heading", { name: "Study session unavailable.", exact: true });
+  await test.step("Given: the study URL of a missing Deck is opened from an existing study session", async () => {
+    await open(page, domain, "session");
+    await nextCard(page, "Hello");
+    await navigate(page, missingPath);
+    await expect(heading).toBeVisible();
+    await expect(
+      page.getByText("The requested deck is unavailable or has been removed.", { exact: true })
+    ).toBeVisible();
+  });
+  await test.step("When: choose Go back", async () => {
+    await page.getByRole("button", { name: "Go back", exact: true }).click();
+  });
+  await test.step("Then: the previous study session returns", async () => {
+    await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
+    await nextCard(page, "Hello");
+  });
+  await test.step("When: open the missing Deck again and choose Go home", async () => {
+    await navigate(page, missingPath);
+    await expect(heading).toBeVisible();
+    await page.getByRole("button", { name: "Go home", exact: true }).click();
+  });
+  await test.step("Then: the Deck list opens", async () => {
+    await expect(page).toHaveURL(/\/$/);
+    await expect(heading).toHaveCount(0);
+  });
+});

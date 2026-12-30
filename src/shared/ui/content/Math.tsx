@@ -41,10 +41,26 @@ const markdownComponents = {
  * content. A wide formula scrolls sideways in this box; overflow-y stays hidden because a last line with tall
  * math would otherwise give the box a pixel of vertical range that swallows the answer's swipes and wheel ticks.
  */
-export const MathContent: React.FC<{ text: string }> = (props) => (
-  <Style div className="markdown-body max-w-full overflow-x-auto overflow-y-hidden p-1 text-ink">
-    <Markdown components={markdownComponents} remarkPlugins={[remarkMath, remarkGfm]} rehypePlugins={[rehypeKatex]}>
-      {props.text}
-    </Markdown>
-  </Style>
-);
+export const MathContent: React.FC<{ text: string }> = (props) => {
+  const { t } = useTranslation();
+
+  return (
+    <Style div className="markdown-body max-w-full overflow-x-auto overflow-y-hidden p-1 text-ink">
+      <Markdown
+        components={markdownComponents}
+        remarkPlugins={[remarkMath, remarkGfm]}
+        remarkRehypeOptions={{
+          footnoteLabel: t("richContent.footnotes"),
+          footnoteBackLabel: (referenceIndex, rereferenceIndex) =>
+            t("richContent.backToReference", {
+              // A repeated reference needs its own name, such as 1-2.
+              reference: [referenceIndex + 1, ...(rereferenceIndex > 1 ? [rereferenceIndex] : [])].join("-"),
+            }),
+        }}
+        rehypePlugins={[rehypeKatex]}
+      >
+        {props.text}
+      </Markdown>
+    </Style>
+  );
+};
