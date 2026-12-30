@@ -16,10 +16,11 @@ export function StudyHistoryTable({ days }: StudyHistoryTableProps) {
   const visible = days.toReversed().slice(offset, offset + 30);
   const dates = getDateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" });
   const numbers = getNumberFormat(i18n.language);
+  const total = numbers.format(days.length);
   return (
     <details className="border-t border-border pt-3 text-ink">
       <summary className="min-h-touch cursor-pointer py-2 text-caption text-ink-muted">
-        {t("studyHistory.showDaily", { count: days.length })}
+        {t("studyHistory.showDaily", { count: days.length, days: total })}
       </summary>
       <table className="w-full text-caption">
         <caption className="sr-only">{t("studyHistory.table")}</caption>
@@ -54,7 +55,7 @@ export function StudyHistoryTable({ days }: StudyHistoryTableProps) {
             {t("studyHistory.tablePage", {
               from: numbers.format(offset + 1),
               to: numbers.format(offset + visible.length),
-              count: days.length,
+              total,
             })}
           </span>
           <div className="flex gap-2">
