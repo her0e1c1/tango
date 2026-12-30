@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import { open, readEvents } from "./fixtures";
+import { controlContrast } from "./contrast";
 
 for (const [variant, role, name, expected] of [
   ["tag", "button", "Remove TypeScript filter", { name: "remove", args: ["TypeScript"] }],
@@ -435,3 +436,23 @@ for (const locale of ["en", "ja"]) {
       });
     }
 }
+
+for (const tone of ["neutral", "success", "warning", "error"])
+  for (const dark of [false, true]) {
+    // @case PLAYWRIGHT-SHARED-23 shared-components 23 render normal
+    // @title The focused notification dismiss control stands out from every tone
+    test(`PLAYWRIGHT-SHARED-23 the focused dismiss control stands out tone=${tone} dark=${dark}`, async ({ page }) => {
+      const dismiss = page.getByRole("button", { name: "Dismiss notification", exact: true });
+      await test.step("Given: a neutral, success, warning or error notification in the light or dark theme", async () => {
+        await open(page, "shared", "toast", { tone, dark: String(dark) });
+        await expect(dismiss).toBeVisible();
+      });
+      await test.step("When: the keyboard moves focus to its dismiss control", async () => {
+        await page.keyboard.press("Tab");
+        await expect(dismiss).toBeFocused();
+      });
+      await test.step("Then: the focus outline has at least 3:1 contrast with the notification", async () => {
+        expect((await controlContrast(dismiss)).outline).toBeGreaterThanOrEqual(3);
+      });
+    });
+  }
