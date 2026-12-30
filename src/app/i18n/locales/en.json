@@ -679,6 +679,7 @@
         "front": "Front",
         "back": "Back"
       },
+      "uniqueKey": "Unique key: {{uniqueKey}}",
       "import_one": "Add {{count}} card",
       "import_other": "Add {{count}} cards",
       "ready_one": "{{count}} card is ready to add",

@@ -679,6 +679,7 @@
         "front": "表面",
         "back": "裏面"
       },
+      "uniqueKey": "一意キー: {{uniqueKey}}",
       "import_one": "{{count}}枚のカードを追加",
       "import_other": "{{count}}枚のカードを追加",
       "ready_one": "{{count}}枚のカードを追加できます",
@@ -690,8 +691,8 @@
     "format": {
       "title": "CSVの形式を確認",
       "encoding": "対応する文字コードはUTF-8です。",
-      "columns": "ヘッダーなしの4列: 表面のテキスト、裏面のテキスト、タグ（任意）、uniqueKey。",
-      "uniqueKey": "uniqueKeyは必須で、CSVファイル内で一意である必要があります。",
+      "columns": "ヘッダーなしの4列: 表面のテキスト、裏面のテキスト、タグ（任意）、一意キー。",
+      "uniqueKey": "一意キーは必須で、CSVファイル内で一意である必要があります。",
       "quoting": "カンマや改行を含むセルはダブルクォートで囲みます。複数のタグはカンマで区切ります。"
     },
     "sample": {

@@ -978,7 +978,7 @@ test("PLAYWRIGHT-IMPORT-10 Preview, choose again and confirmed import are separa
   });
   await test.step("Then: both sides, key and skipped count appear before any save", async () => {
     const preview = page.getByRole("region", { name: "Review import" });
-    for (const text of ["front", "back", "uniqueKey: key-1", "1 blank row skipped"])
+    for (const text of ["front", "back", "Unique key: key-1", "1 blank row skipped"])
       await expect(preview.getByText(text, { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Add a deck", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Try this example" })).toHaveCount(0);
@@ -1008,7 +1008,7 @@ test("PLAYWRIGHT-IMPORT-09 A replacement file does not mix with the old preview"
   await test.step("Given: the first file's preview", async () => {
     await launch(page, "import");
     await page.getByLabel("Upload a csv file").setInputFiles(csvFile());
-    await expect(page.getByRole("region", { name: "Review import" })).toContainText("uniqueKey: key-1");
+    await expect(page.getByRole("region", { name: "Review import" })).toContainText("Unique key: key-1");
   });
   await test.step("When: choosing again selects a differently named CSV", async () => {
     await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
@@ -1016,10 +1016,10 @@ test("PLAYWRIGHT-IMPORT-09 A replacement file does not mix with the old preview"
   });
   await test.step("Then: only replacement values are shown", async () => {
     const preview = page.getByRole("region", { name: "Review import" });
-    await expect(preview).toContainText("uniqueKey: key-2");
+    await expect(preview).toContainText("Unique key: key-2");
     await expect(page.getByText("different.csv", { exact: true })).toBeVisible();
     await expect(preview.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("different");
-    await expect(preview).not.toContainText("uniqueKey: key-1");
+    await expect(preview).not.toContainText("Unique key: key-1");
     await expect(preview.getByText("answer", { exact: true })).toBeVisible();
   });
 });
@@ -1164,7 +1164,7 @@ test("PLAYWRIGHT-IMPORT-12 A file read failure recovers through a new selection"
     await page.getByLabel("Upload a csv file").setInputFiles(csvFile());
   });
   await test.step("Then: the new content is previewed", async () => {
-    await expect(page.getByRole("region", { name: "Review import" })).toContainText("uniqueKey: key-1");
+    await expect(page.getByRole("region", { name: "Review import" })).toContainText("Unique key: key-1");
   });
 });
 
@@ -1382,7 +1382,7 @@ test("PLAYWRIGHT-DECK-IMPORT-22 The card preview follows the chosen display form
     await page
       .getByLabel("Upload a csv file")
       .setInputFiles(csvFile('front,"def draft():\n    return 42",,key-1', "order.csv"));
-    await expect(preview.getByText("uniqueKey: key-1", { exact: true })).toBeVisible();
+    await expect(preview.getByText("Unique key: key-1", { exact: true })).toBeVisible();
     await expect(format).toHaveValue("");
     await expect(code).toHaveCount(0);
   });
@@ -2063,7 +2063,7 @@ for (const example of [
         await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(example.file);
         await expect(page.getByText(`${example.count} valid`, { exact: true })).toBeVisible();
         for (const row of parsed.data.slice(0, 3))
-          await expect(page.getByText(`uniqueKey: ${row[3]}`, { exact: true })).toBeVisible();
+          await expect(page.getByText(`Unique key: ${row[3]}`, { exact: true })).toBeVisible();
         expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
       });
       await test.step("When: choosing again and reopening the same example", async () => {
@@ -2074,7 +2074,7 @@ for (const example of [
         await page.getByRole("button", { name: "Try this example", exact: true }).click();
       });
       await test.step("Then: re-previewing retains the key without creating a deck", async () => {
-        await expect(page.getByText(`uniqueKey: ${parsed.data[0]![3]}`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`Unique key: ${parsed.data[0]![3]}`, { exact: true })).toBeVisible();
         expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
       });
       await test.step("When: Add explicitly confirms the example import", async () => {

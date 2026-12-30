@@ -159,6 +159,21 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
+  it("names the unique key in Japanese without the internal field name", async () => {
+    // Given: The app is shown in Japanese.
+    await getI18n().changeLanguage("ja");
+    // When: The import screen shows a preview and the CSV guidance.
+    const view = render(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    // Then: The key uses its Japanese name.
+    expect(screen.getByText("一意キー: key-1")).toBeVisible();
+    expect(view.container).not.toHaveTextContent("uniqueKey");
+    // When: The screen for choosing a file is shown.
+    view.rerender(<DeckImportView examples={deckImportExamples} />);
+    // Then: The CSV guidance uses the same name.
+    expect(view.container).toHaveTextContent("一意キーは必須で");
+    expect(view.container).not.toHaveTextContent("uniqueKey");
+  });
+
   it("shows card contents and requires explicit confirmation", async () => {
     // Given: Prepare `onImport`, `onChooseAgain` and any shared test state below.
     const onImport = vi.fn();
@@ -173,7 +188,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     );
     expect(screen.getByText("front")).toBeVisible();
     expect(screen.getByText("back")).toBeVisible();
-    expect(screen.getByText("uniqueKey: key-1")).toBeVisible();
+    expect(screen.getByText("Unique key: key-1")).toBeVisible();
     expect(screen.getByText("1 blank row skipped")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Try this example" })).not.toBeInTheDocument();
     expect(onImport).not.toHaveBeenCalled();
