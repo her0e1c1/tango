@@ -3,6 +3,7 @@ import { AiOutlineArrowLeft, AiOutlineDown } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { type UseFormReturn, useFormState } from "react-hook-form";
 
+import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { submitOnShortcut, submitShortcutKeys } from "@/shared/lib/submitOnShortcut";
 import { Button } from "@/shared/ui/button";
 
@@ -29,7 +30,8 @@ interface DeckEditFormProps extends CommonDeckFormProps {
 
 type DeckFormProps = DeckCreateFormProps | DeckEditFormProps;
 
-const formatDate = (timestamp: number, locale: string): string => new Date(timestamp).toLocaleDateString(locale);
+const formatDate = (timestamp: number, locale: string): string =>
+  getDateTimeFormat(locale, { dateStyle: "medium" }).format(timestamp);
 
 const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
   const { i18n, t } = useTranslation();
