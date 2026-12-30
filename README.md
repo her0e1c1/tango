@@ -43,7 +43,8 @@ and installs npm packages.
 mise run dev
 ```
 
-You can go to web UI and see data in firestore: http://localhost:4000/
+This starts a Firestore emulator on `localhost:8080` and a Firebase Auth emulator on `localhost:9099`, then runs the Vite
+dev server and opens the app. The Firebase Emulator UI is not part of this setup.
 
 ## Test
 
@@ -52,7 +53,7 @@ The test task runs the application unit tests and sample Python tests:
 ```bash
 mise run test
 # You can also pass a specified file
-mise run test-unit -- ./src/entities/card/model/card.spec.ts
+mise run test-unit -- ./src/entities/card/model/rules.spec.ts
 ```
 
 Run a specific suite with the commands below. The integration task starts the Firestore emulator automatically:
@@ -201,8 +202,13 @@ connect to a real Firebase project or external identity provider.
 mise run e2e
 ```
 
-`npm run e2e:ui` only opens Playwright's UI and does not start the required app and emulators. Use the
-compose-backed `mise run e2e` task for the acceptance suite. Failed local runs retain screenshots under
+Use `mise run e2e` for the acceptance suite. To pick tests in Playwright's UI, run `mise run e2e:ui`: it starts the same
+environment, serves the UI at `http://127.0.0.1:8077` (`E2E_UI_PORT` changes the port), and removes the environment when
+you stop it with Ctrl-C. Re-running tests and the cleanup in that UI are not fully verified yet
+([#1973](https://github.com/her0e1c1/tango/issues/1973)). `npm run e2e:ui` only opens the UI and does not start the
+required app and emulators.
+
+Failed local runs retain screenshots under
 `test-results/`. PR CI writes an HTML report and captures a trace on the first retry. Trusted `main` CI records
 traces for every attempt, including tests passing the first time, and retains the complete `playwright-report`
 Actions artifact (HTML, attachments, and traces) using the repository's default retention period,
