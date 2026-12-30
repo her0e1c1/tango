@@ -77,6 +77,21 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
     expect(rows).not.toEqual(expect.arrayContaining([{ control: "skipControls", action: expect.any(String) }]));
   });
 
+  it.each([
+    [{}, true, "exit"],
+    [{ exit: "returnToDeckList" }, true, "returnToDeckList"],
+    [{ exit: "returnToDeckList" }, false, "exitHidden"],
+  ] as const)("describes Back for mappings %j with showBack=%s as %s", (mappings, showBack, action) => {
+    // Given: A study or viewing screen shows or hides its Back button.
+    const preferences = createPreferences({ controls: { showBack } });
+
+    // When: Build the help rows for that screen.
+    const rows = buildCardPlayerHelpRows(preferences, mappings);
+
+    // Then: The Back row describes that screen, and a hidden button still explains how to show it.
+    expect(rows).toContainEqual({ control: "exit", action });
+  });
+
   it("keeps mapping identity independent from presentation locale", () => {
     // Given: Prepare `preferences` and any shared test state below.
     const preferences = createPreferences({ controls: { cardSwipeRight: "RateGood" } });
