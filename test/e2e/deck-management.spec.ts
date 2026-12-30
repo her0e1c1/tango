@@ -3,7 +3,6 @@ import {
   documentId,
   expect,
   failNextFirestoreWrite,
-  getDocument,
   listDocuments,
   test,
 } from "./utils/fixtures";
@@ -244,13 +243,24 @@ test("DECK-MANAGEMENT-02 deletes one Deck and preserves unrelated Deck data", as
   await test.step("When: Return to the deck list", async () => {
     await page.goto("/");
   });
-  await test.step("Then: The other deck, cards and session remain available", async () => {
-    expect(await getDocument("deck", otherDeck.id)).toBeDefined();
-    expect((await Promise.all(otherCards.map((card) => getDocument("card", card.id)))).every(Boolean)).toBe(true);
+  await test.step("Then: The other deck and its study session remain available", async () => {
     expect(await readSession(fixture.user().uid, otherDeck.id)).toEqual(otherSession);
     await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toHaveCount(0);
     await expect(page.getByRole("button", { name: `Open cards in ${otherDeck.name}` })).toBeVisible();
     await expect(page.getByRole("button", { name: `Continue ${otherDeck.name}` })).toBeVisible();
+  });
+  await test.step("When: Open the other deck's cards", async () => {
+    await page.getByRole("button", { name: `Open cards in ${otherDeck.name}` }).click();
+  });
+  await test.step("Then: Only its original cards are listed with unchanged front and back text", async () => {
+    for (const { frontText, backText } of otherCards) {
+      await page.getByRole("button", { name: `View ${frontText}`, exact: true }).click();
+      const answer = page.getByRole("dialog", { name: frontText, exact: true });
+      await expect(answer).toContainText(backText);
+      await answer.getByRole("button", { name: "Close card" }).click();
+      await expect(answer).toHaveCount(0);
+    }
+    await expect(page.getByRole("button", { name: /^View / })).toHaveCount(otherCards.length);
   });
 });
 
