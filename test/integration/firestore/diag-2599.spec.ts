@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import os from "node:os";
+import { Worker } from "node:worker_threads";
 import { initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { IDBObjectStore } from "fake-indexeddb";
 import {
@@ -181,11 +183,17 @@ describe("Card replica and Store deltas", () => {
   afterAll(() => console.log(`DIAG-SUMMARY ${JSON.stringify(summary, null, 1)}`));
   const original = QuerySnapshot.prototype.docChanges;
   const variants = [
-    ...Array.from({ length: 60 }, (_, i) => ["nowrite", i] as const),
-    ...Array.from({ length: 60 }, (_, i) => ["nowrite-stay", i] as const),
     ...Array.from({ length: 700 }, (_, i) => ["live", i] as const),
+    ...Array.from({ length: 700 }, (_, i) => ["live-busy", i] as const),
   ];
+  const workers: Worker[] = [];
+  afterAll(() => Promise.all(workers.map((worker) => worker.terminate())));
   it.each(variants)("DIAG %s %i", { timeout: 20000 }, async (variant, index) => {
+    if (variant === "live-busy" && workers.length === 0)
+      for (const _ of os.cpus())
+        workers.push(
+          new Worker("setInterval(()=>{const e=performance.now()+Math.random()*30;while(performance.now()<e);},5)", { eval: true })
+        );
     const trace: string[] = [];
     const t0 = performance.now();
     const note = (text: string) => trace.push(`${(performance.now() - t0).toFixed(0)} ${text}`);
@@ -212,11 +220,10 @@ describe("Card replica and Store deltas", () => {
     });
     start();
     await vi.waitFor(() => expect(errors.length).toBeGreaterThan(0));
-    setLogLevel("debug");
     await disableNetwork(connection.db);
     note("OFFLINE");
     let rejected: Promise<unknown> = Promise.resolve();
-    if (variant === "live") {
+    {
       rejected = updateDoc(doc(connection.db, "card", "old"), {
         frontText: "pending",
         createdAt: -1,
@@ -224,7 +231,7 @@ describe("Card replica and Store deltas", () => {
       }).catch((error: unknown) => note(`REJECTED ${String((error as { code: string }).code)}`));
       await localPending();
     }
-    await seed(variant === "nowrite-stay" ? [card("invalid", 3000)] : [card("old", 500), card("invalid", 3000)]);
+    await seed([card("old", 500), card("invalid", 3000)]);
     note("ENABLE");
     await enableNetwork(connection.db);
     await rejected;
