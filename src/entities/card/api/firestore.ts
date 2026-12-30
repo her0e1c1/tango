@@ -41,14 +41,15 @@ async function receiveCardSnapshot(state: CardSubscription, snapshot: QuerySnaps
   for (const change of snapshot.docChanges({ includeMetadataChanges: true })) {
     const previous = state.changes.get(change.doc.id);
     // Keep an unapplied confirmed value through later local or query-window events.
-    if (
-      previous?.confirmed &&
-      (snapshot.metadata.fromCache || change.type === "removed" || change.doc.metadata.hasPendingWrites)
-    )
-      continue;
+    if (previous?.confirmed && (change.type === "removed" || change.doc.metadata.hasPendingWrites)) continue;
     // Leaving the query window is not a domain deletion, including after a rejected write.
     if (change.type === "removed" || change.doc.metadata.hasPendingWrites) state.changes.delete(change.doc.id);
-    else state.changes.set(change.doc.id, { document: change.doc, confirmed: !snapshot.metadata.fromCache });
+    else
+      state.changes.set(change.doc.id, {
+        document: change.doc,
+        // Without pending writes, even a cached document came from the server and is never older than the kept one.
+        confirmed: previous?.confirmed === true || !snapshot.metadata.fromCache,
+      });
   }
   if (snapshot.metadata.fromCache) return;
   // A metadata-only server event can confirm cached candidates without new document changes.
