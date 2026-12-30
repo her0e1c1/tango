@@ -16,6 +16,7 @@ export {
   selectStudyCardsWithDeadline,
   clearStudySessions,
   getStudySession,
+  retryStudySessionSync,
 } from "../../../src/entities/study-session";
 export type {
   StudySession,
