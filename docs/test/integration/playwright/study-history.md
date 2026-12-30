@@ -32,6 +32,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-19 | interaction | 異常系 | [Keep the current period after an invalid date](#playwright-study-history-19) |
 | PLAYWRIGHT-STUDY-HISTORY-20 | interaction | 異常系 | [Recover from an invalid URL period](#playwright-study-history-20) |
 | PLAYWRIGHT-STUDY-HISTORY-21 | render | 異常系 | [Keeps unavailable Deck selection without displaying all history](#playwright-study-history-21) |
+| PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -684,3 +685,24 @@ When:
 Then:
 
 - The all-decks history table opens
+
+<a id="playwright-study-history-25"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-25 Lists Decks by name after All decks
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- Three Decks whose saved order differs from their names, one of them selected for seven days
+
+When:
+
+- Display the Deck choices
+
+Then:
+
+- All decks comes first and the Decks follow by name
+- The selected Deck and period stay selected

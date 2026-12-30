@@ -437,6 +437,26 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     expect(screen.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name and keeps the selection and period", () => {
+    // Given: Deck IDs sort differently from Deck names, and the URL selects a Deck and a period.
+    replaceRemoteDecks([
+      createDeck({ id: "a", name: "Verbs", uid: "uid" }),
+      createDeck({ id: "b", name: "Adjectives", uid: "uid" }),
+      createDeck({ id: "c", name: "Nouns", uid: "uid" }),
+    ]);
+    // When: Display the history page.
+    renderPage("/study-history?deckId=c&days=7");
+    // Then: All decks comes first, the Decks follow by name, and the URL's Deck and period stay selected.
+    const select = screen.getByRole("combobox");
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual(["All decks", "Adjectives", "Nouns", "Verbs"]);
+    expect(select).toHaveValue("c");
+    expect(screen.getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("rejects invalid drafts without replacing the displayed period", async () => {
     // Given: Prepare `user` and any shared test state below.
     const user = userEvent.setup();

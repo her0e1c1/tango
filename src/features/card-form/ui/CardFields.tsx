@@ -378,6 +378,10 @@ const CardTagFields = ({
                       <Input
                         ref={index === tags.length - 1 ? lastTagInput : undefined}
                         id={rowId}
+                        // Tag names are case-sensitive identifiers such as math, so keyboards must not rewrite them.
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
                         value={tag}
                         onChange={(event) => onRenameTag(index, event.target.value)}
                         onFocus={(event) => {
