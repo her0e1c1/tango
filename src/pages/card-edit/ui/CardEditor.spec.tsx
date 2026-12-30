@@ -5,6 +5,7 @@ import type { Card, CardId } from "@/entities/card";
 
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { getI18n } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
@@ -232,5 +233,19 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     renderForm();
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("textbox", { name: "Front text" })).toHaveValue("Front text");
+  });
+
+  it.each([
+    ["en", "Card information", "Apr 3, 2026"],
+    ["ja", "カード情報", "2026/04/03"],
+  ])("writes the creation date so that its month is clear in %s", async (language, title, date) => {
+    // Given: The app language and a day whose number could be read as a month.
+    await getI18n().changeLanguage(language);
+    const card = createLocalCard({ createdAt: new Date(2026, 3, 3, 12).getTime() });
+    render(<AvailableCardEditorHarness card={card} onCancel={vi.fn()} onSaved={vi.fn()} />);
+    // When: The Card information is opened.
+    await userEvent.click(screen.getByText(title));
+    // Then: The date uses the same medium format as other screens.
+    expect(screen.getByText(date)).toBeVisible();
   });
 });
