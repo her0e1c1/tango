@@ -89,7 +89,9 @@ const CardExamples = ({ cards, dark, limit = 3 }: { cards: readonly PreviewCard[
               {card.tags.length > 0 && (
                 <p className="mt-2 break-words text-caption text-ink-muted">{card.tags.join(", ")}</p>
               )}
-              <p className="mt-2 break-all text-caption text-ink-muted">uniqueKey: {card.uniqueKey}</p>
+              <p className="mt-2 break-all text-caption text-ink-muted">
+                {t("deckImport.preview.uniqueKey", { uniqueKey: card.uniqueKey })}
+              </p>
             </div>
             <div className="min-w-0 rounded-control bg-canvas p-3">
               <p className="mb-1 text-caption text-ink-muted">{t("deckImport.preview.table.back")}</p>
