@@ -100,7 +100,14 @@ export function seedBoundary(range: { start: string; end: string }) {
 export default function scenario(params: URLSearchParams) {
   const variant = params.get("variant") ?? "completed";
   prepareApp({
-    decks: [deck, other],
+    decks:
+      variant === "deck-order"
+        ? [
+            { ...deck, id: "order-a", name: "Verbs" },
+            { ...deck, id: "order-b", name: "Adjectives" },
+            { ...deck, id: "order-c", name: "Nouns" },
+          ]
+        : [deck, other],
     preferences: { language: "en", loadSample: false },
     auth: { status: "authenticated", uid, isAnonymous: params.get("anonymous") === "true", displayName: null },
   });
