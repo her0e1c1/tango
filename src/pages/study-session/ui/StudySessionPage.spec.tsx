@@ -350,7 +350,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByRole("group", { name: "Card actions" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Back to deck list" })).toBeVisible();
     expect(screen.getByText("Front one")).toBeVisible();
-    expect(screen.getByText("not studied yet")).toBeVisible();
+    expect(screen.getByText("Not studied yet")).toBeVisible();
   });
 
   it("shows four ratings and prevents backward slider movement", () => {
@@ -460,7 +460,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("Back one")).toBeVisible();
     expect(screen.queryByText("Front one")).not.toBeInTheDocument();
-    expect(screen.queryByText("not studied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not studied yet")).not.toBeInTheDocument();
     expect(screen.queryByText(/3 times/)).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Card actions" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
@@ -830,7 +830,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByRole("button", { name: "tango" })).not.toBeInTheDocument();
     expect(actions).toBeVisible();
     expect(screen.getByRole("button", { name: "Back button" })).toBeVisible();
-    expect(screen.getByText("not studied yet")).toBeVisible();
+    expect(screen.getByText("Not studied yet")).toBeVisible();
   });
 
   it("delegates visibility toggles to persisted preference actions", () => {
@@ -950,7 +950,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.getByRole("button", { name: "Card details" })).not.toBePressed();
     expect(screen.queryByRole("button", { name: /^Swipe left/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
-    expect(screen.queryByText("not studied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not studied yet")).not.toBeInTheDocument();
     expect(screen.queryByText(/3 times/)).not.toBeInTheDocument();
   });
 
