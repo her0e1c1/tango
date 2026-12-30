@@ -327,6 +327,7 @@ describe("Card replica and Store deltas", () => {
   // @title Recovers the complete unapplied Card window after malformed data is repaired
   it.each(["repair", "offline", "live", "cached"])(
     "[FIRESTORE-CARD-REPLICA-05] regular: retries the complete unapplied window: %s",
+    { repeats: 199 },
     async (source) => {
       // Given: An update includes an invalid card.
       await seed([card("old")]);
