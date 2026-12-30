@@ -32,6 +32,7 @@ export function useDeckViewQuery(
         cardSwipeRight: "GoToNextCard",
         cardSwipeUp: "DoNothing",
         cardSwipeDown: "DoNothing",
+        exit: "returnToDeckList",
       },
       false
     ),
