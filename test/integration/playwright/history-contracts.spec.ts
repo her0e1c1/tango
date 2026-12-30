@@ -87,9 +87,9 @@ test("PLAYWRIGHT-STUDY-HISTORY-13 includes both local calendar dates across day,
   await test.step("Given: Both Decks have starts and completions inside and outside each chosen range", () =>
     start(page, "boundary"));
   for (const range of [
-    { start: "2026-07-01", end: "2026-07-01", label: "Jul 1, 2026", days: 1 },
-    { start: "2026-06-30", end: "2026-07-01", label: "Jun 30, 2026", days: 2 },
-    { start: "2025-12-31", end: "2026-01-01", label: "Dec 31, 2025", days: 2 },
+    { start: "2026-07-01", end: "2026-07-01", label: "Jul 1, 2026", days: 1, dayCount: "1 day" },
+    { start: "2026-06-30", end: "2026-07-01", label: "Jun 30, 2026", days: 2, dayCount: "2 days" },
+    { start: "2025-12-31", end: "2026-01-01", label: "Dec 31, 2025", days: 2, dayCount: "2 days" },
   ]) {
     await test.step(`When: Apply ${range.start} through ${range.end}`, async () => {
       await callScenario(page, "history-contracts", "seedBoundary", range);
@@ -98,13 +98,13 @@ test("PLAYWRIGHT-STUDY-HISTORY-13 includes both local calendar dates across day,
     await test.step("Then: Totals, chart, recent sessions, and daily counts include only the requested dates", async () => {
       await expectCounts(page, 3, 4);
       await expect(page).toHaveURL(new RegExp(`start=${range.start}.*end=${range.end}`, "u"));
-      await page.getByText(`Show daily counts · ${String(range.days)} days`, { exact: true }).click();
+      await page.getByText(`Show daily counts · ${range.dayCount}`, { exact: true }).click();
       await expect(page.getByRole("table", { name: "Daily counts", exact: true }).getByRole("row")).toHaveCount(
         range.days + 1
       );
       await expect(page.getByRole("rowheader", { name: range.label, exact: true })).toBeVisible();
       await expect(recent(page).getByRole("button", { name: "Show all 4 sessions", exact: true })).toBeVisible();
-      await page.getByText(`Show daily counts · ${String(range.days)} days`, { exact: true }).click();
+      await page.getByText(`Show daily counts · ${range.dayCount}`, { exact: true }).click();
     });
     await test.step("When: Select one Deck without changing the range", async () => {
       await page.getByRole("combobox", { name: "Deck", exact: true }).selectOption("contract-deck");
