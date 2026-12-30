@@ -571,6 +571,10 @@ test("PLAYWRIGHT-SETTINGS-05 edited values update the actual Page", async ({ pag
     await expect(page.getByRole("combobox", { name: "言語" })).toHaveValue("ja");
     await expect(page.getByRole("combobox", { name: "言語" })).toContainText("日本語");
   });
+  await test.step("Then: the card details explanation names FSRS difficulty and the last review", async () => {
+    const details = page.getByRole("checkbox", { name: "カードの詳細を表示", exact: true });
+    await expect(details).toHaveAccessibleDescription("セッション中に FSRS の難易度と最終評価日を表示します");
+  });
   for (const name of ["再生コントロールを表示", "カードの詳細を表示", "スキップ操作を表示"]) {
     await test.step(`When: ${name} is disabled`, () =>
       page.getByRole("checkbox", { name, exact: true }).locator("xpath=parent::label").click());
