@@ -6,6 +6,7 @@ import { CardView, FrontText } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { RouteFeedback } from "@/shared/ui/route-feedback";
 import { AppLayout } from "@/widgets/app-layout";
+import { RouteNotFound } from "@/widgets/route-not-found";
 
 import { useStudySessionPageModel } from "../model/useStudySessionPageModel";
 import { CardPlayer, CardOverlay } from "@/features/card-player";
@@ -200,7 +201,11 @@ export const StudySessionPage: React.FC = () => {
   const deck = useStudySessionRouteModel(deckId);
 
   // Study lifecycle mutates session state, so an unavailable route Deck must not mount it.
-  if (deck == null) return <RouteFeedback title={t("studySession.unavailable")} tone="not-found" />;
+  if (deck == null) {
+    return (
+      <RouteNotFound title={t("studySession.unavailable")} description={t("studyStart.deckNotFound.description")} />
+    );
+  }
 
   // Study state belongs to one route Deck, so id changes start a fresh Page lifecycle.
   return <StudySessionContainer key={deckId} deck={deck} />;
