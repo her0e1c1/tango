@@ -21,6 +21,8 @@ jobs:
       github.event.workflow_run.pull_requests[0] != null
     runs-on: ubuntu-latest
     permissions:
+      actions: write
+      checks: read
       contents: write
       pull-requests: write
     steps:
@@ -74,6 +76,15 @@ jobs:
           fi
 
           gh api --method POST "repos/$REPOSITORY/issues/$PR_NUMBER/labels" -f 'labels[]=risk:low' > /dev/null
+
+          # Labels added with GITHUB_TOKEN do not trigger pull_request workflows.
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pr-risk.yml/runs?head_sha=$TESTED_SHA" \
+            --jq '[.workflow_runs[] | select(any(.pull_requests[]; .number == (env.PR_NUMBER | tonumber)))]
+              | max_by(.id) | .id // empty')"
+          if [ -n "$run" ] && ! gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status; then
+            gh run rerun "$run" --repo "$GITHUB_REPOSITORY"
+            gh run watch "$run" --repo "$GITHUB_REPOSITORY" --exit-status
+          fi
 
           result="$(gh api \
             --method PUT \
