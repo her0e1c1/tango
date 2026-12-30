@@ -181,7 +181,7 @@ When:
 
 Then:
 
-- the name error is accessible and saving has not started
+- the name error is announced on the field and saving has not started
 
 <a id="playwright-deck-edit-05"></a>
 

@@ -36,7 +36,6 @@ export interface DeckImportViewProps {
   /** Deck settings shown with an importable preview; the import form submits them. */
   deckSettings?: React.ReactNode;
   examples: readonly { id: DeckImportExampleId; fileName: string; cards: readonly PreviewCard[]; csv: string }[];
-  initialExampleId?: DeckImportExampleId;
   dark?: boolean;
   validating?: boolean;
   pending?: boolean;
@@ -267,7 +266,7 @@ const ImportFileSelection = (
 
 export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
   const { t } = useTranslation();
-  const [exampleId, setExampleId] = React.useState(props.initialExampleId ?? "basic");
+  const [exampleId, setExampleId] = React.useState<DeckImportExampleId>("basic");
   const busy = Boolean(props.pending || props.validating);
   const example = props.examples.find((candidate) => candidate.id === exampleId);
   return (
