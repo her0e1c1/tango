@@ -62,7 +62,8 @@ const Toast = (props: ToastProps) => {
           type="button"
           aria-label={t("toast.dismissNotification")}
           aria-describedby={messageId}
-          className="inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          // The default focus color is too close to every tone behind this button, so use the toast's text color.
+          className="inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-control [--calm-color-focus:var(--calm-color-ink-inverse)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={props.onDismiss}
         >
           <AiOutlineClose aria-hidden="true" />
