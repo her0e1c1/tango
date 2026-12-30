@@ -245,6 +245,7 @@ When:
 Then:
 
 - The injected write rejection completes
+- The form explains the failure, keeps the input and can be submitted again
 
 When:
 
@@ -260,7 +261,7 @@ When:
 
 Then:
 
-- No failed deck creation is shown
+- The loaded list shows no failed deck creation
 
 <a id="deck-management-04"></a>
 
