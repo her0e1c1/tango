@@ -146,7 +146,7 @@ for (const width of [1280, 375]) {
         await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
       for (const name of ["Play", "Swipe left", "Swipe right", "Swipe up", "Swipe down"])
         await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
-      await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(0);
       await expect(page.getByText("front text", { exact: true })).toHaveCount(0);
     });
   });
@@ -464,12 +464,12 @@ for (const [variant, label, description, callback] of [
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await expect(toggle).toHaveAccessibleDescription(description!);
-      if (label === "Card details") await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
+      if (label === "Card details") await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(0);
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       if (label === "Card details") {
         await expect(toggle).toHaveAccessibleDescription("Hide card details");
-        await expect(page.getByText("not studied yet", { exact: true })).toBeVisible();
+        await expect(page.getByText("Not studied yet", { exact: true })).toBeVisible();
       }
     });
     await test.step("Then: only the corresponding callback ran twice", async () => {
@@ -658,7 +658,7 @@ for (const variant of ["default", "rated"]) {
       await expect(page.getByText("front text", { exact: true })).toBeVisible();
     });
     await test.step("Then: unstudied and difficulty are distinct", async () => {
-      await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(Number(variant === "default"));
+      await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(Number(variant === "default"));
       await expect(page.getByText(/FSRS D: 8/)).toHaveCount(Number(variant === "rated"));
     });
   });

@@ -1122,7 +1122,7 @@ When:
 
 Then:
 
-- the Deck form message explains the field and nothing is saved
+- the announced Deck form message explains the field and nothing is saved
 
 <a id="playwright-deck-import-20"></a>
 

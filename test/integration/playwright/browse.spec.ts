@@ -1390,14 +1390,14 @@ test("PLAYWRIGHT-CARD-PLAYER-04 PLAYWRIGHT-CARD-PLAYER-06 PLAYWRIGHT-CARD-PLAYER
     await start(page, "list", { page: "deck" });
     await page.getByRole("button", { name: "Next card", exact: true }).click();
     await expect(page.getByRole("link", { name: "Edit card" })).toBeVisible();
-    await expect(page.getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(page.getByText("Not studied yet", { exact: true })).toBeVisible();
   });
   await test.step("When: Second's answer opens", () =>
     page.getByRole("button", { name: "Card front", exact: true }).click());
   await test.step("Then: answer hides front-only editing and details", async () => {
     await expect(page.getByRole("region", { name: "Card answer" })).toContainText("Second answer");
     await expect(page.getByRole("link", { name: "Edit card" })).toHaveCount(0);
-    await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(0);
   });
   await test.step("When: right edge is activated", () =>
     page.getByRole("button", { name: "Swipe right", exact: true }).click());
@@ -1467,7 +1467,7 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
     await page.getByRole("button", { name: "Card details", exact: true }).click();
   });
   await test.step("Then: details are absent while playback remains selected", async () => {
-    await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Playback controls", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true"
@@ -1487,7 +1487,7 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
   });
   await test.step("When: Card details is restored and Help hidden", async () => {
     await page.getByRole("button", { name: "Card details", exact: true }).click();
-    await expect(page.getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(page.getByText("Not studied yet", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Help button", exact: true }).click();
     await close();
   });
@@ -1637,14 +1637,14 @@ test("PLAYWRIGHT-CARD-PLAYER-18 PLAYWRIGHT-CARD-PLAYER-22 ignores vertical ratin
 test("PLAYWRIGHT-CARD-PLAYER-23 distinguishes unstudied cards from numeric FSRS difficulty", async ({ page }) => {
   await test.step("Given: an unstudied and a reviewed card", async () => {
     await start(page, "difficulty", { page: "deck" });
-    await expect(page.getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(page.getByText("Not studied yet", { exact: true })).toBeVisible();
     await expect(page.getByText(/FSRS D:/)).toHaveCount(0);
   });
   await test.step("When: the reviewed card is selected", () =>
     page.getByRole("button", { name: "Next card", exact: true }).click());
   await test.step("Then: numeric FSRS replaces unstudied copy on Second", async () => {
     await expect(page.getByText(/FSRS D: \d/)).toBeVisible();
-    await expect(page.getByText("not studied yet", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Not studied yet", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second");
   });
 });
@@ -1920,7 +1920,7 @@ test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async (
   await test.step("When: the unrated Card is opened", () =>
     page.getByRole("button", { name: "View Hello", exact: true }).click());
   await test.step("Then: it reports no study without an invented estimate", async () => {
-    await expect(dialog("Hello").getByText("not studied yet", { exact: true })).toBeVisible();
+    await expect(dialog("Hello").getByText("Not studied yet", { exact: true })).toBeVisible();
     await expect(dialog("Hello").getByText(/Estimated recall/)).toHaveCount(0);
   });
   await test.step("When: the rated Card is shown", () => next.click());
@@ -1928,7 +1928,7 @@ test("PLAYWRIGHT-CARD-LIST-64 shows the study state of the opened Card", async (
     await expect(dialog("Second").getByText("Estimated recall: 100%", { exact: true })).toBeVisible();
     await expect(dialog("Second").getByText(/^Next review:/)).toContainText("Jul 2, 2026");
     await expect(dialog("Second").getByText(/Review due/)).toHaveCount(0);
-    await expect(dialog("Second").getByText("not studied yet", { exact: true })).toHaveCount(0);
+    await expect(dialog("Second").getByText("Not studied yet", { exact: true })).toHaveCount(0);
   });
   await test.step("When: the Card is reopened after its review time", async () => {
     await page.getByRole("button", { name: "Close card" }).click();
