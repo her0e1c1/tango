@@ -76,7 +76,9 @@
     "applicationShell": "Application shell"
   },
   "richContent": {
-    "taskStatus": "Task status"
+    "taskStatus": "Task status",
+    "footnotes": "Footnotes",
+    "backToReference": "Back to reference {{reference}}"
   },
   "account": {
     "title": "Account",

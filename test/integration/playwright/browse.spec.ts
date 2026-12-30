@@ -2766,3 +2766,19 @@ test("PLAYWRIGHT-CARD-LIST-70 keeps the search through the preview and language 
     await expect(page.getByRole("article")).toHaveCount(3);
   });
 });
+
+// @case PLAYWRIGHT-CARD-LIST-71 card-list 87 interaction normal
+test("PLAYWRIGHT-CARD-LIST-71 names footnotes and backlinks in the language of the screen", async ({ page }) => {
+  let preview: Locator;
+  await test.step("Given: an answer with a footnote is open in English", async () => {
+    ({ preview } = await richPreview(page));
+    await expect(preview.getByRole("heading", { name: "Footnotes", exact: true })).toHaveCount(1);
+    await expect(preview.getByRole("link", { name: "Back to reference 1", exact: true })).toHaveCount(1);
+  });
+  await test.step("When: the language changes to Japanese", () => call(page, "changeLanguage", "ja"));
+  await test.step("Then: the footnote heading and backlink have Japanese names", async () => {
+    await expect(preview.getByRole("heading", { name: "脚注", exact: true })).toHaveCount(1);
+    await expect(preview.getByRole("link", { name: "参照 1 に戻る", exact: true })).toHaveCount(1);
+    await expect(preview.getByRole("link", { name: "Back to reference 1", exact: true })).toHaveCount(0);
+  });
+});

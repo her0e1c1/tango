@@ -94,6 +94,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-68 | interaction | 正常系 | [Finds cards by front or answer text within the current list](#playwright-card-list-68) |
 | PLAYWRIGHT-CARD-LIST-69 | interaction | 正常系 | [Types shortcut letters and composed text in the search](#playwright-card-list-69) |
 | PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
+| PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3526,3 +3527,23 @@ When:
 Then:
 
 - the search is empty and every card is shown
+
+<a id="playwright-card-list-71"></a>
+
+### PLAYWRIGHT-CARD-LIST-71 Names footnotes and backlinks in the language of the screen
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an answer with a footnote is open in English
+
+When:
+
+- the language changes to Japanese
+
+Then:
+
+- the footnote heading and backlink have Japanese names

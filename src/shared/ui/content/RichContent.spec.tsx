@@ -82,4 +82,21 @@ describe("SETTINGS-04 shared rich content", () => {
     expect(screen.getByRole("checkbox", { name: "タスクの状態" })).toBe(checkbox);
     expect(screen.getByText("Keep this task")).toBeVisible();
   });
+
+  it("names the footnotes and their backlinks in the language of the screen", async () => {
+    // Given: A note is referenced twice.
+    render(<MathContent text={["First[^1] and again[^1].", "[^1]: Keep this note"].join("\n\n")} />);
+    expect(screen.getByRole("heading", { name: "Footnotes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to reference 1" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Back to reference 1-2" })).toBeVisible();
+
+    // When: The language changes to Japanese.
+    await getI18n().changeLanguage("ja");
+
+    // Then: The heading and both links follow, and the note keeps its text.
+    expect(screen.getByRole("heading", { name: "脚注" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "参照 1 に戻る" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "参照 1-2 に戻る" })).toBeVisible();
+    expect(screen.getByText("Keep this note", { exact: false })).toBeVisible();
+  });
 });

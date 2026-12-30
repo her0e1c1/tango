@@ -76,7 +76,9 @@
     "applicationShell": "アプリケーションシェル"
   },
   "richContent": {
-    "taskStatus": "タスクの状態"
+    "taskStatus": "タスクの状態",
+    "footnotes": "脚注",
+    "backToReference": "参照 {{reference}} に戻る"
   },
   "account": {
     "title": "アカウント",
