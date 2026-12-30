@@ -268,6 +268,23 @@ test("PLAYWRIGHT-STUDY-HISTORY-17 excludes abandoned study and deleted Decks fro
   });
 });
 
+// @case PLAYWRIGHT-STUDY-HISTORY-25 study-history 25 render normal
+test("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name after All decks", async ({ page }) => {
+  await test.step("Given: Three Decks whose saved order differs from their names, one of them selected for seven days", () =>
+    start(page, "deck-order", { query: "deckId=order-c&days=7" }));
+  const select = page.getByRole("combobox", { name: "Deck", exact: true });
+  await test.step("When: Display the Deck choices", async () => {
+    await expect(select).toBeVisible();
+  });
+  await test.step("Then: All decks comes first and the Decks follow by name", async () => {
+    await expect(select.getByRole("option")).toHaveText(["All decks", "Adjectives", "Nouns", "Verbs"]);
+  });
+  await test.step("Then: The selected Deck and period stay selected", async () => {
+    await expect(select).toHaveValue("order-c");
+    await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-STUDY-HISTORY-18 study-history 21 interaction error
   // @title Retry failures without partial totals
