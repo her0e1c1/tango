@@ -8,7 +8,7 @@ import { routes } from "@/shared/router";
 
 import { bootstrapSampleDeck } from "./actions/bootstrapSampleDeck";
 
-export function useDeckListPageModel() {
+export function useDeckListPageModel(dialogOpen: boolean) {
   const navigate = useNavigate();
   const decks = useDecks();
   const { loadSample } = usePreferences();
@@ -16,6 +16,12 @@ export function useDeckListPageModel() {
   useEffect(() => {
     void bootstrapSampleDeck();
   }, [decks, loadSample]);
-  useKey("s", () => void navigate(routes.settings.to()));
-  useKey("i", () => void navigate(routes.deckImport.to()));
+  const goToSettings = () => {
+    if (!dialogOpen) void navigate(routes.settings.to());
+  };
+  const goToImport = () => {
+    if (!dialogOpen) void navigate(routes.deckImport.to());
+  };
+  useKey("s", goToSettings, undefined, [goToSettings]);
+  useKey("i", goToImport, undefined, [goToImport]);
 }
