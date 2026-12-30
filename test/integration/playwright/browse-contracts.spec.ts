@@ -264,10 +264,16 @@ test("PLAYWRIGHT-DECK-VIEW-17 Help describes viewing actions and blocks backgrou
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowUp");
   });
-  await test.step("Then: viewing guidance stays open and closing restores the Help trigger", async () => {
+  await test.step("Then: viewing guidance stays open and describes Back without a study session", async () => {
     await expect(page.getByRole("dialog")).toContainText("Left");
     await expect(page.getByRole("dialog")).toContainText("Right");
+    await expect(page.getByRole("dialog")).toContainText("Back to deck list buttonReturn to the deck list");
+    await expect(page.getByRole("dialog")).not.toContainText("study session");
+  });
+  await test.step("When: Help is dismissed with Escape", async () => {
     await page.keyboard.press("Escape");
+  });
+  await test.step("Then: the Help trigger regains focus and the card and preferences are unchanged", async () => {
     await expect(page.getByRole("button", { name: "Open viewing help", exact: true })).toBeFocused();
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
     expect(await command(page, "getPreviewState")).toBe(before);

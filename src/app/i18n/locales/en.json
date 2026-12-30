@@ -237,6 +237,7 @@
     "helpTrigger": "Open viewing help",
     "helpDescription": "Browse cards without changing learning progress. Left and right move between cards, including on the answer.",
     "helpPrevious": "Go to the previous card",
+    "helpExit": "Return to the deck list",
     "back": "Back to deck list",
     "previous": "Previous card",
     "next": "Next card",

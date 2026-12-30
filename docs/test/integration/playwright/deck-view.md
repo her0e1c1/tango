@@ -2617,7 +2617,15 @@ When:
 
 Then:
 
-- viewing guidance stays open and closing restores the Help trigger
+- viewing guidance stays open and describes Back without a study session
+
+When:
+
+- Help is dismissed with Escape
+
+Then:
+
+- the Help trigger regains focus and the card and preferences are unchanged
 
 <a id="playwright-deck-view-18"></a>
 
