@@ -20,7 +20,7 @@
     "test:coverage": "vitest run --project=unit --coverage",
     "test:unit": "vitest run --project=unit",
     "test:mutation": "stryker run",
-    "test:integration": "vitest run --project=integration --no-file-parallelism diag-2599 card-replica.spec",
+    "test:integration": "vitest run --project=integration --no-file-parallelism",
     "test:property": "vitest run --project=property",
     "test:playwright": "npm run lint:test-specs && playwright test --config playwright.integration.config.ts",
     "test:storybook": "npm run build:storybook && playwright test --config playwright.storybook.config.ts",
