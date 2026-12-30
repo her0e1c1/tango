@@ -51,27 +51,20 @@ jobs:
             exit 0
           fi
 
-          # Keep this check the same as in auto-merge.yml, which skips the pull requests that pass it.
-          # Require one signed Dependabot commit: an amended commit keeps the message but may change anything.
-          small="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
-            length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
-            .[0].commit.verification.verified and (.[0].commit.message | split("\n") |
-              [map(select(startswith("- dependency-name:"))),
-                map(select(test("^  update-type: version-update:semver-(patch|minor)$")))] |
-              map(length) | .[0] > 0 and .[0] == .[1])')"
-          if [ "$small" != true ]; then
-            echo "Not only patch and minor updates; leaving it to auto-merge.yml."
-            exit 0
-          fi
-
+          # workflow_run sets GITHUB_SHA to the trusted default branch, not the PR head.
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$REPOSITORY/contents/.github/scripts/dependabot-small-update.jq?ref=$GITHUB_SHA" > rule.jq
           base="$(gh api "repos/$REPOSITORY/compare/main...$TESTED_SHA" --jq .merge_base_commit.sha)"
           lockfile() {
             gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPOSITORY/contents/package-lock.json?ref=$1"
           }
-          base_packages="$(lockfile "$base" | jq -ec '.packages | keys')"
-          packages="$(lockfile "$TESTED_SHA" | jq -ec '.packages | keys')"
-          if [ "$(jq -s '.[1] - .[0] == []' <<< "$base_packages $packages")" != true ]; then
-            echo "It adds a package; leaving it to auto-merge.yml."
+          small="$({
+            gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/commits"
+            lockfile "$base"
+            lockfile "$TESTED_SHA"
+          } | jq -s -f rule.jq)"
+          if [ "$small" != true ]; then
+            echo "Not a verified patch or minor update without new packages; leaving it to auto-merge.yml."
             exit 0
           fi
 
