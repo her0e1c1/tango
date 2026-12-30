@@ -116,9 +116,8 @@ describe("Card replica and Store deltas", () => {
         await batch.commit();
       }
     });
-  async function loaded(ids: string[]) {
-    // Fail before Vitest's five-second limit, which would hide the actual Cards.
-    await vi.waitFor(() => expect(getCards().map(({ id }) => id)).toEqual(ids), { timeout: 4000 });
+  async function loaded(ids: string[], timeout = 10000) {
+    await vi.waitFor(() => expect(getCards().map(({ id }) => id)).toEqual(ids), { timeout });
   }
   async function checkpoint(value: number) {
     await vi.waitFor(async () => expect((await readReplica()).metadata.lastUpdatedAt).toBe(value));
@@ -356,21 +355,21 @@ describe("Card replica and Store deltas", () => {
       changes.mockRestore();
       expect(getCards().map(({ frontText }) => frontText)).toEqual(["old"]);
       await checkpoint(1000);
+      const writes = source === "live" || source === "cached";
       let rejection: unknown;
       // When: Repair the invalid document online, while the device is offline, or while a write that Rules reject is pending.
       if (source === "repair") {
         await seed([card("invalid", 3000)]);
       } else {
         await disableNetwork(connection.db);
-        let rejected: Promise<unknown> | undefined;
-        if (source !== "offline") {
-          rejected = updateDoc(doc(connection.db, "card", "old"), {
-            frontText: "pending",
-            createdAt: -1,
-            updatedAt: serverTimestamp(),
-          }).catch((error: unknown) => error);
-          await localPending();
-        }
+        const rejected = writes
+          ? updateDoc(doc(connection.db, "card", "old"), {
+              frontText: "pending",
+              createdAt: -1,
+              updatedAt: serverTimestamp(),
+            }).catch((error: unknown) => error)
+          : undefined;
+        if (writes) await localPending();
         // Move the server document below the active query boundary. Without a pending write, the SDK looks it up
         // separately after reconnecting and reports the repaired Card as cached until the lookup finishes.
         await seed([card("old", 500), card("invalid", 3000)]);
@@ -379,8 +378,9 @@ describe("Card replica and Store deltas", () => {
       }
       const denied = expect.objectContaining({ code: "permission-denied" });
       // Then: All previously unapplied changes become visible together.
-      expect(rejection).toEqual(source === "live" || source === "cached" ? denied : undefined);
-      await loaded(["invalid", "old"]);
+      expect(rejection).toEqual(writes ? denied : undefined);
+      // Report the actual Cards before the five-second test limit hides them.
+      await loaded(["invalid", "old"], 3000);
       await vi.waitFor(() => expect(getCards().find(({ id }) => id === "old")?.frontText).toBe("edited"));
       await checkpoint(3000);
     }
