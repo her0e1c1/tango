@@ -53,7 +53,8 @@ export const MathContent: React.FC<{ text: string }> = (props) => {
           footnoteLabel: t("richContent.footnotes"),
           footnoteBackLabel: (referenceIndex, rereferenceIndex) =>
             t("richContent.backToReference", {
-              reference: `${referenceIndex + 1}${rereferenceIndex > 1 ? `-${rereferenceIndex}` : ""}`,
+              // A repeated reference needs its own name, such as 1-2.
+              reference: [referenceIndex + 1, ...(rereferenceIndex > 1 ? [rereferenceIndex] : [])].join("-"),
             }),
         }}
         rehypePlugins={[rehypeKatex]}
