@@ -4,6 +4,7 @@ import type { Preferences } from "@/entities/preference";
 
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { getI18n } from "react-i18next";
 import { createMemoryRouter, Link, MemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
@@ -82,6 +83,25 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     mocks.beforeDeckDelete = undefined;
     mocks.remoteDeck = undefined;
     await createDeck("user-id", createLocalDeck({ id: deckId, name: "Deck name", category: "", convertToBr: false }));
+  });
+
+  it.each([
+    ["en", "Deck information", "Apr 3, 2026", "May 4, 2026"],
+    ["ja", "デッキ情報", "2026/04/03", "2026/05/04"],
+  ])("writes the Deck dates so that their months are clear in %s", async (language, title, created, updated) => {
+    // Given: The app language and days whose numbers could be read as months.
+    await getI18n().changeLanguage(language);
+    mocks.remoteDeck = createRemoteDeck({
+      id: deckId,
+      createdAt: new Date(2026, 3, 3, 12).getTime(),
+      updatedAt: new Date(2026, 4, 4, 12).getTime(),
+    });
+    renderPage();
+    // When: The Deck information is opened.
+    await userEvent.click(screen.getByText(title));
+    // Then: Both dates use the same medium format as other screens.
+    expect(screen.getByText(created)).toBeVisible();
+    expect(screen.getByText(updated)).toBeVisible();
   });
 
   it("renders the stored deck editor in the application shell", () => {
