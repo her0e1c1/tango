@@ -21,8 +21,9 @@ Run Storybook locally with:
 mise run storybook
 ```
 
-The `Page` stories render every application route with deterministic authentication, remote collections, configuration,
-and study progress. They do not require a Firebase project or emulator.
+The `Integration/Screens` stories render every application route with deterministic authentication, remote collections,
+configuration, and study progress; `Integration/AppLayout` shows the layout that most routes share. Neither requires a
+Firebase project or emulator.
 
 ## Development
 
@@ -42,7 +43,8 @@ and installs npm packages.
 mise run dev
 ```
 
-You can go to web UI and see data in firestore: http://localhost:4000/
+This starts a Firestore emulator on `localhost:8080` and a Firebase Auth emulator on `localhost:9099`, then runs the Vite
+dev server and opens the app. The Firebase Emulator UI is not part of this setup.
 
 ## Test
 
@@ -51,7 +53,7 @@ The test task runs the application unit tests and sample Python tests:
 ```bash
 mise run test
 # You can also pass a specified file
-mise run test-unit -- ./src/entities/card/model/card.spec.ts
+mise run test-unit -- ./src/entities/card/model/rules.spec.ts
 ```
 
 Run a specific suite with the commands below. The integration task starts the Firestore emulator automatically:
@@ -152,9 +154,9 @@ mise run coverage
 ```
 
 Coverage includes `src/**/*.{ts,tsx}`, including files that no test imports. Specs, stories, and declaration files
-are excluded. The committed global thresholds are 86% statements, 78% branches,
-85% functions, and 92% lines. When the full-suite result improves, raise the relevant integer threshold manually
-in `vitest.config.ts`. Do not auto-update thresholds.
+are excluded. The committed global thresholds are in `coverage.thresholds` in [`vitest.config.ts`](./vitest.config.ts).
+When the full-suite result improves, raise the relevant integer threshold there manually. Do not auto-update
+thresholds.
 
 The terminal summary, HTML report, LCOV data, and JSON summary are written to `coverage/`. Open
 `coverage/index.html` for details after a failure. These percentages cover Vitest only: sample Python tests use
@@ -200,8 +202,13 @@ connect to a real Firebase project or external identity provider.
 mise run e2e
 ```
 
-`npm run e2e:ui` only opens Playwright's UI and does not start the required app and emulators. Use the
-compose-backed `mise run e2e` task for the acceptance suite. Failed local runs retain screenshots under
+Use `mise run e2e` for the acceptance suite. To pick tests in Playwright's UI, run `mise run e2e:ui`: it starts the same
+environment, serves the UI at `http://127.0.0.1:8077` (`E2E_UI_PORT` changes the port), and removes the environment when
+you stop it with Ctrl-C. Re-running tests and the cleanup in that UI are not fully verified yet
+([#1973](https://github.com/her0e1c1/tango/issues/1973)). `npm run e2e:ui` only opens the UI and does not start the
+required app and emulators.
+
+Failed local runs retain screenshots under
 `test-results/`. PR CI writes an HTML report and captures a trace on the first retry. Trusted `main` CI records
 traces for every attempt, including tests passing the first time, and retains the complete `playwright-report`
 Actions artifact (HTML, attachments, and traces) using the repository's default retention period,
@@ -240,12 +247,12 @@ same acceptance suite with its configured worker and retry limits.
 
 ### Card FSRS
 
-`Card.fsrs` is the sole scheduling state. New and copied Cards start at `null`; content edits and update imports
-preserve it. Ratings partially update only `fsrs` and `updatedAt`. Card, Answer, and Session progress are saved
+`Card.fsrs` is the sole scheduling state. New, copied, and imported Cards start at `null`; content edits preserve
+it. Ratings partially update only `fsrs` and `updatedAt`. Card, Answer, and Session progress are saved
 independently; successful writes remain even if another write fails. Session creation and restart use a batch.
 `createdAt` remains Card creation time; `updatedAt` is the last document update, including ratings.
-The last rating time remains `fsrs.lastReviewedAt`. Content comparison in imports uses editable fields, and
-Card ordering uses creation time or FSRS deadlines, so a rating is not treated as a content edit.
+The last rating time remains `fsrs.lastReviewedAt`. Card ordering uses creation time or FSRS deadlines, so a rating
+is not treated as a content edit.
 
 **Only the owner UID can read a Deck, a Card, and its FSRS, including review timestamps and difficulty.**
 UI visibility is not access control. FSRS writes require the Card and Deck owner with a non-anonymous account.
