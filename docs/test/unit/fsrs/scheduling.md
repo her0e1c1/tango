@@ -46,12 +46,14 @@ Then:
 
 Given:
 
-- A card is learning, reviewing or relearning.
+- A card is learning, reviewing or relearning. The last learning step follows a first Good.
 
 | Before | Grade | After | Additional lapses |
 | --- | --- | --- | --- |
 | learning | again | learning | 0 |
 | learning | easy | review | 0 |
+| learning, last step | hard | learning | 0 |
+| learning, last step | good | review | 0 |
 | review | again | relearning | 1 |
 | review | hard / good / easy | review | 0 |
 | relearning | again | relearning | 0 |
@@ -84,6 +86,8 @@ Given:
 | again → hard | easy | Previous due + 1 day |
 | again → hard → easy | again | Previous due + 1 day |
 | again → hard → easy → again | good | Previous due + 1 day |
+| good | good | Previous due + 1 day |
+| good | hard | Previous due + 1 day |
 
 When:
 
