@@ -495,6 +495,23 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     expect(await screen.findByRole("heading", { level: 1, name: "Import destination" })).toBeVisible();
   });
 
+  it("PLAYWRIGHT-DECK-LIST-53 ignores route shortcuts while the deletion dialog is open", async () => {
+    // Given: The deletion of one deck waits for confirmation.
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Open actions for Fresh deck" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    // When: Press both route shortcuts.
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.keyDown(window, { key: "i" });
+    // Then: The dialog stays open on the deck list.
+    expect(screen.getByRole("alertdialog", { name: "Delete deck?" })).toBeVisible();
+    // When: Cancel the deletion and press the Settings shortcut again.
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.keyDown(window, { key: "s" });
+    // Then: Settings opens.
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings destination" })).toBeVisible();
+  });
+
   it("renders an empty list after all Decks are removed", async () => {
     // Given: Use this case's inputs and any shared test setup.
     mocks.preferences.loadSample = false;

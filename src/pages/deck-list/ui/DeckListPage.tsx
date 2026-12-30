@@ -41,9 +41,9 @@ const DeckListSection: React.FC<{ isDeleting: (id: string) => boolean; onDelete:
 };
 
 export const DeckListPage: React.FC = () => {
-  useDeckListPageModel();
   // The dialog and the list share one deletion, so it is owned above both.
   const deletion = useDeckListDeletionModel();
+  useDeckListPageModel(deletion.target != null);
 
   return (
     <AppLayout showHeader>
