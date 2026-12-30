@@ -699,10 +699,10 @@ for (const [mode, saveId, failureId, requiredId, languageId] of [
             })
             .click();
         });
-        await test.step("Then: the name error is accessible and saving has not started", async () => {
+        await test.step("Then: the name error is announced on the field and saving has not started", async () => {
           const message = japanese ? "デッキ名は必須です。" : "Deck name is required.";
           const name = page.getByRole("textbox", { name: japanese ? "デッキ名" : "Deck name", exact: true });
-          await expect(page.getByText(message, { exact: true })).toBeVisible();
+          await expect(page.getByRole("alert")).toHaveText(message);
           await expect(name).toHaveAttribute("aria-invalid", "true");
           await expect(name).toHaveAccessibleDescription(message);
           await expect(name).toHaveValue(value);
@@ -1311,8 +1311,8 @@ for (const [language, upload, label, add, message] of [
     await test.step("When: the cards are added", async () => {
       await page.getByRole("button", { name: add, exact: true }).click();
     });
-    await test.step("Then: the Deck form message explains the field and nothing is saved", async () => {
-      await expect(page.getByText(message, { exact: true })).toBeVisible();
+    await test.step("Then: the announced Deck form message explains the field and nothing is saved", async () => {
+      await expect(page.getByRole("alert")).toHaveText(message);
       await expect(name).toHaveAttribute("aria-invalid", "true");
       await expect(name).toHaveAccessibleDescription(message);
       await expect(name).toBeFocused();
