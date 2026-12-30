@@ -44,6 +44,19 @@ const validFsrs = {
   scheduledDays: 1,
 };
 
+// Fields the application writers always save, so that writes fail only for the condition a case varies.
+const deckFields = { name: "Deck", category: "", convertToBr: false, createdAt: 0, deletedAt: null };
+const cardFields = {
+  frontText: "Front",
+  backText: "Back",
+  tags: [],
+  uniqueKey: "",
+  fsrs: null,
+  createdAt: 0,
+  deletedAt: null,
+};
+const savedFields: Record<string, object> = { deck: deckFields, card: cardFields };
+
 const setDoc = (reference: DocumentReference, data: DocumentData) =>
   saveDocument(reference, { ...data, updatedAt: serverTimestamp() });
 const updateDoc = (reference: DocumentReference, data: DocumentData) =>
@@ -52,10 +65,11 @@ const updateDoc = (reference: DocumentReference, data: DocumentData) =>
 describe("Firestore ownership and guest write restrictions", () => {
   let testEnv: RulesTestEnvironment;
 
+  // Seeds a saved document; Decks and Cards start from complete fields that `data` overrides.
   const createData = async (path: string, id: string, data: object) => {
     await testEnv.withSecurityRulesDisabled(async (context) => {
       const db = context.firestore();
-      await setDoc(doc(db, path, id), data);
+      await setDoc(doc(db, path, id), { ...savedFields[path], ...data });
     });
   };
 
@@ -302,8 +316,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     beforeEach(async () => {
       // Given: Seed the owner's private Deck, two active Cards, and an unfinished ordered session.
       await createData("deck", "deck", { uid: "owner", isPublic: false });
-      for (const id of ["first", "last"])
-        await createData("card", id, { uid: "owner", deckId: "deck", fsrs: null, createdAt: 0, deletedAt: null });
+      for (const id of ["first", "last"]) await createData("card", id, { uid: "owner", deckId: "deck" });
       await createData("studySession", "session", {
         uid: "owner",
         deckId: "deck",
@@ -445,7 +458,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules authorize this Deck create request.
-        await assertSucceeds(setDoc(doc(db, "deck", id), { uid: "uid" }));
+        await assertSucceeds(setDoc(doc(db, "deck", id), { ...deckFields, uid: "uid" }));
       });
 
       // @case FIRESTORE-RULES-DECK-04 rules-deck 4 write normal
@@ -475,7 +488,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       it("[FIRESTORE-RULES-DECK-25] allows tombstoning and edits that preserve deletion", async () => {
         // Given: The non-anonymous owner has an active Deck.
         const reference = doc(db, "deck", uuid());
-        await createData("deck", reference.id, { uid: "uid", deletedAt: null });
+        await createData("deck", reference.id, { uid: "uid" });
         // When: Set the Deck deletion time to 1000.
         // Then: Rules accept the owner tombstone.
         await assertSucceeds(updateDoc(reference, { deletedAt: 1000 }));
@@ -512,10 +525,10 @@ describe("Firestore ownership and guest write restrictions", () => {
         // Given: The requester is the non-anonymous owner uid.
         // When: Create an owned Deck that includes isPublic: true.
         // Then: Rules reject the create.
-        await assertFails(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: true }));
+        await assertFails(setDoc(doc(db, "deck", uuid()), { ...deckFields, uid: "uid", isPublic: true }));
         // When: Create an owned Deck that includes isPublic: false, as the app queues it before sign-in.
         // Then: Rules allow the create so that the queued Deck is not lost.
-        await assertSucceeds(setDoc(doc(db, "deck", uuid()), { uid: "uid", isPublic: false }));
+        await assertSucceeds(setDoc(doc(db, "deck", uuid()), { ...deckFields, uid: "uid", isPublic: false }));
       });
 
       // @case FIRESTORE-RULES-DECK-29 rules-deck 29 write both
@@ -532,13 +545,60 @@ describe("Firestore ownership and guest write restrictions", () => {
         async (stored, update, allowed) => {
           // Given: The owner has an active Deck stored without isPublic, with isPublic: false, or with isPublic: true.
           const reference = doc(db, "deck", uuid());
-          await createData("deck", reference.id, { uid: "uid", deletedAt: null, ...stored });
+          await createData("deck", reference.id, { uid: "uid", ...stored });
           // When: Add isPublic, change its value, rename the Deck, or delete isPublic.
           const write = updateDoc(reference, update);
           // Then: Rules reject adding or changing isPublic and allow the rename and the deletion.
           await (allowed ? assertSucceeds(write) : assertFails(write));
         }
       );
+
+      // @case FIRESTORE-RULES-DECK-30 rules-deck 30 write both
+      // @title Validate Deck keys, field types, and the embedded id
+      it("[FIRESTORE-RULES-DECK-30] accepts app-shaped Decks and rejects unknown keys, wrong types, and foreign ids", async () => {
+        // Given: The non-anonymous owner uid prepares a Deck as the app writes it, with its document id and both filters.
+        const filter = { selectedTags: ["a"], tagAndFilter: true };
+        const deck = { ...deckFields, uid: "uid", studyFilter: filter, cardFilter: filter };
+        const { name: _, ...unnamed } = deck;
+        const reference = doc(db, "deck", uuid());
+        // When: Create the Deck with an embedded id equal to its document id.
+        // Then: Rules accept the create.
+        await assertSucceeds(setDoc(reference, { ...deck, id: reference.id }));
+        // When: Create Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
+        // Then: Rules reject every create.
+        for (const invalid of [
+          { ...deck, url: "https://example.com" },
+          { ...deck, name: 1 },
+          { ...deck, category: null },
+          { ...deck, convertToBr: "false" },
+          { ...deck, createdAt: "0" },
+          { ...deck, deletedAt: "0" },
+          unnamed,
+          { ...deck, id: "other" },
+          { ...deck, studyFilter: { ...filter, extra: true } },
+          { ...deck, cardFilter: { ...filter, selectedTags: "a" } },
+        ])
+          await assertFails(setDoc(doc(db, "deck", uuid()), invalid));
+        // When: Create the same Deck again with a later createdAt, as an import or sample Deck retry does.
+        // Then: Rules accept the retry, which replaces the saved Deck.
+        await assertSucceeds(setDoc(reference, { ...deck, id: reference.id, createdAt: 2000 }));
+        // When: Add an unknown key, change a type or the embedded id, or save a malformed filter.
+        // Then: Rules reject every update.
+        for (const update of [
+          { url: "https://example.com" },
+          { name: 1 },
+          { id: "other" },
+          { studyFilter: { selectedTags: ["a"] } },
+        ])
+          await assertFails(updateDoc(reference, update));
+        // Given: The owner also has a saved Deck that still carries a retired url field.
+        const legacy = doc(db, "deck", uuid());
+        await createData("deck", legacy.id, { uid: "uid", url: "https://example.com" });
+        // When: Rename the legacy Deck, then tombstone it.
+        // Then: Rules accept both writes because they leave the retired field unchanged.
+        await assertSucceeds(updateDoc(legacy, { name: "Renamed" }));
+        await assertSucceeds(updateDoc(legacy, { deletedAt: 1000 }));
+      });
 
       // @case FIRESTORE-RULES-DECK-20 rules-deck 20 write error
       // @title Deny owner UID changes, null, removal, and omission
@@ -558,7 +618,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(updateDoc(reference, { uid: deleteField() }));
         // When: Replace the document without uid.
         // Then: Rules reject replacement that omits ownership.
-        await assertFails(setDoc(reference, { name: "replacement" }));
+        await assertFails(setDoc(reference, { ...deckFields, name: "replacement" }));
       });
 
       // @case FIRESTORE-RULES-DECK-22 rules-deck 22 read normal
@@ -599,9 +659,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await createData("deck", deckId, { uid: "uid" });
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules authorize this Card create request.
-        await assertSucceeds(
-          setDoc(doc(db, "card", id), { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null })
-        );
+        await assertSucceeds(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid", deckId }));
       });
 
       // @case FIRESTORE-RULES-CARD-04 rules-card 4 write normal
@@ -610,7 +668,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         // Given: The requester is the non-anonymous owner. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
         const [deckId, id] = [uuid(), uuid()];
         await createData("deck", deckId, { uid: "uid" });
-        await createData("card", id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
+        await createData("card", id, { uid: "uid", deckId });
         // When: Update the Card document with frontText set to Updated.
         // Then: Rules authorize this Card update request.
         await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
@@ -634,7 +692,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const deckId = uuid();
         const reference = doc(db, "card", uuid());
         await createData("deck", deckId, { uid: "uid" });
-        await createData("card", reference.id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
+        await createData("card", reference.id, { uid: "uid", deckId });
         // When: Set the Card deletion time to 1000.
         // Then: Rules accept the owner tombstone.
         await assertSucceeds(updateDoc(reference, { deletedAt: 1000 }));
@@ -666,6 +724,36 @@ describe("Firestore ownership and guest write restrictions", () => {
           expect((await getDoc(reference)).data()).toEqual(before);
         }
       );
+
+      // @case FIRESTORE-RULES-CARD-28 rules-card 28 write both
+      // @title Validate Card field types and the embedded id
+      it("[FIRESTORE-RULES-CARD-28] accepts app-shaped Cards and rejects wrong types and foreign ids", async () => {
+        // Given: The non-anonymous owner uid has a Deck and prepares a Card as the app writes it, with its document id.
+        const deckId = uuid();
+        await createData("deck", deckId, { uid: "uid" });
+        const card = { ...cardFields, uid: "uid", deckId, tags: ["a"] };
+        const { backText: _, ...withoutBack } = card;
+        const reference = doc(db, "card", uuid());
+        // When: Create the Card with an embedded id equal to its document id.
+        // Then: Rules accept the create.
+        await assertSucceeds(setDoc(reference, { ...card, id: reference.id }));
+        // When: Create Cards with a wrong-typed field, a missing backText, or another id.
+        // Then: Rules reject every create.
+        for (const invalid of [
+          { ...card, frontText: 1 },
+          withoutBack,
+          { ...card, tags: "a" },
+          { ...card, uniqueKey: null },
+          { ...card, createdAt: "0" },
+          { ...card, deletedAt: "0" },
+          { ...card, id: "other" },
+        ])
+          await assertFails(setDoc(doc(db, "card", uuid()), invalid));
+        // When: Change frontText or tags to a wrong type, or change the embedded id.
+        // Then: Rules reject every update.
+        for (const update of [{ frontText: 1 }, { tags: "a" }, { id: "other" }])
+          await assertFails(updateDoc(reference, update));
+      });
     });
   });
 
@@ -712,7 +800,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules reject this Deck create request.
-        await assertFails(setDoc(doc(db, "deck", id), { uid: "uid" }));
+        await assertFails(setDoc(doc(db, "deck", id), { ...deckFields, uid: "uid" }));
       });
 
       // @case FIRESTORE-RULES-DECK-09 rules-deck 9 write error
@@ -758,7 +846,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(updateDoc(reference, { uid: "invalid" }));
         // When: Replace the foreign Deck with a document claiming requester ownership.
         // Then: Rules reject the ownership takeover through replacement.
-        await assertFails(setDoc(reference, { uid: "invalid", name: "replacement" }));
+        await assertFails(setDoc(reference, { ...deckFields, uid: "invalid", name: "replacement" }));
       }
     );
 
@@ -793,7 +881,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const id = uuid();
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
-        await assertFails(setDoc(doc(db, "card", id), { uid: "uid" }));
+        await assertFails(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid" }));
       });
 
       // @case FIRESTORE-RULES-CARD-09 rules-card 9 write error
@@ -838,7 +926,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       await createData("deck", deckId, { uid: "uid" });
       // When: Create the Deck document through the Rules-enabled SDK.
       // Then: Rules reject this Deck create request.
-      await assertFails(setDoc(doc(db, "deck", uuid()), { uid: "uid", deckId }));
+      await assertFails(setDoc(doc(db, "deck", uuid()), { ...deckFields, uid: "uid" }));
     });
 
     // @case FIRESTORE-RULES-CARD-11 rules-card 11 write error
@@ -849,7 +937,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       await createData("deck", deckId, { uid: "uid" });
       // When: Create the Card document through the Rules-enabled SDK.
       // Then: Rules reject this Card create request.
-      await assertFails(setDoc(doc(db, "card", uuid()), { uid: "uid", deckId }));
+      await assertFails(setDoc(doc(db, "card", uuid()), { ...cardFields, uid: "uid", deckId }));
     });
 
     // @case FIRESTORE-RULES-DECK-12 rules-deck 12 write error
@@ -991,7 +1079,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const id = uuid();
         // When: Create the Deck document through the Rules-enabled SDK.
         // Then: Rules reject this Deck create request.
-        await assertFails(setDoc(doc(db, "deck", id), { uid: "uid" }));
+        await assertFails(setDoc(doc(db, "deck", id), { ...deckFields, uid: "uid" }));
       });
 
       // @case FIRESTORE-RULES-DECK-18 rules-deck 18 write error
@@ -1054,7 +1142,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         const id = uuid();
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
-        await assertFails(setDoc(doc(db, "card", id), { uid: "uid" }));
+        await assertFails(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid" }));
       });
 
       // @case FIRESTORE-RULES-CARD-18 rules-card 18 write error
@@ -1107,7 +1195,7 @@ describe("Firestore ownership and guest write restrictions", () => {
   );
 
   describe("Card FSRS", () => {
-    const card = { uid: "owner", deckId: "deck", fsrs: null, createdAt: 1000, updatedAt: 1000, deletedAt: null };
+    const card = { ...cardFields, uid: "owner", deckId: "deck", createdAt: 1000 };
     const ownerDb = () =>
       testEnv
         .authenticatedContext("owner", { firebase: { sign_in_provider: "google.com", identities: {} } })

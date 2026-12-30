@@ -142,7 +142,14 @@ describe("StudyAnswer persistence and access [STUDY-ACTIONS-01] [STUDY-ACTIONS-0
     cardStore.setState({ cardsById: Object.fromEntries(cardIds.map((id) => [id, createCard({ id, deckId, uid })])) });
     deckStore.setState({ remoteDecks: [createDeck({ id: deckId, uid })] });
     replaceAuthSession({ status: "authenticated", uid, isAnonymous: false, displayName: null });
-    await setDoc(doc(connection.db, "deck", deckId), { uid });
+    await setDoc(doc(connection.db, "deck", deckId), {
+      uid,
+      name: "Deck",
+      category: "",
+      convertToBr: false,
+      createdAt: 0,
+      deletedAt: null,
+    });
     await Promise.all(
       cardIds.map((id) =>
         setDoc(doc(connection.db, "card", id), {

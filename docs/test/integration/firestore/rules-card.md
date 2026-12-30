@@ -35,6 +35,7 @@ Check card ownership, valid study states, immutable fields and deletion restrict
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Card deletion](#firestore-rules-card-25) |
 | FIRESTORE-RULES-CARD-26 | write | 異常系 | [Deny clearing or omitting an existing Card tombstone](#firestore-rules-card-26) |
 | FIRESTORE-RULES-CARD-27 | write | 異常系 | [Requires server update times for card writes](#firestore-rules-card-27) |
+| FIRESTORE-RULES-CARD-28 | write | 正常系 / 異常系 | [Validate Card field types and the embedded id](#firestore-rules-card-28) |
 
 <a id="firestore-rules-card-01"></a>
 
@@ -765,3 +766,40 @@ When:
 Then:
 
 - The authorized write has a saved Timestamp.
+
+<a id="firestore-rules-card-28"></a>
+
+### FIRESTORE-RULES-CARD-28 Validate Card field types and the embedded id
+
+カテゴリ: `write`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The non-anonymous owner uid has a Deck and prepares a Card as the app writes it, with its document id.
+
+When:
+
+- Create the Card with an embedded id equal to its document id.
+
+Then:
+
+- Rules accept the create.
+
+When:
+
+- Create Cards with a wrong-typed field, a missing backText, or another id.
+
+Then:
+
+- Rules reject every create.
+
+When:
+
+- Change frontText or tags to a wrong type, or change the embedded id.
+
+Then:
+
+- Rules reject every update.
