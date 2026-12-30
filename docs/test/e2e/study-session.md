@@ -123,6 +123,7 @@ When:
 Then:
 
 - A new session starts from the first card
+- The previous session is abandoned and only the new one is in progress
 
 <a id="study-session-03"></a>
 

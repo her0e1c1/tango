@@ -487,6 +487,17 @@ test("STUDY-SESSION-04 restarts an in-progress Deck from a new session", async (
       })
       .toBe(true);
   });
+  await test.step("Then: The previous session is abandoned and only the new one is in progress", async () => {
+    const { fields } = await requireDocument("studySession", previous.sessionId);
+    expect(fields.endReason?.stringValue).toBe("abandoned");
+    const inProgress = (await listDocuments("studySession")).filter(
+      ({ fields: session }) =>
+        session.uid?.stringValue === fixture.user().uid &&
+        session.deckId?.stringValue === deck.id &&
+        session.endReason?.nullValue === null
+    );
+    expect(inProgress).toHaveLength(1);
+  });
 });
 
 // @case STUDY-SESSION-05 study-session 7 write normal study-session-last
