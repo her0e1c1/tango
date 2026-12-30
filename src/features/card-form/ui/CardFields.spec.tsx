@@ -143,6 +143,20 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
 });
 
 describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06 PLAYWRIGHT-CARD-EDIT-08 PLAYWRIGHT-CARD-EDIT-07 PLAYWRIGHT-CARD-FORM-25 CardFields tag input", () => {
+  it("asks keyboards to keep a tag name exactly as typed", async () => {
+    // Given: A Card form with an open tag editor.
+    const user = userEvent.setup();
+    render(<FormHarness onSubmit={vi.fn()} values={{ ...initialValues, tags: [] }} />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    // When: A tag row is added.
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    // Then: Its input opts out of capitalization, correction and spelling marks.
+    const input = screen.getByRole("textbox", { name: "Tag name 1" });
+    expect(input).toHaveAttribute("autocapitalize", "none");
+    expect(input).toHaveAttribute("autocorrect", "off");
+    expect(input).toHaveAttribute("spellcheck", "false");
+  });
+
   it("removes a padded draft tag by clicking its candidate before leaving the input", async () => {
     // Given: Prepare `user`, `onSubmit`, `saved` and any shared test state below.
     const user = userEvent.setup();
