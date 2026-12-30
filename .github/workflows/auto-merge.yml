@@ -135,13 +135,11 @@ jobs:
           if [ "${#reasons[@]}" -gt 0 ]; then
             : # A human must merge it; the reviewer still tells risk:high from risk:critical.
           elif [ "$AUTHOR" = 'dependabot[bot]' ]; then
-            # Keep this check the same as in dependabot-auto-merge.yml, which merges what passes it.
-            small="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --jq '
-              length == 1 and .[0].sha == env.TESTED_SHA and .[0].author.login == "dependabot[bot]" and
-              .[0].commit.verification.verified and (.[0].commit.message | split("\n") |
-                [map(select(startswith("- dependency-name:"))),
-                  map(select(test("^  update-type: version-update:semver-(patch|minor)$")))] |
-                map(length) | .[0] > 0 and .[0] == .[1])')"
+            small="$({
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits"
+              git show "$base:package-lock.json"
+              git show "$TESTED_SHA:package-lock.json"
+            } | jq -s -f .github/scripts/dependabot-small-update.jq)"
             if [ "$small" = true ]; then
               echo "skipped=dependabot-auto-merge.yml handles it" >> "$GITHUB_OUTPUT"
               exit 0
