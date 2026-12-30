@@ -1,6 +1,6 @@
 {
   "name": "tango-web",
-  "version": "2.3.31",
+  "version": "2.3.32",
   "type": "module",
   "private": true,
   "packageManager": "npm@12.0.1",
