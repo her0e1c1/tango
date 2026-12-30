@@ -135,6 +135,7 @@ When:
 Then:
 
 - language is applied
+- the card details explanation names FSRS difficulty and the last review
 
 When:
 
