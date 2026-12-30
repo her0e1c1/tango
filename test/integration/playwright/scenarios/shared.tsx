@@ -162,8 +162,9 @@ function ToastExample({ tone, dark }: { tone: ToastTone; dark: boolean }) {
   }, [dark, tone]);
   return <p>Page behind the notification</p>;
 }
+const getLanguage = (params: URLSearchParams) => (params.get("locale") === "ja" ? "ja" : "en");
 function contents(params: URLSearchParams): ReactNode {
-  prepareApp({ preferences: { language: params.get("locale") === "ja" ? "ja" : "en" } });
+  prepareApp({ preferences: { language: getLanguage(params) } });
   const variant = params.get("variant");
   switch (variant) {
     case "menu":
