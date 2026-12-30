@@ -19,7 +19,7 @@ export const CardOverlay: React.FC<CardOverlayProps> = ({ fsrs }) => {
             ? t("cardList.card.notStudied")
             : t("studySession.cardDetails.fsrs", {
                 difficulty: getNumberFormat(locale, { maximumFractionDigits: 2 }).format(fsrs.difficulty),
-                date: getDateTimeFormat(locale).format(new Date(fsrs.lastReviewedAt)),
+                date: getDateTimeFormat(locale, { dateStyle: "medium" }).format(fsrs.lastReviewedAt),
               })}
         </Description>
       </div>
