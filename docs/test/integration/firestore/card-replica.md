@@ -157,7 +157,7 @@ Then:
 
 When:
 
-- Repair the invalid document or reject the pending write and deliver repaired server data.
+- Repair the invalid document online, while the device is offline, or while a write that Rules reject is pending.
 
 Then:
 
