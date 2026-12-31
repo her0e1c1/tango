@@ -1146,7 +1146,7 @@ When:
 
 Then:
 
-- The action saves once and shows the next card front
+- The assigned Good rating is saved once and the next card front is shown
 
 Given:
 
@@ -1159,7 +1159,7 @@ When:
 
 Then:
 
-- The action saves once and shows the next card front
+- The assigned Again rating is saved once and the next card front is shown
 
 <a id="playwright-study-session-24"></a>
 
