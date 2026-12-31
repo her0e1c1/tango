@@ -30,6 +30,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     permissions:
+      actions: read
       contents: read
       id-token: write
     environment: production
@@ -72,4 +73,21 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
 
-      - run: npx firebase deploy --project tango-ts --only hosting,firestore:rules,firestore:indexes
+      # Tests finish out of order, so a newer commit may already be live.
+      # The concurrency group above keeps the live commit from changing during this job.
+      - name: Check whether a newer commit is already deployed
+        id: newer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newer="$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq '.commits[].sha')"
+          deployed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=100" \
+            --jq '.workflow_runs[].head_sha')"
+          # A run that skipped its deployment also succeeds. That is safe, because an even newer commit was live then.
+          if sha="$(grep -m1 -xF "$newer" <<< "$deployed")"; then
+            echo "Not deployed: the newer commit $sha is already live." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: ${{ !steps.newer.outputs.sha }}
+        run: npx firebase deploy --project tango-ts --only hosting,firestore:rules,firestore:indexes
