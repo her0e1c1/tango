@@ -179,6 +179,9 @@
     "answerAria": "カードの回答"
   },
   "deckList": {
+    "toast": {
+      "noCardsToDownload": "カードがないため、ダウンロードできません。"
+    },
     "groups": {
       "studying": "学習中",
       "reviewNow": "今学習できるデッキ",

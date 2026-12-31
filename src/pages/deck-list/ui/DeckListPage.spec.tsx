@@ -452,6 +452,20 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     );
   });
 
+  it("explains why a Deck without Cards is not downloaded", async () => {
+    // Given: One Deck has no Cards.
+    await createDeck("user-id", createLocalDeck({ id: "empty-deck", name: "Empty deck" }));
+    renderPage();
+
+    // When: Choose Download for that Deck.
+    await userEvent.click(screen.getByRole("button", { name: "Open actions for Empty deck" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Download" }));
+
+    // Then: The reason appears and no file is saved.
+    expect(screen.getByRole("alert")).toHaveTextContent("This deck has no cards to download.");
+    expect(mocks.downloadTextFile).not.toHaveBeenCalled();
+  });
+
   it("closes a failed deletion and retries after reopening the same Deck", async () => {
     // Given: Use this case's inputs and any shared test setup.
     mocks.deleteDeck.mockRejectedValueOnce(new Error("delete failed"));
