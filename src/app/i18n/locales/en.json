@@ -179,6 +179,9 @@
     "answerAria": "Card answer"
   },
   "deckList": {
+    "toast": {
+      "noCardsToDownload": "This deck has no cards to download."
+    },
     "groups": {
       "studying": "Studying",
       "reviewNow": "Ready to study",

@@ -1833,6 +1833,30 @@ test("PLAYWRIGHT-DECK-LIST-44 Export preserves every selected card field in one 
   });
 });
 
+for (const [language, trigger, download, message] of [
+  ["en", `Open actions for ${otherName}`, "Download", "This deck has no cards to download."],
+  ["ja", `${otherName}の操作を開く`, "ダウンロード", "カードがないため、ダウンロードできません。"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-LIST-54 deck-list 56 interaction error
+  // @title Explain why an empty deck cannot be downloaded
+  test(`PLAYWRIGHT-DECK-LIST-54 Download on an empty deck saves no file and says why: ${language}`, async ({
+    page,
+  }) => {
+    await test.step("Given: a deck without cards", async () => {
+      await launch(page, "empty-deck", { language });
+    });
+    const before = await inspect(page);
+    await test.step("When: Download is selected", async () => {
+      await page.getByRole("button", { name: trigger, exact: true }).click();
+      await page.getByRole("menuitem", { name: download, exact: true }).click();
+    });
+    await test.step("Then: a notification gives the reason and no file or data is written", async () => {
+      await expect(page.getByRole("alert").filter({ hasText: message })).toBeVisible();
+      expect(await inspect(page)).toEqual(before);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-DECK-IMPORT-01 deck-import 13 interaction normal
 // @title Preview a file with the keyboard before saving
 test("PLAYWRIGHT-DECK-IMPORT-01 Upload focus outline and preview use normal keyboard order", async ({ page }) => {

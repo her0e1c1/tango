@@ -63,6 +63,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-51 | interaction | 正常系 | [Create a card in an empty deck](#playwright-deck-list-51) |
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
+| PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1615,3 +1616,25 @@ When:
 Then:
 
 - Settings opens
+
+<a id="playwright-deck-list-54"></a>
+
+### PLAYWRIGHT-DECK-LIST-54 Explain why an empty deck cannot be downloaded
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- Download on an empty deck saves no file and says why: en
+- Download on an empty deck saves no file and says why: ja
+- a deck without cards
+
+When:
+
+- Download is selected
+
+Then:
+
+- a notification gives the reason and no file or data is written
