@@ -22,6 +22,8 @@ const readAnswers = async (page: Page, sessionId: string) =>
     .filter((event) => event.name === "writeStudyAnswer")
     .map((event) => event.args[0] as StudyAnswerInput)
     .filter((answer) => answer.sessionId === sessionId);
+const ratings = async (page: Page, sessionId: string) =>
+  (await readAnswers(page, sessionId)).map(({ cardId, rating }) => ({ cardId, rating }));
 
 async function goto(page: Page, path: string) {
   await page.goto(path);
@@ -692,8 +694,7 @@ test.describe("study-controls conditions", () => {
       const deck = fixture.deck();
       const sessionId = fixture.session().sessionId;
       const front = page.locator("#frontText");
-      const rated = async () =>
-        (await readAnswers(page, sessionId)).map((answer) => ({ cardId: answer.cardId, rating: answer.rating }));
+      const rated = () => ratings(page, sessionId);
 
       await test.step("Given: A one-line front in Study at 844x390 with the default controls", async () => {
         await page.setViewportSize({ width: 844, height: 390 });
@@ -1696,10 +1697,11 @@ test.describe("study-back-text conditions", () => {
     await test.step("When: Activate the left answer overlay", async () => {
       await page.getByRole("button", { name: "Swipe left", exact: true }).click();
     });
-    await test.step("Then: The action saves once and shows the next card front", async () => {
+    await test.step("Then: The assigned Good rating is saved once and the next card front is shown", async () => {
       await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
       await expect(page.getByText(nextCard.backText, { exact: true })).toBeHidden();
       await expect.poll(() => readProgress(page, currentCard.id)).toEqual({ reps: 1 });
+      await expect.poll(() => ratings(page, session.sessionId)).toEqual([{ cardId: currentCard.id, rating: "good" }]);
       await expect
         .poll(async () => (await readSession(page, fixture.user().uid, deck.id))?.currentIndex)
         .toBe(session.currentIndex + 1);
@@ -1726,10 +1728,11 @@ test.describe("study-back-text conditions", () => {
     await test.step("When: Activate the right answer overlay", async () => {
       await page.getByRole("button", { name: "Swipe right", exact: true }).click();
     });
-    await test.step("Then: The action saves once and shows the next card front", async () => {
+    await test.step("Then: The assigned Again rating is saved once and the next card front is shown", async () => {
       await expect(page.getByText(nextCard.frontText, { exact: true })).toBeVisible();
       await expect(page.getByText(nextCard.backText, { exact: true })).toBeHidden();
       await expect.poll(() => readProgress(page, currentCard.id)).toEqual({ reps: 1 });
+      await expect.poll(() => ratings(page, session.sessionId)).toEqual([{ cardId: currentCard.id, rating: "again" }]);
       await expect
         .poll(async () => (await readSession(page, fixture.user().uid, deck.id))?.currentIndex)
         .toBe(session.currentIndex + 1);
