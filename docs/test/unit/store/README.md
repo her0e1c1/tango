@@ -41,3 +41,4 @@
 | UNIT-STORE-STUDY-13 | Study Session | 正常系 | [Applies touch only after its subscription result](./study-session.md#unit-store-study-13) |
 | UNIT-STORE-STUDY-14 | Study Session | 正常系 | [Applies complete only after its subscription result](./study-session.md#unit-store-study-14) |
 | UNIT-STORE-STUDY-15 | Study Session | 正常系 | [Applies abandon only after its subscription result](./study-session.md#unit-store-study-15) |
+| UNIT-STORE-STUDY-16 | Study Session | 異常系 | [Reopens a stopped subscription on retry and replaces its error with the next result](./study-session.md#unit-store-study-16) |

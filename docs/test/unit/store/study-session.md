@@ -23,6 +23,7 @@ Check resume positions, ownership and loading across changes, errors and subscri
 | UNIT-STORE-STUDY-13 | state-change | 正常系 | [Applies touch only after its subscription result](#unit-store-study-13) |
 | UNIT-STORE-STUDY-14 | state-change | 正常系 | [Applies complete only after its subscription result](#unit-store-study-14) |
 | UNIT-STORE-STUDY-15 | state-change | 正常系 | [Applies abandon only after its subscription result](#unit-store-study-15) |
+| UNIT-STORE-STUDY-16 | state-change | 異常系 | [Reopens a stopped subscription on retry and replaces its error with the next result](#unit-store-study-16) |
 
 <a id="unit-store-study-01"></a>
 
@@ -422,3 +423,39 @@ When:
 Then:
 
 - A reflects that result while B retains its identity, order, position, and recency.
+
+<a id="unit-store-study-16"></a>
+
+### UNIT-STORE-STUDY-16 Reopens a stopped subscription on retry and replaces its error with the next result
+
+カテゴリ: `state-change`
+
+区分: 異常系
+
+Given:
+
+- The subscription received A, then reported an error that stopped its listener.
+
+When:
+
+- Retry the failed subscription.
+
+Then:
+
+- A new listener opens while A's progress stays available and no history is reported until its result.
+
+When:
+
+- The new listener delivers A and B.
+
+Then:
+
+- The store exposes both sessions and the history reader receives records instead of the old error.
+
+When:
+
+- Retry again while the reopened listener is healthy.
+
+Then:
+
+- The healthy listener is kept.

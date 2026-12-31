@@ -8,6 +8,7 @@ import { act, renderHook } from "@testing-library/react";
 import { deleteApp, getApp } from "firebase/app";
 import { Timestamp, type QuerySnapshot } from "firebase/firestore";
 import {
+  retryStudySessionSync,
   subscribeStudyHistory,
   subscribeStudySessions,
   startStudy as startRemoteStudy,
@@ -544,6 +545,57 @@ describe("Study Session Store subscription contracts", () => {
     expect(id).not.toBe(sessionA.sessionId);
     expect(getStudySession("deck-a")).toEqual(restarted);
     expect(getStudySession("deck-b")).toEqual(sessionB);
+  });
+
+  // @case UNIT-STORE-STUDY-16 study-session 16 state-change error
+  it("UNIT-STORE-STUDY-16 reopens a stopped subscription on retry and replaces its error with the next result", async () => {
+    // Given: The subscription received A, then reported an error that stopped its listener.
+    const { error } = observeSessions();
+    deliverSessions([sessionA]);
+    const failed = await currentListener();
+    const failure = new Error("Subscription unavailable");
+    act(() => failed.error(failure));
+    const history = vi.fn();
+    const historyError = vi.fn();
+    const input = { uid: "uid", period: { start: 0, end: 1000 }, deckId: null, metric: "started" as const };
+    onTestFinished(subscribeStudyHistory(input, history, historyError));
+    expect(error).toHaveBeenCalledWith(failure);
+    expect(historyError).toHaveBeenCalledWith(failure);
+    history.mockClear();
+
+    // When: Retry the failed subscription.
+    act(() => retryStudySessionSync());
+
+    // Then: A new listener opens while A's progress stays available and no history is reported until its result.
+    const reopened = await currentListener();
+    expect(reopened).not.toBe(failed);
+    expect(getStudySession("deck-a")).toEqual(sessionA);
+    expect(history).not.toHaveBeenCalled();
+
+    // When: The new listener delivers A and B.
+    deliverSessions([sessionA, sessionB]);
+
+    // Then: The store exposes both sessions and the history reader receives records instead of the old error.
+    expect(getStudySession("deck-b")).toEqual(sessionB);
+    expect(history).toHaveBeenLastCalledWith(
+      [sessionA, sessionB].map((session) => ({
+        sessionId: session.sessionId,
+        deckId: session.deckId,
+        startedAt: session.remote.startedAt,
+        occurredAt: session.remote.startedAt,
+        endedAt: null,
+        endReason: null,
+        cardCount: session.cardOrderIds.length,
+      })),
+      false
+    );
+    expect(historyError).toHaveBeenCalledTimes(1);
+
+    // When: Retry again while the reopened listener is healthy.
+    retryStudySessionSync();
+
+    // Then: The healthy listener is kept.
+    expect(observer.current).toBe(reopened);
   });
 
   // @case UNIT-STORE-STUDY-08 study-session 8 state-change normal
