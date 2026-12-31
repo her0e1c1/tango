@@ -33,7 +33,7 @@ test("probe", async ({ page, browser }) => {
   for (const [kind, expression] of Object.entries(kinds)) {
     for (const [gcName, gcCode] of Object.entries(gcs)) {
       const counts: Record<string, number> = {};
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 60 && (counts.HANG ?? 0) < 3; i++) {
         const body = gcCode.startsWith("SYNC ")
           ? `const p = ${expression}; ${gcCode.slice(5)}; return p;`
           : `${gcCode} return ${expression};`;
@@ -49,7 +49,7 @@ test("probe", async ({ page, browser }) => {
             (e: Error) => e.message.split("\n")[0]!
           );
         if (gcName === "cdp") await cdp.send("HeapProfiler.collectGarbage");
-        const result = await Promise.race([call, new Promise<string>((r) => setTimeout(() => r("HANG"), 5000))]);
+        const result = await Promise.race([call, new Promise<string>((r) => setTimeout(() => r("HANG"), 1500))]);
         counts[result] = (counts[result] ?? 0) + 1;
       }
       console.log(`RESULT | ${kind} | ${gcName} | ${JSON.stringify(counts)}`);
