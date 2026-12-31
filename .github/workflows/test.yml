@@ -49,7 +49,7 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
 
-      # Every pull request bumps the app version, so ignore that field and treat any other manifest change as a dependency change.
+      # A new app version alone is not a dependency change, so compare the manifests without it.
       - name: Detect dependency changes
         if: ${{ steps.filter.outputs.manifests == 'true' }}
         id: manifests
@@ -105,8 +105,6 @@ jobs:
           node-version: 24.15.0
 
       - name: Check the version against the merge commit's first parent
-        # Dependabot cannot bump the version, so its pull requests are exempt.
-        if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
         run: npm run lint:version -- HEAD^1
 
   e2e:

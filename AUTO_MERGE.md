@@ -21,7 +21,6 @@ CI covers the change, including the coverage thresholds in `vitest.config.ts`.
 - Removal of unused code.
 - Refactors where the PR adds no more lines of production code than it removes.
 - Dependabot patch and minor updates.
-- The required version bump.
 
 ## risk:mid
 
