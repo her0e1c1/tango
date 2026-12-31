@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          # The version counts the commits on main.
+          fetch-depth: 0
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
@@ -51,6 +53,16 @@ jobs:
       - run: echo VITE_WEB_API_KEY="${{ secrets.VITE_WEB_API_KEY }}" >> .env
 
       - run: mise run init
+
+      # Depends only on the commit, so another deployment of it gets the same version.
+      - name: Count PATCH from the last version in package.json
+        run: |
+          base="$(git log -1 --format=%H -G'^  "version":' -- package.json)"
+          count="$(git rev-list --count "$base..HEAD")"
+          version="$(jq -er .version package.json)"
+          version="${version%.*}.$((${version##*.} + count))"
+          npm pkg set version="$version"
+          echo "Version: $version" >> "$GITHUB_STEP_SUMMARY"
 
       - run: mise run build
 

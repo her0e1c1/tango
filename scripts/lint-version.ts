@@ -10,12 +10,12 @@ const problems: string[] = [];
 // Every push to main deploys to production, so only release versions are allowed: no pre-release or build metadata.
 const release = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
 
-// Every pull request must raise the version by exactly one Semantic Versioning increment.
-function allowedNext(version: string): string[] {
+// The deployment counts PATCH from the history of main, so a pull request may only take the next MINOR or MAJOR.
+function allowedVersions(version: string): string[] {
   const match = release.exec(version);
   if (!match) return [];
-  const [major, minor, patch] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  return [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
+  const [major, minor] = [Number(match[1]), Number(match[2])];
+  return [version, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
 }
 
 const readJson = (file: string) => JSON.parse(readFileSync(path.join(root, file), "utf8"));
@@ -34,7 +34,7 @@ for (const [source, version] of [
   if (version !== current) problems.push(`${source}: version ${version} differs from package.json; run npm install`);
 }
 
-const allowed = allowedNext(base);
+const allowed = allowedVersions(base);
 if (allowed.length > 0 && !allowed.includes(current)) {
   problems.push(`package.json: version ${current} must be one of ${allowed.join(", ")} after ${baseRef}`);
 }

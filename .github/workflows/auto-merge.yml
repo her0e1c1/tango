@@ -97,16 +97,8 @@ jobs:
           field() { git show "$1:package.json" | jq -erS "$2"; }
           reasons=()
 
-          # Dependabot cannot raise the version, and its workflow and manifest updates may auto-merge.
+          # Dependabot's workflow and manifest updates may auto-merge.
           if [ "$AUTHOR" != 'dependabot[bot]' ]; then
-            main_version="$(field HEAD .version)"
-            version="$(field "$TESTED_SHA" .version)"
-            # The merge job repeats this check; here it saves a review.
-            if [ "$version" = "$main_version" ]; then
-              echo "skipped=main already has its version; rebase and raise it" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
             # List the paths that may auto-merge, so a new kind of file needs a human by default.
             # --no-renames also reports the old path of a renamed file.
             protected="$(git diff --no-renames --name-only "$base" "$TESTED_SHA" | awk '
@@ -145,7 +137,7 @@ jobs:
               exit 0
             fi
           else
-            # The path allowlist above already limits these files, and every pull request raises the version.
+            # The path allowlist above already limits these files.
             others="$(git diff --no-renames --name-status "$base" "$TESTED_SHA" | awk -F '\t' '
               $2 ~ /^docs\/.*\.md$/ || $2 ~ /^(README|CONTRIBUTING)\.md$/ { next }
               $1 == "A" && $2 ~ /\.(spec|test|stories)\.tsx?$/ { next }
@@ -218,7 +210,7 @@ jobs:
 
             1. Read AUTO_MERGE.md and the whole diff.
             2. Set `risk` to the highest risk that any part of the diff matches. If you are unsure
-               between two, choose the higher one. Every pull request raises the version; ignore that.
+               between two, choose the higher one.
             3. Review the change for bugs, for behavior that the title and description do not mention,
                and for removed or weakened tests. Set `approved` to true only if you found no problem
                that should be fixed before the merge.
@@ -229,7 +221,7 @@ jobs:
     needs: review
     if: ${{ needs.review.outputs.floor }}
     runs-on: ubuntu-latest
-    # One merge at a time, so the version check below sees every earlier merge.
+    # One merge at a time, so each merge gets its own deployment and version.
     concurrency:
       group: auto-merge
       queue: max
@@ -284,7 +276,6 @@ jobs:
             "See [AUTO_MERGE.md](\(env.GITHUB_SERVER_URL)/\(env.GITHUB_REPOSITORY)/blob/main/AUTO_MERGE.md)."' > comment.md
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file comment.md
           {
-            echo "author=$(jq -r .user.login <<< "$pr")"
             echo "risk=$risk"
             echo "result=risk:$risk: a human must merge it"
           } >> "$GITHUB_OUTPUT"
@@ -313,21 +304,8 @@ jobs:
         id: merge
         if: ${{ steps.label.outputs.risk == 'low' || steps.label.outputs.risk == 'mid' }}
         env:
-          AUTHOR: ${{ steps.label.outputs.author }}
           RISK: ${{ steps.label.outputs.risk }}
         run: |
-          # Two pull requests with the same version merge without a conflict and lose one bump.
-          version() {
-            gh api -H 'Accept: application/vnd.github.raw+json' \
-              "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$1" | jq -er .version
-          }
-          main_version="$(version main)"
-          version="$(version "$TESTED_SHA")"
-          if [ "$AUTHOR" != 'dependabot[bot]' ] && [ "$version" = "$main_version" ]; then
-            echo "result=Not merged: main already has its version; rebase and raise it" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
           result="$(gh api \
             --method PUT \
             "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" \
