@@ -11,14 +11,15 @@ jobs:
   diagnose:
     name: Diagnose (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        part: [probe, repro]
+        part: [probe, repro-1, repro-2, repro-3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run init
       - run: npx playwright install --with-deps chromium
-      - run: bash diagnose/${{ matrix.part }}.sh
+      - run: npm run build:sample
+      - run: part='${{ matrix.part }}'; bash diagnose/${part%-*}.sh

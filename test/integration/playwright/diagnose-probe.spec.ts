@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import { open } from "./fixtures";
 
 test.use({ launchOptions: { args: ["--js-flags=--expose-gc"] } });
-test.setTimeout(20 * 60_000);
+test.setTimeout(6 * 60_000);
 const target = '"/scenarios/study-contracts.tsx"';
 const kinds: Record<string, string> = {
   "await import(loaded module)": `(async () => { const m = await import(${target}); return typeof m.snapshot; })()`,
@@ -33,7 +33,7 @@ test("probe", async ({ page, browser }) => {
   for (const [kind, expression] of Object.entries(kinds)) {
     for (const [gcName, gcCode] of Object.entries(gcs)) {
       const counts: Record<string, number> = {};
-      for (let i = 0; i < 60 && (counts.HANG ?? 0) < 3; i++) {
+      for (let i = 0; i < 30 && (counts.HANG ?? 0) < 3; i++) {
         const body = gcCode.startsWith("SYNC ")
           ? `const p = ${expression}; ${gcCode.slice(5)}; return p;`
           : `${gcCode} return ${expression};`;
