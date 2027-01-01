@@ -8,7 +8,7 @@ import "@testing-library/jest-dom/vitest";
 import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { toggleViewMode, type Preferences } from "@/entities/preference";
-import type { DeckFilterValues } from "@/features/deck-filter";
+import { type DeckFilterValues, updateDeckFilterDraft } from "@/features/deck-filter";
 import { createLocalCard, createLocalDeck, createPreferences } from "@/test/factories";
 
 const data = vi.hoisted(() => ({
@@ -43,6 +43,7 @@ vi.mock("@/entities/preference", () => ({
   toggleShowSwipeButtonList: vi.fn(),
 }));
 vi.mock("@/features/deck-filter", () => ({
+  updateDeckFilterDraft: vi.fn(),
   useDeckFilterDraft: (_uid: string, deck: Deck) => ({
     values: data.pendingFilter ?? deck.cardFilter ?? { selectedTags: [], tagAndFilter: false },
   }),
@@ -194,11 +195,26 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     expect(screen.getByRole("button", { name: "Card front" })).toHaveTextContent("First prompt");
   });
 
+  it("[PLAYWRIGHT-DECK-VIEW-03] clears the browsing filter that leaves no cards", async () => {
+    // Given: No card has both selected tags.
+    data.pendingFilter = { selectedTags: ["target", "other"], tagAndFilter: true };
+    renderPage();
+    expect(screen.getByRole("heading", { name: "No cards match the current filters." })).toBeVisible();
+    // When: The filters are cleared.
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    // Then: The tags of this Deck's browsing filter are removed.
+    expect(updateDeckFilterDraft).toHaveBeenCalledExactlyOnceWith(
+      { selectedTags: [] },
+      { scope: "card", uid: "viewer", deckId: "deck-1", draft: data.pendingFilter }
+    );
+  });
+
   it("shows recovery for empty and missing decks without active card controls", async () => {
     // Given: Prepare `view` and any shared test state below.
     data.cards = [];
     const view = renderPage();
     expect(screen.getByText("No cards yet")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next card" })).not.toBeInTheDocument();
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(window, { key: "ArrowRight" });

@@ -12,7 +12,7 @@ import {
   toggleShowPlaybackControls,
   toggleShowSwipeButtonList,
 } from "@/entities/preference";
-import { useDeckFilterDraft } from "@/features/deck-filter";
+import { updateDeckFilterDraft, useDeckFilterDraft } from "@/features/deck-filter";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
 import { routes } from "@/shared/router";
 import { flipCard } from "./actions/flipCard";
@@ -46,6 +46,8 @@ export function useDeckViewPageModel(deck: Deck) {
     next: () => move(1),
     changeIndex: (index: number) => changeIndex(query.cards, index),
     flip: () => flipCard(query.cards),
+    clearFilters: () =>
+      updateDeckFilterDraft({ selectedTags: [] }, { scope: "card", uid, deckId: deck.id, draft: filter.values }),
     back: () => void navigate(routes.deckList.to()),
     openHelp,
     closeHelp,
