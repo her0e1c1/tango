@@ -768,6 +768,27 @@ test("PLAYWRIGHT-CARD-PLAYER-25 uses application colors for dark mathematical an
   });
 });
 
+for (const [theme, danger] of [
+  ["light", "rgb(180, 72, 72)"],
+  ["dark", "rgb(240, 154, 154)"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-PLAYER-53 deck-view 80 render error
+  // @title Show mistyped math in the theme's error color
+  test(`PLAYWRIGHT-CARD-PLAYER-53 shows mistyped math in the ${theme} error color`, async ({ page }) => {
+    await test.step("Given: an answer with two unfinished formulas, one in a table, and an unknown command", () =>
+      widget(page, "math-errors", { dark: String(theme === "dark") }));
+    const unfinished = page.locator(".katex-error");
+    await test.step("When: the answer is displayed", () => expect(unfinished).toHaveText(["\\frac{1}{", "\\sqrt{2"]));
+    await test.step("Then: each mistake uses the theme's error color", async () => {
+      for (const mistake of [
+        ...(await unfinished.all()),
+        page.locator(".katex-html").getByText("\\foo", { exact: true }),
+      ])
+        await expect(mistake).toHaveCSS("color", danger);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-CARD-PLAYER-32 deck-view 32 render normal
 test("PLAYWRIGHT-CARD-PLAYER-32 omits edit settings when there is no edit operation", async ({ page }) => {
   await test.step("Given: a player without edit operation", async () => {
