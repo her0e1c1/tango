@@ -610,6 +610,28 @@ for (const dark of [false, true])
     });
   });
 
+for (const dark of [false, true])
+  // @case PLAYWRIGHT-DECK-FILTER-18 card-list 89 interaction normal
+  // @title Separate the focus outline from a selected tag
+  test(`PLAYWRIGHT-DECK-FILTER-18 the focus outline is separate from a selected tag dark=${dark}`, async ({ page }) => {
+    const tag = page.getByRole("checkbox", { name: "A", exact: true });
+    const chip = tag.locator("xpath=following-sibling::span");
+    await test.step("Given: open tag filters in the light or dark theme", async () => {
+      await start(page, "tags", { dark: String(dark) });
+      await filters(page).click();
+    });
+    await test.step("When: the keyboard selects tag A", async () => {
+      await tag.focus();
+      await page.keyboard.press("Space");
+      await expect(tag).toBeChecked();
+    });
+    await test.step("Then: a gap separates the tag's fill from an outline that stands out from the background", async () => {
+      await expect(tag).toBeFocused();
+      await expect(chip).toHaveCSS("outline-offset", "2px");
+      await expect.poll(async () => (await controlContrast(chip)).outline).toBeGreaterThanOrEqual(3);
+    });
+  });
+
 test.describe("on a touch phone", () => {
   // Touch input makes `(pointer: coarse)` match, as it does on a real phone.
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
