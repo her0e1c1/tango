@@ -216,7 +216,7 @@ test("STUDY-SESSION-22 resumes cached study offline and in another browser after
       await expect
         .poll(async () => (await readSession(fixture.user().uid, deck.id))?.sessionId)
         .toBe(session.sessionId);
-      verification.errors.assert();
+      await verification.errors.assert();
     });
   } finally {
     await verification.context.close();
