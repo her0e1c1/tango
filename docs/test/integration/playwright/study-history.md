@@ -532,6 +532,20 @@ Then:
 
 - The latest allowed date advances and only a relative range changes its results
 
+Given:
+
+- a device woken on a later day updates relative periods while preserving explicit dates custom=false
+- a device woken on a later day updates relative periods while preserving explicit dates custom=true
+- The history range is displayed at 22:00 and the device sleeps past midnight
+
+When:
+
+- The user returns to the page at 8:00 on the next day
+
+Then:
+
+- Only a relative range moves to the current date and changes its results
+
 <a id="playwright-study-history-16"></a>
 
 ### PLAYWRIGHT-STUDY-HISTORY-16 Shows one completed run consistently across thirty daily counts
