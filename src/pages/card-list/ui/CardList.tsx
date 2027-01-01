@@ -269,7 +269,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
         <Select
           ref={sortRef}
           aria-label={t("cardList.sort.label")}
-          className="w-auto max-w-full text-caption max-sm:pl-3 max-sm:pr-8"
+          className="w-auto max-w-full max-sm:bg-position-[right_0.625rem_center] max-sm:pl-2 max-sm:pr-7"
           value={props.sortOrder ?? "standard"}
           disabled={props.sortDisabled}
           onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}

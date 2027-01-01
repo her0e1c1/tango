@@ -1,3 +1,4 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { open, readEvents } from "./fixtures";
 import { controlContrast } from "./contrast";
@@ -159,6 +160,76 @@ test("PLAYWRIGHT-SHARED-22 caller classes override text control defaults", async
     await expect(select).toHaveCSS("background-image", /^url\("data:image\/svg\+xml/);
   });
 });
+
+const fieldScreens: {
+  name: string;
+  show: (page: Page) => Promise<void>;
+  fields: (page: Page) => Locator[];
+  neighbors?: (page: Page) => Locator[];
+}[] = [
+  {
+    name: "tag editor",
+    show: async (page) => {
+      await open(page, "card-forms", "edit");
+      await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    },
+    fields: (page) => [page.getByRole("textbox", { name: "Tag name 1" })],
+    neighbors: (page) => [page.getByRole("button", { name: "Remove tag 1" })],
+  },
+  {
+    name: "deck form",
+    show: (page) => open(page, "decks", "create"),
+    fields: (page) => [page.getByRole("combobox", { name: "Display format" })],
+  },
+  {
+    name: "card list",
+    show: (page) => open(page, "browse", "list"),
+    fields: (page) => [page.getByRole("combobox", { name: "Sort order" })],
+    neighbors: (page) => [
+      page.getByRole("button", { name: /^Filters/ }),
+      page.getByRole("button", { name: "Add card", exact: true }),
+    ],
+  },
+  {
+    name: "memory state",
+    show: (page) => open(page, "browse", "memory-short", { page: "card" }),
+    fields: (page) => [page.getByRole("combobox", { name: "Chart range" })],
+  },
+  {
+    name: "study history",
+    show: async (page) => {
+      await open(page, "app", "history");
+      await page.getByRole("button", { name: "Custom range" }).click();
+    },
+    fields: (page) => [
+      page.getByRole("combobox"),
+      page.getByLabel("Start date", { exact: true }),
+      page.getByLabel("End date", { exact: true }),
+    ],
+  },
+];
+for (const screen of fieldScreens)
+  for (const width of [375, 320]) {
+    // @case PLAYWRIGHT-SHARED-45 shared-components 45 render normal
+    // @title Text fields and lists have text large enough that iOS does not zoom in on them
+    test(`PLAYWRIGHT-SHARED-45 ${screen.name} fields at ${width} pixels`, async ({ page }) => {
+      await test.step("Given: a phone screen 375 or 320 pixels wide", () =>
+        page.setViewportSize({ width, height: 812 }));
+      await test.step("When: the tag editor, deck form, card list, memory state or study history shows its fields", () =>
+        screen.show(page));
+      const fields = screen.fields(page);
+      await test.step("Then: the text of every field is 16px", async () => {
+        for (const field of fields) await expect(field).toHaveCSS("font-size", "16px");
+      });
+      await test.step("Then: every field and the buttons in its row stay within the screen", async () => {
+        for (const control of [...fields, ...(screen.neighbors?.(page) ?? [])]) {
+          const box = (await control.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+        }
+      });
+    });
+  }
 
 // @case PLAYWRIGHT-SHARED-07 shared-components 7 interaction normal
 test("PLAYWRIGHT-SHARED-07 setting row changes its switch and reports once", async ({ page }) => {
