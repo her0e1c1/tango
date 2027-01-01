@@ -33,6 +33,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-20 | interaction | 異常系 | [Recover from an invalid URL period](#playwright-study-history-20) |
 | PLAYWRIGHT-STUDY-HISTORY-21 | render | 異常系 | [Keeps unavailable Deck selection without displaying all history](#playwright-study-history-21) |
 | PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
+| PLAYWRIGHT-STUDY-HISTORY-26 | interaction | 正常系 | [Close and reopen the custom dates without changing the period](#playwright-study-history-26) |
 | PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
 
 <a id="playwright-study-history-01"></a>
@@ -707,6 +708,36 @@ Then:
 
 - All decks comes first and the Decks follow by name
 - The selected Deck and period stay selected
+
+<a id="playwright-study-history-26"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-26 Close and reopen the custom dates without changing the period
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Custom range closes its dates and keeps the period custom=false
+- Custom range closes its dates and keeps the period custom=true
+- The custom dates are open for the applied period
+
+When:
+
+- Custom range is pressed
+
+Then:
+
+- The dates close and the applied period and its counts stay
+
+When:
+
+- Custom range is pressed again
+
+Then:
+
+- The dates of the applied period are shown again
 
 <a id="playwright-study-history-27"></a>
 

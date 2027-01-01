@@ -19,7 +19,8 @@ async function start(page: Page, variant: string, parameters: Record<string, str
 }
 
 async function selectRange(page: Page, startDate: string, endDate: string) {
-  await page.getByRole("button", { name: "Custom range", exact: true }).click();
+  const toggle = page.getByRole("button", { name: "Custom range", exact: true });
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   await page.getByLabel("Start date", { exact: true }).fill(startDate);
   await page.getByLabel("End date", { exact: true }).fill(endDate);
   await page.getByRole("button", { name: "Apply", exact: true }).click();
@@ -201,7 +202,7 @@ for (const custom of [false, true]) {
         query: custom ? "start=2026-06-25&end=2026-07-01" : "days=7",
       });
       await expectCounts(page, 2, 2);
-      await page.getByRole("button", { name: "Custom range", exact: true }).click();
+      if (!custom) await page.getByRole("button", { name: "Custom range", exact: true }).click();
       await expect(page.getByLabel("End date", { exact: true })).toHaveAttribute("max", "2026-07-01");
     });
     await test.step("When: The browser clock crosses local midnight", () => page.clock.runFor(2000));
@@ -309,6 +310,37 @@ test("PLAYWRIGHT-STUDY-HISTORY-27 opens the Deck of a recent session and returns
     await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-26 study-history 26 interaction normal
+  // @title Close and reopen the custom dates without changing the period
+  test(`PLAYWRIGHT-STUDY-HISTORY-26 Custom range closes its dates and keeps the period custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    const query = custom ? "start=2026-06-25&end=2026-07-01" : "days=7";
+    const toggle = page.getByRole("button", { name: "Custom range", exact: true });
+    const startDate = page.getByLabel("Start date", { exact: true });
+    await test.step("Given: The custom dates are open for the applied period", async () => {
+      await start(page, "completed", { query });
+      if (!custom) await toggle.click();
+      await expect(startDate).toBeVisible();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    });
+    await test.step("When: Custom range is pressed", () => toggle.click());
+    await test.step("Then: The dates close and the applied period and its counts stay", async () => {
+      await expect(startDate).toHaveCount(0);
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page).toHaveURL(new RegExp(`/study-history\\?${query}$`, "u"));
+      await expect(page.getByText("Jun 25, 2026 – Jul 1, 2026", { exact: true })).toBeVisible();
+      await expectCounts(page, 1, 1);
+    });
+    await test.step("When: Custom range is pressed again", () => toggle.click());
+    await test.step("Then: The dates of the applied period are shown again", async () => {
+      await expect(startDate).toHaveValue("2026-06-25");
+      await expect(page.getByLabel("End date", { exact: true })).toHaveValue("2026-07-01");
+    });
+  });
+}
 
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-STUDY-HISTORY-18 study-history 21 interaction error
