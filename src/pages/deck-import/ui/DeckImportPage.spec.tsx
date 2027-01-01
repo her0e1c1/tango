@@ -115,7 +115,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     // When: Exercise `renderPage` with the prepared inputs.
     renderPage();
     // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("radio", { name: /Local only/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
 
   it("translates cached CSV diagnostics without reading again or changing the selected source", async () => {
