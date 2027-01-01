@@ -106,6 +106,44 @@ test("PLAYWRIGHT-SHARED-21 disabling the fixed header keeps normal flow", async 
   });
 });
 
+for (const [name, scenario, variant] of [
+  ["deck list", "decks", "list"],
+  ["card list", "browse", "list"],
+  ["study history", "app", "history"],
+  ["import", "decks", "import"],
+] as const) {
+  // @case PLAYWRIGHT-SHARED-65 shared-components 65 render normal
+  // @title Page content stays beside a landscape notch, in line with the header
+  test(`PLAYWRIGHT-SHARED-65 ${name} keeps its content inside the side safe areas`, async ({ page }) => {
+    await test.step("Given: a landscape phone 812 pixels wide with a 47-pixel safe area on the left and right", async () => {
+      await page.setViewportSize({ width: 812, height: 375 });
+      const session = await page.context().newCDPSession(page);
+      await session.send("Emulation.setSafeAreaInsetsOverride", {
+        insets: { top: 0, left: 47, right: 47, bottom: 21 },
+      });
+    });
+    await test.step("When: the deck list, the card list, study history or import opens", () =>
+      open(page, scenario, variant));
+    await test.step("Then: the page heading starts where the header's content starts, inside the left safe area", async () => {
+      const left = await page
+        .locator("header > div")
+        .first()
+        .evaluate((row) => row.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(row).paddingLeft));
+      expect(left).toBeGreaterThan(47);
+      const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      expect(heading.x).toBeCloseTo(left, 0);
+    });
+    await test.step("Then: every button below the header ends inside the right safe area", async () => {
+      const buttons = await page.locator("button:visible:not(header button)").all();
+      expect(buttons.length).toBeGreaterThan(0);
+      for (const button of buttons) {
+        const box = (await button.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(812 - 47);
+      }
+    });
+  });
+}
+
 // @case PLAYWRIGHT-SHARED-22 shared-components 22 render normal
 // @when Display the shared view.
 test("PLAYWRIGHT-SHARED-22 caller classes override text control defaults", async ({ page }) => {
