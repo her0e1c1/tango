@@ -177,6 +177,34 @@ test("PLAYWRIGHT-DECK-LIST-06 Review counts and their explanation use all loaded
   });
 });
 
+for (const [menu, firstItem, disclosure] of [
+  ["Add", "Create deck", "About counts"],
+  [`Open actions for ${deckName}`, "View", "No due or new cards"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-LIST-95 deck-list 97 interaction normal
+  // @title Continue to the next disclosure when Tab closes an actions menu
+  test(`PLAYWRIGHT-DECK-LIST-95 Tab from the open ${menu} menu reaches ${disclosure}`, async ({ page }) => {
+    const trigger = page.getByRole("button", { name: menu, exact: true });
+    const next = page.getByText(disclosure, { exact: true });
+    await test.step("Given: Tab from the closed menu button reaches the disclosure", async () => {
+      await launch(page, "future");
+      await trigger.focus();
+      await page.keyboard.press("Tab");
+      await expect(next).toBeFocused();
+    });
+    await test.step("When: the menu is opened with Enter and left with Tab", async () => {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("menuitem", { name: firstItem, exact: true })).toBeFocused();
+      await page.keyboard.press("Tab");
+    });
+    await test.step("Then: the menu closes and the same disclosure receives focus", async () => {
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(next).toBeFocused();
+    });
+  });
+}
+
 for (const reason of ["no-held", "no-matches", "future"] as const) {
   test(`PLAYWRIGHT-DECK-LIST-15 Explain zero review cards: ${reason}`, async ({ page }) => {
     await test.step("Given: a deck with the corresponding zero-review reason", async () => {
