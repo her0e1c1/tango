@@ -17,6 +17,8 @@ export type ButtonProps = {
   type?: "button" | "submit";
   className?: string;
   disabled?: boolean;
+  /** Blocks the action like `disabled`, but keeps the button focusable so that keyboard focus is not lost. */
+  "aria-disabled"?: boolean;
   loading?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -62,14 +64,15 @@ export const Button: React.FC<ButtonProps> = (props) => {
         title={props.title}
         aria-keyshortcuts={props.keyShortcuts}
         className={cx(
-          "inline-flex items-center justify-center gap-2 rounded-control transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex items-center justify-center gap-2 rounded-control transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
           variantClasses[variant],
           sizeClasses[size],
           props.className
         )}
         disabled={inactive}
+        aria-disabled={props["aria-disabled"]}
         aria-busy={props.loading || undefined}
-        onClick={!inactive ? props.onClick : undefined}
+        onClick={!inactive && !props["aria-disabled"] ? props.onClick : undefined}
       >
         {props.loading ? (
           <span

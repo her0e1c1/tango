@@ -373,7 +373,7 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     await user.click(screen.getByRole("button", { name: "Older dates" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("row", { name: "Jun 25, 2026 0 0" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Older dates" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Older dates" })).toHaveAttribute("aria-disabled", "true");
     // When: Exercise `user.click` with the prepared inputs.
     await user.click(screen.getByRole("button", { name: "7 days" }));
     // When: Deliver records for the currently selected period.
