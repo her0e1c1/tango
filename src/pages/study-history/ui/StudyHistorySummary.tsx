@@ -15,7 +15,11 @@ interface StudyHistorySummaryProps {
 
 // Both series use full-strength accent tokens for contrast. Stripes distinguish Started from solid Completed
 // even without color. Horizontal stripes still read as dashed at 2px wide.
-const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)]";
+// A forced palette replaces background colors and gradients with the page background, so the marks opt out and draw
+// with that palette's text color instead.
+const startedMark =
+  "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)] forced-color-adjust-none forced-colors:[--color-accent-primary:CanvasText]";
+const completedMark = "bg-accent-secondary forced-color-adjust-none forced-colors:bg-[CanvasText]";
 
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
   const { t, i18n } = useTranslation();
@@ -62,7 +66,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
               {t("studyHistory.startedShort")}
             </span>
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-secondary" />
+              <span aria-hidden className={`mr-2 inline-block size-2.5 rounded-sm ${completedMark}`} />
               {t("studyHistory.completedShort")}
             </span>
           </div>
@@ -100,7 +104,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
                   style={{ height: `${String((bucket.started / chart.maximum) * 100)}%` }}
                 />
                 <span
-                  className="max-w-3 flex-1 rounded-t-sm bg-accent-secondary"
+                  className={`max-w-3 flex-1 rounded-t-sm ${completedMark}`}
                   style={{ height: `${String((bucket.completed / chart.maximum) * 100)}%` }}
                 />
               </div>

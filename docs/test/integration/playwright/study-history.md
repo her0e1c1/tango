@@ -251,8 +251,10 @@ Then:
 
 Given:
 
-- both chart series stand out from the page dark=false
-- both chart series stand out from the page dark=true
+- both chart series stand out from the page dark=false forced colors=false
+- both chart series stand out from the page dark=true forced colors=false
+- both chart series stand out from the page dark=false forced colors=true
+- both chart series stand out from the page dark=true forced colors=true
 - today's start and completion in the chosen palette
 
 When:
@@ -262,6 +264,7 @@ When:
 Then:
 
 - each series reaches 3:1 against the chart background
+- Started stays striped and Completed stays solid
 
 <a id="playwright-study-history-10"></a>
 
