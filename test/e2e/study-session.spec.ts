@@ -180,6 +180,8 @@ test("STUDY-SESSION-22 resumes cached study offline and in another browser after
   await test.step("When: Leave study, allow time to pass, and reopen its saved URL offline", async () => {
     await returnToDeckList(page);
     await expect(page.getByRole("button", { name: `Continue ${deck.name}` })).toBeVisible();
+    // Changing the clock of an open app passes through 1970, which Firestore reports as a console error.
+    await page.goto("about:blank");
     await page.clock.setFixedTime(new Date(Date.now() + 2 * 86_400_000));
     await context.setOffline(true);
     await page.goto(`/deck/${deck.id}/study`);
@@ -627,6 +629,8 @@ test("STUDY-SESSION-07 preserves local-only progress and session position across
     return { dueMinute };
   });
   await test.step("When: Open a later review after the saved due time", async () => {
+    // Leave the app first, because changing the clock of an open app passes through 1970.
+    await page.goto("about:blank");
     await page.clock.install({ time: new Date(dueMinute + 60_000) });
     await page.goto(`/deck/${deck.id}/start`);
   });
