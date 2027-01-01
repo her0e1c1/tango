@@ -610,9 +610,9 @@ for (const dark of [false, true])
     });
   });
 
+// @case PLAYWRIGHT-DECK-FILTER-18 card-list 89 interaction normal
+// @title Separate the focus outline from a selected tag
 for (const dark of [false, true])
-  // @case PLAYWRIGHT-DECK-FILTER-18 card-list 89 interaction normal
-  // @title Separate the focus outline from a selected tag
   test(`PLAYWRIGHT-DECK-FILTER-18 the focus outline is separate from a selected tag dark=${dark}`, async ({ page }) => {
     const tag = page.getByRole("checkbox", { name: "A", exact: true });
     const chip = tag.locator("xpath=following-sibling::span");
