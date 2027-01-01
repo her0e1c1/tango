@@ -409,7 +409,8 @@ const CardTagFields = ({
                       aria-label={t("cardForm.tags.remove", { count: index + 1 })}
                       onClick={(event) => {
                         const container = event.currentTarget.closest("dialog");
-                        const inputs = container?.querySelectorAll<HTMLInputElement>('input[type="text"]');
+                        // Input renders no type attribute, so exclude the candidate checkboxes instead of matching text inputs.
+                        const inputs = container?.querySelectorAll<HTMLInputElement>('input:not([type="checkbox"])');
                         const next = inputs?.[index + 1] ?? inputs?.[index - 1];
                         if (next) next.focus();
                         else container?.querySelector<HTMLButtonElement>("[data-add-tag]")?.focus();

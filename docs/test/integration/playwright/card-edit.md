@@ -588,7 +588,7 @@ When:
 
 Then:
 
-- remove its input
+- remove its input and focus the remaining tag
 
 When:
 
