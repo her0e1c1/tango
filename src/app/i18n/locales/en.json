@@ -500,10 +500,10 @@
     "syncFailure": "A data save or sync failed. Check your connection and reload to review the saved data.",
     "answerAria": "Study answer",
     "feedback": {
-      "swipedUp": "Swiped up",
-      "swipedDown": "Swiped down",
-      "swipedLeft": "Swiped left",
-      "swipedRight": "Swiped right"
+      "swipedUp": "Swiped up: $t(studySession.actionLabels.{{action}})",
+      "swipedDown": "Swiped down: $t(studySession.actionLabels.{{action}})",
+      "swipedLeft": "Swiped left: $t(studySession.actionLabels.{{action}})",
+      "swipedRight": "Swiped right: $t(studySession.actionLabels.{{action}})"
     },
     "swipeActions": {
       "legend": "Swipe actions",

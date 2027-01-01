@@ -500,10 +500,10 @@
     "syncFailure": "データの保存または同期に失敗しました。接続を確認し、再読み込みして保存状態を確認してください。",
     "answerAria": "学習カードの回答",
     "feedback": {
-      "swipedUp": "上へスワイプしました",
-      "swipedDown": "下へスワイプしました",
-      "swipedLeft": "左へスワイプしました",
-      "swipedRight": "右へスワイプしました"
+      "swipedUp": "上へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedDown": "下へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedLeft": "左へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedRight": "右へスワイプ：$t(studySession.actionLabels.{{action}})"
     },
     "swipeActions": {
       "legend": "スワイプ操作",
