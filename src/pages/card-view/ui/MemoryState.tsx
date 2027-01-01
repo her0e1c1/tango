@@ -70,7 +70,7 @@ export function MemoryState({ memory, range, onRangeChange }: MemoryStateProps) 
         <select
           value={range}
           onChange={(event) => onRangeChange(event.target.value === "long" ? "long" : "short")}
-          className="min-h-touch rounded-control border border-border bg-surface px-3 text-ink"
+          className="min-h-touch rounded-control border border-border bg-surface px-3 text-body text-ink"
         >
           <option value="short">{t("memory.shortRange")}</option>
           <option value="long">{t("memory.longRange")}</option>

@@ -32,6 +32,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-22 | render | 正常系 | [Caller classes override text control defaults](#playwright-shared-22) |
 | PLAYWRIGHT-SHARED-23 | render | 正常系 | [The focused notification dismiss control stands out from every tone](#playwright-shared-23) |
 | PLAYWRIGHT-SHARED-24 | render | 正常系 | [Highlighted code stays readable in the light theme](#playwright-shared-24) |
+| PLAYWRIGHT-SHARED-45 | render | 正常系 | [Text fields and lists have text large enough that iOS does not zoom in on them](#playwright-shared-45) |
 | PLAYWRIGHT-SHARED-65 | render | 正常系 | [Page content stays beside a landscape notch, in line with the header](#playwright-shared-65) |
 
 <a id="playwright-shared-01"></a>
@@ -616,6 +617,37 @@ When:
 Then:
 
 - every highlighted word has at least 4.5:1 contrast with its background
+
+<a id="playwright-shared-45"></a>
+
+### PLAYWRIGHT-SHARED-45 Text fields and lists have text large enough that iOS does not zoom in on them
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- tag editor fields at 375 pixels
+- tag editor fields at 320 pixels
+- deck form fields at 375 pixels
+- deck form fields at 320 pixels
+- card list fields at 375 pixels
+- card list fields at 320 pixels
+- memory state fields at 375 pixels
+- memory state fields at 320 pixels
+- study history fields at 375 pixels
+- study history fields at 320 pixels
+- a phone screen 375 or 320 pixels wide
+
+When:
+
+- the tag editor, deck form, card list, memory state or study history shows its fields
+
+Then:
+
+- the text of every field is 16px
+- every field and the buttons in its row stay within the screen
 
 <a id="playwright-shared-65"></a>
 
