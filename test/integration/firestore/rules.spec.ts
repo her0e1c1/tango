@@ -59,7 +59,7 @@ describe("Firestore ownership and guest write restrictions", () => {
     });
   };
 
-  const ownerContext = () =>
+  const ownerDb = () =>
     testEnv.authenticatedContext("uid", { firebase: { sign_in_provider: "google.com", identities: {} } }).firestore();
 
   beforeAll(async () => {
@@ -96,13 +96,6 @@ describe("Firestore ownership and guest write restrictions", () => {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    const ownerDb = () =>
-      testEnv
-        .authenticatedContext("uid", {
-          firebase: { sign_in_provider: "google.com", identities: {} },
-        })
-        .firestore();
-
     // @case FIRESTORE-RULES-STUDY-SESSION-01 rules-study-session 1 batch normal
     // @title Allow owner session creation, reads, progress, and completion
     it("[FIRESTORE-RULES-STUDY-SESSION-01] allows the owner to create, resume and complete a private session", async () => {
@@ -807,7 +800,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(setDoc(doc(db, "card", id), card));
         // When: The non-anonymous owner sends the same create request.
         // Then: Rules accept it, so only the requester caused the rejection.
-        await assertSucceeds(setDoc(doc(ownerContext(), "card", id), card));
+        await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
       });
 
       // @case FIRESTORE-RULES-CARD-09 rules-card 9 write error
@@ -822,7 +815,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
         // When: The non-anonymous owner sends the same update request.
         // Then: Rules accept it, so only the requester caused the rejection.
-        await assertSucceeds(updateDoc(doc(ownerContext(), "card", id), { frontText: "Updated" }));
+        await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
       });
 
       // @case FIRESTORE-RULES-CARD-10 rules-card 10 write error
@@ -871,7 +864,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       await assertFails(setDoc(doc(db, "card", id), card));
       // When: The non-anonymous owner sends the same create request.
       // Then: Rules accept it, so only the anonymous sign-in caused the rejection.
-      await assertSucceeds(setDoc(doc(ownerContext(), "card", id), card));
+      await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
     });
 
     // @case FIRESTORE-RULES-DECK-12 rules-deck 12 write error
@@ -900,7 +893,7 @@ describe("Firestore ownership and guest write restrictions", () => {
       await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
       // When: The non-anonymous owner sends the same update request.
       // Then: Rules accept it, so only the anonymous sign-in caused the rejection.
-      await assertSucceeds(updateDoc(doc(ownerContext(), "card", id), { frontText: "Updated" }));
+      await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
     });
 
     // @case FIRESTORE-RULES-DECK-13 rules-deck 13 write error
@@ -1084,7 +1077,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(setDoc(doc(db, "card", id), card));
         // When: The non-anonymous owner sends the same create request.
         // Then: Rules accept it, so only the requester caused the rejection.
-        await assertSucceeds(setDoc(doc(ownerContext(), "card", id), card));
+        await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
       });
 
       // @case FIRESTORE-RULES-CARD-18 rules-card 18 write error
@@ -1099,7 +1092,7 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
         // When: The non-anonymous owner sends the same update request.
         // Then: Rules accept it, so only the requester caused the rejection.
-        await assertSucceeds(updateDoc(doc(ownerContext(), "card", id), { frontText: "Updated" }));
+        await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
       });
 
       // @case FIRESTORE-RULES-CARD-19 rules-card 19 write error
