@@ -892,6 +892,41 @@ test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ 
     await expect(table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true })).toBeVisible();
   });
 });
+test("PLAYWRIGHT-STUDY-HISTORY-03 a phone at 200% text can read every total and daily count", async ({ page }) => {
+  const table = page.getByRole("table", { name: "Daily counts" });
+  const today = table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true });
+  const rightEdge = async (target: Locator) => {
+    const box = (await target.boundingBox())!;
+    return box.x + box.width;
+  };
+  await test.step("Given: the history on a 390x844 screen with the text size raised to 200%", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "app", "history");
+    await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  });
+  await test.step("Then: each total fits in its card", async () => {
+    for (const name of ["Started", "Completed"] as const) {
+      const card = historyTotal(page, name).locator("..");
+      await expect(card).toBeVisible();
+      expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    }
+  });
+  await test.step("When: daily counts are opened and Tab is pressed", async () => {
+    await page.getByText("Show daily counts · 30 days", { exact: true }).click();
+    await page.keyboard.press("Tab");
+  });
+  await test.step("Then: the table can be scrolled with the keyboard", () =>
+    expect(page.getByRole("region", { name: "Daily counts", exact: true })).toBeFocused());
+  await test.step("When: the table is scrolled to the right", async () => {
+    await today.hover();
+    await page.mouse.wheel(300, 0);
+  });
+  await test.step("Then: the heading and the counts of completed sessions are inside the screen", async () => {
+    const heading = table.getByRole("columnheader", { name: "Completed", exact: true });
+    await expect.poll(() => rightEdge(heading)).toBeLessThanOrEqual(390);
+    await expect.poll(() => rightEdge(today.getByRole("cell").last())).toBeLessThanOrEqual(390);
+  });
+});
 // @case PLAYWRIGHT-STUDY-HISTORY-04 study-history 4 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts", async ({ page }) => {
   await test.step("Given: the first thirty days are expanded", async () => {

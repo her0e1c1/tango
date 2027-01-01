@@ -86,6 +86,7 @@ Then:
 
 Given:
 
+- expand the first thirty daily rows
 - collapsed 90-day history
 
 When:
@@ -95,6 +96,31 @@ When:
 Then:
 
 - thirty dates, counts and older navigation are shown
+
+Given:
+
+- a phone at 200% text can read every total and daily count
+- the history on a 390x844 screen with the text size raised to 200%
+
+Then:
+
+- each total fits in its card
+
+When:
+
+- daily counts are opened and Tab is pressed
+
+Then:
+
+- the table can be scrolled with the keyboard
+
+When:
+
+- the table is scrolled to the right
+
+Then:
+
+- the heading and the counts of completed sessions are inside the screen
 
 <a id="playwright-study-history-04"></a>
 
