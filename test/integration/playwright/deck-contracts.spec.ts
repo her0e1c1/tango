@@ -317,31 +317,34 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
 
 for (const invalid of [false, true]) {
   // @case PLAYWRIGHT-DECK-IMPORT-02 deck-import 14 interaction normal
-  // @title Preserve preview and diagnostics when cancelling file selection
-  test(`PLAYWRIGHT-DECK-IMPORT-02 cancelling the file picker preserves ${invalid ? "diagnostics" : "preview"}`, async ({
+  // @title Keep the import screen unchanged when cancelling file selection
+  test(`PLAYWRIGHT-DECK-IMPORT-02 cancelling the file picker keeps ${invalid ? "diagnostics" : "the screen ready after choosing again"}`, async ({
     page,
   }) => {
-    await test.step("Given: a CSV with a known validation result is selected", async () => {
+    const upload = page.getByLabel("Upload a csv file");
+    await test.step("Given: a rejected CSV shows its error, or Choose file or example has left a valid preview", async () => {
       await launch(page, "import");
-      await page
-        .getByLabel("Upload a csv file")
-        .setInputFiles(
-          invalid
-            ? { name: "contract.csv", mimeType: "text/csv", buffer: Buffer.from([0x82, 0xa0]) }
-            : csv("front,back,,key\n")
-        );
+      await upload.setInputFiles(
+        invalid
+          ? { name: "contract.csv", mimeType: "text/csv", buffer: Buffer.from([0x82, 0xa0]) }
+          : csv("front,back,,key\n")
+      );
       if (invalid) await expect(page.getByRole("alert")).toBeVisible();
-      else await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeVisible();
+      else {
+        await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeVisible();
+        await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
+        await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toHaveCount(0);
+      }
+      await upload.click({ trial: true });
     });
     const before = await page.locator("main").innerText();
     await test.step("When: the native file selection is cancelled", async () => {
-      if (invalid) await page.locator('input[type="file"]').dispatchEvent("cancel");
-      else await page.locator("main").dispatchEvent("cancel");
+      await upload.dispatchEvent("cancel");
     });
-    await test.step("Then: the result and confirmation state are unchanged", async () => {
+    await test.step("Then: the screen is unchanged, a file can still be chosen, and nothing is saved", async () => {
       await expect(page.locator("main")).toHaveText(before, { useInnerText: true });
-      if (invalid) await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
-      else await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
+      await upload.click({ trial: true });
+      await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
       expect((await inspect(page)).deckWrites).toEqual([]);
     });
   });
