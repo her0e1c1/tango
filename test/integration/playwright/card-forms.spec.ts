@@ -681,8 +681,10 @@ test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", a
     await expect(page.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("renamed");
   });
   await test.step("When: remove the second tag", () => page.getByRole("button", { name: "Remove tag 2" }).click());
-  await test.step("Then: remove its input", () =>
-    expect(page.getByRole("textbox", { name: "Tag name 2" })).toHaveCount(0));
+  await test.step("Then: remove its input and focus the remaining tag", async () => {
+    await expect(page.getByRole("textbox", { name: "Tag name 2" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Tag name 1" })).toBeFocused();
+  });
   await test.step("When: add a new second tag", async () => {
     await page.getByRole("button", { name: "Add tag", exact: true }).click();
     await page.getByRole("textbox", { name: "Tag name 2" }).fill("new");
