@@ -46,7 +46,7 @@ const DeckInformation = ({ deckInfo }: Pick<DeckEditFormProps, "deckInfo">) => {
       <dl className="grid gap-3 border-t border-border py-4 text-caption">
         <div className="min-w-0">
           <dt className="font-medium text-ink-muted">{t("deckForm.information.id")}</dt>
-          <dd className="break-all text-ink">{deckInfo.id}</dd>
+          <dd className="select-text break-all text-ink">{deckInfo.id}</dd>
         </div>
         <div>
           <dt className="font-medium text-ink-muted">{t("deckForm.information.created")}</dt>

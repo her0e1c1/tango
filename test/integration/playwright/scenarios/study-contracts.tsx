@@ -126,6 +126,10 @@ export function focusWindow() {
 export function visibleDocument() {
   document.dispatchEvent(new Event("visibilitychange"));
 }
+export function setVisibility(state: DocumentVisibilityState) {
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+  visibleDocument();
+}
 export function navigate(path: string) {
   history.pushState(null, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));

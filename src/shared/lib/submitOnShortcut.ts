@@ -10,6 +10,13 @@ export const submitShortcutKeys = "Control+Enter Meta+Enter";
 export const isImeKeydown = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
 
 /**
+ * Tells whether a page shortcut key was pressed on its own. With Ctrl, Meta or Alt held it belongs to the browser or the
+ * operating system.
+ */
+export const isBareKey = (event: KeyboardEvent, key: string): boolean =>
+  event.key === key && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+/**
  * Saves a form on Ctrl+Enter or Cmd+Enter from one of its fields by clicking its submit button.
  */
 export const submitOnShortcut = (event: React.KeyboardEvent<HTMLFormElement>): void => {

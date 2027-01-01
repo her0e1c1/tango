@@ -563,6 +563,27 @@ test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter 
   });
 });
 
+for (const [key, destination] of [
+  ["s", "Settings"],
+  ["t", "Decks"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-113 card-list 130 interaction normal
+  // @title Leave browser key combinations alone while page shortcuts open Settings and Decks
+  test(`PLAYWRIGHT-CARD-LIST-113 only ${key} on its own opens ${destination}`, async ({ page }) => {
+    await test.step("Given: a deck's cards are listed", () => start(page));
+    await test.step("When: the key is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+${key}`);
+    });
+    await test.step("Then: the card list stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+      await expect(page).toHaveURL(/\/deck\/browse-deck$/);
+    });
+    await test.step("When: the key is pressed on its own", () => page.keyboard.press(key));
+    await test.step("Then: its page opens", () =>
+      expect(page.getByRole("heading", { level: 1, name: destination, exact: true })).toBeVisible());
+  });
+}
+
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
 }) => {
@@ -1231,6 +1252,24 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
     await test.step(`When: tap the blank area ${side} the front`, () => page.mouse.click(point.x, point.y));
     await test.step("Then: the card flips to its answer", () => expect(answer).toContainText("Hola"));
   }
+});
+
+// @case PLAYWRIGHT-CARD-VIEW-27 card-view 27 render normal
+test("PLAYWRIGHT-CARD-VIEW-27 keeps the line breaks and indentation of a plain front", async ({ page }) => {
+  const shownFront = () =>
+    page.getByRole("button", { name: "Card front", exact: true }).evaluate((element: HTMLElement) => element.innerText);
+  const threeLines = "What does this print?\nfor i in range(3):\n    print(i)";
+  await test.step("Given: a card whose plain front has three lines, the last one indented", () =>
+    start(page, "multiline-front", { page: "card" }));
+  await test.step("When: the card view shows the front", () =>
+    page.getByRole("button", { name: "Front", exact: true }).click());
+  await test.step("Then: the front shows three lines with the indentation", () =>
+    expect.poll(shownFront).toBe(threeLines));
+  await test.step("When: Deck View opens the same card", async () => {
+    await call(page, "navigate", "/deck/browse-deck/view");
+    await expect(page.getByRole("slider", { name: "Viewing progress" })).toBeVisible();
+  });
+  await test.step("Then: the front shows the same three lines", () => expect.poll(shownFront).toBe(threeLines));
 });
 
 // @case PLAYWRIGHT-CARD-VIEW-13 card-view 13 render normal

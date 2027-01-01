@@ -407,6 +407,40 @@ test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current 
   });
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-38 deck-view 91 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-38 arrow keys scroll a focused wide code block instead of changing the card", async ({
+  page,
+}) => {
+  const answer = page.getByRole("region", { name: "Card answer", exact: true });
+  const code = answer.locator("pre");
+  const scrollLeft = () => code.evaluate((element) => element.scrollLeft);
+  await test.step("Given: the first of two cards shows a code answer wider than a 390x844 screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await launch(page, "wide-code", { page: "deck" });
+    await page.getByRole("button", { name: "Card front", exact: true }).click();
+  });
+  await test.step("When: the code block is focused and ArrowRight is pressed", async () => {
+    await code.focus();
+    await expect(code).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the code scrolls right and keeps focus on the same answer", async () => {
+    await expect.poll(scrollLeft).toBeGreaterThan(0);
+    await expect(code).toBeFocused();
+  });
+  await test.step("When: ArrowLeft is pressed on the scrolled code block", () => page.keyboard.press("ArrowLeft"));
+  await test.step("Then: the code scrolls back without leaving the answer", async () => {
+    await expect.poll(scrollLeft).toBe(0);
+    await expect(code).toBeFocused();
+  });
+  await test.step("When: the answer outside the code block receives ArrowRight", async () => {
+    await answer.focus();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the next card's front appears", () =>
+    expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second"));
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-25 deck-view 77 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-25 body shortcuts preserve native toolbar and answer scrolling actions", async ({
   page,

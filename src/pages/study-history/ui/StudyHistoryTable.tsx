@@ -67,13 +67,19 @@ export function StudyHistoryTable({ days }: StudyHistoryTableProps) {
             })}
           </span>
           <div className="flex gap-2">
-            <Button variant="quiet" size="sm" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
+            {/* A disabled button would drop keyboard focus at the first or last page. */}
+            <Button
+              variant="quiet"
+              size="sm"
+              aria-disabled={currentPage === 0}
+              onClick={() => setPage(currentPage - 1)}
+            >
               {t("studyHistory.newerDays")}
             </Button>
             <Button
               variant="quiet"
               size="sm"
-              disabled={currentPage === lastPage}
+              aria-disabled={currentPage === lastPage}
               onClick={() => setPage(currentPage + 1)}
             >
               {t("studyHistory.olderDays")}
