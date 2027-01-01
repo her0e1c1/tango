@@ -32,7 +32,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
   const numbers = getNumberFormat(i18n.language);
   return (
     <>
-      <dl className="grid grid-cols-2 gap-3 text-ink">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 text-ink">
         {(["started", "completed"] as const).map((metric) => (
           <div
             key={metric}
