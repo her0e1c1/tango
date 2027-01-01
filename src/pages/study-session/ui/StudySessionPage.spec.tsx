@@ -550,11 +550,15 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByText("Front one")).not.toBeInTheDocument();
   });
 
-  it("shows successful swipe feedback through the shared Toast viewport", async () => {
+  it.each([
+    ["RateGood", "Good"],
+    ["RateHard", "Hard"],
+    ["GoToNextCard", "Skip"],
+  ] as const)("shows swipe feedback naming the action mapped to the direction: %s", async (action, label) => {
     // Given: Prepare `user` and any shared test state below.
     mocks.preferences = createPreferences({
       appearance: { darkMode: false, showSwipeFeedback: true },
-      cardSwipeRight: "RateGood",
+      cardSwipeRight: action,
     });
     const user = userEvent.setup();
     renderPage();
@@ -568,8 +572,8 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
       "data-swipe-feedback-direction",
       "cardSwipeRight"
     );
-    expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent("Swiped right");
-    expect(screen.getAllByText("Swiped right")).toHaveLength(1);
+    expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent(`Swiped right: ${label}`);
+    expect(screen.getAllByText(`Swiped right: ${label}`)).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Dismiss notification" })).not.toBeInTheDocument();
   });
 
@@ -646,12 +650,12 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     });
 
     // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("status", { name: "トースト通知" })).toHaveTextContent("右へスワイプしました");
+    expect(await screen.findByRole("status", { name: "トースト通知" })).toHaveTextContent("右へスワイプ：Good");
     expect(screen.getByTestId("swipe-feedback-direction")).toHaveAttribute(
       "data-swipe-feedback-direction",
       "cardSwipeRight"
     );
-    expect(screen.queryByText("Swiped right")).not.toBeInTheDocument();
+    expect(screen.queryByText("Swiped right: Good")).not.toBeInTheDocument();
     expect(screen.getByText("Front two")).toBeVisible();
   });
 

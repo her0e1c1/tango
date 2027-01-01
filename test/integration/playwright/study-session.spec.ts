@@ -412,8 +412,11 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   await test.step("When: rate the first card Good using the right direction", async () => {
     await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
   });
-  await test.step("Then: the nondismissible feedback shows the mapped icon and the real rating advances", async () => {
-    await expect(page.getByRole("status").filter({ hasText: "Swiped right" })).toBeVisible();
+  await test.step("Then: the nondismissible feedback names the action, shows the mapped icon, and the real rating advances", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Swiped right: Good" })).toBeVisible();
+    // The live region is visually hidden, so check the notification's own text as well.
+    const text = page.getByText("Swiped right: Good", { exact: true });
+    expect((await text.boundingBox())!.width).toBeGreaterThan(50);
     const icon = page.getByTestId("swipe-feedback-direction");
     await expect(icon).toHaveAttribute("data-swipe-feedback-direction", "cardSwipeRight");
     await expect(icon).toBeVisible();

@@ -1906,7 +1906,7 @@ When:
 
 Then:
 
-- the nondismissible feedback shows the mapped icon and the real rating advances
+- the nondismissible feedback names the action, shows the mapped icon, and the real rating advances
 
 When:
 
