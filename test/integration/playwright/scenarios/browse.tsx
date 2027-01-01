@@ -325,6 +325,8 @@ function playerCards(variant: string) {
       },
       ...cards.slice(1),
     ];
+  if (variant === "wide-code")
+    return [{ ...cards[0]!, backText: `print("${"wide-code-".repeat(100)}")`, tags: ["python"] }, cards[1]!];
   if (["order", "difficulty"].includes(variant))
     return [
       cards[0]!,

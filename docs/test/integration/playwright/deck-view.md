@@ -88,6 +88,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
 | PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
+| PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -3020,3 +3021,39 @@ When:
 Then:
 
 - each mistake uses the theme's error color
+
+<a id="playwright-deck-view-38"></a>
+
+### PLAYWRIGHT-DECK-VIEW-38 Arrow keys scroll a focused wide code block instead of changing the card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a code answer wider than a 390x844 screen
+
+When:
+
+- the code block is focused and ArrowRight is pressed
+
+Then:
+
+- the code scrolls right and keeps focus on the same answer
+
+When:
+
+- ArrowLeft is pressed on the scrolled code block
+
+Then:
+
+- the code scrolls back without leaving the answer
+
+When:
+
+- the answer outside the code block receives ArrowRight
+
+Then:
+
+- the next card's front appears
