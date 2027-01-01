@@ -113,11 +113,12 @@ for (const kind of ["add", "update-second", "remove-second"]) {
       await test.step("When: another card is added, updated or removed", async () => {
         await command(page, "updateCards", kind);
       });
-      await test.step("Then: the change is shown and focus has not moved", async () => {
+      await test.step("Then: the change is shown, focus has not moved and nothing is saved", async () => {
         if (kind === "add")
           await expect(page.getByRole("button", { name: "View Added prompt", exact: true })).toBeVisible();
         else await expect(page.getByRole("button", { name: "View Second", exact: true })).toHaveCount(0);
         await expect(focused).toBeFocused();
+        expect(await readEvents(page)).toEqual([]);
       });
       await test.step("When: Enter is pressed without moving focus", async () => {
         await page.keyboard.press("Enter");

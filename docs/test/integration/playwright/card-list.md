@@ -2461,7 +2461,7 @@ When:
 
 Then:
 
-- the change is shown and focus has not moved
+- the change is shown, focus has not moved and nothing is saved
 
 When:
 
