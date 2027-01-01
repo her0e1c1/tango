@@ -1242,6 +1242,27 @@ test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick whe
   await test.step("Then: the answer scrolls by about one wheel step", () => expect.poll(top).toBeLessThan(before - 50));
 });
 
+for (const [app, system] of [
+  ["light", "dark"],
+  ["dark", "light"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-16 card-view 16 render normal
+  // @title Draw task list checkboxes in the app's theme
+  test(`PLAYWRIGHT-CARD-VIEW-16 draws task list checkboxes in the ${app} app theme on a ${system} system`, async ({
+    page,
+  }) => {
+    await test.step("Given: the system theme differs from the app theme", () =>
+      page.emulateMedia({ colorScheme: system }));
+    await test.step("When: the card view shows a task list", () =>
+      start(page, "task-list", { page: "card", dark: String(app === "dark") }));
+    await test.step("Then: its checkboxes follow the app theme", async () => {
+      const checkboxes = page.getByRole("region", { name: "Card answer" }).getByRole("checkbox");
+      await expect(checkboxes).toHaveCount(2);
+      for (const checkbox of await checkboxes.all()) await expect(checkbox).toHaveCSS("color-scheme", app);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>

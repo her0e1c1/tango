@@ -153,6 +153,7 @@ body {
   --borderColor-done-emphasis: var(--calm-color-accent-secondary);
   --borderColor-success-emphasis: var(--calm-color-success);
   --focus-outlineColor: var(--calm-color-focus);
+  color-scheme: inherit;
   background-color: transparent;
   color: var(--calm-color-ink);
   font-family: var(--calm-font-sans);
