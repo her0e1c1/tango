@@ -218,6 +218,11 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
 
+    // When: The key is pressed with a browser modifier.
+    for (const modifier of ["ctrlKey", "metaKey", "altKey"]) fireEvent.keyDown(window, { key, [modifier]: true });
+    // Then: The import page stays open.
+    expect(screen.getByRole("heading", { level: 1, name: "Add a deck" })).toBeVisible();
+
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(window, { key });
 

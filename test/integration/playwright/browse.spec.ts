@@ -9,6 +9,11 @@ const call = (page: Page, name: string, value?: unknown) => callScenario(page, "
 const observations = (page: Page) => call(page, "getObservations");
 const filters = (page: Page) => page.getByText("Filters", { exact: true });
 const emptyState = (page: Page) => page.getByRole("region", { name: /^No cards/ });
+const stateIcon = (page: Page, name: string) =>
+  page
+    .getByRole("status")
+    .filter({ has: page.getByRole("heading", { name }) })
+    .locator("svg");
 const scrollable = async (target: Locator) =>
   expect(await target.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 async function drag(target: Locator, dx: number, dy = 0, button = 0) {
@@ -562,6 +567,27 @@ test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter 
     expect(await announced.jsonValue()).toEqual(["2 cards", "3 cards"]);
   });
 });
+
+for (const [key, destination] of [
+  ["s", "Settings"],
+  ["t", "Decks"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-113 card-list 130 interaction normal
+  // @title Leave browser key combinations alone while page shortcuts open Settings and Decks
+  test(`PLAYWRIGHT-CARD-LIST-113 only ${key} on its own opens ${destination}`, async ({ page }) => {
+    await test.step("Given: a deck's cards are listed", () => start(page));
+    await test.step("When: the key is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+${key}`);
+    });
+    await test.step("Then: the card list stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+      await expect(page).toHaveURL(/\/deck\/browse-deck$/);
+    });
+    await test.step("When: the key is pressed on its own", () => page.keyboard.press(key));
+    await test.step("Then: its page opens", () =>
+      expect(page.getByRole("heading", { level: 1, name: destination, exact: true })).toBeVisible());
+  });
+}
 
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
@@ -1233,6 +1259,24 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
   }
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-27 card-view 27 render normal
+test("PLAYWRIGHT-CARD-VIEW-27 keeps the line breaks and indentation of a plain front", async ({ page }) => {
+  const shownFront = () =>
+    page.getByRole("button", { name: "Card front", exact: true }).evaluate((element: HTMLElement) => element.innerText);
+  const threeLines = "What does this print?\nfor i in range(3):\n    print(i)";
+  await test.step("Given: a card whose plain front has three lines, the last one indented", () =>
+    start(page, "multiline-front", { page: "card" }));
+  await test.step("When: the card view shows the front", () =>
+    page.getByRole("button", { name: "Front", exact: true }).click());
+  await test.step("Then: the front shows three lines with the indentation", () =>
+    expect.poll(shownFront).toBe(threeLines));
+  await test.step("When: Deck View opens the same card", async () => {
+    await call(page, "navigate", "/deck/browse-deck/view");
+    await expect(page.getByRole("slider", { name: "Viewing progress" })).toBeVisible();
+  });
+  await test.step("Then: the front shows the same three lines", () => expect.poll(shownFront).toBe(threeLines));
+});
+
 // @case PLAYWRIGHT-CARD-VIEW-13 card-view 13 render normal
 test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
@@ -1351,9 +1395,10 @@ test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates"
 test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", async ({ page }) => {
   await test.step("Given: no cards in the viewed Deck", () => start(page, "deck-empty", { page: "deck" }));
   await test.step("When: Deck View renders", async () => {});
-  await test.step("Then: empty copy appears without a card", async () => {
+  await test.step("Then: empty copy appears without a card or a loading icon", async () => {
     await expect(page.getByRole("heading", { name: "No cards yet" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toHaveCount(0);
+    await expect(stateIcon(page, "No cards yet")).toHaveCSS("animation-name", "none");
   });
   await test.step("When: Back to deck list is chosen", () =>
     page.getByRole("button", { name: "Back to deck list" }).click());
@@ -1361,16 +1406,25 @@ test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", asyn
     expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
 });
 
-// @case PLAYWRIGHT-DECK-VIEW-03 deck-view 55 render normal
-test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards", async ({ page }) => {
+// @case PLAYWRIGHT-DECK-VIEW-03 deck-view 55 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards and clears them", async ({ page }) => {
   await test.step("Given: a Deck has cards but none match missing", () =>
     start(page, "deck-unmatched", { page: "deck" }));
   await test.step("When: Deck View renders", async () => {});
-  await test.step("Then: the unmatched explanation and available return action appear", async () => {
+  await test.step("Then: the unmatched explanation and return action appear without a loading icon", async () => {
     await expect(page.getByRole("heading", { name: "No cards match the current filters." })).toBeVisible();
     await expect(page.getByText("No cards yet", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Back to deck list" })).toBeEnabled();
+    await expect(stateIcon(page, "No cards match the current filters.")).toHaveCSS("animation-name", "none");
   });
+  await test.step("When: Clear filters is chosen", () => page.getByRole("button", { name: "Clear filters" }).click());
+  await test.step("Then: viewing starts at the first of all five cards", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+    await expect(page.getByRole("slider")).toHaveAttribute("aria-valuetext", "1 of 5");
+  });
+  await test.step("When: the Card List of the same Deck opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: it shows all five cards without the filter", () =>
+    expect(page.getByRole("article")).toHaveCount(5));
 });
 
 // @case PLAYWRIGHT-CARD-PLAYER-01 deck-view 1 interaction normal

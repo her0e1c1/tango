@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useKey } from "react-use";
+import { isBareKey } from "@/shared/lib/submitOnShortcut";
 import { routes } from "@/shared/router";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -10,7 +11,10 @@ import { getSettingsFormValues, type SettingsFormValues } from "./queries/getSet
 
 export const useSettingsPageModel = () => {
   const navigate = useNavigate();
-  useKey("t", () => void navigate(routes.deckList.to()));
+  useKey(
+    (event) => isBareKey(event, "t"),
+    () => void navigate(routes.deckList.to())
+  );
   const preferences = usePreferences();
   const form = useForm<SettingsFormValues>({ defaultValues: getSettingsFormValues(preferences) });
 

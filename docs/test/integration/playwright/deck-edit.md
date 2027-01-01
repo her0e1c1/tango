@@ -31,7 +31,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 
 Given:
 
-- the selected deck has twenty-four cards
+- the selected deck has twenty-four cards and the danger zone mentions its study records
 
 When:
 
@@ -39,7 +39,7 @@ When:
 
 Then:
 
-- the dialog identifies the target and the number of cards
+- the dialog identifies the target, the number of cards and the effect on Study history
 
 When:
 

@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
-import { submitOnShortcut } from "./submitOnShortcut";
+import { isBareKey, submitOnShortcut } from "./submitOnShortcut";
 
 const renderShortcutForm = (onSubmit: (event: React.FormEvent) => void, { submitDisabled = false } = {}) => {
   render(
@@ -108,5 +108,24 @@ describe("PLAYWRIGHT-CARD-CREATE-13 PLAYWRIGHT-DECK-CREATE-07 PLAYWRIGHT-CARD-ED
 
     // Then: The form does not submit again.
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("PLAYWRIGHT-ACCOUNT-09 PLAYWRIGHT-SETTINGS-11 isBareKey", () => {
+  it.each([
+    { init: { key: "t" }, expected: true },
+    { init: { key: "s" }, expected: false },
+    { init: { key: "t", ctrlKey: true }, expected: false },
+    { init: { key: "t", metaKey: true }, expected: false },
+    { init: { key: "t", altKey: true }, expected: false },
+  ])("matches t without a browser modifier: $init is $expected", ({ init, expected }) => {
+    // Given: A key event with the listed key and modifier.
+    const event = new KeyboardEvent("keydown", init);
+
+    // When: The event is compared with the t shortcut.
+    const matches = isBareKey(event, "t");
+
+    // Then: Only t pressed on its own matches.
+    expect(matches).toBe(expected);
   });
 });

@@ -97,6 +97,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
 | PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
+| PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3633,3 +3634,33 @@ When:
 Then:
 
 - a gap separates the tag's fill from an outline that stands out from the background
+
+<a id="playwright-card-list-113"></a>
+
+### PLAYWRIGHT-CARD-LIST-113 Leave browser key combinations alone while page shortcuts open Settings and Decks
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- only s on its own opens Settings
+- only t on its own opens Decks
+- a deck's cards are listed
+
+When:
+
+- the key is pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the card list stays open
+
+When:
+
+- the key is pressed on its own
+
+Then:
+
+- its page opens

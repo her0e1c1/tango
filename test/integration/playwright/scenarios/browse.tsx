@@ -325,6 +325,8 @@ function playerCards(variant: string) {
       },
       ...cards.slice(1),
     ];
+  if (variant === "wide-code")
+    return [{ ...cards[0]!, backText: `print("${"wide-code-".repeat(100)}")`, tags: ["python"] }, cards[1]!];
   if (["order", "difficulty"].includes(variant))
     return [
       cards[0]!,
@@ -356,6 +358,8 @@ function specialCards(variant: string) {
       },
     }));
   if (variant === "single") return [cards[0]!, otherCard];
+  if (variant === "multiline-front")
+    return [{ ...cards[0]!, frontText: "What does this print?\nfor i in range(3):\n    print(i)", tags: ["raw"] }];
   if (variant === "interactive")
     return [{ ...cards[0]!, backText: "[Reference](#reference)\n\n- [ ] Read-only task\n\n" + longAnswer }];
   return undefined;

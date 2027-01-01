@@ -11,5 +11,7 @@ import type * as React from "react";
  * Displays prominent title content.
  */
 export const Title: React.FC<{ children: React.ReactNode }> = (props) => (
-  <div className="mr-2 inline-block min-w-0 break-words text-title font-bold text-ink">{props.children}</div>
+  <div className="mr-2 inline-block min-w-0 whitespace-pre-wrap break-words text-title font-bold text-ink">
+    {props.children}
+  </div>
 );

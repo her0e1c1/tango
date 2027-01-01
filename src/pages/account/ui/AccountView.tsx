@@ -108,7 +108,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
           </div>
           <div className="flex min-h-touch items-start justify-between gap-4 px-4 py-3">
             <dt className="shrink-0 text-caption font-medium text-ink-muted">{t("account.profile.userId")}</dt>
-            <dd className="min-w-0 break-all text-right text-caption font-semibold text-ink">{uid}</dd>
+            <dd className="min-w-0 select-text break-all text-right text-caption font-semibold text-ink">{uid}</dd>
           </div>
         </dl>
       </section>

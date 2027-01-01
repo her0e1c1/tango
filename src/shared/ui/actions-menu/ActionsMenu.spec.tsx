@@ -211,6 +211,41 @@ describe("ActionsMenu", () => {
     expect(screen.getByText("Explicit tab stop")).toHaveFocus();
   });
 
+  it("PLAYWRIGHT-DECK-LIST-95 moves Tab and Shift+Tab to native disclosures beside the trigger", async () => {
+    // Given: A disclosure on each side of the menu, followed by another control.
+    render(
+      <>
+        <button type="button">Previous control</button>
+        <details>
+          <summary>Previous disclosure</summary>
+        </details>
+        <ControlledMenu {...labels} items={items()} />
+        <details>
+          <summary>Next disclosure</summary>
+        </details>
+        <button type="button">Next control</button>
+      </>
+    );
+
+    // When: Tab leaves the open menu.
+    fireEvent.click(screen.getByRole("button", { name: labels.triggerLabel }));
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus());
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Edit" }), { key: "Tab" });
+
+    // Then: The menu closes and the next disclosure is not skipped.
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByText("Next disclosure")).toHaveFocus();
+
+    // When: Shift+Tab leaves the reopened menu.
+    fireEvent.click(screen.getByRole("button", { name: labels.triggerLabel }));
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus());
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "Edit" }), { key: "Tab", shiftKey: true });
+
+    // Then: The previous disclosure receives focus.
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByText("Previous disclosure")).toHaveFocus();
+  });
+
   it("keeps the menu open when an ambiguous blur settles inside", async () => {
     // Given: Use this case's inputs and any shared test setup.
     render(<ControlledMenu {...labels} items={items()} />);

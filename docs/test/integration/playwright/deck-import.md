@@ -1096,6 +1096,14 @@ Then:
 
 When:
 
+- both letters are pressed outside the fields with Ctrl, Meta and Alt
+
+Then:
+
+- the import page and its input remain
+
+When:
+
 - a code format is chosen and the cards are added
 
 Then:

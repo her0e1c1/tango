@@ -731,6 +731,40 @@ test("PLAYWRIGHT-STUDY-SESSION-34 retains the direct study URL during loading an
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-27 study-session 96 interaction normal
+test("PLAYWRIGHT-STUDY-CONTROLS-27 pauses autoplay while the page is hidden and resumes a full interval", async ({
+  page,
+}) => {
+  await test.step("Given: playback started on the first card with a one-second interval", async () => {
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
+    await open(page, domain, "session");
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(600);
+  });
+  await test.step("When: the page is hidden for longer than the interval", async () => {
+    await callScenario(page, domain, "setVisibility", "hidden");
+    await page.clock.runFor(3000);
+  });
+  await test.step("Then: the session stays on the first card", async () => {
+    await nextCard(page, "Hello");
+    expect((await inspect(page)).session?.currentIndex).toBe(0);
+  });
+  await test.step("When: the page is shown again for less than the interval", async () => {
+    await callScenario(page, domain, "setVisibility", "visible");
+    await page.clock.runFor(900);
+  });
+  await test.step("Then: the first card still stays with playback selected", async () => {
+    await nextCard(page, "Hello");
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+  await test.step("When: the rest of the interval passes", () => page.clock.runFor(100));
+  await test.step("Then: the session moves on to the second card only", async () => {
+    await nextCard(page);
+    expect((await inspect(page)).session?.currentIndex).toBe(1);
+  });
+});
+
 // @case PLAYWRIGHT-STUDY-SESSION-35 study-session 45 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preserving manual learning", async ({
   page,

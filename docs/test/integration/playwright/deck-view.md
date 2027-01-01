@@ -62,7 +62,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-CARD-PLAYER-52 | render | 正常系 | [Visually distinguish enabled and disabled display options](#playwright-card-player-52) |
 | PLAYWRIGHT-DECK-VIEW-01 | interaction | 正常系 | [Browses only this Deck independently of due dates](#playwright-deck-view-01) |
 | PLAYWRIGHT-DECK-VIEW-02 | render | 正常系 | [Explains an empty Deck and returns to Decks](#playwright-deck-view-02) |
-| PLAYWRIGHT-DECK-VIEW-03 | render | 正常系 | [Distinguishes unmatched filters from no cards](#playwright-deck-view-03) |
+| PLAYWRIGHT-DECK-VIEW-03 | interaction | 正常系 | [Distinguishes unmatched filters from no cards and clears them](#playwright-deck-view-03) |
 | PLAYWRIGHT-DECK-VIEW-04 | interaction | 正常系 | [Isolates browsing from study conditions and other Deck filters](#playwright-deck-view-04) |
 | PLAYWRIGHT-DECK-VIEW-05 | interaction | 正常系 | [Apply the browsing filter and matching mode](#playwright-deck-view-05) |
 | PLAYWRIGHT-DECK-VIEW-06 | interaction | 正常系 | [Recovers from empty and missing Deck views without saving](#playwright-deck-view-06) |
@@ -88,6 +88,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
 | PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
+| PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -1786,7 +1787,7 @@ When:
 
 Then:
 
-- empty copy appears without a card
+- empty copy appears without a card or a loading icon
 
 When:
 
@@ -1798,9 +1799,9 @@ Then:
 
 <a id="playwright-deck-view-03"></a>
 
-### PLAYWRIGHT-DECK-VIEW-03 Distinguishes unmatched filters from no cards
+### PLAYWRIGHT-DECK-VIEW-03 Distinguishes unmatched filters from no cards and clears them
 
-カテゴリ: `render`
+カテゴリ: `interaction`
 
 区分: 正常系
 
@@ -1814,7 +1815,23 @@ When:
 
 Then:
 
-- the unmatched explanation and available return action appear
+- the unmatched explanation and return action appear without a loading icon
+
+When:
+
+- Clear filters is chosen
+
+Then:
+
+- viewing starts at the first of all five cards
+
+When:
+
+- the Card List of the same Deck opens
+
+Then:
+
+- it shows all five cards without the filter
 
 <a id="playwright-deck-view-04"></a>
 
@@ -3020,3 +3037,39 @@ When:
 Then:
 
 - each mistake uses the theme's error color
+
+<a id="playwright-deck-view-38"></a>
+
+### PLAYWRIGHT-DECK-VIEW-38 Arrow keys scroll a focused wide code block instead of changing the card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a code answer wider than a 390x844 screen
+
+When:
+
+- the code block is focused and ArrowRight is pressed
+
+Then:
+
+- the code scrolls right and keeps focus on the same answer
+
+When:
+
+- ArrowLeft is pressed on the scrolled code block
+
+Then:
+
+- the code scrolls back without leaving the answer
+
+When:
+
+- the answer outside the code block receives ArrowRight
+
+Then:
+
+- the next card's front appears

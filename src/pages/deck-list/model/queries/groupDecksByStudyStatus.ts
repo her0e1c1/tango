@@ -8,7 +8,7 @@ export function groupDecksByStudyStatus(
   const active: { deck: Deck; session: StudySession }[] = [];
   const inactive: Deck[] = [];
   for (const deck of decks) {
-    const session = sessionsByDeckId[deck.id];
+    const session = Object.hasOwn(sessionsByDeckId, deck.id) ? sessionsByDeckId[deck.id] : undefined;
     if (session == null) inactive.push(deck);
     else active.push({ deck, session });
   }

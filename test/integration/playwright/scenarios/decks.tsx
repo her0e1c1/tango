@@ -89,7 +89,7 @@ export function receivePreviousSession(unreadable: boolean) {
     ],
   });
 }
-export function prepareRejectedCreate() {
+export function prepareDelayedCreate() {
   pending = Promise.withResolvers<void>();
   const wait = pending.promise;
   io.createDeck = async (owner, input) => {

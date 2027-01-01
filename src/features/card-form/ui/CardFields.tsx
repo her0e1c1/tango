@@ -204,7 +204,12 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
               )}
             >
               {side.title}
-              {formState.errors[side.name] != null && (
+              {/* Both tabs stay visible, so this also tells that the side whose field is closed is required. */}
+              {formState.errors[side.name] == null ? (
+                <span aria-hidden="true" className="ml-2 text-xs font-normal text-ink-muted">
+                  {t("deckForm.basic.required")}
+                </span>
+              ) : (
                 <span aria-hidden="true" className="ml-2 text-danger">
                   ●
                 </span>
@@ -244,6 +249,7 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
                 id={inputId}
                 rows={9}
                 className="block text-lg leading-relaxed"
+                aria-required="true"
                 aria-invalid={error != null || undefined}
                 aria-describedby={error ? errorId : undefined}
               />
@@ -262,6 +268,7 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
               onChange={active.field.onChange}
               onBlur={active.field.onBlur}
               aria-label={active.label}
+              aria-required="true"
               aria-invalid={activeError != null || undefined}
               aria-describedby={activeError ? expandedErrorId : undefined}
               className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
