@@ -24,6 +24,7 @@ Check resume positions, ownership and loading across changes, errors and subscri
 | UNIT-STORE-STUDY-14 | state-change | 正常系 | [Applies complete only after its subscription result](#unit-store-study-14) |
 | UNIT-STORE-STUDY-15 | state-change | 正常系 | [Applies abandon only after its subscription result](#unit-store-study-15) |
 | UNIT-STORE-STUDY-16 | state-change | 異常系 | [Reopens a stopped subscription on retry and replaces its error with the next result](#unit-store-study-16) |
+| UNIT-STORE-STUDY-47 | state-change | 正常系 | [Studies a Deck whose ID is also a built-in object property name](#unit-store-study-47) |
 
 <a id="unit-store-study-01"></a>
 
@@ -459,3 +460,39 @@ When:
 Then:
 
 - The healthy listener is kept.
+
+<a id="unit-store-study-47"></a>
+
+### UNIT-STORE-STUDY-47 Studies a Deck whose ID is also a built-in object property name
+
+カテゴリ: `state-change`
+
+区分: 正常系
+
+Given:
+
+- Only B has a resumable session and the owner is subscribed.
+
+When:
+
+- Move and end the named Deck's study before any run exists.
+
+Then:
+
+- The Deck still has no session and B is unchanged.
+
+When:
+
+- Start the Deck and receive its new run.
+
+Then:
+
+- The Deck exposes its own run, which can move to the next Card.
+
+When:
+
+- End the run and receive the result without it.
+
+Then:
+
+- The Deck has no session again and B is unchanged.
