@@ -335,7 +335,7 @@ for (const invalid of [false, true]) {
         await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
         await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toHaveCount(0);
       }
-      await expect(upload).toBeEnabled();
+      await upload.click({ trial: true });
     });
     const before = await page.locator("main").innerText();
     await test.step("When: the native file selection is cancelled", async () => {
@@ -343,7 +343,7 @@ for (const invalid of [false, true]) {
     });
     await test.step("Then: the screen is unchanged, a file can still be chosen, and nothing is saved", async () => {
       await expect(page.locator("main")).toHaveText(before, { useInnerText: true });
-      await expect(upload).toBeEnabled();
+      await upload.click({ trial: true });
       await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
       expect((await inspect(page)).deckWrites).toEqual([]);
     });
