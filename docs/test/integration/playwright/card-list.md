@@ -95,6 +95,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-69 | interaction | 正常系 | [Types shortcut letters and composed text in the search](#playwright-card-list-69) |
 | PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
+| PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3547,3 +3548,39 @@ When:
 Then:
 
 - the footnote heading and backlink have Japanese names
+
+<a id="playwright-card-list-72"></a>
+
+### PLAYWRIGHT-CARD-LIST-72 Announces the number of cards when the tag filter changes it
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the count of three cards is a live region and the tag filter is open
+
+When:
+
+- tag A is selected with Space
+
+Then:
+
+- the live region changes to two cards and the selection is still announced
+
+When:
+
+- tag A is cleared with Space
+
+Then:
+
+- the live region changes back to three cards
+
+When:
+
+- the sort order changes
+
+Then:
+
+- the rows move and the count is not announced again
