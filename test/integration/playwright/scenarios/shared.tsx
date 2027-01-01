@@ -13,6 +13,7 @@ import { StudyHistorySummary } from "@/pages/study-history/ui/StudyHistorySummar
 import { getStudyHistoryChart } from "@/pages/study-history/model/queries/getStudyHistoryChart";
 import { AccountView } from "@/pages/account/ui/AccountView";
 import { ActionsMenu } from "@/shared/ui/actions-menu/ActionsMenu";
+import { Code } from "@/shared/ui/content/Code";
 import { RemovableTag } from "@/shared/ui/content/RemovableTag";
 import { Style } from "@/shared/ui/content/Style";
 import { Slider } from "@/shared/ui/forms/Slider";
@@ -162,6 +163,18 @@ function ToastExample({ tone, dark }: { tone: ToastTone; dark: boolean }) {
   }, [dark, tone]);
   return <p>Page behind the notification</p>;
 }
+// Each sample uses syntax whose color comes from a different rule of the light theme.
+const codeSamples = {
+  cpp: "#include <string>\nint size = 1;",
+  css: "a:hover { color: red; }",
+  diff: "+added line\n-removed line",
+  html: '<div class="note">text</div>',
+  java: "/** @param name the owner */\nint size = 1;",
+  md: "> quoted text\n\n`inline code`",
+  python: "print(len('text'))  # comment",
+  ruby: "{ name: :value }",
+  typescript: "console.log(`size: ${size}`);",
+};
 const getLanguage = (params: URLSearchParams) => (params.get("locale") === "ja" ? "ja" : "en");
 function contents(params: URLSearchParams): ReactNode {
   prepareApp({ preferences: { language: getLanguage(params) } });
@@ -173,6 +186,10 @@ function contents(params: URLSearchParams): ReactNode {
       return <RemovableTag label="TypeScript" onRemove={(label) => events.push({ name: "remove", args: [label] })} />;
     case "style":
       return <Style onClick={() => events.push({ name: "click", args: [] })}>Click this styled content</Style>;
+    case "code":
+      return Object.entries(codeSamples).map(([category, text]) => (
+        <Code key={category} category={category} text={text} />
+      ));
     case "slider":
       return <Range />;
     case "switch":
