@@ -298,9 +298,10 @@
     "cardCount_one": "このデッキのカード{{count}}枚を完全に削除します。",
     "cardCount_other": "このデッキのカード{{count}}枚を完全に削除します。",
     "activeStudy": "このデッキの進行中の学習セッションも終了します。",
+    "studyHistory": "このデッキの学習の記録は「学習記録」に表示されなくなり、件数にも含まれなくなります。",
     "irreversible": "この操作は元に戻せません。",
     "dangerTitle": "危険な操作",
-    "dangerDescription": "このデッキ、カード、学習セッションを完全に削除します。"
+    "dangerDescription": "このデッキ、カード、学習セッションを完全に削除します。これまでの学習の記録も「学習記録」に表示されなくなります。"
   },
   "cardForm": {
     "toast": {

@@ -766,17 +766,26 @@ test("PLAYWRIGHT-DECK-EDIT-01 Saved inputs belong only to the selected deck", as
 
 // @case PLAYWRIGHT-DECK-FORM-04 deck-edit 1 interaction normal
 test("PLAYWRIGHT-DECK-FORM-04 Confirm deletion of 24 cards and retain the other deck", async ({ page }) => {
-  await test.step("Given: the selected deck has twenty-four cards", async () => {
+  await test.step("Given: the selected deck has twenty-four cards and the danger zone mentions its study records", async () => {
     await launch(page, "edit-delete");
+    await expect(
+      page.getByText(
+        "Permanently delete this deck, its cards, and study session. Its study records will no longer appear in Study history.",
+        { exact: true }
+      )
+    ).toBeVisible();
   });
   await test.step("When: deletion is requested", async () => {
     await page.getByRole("button", { name: "Delete deck", exact: true }).click();
   });
-  await test.step("Then: the dialog identifies the target and the number of cards", async () => {
+  await test.step("Then: the dialog identifies the target, the number of cards and the effect on Study history", async () => {
     await expect(
       page.getByRole("alertdialog", { name: "Delete deck?" }).getByText(deckName, { exact: true })
     ).toBeVisible();
     await expect(page.getByText("This permanently deletes 24 cards in this deck.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("This deck's study records will no longer appear or count in Study history.", { exact: true })
+    ).toBeVisible();
   });
   await test.step("When: deletion is confirmed", async () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
@@ -1724,6 +1733,7 @@ for (const height of [360, 640]) {
       for (const text of [
         "This permanently deletes 5 cards in this deck.",
         "Any in-progress study session for this deck will also end.",
+        "This deck's study records will no longer appear or count in Study history.",
         "This action cannot be undone.",
       ]) {
         const paragraph = dialog.getByText(text, { exact: true });

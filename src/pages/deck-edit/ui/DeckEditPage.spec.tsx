@@ -309,6 +309,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
     // Then: Verify the expected result in the assertions below.
     expect(dialog).toHaveTextContent("Deck name");
     expect(dialog).toHaveTextContent("This permanently deletes 0 cards in this deck.");
+    expect(dialog).toHaveTextContent("This deck's study records will no longer appear or count in Study history.");
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));

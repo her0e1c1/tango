@@ -298,9 +298,10 @@
     "cardCount_one": "This permanently deletes {{count}} card in this deck.",
     "cardCount_other": "This permanently deletes {{count}} cards in this deck.",
     "activeStudy": "Any in-progress study session for this deck will also end.",
+    "studyHistory": "This deck's study records will no longer appear or count in Study history.",
     "irreversible": "This action cannot be undone.",
     "dangerTitle": "Danger zone",
-    "dangerDescription": "Permanently delete this deck, its cards, and study session."
+    "dangerDescription": "Permanently delete this deck, its cards, and study session. Its study records will no longer appear in Study history."
   },
   "cardForm": {
     "toast": {
