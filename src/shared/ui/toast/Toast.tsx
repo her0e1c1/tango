@@ -43,20 +43,14 @@ const Toast = (props: ToastProps) => {
       )}
     >
       <span className="sr-only">{t(presentation.labelKey)}: </span>
-      {props.visualContent === undefined ? (
-        <span id={messageId} className="line-clamp-3 min-w-0 break-words">
-          {props.message}
+      {props.visualContent === undefined ? null : (
+        <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center">
+          {props.visualContent}
         </span>
-      ) : (
-        <>
-          <span id={messageId} className="sr-only">
-            {props.message}
-          </span>
-          <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center">
-            {props.visualContent}
-          </span>
-        </>
       )}
+      <span id={messageId} className="line-clamp-3 min-w-0 break-words">
+        {props.message}
+      </span>
       {props.dismissible ? (
         <button
           type="button"
