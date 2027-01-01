@@ -117,6 +117,7 @@ const days = Array.from({ length: 90 }, (_, index) => ({
 const sessions = (more: boolean) =>
   Array.from({ length: more ? 10 : 3 }, (_, index) => ({
     sessionId: String(index),
+    deckId: String(index),
     deckName: more
       ? `Deck ${String(index + 1)}`
       : "A long deck name for studying vocabulary across multiple languages 日本語の単語帳",
@@ -213,7 +214,12 @@ function contents(params: URLSearchParams): ReactNode {
     case "history-summary":
       return <SummaryExample params={params} />;
     case "recent":
-      return <RecentStudySessions sessions={sessions(params.get("more") === "true")} />;
+      return (
+        <RecentStudySessions
+          sessions={sessions(params.get("more") === "true")}
+          renderDeckLink={(deckId, deckName) => <a href={`#${deckId}`}>{deckName}</a>}
+        />
+      );
     case "toast":
       return <ToastExample tone={params.get("tone") as ToastTone} dark={params.get("dark") === "true"} />;
     case "account":

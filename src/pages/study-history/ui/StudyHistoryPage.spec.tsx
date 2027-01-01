@@ -192,6 +192,19 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     }
   );
 
+  it("links each recent session to the Cards of its Deck", () => {
+    // Given: A completed session of a Deck whose ID needs encoding in a URL.
+    renderPage();
+    // When: The history arrives.
+    emit([completedRecord()]);
+    // Then: The Deck name leads to that Deck's Card list.
+    const sessions = screen.getByRole("region", { name: "Recent sessions" });
+    expect(within(sessions).getByRole("link", { name: "First deck" })).toHaveAttribute(
+      "href",
+      "/deck/first%3Fname%3D1"
+    );
+  });
+
   it("keeps custom-range results and subscriptions at midnight but retries explicitly", () => {
     // Given: Use this case's inputs and any shared test setup.
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
