@@ -3472,6 +3472,31 @@ test.describe("settings study conditions", () => {
     });
   });
 
+  test("PLAYWRIGHT-STUDY-SESSION-START-06 shuffles every candidate before applying the maximum", async ({ page }) => {
+    const fixture = createFixture("study-review-schedule");
+    const { deck, lastCard } =
+      await test.step("Given: Review scheduling is off, shuffle is on, and the maximum is one of three cards", async () => {
+        // The shuffle moves the last candidate to the front.
+        await page.addInitScript(() => {
+          Math.random = () => 0.999;
+        });
+        await fixture.apply(page, {
+          preferences: { study: { useCardInterval: false, shuffled: true, maxNumberOfCardsToLearn: 1 } },
+        });
+        const deck = fixture.deck();
+        await goto(page, `/deck/${deck.id}/start`);
+        return { deck, lastCard: fixture.card("card-unscheduled") };
+      });
+    await test.step("When: Start the study session", async () => {
+      await page.getByRole("button", { name: "Start 1 card", exact: true }).click();
+    });
+    await test.step("Then: The session holds a card that the normal order would have cut off", async () => {
+      await expect
+        .poll(async () => (await readSession(page, fixture.user().uid, deck.id))?.cardOrderIds)
+        .toEqual([lastCard.id]);
+    });
+  });
+
   // @case PLAYWRIGHT-STUDY-SESSION-36 study-session 46 interaction normal
   test("PLAYWRIGHT-STUDY-SESSION-36 Restoring a positive interval preserves the active study session and playback preferences", async ({
     page,

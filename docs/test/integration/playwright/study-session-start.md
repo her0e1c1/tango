@@ -185,6 +185,7 @@ Then:
 
 Given:
 
+- applies review scheduling to the next study session
 - Review scheduling is disabled for a deck with due, future and new cards
 
 When:
@@ -210,6 +211,19 @@ When:
 Then:
 
 - Only due and unscheduled cards enter the session
+
+Given:
+
+- shuffles every candidate before applying the maximum
+- Review scheduling is off, shuffle is on, and the maximum is one of three cards
+
+When:
+
+- Start the study session
+
+Then:
+
+- The session holds a card that the normal order would have cut off
 
 <a id="playwright-study-session-start-07"></a>
 
