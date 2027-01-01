@@ -24,6 +24,7 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [Shows a math answer without a blank gap and wheels a wide formula sideways inside the card](#playwright-card-view-14) |
 | PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [Scrolls a long math answer with one wheel tick when its last line has a fraction](#playwright-card-view-15) |
 | PLAYWRIGHT-CARD-VIEW-16 | render | 正常系 | [Draw task list checkboxes in the app's theme](#playwright-card-view-16) |
+| PLAYWRIGHT-CARD-VIEW-27 | render | 正常系 | [Keeps the line breaks and indentation of a plain front](#playwright-card-view-27) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -475,3 +476,31 @@ When:
 Then:
 
 - its checkboxes follow the app theme
+
+<a id="playwright-card-view-27"></a>
+
+### PLAYWRIGHT-CARD-VIEW-27 Keeps the line breaks and indentation of a plain front
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- a card whose plain front has three lines, the last one indented
+
+When:
+
+- the card view shows the front
+
+Then:
+
+- the front shows three lines with the indentation
+
+When:
+
+- Deck View opens the same card
+
+Then:
+
+- the front shows the same three lines
