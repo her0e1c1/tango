@@ -23,6 +23,7 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [Marks Markdown list items with a disc and a number](#playwright-card-view-13) |
 | PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [Shows a math answer without a blank gap and wheels a wide formula sideways inside the card](#playwright-card-view-14) |
 | PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [Scrolls a long math answer with one wheel tick when its last line has a fraction](#playwright-card-view-15) |
+| PLAYWRIGHT-CARD-VIEW-16 | render | 正常系 | [Draw task list checkboxes in the app's theme](#playwright-card-view-16) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -452,3 +453,25 @@ When:
 Then:
 
 - the answer scrolls by about one wheel step
+
+<a id="playwright-card-view-16"></a>
+
+### PLAYWRIGHT-CARD-VIEW-16 Draw task list checkboxes in the app's theme
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- draws task list checkboxes in the light app theme on a dark system
+- draws task list checkboxes in the dark app theme on a light system
+- the system theme differs from the app theme
+
+When:
+
+- the card view shows a task list
+
+Then:
+
+- its checkboxes follow the app theme

@@ -420,7 +420,7 @@ function cardValues(variant: string) {
     case "snapshot":
       return cards.map((card, i) => (i === 0 ? { ...card, backText: "Original answer\n\n".repeat(90) } : card));
     case "lists":
-      return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second" }];
+      return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second\n\n- [ ] todo\n- [x] done" }];
     case "wide-math":
       return [{ ...cards[0]!, backText: wideMathAnswer }];
     case "preview-rich":
