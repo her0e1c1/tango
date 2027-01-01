@@ -29,6 +29,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
 | PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
 | PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Locks the Card inputs while saving and unlocks them after a failure](#playwright-card-create-17) |
+| PLAYWRIGHT-CARD-CREATE-38 | interaction | 正常系 | [Tell that both sides are required before saving](#playwright-card-create-38) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -724,3 +725,41 @@ When:
 Then:
 
 - the corrected Card is created
+
+<a id="playwright-card-create-38"></a>
+
+### PLAYWRIGHT-CARD-CREATE-38 Tell that both sides are required before saving
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- both sides are marked as required in en
+- both sides are marked as required in ja
+- an empty card form in English or Japanese
+
+When:
+
+- Front is open and nothing has been saved
+
+Then:
+
+- both tabs show that their side is required and the Front field exposes it
+
+When:
+
+- Back is opened
+
+Then:
+
+- the Back field exposes that it is required without an error
+
+When:
+
+- the Back field is expanded
+
+Then:
+
+- the expanded field exposes that it is required without an error

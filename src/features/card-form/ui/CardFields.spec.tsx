@@ -407,6 +407,8 @@ describe("PLAYWRIGHT-CARD-EDIT-16 CardFields validation", () => {
     const backTab = screen.getByRole("tab", { name: "Back" });
     expect(within(frontTab).queryByText("●")).not.toBeInTheDocument();
     expect(within(backTab).queryByText("●")).not.toBeInTheDocument();
+    expect(within(frontTab).getByText("Required")).toBeVisible();
+    expect(within(backTab).getByText("Required")).toBeVisible();
     const front = screen.getByRole("textbox", { name: "Front text" });
     // When: Exercise `user.clear` with the prepared inputs.
     await user.clear(front);

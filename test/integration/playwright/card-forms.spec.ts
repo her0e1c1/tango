@@ -183,6 +183,40 @@ test("PLAYWRIGHT-CARD-CREATE-01 rejects empty sides without a success toast", as
   });
 });
 
+for (const [language, front, back, field, expand, required] of [
+  ["en", "Front", "Back", "Back text", "Expand Back", "Required"],
+  ["ja", "表面", "裏面", "裏面のテキスト", "裏面を拡大", "必須"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-CREATE-38 card-create 42 interaction normal
+  // @title Tell that both sides are required before saving
+  test(`PLAYWRIGHT-CARD-CREATE-38 both sides are marked as required in ${language}`, async ({ page }) => {
+    const expectRequired = async (input: Locator) => {
+      await expect(input).toHaveAttribute("aria-required", "true");
+      await expect(input).not.toHaveAttribute("aria-invalid");
+      // The native attribute would replace the form's own error with a browser message.
+      await expect(input).not.toHaveAttribute("required");
+    };
+    await test.step("Given: an empty card form in English or Japanese", async () => {
+      await open(page, domain, "create");
+      await command(page, "setLanguage", language);
+    });
+    await test.step("When: Front is open and nothing has been saved", () =>
+      expect(page.getByRole("tab", { name: front, exact: true })).toHaveAttribute("aria-selected", "true"));
+    await test.step("Then: both tabs show that their side is required and the Front field exposes it", async () => {
+      for (const name of [front, back])
+        await expect(page.getByRole("tab", { name, exact: true }).getByText(required, { exact: true })).toBeVisible();
+      await expectRequired(page.getByRole("tabpanel").getByRole("textbox"));
+    });
+    await test.step("When: Back is opened", () => page.getByRole("tab", { name: back, exact: true }).click());
+    await test.step("Then: the Back field exposes that it is required without an error", () =>
+      expectRequired(page.getByRole("textbox", { name: field, exact: true })));
+    await test.step("When: the Back field is expanded", () =>
+      page.getByRole("button", { name: expand, exact: true }).click());
+    await test.step("Then: the expanded field exposes that it is required without an error", () =>
+      expectRequired(page.getByRole("dialog").getByRole("textbox")));
+  });
+}
+
 // @case PLAYWRIGHT-CARD-CREATE-02 card-create 6 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-02 previews the unsaved answer and retains the draft", async ({ page }) => {
   const back = "**Strong answer** $x^2$";
