@@ -32,6 +32,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-22 | render | 正常系 | [Caller classes override text control defaults](#playwright-shared-22) |
 | PLAYWRIGHT-SHARED-23 | render | 正常系 | [The focused notification dismiss control stands out from every tone](#playwright-shared-23) |
 | PLAYWRIGHT-SHARED-24 | render | 正常系 | [Highlighted code stays readable in the light theme](#playwright-shared-24) |
+| PLAYWRIGHT-SHARED-65 | render | 正常系 | [Page content stays beside a landscape notch, in line with the header](#playwright-shared-65) |
 
 <a id="playwright-shared-01"></a>
 
@@ -615,3 +616,28 @@ When:
 Then:
 
 - every highlighted word has at least 4.5:1 contrast with its background
+
+<a id="playwright-shared-65"></a>
+
+### PLAYWRIGHT-SHARED-65 Page content stays beside a landscape notch, in line with the header
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- deck list keeps its content inside the side safe areas
+- card list keeps its content inside the side safe areas
+- study history keeps its content inside the side safe areas
+- import keeps its content inside the side safe areas
+- a landscape phone 812 pixels wide with a 47-pixel safe area on the left and right
+
+When:
+
+- the deck list, the card list, study history or import opens
+
+Then:
+
+- the page heading starts where the header's content starts, inside the left safe area
+- every button below the header ends inside the right safe area
