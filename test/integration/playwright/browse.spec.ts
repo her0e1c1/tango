@@ -2208,6 +2208,29 @@ test("PLAYWRIGHT-CARD-LIST-38 follows reference, footnote and backlink inside th
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-103 card-list 140 interaction normal
+test("PLAYWRIGHT-CARD-LIST-103 shows a link of an unsupported type as text that keeps the answer open", async ({
+  page,
+}) => {
+  const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
+  const text = reader.getByText("the office", { exact: true });
+  await test.step("Given: an open math answer has a phone link, a mail link and a web link", async () => {
+    await start(page, "unsupported-link");
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(text).toBeVisible();
+  });
+  await test.step("When: the text of the phone link is pressed", () => text.click());
+  await test.step("Then: the answer stays open, and only the mail and web links are links", async () => {
+    await expect(reader.getByRole("link")).toHaveText(["mail", "web"]);
+    await expect(reader.getByRole("link", { name: "mail", exact: true })).toHaveAttribute(
+      "href",
+      "mailto:a@example.test"
+    );
+    await expect(text).toBeVisible();
+  });
+});
+
 // @case PLAYWRIGHT-CARD-LIST-39 card-list 69 interaction normal
 test("PLAYWRIGHT-CARD-LIST-39 scrolls a long answer vertically using PageDown", async ({ page }) => {
   let preview: Locator;

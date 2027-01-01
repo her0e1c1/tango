@@ -362,6 +362,13 @@ function specialCards(variant: string) {
     return [{ ...cards[0]!, frontText: "What does this print?\nfor i in range(3):\n    print(i)", tags: ["raw"] }];
   if (variant === "interactive")
     return [{ ...cards[0]!, backText: "[Reference](#reference)\n\n- [ ] Read-only task\n\n" + longAnswer }];
+  if (variant === "unsupported-link")
+    return [
+      {
+        ...cards[0]!,
+        backText: "[the office](tel:+81-3-0000-0000)\n\n[mail](mailto:a@example.test) or [web](https://example.test/)",
+      },
+    ];
   return undefined;
 }
 function cardValues(variant: string) {
