@@ -4,13 +4,18 @@ import type * as React from "react";
 export const submitShortcutKeys = "Control+Enter Meta+Enter";
 
 /**
+ * Tells whether a keydown belongs to an IME conversion, such as the Enter that confirms it or the Escape that cancels
+ * it. Safari sends that keydown after compositionend, so isComposing is false there and only keyCode 229 marks it.
+ */
+export const isImeKeydown = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229;
+
+/**
  * Saves a form on Ctrl+Enter or Cmd+Enter from one of its fields by clicking its submit button.
  */
 export const submitOnShortcut = (event: React.KeyboardEvent<HTMLFormElement>): void => {
   if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.repeat) return;
-  // Enter during IME composition confirms the conversion and must not save. Safari sends that keydown after
-  // compositionend, so isComposing is false there and only keyCode 229 marks it.
-  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+  // Enter during IME composition confirms the conversion and must not save.
+  if (isImeKeydown(event.nativeEvent)) return;
   const target = event.target;
   if (!(target instanceof Element) || !target.matches("input, textarea, select")) return;
   // A dialog rendered inside the form owns its own keys.
