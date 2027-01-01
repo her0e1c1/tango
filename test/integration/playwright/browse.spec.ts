@@ -1254,7 +1254,7 @@ for (const [app, system] of [
     await test.step("Given: the system theme differs from the app theme", () =>
       page.emulateMedia({ colorScheme: system }));
     await test.step("When: the card view shows a task list", () =>
-      start(page, "task-list", { page: "card", dark: String(app === "dark") }));
+      start(page, "lists", { page: "card", dark: String(app === "dark") }));
     await test.step("Then: its checkboxes follow the app theme", async () => {
       const checkboxes = page.getByRole("region", { name: "Card answer" }).getByRole("checkbox");
       await expect(checkboxes).toHaveCount(2);
