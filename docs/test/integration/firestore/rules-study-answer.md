@@ -140,6 +140,14 @@ Then:
 
 - Rules reject the complete answer batch in both requester rows.
 
+When:
+
+- The non-anonymous owner commits the same batch.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
+
 <a id="firestore-rules-study-answer-05"></a>
 
 ### FIRESTORE-RULES-STUDY-ANSWER-05 Requires server update times for studyAnswer writes

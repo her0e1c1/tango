@@ -34,6 +34,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-21 | render | 異常系 | [Keeps unavailable Deck selection without displaying all history](#playwright-study-history-21) |
 | PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
 | PLAYWRIGHT-STUDY-HISTORY-26 | interaction | 正常系 | [Close and reopen the custom dates without changing the period](#playwright-study-history-26) |
+| PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -737,3 +738,31 @@ When:
 Then:
 
 - The dates of the applied period are shown again
+
+<a id="playwright-study-history-27"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-27 Opens the Deck of a recent session and returns to the same history
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- One Deck's history for seven days lists a completed session
+
+When:
+
+- The Deck name is activated with the keyboard
+
+Then:
+
+- The Card list of that Deck opens
+
+When:
+
+- The browser goes back
+
+Then:
+
+- The same Deck and period are still selected

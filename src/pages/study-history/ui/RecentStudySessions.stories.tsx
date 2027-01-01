@@ -6,8 +6,14 @@ const meta = {
   component: RecentStudySessions,
   tags: ["autodocs"],
   args: {
+    renderDeckLink: (deckId, deckName) => (
+      <a href={`#${deckId}`} className="text-accent-primary underline underline-offset-2">
+        {deckName}
+      </a>
+    ),
     sessions: (["completed", "abandoned", null] as const).map((endReason, index) => ({
       sessionId: String(index),
+      deckId: "deck",
       deckName: "A long deck name for studying vocabulary across multiple languages 日本語の単語帳",
       startedAt: new Date(2026, 8, 21, 10).getTime(),
       endedAt: endReason === null ? null : new Date(2026, 8, 21, 11).getTime(),
@@ -36,6 +42,7 @@ export const MoreSessions: Story = {
   args: {
     sessions: Array.from({ length: 10 }, (_, index) => ({
       sessionId: String(index),
+      deckId: `deck-${String(index + 1)}`,
       deckName: `Deck ${String(index + 1)}`,
       startedAt: new Date(2026, 8, 21, 10).getTime(),
       endedAt: new Date(2026, 8, 21, 11).getTime(),

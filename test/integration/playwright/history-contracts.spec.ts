@@ -286,6 +286,31 @@ test("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name after All decks", async ({
   });
 });
 
+// @case PLAYWRIGHT-STUDY-HISTORY-27 study-history 27 interaction normal
+test("PLAYWRIGHT-STUDY-HISTORY-27 opens the Deck of a recent session and returns to the same history", async ({
+  page,
+}) => {
+  const link = recent(page).getByRole("link", { name: "Japanese verbs", exact: true });
+  await test.step("Given: One Deck's history for seven days lists a completed session", async () => {
+    await start(page, "completed", { query: "deckId=contract-deck&days=7" });
+    await expect(link).toBeVisible();
+  });
+  await test.step("When: The Deck name is activated with the keyboard", async () => {
+    await link.focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: The Card list of that Deck opens", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck$/u);
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+  });
+  await test.step("When: The browser goes back", () => page.goBack());
+  await test.step("Then: The same Deck and period are still selected", async () => {
+    await expect(page).toHaveURL(/\/study-history\?deckId=contract-deck&days=7$/u);
+    await expect(page.getByRole("combobox", { name: "Deck", exact: true })).toHaveValue("contract-deck");
+    await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-STUDY-HISTORY-26 study-history 26 interaction normal
   // @title Close and reopen the custom dates without changing the period
