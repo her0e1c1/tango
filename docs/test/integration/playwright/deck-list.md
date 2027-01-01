@@ -64,6 +64,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 | PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
+| PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1638,3 +1639,25 @@ When:
 Then:
 
 - a notification gives the reason and no file or data is written
+
+<a id="playwright-deck-list-95"></a>
+
+### PLAYWRIGHT-DECK-LIST-95 Continue to the next disclosure when Tab closes an actions menu
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Tab from the open Add menu reaches About counts
+- Tab from the open Open actions for Japanese verbs menu reaches No due or new cards
+- Tab from the closed menu button reaches the disclosure
+
+When:
+
+- the menu is opened with Enter and left with Tab
+
+Then:
+
+- the menu closes and the same disclosure receives focus
