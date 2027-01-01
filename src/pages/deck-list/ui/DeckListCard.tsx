@@ -121,7 +121,7 @@ function getStudyAction(active: boolean, review: DeckListCardProps["review"]) {
 }
 
 const deckActionClassName =
-  "inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-touch items-center justify-center gap-2 rounded-control px-4 py-2 text-body font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border";
 
 const DeckStudyAction: React.FC<{
   deckName: string;

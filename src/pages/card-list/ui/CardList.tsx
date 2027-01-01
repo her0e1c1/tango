@@ -295,7 +295,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           <button
             type="button"
             aria-label={t("cardList.add")}
-            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border"
             onClick={props.onAddCard}
             disabled={Boolean(props.disabled)}
           >

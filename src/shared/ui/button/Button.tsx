@@ -65,6 +65,8 @@ export const Button: React.FC<ButtonProps> = (props) => {
         aria-keyshortcuts={props.keyShortcuts}
         className={cx(
           "inline-flex items-center justify-center gap-2 rounded-control transition-opacity duration-fast ease-calm disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+          // Forced colors remove the fill that shapes most variants, so only a border shows where the button is.
+          "forced-colors:border",
           variantClasses[variant],
           sizeClasses[size],
           props.className

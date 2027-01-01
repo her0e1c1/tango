@@ -39,6 +39,8 @@ const Toast = (props: ToastProps) => {
       className={cx(
         props.dismissible ? "pointer-events-auto" : "pointer-events-none",
         "flex min-h-touch max-w-reading items-center justify-center gap-2 rounded-pill px-4 py-2 font-semibold shadow-elevated",
+        // Forced colors remove the fill and the shadow, so only a border separates the toast from the page behind it.
+        "forced-colors:border",
         presentation.className
       )}
     >
