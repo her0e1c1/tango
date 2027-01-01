@@ -109,7 +109,7 @@ describe("due ordering [PLAYWRIGHT-STUDY-SESSION-START-06]", () => {
 
 vi.mock("@/shared/firebase", () => ({ db: {} }));
 vi.mock("lodash/shuffle", async (importOriginal) => {
-  const { default: shuffle } = await importOriginal<typeof import("lodash/shuffle")>();
+  const { default: shuffle } = await importOriginal<{ default: typeof import("lodash/shuffle") }>();
   mocks.shuffle.mockImplementation(shuffle);
   return { default: mocks.shuffle };
 });
