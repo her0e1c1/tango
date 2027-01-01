@@ -21,7 +21,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-IMPORT-11 | interaction | 異常系 | [A missing key blocks the entire partly valid CSV](#playwright-import-11) |
 | PLAYWRIGHT-IMPORT-12 | interaction | 異常系 | [A file read failure recovers through a new selection](#playwright-import-12) |
 | PLAYWRIGHT-DECK-IMPORT-01 | interaction | 正常系 | [Preview a file with the keyboard before saving](#playwright-deck-import-01) |
-| PLAYWRIGHT-DECK-IMPORT-02 | interaction | 正常系 | [Preserve preview and diagnostics when cancelling file selection](#playwright-deck-import-02) |
+| PLAYWRIGHT-DECK-IMPORT-02 | interaction | 正常系 | [Keep the import screen unchanged when cancelling file selection](#playwright-deck-import-02) |
 | PLAYWRIGHT-DECK-IMPORT-03 | interaction | 正常系 | [Export every example as CSV](#playwright-deck-import-03) |
 | PLAYWRIGHT-DECK-IMPORT-04 | interaction | 正常系 | [Require confirmation before saving an example](#playwright-deck-import-04) |
 | PLAYWRIGHT-DECK-IMPORT-05 | interaction | 正常系 | [Import CSV and example decks with accurate counts](#playwright-deck-import-05) |
@@ -458,7 +458,7 @@ Then:
 
 <a id="playwright-deck-import-02"></a>
 
-### PLAYWRIGHT-DECK-IMPORT-02 Preserve preview and diagnostics when cancelling file selection
+### PLAYWRIGHT-DECK-IMPORT-02 Keep the import screen unchanged when cancelling file selection
 
 カテゴリ: `interaction`
 
@@ -466,9 +466,9 @@ Then:
 
 Given:
 
-- cancelling the file picker preserves preview
-- cancelling the file picker preserves diagnostics
-- a CSV with a known validation result is selected
+- cancelling the file picker keeps the screen ready after choosing again
+- cancelling the file picker keeps diagnostics
+- a rejected CSV shows its error, or Choose file or example has left a valid preview
 
 When:
 
@@ -476,7 +476,7 @@ When:
 
 Then:
 
-- the result and confirmation state are unchanged
+- the screen is unchanged, a file can still be chosen, and nothing is saved
 
 <a id="playwright-deck-import-03"></a>
 
