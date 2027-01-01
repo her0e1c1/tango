@@ -47,11 +47,11 @@ export const CardEditor: React.FC<CardEditorProps> = ({
             <dl className="mt-4 grid gap-3 text-caption">
               <div className="min-w-0">
                 <dt className="font-medium text-ink-muted">{t("cardForm.information.uniqueKey")}</dt>
-                <dd className="break-all text-ink">{cardInfo.uniqueKey}</dd>
+                <dd className="select-text break-all text-ink">{cardInfo.uniqueKey}</dd>
               </div>
               <div className="min-w-0">
                 <dt className="font-medium text-ink-muted">{t("cardForm.information.id")}</dt>
-                <dd className="break-all text-ink">{cardInfo.id}</dd>
+                <dd className="select-text break-all text-ink">{cardInfo.id}</dd>
               </div>
               {cardInfo.createdAt !== undefined && (
                 <div>

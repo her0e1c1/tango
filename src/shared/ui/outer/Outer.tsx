@@ -27,6 +27,7 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
         "bg-canvas",
         "text-ink",
         "cursor-default",
+        // Dragging and tapping must not select controls. Text that users copy, such as an ID, opts in with select-text.
         "select-none",
         "h-dvh",
         "min-h-dvh",

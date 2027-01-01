@@ -453,6 +453,95 @@ for (const boundary of ["visit", "identity"]) {
   });
 }
 
+for (const { screen, launch, texts, control } of [
+  {
+    screen: "Account",
+    launch: (page: Page) => account(page),
+    texts: ["anonymous-user"],
+    control: "Sign in with Google",
+  },
+  {
+    screen: "Card editing",
+    launch: async (page: Page) => {
+      await open(page, "card-forms", "edit");
+      await page.getByText("Card information", { exact: true }).click();
+    },
+    texts: ["form-key", "form-card"],
+    control: "Save changes",
+  },
+  {
+    screen: "Deck editing",
+    launch: async (page: Page) => {
+      await open(page, "decks", "edit");
+      await page.getByText("Deck information", { exact: true }).click();
+    },
+    texts: ["contract-deck"],
+    control: "Save changes",
+  },
+  {
+    screen: "Settings",
+    launch: async (page: Page) => {
+      await open(page, "app", "settings");
+      await page.getByText("Advanced", { exact: true }).click();
+    },
+    texts: ["1.2.3"],
+    control: "Advanced",
+  },
+  {
+    screen: "Import preview",
+    launch: async (page: Page) => {
+      const longAnswer = "Long answer ".repeat(30);
+      await open(page, "decks", "import");
+      await page.getByLabel("Upload a csv file").setInputFiles({
+        name: "deck.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          `Import question,Import answer,,key-1\nOther question,${longAnswer},,key-2\nNo key,answer,,`
+        ),
+      });
+      await page.getByText("Show the full answer", { exact: true }).click();
+    },
+    texts: ["Import question", "Import answer", "Unique key: key-1", "Long answer", "Unique key is required."],
+    control: "Show the full answer",
+  },
+  {
+    screen: "Import of an unreadable file",
+    launch: async (page: Page) => {
+      await open(page, "decks", "import");
+      await page
+        .getByLabel("Upload a csv file")
+        .setInputFiles({ name: "deck.csv", mimeType: "text/csv", buffer: Buffer.from([0xff]) });
+    },
+    texts: ["This CSV cannot be read as UTF-8."],
+    control: "CSV format",
+  },
+]) {
+  // @case PLAYWRIGHT-APPLICATION-71 application 71 interaction both
+  // @title IDs, the version and import review text can be selected for copying
+  // | Screen | Selectable text | Unselectable control |
+  // | --- | --- | --- |
+  // | Account | User ID | Sign in with Google |
+  // | Card editing | Unique key and Card ID | Save changes |
+  // | Deck editing | Deck ID | Save changes |
+  // | Settings | Version | Advanced |
+  // | Import preview | Both sides and key of a Card, an expanded long answer, and a CSV diagnostic | Show the full answer |
+  // | Import of an unreadable file | The reason | CSV format |
+  test(`PLAYWRIGHT-APPLICATION-71 text to copy can be selected on ${screen}`, async ({ page }) => {
+    await test.step("Given: the screen with its collapsed details expanded", () => launch(page));
+    for (const text of texts) {
+      // The start of a text holds its first line, while the center of a block with several lines can hold another.
+      await test.step("When: a text to copy is triple-clicked", () =>
+        page.getByText(text).click({ clickCount: 3, position: { x: 4, y: 4 } }));
+      await test.step("Then: the selection holds that text", async () => {
+        await expect.poll(() => page.evaluate(() => String(getSelection()))).toContain(text);
+      });
+    }
+    await test.step("Then: the text of a control stays unselectable", async () => {
+      await expect(page.getByText(control, { exact: true })).toHaveCSS("user-select", "none");
+    });
+  });
+}
+
 for (const variant of ["account", "settings"]) {
   const id = variant === "account" ? "PLAYWRIGHT-ACCOUNT-09" : "PLAYWRIGHT-SETTINGS-11";
   // @case PLAYWRIGHT-ACCOUNT-09 account 9 interaction normal
