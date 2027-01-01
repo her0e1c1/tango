@@ -474,9 +474,10 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       await request.promise;
     });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: The new session stays active and the old rating shows no feedback over it.
     expect(result.current.query.status).toBe("studying");
     expect(getStudySession(deckId)).toBeDefined();
+    expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
   });
 
   it("advances after a timestamp-only session touch during the write", async () => {
