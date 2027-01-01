@@ -43,7 +43,16 @@ export function callScenario<T = unknown>(page: Page, domain: string, name: stri
     async ({ scenarioDomain, exportName, value }) => {
       const path = `/scenarios/${scenarioDomain}.tsx`;
       const scenario = await import(path);
-      return scenario[exportName](value);
+      const result = await scenario[exportName](value);
+      // Chromium holds the promise awaited by `evaluate` only weakly. If microtasks that the scenario started, such as a
+      // React render, still run after it settles, a garbage collection can drop it, and Playwright then reports a
+      // destroyed execution context. Return from a new task, after those microtasks have finished.
+      await new Promise((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = resolve;
+        channel.port2.postMessage(null);
+      });
+      return result;
     },
     { scenarioDomain: domain, exportName: name, value: arg }
   );
