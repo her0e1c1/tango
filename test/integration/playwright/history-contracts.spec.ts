@@ -300,6 +300,51 @@ test("PLAYWRIGHT-STUDY-HISTORY-17 excludes abandoned study and deleted Decks fro
   });
 });
 
+for (const example of [
+  {
+    locale: "en",
+    ticks: ["Jul 1 2024", "Mar 1 2025", "Oct 31 2025", "Jul 1 2026"],
+    bars: [
+      "Dec 3, 2024 – Jan 2, 2025: Started 0 / Completed 0",
+      "Dec 10, 2025 – Jan 9, 2026: Started 0 / Completed 0",
+      "Jun 14, 2026 – Jul 1, 2026: Started 1 / Completed 1",
+    ],
+  },
+  {
+    locale: "ja",
+    ticks: ["7月1日 2024年", "3月1日 2025年", "10月31日 2025年", "7月1日 2026年"],
+    bars: [
+      "2024年12月3日 – 2025年1月2日: 開始 0 / 完了 0",
+      "2025年12月10日 – 2026年1月9日: 開始 0 / 完了 0",
+      "2026年6月14日 – 2026年7月1日: 開始 1 / 完了 1",
+    ],
+  },
+]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-28 study-history 28 render normal
+  // @title Tell the years apart on a chart that spans several years
+  test(`PLAYWRIGHT-STUDY-HISTORY-28 names the years of a two-year chart on a narrow screen locale=${example.locale}`, async ({
+    page,
+  }) => {
+    const graph = page.getByRole("figure").getByRole("img");
+    await test.step("Given: A 320x568 screen and a period of exactly two years that ends today", async () => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await start(page, "completed", { locale: example.locale, query: "start=2024-07-01&end=2026-07-01" });
+    });
+    await test.step("When: Display the chart", async () => {
+      await expect(graph).toBeVisible();
+    });
+    const dates = graph.locator(":scope > div").last();
+    await test.step("Then: Every date on the axis has its year and the dates fit in the chart", async () => {
+      await expect(dates.locator(":scope > span")).toHaveText(example.ticks, { useInnerText: true });
+      expect(await dates.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    });
+    await test.step("Then: Bars that cross New Year name both years and today's study stays in the last bar", async () => {
+      for (const bar of example.bars) await expect(graph.getByTitle(bar, { exact: true })).toHaveCount(1);
+      await expect(graph.locator("[title]").last()).toHaveAttribute("title", example.bars[2] ?? "");
+    });
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-HISTORY-25 study-history 25 render normal
 test("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name after All decks", async ({ page }) => {
   await test.step("Given: Three Decks whose saved order differs from their names, one of them selected for seven days", () =>

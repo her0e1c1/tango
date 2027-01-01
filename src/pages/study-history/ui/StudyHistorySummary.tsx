@@ -19,7 +19,12 @@ const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-pri
 
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
   const { t, i18n } = useTranslation();
-  const dates = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
+  const days = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
+  const years = getDateTimeFormat(i18n.language, { year: "numeric" });
+  const spansYears = new Set(chart.ticks.map((date) => years.format(date))).size > 1;
+  const dates = spansYears
+    ? getDateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" })
+    : days;
   const numbers = getNumberFormat(i18n.language);
   return (
     <>
@@ -103,7 +108,11 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
           </div>
           <div className="col-start-2 flex justify-between gap-1 text-xs text-ink-muted">
             {chart.ticks.map((date) => (
-              <span key={date}>{dates.format(date)}</span>
+              <span key={date}>
+                {days.format(date)}
+                {/* A line of its own keeps four dates with years within a phone's width. */}
+                {spansYears && <span className="block">{years.format(date)}</span>}
+              </span>
             ))}
           </div>
         </div>
