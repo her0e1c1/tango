@@ -173,8 +173,26 @@ const codeSamples = {
   md: "> quoted text\n\n`inline code`",
   python: "print(len('text'))  # comment",
   ruby: "{ name: :value }",
-  typescript: "console.log(`size: ${size}`);",
+  typescript: 'console.log("size");',
 };
+function AppLayoutExample({ fixedHeader }: { fixedHeader: boolean }) {
+  return (
+    <MemoryRouter>
+      <AppLayout showHeader fixedHeader={fixedHeader}>
+        {fixedHeader ? (
+          Array.from({ length: 8 }, (_, index) => (
+            <section key={index} className="rounded-control bg-surface-muted p-shell-gutter">
+              <h2>Application section {index + 1}</h2>
+              <p>Application navigation remains available while this content scrolls.</p>
+            </section>
+          ))
+        ) : (
+          <h1>Non-fixed application content</h1>
+        )}
+      </AppLayout>
+    </MemoryRouter>
+  );
+}
 const getLanguage = (params: URLSearchParams) => (params.get("locale") === "ja" ? "ja" : "en");
 function contents(params: URLSearchParams): ReactNode {
   prepareApp({ preferences: { language: getLanguage(params) } });
@@ -247,22 +265,7 @@ function contents(params: URLSearchParams): ReactNode {
         </Layout>
       );
     case "app-layout":
-      return (
-        <MemoryRouter>
-          <AppLayout showHeader fixedHeader={params.get("fixed") !== "false"}>
-            {params.get("fixed") === "false" ? (
-              <h1>Non-fixed application content</h1>
-            ) : (
-              Array.from({ length: 8 }, (_, index) => (
-                <section key={index} className="rounded-control bg-surface-muted p-shell-gutter">
-                  <h2>Application section {index + 1}</h2>
-                  <p>Application navigation remains available while this content scrolls.</p>
-                </section>
-              ))
-            )}
-          </AppLayout>
-        </MemoryRouter>
-      );
+      return <AppLayoutExample fixedHeader={params.get("fixed") !== "false"} />;
     default:
       throw new Error(`Unknown shared scenario: ${variant}`);
   }
