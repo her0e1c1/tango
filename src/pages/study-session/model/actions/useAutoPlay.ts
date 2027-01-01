@@ -1,10 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 import { usePreferences } from "@/entities/preference";
 import { canMoveStudySession, getStudySession } from "@/entities/study-session";
 import { studySessionPageStore } from "../store";
 import type { StudySessionState } from "../queries/useStudyQuery";
 import { updateStudyIndex } from "./updateStudyIndex";
+
+const subscribeToVisibility = (onChange: () => void) => {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+};
+const isDocumentVisible = () => document.visibilityState === "visible";
 
 export function useAutoPlay(sessionState: StudySessionState): void {
   const {
@@ -15,11 +21,13 @@ export function useAutoPlay(sessionState: StudySessionState): void {
   const {
     study: { cardInterval },
   } = usePreferences();
-  // Help pauses only the timer, preserving the user's explicit playback choice.
+  const visible = useSyncExternalStore(subscribeToVisibility, isDocumentVisible);
+  // Help and a hidden document pause only the timer, preserving the user's explicit playback choice.
   const session =
     sessionState.status === "studying" &&
     autoPlay &&
     !helpOpen &&
+    visible &&
     !isSaving &&
     cardInterval > 0 &&
     owner?.deckId === sessionState.session.deckId &&
@@ -30,6 +38,8 @@ export function useAutoPlay(sessionState: StudySessionState): void {
   useEffect(() => {
     if (session === undefined) return;
     const timeout = window.setTimeout(() => {
+      // The timer can fire before React handles the event that hides the document.
+      if (!isDocumentVisible()) return;
       // A departed visit must not advance a matching session in a later visit.
       const current = studySessionPageStore.getState();
       if (current.owner !== owner || !current.pageState.autoPlay || current.pageState.helpOpen) return;

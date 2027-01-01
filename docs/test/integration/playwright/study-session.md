@@ -93,6 +93,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
+| PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2680,3 +2681,39 @@ When:
 Then:
 
 - the Deck list opens
+
+<a id="playwright-study-controls-27"></a>
+
+### PLAYWRIGHT-STUDY-CONTROLS-27 Pauses autoplay while the page is hidden and resumes a full interval
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- playback started on the first card with a one-second interval
+
+When:
+
+- the page is hidden for longer than the interval
+
+Then:
+
+- the session stays on the first card
+
+When:
+
+- the page is shown again for less than the interval
+
+Then:
+
+- the first card still stays with playback selected
+
+When:
+
+- the rest of the interval passes
+
+Then:
+
+- the session moves on to the second card only
