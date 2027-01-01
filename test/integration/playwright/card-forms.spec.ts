@@ -995,6 +995,75 @@ test("PLAYWRIGHT-CARD-CREATE-10 retains a pending leave dialog through rejection
   });
 });
 
+for (const surface of ["form", "expanded editor", "tag editor"] as const) {
+  // @case PLAYWRIGHT-CARD-CREATE-17 card-create 21 interaction error
+  // @title Lock every Card input while saving and unlock it after a failure
+  test(`PLAYWRIGHT-CARD-CREATE-17 locks the ${surface} while saving and unlocks it after a failure`, async ({
+    page,
+  }) => {
+    const dialog = page.getByRole("dialog");
+    const input = {
+      form: page.getByRole("textbox", { name: "Back text", exact: true }),
+      "expanded editor": dialog.getByRole("textbox", { name: "Back text", exact: true }),
+      "tag editor": dialog.getByRole("textbox", { name: "Tag name 1", exact: true }),
+    }[surface];
+    const controls = {
+      form: [
+        page.getByRole("tab", { name: "Front", exact: true }),
+        page.getByRole("button", { name: "Expand Back", exact: true }),
+        page.getByRole("button", { name: "Edit tags", exact: true }),
+      ],
+      "expanded editor": [],
+      "tag editor": [
+        dialog.getByRole("button", { name: "Remove tag 1", exact: true }),
+        dialog.getByRole("button", { name: "Add tag", exact: true }),
+      ],
+    }[surface];
+    const draft = surface === "tag editor" ? "verb" : "Hola";
+    await test.step(`Given: both sides and a tag are entered, and the ${surface} is open`, async () => {
+      await open(page, domain, "create-pending-retry");
+      await fill(page);
+      await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+      await dialog.getByRole("button", { name: "Add tag", exact: true }).click();
+      await dialog.getByRole("textbox", { name: "Tag name 1", exact: true }).fill("verb");
+      if (surface === "tag editor") await dialog.getByRole("textbox", { name: "Tag name 1", exact: true }).blur();
+      else await page.keyboard.press("Escape");
+      if (surface === "expanded editor") await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+      for (const control of [input, ...controls]) await expect(control).toBeEnabled();
+    });
+    await test.step("When: the Card is submitted and its save is still pending", async () => {
+      // An open dialog covers the submit button, so send the click to the button itself.
+      await page.getByRole("button", { name: "Create card", exact: true, includeHidden: true }).dispatchEvent("click");
+      await expect.poll(async () => (await requests(page)).length).toBe(1);
+    });
+    await test.step("Then: the entered values stay and cannot be changed", async () => {
+      for (const control of [input, ...controls]) await expect(control).toBeDisabled();
+      await expect(input).toHaveValue(draft);
+    });
+    await test.step("When: the save fails", () => command(page, "fail"));
+    await test.step("Then: the same values can be edited again", async () => {
+      await expect(page.getByRole("alert")).toContainText("Unable to create this card. Try again.");
+      for (const control of [input, ...controls]) await expect(control).toBeEnabled();
+      await expect(input).toHaveValue(draft);
+    });
+    await test.step("When: the value is corrected and the Card is submitted again", async () => {
+      await input.fill("corrected");
+      if (surface !== "form") await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Create card", exact: true }).click();
+    });
+    await test.step("Then: the corrected Card is created", async () => {
+      await expect(page).toHaveURL(/\/deck\/form-deck$/);
+      const saved = await requests(page);
+      expect(saved).toHaveLength(2);
+      expect(saved[1]?.input).toMatchObject(
+        surface === "tag editor"
+          ? { frontText: "Hello", backText: "Hola", tags: ["corrected"] }
+          : { frontText: "Hello", backText: "corrected", tags: ["verb"] }
+      );
+    });
+  });
+}
+
 // @case PLAYWRIGHT-CARD-EDIT-16 card-edit 37 interaction error
 test("PLAYWRIGHT-CARD-EDIT-16 shows tab and expanded errors while preserving saved data", async ({ page }) => {
   let before: unknown;
