@@ -2446,6 +2446,32 @@ Then:
 
 - only removal of the menu target closes its menu
 
+Given:
+
+- keyboard focus stays on View after add
+- keyboard focus stays on Edit after add
+- keyboard focus stays on View after update-second
+- keyboard focus stays on Edit after update-second
+- keyboard focus stays on View after remove-second
+- keyboard focus stays on Edit after remove-second
+- the newest-first list has keyboard focus on View or on Edit in the menu of Hello
+
+When:
+
+- another card is added, updated or removed
+
+Then:
+
+- the change is shown, focus has not moved and nothing is saved
+
+When:
+
+- Enter is pressed without moving focus
+
+Then:
+
+- the answer or the editor of Hello opens
+
 <a id="playwright-card-list-30"></a>
 
 ### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting available while row deletion stays guarded
