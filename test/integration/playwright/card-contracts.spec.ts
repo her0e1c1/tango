@@ -42,7 +42,7 @@ for (const destination of ["/", "/card/form-candidate/edit"]) {
   });
 }
 
-// @case PLAYWRIGHT-CARD-EDIT-66 card-edit 87 interaction error
+// @case PLAYWRIGHT-CARD-EDIT-66 card-edit 117 interaction error
 test("PLAYWRIGHT-CARD-EDIT-66 leaving during a save is explained until the save fails", async ({ page }) => {
   await test.step("Given: a linked account is saving an edited card with a delayed response", async () => {
     await launch(page, "edit-pending");

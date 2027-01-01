@@ -54,8 +54,8 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
-| PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
+| PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1774,42 +1774,6 @@ Then:
 
 - the dialog closes
 
-<a id="playwright-card-edit-66"></a>
-
-### PLAYWRIGHT-CARD-EDIT-66 Leaving during a save is explained until the save fails
-
-カテゴリ: `interaction`
-
-区分: 異常系
-
-Given:
-
-- a linked account is saving an edited card with a delayed response
-
-When:
-
-- the user tries to leave through the header
-
-Then:
-
-- the confirmation says that the save continues and its result is announced
-
-When:
-
-- the save fails while the confirmation is open
-
-Then:
-
-- the confirmation warns that the unsaved changes will be lost
-
-When:
-
-- the user keeps editing
-
-Then:
-
-- the changed front remains and can be saved again
-
 <a id="playwright-card-edit-76"></a>
 
 ### PLAYWRIGHT-CARD-EDIT-76 Confirm browser Back above an open editing dialog
@@ -1863,3 +1827,39 @@ When:
 Then:
 
 - return to the card list with the page scroll released and nothing saved
+
+<a id="playwright-card-edit-66"></a>
+
+### PLAYWRIGHT-CARD-EDIT-66 Leaving during a save is explained until the save fails
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a linked account is saving an edited card with a delayed response
+
+When:
+
+- the user tries to leave through the header
+
+Then:
+
+- the confirmation says that the save continues and its result is announced
+
+When:
+
+- the save fails while the confirmation is open
+
+Then:
+
+- the confirmation warns that the unsaved changes will be lost
+
+When:
+
+- the user keeps editing
+
+Then:
+
+- the changed front remains and can be saved again
