@@ -37,6 +37,11 @@ export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
   return card;
 };
 
+// Numeric collation keeps row-numbered CardIds such as `deck-card-2` before `deck-card-10`, so imported and
+// Sample Deck Cards follow their source order.
+const cardIdCollator = new Intl.Collator(undefined, { numeric: true });
+export const compareCardIds = (left: CardId, right: CardId): number => cardIdCollator.compare(left, right);
+
 // Lists the Cards whose Deck is loaded and owned by the Card's owner, in a stable CardId order.
 export const listVisibleCards = (
   cardsById: Readonly<Record<CardId, Card>>,
@@ -44,7 +49,7 @@ export const listVisibleCards = (
 ): Card[] =>
   Object.values(cardsById)
     .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
-    .sort((left, right) => left.id.localeCompare(right.id));
+    .sort((left, right) => compareCardIds(left.id, right.id));
 
 export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
   if (filter.selectedTags.length === 0) return cards;

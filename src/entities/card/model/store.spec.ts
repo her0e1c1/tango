@@ -184,4 +184,17 @@ describe("Card Store contracts", () => {
     expect(getCards()).toEqual([cardB]);
     expect(findCardById(cardA.id)).toBeUndefined();
   });
+
+  // @case UNIT-STORE-CARD-08 card 8 visibility normal
+  it("UNIT-STORE-CARD-08 lists row-numbered Cards in row order", async () => {
+    // Given: Rows 1, 2, and 10 of an imported file, received in a different order.
+    const rows = [10, 2, 1].map((row) =>
+      cardFixture({ id: `deck-card-${String(row)}`, deckId: "deck", uid: "uid", frontText: `Row ${String(row)}` })
+    );
+    const observer = await start();
+    // When: Receive the Cards from the subscription.
+    await receive(rows, observer.ready);
+    // Then: The Cards follow the row numbers, not the character order of their IDs.
+    expect(getCards().map((card) => card.frontText)).toEqual(["Row 1", "Row 2", "Row 10"]);
+  });
 });
