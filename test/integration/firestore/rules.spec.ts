@@ -606,6 +606,26 @@ describe("Firestore ownership and guest write restrictions", () => {
         );
       });
 
+      // @case FIRESTORE-RULES-CARD-78 rules-card 78 write error
+      // @title Deny Card creation by the non-anonymous owner without an owned parent Deck
+      it.each(["missing", "foreign-owned"])(
+        "[FIRESTORE-RULES-CARD-78] rejects creating a card under a %s parent Deck",
+        async (parent) => {
+          // Given: The requester is the non-anonymous owner and the proposed Card claims owner uid. Rows use a parent Deck that does not exist or belongs to other.
+          const [deckId, id] = [uuid(), uuid()];
+          if (parent === "foreign-owned") await createData("deck", deckId, { uid: "other" });
+          const card = { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null };
+          // When: Create the Card document through the Rules-enabled SDK.
+          // Then: Rules reject this Card create request.
+          await assertFails(setDoc(doc(db, "card", id), card));
+          // Given: The parent Deck now belongs to uid.
+          await createData("deck", deckId, { uid: "uid" });
+          // When: Send the same create request again.
+          // Then: Rules accept it, so only the parent Deck caused the rejection.
+          await assertSucceeds(setDoc(doc(db, "card", id), card));
+        }
+      );
+
       // @case FIRESTORE-RULES-CARD-04 rules-card 4 write normal
       // @title Allow Card updates by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-04] should update a card", async () => {
@@ -615,6 +635,22 @@ describe("Firestore ownership and guest write restrictions", () => {
         await createData("card", id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
         // When: Update the Card document with frontText set to Updated.
         // Then: Rules authorize this Card update request.
+        await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+      });
+
+      // @case FIRESTORE-RULES-CARD-79 rules-card 79 write error
+      // @title Deny Card updates by the non-anonymous owner when the parent Deck is missing
+      it("[FIRESTORE-RULES-CARD-79] rejects updating a card whose parent Deck is missing", async () => {
+        // Given: The requester is the non-anonymous owner. An existing Card belongs to uid, but its parent Deck does not exist. Its FSRS and deletedAt are null.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("card", id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
+        // When: Update the Card document with frontText set to Updated.
+        // Then: Rules reject this Card update request.
+        await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+        // Given: The parent Deck now exists and belongs to uid.
+        await createData("deck", deckId, { uid: "uid" });
+        // When: Send the same update request again.
+        // Then: Rules accept it, so only the missing parent Deck caused the rejection.
         await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
       });
 

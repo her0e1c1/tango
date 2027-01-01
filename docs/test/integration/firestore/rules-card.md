@@ -35,6 +35,8 @@ Check card ownership, valid study states, immutable fields and deletion restrict
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Card deletion](#firestore-rules-card-25) |
 | FIRESTORE-RULES-CARD-26 | write | 異常系 | [Deny clearing or omitting an existing Card tombstone](#firestore-rules-card-26) |
 | FIRESTORE-RULES-CARD-27 | write | 異常系 | [Requires server update times for card writes](#firestore-rules-card-27) |
+| FIRESTORE-RULES-CARD-78 | write | 異常系 | [Deny Card creation by the non-anonymous owner without an owned parent Deck](#firestore-rules-card-78) |
+| FIRESTORE-RULES-CARD-79 | write | 異常系 | [Deny Card updates by the non-anonymous owner when the parent Deck is missing](#firestore-rules-card-79) |
 
 <a id="firestore-rules-card-01"></a>
 
@@ -813,3 +815,69 @@ When:
 Then:
 
 - The authorized write has a saved Timestamp.
+
+<a id="firestore-rules-card-78"></a>
+
+### FIRESTORE-RULES-CARD-78 Deny Card creation by the non-anonymous owner without an owned parent Deck
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The requester is the non-anonymous owner and the proposed Card claims owner uid. Rows use a parent Deck that does not exist or belongs to other.
+
+When:
+
+- Create the Card document through the Rules-enabled SDK.
+
+Then:
+
+- Rules reject this Card create request.
+
+Given:
+
+- The parent Deck now belongs to uid.
+
+When:
+
+- Send the same create request again.
+
+Then:
+
+- Rules accept it, so only the parent Deck caused the rejection.
+
+<a id="firestore-rules-card-79"></a>
+
+### FIRESTORE-RULES-CARD-79 Deny Card updates by the non-anonymous owner when the parent Deck is missing
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The requester is the non-anonymous owner. An existing Card belongs to uid, but its parent Deck does not exist. Its FSRS and deletedAt are null.
+
+When:
+
+- Update the Card document with frontText set to Updated.
+
+Then:
+
+- Rules reject this Card update request.
+
+Given:
+
+- The parent Deck now exists and belongs to uid.
+
+When:
+
+- Send the same update request again.
+
+Then:
+
+- Rules accept it, so only the missing parent Deck caused the rejection.
