@@ -1233,6 +1233,24 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
   }
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-27 card-view 27 render normal
+test("PLAYWRIGHT-CARD-VIEW-27 keeps the line breaks and indentation of a plain front", async ({ page }) => {
+  const shownFront = () =>
+    page.getByRole("button", { name: "Card front", exact: true }).evaluate((element: HTMLElement) => element.innerText);
+  const threeLines = "What does this print?\nfor i in range(3):\n    print(i)";
+  await test.step("Given: a card whose plain front has three lines, the last one indented", () =>
+    start(page, "multiline-front", { page: "card" }));
+  await test.step("When: the card view shows the front", () =>
+    page.getByRole("button", { name: "Front", exact: true }).click());
+  await test.step("Then: the front shows three lines with the indentation", () =>
+    expect.poll(shownFront).toBe(threeLines));
+  await test.step("When: Deck View opens the same card", async () => {
+    await call(page, "navigate", "/deck/browse-deck/view");
+    await expect(page.getByRole("slider", { name: "Viewing progress" })).toBeVisible();
+  });
+  await test.step("Then: the front shows the same three lines", () => expect.poll(shownFront).toBe(threeLines));
+});
+
 // @case PLAYWRIGHT-CARD-VIEW-13 card-view 13 render normal
 test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
