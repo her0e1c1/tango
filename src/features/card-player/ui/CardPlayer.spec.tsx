@@ -816,16 +816,18 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67]
   });
 
   it.each([
-    { name: "the first finger lifts first", lifted: "first" },
-    { name: "the second finger lifts first", lifted: "second" },
-  ] as const)("cancels a touch swipe that a second finger joins when $name", ({ lifted }) => {
+    { name: "the first finger lifts first", lifted: "first", outside: false },
+    { name: "the second finger lifts first", lifted: "second", outside: false },
+    { name: "the second finger lands outside the card", lifted: "first", outside: true },
+  ] as const)("cancels a touch swipe that a second finger joins when $name", ({ lifted, outside }) => {
     // Given: The front has a right swipe action.
     const onSwipeRight = vi.fn();
     render(<CardPlayer {...toolbarProps()} frontTextSlot={<div>Front</div>} onSwipeRight={onSwipeRight} />);
     const front = screen.getByText("Front");
     const first = { identifier: 1, target: front, clientX: 200, clientY: 200 };
     const moved = { ...first, clientX: 265 };
-    const second = { identifier: 2, target: front, clientX: 265, clientY: 280 };
+    const secondTarget = outside ? document.body : front;
+    const second = { identifier: 2, target: secondTarget, clientX: 265, clientY: 280 };
     const spread = [
       { ...moved, clientY: 160 },
       { ...second, clientY: 320 },
@@ -835,7 +837,7 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67]
     // When: Move one finger 65px right, add a second finger, spread both, and lift them one at a time.
     fireEvent.touchStart(front, { touches: [first], targetTouches: [first], changedTouches: [first] });
     fireEvent.touchMove(front, { touches: [moved], targetTouches: [moved], changedTouches: [moved] });
-    fireEvent.touchStart(front, { touches: [moved, second], targetTouches: [moved, second], changedTouches: [second] });
+    fireEvent.touchStart(secondTarget, { touches: [moved, second], targetTouches: [second], changedTouches: [second] });
     fireEvent.touchMove(front, { touches: spread, targetTouches: spread, changedTouches: spread });
     fireEvent.touchEnd(front, { touches: [stays], targetTouches: [stays], changedTouches: [leaves] });
     fireEvent.touchEnd(front, { touches: [], targetTouches: [], changedTouches: [stays] });

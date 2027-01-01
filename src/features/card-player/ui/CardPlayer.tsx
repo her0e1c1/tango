@@ -705,6 +705,10 @@ const useCardSurfaceGestures = (
   // react-swipeable keeps a swipe that a second finger joined and reports it when a finger lifts, so a pinch that
   // follows a one-finger move would still rate or advance the Card. The mark lasts until the next gesture starts.
   const touchJoinedBySecondFinger = React.useRef(false);
+  // The second finger may land outside the Card, but the first finger's moves on the Card still list it.
+  const markSecondFinger = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length > 1) touchJoinedBySecondFinger.current = true;
+  };
 
   React.useEffect(
     () => () => {
@@ -738,14 +742,16 @@ const useCardSurfaceGestures = (
       const allowed = dir === "Left" || dir === "Right" ? allowHorizontalSwipe : allowVerticalSwipe && promptFits();
       if (allowed) props[`onSwipe${dir}`]?.();
     },
+    // react-swipeable calls this only for a one-finger touch or a mouse press, so it starts a new gesture.
+    onTouchStartOrOnMouseDown: () => {
+      touchJoinedBySecondFinger.current = false;
+    },
     trackMouse: true,
   });
 
   const startPrimaryMouseSwipe: React.MouseEventHandler<HTMLDivElement> = (event) => {
     // react-swipeable tracks every mouse button by default, but only the primary button may change study progress.
-    if (event.button !== 0) return;
-    touchJoinedBySecondFinger.current = false;
-    swipeHandlers.onMouseDown?.(event);
+    if (event.button === 0) swipeHandlers.onMouseDown?.(event);
   };
 
   const stopTrailingCardClick: React.MouseEventHandler<HTMLDivElement> = (event) => {
@@ -763,9 +769,8 @@ const useCardSurfaceGestures = (
     onClickCapture: stopTrailingCardClick,
     onClick: (event: React.MouseEvent<HTMLDivElement>) => clickCardSurface(event, viewMode, props),
     onMouseDown: startPrimaryMouseSwipe,
-    onTouchStart: (event: React.TouchEvent<HTMLDivElement>) => {
-      touchJoinedBySecondFinger.current = event.touches.length > 1;
-    },
+    onTouchStart: markSecondFinger,
+    onTouchMove: markSecondFinger,
   };
 };
 
