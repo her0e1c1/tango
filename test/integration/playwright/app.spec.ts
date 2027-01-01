@@ -816,10 +816,19 @@ test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async
 });
 // @case PLAYWRIGHT-STUDY-HISTORY-23 study-history 10 render normal
 // @title Distinguish starts and completions from the chart background
-for (const dark of [false, true])
-  test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark}`, async ({ page }) => {
+for (const { dark, forced } of [
+  { dark: false, forced: false },
+  { dark: true, forced: false },
+  { dark: false, forced: true },
+  { dark: true, forced: true },
+])
+  test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark} forced colors=${forced}`, async ({
+    page,
+  }) => {
     const today = page.getByRole("img", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
     await test.step("Given: today's start and completion in the chosen palette", async () => {
+      // The browser picks its light or dark forced palette from the system color scheme, not from the app's theme.
+      if (forced) await page.emulateMedia({ forcedColors: "active", colorScheme: dark ? "dark" : "light" });
       await open(page, "app", "history", { dark: String(dark) });
       if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
       else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
@@ -830,6 +839,10 @@ for (const dark of [false, true])
     await test.step("Then: each series reaches 3:1 against the chart background", () => {
       expect(started).toBeGreaterThanOrEqual(3);
       expect(completed).toBeGreaterThanOrEqual(3);
+    });
+    await test.step("Then: Started stays striped and Completed stays solid", async () => {
+      await expect(today.locator("span").first()).toHaveCSS("background-image", /^repeating-linear-gradient/);
+      await expect(today.locator("span").last()).toHaveCSS("background-image", "none");
     });
   });
 // @case PLAYWRIGHT-STUDY-HISTORY-22 study-history 14 render normal
