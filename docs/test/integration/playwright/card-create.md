@@ -28,7 +28,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Save with the platform keyboard shortcut](#playwright-card-create-13) |
 | PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
 | PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
-| PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Lock every Card input while saving and unlock it after a failure](#playwright-card-create-17) |
+| PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Locks the Card inputs while saving and unlocks them after a failure](#playwright-card-create-17) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -691,7 +691,7 @@ Then:
 
 <a id="playwright-card-create-17"></a>
 
-### PLAYWRIGHT-CARD-CREATE-17 Lock every Card input while saving and unlock it after a failure
+### PLAYWRIGHT-CARD-CREATE-17 Locks the Card inputs while saving and unlocks them after a failure
 
 カテゴリ: `interaction`
 
@@ -699,10 +699,7 @@ Then:
 
 Given:
 
-- locks the form while saving and unlocks it after a failure
-- locks the expanded editor while saving and unlocks it after a failure
-- locks the tag editor while saving and unlocks it after a failure
-- both sides and a tag are entered, and the `{surface}` is open
+- both sides are entered
 
 When:
 
@@ -710,7 +707,7 @@ When:
 
 Then:
 
-- the entered values stay and cannot be changed
+- the entered values stay and neither text nor tags can be changed
 
 When:
 
@@ -722,7 +719,7 @@ Then:
 
 When:
 
-- the value is corrected and the Card is submitted again
+- the back is corrected and the Card is submitted again
 
 Then:
 

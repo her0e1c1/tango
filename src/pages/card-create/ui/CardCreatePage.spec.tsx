@@ -1,5 +1,5 @@
 import "@/test/mockFirestorePersistence";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -260,6 +260,54 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Card list destination" })).toBeVisible();
     expect(screen.getByText("Created card “Submitting front”.")).toBeVisible();
+  });
+
+  it.each([
+    { trigger: "Expand Back", label: "Back text", controls: [] },
+    { trigger: "Edit tags", label: "Tag name 1", controls: ["Remove tag 1", "Add tag"] },
+  ])("locks a dialog opened with $trigger when creation starts behind it", async ({ trigger, label, controls }) => {
+    // Given: Both sides and a tag are entered, a dialog is open, and the save will wait and then fail.
+    const user = userEvent.setup();
+    const defer = Promise.withResolvers<void>();
+    writes.pending = defer.promise;
+    writes.rejected = true;
+    renderPage();
+    await user.type(screen.getByRole("textbox", { name: "Front text" }), "Front");
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.type(screen.getByRole("textbox", { name: "Back text" }), "draft");
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(screen.getByRole("textbox", { name: "Tag name 1" }), "draft");
+    await user.click(screen.getByRole("button", { name: "Close tag editor" }));
+    await user.click(screen.getByRole("button", { name: trigger }));
+    const dialog = within(screen.getByRole("dialog"));
+    const inputs = [
+      dialog.getByRole("textbox", { name: label }),
+      ...controls.map((name) => dialog.getByRole("button", { name })),
+    ];
+
+    // When: The form is submitted without closing the dialog.
+    const submit = screen.getByRole("button", { name: "Create card", hidden: true });
+    await actAsync(async () => {
+      fireEvent.click(submit);
+      await Promise.resolve();
+    });
+
+    // Then: The draft stays and cannot be changed.
+    await waitFor(() => expect(submit).toBeDisabled());
+    for (const input of inputs) expect(input).toBeDisabled();
+    expect(inputs[0]).toHaveValue("draft");
+
+    // When: The save fails.
+    await actAsync(async () => {
+      defer.resolve();
+      await Promise.resolve();
+    });
+
+    // Then: The same draft can be edited again.
+    await waitFor(() => expect(inputs[0]).toBeEnabled());
+    for (const input of inputs) expect(input).toBeEnabled();
+    expect(inputs[0]).toHaveValue("draft");
   });
 
   it("allows discarding changes while creation is pending without reviving the unmounted Page", async () => {
