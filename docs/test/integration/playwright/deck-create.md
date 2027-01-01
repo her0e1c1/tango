@@ -18,6 +18,9 @@ Check creating a deck, validation and navigation after saving. [AGENTS](./AGENTS
 | PLAYWRIGHT-DECK-CREATE-06 | interaction | 異常系 | [Retains input after a delayed create rejection without reporting success](#playwright-deck-create-06) |
 | PLAYWRIGHT-DECK-CREATE-07 | interaction | 正常系 | [Control+Enter creates the deck after IME composition ends](#playwright-deck-create-07) |
 | PLAYWRIGHT-DECK-CREATE-08 | render | 正常系 | [The Deck name field border stands out dark=false](#playwright-deck-create-08) |
+| PLAYWRIGHT-DECK-CREATE-49 | interaction | 正常系 | [Leaving a pending creation is explained and keeps the creation running](#playwright-deck-create-49) |
+| PLAYWRIGHT-DECK-CREATE-50 | interaction | 正常系 | [Completes a pending creation over an unanswered leave confirmation](#playwright-deck-create-50) |
+| PLAYWRIGHT-DECK-CREATE-51 | interaction | 異常系 | [Returns to the unsaved-changes confirmation when a pending creation fails](#playwright-deck-create-51) |
 
 <a id="playwright-deck-form-01"></a>
 
@@ -252,3 +255,87 @@ When:
 Then:
 
 - it reaches 3:1 against the form background
+
+<a id="playwright-deck-create-49"></a>
+
+### PLAYWRIGHT-DECK-CREATE-49 Leaving a pending creation is explained and keeps the creation running
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a linked account is creating a deck with a delayed response
+
+When:
+
+- the user tries to leave through the header
+
+Then:
+
+- the confirmation offers to stay or leave and says that creation is not cancelled
+
+When:
+
+- the user stays
+
+Then:
+
+- the creation form stays open with the same creation pending
+
+When:
+
+- the user leaves and the creation succeeds
+
+Then:
+
+- the deck list stays open with the new deck and without a completion message
+
+<a id="playwright-deck-create-50"></a>
+
+### PLAYWRIGHT-DECK-CREATE-50 Completes a pending creation over an unanswered leave confirmation
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a leave confirmation is open during a delayed creation
+
+When:
+
+- the creation succeeds before the user answers
+
+Then:
+
+- the confirmation closes and the new deck opens with its completion message
+
+<a id="playwright-deck-create-51"></a>
+
+### PLAYWRIGHT-DECK-CREATE-51 Returns to the unsaved-changes confirmation when a pending creation fails
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a leave confirmation is open during a delayed creation
+
+When:
+
+- the creation fails before the user answers
+
+Then:
+
+- the confirmation warns about losing the draft again
+
+When:
+
+- the user keeps editing
+
+Then:
+
+- the draft remains and can be submitted again
