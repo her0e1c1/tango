@@ -44,7 +44,8 @@ export interface DeckImportViewProps {
 }
 
 const panelClass = "min-w-0 space-y-4 rounded-surface border border-border bg-surface p-4 shadow-surface sm:p-6";
-const summaryClass = "min-h-touch cursor-pointer content-center rounded-control text-caption text-accent-primary";
+const summaryClass =
+  "min-h-touch cursor-pointer select-none content-center rounded-control text-caption text-accent-primary";
 
 const PreviewError = ({ error }: { error: unknown }) => {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const PreviewError = ({ error }: { error: unknown }) => {
   return (
     <section role="alert" className="rounded-surface border border-danger bg-surface-muted p-4 text-ink">
       <h2 className="font-semibold">{t("deckImport.errors.previewTitle")}</h2>
-      <p className="mt-1 break-words text-caption text-ink-muted">
+      <p className="mt-1 select-text break-words text-caption text-ink-muted">
         {t(importFailureKey(error) ?? "deckImport.errors.previewFailure")}
       </p>
       <p className="mt-2 text-caption text-ink-muted">{t("deckImport.errors.retry")}</p>
@@ -167,7 +168,7 @@ const ImportPreview = ({
         {analysis.issues.length > 0 && (
           <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
             <h3 className="font-semibold">{t("deckImport.preview.issuesTitle")}</h3>
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 select-text space-y-2">
               {analysis.issues.map((issue) => (
                 <li key={JSON.stringify([issue.rowNumber, issue.diagnostic])}>
                   <strong>
@@ -187,7 +188,9 @@ const ImportPreview = ({
           </div>
         )}
         {analysis.rows.length > 0 && (
-          <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />
+          <div className="select-text">
+            <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />
+          </div>
         )}
         <p className="text-caption text-ink-muted">{t("deckImport.preview.newDeck")}</p>
       </div>
