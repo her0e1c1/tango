@@ -165,11 +165,13 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     // When: The first tag is removed.
     await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
     // Then: The tag after it is ready to edit.
-    expect(screen.getByDisplayValue("second")).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
     // When: The last tag is removed.
     await user.click(screen.getByRole("button", { name: "Remove tag 2" }));
     // Then: The tag before it is ready to edit.
-    expect(screen.getByDisplayValue("second")).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
     // When: The only remaining tag is removed.
     await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
     // Then: No tag remains and the next tag can be added.
