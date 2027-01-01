@@ -1,20 +1,22 @@
 import { useTranslation } from "react-i18next";
 import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { FiCheckCircle, FiClock, FiMinusCircle } from "react-icons/fi";
 
 interface RecentStudySessionsProps {
   sessions: {
     sessionId: string;
+    deckId: string;
     deckName: string;
     startedAt: number;
     endedAt: number | null;
     cardCount: number;
     endReason: "completed" | "abandoned" | null;
   }[];
+  renderDeckLink: (deckId: string, deckName: string) => ReactNode;
 }
 
-export function RecentStudySessions({ sessions }: RecentStudySessionsProps) {
+export function RecentStudySessions({ sessions, renderDeckLink }: RecentStudySessionsProps) {
   const { t, i18n } = useTranslation();
   const dates = getDateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   const numbers = getNumberFormat(i18n.language);
@@ -39,7 +41,7 @@ export function RecentStudySessions({ sessions }: RecentStudySessionsProps) {
                 : FiClock;
           return (
             <li key={session.sessionId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-3">
-              <h3 className="min-w-0 break-words font-semibold">{session.deckName}</h3>
+              <h3 className="min-w-0 break-words font-semibold">{renderDeckLink(session.deckId, session.deckName)}</h3>
               <span
                 className={`inline-flex items-center gap-1 self-start text-caption ${session.endReason === "completed" ? "text-success" : "text-ink-muted"}`}
               >

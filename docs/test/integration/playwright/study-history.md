@@ -33,6 +33,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-20 | interaction | 異常系 | [Recover from an invalid URL period](#playwright-study-history-20) |
 | PLAYWRIGHT-STUDY-HISTORY-21 | render | 異常系 | [Keeps unavailable Deck selection without displaying all history](#playwright-study-history-21) |
 | PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
+| PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -706,3 +707,31 @@ Then:
 
 - All decks comes first and the Decks follow by name
 - The selected Deck and period stay selected
+
+<a id="playwright-study-history-27"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-27 Opens the Deck of a recent session and returns to the same history
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- One Deck's history for seven days lists a completed session
+
+When:
+
+- The Deck name is activated with the keyboard
+
+Then:
+
+- The Card list of that Deck opens
+
+When:
+
+- The browser goes back
+
+Then:
+
+- The same Deck and period are still selected
