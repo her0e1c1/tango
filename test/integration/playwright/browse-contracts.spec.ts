@@ -95,6 +95,41 @@ for (const kind of ["add", "update-second", "remove-second", "remove-first"]) {
   });
 }
 
+for (const kind of ["add", "update-second", "remove-second"]) {
+  for (const target of ["View", "Edit"]) {
+    test(`PLAYWRIGHT-CARD-LIST-29 keyboard focus stays on ${target} after ${kind}`, async ({ page }) => {
+      const view = page.getByRole("button", { name: "View Hello", exact: true });
+      const focused = target === "View" ? view : page.getByRole("menuitem", { name: "Edit", exact: true });
+      await test.step("Given: the newest-first list has keyboard focus on View or on Edit in the menu of Hello", async () => {
+        await launch(page);
+        await page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest");
+        await view.focus();
+        if (target === "Edit") {
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Enter");
+        }
+        await expect(focused).toBeFocused();
+      });
+      await test.step("When: another card is added, updated or removed", async () => {
+        await command(page, "updateCards", kind);
+      });
+      await test.step("Then: the change is shown and focus has not moved", async () => {
+        if (kind === "add")
+          await expect(page.getByRole("button", { name: "View Added prompt", exact: true })).toBeVisible();
+        else await expect(page.getByRole("button", { name: "View Second", exact: true })).toHaveCount(0);
+        await expect(focused).toBeFocused();
+      });
+      await test.step("When: Enter is pressed without moving focus", async () => {
+        await page.keyboard.press("Enter");
+      });
+      await test.step("Then: the answer or the editor of Hello opens", async () => {
+        if (target === "View") await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toBeVisible();
+        else await expect(page.getByRole("textbox", { name: "Front text", exact: true })).toHaveValue("Hello");
+      });
+    });
+  }
+}
+
 for (const failure of [false, true]) {
   // @case PLAYWRIGHT-CARD-LIST-32 card-list 53 interaction normal
   // @case PLAYWRIGHT-CARD-LIST-34 card-list 55 interaction error
