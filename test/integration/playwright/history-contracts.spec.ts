@@ -216,6 +216,37 @@ for (const custom of [false, true]) {
   });
 }
 
+for (const custom of [false, true]) {
+  test(`PLAYWRIGHT-STUDY-HISTORY-15 a device woken on a later day updates relative periods while preserving explicit dates custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    await test.step("Given: The history range is displayed at 22:00 and the device sleeps past midnight", async () => {
+      await page.clock.install({ time: referenceTime });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 22));
+      await open(page, "history-contracts", "rollover", {
+        query: custom ? "start=2026-06-25&end=2026-07-01" : "days=7",
+      });
+      await expectCounts(page, 2, 2);
+      // Move the wall clock without running timers, as when a sleeping device pauses them.
+      await page.clock.setSystemTime(Date.UTC(2026, 6, 2, 8));
+      await expect(page.getByText("Jun 25, 2026 – Jul 1, 2026", { exact: true })).toBeVisible();
+    });
+    await test.step("When: The user returns to the page at 8:00 on the next day", () =>
+      page.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("focus"));
+      }));
+    await test.step("Then: Only a relative range moves to the current date and changes its results", async () => {
+      await expect(
+        page.getByText(custom ? "Jun 25, 2026 – Jul 1, 2026" : "Jun 26, 2026 – Jul 2, 2026", { exact: true })
+      ).toBeVisible();
+      await expectCounts(page, custom ? 2 : 1, custom ? 2 : 1);
+      if (!custom) await page.getByRole("button", { name: "Custom range", exact: true }).click();
+      await expect(page.getByLabel("End date", { exact: true })).toHaveAttribute("max", "2026-07-02");
+    });
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-HISTORY-16 study-history 19 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-16 shows one completed run consistently across thirty daily counts", async ({
   page,
