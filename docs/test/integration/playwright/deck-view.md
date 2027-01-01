@@ -87,6 +87,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-25 | interaction | 正常系 | [Body shortcuts preserve native toolbar and answer scrolling actions](#playwright-deck-view-25) |
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
+| PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -2997,3 +2998,25 @@ When:
 Then:
 
 - Autoplay starts without recording an answer
+
+<a id="playwright-card-player-53"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-53 Show mistyped math in the theme's error color
+
+カテゴリ: `render`
+
+区分: 異常系
+
+Given:
+
+- shows mistyped math in the light error color
+- shows mistyped math in the dark error color
+- an answer with two unfinished formulas, one in a table, and an unknown command
+
+When:
+
+- the answer is displayed
+
+Then:
+
+- each mistake uses the theme's error color
