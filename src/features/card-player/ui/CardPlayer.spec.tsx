@@ -71,7 +71,7 @@ const swipeWithMouse = (
   fireEvent.mouseUp(document, { ...end, button });
 };
 
-describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
+describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67] [PLAYWRIGHT-STUDY-SESSION-70] [PLAYWRIGHT-STUDY-SESSION-61] [PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-15] [PLAYWRIGHT-STUDY-SESSION-13] [STUDY-ACTIONS-01] [PLAYWRIGHT-STUDY-SESSION-07] [PLAYWRIGHT-DECK-VIEW-22]", () => {
   it("ignores reading gestures and their trailing click while keeping explicit buttons active", () => {
     // Given: Prepare `props`, `onSwipeUp`, `onSwipeLeft` and any shared test state below.
     const props = toolbarProps();
@@ -813,6 +813,44 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67]
 
     // Then: Only a release far enough from the start runs that direction's action, once.
     expect(onSwipe.mock.calls).toEqual(swiped === undefined ? [] : [[swiped]]);
+  });
+
+  it.each([
+    { name: "the first finger lifts first", lifted: "first" },
+    { name: "the second finger lifts first", lifted: "second" },
+  ] as const)("cancels a touch swipe that a second finger joins when $name", ({ lifted }) => {
+    // Given: The front has a right swipe action.
+    const onSwipeRight = vi.fn();
+    render(<CardPlayer {...toolbarProps()} frontTextSlot={<div>Front</div>} onSwipeRight={onSwipeRight} />);
+    const front = screen.getByText("Front");
+    const first = { identifier: 1, target: front, clientX: 200, clientY: 200 };
+    const moved = { ...first, clientX: 265 };
+    const second = { identifier: 2, target: front, clientX: 265, clientY: 280 };
+    const spread = [
+      { ...moved, clientY: 160 },
+      { ...second, clientY: 320 },
+    ];
+    const [stays, leaves] = lifted === "first" ? [spread[1], spread[0]] : [spread[0], spread[1]];
+
+    // When: Move one finger 65px right, add a second finger, spread both, and lift them one at a time.
+    fireEvent.touchStart(front, { touches: [first], targetTouches: [first], changedTouches: [first] });
+    fireEvent.touchMove(front, { touches: [moved], targetTouches: [moved], changedTouches: [moved] });
+    fireEvent.touchStart(front, { touches: [moved, second], targetTouches: [moved, second], changedTouches: [second] });
+    fireEvent.touchMove(front, { touches: spread, targetTouches: spread, changedTouches: spread });
+    fireEvent.touchEnd(front, { touches: [stays], targetTouches: [stays], changedTouches: [leaves] });
+    fireEvent.touchEnd(front, { touches: [], targetTouches: [], changedTouches: [stays] });
+
+    // Then: The pinch does not run the swipe action.
+    expect(onSwipeRight).not.toHaveBeenCalled();
+
+    // When: Swipe right again with one finger.
+    touchThrough(front, [
+      { clientX: 200, clientY: 200 },
+      { clientX: 265, clientY: 200 },
+    ]);
+
+    // Then: That swipe runs the action once.
+    expect(onSwipeRight).toHaveBeenCalledOnce();
   });
 
   it("treats a mouse swipe that returns to its start as neither a swipe nor a click", () => {

@@ -702,6 +702,9 @@ const useCardSurfaceGestures = (
 ) => {
   const suppressCardClick = React.useRef(false);
   const suppressCardClickTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  // react-swipeable keeps a swipe that a second finger joined and reports it when a finger lifts, so a pinch that
+  // follows a one-finger move would still rate or advance the Card. The mark lasts until the next gesture starts.
+  const touchJoinedBySecondFinger = React.useRef(false);
 
   React.useEffect(
     () => () => {
@@ -731,6 +734,7 @@ const useCardSurfaceGestures = (
       suppressTrailingCardClick();
       // react-swipeable reports every started swipe on release, however close to its start the pointer returned.
       if (Math.max(absX, absY) < minimumSwipeReleaseDistance) return;
+      if (touchJoinedBySecondFinger.current) return;
       const allowed = dir === "Left" || dir === "Right" ? allowHorizontalSwipe : allowVerticalSwipe && promptFits();
       if (allowed) props[`onSwipe${dir}`]?.();
     },
@@ -739,7 +743,9 @@ const useCardSurfaceGestures = (
 
   const startPrimaryMouseSwipe: React.MouseEventHandler<HTMLDivElement> = (event) => {
     // react-swipeable tracks every mouse button by default, but only the primary button may change study progress.
-    if (event.button === 0) swipeHandlers.onMouseDown?.(event);
+    if (event.button !== 0) return;
+    touchJoinedBySecondFinger.current = false;
+    swipeHandlers.onMouseDown?.(event);
   };
 
   const stopTrailingCardClick: React.MouseEventHandler<HTMLDivElement> = (event) => {
@@ -757,6 +763,9 @@ const useCardSurfaceGestures = (
     onClickCapture: stopTrailingCardClick,
     onClick: (event: React.MouseEvent<HTMLDivElement>) => clickCardSurface(event, viewMode, props),
     onMouseDown: startPrimaryMouseSwipe,
+    onTouchStart: (event: React.TouchEvent<HTMLDivElement>) => {
+      touchJoinedBySecondFinger.current = event.touches.length > 1;
+    },
   };
 };
 

@@ -788,6 +788,73 @@ test.describe("study-controls conditions", () => {
       });
     });
 
+    // @case PLAYWRIGHT-STUDY-SESSION-70 study-session 86 interaction normal
+    test("PLAYWRIGHT-STUDY-SESSION-70 cancels a touch swipe that a second finger joins", async ({ page }) => {
+      const fixture = createFixture("study-session-start", false);
+      const deck = fixture.deck();
+      const card = fixture.card("card-1");
+      const sessionId = fixture.session().sessionId;
+      const front = page.locator("#frontText");
+      const answer = page.getByRole("region", { name: "Study answer" });
+      // One CDP session drives every touch: a later session can still see a finger this one lifted.
+      const session = await page.context().newCDPSession(page);
+      const touch = async (
+        type: "touchStart" | "touchMove" | "touchEnd",
+        touchPoints: { id: number; x: number; y: number }[]
+      ) => {
+        await session.send("Input.dispatchTouchEvent", { type, touchPoints });
+      };
+
+      const before =
+        await test.step("Given: The first front in Study at 390x844 with the default rating directions", async () => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await fixture.apply(page);
+          await goto(page, `/deck/${deck.id}/study`);
+          await expect(front).toHaveText(card.frontText);
+          await session.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
+          return readProgress(page, card.id);
+        });
+      await test.step("When: Move one finger 65px right on the front, add a second finger, spread them, and lift the first finger first", async () => {
+        const area = await visibleCardArea(page, front);
+        const first = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+        const moved = { x: first.x + 65, y: first.y };
+        const second = { x: moved.x, y: moved.y + 80 };
+        await touch("touchStart", [{ id: 0, ...first }]);
+        await touch("touchMove", [{ id: 0, ...moved }]);
+        await touch("touchStart", [
+          { id: 0, ...moved },
+          { id: 1, ...second },
+        ]);
+        await touch("touchMove", [
+          { id: 0, x: moved.x, y: moved.y - 40 },
+          { id: 1, x: second.x, y: second.y + 40 },
+        ]);
+        // CDP lifts every finger missing from the next event, so this lifts only the first one.
+        await touch("touchMove", [{ id: 1, x: second.x, y: second.y + 40 }]);
+        await touch("touchEnd", []);
+      });
+      await test.step("Then: The same front stays without a rating, a move, or a flip", async () => {
+        await expect(front).toHaveText(card.frontText);
+        await expect(answer).toHaveCount(0);
+        expect(await readAnswers(page, sessionId)).toEqual([]);
+        expect((await readSession(page, fixture.user().uid, deck.id))?.currentIndex).toBe(0);
+        expect(await readProgress(page, card.id)).toEqual(before);
+      });
+      await test.step("When: Swipe the front right with one finger", async () => {
+        const area = await visibleCardArea(page, front);
+        const start = { x: area.x + area.width / 2, y: area.y + area.height * 0.7 };
+        await touch("touchStart", [{ id: 0, ...start }]);
+        await touch("touchMove", [{ id: 0, x: start.x + area.width * 0.35, y: start.y }]);
+        await touch("touchEnd", []);
+      });
+      await test.step("Then: The card is rated Good once and the next front appears", async () => {
+        await expect(front).toHaveText(fixture.card("card-2").frontText);
+        await expect
+          .poll(async () => (await readAnswers(page, sessionId)).map(({ cardId, rating }) => ({ cardId, rating })))
+          .toEqual([{ cardId: card.id, rating: "good" }]);
+      });
+    });
+
     // @case PLAYWRIGHT-STUDY-SESSION-58 study-session 74 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-58 keeps long Japanese captions, saving, and every control in one row at 568x320", async ({
       page,

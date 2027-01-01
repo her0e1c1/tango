@@ -93,6 +93,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
+| PLAYWRIGHT-STUDY-SESSION-70 | interaction | 正常系 | [Cancels a touch swipe that a second finger joins](#playwright-study-session-70) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2680,3 +2681,31 @@ When:
 Then:
 
 - the Deck list opens
+
+<a id="playwright-study-session-70"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-70 Cancels a touch swipe that a second finger joins
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- The first front in Study at 390x844 with the default rating directions
+
+When:
+
+- Move one finger 65px right on the front, add a second finger, spread them, and lift the first finger first
+
+Then:
+
+- The same front stays without a rating, a move, or a flip
+
+When:
+
+- Swipe the front right with one finger
+
+Then:
+
+- The card is rated Good once and the next front appears
