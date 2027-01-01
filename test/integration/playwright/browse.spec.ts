@@ -1340,6 +1340,32 @@ for (const [app, system] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-VIEW-47 card-view 47 render normal
+test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text size", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const fontSizes = () =>
+    Promise.all(
+      [
+        answer.getByText("Selectable answer text.", { exact: true }),
+        answer.locator("pre code"),
+        answer.locator(".katex-display .katex"),
+        answer.getByText("Footnote answer.", { exact: false }),
+      ].map((part) =>
+        part.evaluate((element) => Math.round(Number.parseFloat(getComputedStyle(element).fontSize) * 100) / 100)
+      )
+    );
+  await test.step("Given: the card view shows a math answer with a code block, a formula and a footnote", async () => {
+    await start(page, "preview-rich", { page: "card" });
+    await expect(answer).toContainText("Selectable answer text.");
+    expect(await fontSizes()).toEqual([16, 13.6, 19.36, 12]);
+  });
+  await test.step("When: the text size is raised to 200%", () =>
+    page.addStyleTag({ content: "html { font-size: 200%; }" }));
+  await test.step("Then: the text, the code block, the formula and the footnote are all twice as large", async () => {
+    expect(await fontSizes()).toEqual([32, 27.2, 38.72, 24]);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
