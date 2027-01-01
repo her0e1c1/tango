@@ -906,6 +906,34 @@ test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts"
     await expect(table.getByRole("row", { name: "Jun 1, 2026 0 0", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Newer dates" })).toBeEnabled();
   });
+  const older = page.getByRole("button", { name: "Older dates" });
+  const newer = page.getByRole("button", { name: "Newer dates" });
+  await test.step("When: Enter on Older dates reaches the oldest page", async () => {
+    await older.focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: Older dates is unavailable but keeps the focus on screen", async () => {
+    await expect(page.getByText("61–90 of 90 days", { exact: true })).toBeVisible();
+    await expect(older).toBeDisabled();
+    await expect(older).toBeFocused();
+    await expect(older).toBeInViewport({ ratio: 1 });
+  });
+  await test.step("When: Shift+Tab and Enter go one page back", async () => {
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the middle page is shown and Newer dates is available with the focus", async () => {
+    await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+    await expect(newer).toBeEnabled();
+    await expect(newer).toBeFocused();
+  });
+  await test.step("When: Enter reaches the newest page", () => page.keyboard.press("Enter"));
+  await test.step("Then: Newer dates is unavailable but keeps the focus on screen", async () => {
+    await expect(page.getByText("1–30 of 90 days", { exact: true })).toBeVisible();
+    await expect(newer).toBeDisabled();
+    await expect(newer).toBeFocused();
+    await expect(newer).toBeInViewport({ ratio: 1 });
+  });
 });
 for (const locale of ["en", "ja"]) {
   const id = locale === "ja" ? "PLAYWRIGHT-STUDY-HISTORY-06" : "PLAYWRIGHT-STUDY-HISTORY-05";

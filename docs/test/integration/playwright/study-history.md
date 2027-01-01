@@ -116,6 +116,30 @@ Then:
 
 - the second page replaces the first and newer navigation is available
 
+When:
+
+- Enter on Older dates reaches the oldest page
+
+Then:
+
+- Older dates is unavailable but keeps the focus on screen
+
+When:
+
+- Shift+Tab and Enter go one page back
+
+Then:
+
+- the middle page is shown and Newer dates is available with the focus
+
+When:
+
+- Enter reaches the newest page
+
+Then:
+
+- Newer dates is unavailable but keeps the focus on screen
+
 <a id="playwright-study-history-05"></a>
 
 ### PLAYWRIGHT-STUDY-HISTORY-05 Session outcomes en
