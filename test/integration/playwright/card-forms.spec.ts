@@ -362,6 +362,39 @@ test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, a
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-46 card-edit 67 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-46 shows focus and selected tags in forced colors", async ({ page }) => {
+  const math = page.getByRole("checkbox", { name: "math", exact: true });
+  const raw = page.getByRole("checkbox", { name: "raw", exact: true });
+  // The native checkbox is visually hidden, so check the tag that is drawn next to it.
+  const drawn = (tag: Locator) => tag.locator("xpath=following-sibling::span");
+  const dotColor = (tag: Locator) =>
+    drawn(tag).evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+  await test.step("Given: the system's high contrast colors and the tag editor without math and raw selected", async () => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page, domain, "edit");
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await expect(math).not.toBeChecked();
+    await expect(raw).not.toBeChecked();
+  });
+  await test.step("When: the keyboard selects math", async () => {
+    await math.press("Space");
+    await expect(math).toBeChecked();
+    await expect(math).toBeFocused();
+  });
+  await test.step("Then: math shows a focus outline", async () => {
+    await expect.poll(async () => (await controlContrast(drawn(math))).outline).toBeGreaterThanOrEqual(3);
+  });
+  await test.step("When: focus leaves math", async () => {
+    await page.keyboard.press("Tab");
+    await expect(math).not.toBeFocused();
+  });
+  await test.step("Then: math still shows a dot that unselected raw lacks", async () => {
+    await expect(math).toBeChecked();
+    expect(await dotColor(math)).not.toBe(await dotColor(raw));
+  });
+});
+
 // @case PLAYWRIGHT-CARD-FORM-08 card-edit 7 interaction normal
 test("PLAYWRIGHT-CARD-FORM-08 switches selected side and tab focus with all navigation keys", async ({ page }) => {
   await test.step("Given: front tab focused", async () => {

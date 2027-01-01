@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { controlContrast } from "./contrast";
 import { test, expect, open, readEvents, callScenario } from "./fixtures";
 
 const domain = "study-contracts";
@@ -279,6 +280,51 @@ test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded h
       studyFilter: { selectedTags: ["Tag 19"] },
     });
     await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-START-46 study-session-start 46 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-START-46 shows focus and the chosen options in forced colors", async ({ page }) => {
+  const any = page.getByRole("radio", { name: "Any", exact: true });
+  const all = page.getByRole("radio", { name: "All", exact: true });
+  const schedule = page.getByRole("checkbox", { name: "Respect review schedule" });
+  // The native inputs are visually hidden, so measure the part that is drawn next to each of them.
+  const drawn = (input: Locator) => controlContrast(input.locator("xpath=following-sibling::span"));
+  const scheduleOff =
+    await test.step("Given: the system's high contrast colors, Any selected and the review schedule off", async () => {
+      await page.emulateMedia({ forcedColors: "active" });
+      await open(page, domain, "start-many-tags");
+      await page.locator("summary").press("Enter");
+      await expect(any).toBeChecked();
+      await expect(schedule).not.toBeChecked();
+      return schedule.locator("..").screenshot({ animations: "disabled" });
+    });
+  await test.step("When: the keyboard selects All", async () => {
+    await any.press("ArrowRight");
+    await expect(all).toBeChecked();
+    await expect(all).toBeFocused();
+  });
+  await test.step("Then: All shows a focus outline", async () => {
+    await expect.poll(async () => (await drawn(all)).outline).toBeGreaterThanOrEqual(3);
+  });
+  await test.step("When: the keyboard turns the review schedule on", async () => {
+    await schedule.press("Space");
+    await expect(schedule).toBeChecked();
+    await expect(schedule).toBeFocused();
+  });
+  await test.step("Then: the switch shows a focus outline and only All keeps a visible edge", async () => {
+    await expect.poll(async () => (await drawn(schedule)).outline).toBeGreaterThanOrEqual(3);
+    await expect.poll(async () => (await drawn(all)).edge).toBeGreaterThanOrEqual(3);
+    await expect.poll(async () => (await drawn(any)).edge).toBe(1);
+  });
+  await test.step("When: focus leaves the switch", async () => {
+    await page.keyboard.press("Tab");
+    await expect(schedule).not.toBeFocused();
+  });
+  await test.step("Then: the switch still looks different from when it was off", async () => {
+    await expect.poll(async () => (await drawn(schedule)).thumb).toBeGreaterThanOrEqual(3);
+    const scheduleOn = await schedule.locator("..").screenshot({ animations: "disabled" });
+    expect(scheduleOn.equals(scheduleOff)).toBe(false);
   });
 });
 
