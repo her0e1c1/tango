@@ -28,7 +28,10 @@ const DangerZone = ({ onDelete }: { onDelete: () => void }) => (
     <h2 id="delete-deck-heading" className="text-title font-semibold text-danger">
       Danger zone
     </h2>
-    <p className="mt-1 text-body text-ink-muted">Permanently delete this deck, its cards, and study session.</p>
+    <p className="mt-1 text-body text-ink-muted">
+      Permanently delete this deck, its cards, and study session. Its study records will no longer appear in Study
+      history.
+    </p>
     <Button className="mt-4" variant="destructive" onClick={onDelete}>
       Delete deck
     </Button>
