@@ -15,9 +15,9 @@ import remarkMath from "remark-math";
 
 import { Style } from "./Style";
 
-const MarkdownLink: NonNullable<Components["a"]> = ({ node: _node, style, ...props }) => (
-  <a {...props} style={{ ...style, textDecoration: "underline" }} />
-);
+// react-markdown empties a URL whose scheme it does not allow, and following an empty href would reload the page.
+const MarkdownLink: NonNullable<Components["a"]> = ({ node: _node, style, ...props }) =>
+  props.href === "" ? props.children : <a {...props} style={{ ...style, textDecoration: "underline" }} />;
 
 const MarkdownInput: NonNullable<Components["input"]> = ({ node: _node, ...props }) => {
   const { t } = useTranslation();
