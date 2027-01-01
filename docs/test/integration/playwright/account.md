@@ -252,6 +252,14 @@ Given:
 
 When:
 
+- t is pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the page stays open
+
+When:
+
 - t is pressed
 
 Then:

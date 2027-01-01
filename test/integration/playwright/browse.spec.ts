@@ -563,6 +563,27 @@ test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter 
   });
 });
 
+for (const [key, destination] of [
+  ["s", "Settings"],
+  ["t", "Decks"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-113 card-list 130 interaction normal
+  // @title Leave browser key combinations alone while page shortcuts open Settings and Decks
+  test(`PLAYWRIGHT-CARD-LIST-113 only ${key} on its own opens ${destination}`, async ({ page }) => {
+    await test.step("Given: a deck's cards are listed", () => start(page));
+    await test.step("When: the key is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+${key}`);
+    });
+    await test.step("Then: the card list stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+      await expect(page).toHaveURL(/\/deck\/browse-deck$/);
+    });
+    await test.step("When: the key is pressed on its own", () => page.keyboard.press(key));
+    await test.step("Then: its page opens", () =>
+      expect(page.getByRole("heading", { level: 1, name: destination, exact: true })).toBeVisible());
+  });
+}
+
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
 }) => {
