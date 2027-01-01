@@ -790,16 +790,8 @@ Then:
 
 When:
 
-- Create Cards with a wrong-typed field, a missing backText, or another id.
+- Create or update Cards with a wrong-typed field, a missing backText, or another id.
 
 Then:
 
-- Rules reject every create.
-
-When:
-
-- Change frontText or tags to a wrong type, or change the embedded id.
-
-Then:
-
-- Rules reject every update.
+- Rules reject every write.

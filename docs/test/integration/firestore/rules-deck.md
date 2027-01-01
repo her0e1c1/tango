@@ -733,35 +733,19 @@ Given:
 
 When:
 
-- Create the Deck with an embedded id equal to its document id.
+- Create the Deck with its document id as embedded id, then again with a later createdAt, as a retry does.
 
 Then:
 
-- Rules accept the create.
+- Rules accept the create and the retry, which replaces the saved Deck.
 
 When:
 
-- Create Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
+- Create or update Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
 
 Then:
 
-- Rules reject every create.
-
-When:
-
-- Create the same Deck again with a later createdAt, as an import or sample Deck retry does.
-
-Then:
-
-- Rules accept the retry, which replaces the saved Deck.
-
-When:
-
-- Add an unknown key, change a type or the embedded id, or save a malformed filter.
-
-Then:
-
-- Rules reject every update.
+- Rules reject every write.
 
 Given:
 

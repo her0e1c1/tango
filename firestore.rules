@@ -25,11 +25,9 @@ service cloud.firestore {
     return value is string && value.size() > 0;
   }
   // Older documents duplicate the document id in their data; a copy must name the document itself.
-  function matchesEmbeddedId(data, id) {
-    return data.get('id', id) == id;
-  }
-  function validDeletedAt(data) {
-    return data.deletedAt == null || data.deletedAt is number;
+  function validDocument(data, id) {
+    return data.get('id', id) == id && data.createdAt is number &&
+           (data.deletedAt == null || data.deletedAt is number);
   }
   // The study validators read every field, and reading a missing field denies the write.
   match /databases/{database}/documents {
@@ -86,8 +84,8 @@ service cloud.firestore {
         return data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['id', 'uid', 'name',
                  'category', 'convertToBr', 'studyFilter', 'cardFilter', 'isPublic', 'createdAt', 'updatedAt',
                  'deletedAt']) &&
-               matchesEmbeddedId(data, deckId) && data.name is string && data.category is string &&
-               data.convertToBr is bool && data.createdAt is number && validDeletedAt(data) &&
+               validDocument(data, deckId) && data.name is string && data.category is string &&
+               data.convertToBr is bool &&
                validFilter(data, 'studyFilter') && validFilter(data, 'cardFilter');
       }
       allow read: if isOwner();
@@ -103,8 +101,8 @@ service cloud.firestore {
         let data = request.resource.data;
         return data.keys().hasOnly(['id', 'uid', 'deckId', 'frontText', 'backText', 'tags',
           'uniqueKey', 'fsrs', 'createdAt', 'updatedAt', 'deletedAt']) && (data.fsrs == null || data.fsrs is map) &&
-          matchesEmbeddedId(data, cardId) && data.frontText is string && data.backText is string && data.tags is list &&
-          data.uniqueKey is string && data.createdAt is number && validDeletedAt(data);
+          validDocument(data, cardId) && data.frontText is string && data.backText is string && data.tags is list &&
+          data.uniqueKey is string;
       }
       allow read: if isOwner();
       allow create: if isSignedIn() && isValid() && belongsToDeck() && validCard() && hasServerUpdateTime();

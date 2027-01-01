@@ -561,11 +561,12 @@ describe("Firestore ownership and guest write restrictions", () => {
         const deck = { ...deckFields, uid: "uid", studyFilter: filter, cardFilter: filter };
         const { name: _, ...unnamed } = deck;
         const reference = doc(db, "deck", uuid());
-        // When: Create the Deck with an embedded id equal to its document id.
-        // Then: Rules accept the create.
+        // When: Create the Deck with its document id as embedded id, then again with a later createdAt, as a retry does.
+        // Then: Rules accept the create and the retry, which replaces the saved Deck.
         await assertSucceeds(setDoc(reference, { ...deck, id: reference.id }));
-        // When: Create Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
-        // Then: Rules reject every create.
+        await assertSucceeds(setDoc(reference, { ...deck, id: reference.id, createdAt: 2000 }));
+        // When: Create or update Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
+        // Then: Rules reject every write.
         for (const invalid of [
           { ...deck, url: "https://example.com" },
           { ...deck, name: 1 },
@@ -579,11 +580,6 @@ describe("Firestore ownership and guest write restrictions", () => {
           { ...deck, cardFilter: { ...filter, selectedTags: "a" } },
         ])
           await assertFails(setDoc(doc(db, "deck", uuid()), invalid));
-        // When: Create the same Deck again with a later createdAt, as an import or sample Deck retry does.
-        // Then: Rules accept the retry, which replaces the saved Deck.
-        await assertSucceeds(setDoc(reference, { ...deck, id: reference.id, createdAt: 2000 }));
-        // When: Add an unknown key, change a type or the embedded id, or save a malformed filter.
-        // Then: Rules reject every update.
         for (const update of [
           { url: "https://example.com" },
           { name: 1 },
@@ -737,8 +733,8 @@ describe("Firestore ownership and guest write restrictions", () => {
         // When: Create the Card with an embedded id equal to its document id.
         // Then: Rules accept the create.
         await assertSucceeds(setDoc(reference, { ...card, id: reference.id }));
-        // When: Create Cards with a wrong-typed field, a missing backText, or another id.
-        // Then: Rules reject every create.
+        // When: Create or update Cards with a wrong-typed field, a missing backText, or another id.
+        // Then: Rules reject every write.
         for (const invalid of [
           { ...card, frontText: 1 },
           withoutBack,
@@ -749,8 +745,6 @@ describe("Firestore ownership and guest write restrictions", () => {
           { ...card, id: "other" },
         ])
           await assertFails(setDoc(doc(db, "card", uuid()), invalid));
-        // When: Change frontText or tags to a wrong type, or change the embedded id.
-        // Then: Rules reject every update.
         for (const update of [{ frontText: 1 }, { tags: "a" }, { id: "other" }])
           await assertFails(updateDoc(reference, update));
       });
