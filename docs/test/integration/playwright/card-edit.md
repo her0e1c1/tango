@@ -53,6 +53,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-22 | render | 正常系 | [Shows Save changes on a phone without scrolling](#playwright-card-edit-22) |
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
+| PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1740,3 +1741,33 @@ When:
 Then:
 
 - ask for a correction without persistence
+
+<a id="playwright-card-edit-25"></a>
+
+### PLAYWRIGHT-CARD-EDIT-25 Keep editing dialogs open when Escape cancels an IME conversion
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps editing dialogs open for Escape while IME composition is active
+- keeps editing dialogs open for Escape as Safari's IME cancellation with keyCode 229
+- a saved card
+
+When:
+
+- open `{trigger}`, type, and press Escape `{label}`
+
+Then:
+
+- the dialog stays open with the text and its focus
+
+When:
+
+- press Escape without a conversion
+
+Then:
+
+- the dialog closes

@@ -1827,3 +1827,41 @@ test("PLAYWRIGHT-CARD-EDIT-24 requires an added tag name after leaving it empty"
     expect(await requests(page)).toEqual([]);
   });
 });
+
+// Keydowns that cancel an IME conversion: during composition, and Safari's cancellation after compositionend.
+const imeCancelKeydowns = [
+  { label: "while IME composition is active", init: { isComposing: true } },
+  { label: "as Safari's IME cancellation with keyCode 229", init: { isComposing: false, keyCode: 229 } },
+] as const;
+
+for (const { label, init } of imeCancelKeydowns) {
+  // @case PLAYWRIGHT-CARD-EDIT-25 card-edit 46 interaction normal
+  // @title Keep editing dialogs open when Escape cancels an IME conversion
+  test(`PLAYWRIGHT-CARD-EDIT-25 keeps editing dialogs open for Escape ${label}`, async ({ page }) => {
+    const dialog = page.getByRole("dialog");
+    const surfaces = [
+      { trigger: "Expand Front", input: "Front text" },
+      { trigger: "Edit tags", input: "Tag name 1" },
+    ] as const;
+    await test.step("Given: a saved card", () => open(page, domain, "edit"));
+    for (const { trigger, input } of surfaces) {
+      const text = dialog.getByRole("textbox", { name: input, exact: true });
+      await test.step(`When: open ${trigger}, type, and press Escape ${label}`, async () => {
+        await page.getByRole("button", { name: trigger, exact: true }).click();
+        await text.fill("かんじ");
+        await text.evaluate((element, options: KeyboardEventInit) => {
+          element.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...options })
+          );
+        }, init);
+      });
+      await test.step("Then: the dialog stays open with the text and its focus", async () => {
+        await expect(dialog).toBeVisible();
+        await expect(text).toHaveValue("かんじ");
+        await expect(text).toBeFocused();
+      });
+      await test.step("When: press Escape without a conversion", () => page.keyboard.press("Escape"));
+      await test.step("Then: the dialog closes", () => expect(dialog).toHaveCount(0));
+    }
+  });
+}
