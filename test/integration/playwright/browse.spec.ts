@@ -526,6 +526,43 @@ for (const viewport of [
     });
   });
 
+// @case PLAYWRIGHT-CARD-LIST-72 card-list 88 interaction normal
+test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter changes it", async ({ page }) => {
+  const count = page.locator('[aria-live="polite"]').filter({ hasText: /^\d+ cards?$/ });
+  const tag = page.getByRole("checkbox", { name: "A", exact: true });
+  const announced =
+    await test.step("Given: the count of three cards is a live region and the tag filter is open", async () => {
+      await start(page, "tags");
+      await filters(page).click();
+      await expect(count).toHaveText("3 cards");
+      return count.evaluateHandle((element) => {
+        const texts: string[] = [];
+        new MutationObserver(() => texts.push(element.textContent ?? "")).observe(element, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+        return texts;
+      });
+    });
+  await test.step("When: tag A is selected with Space", async () => {
+    await tag.focus();
+    await page.keyboard.press("Space");
+  });
+  await test.step("Then: the live region changes to two cards and the selection is still announced", async () => {
+    await expect(count).toHaveText("2 cards");
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: /^1 selected$/ })).toBeVisible();
+  });
+  await test.step("When: tag A is cleared with Space", () => page.keyboard.press("Space"));
+  await test.step("Then: the live region changes back to three cards", () => expect(count).toHaveText("3 cards"));
+  await test.step("When: the sort order changes", () =>
+    page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest"));
+  await test.step("Then: the rows move and the count is not announced again", async () => {
+    await expect(page.getByRole("article").first()).toContainText("Third");
+    expect(await announced.jsonValue()).toEqual(["2 cards", "3 cards"]);
+  });
+});
+
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
 }) => {

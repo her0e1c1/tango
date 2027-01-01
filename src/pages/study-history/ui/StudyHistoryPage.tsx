@@ -115,7 +115,14 @@ export function StudyHistoryPage() {
               started={model.summary.started}
               completed={model.summary.completed}
             />
-            <RecentStudySessions sessions={model.recentSessions} />
+            <RecentStudySessions
+              sessions={model.recentSessions}
+              renderDeckLink={(deckId, deckName) => (
+                <Link to={routes.cardList.to(deckId)} className="text-accent-primary underline underline-offset-2">
+                  {deckName}
+                </Link>
+              )}
+            />
             <StudyHistoryTable
               key={`${String(model.period?.start)}-${String(model.period?.end)}`}
               days={model.summary.days}
