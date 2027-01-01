@@ -1,7 +1,7 @@
 import { getDecks } from "@/entities/deck/@x/card";
 import { createStore } from "zustand/vanilla";
 
-import { listVisibleCards } from "./rules";
+import { compareCardIds, listVisibleCards } from "./rules";
 import { cardIdSchema } from "./schema";
 import type { Card, CardId, RemoteCard } from "./types";
 
@@ -56,10 +56,7 @@ function updateDeckIndex(
   if (changedDecks.size === 0) return cardIdsByDeckId;
   const index = new Map(cardIdsByDeckId);
   for (const [deckId, ids] of changedDecks) {
-    index.set(
-      deckId,
-      [...ids].sort((left, right) => left.localeCompare(right))
-    );
+    index.set(deckId, [...ids].sort(compareCardIds));
   }
   return index;
 }

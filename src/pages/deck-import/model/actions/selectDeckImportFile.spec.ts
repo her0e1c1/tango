@@ -80,7 +80,7 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("uid", { id: "deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("uid", { ...row.card, id: "card", deckId: "deck" });
+    expect(createCard).toHaveBeenCalledWith("uid", { ...row.card, id: "deck-card-1", deckId: "deck" });
   });
 
   it.each(["success", "failure"])("detaches an old account import on %s and permits a new import", async (outcome) => {
@@ -154,7 +154,11 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "local-deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "local-card", deckId: "local-deck" });
+    expect(createCard).toHaveBeenCalledWith("anonymous-uid", {
+      ...row.card,
+      id: "local-deck-card-1",
+      deckId: "local-deck",
+    });
   });
 
   it("uses the same API for anonymous imports", async () => {
@@ -166,6 +170,6 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "card", deckId: "deck" });
+    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "deck-card-1", deckId: "deck" });
   });
 });
