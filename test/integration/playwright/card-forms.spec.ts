@@ -856,6 +856,66 @@ test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", 
   });
 });
 
+for (const { trigger, title, input } of [
+  { trigger: "Expand Front", title: "Front text", input: "Front text" },
+  { trigger: "Edit tags", title: "Select tags", input: "Tag name 1" },
+]) {
+  // @case PLAYWRIGHT-CARD-EDIT-76 card-edit 97 interaction normal
+  // @title Confirm browser Back above an open editing dialog
+  test(`PLAYWRIGHT-CARD-EDIT-76 confirms browser Back above the dialog opened by ${trigger}`, async ({ page }) => {
+    const openEditing = page.getByRole("button", { name: trigger, exact: true });
+    const editing = page.getByRole("dialog", { name: title, exact: true });
+    const draft = editing.getByRole("textbox", { name: input, exact: true });
+    const leave = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+    const keep = leave.getByRole("button", { name: "Keep editing", exact: true });
+    const discard = leave.getByRole("button", { name: "Discard changes", exact: true });
+    const body = page.locator("body");
+    await test.step("Given: an editor opened from the card list with unsaved text in an editing dialog", async () => {
+      await open(page, domain, "edit");
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+      await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+      await page.getByRole("button", { name: "Open actions for Front", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+      await openEditing.click();
+      await draft.fill("Unsaved");
+    });
+    await test.step("When: go back in the browser", () => page.goBack());
+    await test.step("Then: stay on the editor and focus Keep editing in the leave confirmation", async () => {
+      await expect(keep).toBeFocused();
+      await expect(page).toHaveURL(/\/card\/form-card\/edit$/);
+    });
+    await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+    await test.step("Then: focus Discard changes instead of the editing dialog", () => expect(discard).toBeFocused());
+    await test.step("When: click Keep editing", () => keep.click());
+    await test.step("Then: return to the unsaved text in the editing dialog", async () => {
+      await expect(leave).toHaveCount(0);
+      await expect(draft).toBeFocused();
+      await expect(draft).toHaveValue("Unsaved");
+      await expect(body).toHaveCSS("overflow", "hidden");
+    });
+    await test.step("When: close the editing dialog", () => page.keyboard.press("Escape"));
+    await test.step("Then: focus its trigger and release the page scroll", async () => {
+      await expect(editing).toHaveCount(0);
+      await expect(openEditing).toBeFocused();
+      await expect(body).toHaveCSS("overflow", "visible");
+    });
+    await test.step("When: reopen the editing dialog, go back, and discard changes", async () => {
+      await openEditing.click();
+      await expect(draft).toHaveValue("Unsaved");
+      await page.goBack();
+      await discard.click();
+    });
+    await test.step("Then: return to the card list with the page scroll released and nothing saved", async () => {
+      await expect(page).toHaveURL(/\/deck\/form-deck$/);
+      await expect(page.getByRole("button", { name: "View Front", exact: true })).toBeVisible();
+      await expect(leave).toHaveCount(0);
+      await expect(editing).toHaveCount(0);
+      await expect(body).toHaveCSS("overflow", "visible");
+      expect(await requests(page)).toEqual([]);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-CARD-CREATE-03 card-create 7 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-03 confirms dirty cancellation and discards only the draft", async ({ page }) => {
   await test.step("Given: a changed creation form", async () => {

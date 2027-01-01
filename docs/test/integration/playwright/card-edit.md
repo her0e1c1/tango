@@ -54,6 +54,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
+| PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1771,3 +1772,57 @@ When:
 Then:
 
 - the dialog closes
+
+<a id="playwright-card-edit-76"></a>
+
+### PLAYWRIGHT-CARD-EDIT-76 Confirm browser Back above an open editing dialog
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- confirms browser Back above the dialog opened by Expand Front
+- confirms browser Back above the dialog opened by Edit tags
+- an editor opened from the card list with unsaved text in an editing dialog
+
+When:
+
+- go back in the browser
+
+Then:
+
+- stay on the editor and focus Keep editing in the leave confirmation
+
+When:
+
+- press Tab
+
+Then:
+
+- focus Discard changes instead of the editing dialog
+
+When:
+
+- click Keep editing
+
+Then:
+
+- return to the unsaved text in the editing dialog
+
+When:
+
+- close the editing dialog
+
+Then:
+
+- focus its trigger and release the page scroll
+
+When:
+
+- reopen the editing dialog, go back, and discard changes
+
+Then:
+
+- return to the card list with the page scroll released and nothing saved
