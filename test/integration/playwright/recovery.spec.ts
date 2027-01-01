@@ -224,3 +224,26 @@ test("PLAYWRIGHT-APPLICATION-06 a handled sign-in failure stays on Account", asy
     await expect(reload(page)).toHaveCount(0);
   });
 });
+
+// @case PLAYWRIGHT-APPLICATION-10 application 10 interaction error
+test("PLAYWRIGHT-APPLICATION-10 the reason on the recovery screen can be selected for copying", async ({ page }) => {
+  const selection = () => page.evaluate(() => String(getSelection()));
+  const reason = page.getByRole("alert").getByText("Identity refused");
+  await test.step("Given: an authentication failure interrupted Settings", async () => {
+    await open(page, "recovery", "settings");
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await callScenario(page, "recovery", "interrupt", "authentication");
+    await expect(reason).toBeVisible();
+  });
+  await test.step("When: the explanation is triple-clicked", () => reason.click({ clickCount: 3 }));
+  await test.step("Then: the selection holds the reason", async () => {
+    await expect.poll(selection).toContain("Identity refused");
+  });
+  await test.step("When: the selection is cleared and everything is selected", async () => {
+    await page.evaluate(() => getSelection()?.removeAllRanges());
+    await page.keyboard.press("ControlOrMeta+a");
+  });
+  await test.step("Then: the selection holds the reason again", async () => {
+    await expect.poll(selection).toContain("Identity refused");
+  });
+});
