@@ -19,8 +19,9 @@ interface StudyHistoryPeriodPickerProps {
 export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
   const { t } = useTranslation();
   const id = useId();
-  const [expanded, setExpanded] = useState(false);
-  const showFields = expanded || props.preset === "custom";
+  // Until the user opens or closes the fields, they follow the applied period.
+  const [expanded, setExpanded] = useState<boolean | null>(null);
+  const showFields = expanded ?? props.preset === "custom";
   const controlClass =
     "min-h-touch rounded-control border px-3 py-2 text-caption focus-visible:ring-2 focus-visible:ring-focus";
   return (
@@ -35,7 +36,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
               aria-pressed={props.preset === days}
               className={`${controlClass} ${props.preset === days ? "border-accent-primary bg-accent-primary/10 text-accent-primary" : "border-border bg-surface text-ink"}`}
               onClick={() => {
-                setExpanded(false);
+                setExpanded(null);
                 props.onSelectPeriod(days);
               }}
             >
@@ -48,7 +49,7 @@ export function StudyHistoryPeriodPicker(props: StudyHistoryPeriodPickerProps) {
             aria-expanded={showFields}
             aria-controls={showFields ? id : undefined}
             className={`${controlClass} inline-flex items-center gap-2 ${props.preset === "custom" ? "border-accent-primary bg-accent-primary/10 text-accent-primary" : "border-border bg-surface text-ink"}`}
-            onClick={() => setExpanded(true)}
+            onClick={() => setExpanded(!showFields)}
           >
             <FiCalendar aria-hidden />
             {t("studyHistory.customPeriod")}

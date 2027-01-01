@@ -183,8 +183,8 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
       act(() => vi.advanceTimersByTime(1000));
       expect(subscriptions.slice(-2).every((sub) => sub.period.start === start && sub.period.end === end)).toBe(true);
       emit();
-      // When: Exercise `fireEvent.click` with the prepared inputs.
-      fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
+      // When: The dates are open, as they already are for a custom period.
+      if (search.startsWith("days=")) fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
       // Then: Verify the expected result in the assertions below.
       expect(screen.getByLabelText("End date")).toHaveAttribute("max", "2026-09-22");
       expect(screen.getByLabelText("Start date")).toHaveValue(startDate);
