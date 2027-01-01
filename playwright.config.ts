@@ -6,9 +6,7 @@ export default defineConfig({
   globalSetup: "./test/e2e/utils/global-setup.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  retries: 0,
-  repeatEach: 100,
-  grep: /STUDY-SESSION-(07|22) /u,
+  retries: process.env.CI ? 2 : 0,
   ...(process.env.CI ? { workers: 4 } : {}),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
