@@ -209,7 +209,7 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client as non-owner invalid through google.com.
-- The requester is a different authenticated user. The proposed Card document claims owner uid.
+- The requester is a different authenticated user. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -218,6 +218,14 @@ When:
 Then:
 
 - Rules reject this Card create request.
+
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-09"></a>
 
@@ -230,15 +238,23 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client as non-owner invalid through google.com.
-- The requester is a different authenticated user. An existing Card belongs to uid.
+- The requester is a different authenticated user. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-10"></a>
 
@@ -282,6 +298,14 @@ Then:
 
 - Rules reject this Card create request.
 
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the anonymous sign-in caused the rejection.
+
 <a id="firestore-rules-card-12"></a>
 
 ### FIRESTORE-RULES-CARD-12 Deny Card updates by an anonymous account with the owner UID
@@ -293,15 +317,23 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client anonymously with UID uid.
-- The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
+- The requester is an anonymous account with the owner UID. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the anonymous sign-in caused the rejection.
 
 <a id="firestore-rules-card-13"></a>
 
@@ -406,7 +438,7 @@ Then:
 Given:
 
 - Use a Rules-enabled client without authentication credentials.
-- The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
+- The requester is an unauthenticated visitor. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -415,6 +447,14 @@ When:
 Then:
 
 - Rules reject this Card create request.
+
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-18"></a>
 
@@ -427,15 +467,23 @@ Then:
 Given:
 
 - Use a Rules-enabled client without authentication credentials.
-- The requester is an unauthenticated visitor. An existing Card belongs to uid.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-19"></a>
 
