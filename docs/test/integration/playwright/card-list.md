@@ -99,6 +99,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
+| PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3685,3 +3686,31 @@ When:
 Then:
 
 - the answer stays open, and only the mail and web links are links
+
+<a id="playwright-card-list-83"></a>
+
+### PLAYWRIGHT-CARD-LIST-83 Renders a math front as formulas and scrolls a wide one using ArrowRight
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a card of a math deck with formulas on its front is open on its back
+
+When:
+
+- Front is selected
+
+Then:
+
+- both formulas are drawn without their notation
+
+When:
+
+- the wide formula is focused and ArrowRight is pressed
+
+Then:
+
+- the formula scrolls sideways on the same side of the card

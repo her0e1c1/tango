@@ -337,6 +337,8 @@ function playerCards(variant: string) {
 }
 function specialCards(variant: string) {
   if (variant === "exclusive") return cards.slice(0, 2);
+  if (variant === "math-front")
+    return [{ ...cards[0]!, frontText: `Simplify $x^2 + x^2$\n\n$$\n\\underbrace{${"x+".repeat(95)}x}_{wide}\n$$` }];
   if (variant === "memory-short" || variant === "memory-long")
     return cards.slice(0, 2).map((card, index) => ({
       ...card,

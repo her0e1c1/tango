@@ -410,6 +410,35 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(screen.getByRole("dialog", { name: languageCard.frontText })).toHaveTextContent(languageCard.backText);
   });
 
+  it("[PLAYWRIGHT-CARD-LIST-83] renders a math front without taking over the footnote links of the back", async () => {
+    // Given: Both sides of a math Card have a formula and a footnote.
+    renderCardList({
+      deck: createDeck({ id: "deck-id", category: "math" }),
+      cards: [
+        createCard({
+          id: "card-id",
+          deckId: "deck-id",
+          frontText: "Area $a^2$[^1]\n\n[^1]: Front note",
+          backText: "Side $a$[^1]\n\n[^1]: Back note",
+          tags: [],
+        }),
+      ],
+    });
+    // When: The Card opens on its back.
+    await userEvent.click(screen.getByRole("button", { name: /^View Area/ }));
+    const preview = within(screen.getByRole("dialog"));
+    // Then: The only footnote in the document is the back's.
+    expect(screen.getByText("Back note")).toBeVisible();
+    expect(screen.queryByText("Front note")).not.toBeInTheDocument();
+    // When: The front is shown.
+    await userEvent.click(preview.getByRole("tab", { name: "Front" }));
+    // Then: Its formula and footnote are rendered instead of their notation.
+    const front = preview.getByRole("tabpanel", { name: "Front" });
+    expect(within(front).getByRole("math").textContent).toContain("a^2");
+    expect(within(front).getByText("Front note")).toBeVisible();
+    expect(front).not.toHaveTextContent("$");
+  });
+
   it.each([true, false])(
     "keeps the confirmation snapshot when the Card disappears (confirmed: %s)",
     async (confirmed) => {
