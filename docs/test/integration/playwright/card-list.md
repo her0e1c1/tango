@@ -96,6 +96,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
 | PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
+| PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3610,3 +3611,25 @@ When:
 Then:
 
 - the rows move and the count is not announced again
+
+<a id="playwright-deck-filter-18"></a>
+
+### PLAYWRIGHT-DECK-FILTER-18 Separate the focus outline from a selected tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the focus outline is separate from a selected tag dark=false
+- the focus outline is separate from a selected tag dark=true
+- open tag filters in the light or dark theme
+
+When:
+
+- the keyboard selects tag A
+
+Then:
+
+- a gap separates the tag's fill from an outline that stands out from the background
