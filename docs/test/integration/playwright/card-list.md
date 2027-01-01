@@ -97,6 +97,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
 | PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
+| PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
 
@@ -3635,6 +3636,42 @@ When:
 Then:
 
 - a gap separates the tag's fill from an outline that stands out from the background
+
+<a id="playwright-card-list-93"></a>
+
+### PLAYWRIGHT-CARD-LIST-93 Outlines filled buttons and notifications in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the browser forces the system's high contrast colors
+
+When:
+
+- the Card List opens
+
+Then:
+
+- Add card has an outline that stands out from the page
+
+When:
+
+- a warning notification arrives
+
+Then:
+
+- the notification has an outline that stands out from the page
+
+When:
+
+- Hello's delete action is requested
+
+Then:
+
+- Delete card has an outline that stands out from the dialog
 
 <a id="playwright-card-list-113"></a>
 

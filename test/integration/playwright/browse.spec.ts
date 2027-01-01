@@ -531,6 +531,27 @@ for (const viewport of [
     });
   });
 
+// @case PLAYWRIGHT-CARD-LIST-93 card-list 110 interaction normal
+test("PLAYWRIGHT-CARD-LIST-93 outlines filled buttons and notifications in forced colors", async ({ page }) => {
+  const message = page.getByText("Unable to save changes. Try again.", { exact: true });
+  const expectOutline = async (target: Locator) =>
+    expect((await controlContrast(target)).edge).toBeGreaterThanOrEqual(3);
+  await test.step("Given: the browser forces the system's high contrast colors", () =>
+    page.emulateMedia({ forcedColors: "active" }));
+  await test.step("When: the Card List opens", () => start(page));
+  await test.step("Then: Add card has an outline that stands out from the page", () =>
+    expectOutline(page.getByRole("button", { name: "Add card", exact: true })));
+  await test.step("When: a warning notification arrives", () => call(page, "notify"));
+  await test.step("Then: the notification has an outline that stands out from the page", () =>
+    expectOutline(message.locator("..")));
+  await test.step("When: Hello's delete action is requested", async () => {
+    await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  });
+  await test.step("Then: Delete card has an outline that stands out from the dialog", () =>
+    expectOutline(page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true })));
+});
+
 // @case PLAYWRIGHT-CARD-LIST-72 card-list 88 interaction normal
 test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter changes it", async ({ page }) => {
   const count = page.locator('[aria-live="polite"]').filter({ hasText: /^\d+ cards?$/ });

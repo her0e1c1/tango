@@ -2350,6 +2350,19 @@ test("PLAYWRIGHT-DECK-LIST-50 Keyboard Review opens existing settings without sa
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-75 deck-list 77 render normal
+test("PLAYWRIGHT-DECK-LIST-75 Primary actions keep an outline in forced colors", async ({ page }) => {
+  await test.step("Given: the browser forces the system's high contrast colors", () =>
+    page.emulateMedia({ forcedColors: "active" }));
+  await test.step("When: a deck being studied and an unstarted deck are listed", () => launch(page, "active"));
+  for (const action of [`Continue ${deckName}`, `Study ${otherName}`])
+    await test.step(`Then: ${action} has an outline that stands out from its deck`, async () => {
+      expect(
+        (await controlContrast(page.getByRole("button", { name: action, exact: true }))).edge
+      ).toBeGreaterThanOrEqual(3);
+    });
+});
+
 for (const [language, addCards, study, emptyCount, createDescription] of [
   ["en", `Add cards to ${otherName}`, `Study ${deckName}`, "0 cards", `Add a card to ${otherName}.`],
   ["ja", `${otherName}にカードを追加`, `${deckName}を学習`, "0枚", `${otherName}にカードを追加します。`],
