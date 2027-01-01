@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
@@ -22,13 +23,24 @@ export function useDeckEditRouteModel(deckId: string | undefined) {
 }
 
 export function useDeckEditPageModel(deck: Deck) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const form = useDeckEditFormState(deck);
   const { isDirty, isSubmitting } = form.formState;
   const isMounted = useMountedGuard();
   const deletionTarget = useStore(deckEditPageStore, (state) => state.deletionTarget);
   const deletionPending = useStore(deckEditPageStore, (state) => state.deletionId !== undefined);
-  const guard = useNavigationGuard(isDirty || isSubmitting);
+  const guard = useNavigationGuard(
+    isDirty || isSubmitting,
+    isSubmitting
+      ? {
+          title: t("navigationGuard.saving.title"),
+          description: t("navigationGuard.saving.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
   useResetStoreOnMount(deckEditPageStore);
 
   const deckListPath = routes.deckList.to();

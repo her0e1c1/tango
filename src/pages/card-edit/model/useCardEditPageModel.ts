@@ -1,4 +1,5 @@
 import { useFormState } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
@@ -22,9 +23,20 @@ export function useCardEditPageModel(card: Card) {
   const { snapshot, form } = useCardEditFormState(card);
   const preferences = usePreferences();
   const deck = useDeck(snapshot.deckId);
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
-  const guard = useNavigationGuard(isDirty || isSubmitting);
+  const guard = useNavigationGuard(
+    isDirty || isSubmitting,
+    isSubmitting
+      ? {
+          title: t("navigationGuard.saving.title"),
+          description: t("navigationGuard.saving.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
   const isMounted = useMountedGuard();
   const cardListPath = routes.cardList.to(snapshot.deckId);
 

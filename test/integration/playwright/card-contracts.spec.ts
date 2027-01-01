@@ -24,7 +24,7 @@ for (const destination of ["/", "/card/form-candidate/edit"]) {
     });
     await test.step("When: the user leaves and the original save succeeds", async () => {
       await page.getByRole("button", { name: "tango", exact: true }).click();
-      await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+      await page.getByRole("button", { name: "Leave page", exact: true }).click();
       if (destination !== "/") {
         await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
         await page.getByRole("button", { name: "Open actions for Candidate", exact: true }).click();
@@ -42,6 +42,41 @@ for (const destination of ["/", "/card/form-candidate/edit"]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-66 card-edit 117 interaction error
+test("PLAYWRIGHT-CARD-EDIT-66 leaving during a save is explained until the save fails", async ({ page }) => {
+  await test.step("Given: a linked account is saving an edited card with a delayed response", async () => {
+    await launch(page, "edit-pending");
+    await page.getByRole("textbox", { name: "Front text", exact: true }).fill("Changed front");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+  });
+  await test.step("When: the user tries to leave through the header", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+  });
+  await test.step("Then: the confirmation says that the save continues and its result is announced", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Leave while your changes are being saved?", exact: true })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    );
+  });
+  await test.step("When: the save fails while the confirmation is open", async () => {
+    await command(page, "fail");
+  });
+  await test.step("Then: the confirmation warns that the unsaved changes will be lost", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Discard unsaved changes?", exact: true })
+    ).toHaveAccessibleDescription("Your changes will be lost if you leave this page.");
+  });
+  await test.step("When: the user keeps editing", async () => {
+    await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+  });
+  await test.step("Then: the changed front remains and can be saved again", async () => {
+    await expect(page.getByRole("textbox", { name: "Front text", exact: true })).toHaveValue("Changed front");
+    await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeEnabled();
+  });
+});
+
 // @case PLAYWRIGHT-CARD-EDIT-12 card-edit 33 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-12 a removed deck discards the old save notification and releases later work", async ({
   page,
@@ -51,7 +86,7 @@ test("PLAYWRIGHT-CARD-EDIT-12 a removed deck discards the old save notification 
     await fill(page, "Changed front", "Changed back");
     await page.getByRole("button", { name: "Save changes", exact: true }).click();
     await page.getByRole("button", { name: "tango", exact: true }).click();
-    await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
   });
   await test.step("When: the owning deck disappears before the old save response succeeds", async () => {
     await command(page, "removeDeck");
