@@ -112,6 +112,15 @@ export function prepareDelayedCreate() {
     }
   };
 }
+export function prepareDelayedEdit() {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  const save = io.editDeck;
+  io.editDeck = async (...args) => {
+    await wait;
+    await save(...args);
+  };
+}
 export function prepareDeleteRetry() {
   const save = io.deleteDeck;
   let first = true;

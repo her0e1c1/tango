@@ -263,9 +263,7 @@
       "title": "Create deck",
       "leave": {
         "title": "Leave while the deck is being created?",
-        "description": "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck.",
-        "stay": "Stay on this page",
-        "confirm": "Leave page"
+        "description": "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck."
       }
     },
     "basic": {
@@ -733,6 +731,12 @@
   },
   "navigationGuard": {
     "pending": "Please wait for the current save to finish before leaving.",
+    "saving": {
+      "title": "Leave while your changes are being saved?",
+      "description": "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    },
+    "stay": "Stay on this page",
+    "leave": "Leave page",
     "title": "Discard unsaved changes?",
     "description": "Your changes will be lost if you leave this page.",
     "keepEditing": "Keep editing",

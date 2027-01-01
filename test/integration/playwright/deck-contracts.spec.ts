@@ -221,6 +221,38 @@ for (const change of ["dismiss", "replace"]) {
   });
 }
 
+// @case PLAYWRIGHT-DECK-EDIT-50 deck-edit 53 interaction normal
+test("PLAYWRIGHT-DECK-EDIT-50 a save continues after leaving, as the confirmation explains", async ({ page }) => {
+  await test.step("Given: a renamed deck is saving with a delayed response", async () => {
+    await launch(page, "edit", { account: "linked" });
+    await callScenario(page, "decks", "prepareDelayedEdit");
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+  });
+  await test.step("When: the user tries to leave through the header", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+  });
+  await test.step("Then: the confirmation says that the save continues and its result is announced", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Leave while your changes are being saved?", exact: true })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    );
+  });
+  await test.step("When: the user leaves and the save succeeds", async () => {
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: the deck list shows the new name and the saved-deck notification", async () => {
+    await expect(page.getByRole("article", { name: "Renamed contract", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText(
+      "Updated deck “Renamed contract”."
+    );
+  });
+});
+
 for (const action of ["Create deck", "Import decks"]) {
   // @document integration/playwright/deck-list Deck List Playwright Integration | Check deck actions, counts, study availability, keyboard navigation and recovery. [AGENTS](./AGENTS.md)
   // @case PLAYWRIGHT-DECK-LIST-36 deck-list 38 interaction normal

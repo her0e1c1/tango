@@ -26,8 +26,8 @@ export function useDeckCreatePageModel() {
       ? {
           title: t("deckForm.create.leave.title"),
           description: t("deckForm.create.leave.description"),
-          keepEditingLabel: t("deckForm.create.leave.stay"),
-          discardLabel: t("deckForm.create.leave.confirm"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
         }
       : undefined
   );
