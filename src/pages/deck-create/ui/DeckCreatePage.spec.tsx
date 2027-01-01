@@ -309,7 +309,14 @@ describe("DECK-MANAGEMENT-05 DECK-MANAGEMENT-06 DECK-MANAGEMENT-07 DeckCreatePag
     await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "Slow deck");
     await userEvent.click(screen.getByRole("button", { name: "Create deck" }));
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    // Then: The confirmation explains that creation goes on without this page.
+    expect(
+      screen.getByRole("alertdialog", { name: "Leave while the deck is being created?" })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck."
+    );
+    // When: The user leaves while the write is still pending.
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { name: "Deck list destination" })).toBeVisible();
 

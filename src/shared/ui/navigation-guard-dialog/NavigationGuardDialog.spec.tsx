@@ -119,6 +119,32 @@ describe("PLAYWRIGHT-CARD-EDIT-03 PLAYWRIGHT-DECK-EDIT-06 PLAYWRIGHT-CARD-CREATE
       "Custom in-progress explanation"
     );
   });
+
+  it("PLAYWRIGHT-DECK-CREATE-49 renders a custom title and action names when provided", async () => {
+    // Given: Names that describe leaving a page instead of discarding a draft.
+    const user = userEvent.setup();
+    const onDiscardChanges = vi.fn();
+    const onKeepEditing = vi.fn();
+    render(
+      <NavigationGuardDialog
+        title="Leave this page?"
+        keepEditingLabel="Stay"
+        discardLabel="Leave"
+        onDiscardChanges={onDiscardChanges}
+        onKeepEditing={onKeepEditing}
+      />
+    );
+    expect(screen.getByRole("alertdialog", { name: "Leave this page?" })).toBeVisible();
+
+    // When: Each action is chosen by its custom name.
+    await user.click(screen.getByRole("button", { name: "Stay" }));
+    await user.click(screen.getByRole("button", { name: "Leave" }));
+
+    // Then: Each name runs the matching callback once.
+    expect(onKeepEditing).toHaveBeenCalledOnce();
+    expect(onDiscardChanges).toHaveBeenCalledOnce();
+  });
+
   it("keeps a persistent Toast non-interactive and restores replacement focus inside the modal", async () => {
     // Given: Prepare `user`, `Harness`, `trigger` and any shared test state below.
     const user = userEvent.setup();

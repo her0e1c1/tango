@@ -15,10 +15,10 @@ const BeforeUnloadGuard = () => {
   return null;
 };
 
-export interface NavigationGuardOptions {
-  description?: React.ReactNode;
-  pending?: boolean;
-}
+export type NavigationGuardOptions = Omit<
+  React.ComponentProps<typeof NavigationGuardDialog>,
+  "onDiscardChanges" | "onKeepEditing"
+>;
 
 export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOptions) => {
   const allowedNavigation = React.useRef<AllowedNavigationIntent | null>(null);
@@ -68,12 +68,7 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
         {isDirty || options?.pending ? <BeforeUnloadGuard /> : null}
         {blocker.state === "blocked" && (
           // React Router resumes the exact destination, including Back/Forward history entries.
-          <NavigationGuardDialog
-            description={options?.description}
-            pending={options?.pending}
-            onDiscardChanges={blocker.proceed}
-            onKeepEditing={blocker.reset}
-          />
+          <NavigationGuardDialog {...options} onDiscardChanges={blocker.proceed} onKeepEditing={blocker.reset} />
         )}
       </>
     ),

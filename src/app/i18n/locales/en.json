@@ -260,7 +260,13 @@
     },
     "back": "Back to decks",
     "create": {
-      "title": "Create deck"
+      "title": "Create deck",
+      "leave": {
+        "title": "Leave while the deck is being created?",
+        "description": "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck.",
+        "stay": "Stay on this page",
+        "confirm": "Leave page"
+      }
     },
     "basic": {
       "name": "Deck name",
