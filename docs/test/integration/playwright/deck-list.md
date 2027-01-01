@@ -1611,7 +1611,15 @@ Then:
 
 When:
 
-- the deletion is canceled and the Settings shortcut is pressed again
+- the deletion is canceled and both keys are pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the deck list stays open
+
+When:
+
+- the Settings shortcut is pressed again
 
 Then:
 

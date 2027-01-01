@@ -1274,6 +1274,17 @@ test("PLAYWRIGHT-DECK-IMPORT-18 Review import suggests the file name and saves t
     await expect(page).toHaveURL(/\/import$/);
     await expect(name).toHaveValue("Python tests");
   });
+  await test.step("When: both letters are pressed outside the fields with Ctrl, Meta and Alt", async () => {
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).focus();
+    for (const modifier of ["Control", "Meta", "Alt"]) {
+      await page.keyboard.press(`${modifier}+t`);
+      await page.keyboard.press(`${modifier}+s`);
+    }
+  });
+  await test.step("Then: the import page and its input remain", async () => {
+    await expect(page).toHaveURL(/\/import$/);
+    await expect(name).toHaveValue("Python tests");
+  });
   await test.step("When: a code format is chosen and the cards are added", async () => {
     await format.selectOption("python");
     await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
@@ -2393,10 +2404,18 @@ test("PLAYWRIGHT-DECK-LIST-53 route shortcuts wait until the deletion dialog clo
     await expect(page).toHaveURL(/\/$/);
     expect(await inspect(page)).toEqual(before);
   });
-  await test.step("When: the deletion is canceled and the Settings shortcut is pressed again", async () => {
+  await test.step("When: the deletion is canceled and both keys are pressed with Ctrl, Meta and Alt", async () => {
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await page.keyboard.press("s");
+    for (const modifier of ["Control", "Meta", "Alt"]) {
+      await page.keyboard.press(`${modifier}+s`);
+      await page.keyboard.press(`${modifier}+i`);
+    }
   });
+  await test.step("Then: the deck list stays open", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+  await test.step("When: the Settings shortcut is pressed again", () => page.keyboard.press("s"));
   await test.step("Then: Settings opens", () => expect(page).toHaveURL(/\/settings$/));
 });

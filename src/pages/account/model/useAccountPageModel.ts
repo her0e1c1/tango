@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useKey } from "react-use";
+import { isBareKey } from "@/shared/lib/submitOnShortcut";
 import { routes } from "@/shared/router";
 import { useStore } from "zustand";
 
@@ -11,7 +12,10 @@ import { accountPageStore } from "./store";
 
 export const useAccountPageModel = () => {
   const navigate = useNavigate();
-  useKey("t", () => void navigate(routes.deckList.to()));
+  useKey(
+    (event) => isBareKey(event, "t"),
+    () => void navigate(routes.deckList.to())
+  );
   const auth = useAuth();
   const pageState = useStore(accountPageStore);
 

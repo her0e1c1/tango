@@ -459,7 +459,15 @@ for (const variant of ["account", "settings"]) {
   // @document integration/playwright/settings Settings Playwright Integration | Check preference editing, persistence and application to later study sessions. [AGENTS](./AGENTS.md)
   // @case PLAYWRIGHT-SETTINGS-11 settings 11 interaction normal
   test(`${id} home shortcut`, async ({ page }) => {
+    const heading = variant === "account" ? "Account" : "Settings";
     await test.step("Given: the real page", () => open(page, "app", variant));
+    await test.step("When: t is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+t`);
+    });
+    await test.step("Then: the page stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/${variant}$`));
+    });
     await test.step("When: t is pressed", () => page.keyboard.press("t"));
     await test.step("Then: Decks is shown", async () => {
       await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
