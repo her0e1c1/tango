@@ -1,6 +1,8 @@
 import { calculateFsrsState } from "@/entities/card";
 import { describe, expect, it, vi } from "vitest";
 import { buildStudyCardOrder } from "./buildStudyCardOrder";
+
+const mocks = vi.hoisted(() => ({ shuffle: vi.fn() }));
 const cardProgress = (id: string) => ({ id, fsrs: null });
 describe("buildStudyCardOrder [PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-06]", () => {
   const cards = [cardProgress("a"), cardProgress("b"), cardProgress("c"), cardProgress("d")];
@@ -58,6 +60,17 @@ describe("buildStudyCardOrder [PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUD
     expect(new Set(result).size).toBe(2);
     expect(result.every((id) => cards.some((card) => card.id === id))).toBe(true);
   });
+
+  it("shuffles every selected card before applying the maximum", () => {
+    // Given: The shuffled order is the reverse of the source order.
+    mocks.shuffle.mockImplementationOnce((ids: string[]) => ids.toReversed());
+
+    // When: Two of the four cards are chosen with shuffle on and review intervals off.
+    const result = buildStudyCardOrder(cards, { shuffled: true, maxNumberOfCardsToLearn: 2 });
+
+    // Then: The session takes cards that the source order would have cut off.
+    expect(result).toEqual(["d", "c"]);
+  });
 });
 
 describe("due ordering [PLAYWRIGHT-STUDY-SESSION-START-06]", () => {
@@ -95,3 +108,8 @@ describe("due ordering [PLAYWRIGHT-STUDY-SESSION-START-06]", () => {
 });
 
 vi.mock("@/shared/firebase", () => ({ db: {} }));
+vi.mock("lodash/shuffle", async (importOriginal) => {
+  const { default: shuffle } = await importOriginal<typeof import("lodash/shuffle")>();
+  mocks.shuffle.mockImplementation(shuffle);
+  return { default: mocks.shuffle };
+});
