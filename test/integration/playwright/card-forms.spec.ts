@@ -1017,6 +1017,7 @@ for (const surface of ["form", "expanded editor", "tag editor"] as const) {
       "tag editor": [
         dialog.getByRole("button", { name: "Remove tag 1", exact: true }),
         dialog.getByRole("button", { name: "Add tag", exact: true }),
+        dialog.getByRole("checkbox", { name: "verb", exact: true }),
       ],
     }[surface];
     const draft = surface === "tag editor" ? "verb" : "Hola";
