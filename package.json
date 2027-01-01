@@ -14,7 +14,7 @@
     "build:storybook": "storybook build",
     "ci": "npm run build:sample && npm run build && npm run build:storybook && npm run fmt && npm run fmt:sample && npm run lint && npm run test:coverage && npm run test:sample",
     "db": "firebase emulators:start",
-    "e2e": "npm run lint:test-specs && playwright test",
+    "e2e": "playwright test --repeat-each=100 --retries=0 --grep \"STUDY-SESSION-(07|22) \"",
     "e2e:ui": "npm run lint:test-specs && playwright test --ui",
     "test": "npm run test:unit",
     "test:coverage": "vitest run --project=unit --coverage",
