@@ -461,6 +461,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.getByText("Back one")).toBeVisible();
     expect(screen.queryByText("Front one")).not.toBeInTheDocument();
     expect(screen.queryByText("Not studied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText(/FSRS D:/)).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Card actions" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Back to deck list" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Swipe controls" })).not.toBeInTheDocument();
@@ -950,6 +951,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(screen.queryByRole("button", { name: /^Swipe left/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
     expect(screen.queryByText("Not studied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText(/FSRS D:/)).not.toBeInTheDocument();
   });
 
   it("disables playback visibility when the card interval is zero", () => {
