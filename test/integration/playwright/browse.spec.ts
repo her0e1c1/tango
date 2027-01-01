@@ -2313,6 +2313,35 @@ test("PLAYWRIGHT-CARD-LIST-39 scrolls a long answer vertically using PageDown", 
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-83 card-list 150 interaction normal
+test("PLAYWRIGHT-CARD-LIST-83 renders a math front as formulas and scrolls a wide one using ArrowRight", async ({
+  page,
+}) => {
+  const preview = page.getByRole("dialog", { name: /^Simplify/ });
+  const front = preview.getByRole("tabpanel", { name: "Front", exact: true });
+  const wide = front.locator(".katex-display");
+  await test.step("Given: a card of a math deck with formulas on its front is open on its back", async () => {
+    await start(page, "math-front");
+    await page.getByRole("button", { name: /^View Simplify/ }).click();
+    await expect(preview.getByRole("tabpanel", { name: "Back", exact: true })).toHaveText("Hola");
+  });
+  await test.step("When: Front is selected", () => preview.getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: both formulas are drawn without their notation", async () => {
+    await expect(front.locator(".katex")).toHaveCount(2);
+    await expect(wide).toBeVisible();
+    await expect(front).not.toContainText("$");
+  });
+  await test.step("When: the wide formula is focused and ArrowRight is pressed", async () => {
+    await wide.focus();
+    await expect(wide).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the formula scrolls sideways on the same side of the card", async () => {
+    await expect.poll(() => wide.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    await expect(front).toBeVisible();
+  });
+});
+
 for (const [id, selector] of [
   ["PLAYWRIGHT-CARD-LIST-40", "pre"],
   ["PLAYWRIGHT-CARD-LIST-41", ".katex-display"],

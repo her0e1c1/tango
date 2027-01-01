@@ -425,7 +425,8 @@ test("PLAYWRIGHT-DECK-VIEW-38 arrow keys scroll a focused wide code block instea
     await page.keyboard.press("ArrowRight");
   });
   await test.step("Then: the code scrolls right and keeps focus on the same answer", async () => {
-    await expect.poll(scrollLeft).toBeGreaterThan(0);
+    // Chromium animates a key's 40 pixels, and a key pressed before the animation ends can be lost.
+    await expect.poll(scrollLeft).toBe(40);
     await expect(code).toBeFocused();
   });
   await test.step("When: ArrowLeft is pressed on the scrolled code block", () => page.keyboard.press("ArrowLeft"));
