@@ -69,7 +69,10 @@ export const RouteFeedback: React.FC<RouteFeedbackProps> = (props) => {
           />
         </span>
         <h1 className="text-title font-bold">{props.title}</h1>
-        {props.description ? <p className="mt-2 text-body text-ink-muted">{props.description}</p> : null}
+        {props.description ? (
+          // The application shell disables selection, but users copy an error's reason to report or search for it.
+          <p className={cx("mt-2 text-body text-ink-muted", tone === "error" && "select-text")}>{props.description}</p>
+        ) : null}
         {props.primaryAction || props.secondaryAction ? (
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {props.secondaryAction ? <ActionButton action={props.secondaryAction} defaultVariant="quiet" /> : null}

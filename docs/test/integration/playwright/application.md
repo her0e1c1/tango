@@ -17,6 +17,7 @@ Check startup, language selection, recovery actions and data loss warnings at th
 | PLAYWRIGHT-APPLICATION-07 | interaction | 異常系 | [Local data reset and startup: deletion failure](#playwright-application-07) |
 | PLAYWRIGHT-APPLICATION-08 | interaction | 異常系 | [Local data reset and startup: loading failure](#playwright-application-08) |
 | PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [Describe initial authentication failure in the current language](#playwright-application-09) |
+| PLAYWRIGHT-APPLICATION-10 | interaction | 異常系 | [The reason on the recovery screen can be selected for copying](#playwright-application-10) |
 
 <a id="playwright-application-01"></a>
 
@@ -299,3 +300,31 @@ When:
 Then:
 
 - the Account route restarts without duplicate recovery controls
+
+<a id="playwright-application-10"></a>
+
+### PLAYWRIGHT-APPLICATION-10 The reason on the recovery screen can be selected for copying
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- an authentication failure interrupted Settings
+
+When:
+
+- the explanation is triple-clicked
+
+Then:
+
+- the selection holds the reason
+
+When:
+
+- the selection is cleared and everything is selected
+
+Then:
+
+- the selection holds the reason again
