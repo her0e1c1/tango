@@ -456,3 +456,35 @@ for (const tone of ["neutral", "success", "warning", "error"])
       });
     });
   }
+
+// @case PLAYWRIGHT-SHARED-24 shared-components 24 render normal
+test("PLAYWRIGHT-SHARED-24 highlighted code stays readable in the light theme", async ({ page }) => {
+  await test.step("Given: code in several languages", () => open(page, "shared", "code"));
+  await test.step("When: the light theme highlights it", async () => {
+    for (const code of await page.locator("pre code").all()) {
+      await expect(code).toHaveAttribute("data-theme", "light");
+      await expect(code).toHaveAttribute("data-highlighted", "yes");
+    }
+  });
+  await test.step("Then: every highlighted word has at least 4.5:1 contrast with its background", async () => {
+    for (const name of [
+      "built_in",
+      "symbol",
+      "comment",
+      "code",
+      "keyword",
+      "doctag",
+      "type",
+      "addition",
+      "name",
+      "quote",
+      "selector-tag",
+      "selector-pseudo",
+    ])
+      await expect(page.locator(`.hljs-${name}`).first(), name).toBeVisible();
+    await expect(page.locator(".hljs-variable.language_").first()).toBeVisible();
+    await expect(page.locator(".hljs-meta .hljs-keyword").first()).toBeVisible();
+    for (const word of await page.locator("pre code [class^='hljs-']").all())
+      expect((await controlContrast(word)).text, (await word.textContent()) ?? "").toBeGreaterThanOrEqual(4.5);
+  });
+});

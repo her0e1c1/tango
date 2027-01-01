@@ -9,17 +9,35 @@
 code[data-theme="light"] {
   @include meta.load-css("highlight.js/styles/github");
 
-  // GitHub's defaults miss WCAG AA against the app's muted code surface.
-  .hljs-built_in {
+  // GitHub's defaults miss WCAG AA against the app's muted code surface. Each group darkens one of its colors and keeps
+  // its selectors, because the longer ones outrank a single class.
+  .hljs-built_in,
+  .hljs-symbol {
     color: #b04700;
   }
 
-  .hljs-comment {
+  .hljs-code,
+  .hljs-comment,
+  .hljs-formula {
     color: #59636e;
   }
 
-  .hljs-keyword {
+  .hljs-doctag,
+  .hljs-keyword,
+  .hljs-meta .hljs-keyword,
+  .hljs-template-tag,
+  .hljs-template-variable,
+  .hljs-type,
+  .hljs-variable.language_ {
     color: #c02738;
+  }
+
+  .hljs-addition,
+  .hljs-name,
+  .hljs-quote,
+  .hljs-selector-pseudo,
+  .hljs-selector-tag {
+    color: #1e7434;
   }
 }
 code[data-theme="dark"] {

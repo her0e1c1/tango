@@ -31,6 +31,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-19 | interaction | 正常系 | [Interval boundaries en autoplay=false playback=false](#playwright-shared-19) |
 | PLAYWRIGHT-SHARED-22 | render | 正常系 | [Caller classes override text control defaults](#playwright-shared-22) |
 | PLAYWRIGHT-SHARED-23 | render | 正常系 | [The focused notification dismiss control stands out from every tone](#playwright-shared-23) |
+| PLAYWRIGHT-SHARED-24 | render | 正常系 | [Highlighted code stays readable in the light theme](#playwright-shared-24) |
 
 <a id="playwright-shared-01"></a>
 
@@ -594,3 +595,23 @@ When:
 Then:
 
 - the focus outline has at least 3:1 contrast with the notification
+
+<a id="playwright-shared-24"></a>
+
+### PLAYWRIGHT-SHARED-24 Highlighted code stays readable in the light theme
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- code in several languages
+
+When:
+
+- the light theme highlights it
+
+Then:
+
+- every highlighted word has at least 4.5:1 contrast with its background
