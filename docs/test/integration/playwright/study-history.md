@@ -35,6 +35,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
 | PLAYWRIGHT-STUDY-HISTORY-26 | interaction | 正常系 | [Close and reopen the custom dates without changing the period](#playwright-study-history-26) |
 | PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
+| PLAYWRIGHT-STUDY-HISTORY-28 | render | 正常系 | [Tell the years apart on a chart that spans several years](#playwright-study-history-28) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -766,3 +767,26 @@ When:
 Then:
 
 - The same Deck and period are still selected
+
+<a id="playwright-study-history-28"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-28 Tell the years apart on a chart that spans several years
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- names the years of a two-year chart on a narrow screen locale=en
+- names the years of a two-year chart on a narrow screen locale=ja
+- A 320x568 screen and a period of exactly two years that ends today
+
+When:
+
+- Display the chart
+
+Then:
+
+- Every date on the axis has its year and the dates fit in the chart
+- Bars that cross New Year name both years and today's study stays in the last bar
