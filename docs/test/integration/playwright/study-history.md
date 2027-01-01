@@ -36,6 +36,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-26 | interaction | 正常系 | [Close and reopen the custom dates without changing the period](#playwright-study-history-26) |
 | PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
 | PLAYWRIGHT-STUDY-HISTORY-28 | render | 正常系 | [Tell the years apart on a chart that spans several years](#playwright-study-history-28) |
+| PLAYWRIGHT-STUDY-HISTORY-29 | interaction | 正常系 | [A phone at 200% text can read every total and daily count](#playwright-study-history-29) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -87,7 +88,6 @@ Then:
 
 Given:
 
-- expand the first thirty daily rows
 - collapsed 90-day history
 
 When:
@@ -97,31 +97,6 @@ When:
 Then:
 
 - thirty dates, counts and older navigation are shown
-
-Given:
-
-- a phone at 200% text can read every total and daily count
-- the history on a 390x844 screen with the text size raised to 200%
-
-Then:
-
-- each total fits in its card
-
-When:
-
-- daily counts are opened and Tab is pressed
-
-Then:
-
-- the table can be scrolled with the keyboard
-
-When:
-
-- the table is scrolled to the right
-
-Then:
-
-- the heading and the counts of completed sessions are inside the screen
 
 <a id="playwright-study-history-04"></a>
 
@@ -854,3 +829,35 @@ Then:
 
 - Every date on the axis has its year and the dates fit in the chart
 - Bars that cross New Year name both years and today's study stays in the last bar
+
+<a id="playwright-study-history-29"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-29 A phone at 200% text can read every total and daily count
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the history on a 390x844 screen with the text size raised to 200%
+
+Then:
+
+- each total fits in its card
+
+When:
+
+- daily counts are opened and Tab is pressed
+
+Then:
+
+- the table can be scrolled with the keyboard
+
+When:
+
+- the table is scrolled to the right
+
+Then:
+
+- the heading and the counts of completed sessions are inside the screen

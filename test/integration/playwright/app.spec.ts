@@ -989,7 +989,8 @@ test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ 
     await expect(table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true })).toBeVisible();
   });
 });
-test("PLAYWRIGHT-STUDY-HISTORY-03 a phone at 200% text can read every total and daily count", async ({ page }) => {
+// @case PLAYWRIGHT-STUDY-HISTORY-29 study-history 29 interaction normal
+test("PLAYWRIGHT-STUDY-HISTORY-29 a phone at 200% text can read every total and daily count", async ({ page }) => {
   const table = page.getByRole("table", { name: "Daily counts" });
   const today = table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true });
   const rightEdge = async (target: Locator) => {
