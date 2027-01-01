@@ -16,14 +16,25 @@ import { useDeckViewRouteModel } from "../model/useDeckViewRouteModel";
 function DeckViewContainer({ deck }: { deck: Deck }) {
   const { t } = useTranslation();
   const model = useDeckViewPageModel(deck);
-  if (model.card === undefined)
-    return (
+  if (model.card === undefined) {
+    const back = { label: t("deckView.back"), onClick: model.back };
+    return model.hasCards ? (
       <RouteFeedback
         layout={AppLayout}
-        title={t(model.hasCards ? "deckView.empty" : "cardList.empty.noCardsTitle")}
-        primaryAction={{ label: t("deckView.back"), onClick: model.back }}
+        tone="not-found"
+        title={t("deckView.empty")}
+        primaryAction={{ label: t("cardList.empty.clearFilters"), onClick: model.clearFilters }}
+        secondaryAction={back}
+      />
+    ) : (
+      <RouteFeedback
+        layout={AppLayout}
+        tone="not-found"
+        title={t("cardList.empty.noCardsTitle")}
+        primaryAction={back}
       />
     );
+  }
   return (
     <AppLayout fullscreen showHeader={false}>
       <CardPlayer
