@@ -12,8 +12,11 @@ export const useModalKeyboard = (
 ): void => {
   const handleKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") {
+      // Preventing the key also keeps the browser from requesting to close a native dialog.
       event.preventDefault();
-      onEscape(event);
+      // Escape during IME composition cancels the conversion and must not close the modal. Safari sends that keydown
+      // after compositionend, so isComposing is false there and only keyCode 229 marks it.
+      if (!event.isComposing && event.keyCode !== 229) onEscape(event);
     } else if (event.key === "Tab") {
       trapTabFocus(event, Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []));
     }
