@@ -997,6 +997,48 @@ test("PLAYWRIGHT-CARD-CREATE-10 retains a pending leave dialog through rejection
   });
 });
 
+// @case PLAYWRIGHT-CARD-CREATE-17 card-create 21 interaction error
+test("PLAYWRIGHT-CARD-CREATE-17 locks the Card inputs while saving and unlocks them after a failure", async ({
+  page,
+}) => {
+  const back = page.getByRole("textbox", { name: "Back text", exact: true });
+  const controls = [
+    back,
+    page.getByRole("tab", { name: "Front", exact: true }),
+    page.getByRole("button", { name: "Expand Back", exact: true }),
+    page.getByRole("button", { name: "Edit tags", exact: true }),
+  ];
+  await test.step("Given: both sides are entered", async () => {
+    await open(page, domain, "create-pending-retry");
+    await fill(page);
+    for (const control of controls) await expect(control).toBeEnabled();
+  });
+  await test.step("When: the Card is submitted and its save is still pending", async () => {
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+    await expect.poll(async () => (await requests(page)).length).toBe(1);
+  });
+  await test.step("Then: the entered values stay and neither text nor tags can be changed", async () => {
+    for (const control of controls) await expect(control).toBeDisabled();
+    await expect(back).toHaveValue("Hola");
+  });
+  await test.step("When: the save fails", () => command(page, "fail"));
+  await test.step("Then: the same values can be edited again", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to create this card. Try again.");
+    for (const control of controls) await expect(control).toBeEnabled();
+    await expect(back).toHaveValue("Hola");
+  });
+  await test.step("When: the back is corrected and the Card is submitted again", async () => {
+    await back.fill("corrected");
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+  });
+  await test.step("Then: the corrected Card is created", async () => {
+    await expect(page).toHaveURL(/\/deck\/form-deck$/);
+    const saved = await requests(page);
+    expect(saved).toHaveLength(2);
+    expect(saved[1]?.input).toMatchObject({ frontText: "Hello", backText: "corrected" });
+  });
+});
+
 // @case PLAYWRIGHT-CARD-EDIT-16 card-edit 37 interaction error
 test("PLAYWRIGHT-CARD-EDIT-16 shows tab and expanded errors while preserving saved data", async ({ page }) => {
   let before: unknown;

@@ -28,6 +28,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-13 | interaction | 正常系 | [Save with the platform keyboard shortcut](#playwright-card-create-13) |
 | PLAYWRIGHT-CARD-CREATE-15 | render | 正常系 | [Shows Create card on a phone without scrolling](#playwright-card-create-15) |
 | PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
+| PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Locks the Card inputs while saving and unlocks them after a failure](#playwright-card-create-17) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -687,3 +688,39 @@ When:
 Then:
 
 - enter the text as the tag name
+
+<a id="playwright-card-create-17"></a>
+
+### PLAYWRIGHT-CARD-CREATE-17 Locks the Card inputs while saving and unlocks them after a failure
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- both sides are entered
+
+When:
+
+- the Card is submitted and its save is still pending
+
+Then:
+
+- the entered values stay and neither text nor tags can be changed
+
+When:
+
+- the save fails
+
+Then:
+
+- the same values can be edited again
+
+When:
+
+- the back is corrected and the Card is submitted again
+
+Then:
+
+- the corrected Card is created
