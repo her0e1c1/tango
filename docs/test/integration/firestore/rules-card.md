@@ -35,8 +35,8 @@ Check card ownership, valid study states, immutable fields and deletion restrict
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Card deletion](#firestore-rules-card-25) |
 | FIRESTORE-RULES-CARD-26 | write | 異常系 | [Deny clearing or omitting an existing Card tombstone](#firestore-rules-card-26) |
 | FIRESTORE-RULES-CARD-27 | write | 異常系 | [Requires server update times for card writes](#firestore-rules-card-27) |
-| FIRESTORE-RULES-CARD-78 | write | 異常系 | [Deny Card creation by the non-anonymous owner without an owned parent Deck](#firestore-rules-card-78) |
-| FIRESTORE-RULES-CARD-79 | write | 異常系 | [Deny Card updates by the non-anonymous owner when the parent Deck is missing](#firestore-rules-card-79) |
+| FIRESTORE-RULES-CARD-28 | write | 異常系 | [Deny Card creation by the non-anonymous owner without an owned parent Deck](#firestore-rules-card-28) |
+| FIRESTORE-RULES-CARD-29 | write | 異常系 | [Deny Card updates by the non-anonymous owner when the parent Deck is missing](#firestore-rules-card-29) |
 
 <a id="firestore-rules-card-01"></a>
 
@@ -816,9 +816,9 @@ Then:
 
 - The authorized write has a saved Timestamp.
 
-<a id="firestore-rules-card-78"></a>
+<a id="firestore-rules-card-28"></a>
 
-### FIRESTORE-RULES-CARD-78 Deny Card creation by the non-anonymous owner without an owned parent Deck
+### FIRESTORE-RULES-CARD-28 Deny Card creation by the non-anonymous owner without an owned parent Deck
 
 カテゴリ: `write`
 
@@ -849,9 +849,9 @@ Then:
 
 - Rules accept it, so only the parent Deck caused the rejection.
 
-<a id="firestore-rules-card-79"></a>
+<a id="firestore-rules-card-29"></a>
 
-### FIRESTORE-RULES-CARD-79 Deny Card updates by the non-anonymous owner when the parent Deck is missing
+### FIRESTORE-RULES-CARD-29 Deny Card updates by the non-anonymous owner when the parent Deck is missing
 
 カテゴリ: `write`
 

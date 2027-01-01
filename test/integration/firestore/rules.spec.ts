@@ -606,10 +606,10 @@ describe("Firestore ownership and guest write restrictions", () => {
         );
       });
 
-      // @case FIRESTORE-RULES-CARD-78 rules-card 78 write error
+      // @case FIRESTORE-RULES-CARD-28 rules-card 28 write error
       // @title Deny Card creation by the non-anonymous owner without an owned parent Deck
       it.each(["missing", "foreign-owned"])(
-        "[FIRESTORE-RULES-CARD-78] rejects creating a card under a %s parent Deck",
+        "[FIRESTORE-RULES-CARD-28] rejects creating a card under a %s parent Deck",
         async (parent) => {
           // Given: The requester is the non-anonymous owner and the proposed Card claims owner uid. Rows use a parent Deck that does not exist or belongs to other.
           const [deckId, id] = [uuid(), uuid()];
@@ -638,9 +638,9 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
       });
 
-      // @case FIRESTORE-RULES-CARD-79 rules-card 79 write error
+      // @case FIRESTORE-RULES-CARD-29 rules-card 29 write error
       // @title Deny Card updates by the non-anonymous owner when the parent Deck is missing
-      it("[FIRESTORE-RULES-CARD-79] rejects updating a card whose parent Deck is missing", async () => {
+      it("[FIRESTORE-RULES-CARD-29] rejects updating a card whose parent Deck is missing", async () => {
         // Given: The requester is the non-anonymous owner. An existing Card belongs to uid, but its parent Deck does not exist. Its FSRS and deletedAt are null.
         const [deckId, id] = [uuid(), uuid()];
         await createData("card", id, { uid: "uid", deckId, fsrs: null, createdAt: 0, deletedAt: null });
