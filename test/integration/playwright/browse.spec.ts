@@ -2053,6 +2053,48 @@ test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and starts each 
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-114 card-list 100 interaction normal
+test("PLAYWRIGHT-CARD-LIST-114 moves between cards with the arrow keys while the text is focused", async ({ page }) => {
+  const panel = page.getByRole("dialog").getByRole("tabpanel");
+  const code = panel.locator("pre");
+  await test.step("Given: the first of two cards is open and its back is wide code", async () => {
+    await start(page, "wide-code");
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(panel).toContainText("wide-code-");
+    await expect(panel).toBeFocused();
+  });
+  await test.step("When: the code is focused and ArrowRight is pressed", async () => {
+    await code.focus();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the code scrolls sideways on the same card", async () => {
+    await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the text is focused and ArrowRight is pressed with Control, Alt, Meta and Shift", async () => {
+    await panel.focus();
+    for (const modifier of ["Control", "Alt", "Meta", "Shift"]) await page.keyboard.press(`${modifier}+ArrowRight`);
+  });
+  await test.step("Then: the same card stays open", async () => {
+    await expect(panel).toBeFocused();
+    await expect(panel).toContainText("wide-code-");
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  });
+  for (const [key, text, position] of [
+    ["ArrowRight", "Second", "2 / 2"],
+    ["ArrowRight", "Second", "2 / 2"],
+    ["ArrowLeft", "Hello", "1 / 2"],
+    ["ArrowLeft", "Hello", "1 / 2"],
+  ] as const) {
+    await test.step(`When: ${key} is pressed on its own`, () => page.keyboard.press(key));
+    await test.step(`Then: the front of ${text} is focused at ${position}`, async () => {
+      await expect(panel).toHaveText(text);
+      await expect(panel).toBeFocused();
+      await expect(page.getByText(position, { exact: true })).toBeVisible();
+    });
+  }
+});
+
 for (const [width, height] of [
   [320, 568],
   [375, 812],
