@@ -228,7 +228,7 @@ const CardSideFields = ({ preview, mathFront, initialSide, form }: CardSideField
           </div>
         </CardFieldsDialog>
       ) : null}
-      <section className="min-w-0 space-y-3" aria-label={t("cardForm.content")}>
+      <section className="flex min-w-0 flex-col gap-3" aria-label={t("cardForm.content")}>
         <div
           role="tablist"
           aria-label={t("cardForm.content")}
