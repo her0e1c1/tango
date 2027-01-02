@@ -18,6 +18,8 @@ export interface CardFieldsProps {
   onRemoveTag: (index: number) => void;
   onSelectTag: (tag: string, selected: boolean) => void;
   preview: React.ReactNode;
+  /** Side whose tab is open first. Defaults to the front. */
+  initialSide?: CardSide;
   form: UseFormReturn<CardContentInput>;
 }
 
@@ -116,15 +118,16 @@ const CardSideError = ({ error, side, id }: { error: FieldError | undefined; sid
 
 interface CardSideFieldsProps {
   preview: React.ReactNode;
+  initialSide: CardSide;
   form: UseFormReturn<CardContentInput>;
 }
 
-const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
+const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => {
   const { t } = useTranslation();
   const formState = useFormState({ control: form.control });
   const { field: frontField } = useController({ name: "frontText", control: form.control });
   const { field: backField } = useController({ name: "backText", control: form.control });
-  const [activeSide, setActiveSide] = React.useState<CardSide>("frontText");
+  const [activeSide, setActiveSide] = React.useState<CardSide>(initialSide);
   const [expanded, setExpanded] = React.useState(false);
   const [validation, setValidation] = React.useState<{ count: number; side: CardSide | null }>({
     count: formState.submitCount,
@@ -282,7 +285,7 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
   );
 };
 
-type CardTagFieldsProps = Omit<CardFieldsProps, "preview">;
+type CardTagFieldsProps = Omit<CardFieldsProps, "preview" | "initialSide">;
 
 const CardTagFields = ({
   availableTags,
@@ -494,9 +497,9 @@ const CardTagFields = ({
   );
 };
 
-export const CardFields = ({ preview, ...tagFieldProps }: CardFieldsProps) => (
+export const CardFields = ({ preview, initialSide = "frontText", ...tagFieldProps }: CardFieldsProps) => (
   <>
-    <CardSideFields preview={preview} form={tagFieldProps.form} />
+    <CardSideFields preview={preview} initialSide={initialSide} form={tagFieldProps.form} />
     <CardTagFields {...tagFieldProps} />
   </>
 );
