@@ -31,6 +31,19 @@ const longSections = {
   other: otherItems(fixture.decks.long.slice(4)),
 } satisfies DeckListProps["sections"];
 
+const deckActions = {
+  onClickName: fn(),
+  onClickView: fn(),
+  onClickContinue: fn(),
+  onClickStudy: fn(),
+  onClickAddCards: fn(),
+  onClickRestart: fn(),
+  onClickHistory: fn(),
+  onClickDownload: fn(),
+  onClickEdit: fn(),
+  onClickDelete: fn(),
+};
+
 const meta = {
   title: "Pages/Deck List/DeckList",
   component: DeckList,
@@ -49,6 +62,7 @@ const meta = {
     sections: mixed,
     onCreateDeck: fn(),
     onImportDeck: fn(),
+    deckCard: deckActions,
   },
 } satisfies Meta<typeof DeckList>;
 
@@ -63,9 +77,7 @@ export const Japanese: Story = {
   parameters: { locale: "ja" },
 };
 
-export const ViewDeck: Story = {
-  args: { deckCard: { onClickView: fn() } },
-};
+export const ViewDeck: Story = {};
 
 export const Inactive: Story = {
   args: { sections: { studying: [], other: otherItems(fixture.decks.default) } },
@@ -184,7 +196,7 @@ const otherDeck = { ...fixture.deck.default, id: "other-deck", name: "Other deck
 export const OnePendingDeck: Story = {
   args: {
     sections: { studying: [], other: otherItems([activeDeck, otherDeck]) },
-    deckCard: { isPending: (id) => id === "active-deck" },
+    deckCard: { ...deckActions, isPending: (id) => id === "active-deck" },
   },
 };
 

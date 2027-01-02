@@ -25,17 +25,16 @@ const cardViewPreview = (dark: boolean) => ({
   onShowCard: fn(),
 });
 
-const RemovableSelectedTagsExample: React.FC<{
-  onRemoveTag: React.ComponentProps<typeof CardList>["onRemoveTag"];
-}> = (props) => {
+const cardActions = { goToEdit: fn(), onCopyAnswer: fn(), onDelete: fn() };
+
+const RemovableSelectedTagsExample: React.FC<React.ComponentProps<typeof CardList>> = (props) => {
   const [selectedTags, setSelectedTags] = React.useState(["TypeScript", "Accessibility"]);
   return (
     <CardList
-      deckName="Japanese verbs"
-      cards={fixture.cards.default}
+      {...props}
       filter={{ selectedTags }}
       onRemoveTag={(tag) => {
-        props.onRemoveTag?.(tag);
+        props.onRemoveTag(tag);
         setSelectedTags((values) => values.filter((value) => value !== tag));
       }}
     />
@@ -76,6 +75,11 @@ const meta = {
     deckName: "Japanese verbs",
     sortOrder: "standard",
     onSortOrderChange: fn(),
+    onSearchTextChange: fn(),
+    onShowCard: fn(),
+    onRemoveTag: fn(),
+    onAddCard: fn(),
+    card: cardActions,
     cards: fixture.cards.default,
     filter: activeFilter,
     filterSlot: <div>Filter controls</div>,
@@ -86,10 +90,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const AddCard: Story = {
-  args: { onAddCard: fn() },
-};
 
 export const Empty: Story = {
   args: {
@@ -114,7 +114,7 @@ export const FilterZero: Story = {
 };
 
 export const Search: Story = {
-  args: { searchText: "card", onSearchTextChange: fn() },
+  args: { searchText: "card" },
 };
 
 export const SearchZero: Story = {
@@ -126,13 +126,10 @@ export const SearchZero: Story = {
   },
 };
 
-export const ViewCard: Story = {
-  args: { onShowCard: fn() },
-};
+export const ViewCard: Story = {};
 
 export const RemovableSelectedTags: Story = {
-  args: { onRemoveTag: fn() },
-  render: (args) => <RemovableSelectedTagsExample onRemoveTag={args.onRemoveTag} />,
+  render: (args) => <RemovableSelectedTagsExample {...args} />,
 };
 
 export const Long: Story = {
@@ -145,7 +142,6 @@ export const Long: Story = {
 export const LongDeckName: Story = {
   args: {
     deckName: "JLPT N3 vocabulary from the textbook chapters 1 to 12, including verbs, adjectives and set phrases",
-    onAddCard: fn(),
   },
   globals: { viewport: { value: "iphonex", isRotated: false } },
 };
@@ -209,11 +205,11 @@ export const EmptyClearRequest: Story = {
 };
 
 export const EditTarget: Story = {
-  args: { cards: [{ id: "card", frontText: "Front", tags: ["one", "two"] }], card: { goToEdit: fn() } },
+  args: { cards: [{ id: "card", frontText: "Front", tags: ["one", "two"] }] },
 };
 
 export const PendingRow: Story = {
-  args: { cards: [{ id: "card", frontText: "Front", tags: [] }], card: { disabled: true } },
+  args: { cards: [{ id: "card", frontText: "Front", tags: [] }], card: { ...cardActions, disabled: true } },
 };
 
 const KeyboardTagList = (args: React.ComponentProps<typeof CardList>) => {
@@ -223,7 +219,7 @@ const KeyboardTagList = (args: React.ComponentProps<typeof CardList>) => {
       {...args}
       filter={{ selectedTags }}
       onRemoveTag={(tag) => {
-        args.onRemoveTag?.(tag);
+        args.onRemoveTag(tag);
         setSelectedTags((values) => values.filter((value) => value !== tag));
       }}
     />
@@ -231,7 +227,6 @@ const KeyboardTagList = (args: React.ComponentProps<typeof CardList>) => {
 };
 
 export const KeyboardTagRemoval: Story = {
-  args: { onRemoveTag: fn() },
   render: (args) => <KeyboardTagList {...args} />,
 };
 
@@ -268,7 +263,6 @@ export const RemovedMenu: Story = {
 };
 function reorderedRowStory(): Story {
   return {
-    args: { onShowCard: fn(), card: { goToEdit: fn() } },
     render: (args) => <ChangingRowsExample {...args} />,
   };
 }

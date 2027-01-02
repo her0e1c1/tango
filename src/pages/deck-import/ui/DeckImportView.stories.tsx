@@ -42,6 +42,11 @@ const meta = {
   },
   args: {
     examples: getDeckImportExamples("en"),
+    onChange: fn(),
+    onChooseAgain: fn(),
+    onSelectExample: fn(),
+    onDownloadExample: fn(),
+    onImport: fn(),
   },
 } satisfies Meta<typeof DeckImportView>;
 
@@ -124,9 +129,7 @@ export const PendingSelection: Story = {
   args: { pending: true },
 };
 
-export const ExampleRequests: Story = {
-  args: { onSelectExample: fn(), onDownloadExample: fn() },
-};
+export const ExampleRequests: Story = {};
 
 const singlePreview: DeckImportPreview = {
   fileName: "deck.csv",
@@ -139,7 +142,7 @@ const singlePreview: DeckImportPreview = {
 };
 
 export const ExplicitConfirmation: Story = {
-  args: { preview: singlePreview, onChooseAgain: fn(), onImport: fn() },
+  args: { preview: singlePreview },
 };
 
 export const PartlyInvalid: Story = {
@@ -211,14 +214,13 @@ function ReselectFileExample(args: DeckImportViewProps) {
       preview={selected ? preview : undefined}
       onChooseAgain={() => setSelected(false)}
       onChange={(file) => {
-        args.onChange?.(file);
+        args.onChange(file);
         setSelected(true);
       }}
     />
   );
 }
 export const ReselectFile: Story = {
-  args: { onChange: fn() },
   render: (args) => <ReselectFileExample {...args} />,
 };
 
@@ -240,7 +242,6 @@ export const Tablet: Story = {
 };
 
 export const Desktop: Story = {
-  args: { onSelectExample: fn(), onDownloadExample: fn() },
   render: (args) => (
     <div
       ref={(element) => {

@@ -23,7 +23,7 @@ export interface StudySessionStartProps {
   selectedTagCount: number;
   filterSlot?: React.ReactNode;
   optionsSlot?: React.ReactNode;
-  onClickStart?: () => void;
+  onClickStart: () => void;
   onClearFilters: () => void;
 }
 
@@ -221,7 +221,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
                 size="md"
                 className="@max-2xs:px-2 md:px-6 md:py-3 md:text-lg"
                 disabled={!hasCards || Boolean(props.disabled)}
-                {...(props.onClickStart !== undefined ? { onClick: props.onClickStart } : {})}
+                onClick={props.onClickStart}
               >
                 {t("studyStart.start", { count: sessionCardsLength })}
               </Button>
