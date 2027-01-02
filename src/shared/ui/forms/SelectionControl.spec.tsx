@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Slider } from "./Slider";
@@ -67,6 +67,43 @@ describe("shared selection controls", () => {
     // Then: Verify the expected result in the assertions below.
     expect(onChange).toHaveBeenCalledOnce();
     expect(onBlur).toHaveBeenCalledOnce();
+  });
+
+  it("PLAYWRIGHT-SETTINGS-23 returns to the earlier value when the browser takes the touch to scroll", () => {
+    // Given: A controlled slider at 4 whose owner follows every change.
+    const onChange = vi.fn();
+    const Owner = () => {
+      const [value, setValue] = useState("4");
+      return (
+        <Slider
+          min={0}
+          max={10}
+          value={value}
+          onChange={(event) => {
+            onChange(event.target.valueAsNumber);
+            setValue(event.target.value);
+          }}
+        />
+      );
+    };
+    render(<Owner />);
+    const input = screen.getByRole("slider");
+
+    // When: A touch sets the value under the finger and then becomes a scroll.
+    fireEvent.pointerDown(input);
+    fireEvent.change(input, { target: { value: "9" } });
+    fireEvent.pointerCancel(input);
+
+    // Then: The slider shows and reports the value it had before the touch.
+    expect(input).toHaveValue("4");
+    expect(onChange.mock.calls).toEqual([[9], [4]]);
+
+    // When: A touch that changes nothing becomes a scroll.
+    fireEvent.pointerDown(input);
+    fireEvent.pointerCancel(input);
+
+    // Then: Nothing is reported.
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the switch checked state, handlers, and input ref", () => {
