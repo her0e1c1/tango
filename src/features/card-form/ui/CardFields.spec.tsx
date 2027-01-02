@@ -114,6 +114,25 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
     });
   });
 
+  it("PLAYWRIGHT-CARD-EDIT-79 keeps footnote links inside the expanded preview while both previews are open", async () => {
+    // Given: The ordinary preview of a math answer with a footnote is open behind the expanded editor.
+    const user = userEvent.setup();
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText: "Start[^1]\n\n[^1]: Note." }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Preview answer" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = screen.getByRole("dialog", { name: "Back text" });
+
+    // When: The expanded preview is opened too.
+    await user.click(within(dialog).getByRole("button", { name: "Preview answer" }));
+
+    // Then: The first footnote in the document, which the browser scrolls to, belongs to the expanded preview.
+    const [footnote, ...others] = screen.getAllByRole("listitem", { hidden: true });
+    expect(others).toHaveLength(1);
+    expect(dialog).toContainElement(footnote!);
+    expect(within(dialog).getByRole("link", { name: "1" })).toHaveAttribute("href", `#${footnote!.id}`);
+  });
+
   it("switches sides with arrow and endpoint keys while keeping tab focus", async () => {
     // Given: Prepare `user`, `front`, `back` and any shared test state below.
     const user = userEvent.setup();

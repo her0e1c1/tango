@@ -571,6 +571,39 @@ test("PLAYWRIGHT-CARD-FORM-13 updates expanded math preview and retains the fron
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-79 card-edit 47 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-79 footnote links stay in the expanded preview while both previews are open", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const expanded = dialog.getByRole("region", { name: "Answer preview", exact: true });
+  const reference = (preview: Locator) => preview.locator("a[data-footnote-ref]");
+  const note = (preview: Locator) => preview.getByText("Proof note.", { exact: false });
+  await test.step("Given: a long math answer with a footnote is open in the ordinary and the expanded preview", async () => {
+    await open(page, domain, "footnote");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await expect(note(expanded)).not.toBeInViewport();
+  });
+  await test.step("When: follow the footnote reference in the expanded preview", () => reference(expanded).click());
+  await test.step("Then: the expanded preview shows the footnote", () => expect(note(expanded)).toBeInViewport());
+  await test.step("When: follow its backlink", () =>
+    dialog.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the expanded preview shows the reference again", () =>
+    expect(reference(expanded)).toBeInViewport());
+  await test.step("When: close the expanded editor", () =>
+    dialog.getByRole("button", { name: "Done", exact: true }).click());
+  const inline = page.getByRole("region", { name: "Answer preview", exact: true });
+  await test.step("Then: the ordinary preview has not moved", async () => {
+    await expect(dialog).toHaveCount(0);
+    expect(await inline.evaluate((element) => element.scrollTop)).toBe(0);
+  });
+  await test.step("When: follow the footnote reference in the ordinary preview", () => reference(inline).click());
+  await test.step("Then: the ordinary preview shows the footnote", () => expect(note(inline)).toBeInViewport());
+});
+
 for (const [category, tags, language, dark] of [
   ["python", [], "python", false],
   ["math", ["custom", "typescript", "python"], "typescript", false],

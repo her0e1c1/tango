@@ -54,6 +54,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
+| PLAYWRIGHT-CARD-EDIT-79 | interaction | 正常系 | [Footnote links stay in the expanded preview while both previews are open](#playwright-card-edit-79) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
@@ -1774,6 +1775,50 @@ When:
 Then:
 
 - the dialog closes
+
+<a id="playwright-card-edit-79"></a>
+
+### PLAYWRIGHT-CARD-EDIT-79 Footnote links stay in the expanded preview while both previews are open
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a long math answer with a footnote is open in the ordinary and the expanded preview
+
+When:
+
+- follow the footnote reference in the expanded preview
+
+Then:
+
+- the expanded preview shows the footnote
+
+When:
+
+- follow its backlink
+
+Then:
+
+- the expanded preview shows the reference again
+
+When:
+
+- close the expanded editor
+
+Then:
+
+- the ordinary preview has not moved
+
+When:
+
+- follow the footnote reference in the ordinary preview
+
+Then:
+
+- the ordinary preview shows the footnote
 
 <a id="playwright-card-edit-46"></a>
 

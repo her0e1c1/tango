@@ -177,6 +177,27 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
 
   return (
     <>
+      {/* Both previews of the back can be open with the same footnote anchors, and a link goes to the first match in the
+          document. Only the dialog can be used while it is open, so it comes first. */}
+      {expanded ? (
+        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
+          <div className="flex h-full min-h-0 flex-col gap-2">
+            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
+            <Textarea
+              value={active.field.value}
+              onChange={active.field.onChange}
+              onBlur={active.field.onBlur}
+              aria-label={active.label}
+              aria-required="true"
+              aria-invalid={activeError != null || undefined}
+              aria-describedby={activeError ? expandedErrorId : undefined}
+              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
+            />
+            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
+            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
+          </div>
+        </CardFieldsDialog>
+      ) : null}
       <section className="min-w-0 space-y-3" aria-label={t("cardForm.content")}>
         <div
           role="tablist"
@@ -259,25 +280,6 @@ const CardSideFields = ({ preview, form }: CardSideFieldsProps) => {
           );
         })}
       </section>
-      {expanded ? (
-        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
-          <div className="flex h-full min-h-0 flex-col gap-2">
-            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
-            <Textarea
-              value={active.field.value}
-              onChange={active.field.onChange}
-              onBlur={active.field.onBlur}
-              aria-label={active.label}
-              aria-required="true"
-              aria-invalid={activeError != null || undefined}
-              aria-describedby={activeError ? expandedErrorId : undefined}
-              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
-            />
-            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
-            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
-          </div>
-        </CardFieldsDialog>
-      ) : null}
     </>
   );
 };
