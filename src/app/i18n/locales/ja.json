@@ -384,7 +384,9 @@
   "cardList": {
     "toast": {
       "deleted": "カード「{{name}}」を削除しました。",
-      "deleteFailure": "カードを削除できませんでした。接続を確認して再試行してください。"
+      "deleteFailure": "カードを削除できませんでした。接続を確認して再試行してください。",
+      "copied": "裏面をコピーしました。",
+      "copyFailure": "裏面をコピーできませんでした。もう一度お試しください。"
     },
     "count_one": "{{count}}枚",
     "count_other": "{{count}}枚",
@@ -428,6 +430,7 @@
       "trigger": "{{cardText}}の操作を開く",
       "menu": "{{cardText}}の操作",
       "edit": "編集",
+      "copyAnswer": "裏面をコピー",
       "delete": "削除"
     },
     "deletion": {

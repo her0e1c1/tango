@@ -100,6 +100,8 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
+| PLAYWRIGHT-CARD-LIST-117 | interaction | 正常系 | [Copies the answer of a row as it was typed](#playwright-card-list-117) |
+| PLAYWRIGHT-CARD-LIST-118 | interaction | 異常系 | [Reports a failed copy and allows another try](#playwright-card-list-118) |
 | PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
 
 <a id="playwright-card-list-01"></a>
@@ -598,7 +600,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -1246,7 +1248,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -3723,6 +3725,55 @@ When:
 Then:
 
 - the answer stays open, and only the mail and web links are links
+
+<a id="playwright-card-list-117"></a>
+
+### PLAYWRIGHT-CARD-LIST-117 Copies the answer of a row as it was typed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card with Markdown, code and a formula on its back is listed
+
+When:
+
+- Copy answer is chosen in its menu with the keyboard
+
+Then:
+
+- success is announced, the menu closes and its button has focus
+- the clipboard holds the source of the back with its notation and line breaks
+
+<a id="playwright-card-list-118"></a>
+
+### PLAYWRIGHT-CARD-LIST-118 Reports a failed copy and allows another try
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the browser offers no clipboard
+
+When:
+
+- Copy answer is chosen for Second
+
+Then:
+
+- only the failure is reported on the same list
+
+When:
+
+- the clipboard is back and Copy answer is chosen again
+
+Then:
+
+- success is announced and Second's answer is on the clipboard
 
 <a id="playwright-card-list-83"></a>
 

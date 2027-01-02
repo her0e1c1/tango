@@ -73,6 +73,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       card={{
         disabled: list.busy,
         goToEdit: list.goToCardEdit,
+        onCopyAnswer: list.copyAnswer,
         onDelete: list.requestDeletion,
       }}
       {...(answer != null

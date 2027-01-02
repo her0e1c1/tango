@@ -384,7 +384,9 @@
   "cardList": {
     "toast": {
       "deleted": "Deleted card “{{name}}”.",
-      "deleteFailure": "Unable to delete this card. Check your connection and try again."
+      "deleteFailure": "Unable to delete this card. Check your connection and try again.",
+      "copied": "Copied the answer.",
+      "copyFailure": "Unable to copy the answer. Try again."
     },
     "count_one": "{{count}} card",
     "count_other": "{{count}} cards",
@@ -428,6 +430,7 @@
       "trigger": "Open actions for {{cardText}}",
       "menu": "Actions for {{cardText}}",
       "edit": "Edit",
+      "copyAnswer": "Copy answer",
       "delete": "Delete"
     },
     "deletion": {

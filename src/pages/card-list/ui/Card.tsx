@@ -22,6 +22,7 @@ interface CardItem {
 export interface CardActionsProps {
   disabled?: boolean;
   onDelete?: (id: CardId) => void;
+  onCopyAnswer?: (id: CardId) => void;
   goToEdit?: (id: CardId) => void;
   goToView?: (id: CardId) => void;
 }
@@ -106,6 +107,7 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
           onToggle={withId(props.onToggleMenu)}
           onClose={() => props.onCloseMenu?.()}
           onEdit={withId(props.goToEdit)}
+          onCopyAnswer={withId(props.onCopyAnswer)}
           onDelete={withId(props.onDelete)}
         />
       </div>

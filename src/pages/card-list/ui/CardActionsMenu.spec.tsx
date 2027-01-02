@@ -41,7 +41,7 @@ describe("CardActionsMenu", () => {
     fireEvent.click(trigger);
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("group", { name: "Card actions for Binary search" })).toBeInTheDocument();
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Delete"]);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Edit", "Copy answer", "Delete"]);
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     // Then: Verify the expected result in the assertions below.

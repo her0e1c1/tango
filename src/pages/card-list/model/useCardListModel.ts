@@ -6,6 +6,7 @@ import type { DeckFilterValues } from "@/features/deck-filter";
 import { routes } from "@/shared/router";
 import { changeCardSearchText } from "./actions/changeCardSearchText";
 import { changeCardSortOrder } from "./actions/changeCardSortOrder";
+import { copyCardAnswer } from "./actions/copyCardAnswer";
 import { requestCardDeletion } from "./actions/requestCardDeletion";
 import { getCardListEmptyState } from "./queries/getCardListEmptyState";
 import { useCardListQuery } from "./queries/useCardListQuery";
@@ -36,6 +37,7 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     changeSortOrder: changeCardSortOrder,
     changeSearchText: changeCardSearchText,
     requestDeletion: requestCardDeletion,
+    copyAnswer: (id: CardId) => void copyCardAnswer(id),
     goToCardCreate,
     goToCardEdit: (id: CardId) => void navigate(routes.cardForm.to(id)),
   };
