@@ -1,0 +1,11 @@
+import { chromium } from "@playwright/test";
+const [, , label, selector] = process.argv;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1200, height: 750 } });
+await page.goto("http://127.0.0.1:4176/");
+await page.frameLocator("#storybook-preview-iframe").locator(selector).first().waitFor({ state: "visible", timeout: 60000 });
+await page.waitForTimeout(3000);
+const b = await page.screenshot({ type: "jpeg", quality: 70, timeout: 20000 });
+console.log(`IMG ${label} ${b.length}`);
+for (const l of b.toString("base64").match(/.{1,4000}/g)) console.log(`IMG:${label}:${l}`);
+await browser.close();

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [c, d 1/2, d 2/2]
+        part: [e]
     env:
       STORYBOOK_DISABLE_TELEMETRY: "1"
     steps:
