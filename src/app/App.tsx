@@ -28,7 +28,11 @@ const AppShell: React.FC<AppProps> = ({ router }) => {
   const focusFallbackRef = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
+    const root = document.documentElement;
+    root.classList.toggle("dark", darkMode);
+    // Until here the tags in index.html follow the system theme; from now on the browser chrome matches Tango's canvas.
+    const canvasColor = getComputedStyle(root).getPropertyValue("--calm-color-canvas");
+    for (const tag of document.querySelectorAll('meta[name="theme-color"]')) tag.setAttribute("content", canvasColor);
   }, [darkMode]);
 
   return (
