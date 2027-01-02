@@ -3,6 +3,9 @@ import { test, expect, open, callScenario } from "./fixtures";
 
 const reload = (page: Page) => page.getByRole("button", { name: "Reload", exact: true });
 const clear = (page: Page) => page.getByRole("button", { name: "Clear local data and reload" });
+// The test server sends the application as hundreds of modules. Like `open`, wait for them without an assertion's time limit.
+const waitForApplication = (page: Page, message = "Preparing your decks and study progress.") =>
+  page.getByText(message).waitFor();
 
 function expectStartupError(errors: string[], reason: string) {
   // React logs the caught render error and its component stack together.
@@ -95,6 +98,9 @@ for (const locale of ["en-US", "ja-JP"]) {
     browserErrors,
   }) => {
     const japanese = locale === "ja-JP";
+    const startingMessage = japanese
+      ? "デッキと学習の進捗を準備しています。"
+      : "Preparing your decks and study progress.";
     await test.step("Given: the browser does not allow this site to save data", () =>
       page.addInitScript((language) => {
         Object.defineProperty(navigator, "language", { value: language });
@@ -132,11 +138,10 @@ for (const locale of ["en-US", "ja-JP"]) {
         page.waitForEvent("load"),
         page.getByRole("button", { name: japanese ? "再読み込み" : "Reload", exact: true }).click(),
       ]);
+      await waitForApplication(page, startingMessage);
     });
     await test.step("Then: the application starts as usual", async () => {
-      await expect(
-        page.getByText(japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress.")
-      ).toBeVisible();
+      await expect(page.getByText(startingMessage)).toBeVisible();
       await expect(page.getByRole("alert")).toHaveCount(0);
     });
   });
@@ -157,6 +162,7 @@ test("PLAYWRIGHT-APPLICATION-04 local data reset and startup: ready", async ({ p
   });
   await test.step("When: application loading completes", async () => {
     loading.resolve();
+    await waitForApplication(page);
   });
   await test.step("Then: successful application loading restores Account after authentication", async () => {
     await expect(page.getByText("Preparing your decks and study progress.")).toBeVisible();
