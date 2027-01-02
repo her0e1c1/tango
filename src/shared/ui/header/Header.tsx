@@ -45,6 +45,35 @@ const buttonClassName =
 export const Header: React.FC<HeaderProps> = (props) => {
   const labels = { ...defaultLabels, ...props.labels };
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const actionsRef = React.useRef<HTMLDivElement>(null);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const actions = actionsRef.current;
+    const menu = menuRef.current;
+    if (actions === null || menu === null) return;
+    // The breakpoint hides one group and shows the other. A control that loses the focus because it is hidden has no box
+    // any more, and the control that replaces it takes the focus.
+    const isHidden = ({ target, relatedTarget }: FocusEvent) =>
+      relatedTarget === null && target instanceof Element && target.getClientRects().length === 0;
+    const leaveActions = (event: FocusEvent) => {
+      if (isHidden(event)) menu.querySelector("button")?.focus();
+    };
+    const leaveMenu = (event: FocusEvent) => {
+      if (!isHidden(event)) return;
+      const index = Array.from<EventTarget | null>(menu.querySelectorAll('[role="menuitem"]')).indexOf(event.target);
+      const buttons = actions.querySelectorAll("button");
+      // The Menu button and the Close item have no action of their own.
+      (buttons[index] ?? buttons[0])?.focus();
+    };
+    actions.addEventListener("focusout", leaveActions);
+    menu.addEventListener("focusout", leaveMenu);
+    return () => {
+      actions.removeEventListener("focusout", leaveActions);
+      menu.removeEventListener("focusout", leaveMenu);
+    };
+  }, []);
+
   const items = [
     {
       key: "import",
@@ -96,7 +125,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
         >
           <FiBarChart2 aria-hidden="true" size={20} />
         </button>
-        <div className="hidden items-center gap-1 sm:flex">
+        <div ref={actionsRef} className="hidden items-center gap-1 sm:flex">
           {items.map((item) => (
             <button
               key={item.key}
@@ -110,7 +139,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
             </button>
           ))}
         </div>
-        <div className="sm:hidden">
+        <div ref={menuRef} className="sm:hidden">
           <ActionsMenu
             mobileSheet
             groupLabel={labels.menu}

@@ -1,8 +1,9 @@
 /** @file Verifies Header content and user actions through its accessible interface. */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Header } from "./Header";
 
@@ -66,5 +67,54 @@ describe("Header", () => {
     expect(screen.getByRole("button", { name: "デッキをインポート" })).toBeVisible();
     expect(screen.getByRole("button", { name: "アカウントを開く" })).toBeVisible();
     expect(screen.getByRole("button", { name: "設定を開く" })).toBeVisible();
+  });
+
+  describe("PLAYWRIGHT-SHARED-67 when the width switches between the actions and the menu", () => {
+    // jsdom has no layout: every control counts as hidden unless it is given a box, and blur stands for the browser that
+    // drops the focus of a control when it is hidden.
+    it("focuses the Menu button in place of a hidden action", () => {
+      // Given: An action of the wide header has the focus.
+      render(<Header />);
+      const action = screen.getByRole("button", { name: "Open settings" });
+      act(() => action.focus());
+
+      // When: The actions are hidden.
+      act(() => action.blur());
+
+      // Then: The Menu button that now holds the action has the focus.
+      expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
+    });
+
+    it.each([
+      ["Open settings", "Open settings"],
+      ["Close menu", "Import decks"],
+    ])("focuses the matching or the first action in place of the hidden menu item %s", async (item, action) => {
+      // Given: A menu item has the focus.
+      render(<Header />);
+      await userEvent.click(screen.getByRole("button", { name: "Menu" }));
+      const menuItem = screen.getByRole("menuitem", { name: item });
+      act(() => menuItem.focus());
+
+      // When: The menu is hidden.
+      act(() => menuItem.blur());
+
+      // Then: The action has the focus and the menu is closed.
+      expect(screen.getByRole("button", { name: action })).toHaveFocus();
+      await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+    });
+
+    it("does not take the focus back to the header when the user leaves a visible action", () => {
+      // Given: A visible action has the focus.
+      render(<Header />);
+      const action = screen.getByRole("button", { name: "Open settings" });
+      vi.spyOn(action, "getClientRects").mockReturnValue([new DOMRect()] as unknown as DOMRectList);
+      act(() => action.focus());
+
+      // When: The focus leaves it, for example by a click on the page.
+      act(() => action.blur());
+
+      // Then: No control of the header has the focus.
+      expect(document.body).toHaveFocus();
+    });
   });
 });

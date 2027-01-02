@@ -35,6 +35,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-45 | render | 正常系 | [Text fields and lists have text large enough that iOS does not zoom in on them](#playwright-shared-45) |
 | PLAYWRIGHT-SHARED-65 | render | 正常系 | [Page content stays beside a landscape notch, in line with the header](#playwright-shared-65) |
 | PLAYWRIGHT-SHARED-66 | interaction | 正常系 | [Scroll with the keyboard right after a page opens](#playwright-shared-66) |
+| PLAYWRIGHT-SHARED-67 | interaction | 正常系 | [Keep the focus in the header when its actions and its menu replace each other](#playwright-shared-67) |
 
 <a id="playwright-shared-01"></a>
 
@@ -710,3 +711,47 @@ When:
 Then:
 
 - the page scrolls down again
+
+<a id="playwright-shared-67"></a>
+
+### PLAYWRIGHT-SHARED-67 Keep the focus in the header when its actions and its menu replace each other
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Settings is open in a wide window with the Account action focused
+
+When:
+
+- the window narrows to the last width that shows the actions
+
+Then:
+
+- the action keeps the focus
+
+When:
+
+- the window narrows by one more pixel
+
+Then:
+
+- the Menu button that replaced the actions has the focus
+
+When:
+
+- the menu opens, its Account item is focused and the window widens again
+
+Then:
+
+- the Account action has the focus and nothing was opened
+
+When:
+
+- Study history is focused and the window narrows again
+
+Then:
+
+- Study history, which both widths show, keeps the focus
