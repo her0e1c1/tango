@@ -4,8 +4,7 @@ import { isDeckTagSelectionMatching } from "@/entities/deck/@x/study-session";
 import type { StudySession, StudyHistoryPeriod, StudyHistoryRecord, StudySessionSnapshot } from "./types";
 
 type ResolvedStudySession<Card> =
-  | { status: "preparing" | "invalid" }
-  | { status: "studying"; session: StudySession; card: Card };
+  { status: "preparing" | "invalid" } | { status: "studying"; session: StudySession; card: Card };
 
 /** Card fields needed to decide whether the Card belongs in a study session. */
 interface StudyCardSelectionCard {
