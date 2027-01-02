@@ -8,6 +8,7 @@ import {
   type CardId,
 } from "@/entities/card";
 import { deckStore } from "@/entities/deck";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 
 const pendingEdits = new Map<CardId, AbortController>();
@@ -48,8 +49,11 @@ export async function submit({ cardId, opening, values }: SubmitCardEditInput): 
   async function save(): Promise<boolean> {
     try {
       await editCard(uid, { ...changes, id: cardId });
-    } catch {
-      await notifyCardResult(uid, cardId, completion, { messageKey: "toast.saveFailure", tone: "error" });
+    } catch (error) {
+      await notifyCardResult(uid, cardId, completion, {
+        messageKey: getSaveFailureKey(error, "toast.saveFailure"),
+        tone: "error",
+      });
       return false;
     }
 

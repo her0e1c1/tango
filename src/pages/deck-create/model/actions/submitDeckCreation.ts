@@ -2,6 +2,7 @@ import { generateId } from "@/shared/lib/generateId";
 import { getAuthUid } from "@/entities/auth";
 import { createDeck, type DeckId } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 
 import { deckCreatePageStore as store } from "../store";
@@ -32,10 +33,11 @@ export async function submitDeckCreation(values: DeckFormFields): Promise<Submit
       return;
     }
     return { deckId, name: values.name, mutationId };
-  } catch {
+  } catch (error) {
     if (store.getState().mutationId === mutationId) {
       store.setState({ mutationId: undefined });
-      if (getAuthUid() === uid) showToast({ messageKey: "deckForm.toast.createFailure", tone: "error" });
+      if (getAuthUid() === uid)
+        showToast({ messageKey: getSaveFailureKey(error, "deckForm.toast.createFailure"), tone: "error" });
     }
     return;
   }

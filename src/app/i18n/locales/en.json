@@ -67,6 +67,7 @@
   },
   "toast": {
     "saveFailure": "Unable to save changes. Try again.",
+    "storageFull": "The data could not be saved. Free some storage space and try again.",
     "tone": {
       "neutral": "Information",
       "success": "Success",
@@ -664,8 +665,7 @@
       "authentication": "A confirmed user is required for remote imports.",
       "accountChanged": "The account has changed. Choose the CSV file or example again.",
       "permission": "You do not have permission to import this data.",
-      "network": "Unable to connect. Check your connection and try again.",
-      "storage": "The data could not be saved. Free some storage space and try again."
+      "network": "Unable to connect. Check your connection and try again."
     },
     "diagnostics": {
       "duplicate": "uniqueKey \"{{uniqueKey}}\" is duplicated in this file.",

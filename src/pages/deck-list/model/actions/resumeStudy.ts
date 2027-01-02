@@ -1,5 +1,6 @@
 import { getAuthUid } from "@/entities/auth";
 import { getStudySession, touchStudySession } from "@/entities/study-session";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import { deckListStore } from "../store";
 
@@ -14,9 +15,9 @@ export async function resumeStudy(deckId: string): Promise<boolean> {
   deckListStore.setState({ pendingContinue });
   try {
     await touchStudySession(deckId);
-  } catch {
+  } catch (error) {
     // The saved time only orders the Deck list, so the session can still be studied without it.
-    if (isCurrent()) showToast({ messageKey: "studySession.syncFailure", tone: "error" });
+    if (isCurrent()) showToast({ messageKey: getSaveFailureKey(error, "studySession.syncFailure"), tone: "error" });
   }
   // The session can end or be replaced during the wait, for example on another device.
   const resumable = isCurrent() && getStudySession(deckId)?.sessionId === session.sessionId;

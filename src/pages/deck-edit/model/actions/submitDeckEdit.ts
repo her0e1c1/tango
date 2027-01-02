@@ -1,6 +1,7 @@
 import { authSessionStore, getAuthSession, getAuthUid } from "@/entities/auth";
 import { type Deck, editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 
 import { deckEditPageStore as store } from "../store";
@@ -49,8 +50,9 @@ export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Pro
       showToast({ messageKey: "deckForm.toast.updated", messageParams: { name }, tone: "success" });
       return true;
     })
-    .catch(async () => {
-      if (await isAccountKept(uid)) showToast({ messageKey: "toast.saveFailure", tone: "error" });
+    .catch(async (error: unknown) => {
+      if (await isAccountKept(uid))
+        showToast({ messageKey: getSaveFailureKey(error, "toast.saveFailure"), tone: "error" });
       return false;
     });
   store.setState({ submission });

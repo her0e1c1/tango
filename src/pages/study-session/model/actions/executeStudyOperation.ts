@@ -1,5 +1,6 @@
 import { getAuthUid } from "@/entities/auth";
 import { getStudySession } from "@/entities/study-session";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import { saveStudyOperation } from "./saveStudyOperation";
 import { showStudyResult } from "./showStudyResult";
@@ -25,14 +26,14 @@ export async function executeStudyOperation(operation: StudyOperation): Promise<
       completedAt: operation.answeredAt,
     };
     showStudyResult(result.endReason === "completed" ? completion : undefined, operation.direction);
-  } catch {
+  } catch (error) {
     const latest = getStudySession(operation.deckId);
     if (
       studySessionPageStore.getState().owner === owner &&
       getAuthUid() === operation.uid &&
       (latest === undefined || latest.sessionId === operation.sessionId)
     )
-      showToast({ messageKey: "studySession.answerSaveFailure", tone: "error" });
+      showToast({ messageKey: getSaveFailureKey(error, "studySession.answerSaveFailure"), tone: "error" });
   } finally {
     studySessionPageStore.setState({ isSaving: false });
   }

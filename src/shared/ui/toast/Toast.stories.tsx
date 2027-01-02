@@ -59,7 +59,7 @@ export const ErrorState: Story = {
 export const LongMessage: Story = {
   args: {
     tone: "error",
-    messageKey: "deckImport.errors.storage",
+    messageKey: "toast.storageFull",
   },
 };
 export const LongCardCreated: Story = {

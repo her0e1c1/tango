@@ -8,6 +8,7 @@ const auth = vi.hoisted(() => ({ uid: "owner" }));
 vi.mock("@/entities/auth", () => ({ getAuthUid: () => auth.uid }));
 vi.mock("@/entities/deck", () => ({ createDeck: vi.fn() }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 describe("Deck creation account guards [DECK-MANAGEMENT-05 DECK-MANAGEMENT-06]", () => {
   beforeEach(() => {

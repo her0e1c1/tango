@@ -1,5 +1,6 @@
 import { getAuthUid } from "@/entities/auth";
 import { deleteCard } from "@/entities/card";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import { cardListStore } from "../store";
 
@@ -9,11 +10,11 @@ export async function confirmCardDeletion(): Promise<void> {
   const mutationId = Symbol();
   cardListStore.setState({ mutationId });
   const uid = getAuthUid();
-  let failed = false;
+  let failureKey: string | undefined;
   try {
     await deleteCard(uid, deletionTarget.id);
-  } catch {
-    failed = true;
+  } catch (error) {
+    failureKey = getSaveFailureKey(error, "cardList.toast.deleteFailure");
   }
   // A reset detaches pending writes; their completion must not unlock a newer mutation.
   if (cardListStore.getState().mutationId !== mutationId) return;
@@ -25,11 +26,11 @@ export async function confirmCardDeletion(): Promise<void> {
   cardListStore.setState({
     deletionTarget: undefined,
     mutationId: undefined,
-    ...(failed ? {} : { deletedCardId: deletionTarget.id }),
+    ...(failureKey === undefined ? { deletedCardId: deletionTarget.id } : {}),
   });
   showToast(
-    failed
-      ? { messageKey: "cardList.toast.deleteFailure", tone: "error" }
-      : { messageKey: "cardList.toast.deleted", messageParams: { name: deletionTarget.frontText }, tone: "success" }
+    failureKey === undefined
+      ? { messageKey: "cardList.toast.deleted", messageParams: { name: deletionTarget.frontText }, tone: "success" }
+      : { messageKey: failureKey, tone: "error" }
   );
 }
