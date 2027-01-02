@@ -39,7 +39,7 @@ vi.mock("firebase/firestore", async (importOriginal) => {
       publishSnapshot: (snapshot: FirestoreSnapshot) => void
     ) => {
       if (request.collectionName === "studySession") {
-        publishSnapshot({ docs: [], metadata: { fromCache: true, hasPendingWrites: false } });
+        publishSnapshot({ docs: [], docChanges: () => [], metadata: { fromCache: true, hasPendingWrites: false } });
         return () => undefined;
       }
       const deckId = `deck-${request.uid}`;

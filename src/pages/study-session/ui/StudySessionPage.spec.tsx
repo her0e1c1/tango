@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   receiveSnapshot: undefined as
     | ((snapshot: {
         docs: { id: string; data: () => Record<string, unknown> }[];
+        docChanges: () => { doc: { id: string } }[];
         metadata: { fromCache: boolean; hasPendingWrites: boolean };
       }) => void)
     | undefined,
@@ -1039,6 +1040,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     act(() =>
       mocks.receiveSnapshot?.({
         metadata: { fromCache: false, hasPendingWrites: false },
+        docChanges: () => [{ doc: { id: saved.sessionId } }],
         docs: [
           {
             id: saved.sessionId,

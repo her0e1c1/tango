@@ -120,6 +120,7 @@ describe("study store [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-STUDY-SESS
       const listener = await currentListener();
       listener.next({
         metadata: { fromCache: false, hasPendingWrites: false },
+        docChanges: () => expected.map((session) => ({ doc: { id: session.sessionId } })),
         docs: expected.map((session) => ({
           id: session.sessionId,
           data: () => ({
@@ -203,6 +204,7 @@ describe("study store [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-STUDY-SESS
       const initial = await currentListener();
       initial.next({
         metadata: { fromCache: true, hasPendingWrites: false },
+        docChanges: () => expected.map((session) => ({ doc: { id: session.sessionId } })),
         docs: expected.map((session) => ({
           id: session.sessionId,
           data: () => ({
@@ -269,7 +271,9 @@ describe("study store [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-STUDY-SESS
 });
 
 const observer = vi.hoisted(() => ({
-  current: undefined as { next: (snapshot: QuerySnapshot) => void; error: (error: Error) => void } | undefined,
+  current: undefined as
+    | { next: (snapshot: QuerySnapshot) => void; error: (error: Error) => void; documents: Map<string, object> }
+    | undefined,
 }));
 
 async function currentListener() {
@@ -290,7 +294,7 @@ vi.mock("firebase/firestore", async (importOriginal) => ({
     next: (snapshot: QuerySnapshot) => void,
     error: (error: Error) => void
   ) => {
-    const current = { next, error };
+    const current = { next, error, documents: new Map<string, object>() };
     observer.current = current;
     return () => {
       if (observer.current === current) observer.current = undefined;
@@ -328,26 +332,44 @@ const sessionB: StudySession = {
 function deliverSessions(sessions: StudySession[], ended: Record<string, "completed" | "abandoned"> = {}) {
   const listener = observer.current;
   if (!listener) throw new Error("Missing study subscription");
+  const documents = new Map(
+    sessions.map((session) => [
+      session.sessionId,
+      {
+        uid: session.remote.uid,
+        deckId: session.deckId,
+        cardOrderIds: session.cardOrderIds,
+        currentIndex: session.currentIndex,
+        lastStudiedAt: session.lastStudiedAt,
+        startedAt: Timestamp.fromMillis(session.remote.startedAt),
+        createdAt: Timestamp.fromMillis(session.remote.createdAt ?? session.remote.startedAt),
+        updatedAt: Timestamp.fromMillis(1000),
+        endedAt: ended[session.sessionId] ? Timestamp.fromMillis(900) : null,
+        endReason: ended[session.sessionId] ?? null,
+      },
+    ])
+  );
+  // Like the SDK, report only the documents that differ from this listener's previous result.
+  const previous = listener.documents;
+  const changedIds = [...new Set([...previous.keys(), ...documents.keys()])].filter(
+    (id) => JSON.stringify(previous.get(id)) !== JSON.stringify(documents.get(id))
+  );
+  listener.documents = documents;
+  const read = vi.fn<(id: string) => void>();
   act(() =>
     listener.next({
       metadata: { fromCache: false, hasPendingWrites: false },
-      docs: sessions.map((session) => ({
-        id: session.sessionId,
-        data: () => ({
-          uid: session.remote.uid,
-          deckId: session.deckId,
-          cardOrderIds: session.cardOrderIds,
-          currentIndex: session.currentIndex,
-          lastStudiedAt: session.lastStudiedAt,
-          startedAt: Timestamp.fromMillis(session.remote.startedAt),
-          createdAt: Timestamp.fromMillis(session.remote.createdAt ?? session.remote.startedAt),
-          updatedAt: Timestamp.fromMillis(1000),
-          endedAt: ended[session.sessionId] ? Timestamp.fromMillis(900) : null,
-          endReason: ended[session.sessionId] ?? null,
-        }),
+      docChanges: () => changedIds.map((id) => ({ doc: { id } })),
+      docs: [...documents].map(([id, document]) => ({
+        id,
+        data: () => {
+          read(id);
+          return document;
+        },
       })),
     } as unknown as QuerySnapshot)
   );
+  return read.mock.calls.flat();
 }
 function observeSessions(uid = "uid") {
   const error = vi.fn();
@@ -382,6 +404,32 @@ describe("Study Session Store subscription contracts", () => {
     // When: Only B remains in the next complete result.
     deliverSessions([sessionB]);
     // Then: A disappears and all of B's progress remains unchanged.
+    expect(getStudySession("deck-a")).toBeUndefined();
+    expect(getStudySession("deck-b")).toEqual(sessionB);
+  });
+
+  // @case UNIT-STORE-STUDY-48 study-session 17 state-change normal
+  it("UNIT-STORE-STUDY-48 reads only the changed sessions of a newer subscription result", () => {
+    // Given: The subscription has received B and an unreadable A whose position is beyond its Cards.
+    observeSessions();
+    const unreadable = { ...sessionA, currentIndex: 3 };
+    deliverSessions([unreadable, sessionB]);
+    expect(getStudySession("deck-a")).toBeUndefined();
+    // When: The next result repairs A and leaves B unchanged.
+    const afterRepair = deliverSessions([sessionA, sessionB]);
+    // Then: Only A is read again, and both sessions are available.
+    expect(afterRepair).toEqual(["run-a"]);
+    expect(getStudySession("deck-a")).toEqual(sessionA);
+    expect(getStudySession("deck-b")).toEqual(sessionB);
+    // When: A moves to its last Card, and then its run is completed.
+    const moved = { ...sessionA, currentIndex: 2, lastStudiedAt: 800 };
+    const afterMove = deliverSessions([moved, sessionB]);
+    const received = getStudySession("deck-a");
+    const afterEnd = deliverSessions([moved, sessionB], { [moved.sessionId]: "completed" });
+    // Then: Each result applies A's change without reading B again.
+    expect(afterMove).toEqual(["run-a"]);
+    expect(received).toEqual(moved);
+    expect(afterEnd).toEqual(["run-a"]);
     expect(getStudySession("deck-a")).toBeUndefined();
     expect(getStudySession("deck-b")).toEqual(sessionB);
   });
