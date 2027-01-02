@@ -141,6 +141,20 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     expect(screen.getByRole("button", { name: after })).toHaveFocus();
   });
 
+  it("PLAYWRIGHT-DECK-LIST-98 keeps focus on its deck when several decks become due together", () => {
+    // Given: The first of two decks listed under Other decks has focus.
+    const actions = { deckCard, onCreateDeck, onImportDeck };
+    const other = [...sections.other, { deck: createDeck({ id: "third", name: "Third deck" }), cardCount: 2 }];
+    const view = render(<DeckList sections={{ ...sections, other }} {...actions} />);
+    screen.getByRole("button", { name: "Open cards in Other deck" }).focus();
+
+    // When: Both decks move to Ready to study.
+    view.rerender(<DeckList sections={{ ...sections, other: [], reviewNow: other }} {...actions} />);
+
+    // Then: The deck that had focus keeps it.
+    expect(screen.getByRole("button", { name: "Open cards in Other deck" })).toHaveFocus();
+  });
+
   it("PLAYWRIGHT-DECK-LIST-98 leaves focus alone after it has left the moving deck", () => {
     // Given: Focus has left the deck listed under Other decks without reaching another control.
     const actions = { deckCard, onCreateDeck, onImportDeck };

@@ -11,7 +11,7 @@ import type { StudySession } from "@/entities/study-session";
 import { ActionsMenu } from "@/shared/ui/actions-menu";
 import { Button } from "@/shared/ui/button";
 
-import { DeckListCard, type DeckListCardActions } from "./DeckListCard";
+import { DeckListCard, type DeckListCardActions, type LostDeckFocus } from "./DeckListCard";
 
 interface DeckListItem {
   deck: Deck;
@@ -104,39 +104,6 @@ const DeckListEmpty = (props: {
   );
 };
 
-const getControlName = (control: Element) => control.getAttribute("aria-label") ?? control.textContent;
-
-/**
- * Keeps focus on a Deck that changes its group, for example when a review becomes due.
- * Each group renders its own cards, so the focused control is removed and a new one appears elsewhere.
- */
-const useMovingDeckFocus = () => {
-  const listRef = React.useRef<HTMLElement>(null);
-  const focusedRef = React.useRef<HTMLElement>(undefined);
-  React.useLayoutEffect(() => {
-    const removed = focusedRef.current;
-    if (removed === undefined || removed.isConnected) return;
-    focusedRef.current = undefined;
-    const deckId = removed.closest("article")?.dataset["deckId"];
-    const cards = Array.from(listRef.current?.querySelectorAll("article") ?? []);
-    const controls = Array.from(
-      cards.find((card) => card.dataset["deckId"] === deckId)?.querySelectorAll("button") ?? []
-    );
-    // Only the main action, which is last, changes its name with the group.
-    (controls.find((control) => getControlName(control) === getControlName(removed)) ?? controls.at(-1))?.focus();
-  });
-  return {
-    ref: listRef,
-    onFocus: (event: React.FocusEvent<HTMLElement>) => {
-      focusedRef.current = event.target;
-    },
-    onBlur: (event: React.FocusEvent<HTMLElement>) => {
-      // Leaving the browser window also blurs the control, but it keeps its place for the return.
-      if (document.activeElement !== event.target) focusedRef.current = undefined;
-    },
-  };
-};
-
 /**
  * Renders the Deck List presentation from prepared sections and action callbacks.
  */
@@ -145,7 +112,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
   const [openMenuDeckId, setOpenMenuDeckId] = React.useState<DeckId>();
   const [actionsOpen, setActionsOpen] = React.useState(false);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const movingDeckFocus = useMovingDeckFocus();
+  const lostFocusRef = React.useRef<LostDeckFocus>(undefined);
   const { deletedDeckId } = props;
   React.useEffect(() => {
     if (deletedDeckId !== undefined) headingRef.current?.focus();
@@ -215,7 +182,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
         <DeckListEmpty empty={props.empty} onCreateDeck={props.onCreateDeck} onImportDeck={props.onImportDeck} />
       ) : null}
       {total > 0 && (
-        <section {...movingDeckFocus} aria-label={t("deckList.title")} className="space-y-6">
+        <section aria-label={t("deckList.title")} className="space-y-6">
           {(
             [
               ["studying", props.sections.studying],
@@ -243,6 +210,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
                       openMenuDeckId={openMenuDeckId}
                       onToggleMenu={toggleMenu}
                       onCloseMenu={closeMenu}
+                      lostFocusRef={lostFocusRef}
                     />
                   ))}
                 </div>
