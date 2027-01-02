@@ -1297,6 +1297,34 @@ for (const viewport of [
     });
   });
 
+for (const key of ["PageDown", "Space", "ArrowDown", "End"]) {
+  // @case PLAYWRIGHT-SHARED-66 shared-components 66 interaction normal
+  // @title Scroll with the keyboard right after a page opens
+  test(`PLAYWRIGHT-SHARED-66 ${key} scrolls right after a page opens or reloads`, async ({ page }) => {
+    const shell = page.getByRole("region", { name: "Application shell" });
+    const scrollTop = () => shell.evaluate((element) => element.scrollTop);
+    await test.step("Given: Settings with content taller than the viewport was just opened", async () => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, "app", "settings");
+      await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+      expect(await shell.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+      expect(await scrollTop()).toBe(0);
+    });
+    await test.step("Then: no focus ring is drawn around the page", () =>
+      expect(shell).toHaveCSS("outline-style", "none"));
+    await test.step("When: a scrolling key is pressed without clicking or pressing Tab first", () =>
+      page.keyboard.press(key));
+    await test.step("Then: the page scrolls down", () => expect.poll(scrollTop).toBeGreaterThan(0));
+    await test.step("When: the page is reloaded and the same key is pressed", async () => {
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+      expect(await scrollTop()).toBe(0);
+      await page.keyboard.press(key);
+    });
+    await test.step("Then: the page scrolls down again", () => expect.poll(scrollTop).toBeGreaterThan(0));
+  });
+}
+
 test.describe("Japanese browser language", () => {
   test.use({ locale: "ja-JP" });
   for (const selected of ["ja", "system"]) {
