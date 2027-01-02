@@ -190,6 +190,20 @@ body {
   list-style-type: revert;
 }
 
+.markdown-body :is(ul, ol):dir(rtl) {
+  padding-inline: 2em 0;
+}
+
+/* Each paragraph takes its direction from its own text, while code and formulas always read from left to right. */
+.markdown-body :is(p, li, h1, h2, h3, h4, h5, h6, th, td) {
+  unicode-bidi: plaintext;
+}
+
+.markdown-body :is(pre, code, .katex) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .markdown-body.markdown-body .katex-display {
   overflow-x: auto;
   overflow-y: hidden;

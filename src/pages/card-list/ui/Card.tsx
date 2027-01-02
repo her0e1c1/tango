@@ -75,7 +75,7 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
             props.goToView(id);
           }}
         />
-        <span className="line-clamp-2 w-full break-words px-1 text-body font-semibold text-ink">
+        <span dir="auto" className="line-clamp-2 w-full break-words px-1 text-body font-semibold text-ink">
           {props.card.frontText}
         </span>
         <div className="@container mt-1 w-full min-w-0 text-caption text-ink-muted">

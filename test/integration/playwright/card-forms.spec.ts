@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { Card } from "@/entities/card";
 import { callScenario, expect, open, readEvents, test } from "./fixtures";
 import { controlContrast } from "./contrast";
+import { readingStart } from "./textDirection";
 
 const domain = "card-forms";
 const mathDraft = "**Draft**\n\n$x^2$\n\n| A | B |\n| --- | --- |\n| 1 | 2 |";
@@ -265,6 +266,38 @@ test("PLAYWRIGHT-CARD-CREATE-40 Enter on a tag candidate neither validates nor c
     const saved = await requests(page);
     expect(saved).toHaveLength(1);
     expect(saved).toMatchObject([{ kind: "create", input: { tags: ["chapter-1"] } }]);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-CREATE-42 card-create 201 interaction normal
+test("PLAYWRIGHT-CARD-CREATE-42 the typed text decides the direction of its field and preview", async ({ page }) => {
+  const front = page.getByRole("textbox", { name: "Front text", exact: true });
+  const back = page.getByRole("textbox", { name: "Back text", exact: true });
+  const preview = page.getByRole("region", { name: "Answer preview" }).locator("pre");
+  await test.step("Given: a new plain card whose empty fields start on the left", async () => {
+    await open(page, domain, "create-preview");
+    await expect(front).toHaveCSS("direction", "ltr");
+  });
+  await test.step("When: an Arabic front and an Arabic back are typed", async () => {
+    await front.fill("مرحبا.");
+    await expect(front).toHaveCSS("direction", "rtl");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await back.fill("طوكيو (Tokyo) هي العاصمة.");
+  });
+  await test.step("Then: the back is written from right to left", () => expect(back).toHaveCSS("direction", "rtl"));
+  await test.step("When: the answer preview is opened", () =>
+    page.getByRole("button", { name: "Preview answer", exact: true }).click());
+  await test.step("Then: the preview starts at the right edge", async () => {
+    await expect(preview).toBeVisible();
+    const { side, gap } = await readingStart(preview, "طوكيو (Tokyo) هي العاصمة.");
+    expect(side).toBe("right");
+    expect(gap).toBeLessThanOrEqual(1);
+  });
+  await test.step("When: the back is replaced with Japanese", () => back.fill("東京。"));
+  await test.step("Then: the field and the preview start on the left again", async () => {
+    await expect(back).toHaveCSS("direction", "ltr");
+    await expect(preview).toHaveText("東京。");
+    expect((await readingStart(preview, "東京。")).side).toBe("left");
   });
 });
 

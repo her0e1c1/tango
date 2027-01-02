@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { callScenario, expect, open, test } from "./fixtures";
 import { controlContrast } from "./contrast";
+import { readingStart } from "./textDirection";
 
 const deckName = "Japanese verbs";
 const otherName = "Other deck";
@@ -1584,6 +1585,77 @@ test("PLAYWRIGHT-DECK-IMPORT-28 Leaving before importing keeps the edited name a
   await test.step("Then: the form starts from the new file's name and the Default format", async () => {
     await expect(name).toHaveValue("order");
     await expect(format).toHaveValue("");
+  });
+});
+
+// @case PLAYWRIGHT-DECK-IMPORT-36 deck-import 51 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-36 an Arabic card reads from right to left in the preview and in the card list", async ({
+  page,
+}) => {
+  const startSide = async (text: Locator, paragraph: string) => (await readingStart(text, paragraph)).side;
+  const answer = "طوكيو (Tokyo) هي العاصمة.";
+  const dialog = page.getByRole("dialog", { name: "مرحبا.", exact: true });
+  await test.step("Given: the import screen", () => launch(page, "import"));
+  await test.step("When: a CSV with an Arabic card is selected", () =>
+    page.getByLabel("Upload a csv file").setInputFiles(csvFile(`مرحبا.,${answer},,key-1`)));
+  await test.step("Then: both sides read from right to left in the preview", async () => {
+    const preview = page.getByRole("region", { name: "Review import" });
+    for (const text of ["مرحبا.", answer]) {
+      await expect(preview.getByText(text, { exact: true })).toBeVisible();
+      expect(await startSide(preview.getByText(text, { exact: true }), text)).toBe("right");
+    }
+  });
+  await test.step("When: the card is added", () =>
+    page.getByRole("button", { name: "Add 1 card", exact: true }).click());
+  await test.step("Then: its row in the card list reads from right to left", async () => {
+    const row = page.getByRole("article").getByText("مرحبا.", { exact: true });
+    await expect(row).toBeVisible();
+    expect(await startSide(row, "مرحبا.")).toBe("right");
+  });
+  await test.step("When: the card is opened", () =>
+    page.getByRole("button", { name: "View مرحبا.", exact: true }).click());
+  await test.step("Then: its answer and then its front read from right to left", async () => {
+    await expect(dialog.getByText(answer, { exact: true })).toBeVisible();
+    expect(await startSide(dialog.getByText(answer, { exact: true }), answer)).toBe("right");
+    await dialog.getByRole("tab", { name: "Front", exact: true }).click();
+    await expect(dialog.getByText("مرحبا.", { exact: true })).toBeVisible();
+    expect(await startSide(dialog.getByText("مرحبا.", { exact: true }), "مرحبا.")).toBe("right");
+  });
+});
+
+// @case PLAYWRIGHT-DECK-IMPORT-37 deck-import 52 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-37 Arabic Markdown reads from right to left while formulas and code do not", async ({
+  page,
+}) => {
+  const preview = page.getByRole("region", { name: "Review import" });
+  const format = page.getByLabel("Display format");
+  const left = async (target: Locator) => (await target.boundingBox())!.x;
+  await test.step("Given: an Arabic card with a formula, a paragraph and a numbered list", async () => {
+    await launch(page, "import");
+    await page
+      .getByLabel("Upload a csv file")
+      .setInputFiles(csvFile('قيمة,"مرحبا.\n\nقيمة $a+b=c$\n\n1. الأول.\n2. الثاني.",,key-1'));
+    await expect(format).toBeVisible();
+  });
+  await test.step("When: math is chosen as the display format", () => format.selectOption("math"));
+  await test.step("Then: the paragraph starts on the right and the list has its numbers there", async () => {
+    const list = preview.locator(".markdown-body ol");
+    await expect(list).toHaveCSS("direction", "rtl");
+    await expect(list).toHaveCSS("padding-left", "0px");
+    expect((await readingStart(preview.getByText("مرحبا.", { exact: true }), "مرحبا.")).side).toBe("right");
+    expect((await readingStart(list, "الأول.")).side).toBe("right");
+  });
+  await test.step("Then: the formula keeps its order from left to right", async () => {
+    const parts = preview.locator(".katex-html .katex-base");
+    await expect(parts).toHaveCount(3);
+    expect(await left(parts.first())).toBeLessThan(await left(parts.last()));
+  });
+  await test.step("When: python is chosen as the display format", () => format.selectOption("python"));
+  await test.step("Then: the code starts on the left whatever it says", async () => {
+    const code = preview.locator("code[data-language]");
+    await expect(code).toHaveAttribute("data-language", "python");
+    await expect(code).toHaveCSS("direction", "ltr");
+    expect((await readingStart(code, "مرحبا.")).side).toBe("left");
   });
 });
 
