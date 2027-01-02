@@ -88,7 +88,9 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
 | PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
+| PLAYWRIGHT-DECK-VIEW-39 | interaction | 正常系 | [Selecting answer text with the mouse keeps the same answer](#playwright-deck-view-39) |
 | PLAYWRIGHT-CARD-PLAYER-54 | interaction | 正常系 | [Follow a footnote on the front without revealing the answer](#playwright-card-player-54) |
+| PLAYWRIGHT-CARD-PLAYER-55 | interaction | 正常系 | [Keep the toolbar controls apart with large text](#playwright-card-player-55) |
 | PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
@@ -3039,6 +3041,34 @@ Then:
 
 - each mistake uses the theme's error color
 
+<a id="playwright-deck-view-39"></a>
+
+### PLAYWRIGHT-DECK-VIEW-39 Selecting answer text with the mouse keeps the same answer
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a highlighted code answer
+
+When:
+
+- the mouse drags left to right across `{size}` of the code
+
+Then:
+
+- those letters stay selected on the same answer
+
+When:
+
+- unselected code is clicked
+
+Then:
+
+- the selection is gone and the same card's front returns
+
 <a id="playwright-card-player-54"></a>
 
 ### PLAYWRIGHT-CARD-PLAYER-54 Follow a footnote on the front without revealing the answer
@@ -3076,6 +3106,46 @@ When:
 Then:
 
 - The answer of the same card appears without a rating
+
+<a id="playwright-card-player-55"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-55 Keep the toolbar controls apart with large text
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps the toolbar controls apart at 175% text on a 390x844 screen
+- keeps the toolbar controls apart at 200% text on a 390x844 screen
+- keeps the toolbar controls apart at 150% text on a 320x568 screen
+- keeps the toolbar controls apart at 200% text on a 320x568 screen
+- the front of a card is open in Deck View with every shortcut shown
+
+When:
+
+- the text size is raised
+
+Then:
+
+- the controls stay on screen, at least 44px wide, without overlapping
+
+When:
+
+- the card actions are opened
+
+Then:
+
+- the shortcuts and the actions do not overlap either
+
+When:
+
+- the card actions are closed and Back to deck list is pressed
+
+Then:
+
+- the Deck list opens
 
 <a id="playwright-deck-view-38"></a>
 

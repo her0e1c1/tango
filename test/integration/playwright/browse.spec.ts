@@ -194,6 +194,26 @@ test("PLAYWRIGHT-CARD-LIST-58 shows up to two lines of a long front", async ({ p
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-115 card-list 120 interaction normal
+test("PLAYWRIGHT-CARD-LIST-115 shortens a long front in the names of its controls", async ({ page }) => {
+  const label = "Could you walk us through the proposal and explain how it ch…";
+  const full = /^Could you walk us through .* the team we agreed on last month\?$/;
+  const trigger = page.getByRole("button", { name: `Open actions for ${label}`, exact: true });
+  const preview = page.getByRole("dialog", { name: label, exact: true });
+  await test.step("Given: a Card whose front has more than 60 characters is listed", () =>
+    start(page, "row-long-front"));
+  await test.step("When: its actions menu is opened", () => trigger.click());
+  await test.step("Then: the button and the menu are named by the first 60 characters", () =>
+    expect(page.getByRole("menu", { name: `Actions for ${label}`, exact: true })).toBeVisible());
+  await test.step("When: the menu is closed and the Card is opened on its front", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
+    await preview.getByRole("tab", { name: "Front", exact: true }).click();
+  });
+  await test.step("Then: the dialog has the short name and the whole front to read", () =>
+    expect(preview.getByRole("tabpanel", { name: "Front", exact: true })).toHaveText(full));
+});
+
 // @case PLAYWRIGHT-CARD-LIST-04 card-list 8 render normal
 test("PLAYWRIGHT-CARD-LIST-04 retains future review cards for browsing", async ({ page }) => {
   await test.step("Given: all five cards are due tomorrow and review intervals are enabled", () =>
@@ -403,7 +423,7 @@ test("PLAYWRIGHT-CARD-LIST-08 PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-19 so
   });
   await test.step("When: Second's Edit action is chosen", async () => {
     await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
   });
   await test.step("Then: that editor has Second's front and no menu", async () => {
@@ -954,10 +974,10 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   await test.step("Given: the real menu presentation has a Binary search target", () => start(page, "menu-component"));
   await test.step("When: its action menu opens", () =>
     page.getByRole("button", { name: "Open actions for Binary search" }).click());
-  await test.step("Then: the named group exposes Edit then Delete", async () => {
+  await test.step("Then: the named group exposes Edit, Copy answer, then Delete", async () => {
     await expect(page.getByRole("group", { name: "Card actions for Binary search" })).toBeVisible();
     await expect(page.getByRole("menu", { name: "Actions for Binary search" })).toBeVisible();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
   });
   await test.step("When: Edit is selected", () => page.getByRole("menuitem", { name: "Edit", exact: true }).click());
   await test.step("Then: Edit is reported once and the menu closes", async () => {
@@ -970,6 +990,63 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   });
   await test.step("Then: Delete is reported once", async () =>
     expect(await observations(page)).toEqual([{ name: "edit" }, { name: "delete" }]));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-117 card-list 145 interaction normal
+test("PLAYWRIGHT-CARD-LIST-117 copies the answer of a row as it was typed", async ({ page, context }) => {
+  const trigger = page.getByRole("button", { name: "Open actions for Reading card", exact: true });
+  await test.step("Given: a Card with Markdown, code and a formula on its back is listed", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page, "preview-rich");
+  });
+  await test.step("When: Copy answer is chosen in its menu with the keyboard", async () => {
+    await trigger.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: success is announced, the menu closes and its button has focus", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+  await test.step("Then: the clipboard holds the source of the back with its notation and line breaks", async () => {
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(
+      /^Selectable answer text\.\n\n\[Reference\]\(#user-content-fn-1\) and a note\[\^1\]\.\n\n```text\n/
+    );
+    expect(copied).toContain("\n$$\n\\underbrace{x+");
+    expect(copied).toMatch(/Reading paragraph 30\.\n\n\[\^1\]: Footnote answer\.$/);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-118 card-list 146 interaction error
+test("PLAYWRIGHT-CARD-LIST-118 reports a failed copy and allows another try", async ({ page, context }) => {
+  const copy = async () => {
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Copy answer", exact: true }).click();
+  };
+  await test.step("Given: the browser offers no clipboard", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    });
+  });
+  await test.step("When: Copy answer is chosen for Second", copy);
+  await test.step("Then: only the failure is reported on the same list", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to copy the answer. Try again.");
+    await expect(page.getByText("Copied the answer.")).toHaveCount(0);
+    await expect(page.getByRole("article")).toHaveCount(5);
+  });
+  await test.step("When: the clipboard is back and Copy answer is chosen again", async () => {
+    await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+    await copy();
+  });
+  await test.step("Then: success is announced and Second's answer is on the clipboard", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Second answer");
+  });
 });
 
 // @case PLAYWRIGHT-CARD-LIST-22 card-list 26 render normal
@@ -1413,6 +1490,40 @@ test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text
   });
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-48 card-view 48 interaction normal
+test("PLAYWRIGHT-CARD-VIEW-48 follows a footnote and its backlink to text below the fixed header", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const reference = answer.locator("a[data-footnote-ref]");
+  const footnote = answer.getByText("Footnote answer.", { exact: false });
+  const gapBelowHeader = (target: Locator) =>
+    target.evaluate(
+      (element) =>
+        element.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom
+    );
+  await test.step("Given: a 360x640 card view shows a long math answer that ends with a footnote", async () => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await start(page, "preview-rich", { page: "card" });
+    await expect(footnote).not.toBeInViewport();
+  });
+  await test.step("When: the footnote reference is clicked", () => reference.click());
+  await test.step("Then: the whole footnote shows below the header", async () => {
+    await expect(footnote).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(footnote)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: the link back to the reference is clicked", () =>
+    answer.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the reference shows below the header", async () => {
+    await expect(reference).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(reference)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: ordinary answer text is clicked", () =>
+    answer.getByText("Selectable answer text.", { exact: true }).click());
+  await test.step("Then: the card flips to its front", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Reading card");
+    await expect(answer).toHaveCount(0);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
@@ -1689,6 +1800,56 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
   });
 });
+
+for (const { width, height, size } of [
+  { width: 390, height: 844, size: 175 },
+  { width: 390, height: 844, size: 200 },
+  { width: 320, height: 568, size: 150 },
+  { width: 320, height: 568, size: 200 },
+]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-55 deck-view 83 interaction normal
+  // @title Keep the toolbar controls apart with large text
+  test(`PLAYWRIGHT-CARD-PLAYER-55 keeps the toolbar controls apart at ${size}% text on a ${width}x${height} screen`, async ({
+    page,
+  }) => {
+    const controls = page.getByTestId("toolbar-shortcuts").locator("..").locator("button, a");
+    const expectApart = async () => {
+      const boxes = await controls.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, top, bottom, width } = element.getBoundingClientRect();
+          return { left, right, top, bottom, width };
+        })
+      );
+      for (const [index, a] of boxes.entries()) {
+        expect(a.width).toBeGreaterThanOrEqual(44);
+        expect(a.left).toBeGreaterThanOrEqual(0);
+        expect(a.right).toBeLessThanOrEqual(width);
+        for (const b of boxes.slice(index + 1))
+          expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+      }
+    };
+    await test.step("Given: the front of a card is open in Deck View with every shortcut shown", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "list", { page: "deck" });
+      await expect(controls).toHaveCount(5);
+    });
+    await test.step("When: the text size is raised", () =>
+      page.addStyleTag({ content: `html { font-size: ${size}%; }` }));
+    await test.step("Then: the controls stay on screen, at least 44px wide, without overlapping", expectApart);
+    await test.step("When: the card actions are opened", () =>
+      page.getByRole("button", { name: "Open card actions", exact: true }).click());
+    await test.step("Then: the shortcuts and the actions do not overlap either", async () => {
+      await expect(controls).toHaveCount(8);
+      await expectApart();
+    });
+    await test.step("When: the card actions are closed and Back to deck list is pressed", async () => {
+      await page.getByRole("button", { name: "Close card actions", exact: true }).click();
+      await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+    });
+    await test.step("Then: the Deck list opens", () =>
+      expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
+  });
+}
 
 // @case PLAYWRIGHT-CARD-PLAYER-12 deck-view 12 interaction normal
 // @case PLAYWRIGHT-CARD-PLAYER-13 deck-view 13 interaction normal

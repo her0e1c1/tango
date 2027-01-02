@@ -337,7 +337,7 @@ test("PLAYWRIGHT-ACCOUNT-26 anonymous data stays usable after auth/internal-erro
 });
 const blockedPopup = {
   en: "Unable to sign in. Allow popups for Tango in your browser and try again.",
-  ja: "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+  ja: "ログインできません。ブラウザで Tango のポップアップを許可してください。",
 };
 const connectionFailure = {
   en: "Unable to sign in. Check your connection and try again.",
@@ -376,8 +376,7 @@ for (const leave of [false, true])
       page,
     }) => {
       const cardMessage = failSave ? "Unable to save changes. Try again." : "Updated card “Saved content”.";
-      const logoutMessage =
-        "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.";
+      const logoutMessage = "Unable to sign out. Check your connection, let any changes sync, and try again.";
       await test.step("Given: the real Card save action waits for external I/O", async () => {
         await page.clock.install();
         await account(page, { mode: "concurrent", save: failSave ? "failure" : "success" });
@@ -449,6 +448,45 @@ for (const boundary of ["visit", "identity"]) {
     await test.step("Then: the old inline refusal is absent", async () => {
       await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
       await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+  });
+}
+
+for (const failSave of [false, true]) {
+  // @case PLAYWRIGHT-ACCOUNT-31 account 30 interaction both
+  // @title Announce a deck save that ends during a refused sign-out
+  test(`PLAYWRIGHT-ACCOUNT-31 deck save ${failSave ? "failure" : "success"} is announced after a refused sign-out`, async ({
+    page,
+  }) => {
+    await test.step("Given: a renamed deck is saving while the user is on Account", async () => {
+      await open(page, "decks", "edit", { account: "linked" });
+      await callScenario(page, "decks", "prepareDelayedEdit");
+      await callScenario(page, "decks", "prepareSignOutCheck");
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+      await page.getByRole("button", { name: "Open account", exact: true }).click();
+      await page.getByRole("button", { name: "Leave page", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
+    });
+    await test.step("When: the save ends while sign-out checks for pending changes, and sign-out is refused", async () => {
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Starting Tango…" })).toBeVisible();
+      await callScenario(page, "decks", failSave ? "reject" : "finish");
+      await callScenario(page, "decks", "refuseSignOut");
+    });
+    await test.step("Then: Account shows both the save result and the refused sign-out", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
+          exact: true,
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByText(failSave ? "Unable to save changes. Try again." : "Updated deck “Renamed contract”.", {
+          exact: true,
+        })
+      ).toBeVisible();
     });
   });
 }
@@ -689,7 +727,7 @@ test("PLAYWRIGHT-SETTINGS-05 edited values update the actual Page", async ({ pag
   await test.step("Then: overlay explanation and localized value are available", async () => {
     await expect(page.getByRole("checkbox", { name: "裏面のスワイプ操作を表示" })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "裏面のスワイプ操作を表示" })).toHaveAccessibleDescription(
-      "回答の表示中に左右の学習操作を表示します"
+      "裏面の表示中に左右の学習操作を表示します"
     );
     await expect(page.getByRole("slider", { name: "最大カード数" })).toHaveValue("31");
     await expect(page.getByRole("slider", { name: "最大カード数" })).toHaveAttribute("aria-valuetext", "31枚");
@@ -1298,6 +1336,34 @@ for (const viewport of [
     });
   });
 
+for (const key of ["PageDown", "Space", "ArrowDown", "End"]) {
+  // @case PLAYWRIGHT-SHARED-66 shared-components 66 interaction normal
+  // @title Scroll with the keyboard right after a page opens
+  test(`PLAYWRIGHT-SHARED-66 ${key} scrolls right after a page opens or reloads`, async ({ page }) => {
+    const shell = page.getByRole("region", { name: "Application shell" });
+    const scrollTop = () => shell.evaluate((element) => element.scrollTop);
+    await test.step("Given: Settings with content taller than the viewport was just opened", async () => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await open(page, "app", "settings");
+      await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+      expect(await shell.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+      expect(await scrollTop()).toBe(0);
+    });
+    await test.step("Then: no focus ring is drawn around the page", () =>
+      expect(shell).toHaveCSS("outline-style", "none"));
+    await test.step("When: a scrolling key is pressed without clicking or pressing Tab first", () =>
+      page.keyboard.press(key));
+    await test.step("Then: the page scrolls down", () => expect.poll(scrollTop).toBeGreaterThan(0));
+    await test.step("When: the page is reloaded and the same key is pressed", async () => {
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+      expect(await scrollTop()).toBe(0);
+      await page.keyboard.press(key);
+    });
+    await test.step("Then: the page scrolls down again", () => expect.poll(scrollTop).toBeGreaterThan(0));
+  });
+}
+
 test.describe("Japanese browser language", () => {
   test.use({ locale: "ja-JP" });
   for (const selected of ["ja", "system"]) {
@@ -1434,9 +1500,7 @@ test("PLAYWRIGHT-ACCOUNT-21 refused sign-out keeps the linked account editable",
   await test.step("When: the user tries to sign out", () => button.click());
   await test.step("Then: Account identifies the same user, explains how to sync and allows a retry", async () => {
     await expect(page.getByText("linked-user", { exact: true })).toBeVisible();
-    await expect(page.getByRole("alert")).toContainText(
-      "If changes are pending, reconnect and let them sync before trying again."
-    );
+    await expect(page.getByRole("alert")).toContainText("Check your connection, let any changes sync, and try again.");
     await expect(button).toBeEnabled();
     await expect(button).not.toHaveAttribute("aria-busy", "true");
   });
@@ -1481,7 +1545,8 @@ for (const failed of [false, true]) {
           await expect(
             page.getByRole("heading", { name: home ? "Decks" : "Account", level: 1, exact: true })
           ).toBeVisible();
-          if (timing !== "owner") await expect(page.getByText(/^Unable to sign out\. If changes/)).toBeVisible();
+          if (timing !== "owner")
+            await expect(page.getByText(/^Unable to sign out\. Check your connection/)).toBeVisible();
           await expect(error).toHaveCount(failed && !stale ? 1 : 0);
           await expect(successNotice).toHaveCount(failed ? 0 : 1);
         });

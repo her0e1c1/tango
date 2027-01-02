@@ -24,6 +24,11 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # Later steps generate the sample data, so run this first to cover `npm run storybook` on a new checkout.
+      - name: Check the Storybook development server in a browser
+        timeout-minutes: 10
+        run: npm run test:storybook-dev
+
       # Exercise the mise task's CLI startup path explicitly; smoke-test exits after successful startup.
       - name: Check Storybook startup
         timeout-minutes: 5
@@ -40,6 +45,7 @@ jobs:
           path: |
             debug-storybook.log
             test-results/storybook/
+            test-results/storybook-dev/
           if-no-files-found: ignore
 
   playwright-integration:

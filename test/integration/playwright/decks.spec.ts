@@ -964,6 +964,32 @@ for (const dark of [false, true])
     });
   });
 
+for (const [language, label, upload, rendered, source] of [
+  ["en", "Display format", "Upload a csv file", "Markdown and math (math)", "Markdown source (markdown)"],
+  ["ja", "表示形式", "CSVファイルをアップロード", "Markdown・数式（math）", "Markdownの記法のまま（markdown）"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-CREATE-52 deck-create 20 render normal
+  // @title Display format tells rendered Markdown from its source
+  test(`PLAYWRIGHT-DECK-CREATE-52 Display format tells rendered Markdown from its source: ${language}`, async ({
+    page,
+  }) => {
+    const format = page.getByRole("combobox", { name: label });
+    for (const screen of ["create", "edit", "import"]) {
+      await test.step("Given: a new deck, a saved deck or a selected CSV file", async () => {
+        await launch(page, screen, { language });
+        if (screen === "import") await page.getByLabel(upload).setInputFiles(csvFile());
+      });
+      await test.step("When: the display formats are listed", async () => {
+        await expect(format).toBeVisible();
+      });
+      await test.step("Then: one option says that it renders Markdown and math, and the markdown option says that it shows the source", async () => {
+        await expect(format.getByRole("option", { name: rendered, exact: true })).toHaveAttribute("value", "math");
+        await expect(format.getByRole("option", { name: source, exact: true })).toHaveAttribute("value", "markdown");
+      });
+    }
+  });
+}
+
 // @case PLAYWRIGHT-DECK-EDIT-09 deck-edit 12 interaction error
 test("PLAYWRIGHT-DECK-EDIT-09 Control+Enter from Display format shows the name error like Save changes", async ({
   page,
@@ -1917,6 +1943,50 @@ test("PLAYWRIGHT-DECK-EDIT-07 Keep editing preserves a draft and a later discard
   });
 });
 
+// @case PLAYWRIGHT-DECK-EDIT-52 deck-edit 55 interaction error
+test("PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains why and keeps the draft", async ({
+  page,
+}) => {
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+  const remove = page.getByRole("button", { name: "Delete deck", exact: true });
+  await test.step("Given: an unsaved name and an open deletion confirmation for a deck that leaves the loaded data", async () => {
+    await launch(page, "edit");
+    await name.fill("Unsaved deck");
+    await remove.click();
+    await expect(page.getByRole("alertdialog", { name: "Delete deck?" })).toBeVisible();
+    await callScenario(page, "decks", "removeOpenedDeck");
+  });
+  await test.step("When: deletion is confirmed", async () => {
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
+  });
+  await test.step("Then: the confirmation closes and a failure is reported", async () => {
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText("Unable to delete this deck.");
+  });
+  await test.step("When: deletion is requested again", async () => {
+    await remove.click();
+  });
+  await test.step("Then: a message says that the deck is no longer available, and the draft stays without a deletion", async () => {
+    await expect(page.getByRole("alert")).toContainText(
+      "This deck is no longer available on this device, so it cannot be deleted."
+    );
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(name).toHaveValue("Unsaved deck");
+    expect((await inspect(page)) as unknown).toMatchObject({ deletedDecks: [], deckWrites: [], cardWrites: [] });
+  });
+  await test.step("When: the editor is left and the draft is discarded", async () => {
+    await page.getByRole("button", { name: "Back to decks", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Discard unsaved changes?" })
+      .getByRole("button", { name: "Discard changes", exact: true })
+      .click();
+  });
+  await test.step("Then: the deck list shows only the other deck", async () => {
+    await expect(page.getByRole("button", { name: `Open cards in ${otherName}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(1);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-LIST-44 deck-list 46 interaction normal
 test("PLAYWRIGHT-DECK-LIST-44 Export preserves every selected card field in one CSV record", async ({ page }) => {
   await test.step("Given: cards with commas, quotes, newlines, tags and Japanese text", async () => {
@@ -2005,6 +2075,40 @@ test("PLAYWRIGHT-DECK-IMPORT-01 Upload focus outline and preview use normal keyb
     await expect(page.getByText("back preview two", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Add 2 cards", exact: true })).toBeEnabled();
     expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
+  });
+});
+
+// @case PLAYWRIGHT-DECK-IMPORT-29 deck-import 41 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-29 Changing the import step moves the focus to its heading", async ({ page }) => {
+  const review = page.getByRole("heading", { name: "Review import", exact: true });
+  const upload = page.getByLabel("Upload a csv file");
+  await test.step("Given: the import page before anything is chosen", async () => {
+    await launch(page, "import");
+  });
+  await test.step("When: Try this example is activated with Enter", async () => {
+    await page.getByRole("button", { name: "Try this example", exact: true }).focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the review heading has the focus and Tab continues to the deck name", async () => {
+    await expect(review).toBeFocused();
+    await expect(review).toBeInViewport();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toBeFocused();
+  });
+  await test.step("When: Choose file or example is activated with Enter", async () => {
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the file step's heading has the focus and Tab continues to the upload", async () => {
+    await expect(page.getByRole("heading", { name: "Choose what to import", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(upload).toBeFocused();
+  });
+  await test.step("When: a CSV is selected", async () => {
+    await upload.setInputFiles(csvFile());
+  });
+  await test.step("Then: the review heading has the focus again", async () => {
+    await expect(review).toBeFocused();
   });
 });
 
@@ -2133,18 +2237,23 @@ test("PLAYWRIGHT-DECK-IMPORT-08 Same-path invalid UTF-8 can be selected repeated
 });
 
 for (const example of [
-  { label: "Basic", file: "basic-sample.csv", count: 3, row: ["apple", "りんご", "果物", "apple-001"] },
+  {
+    label: "Basic",
+    file: "basic-sample.csv",
+    count: 3,
+    row: ["apple", "A round fruit with red, green, or yellow skin", "fruit", "apple-001"],
+  },
   {
     label: "Math",
     file: "math-sample.csv",
     count: 2,
-    row: ["半径 $r$ の円の面積は？", "$\\pi r^2$", "math", "circle-area"],
+    row: ["What is the area of a circle with radius $r$?", "$\\pi r^2$", "math", "circle-area"],
   },
   {
     label: "Markdown",
     file: "markdown-sample.csv",
     count: 2,
-    row: ["Markdownで強調するには？", "**重要**な語句を強調します。", "md", "markdown-source"],
+    row: ["How do you emphasize text in Markdown?", "Make the **important** words bold.", "md", "markdown-source"],
   },
   {
     label: "Sample deck",
@@ -2236,6 +2345,54 @@ for (const example of [
       });
     });
   }
+}
+
+for (const { label, count, row } of [
+  { label: "基本", count: 3, row: ["apple", "りんご", "果物", "apple-001"] },
+  { label: "数式", count: 2, row: ["半径 $r$ の円の面積は？", "$\\pi r^2$", "math", "circle-area"] },
+  {
+    label: "マークダウン",
+    count: 2,
+    row: ["Markdownで強調するには？", "**重要**な語句を強調します。", "md", "markdown-source"],
+  },
+]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-31 deck-import 43 interaction normal
+  // @title Show examples in the display language and keep imported ones as added
+  test(`PLAYWRIGHT-DECK-IMPORT-31 The Japanese example stays Japanese after switching to English: ${label}`, async ({
+    page,
+  }) => {
+    const importedRows = async () => {
+      const { cards } = (await inspect(page)) as {
+        cards: { frontText: string; backText: string; tags: string[]; uniqueKey: string }[];
+      };
+      return cards.map((card) => [card.frontText, card.backText, card.tags.join(","), card.uniqueKey]);
+    };
+    await test.step("Given: the examples on the Japanese import page", async () => {
+      await launch(page, "import", { language: "ja" });
+    });
+    await test.step("When: an example is downloaded and previewed", async () => {
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await page.getByRole("button", { name: "CSVをダウンロード", exact: true }).click();
+      await page.getByRole("button", { name: "この例で試す", exact: true }).click();
+    });
+    await test.step("Then: the download has the Japanese card and the preview is ready to add", async () => {
+      const { downloads } = (await inspect(page)) as { downloads: { content: string }[] };
+      expect(downloads).toHaveLength(1);
+      expect(Papa.parse<string[]>(downloads[0]!.content).data).toContainEqual(row);
+      await expect(page.getByText(`一意キー: ${row[3]}`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: `${count}枚のカードを追加`, exact: true })).toBeEnabled();
+    });
+    await test.step("When: the example is added and the language changes to English", async () => {
+      await page.getByRole("button", { name: `${count}枚のカードを追加`, exact: true }).click();
+      await expect(page).toHaveURL(/\/deck\/[^/]+$/);
+      expect(await importedRows()).toContainEqual(row);
+      await callScenario(page, "decks", "setLanguage", "en");
+    });
+    await test.step("Then: the English screen still has the Japanese card", async () => {
+      await expect(page.getByRole("button", { name: "Study history", exact: true })).toBeVisible();
+      expect(await importedRows()).toContainEqual(row);
+    });
+  });
 }
 
 for (const [key, path] of [

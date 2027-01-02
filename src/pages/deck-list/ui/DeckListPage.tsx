@@ -8,16 +8,18 @@ import { useDeckListModel } from "../model/useDeckListModel";
 import { useDeckListPageModel } from "../model/useDeckListPageModel";
 import { DeckList } from "./DeckList";
 
-const DeckListSection: React.FC<{ isDeleting: (id: string) => boolean; onDelete: (id: string) => void }> = ({
-  isDeleting,
-  onDelete,
-}) => {
+const DeckListSection: React.FC<{
+  isDeleting: (id: string) => boolean;
+  onDelete: (id: string) => void;
+  deletedDeckId: string | undefined;
+}> = ({ isDeleting, onDelete, deletedDeckId }) => {
   const list = useDeckListModel();
 
   return (
     <DeckList
       sections={list.sections}
       empty={list.empty}
+      deletedDeckId={deletedDeckId}
       onCreateDeck={list.createDeck}
       onImportDeck={list.importDeck}
       deckCard={{
@@ -55,7 +57,11 @@ export const DeckListPage: React.FC = () => {
           onConfirm={deletion.confirm}
         />
       )}
-      <DeckListSection isDeleting={deletion.isDeleting} onDelete={deletion.request} />
+      <DeckListSection
+        isDeleting={deletion.isDeleting}
+        onDelete={deletion.request}
+        deletedDeckId={deletion.deletedDeckId}
+      />
     </AppLayout>
   );
 };

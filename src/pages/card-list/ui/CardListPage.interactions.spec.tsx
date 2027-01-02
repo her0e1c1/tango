@@ -538,6 +538,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Unable to delete this card. Check your connection and try again.")).toBeVisible();
     expect(screen.queryByRole("alertdialog", { name: "Delete card?" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open actions for Front" })).toHaveFocus();
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Open actions for Front" }));

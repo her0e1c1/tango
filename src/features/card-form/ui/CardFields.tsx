@@ -82,6 +82,15 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
+  const previewRef = React.useRef<HTMLElement>(null);
+
+  // Every edit can render new formulas. The dialog's Tab cycle skips a formula that only the browser makes focusable.
+  React.useLayoutEffect(() => {
+    for (const formula of previewRef.current?.querySelectorAll<HTMLElement>(".katex-display") ?? []) {
+      formula.tabIndex = 0;
+    }
+  });
+
   return (
     <div className="min-w-0 shrink-0">
       <button
@@ -94,6 +103,7 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
         {t(open ? "cardForm.preview.hide" : "cardForm.preview.show")}
       </button>
       <section
+        ref={previewRef}
         id={id}
         hidden={!open}
         tabIndex={open ? 0 : -1}
@@ -180,6 +190,27 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
 
   return (
     <>
+      {/* Both previews of the back can be open with the same footnote anchors, and a link goes to the first match in the
+          document. Only the dialog can be used while it is open, so it comes first. */}
+      {expanded ? (
+        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
+          <div className="flex h-full min-h-0 flex-col gap-2">
+            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
+            <Textarea
+              value={active.field.value}
+              onChange={active.field.onChange}
+              onBlur={active.field.onBlur}
+              aria-label={active.label}
+              aria-required="true"
+              aria-invalid={activeError != null || undefined}
+              aria-describedby={activeError ? expandedErrorId : undefined}
+              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
+            />
+            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
+            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
+          </div>
+        </CardFieldsDialog>
+      ) : null}
       <section className="min-w-0 space-y-3" aria-label={t("cardForm.content")}>
         <div
           role="tablist"
@@ -262,25 +293,6 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
           );
         })}
       </section>
-      {expanded ? (
-        <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
-          <div className="flex h-full min-h-0 flex-col gap-2">
-            {/* Keep the registered focus target in its tab while both editors share the same form value. */}
-            <Textarea
-              value={active.field.value}
-              onChange={active.field.onChange}
-              onBlur={active.field.onBlur}
-              aria-label={active.label}
-              aria-required="true"
-              aria-invalid={activeError != null || undefined}
-              aria-describedby={activeError ? expandedErrorId : undefined}
-              className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
-            />
-            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
-            <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
-          </div>
-        </CardFieldsDialog>
-      ) : null}
     </>
   );
 };
@@ -460,6 +472,10 @@ const CardTagFields = ({
           <fieldset
             className="flex flex-wrap gap-2"
             aria-label={t("cardForm.tags.title")}
+            onKeyDown={(event) => {
+              // Enter in a checkbox would submit the Card behind this dialog; only Space changes the selection.
+              if (event.key === "Enter") event.preventDefault();
+            }}
             onPointerDownCapture={(event) => {
               if (event.button !== 0 || !(event.target instanceof HTMLElement)) return;
               const input = event.target.closest("label")?.querySelector<HTMLInputElement>('input[type="checkbox"]');
@@ -476,16 +492,22 @@ const CardTagFields = ({
                 value={tag}
                 checked={tags.includes(tag)}
                 onChange={(event) => {
-                  const selected = event.target.checked;
+                  const input = event.target;
+                  const dialog = input.closest("dialog");
+                  const selected = input.checked;
                   const edit = pendingTagEdit.current;
-                  if (!selected && edit?.name === tag) {
-                    // Cancel only the edited row before trim can merge its name with a saved tag.
-                    pendingTagEdit.current = null;
-                    onRemoveTag(edit.index);
-                  } else {
-                    finishTagEdit();
-                    onSelectTag(edit?.name === tag ? tag.trim() : tag, selected);
-                  }
+                  flushSync(() => {
+                    if (!selected && edit?.name === tag) {
+                      // Cancel only the edited row before trim can merge its name with a saved tag.
+                      pendingTagEdit.current = null;
+                      onRemoveTag(edit.index);
+                    } else {
+                      finishTagEdit();
+                      onSelectTag(edit?.name === tag ? tag.trim() : tag, selected);
+                    }
+                  });
+                  // A draft tag is a candidate only while it is selected, so deselecting it removes this focused checkbox.
+                  if (!input.isConnected) dialog?.querySelector<HTMLButtonElement>("[data-add-tag]")?.focus();
                 }}
                 onBlur={handleTagBlur}
               />

@@ -263,6 +263,30 @@ describe("preferences store", () => {
     }
   );
 
+  // @case UNIT-STORE-PREF-09 preference 9 persistence normal
+  it("UNIT-STORE-PREF-09 keeps a setting that another tab saved when this tab saves another one", async () => {
+    // Given: This tab has read the settings before another tab limits study to 20 Cards.
+    const study = { ...defaultPreferences.study, maxNumberOfCardsToLearn: 20 };
+    storage.setItem(
+      "tango-config",
+      JSON.stringify({ state: { preferences: { ...defaultPreferences, study } }, version: 1 })
+    );
+    window.dispatchEvent(new StorageEvent("storage", { key: "tango-config" }));
+
+    // When: This tab switches to dark mode.
+    model.setDarkMode(true);
+
+    // Then: The saved settings hold both changes.
+    const { model: restartedModel } = await loadPreferences({
+      "tango-config": storage.getItem("tango-config") ?? "",
+    });
+    expect(restartedModel.getPreferences()).toEqual({
+      ...defaultPreferences,
+      appearance: { ...defaultPreferences.appearance, darkMode: true },
+      study,
+    });
+  });
+
   // @case UNIT-STORE-PREF-05 preference 5 validation both
   // @title validates study limits without discarding valid changes
   // | Setting | Valid | Invalid | Default |

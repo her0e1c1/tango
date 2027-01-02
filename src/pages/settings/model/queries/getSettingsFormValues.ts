@@ -2,7 +2,7 @@ import type { Preferences } from "@/entities/preference";
 
 export interface SettingsFormValues {
   language: Preferences["language"];
-  appearance: Pick<Preferences["appearance"], "darkMode" | "showSwipeFeedback">;
+  appearance: Pick<Preferences["appearance"], "darkMode" | "hideBodyWhenCardChanged" | "showSwipeFeedback">;
   controls: Pick<
     Preferences["controls"],
     "showSwipeButtonList" | "showBackTextSwipeOverlays" | "showPlaybackControls" | "showCardDetails" | "showSkip"
@@ -18,6 +18,7 @@ export function getSettingsFormValues(preferences: Preferences): SettingsFormVal
     language: preferences.language,
     appearance: {
       darkMode: preferences.appearance.darkMode,
+      hideBodyWhenCardChanged: preferences.appearance.hideBodyWhenCardChanged,
       showSwipeFeedback: preferences.appearance.showSwipeFeedback,
     },
     controls: {

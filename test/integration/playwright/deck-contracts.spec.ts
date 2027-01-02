@@ -711,6 +711,46 @@ test("PLAYWRIGHT-DECK-IMPORT-15 System language changes retain valid unsaved CSV
   });
 });
 
+// @case PLAYWRIGHT-DECK-IMPORT-30 deck-import 42 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-30 The browser confirms closing the tab until a pending import finishes", async ({
+  page,
+}) => {
+  const confirmations: string[] = [];
+  await test.step("Given: an accepted import whose save is pending", async () => {
+    page.on("dialog", async (dialog) => {
+      confirmations.push(dialog.type());
+      await dialog.dismiss();
+    });
+    await launch(page, "import-pending-confirmation");
+    await page.getByLabel("Upload a csv file").setInputFiles(csv());
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+    await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the tab is closed", () => page.close({ runBeforeUnload: true }));
+  await test.step("Then: the browser asks first, and declining keeps the import running", async () => {
+    await expect.poll(() => confirmations).toEqual(["beforeunload"]);
+    await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the deck list is opened in the app and the tab is closed there", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await page.close({ runBeforeUnload: true });
+  });
+  await test.step("Then: only closing the tab asks again", async () => {
+    await expect.poll(() => confirmations).toEqual(["beforeunload", "beforeunload"]);
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  });
+  await test.step("When: the save finishes and the page is reloaded", async () => {
+    await callScenario(page, "decks", "finish");
+    await expect(page.getByRole("article", { name: "contract", exact: true })).toContainText("1 card");
+    await page.reload();
+  });
+  await test.step("Then: the page reloads without asking", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    expect(confirmations).toHaveLength(2);
+  });
+});
+
 for (const source of ["CSV", "Basic"]) {
   // @case PLAYWRIGHT-DECK-IMPORT-17 deck-import 29 interaction normal
   test(`PLAYWRIGHT-DECK-IMPORT-17 a pending ${source} import stays locked across departure and reentry without stale navigation`, async ({
@@ -1019,7 +1059,14 @@ test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried fo
   });
 });
 
-for (const kind of ["authentication", "permission", "network", "storage", "unknown"]) {
+for (const [kind, guidance] of [
+  ["authentication", "アカウントへのインポートには認証済みユーザーが必要です。"],
+  ["permission", "このデータをインポートする権限がありません。"],
+  ["network", "接続できませんでした。接続を確認して再試行してください。"],
+  ["storage", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["storage-write", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["unknown", "インポートに失敗しました。インポートを完了できませんでした。"],
+] as const) {
   // @case PLAYWRIGHT-DECK-IMPORT-16 deck-import 28 interaction error
   // @title Preserve retry data and notification deadlines during language changes
   test(`PLAYWRIGHT-DECK-IMPORT-16 System language updates safe ${kind} failure without extending its toast`, async ({
@@ -1038,7 +1085,8 @@ for (const kind of ["authentication", "permission", "network", "storage", "unkno
       await page.clock.runFor(2000);
       await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
     });
-    await test.step("Then: failure and retry input are translated safely without resetting the timer", async () => {
+    await test.step("Then: cause-specific guidance and retry input are translated safely without resetting the timer", async () => {
+      await expect(page.getByRole("alert")).toContainText(guidance);
       await expect(page.getByRole("alert")).not.toContainText("private diagnostic");
       await expect(page.getByRole("button", { name: "1枚のカードを追加", exact: true })).toBeEnabled();
       await expect(page.getByText("Question, 日本語", { exact: true })).toBeVisible();

@@ -123,10 +123,8 @@ export function StudyHistoryPage() {
                 </Link>
               )}
             />
-            <StudyHistoryTable
-              key={`${String(model.period?.start)}-${String(model.period?.end)}`}
-              days={model.summary.days}
-            />
+            {/* A newly selected range starts closed at its newest dates; a period that moves at midnight keeps both. */}
+            <StudyHistoryTable key={model.search} days={model.summary.days} />
           </>
         )}
         <p className="text-caption text-ink-muted">{t("studyHistory.countHelp")}</p>

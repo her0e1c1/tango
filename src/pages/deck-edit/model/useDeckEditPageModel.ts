@@ -14,13 +14,6 @@ import { requestDeletion } from "./actions/requestDeletion";
 import { submitDeckEdit } from "./actions/submitDeckEdit";
 import { deckEditPageStore } from "./store";
 import { useDeckEditFormState } from "./useDeckEditFormState";
-import { useOpeningDeck } from "./useOpeningDeck";
-
-export function useDeckEditRouteModel(deckId: string | undefined) {
-  if (deckId == null) throw new Error("invalid deck id");
-  const openingDeck = useOpeningDeck(deckId);
-  return { deckId, openingDeck };
-}
 
 export function useDeckEditPageModel(deck: Deck) {
   const { t } = useTranslation();

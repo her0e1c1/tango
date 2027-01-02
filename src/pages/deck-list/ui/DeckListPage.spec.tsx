@@ -466,6 +466,17 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     expect(mocks.downloadTextFile).not.toHaveBeenCalled();
   });
 
+  it("moves focus to the heading after a deletion", async () => {
+    // Given: Two Decks are listed.
+    renderPage();
+    // When: One of them is deleted.
+    await userEvent.click(screen.getByRole("button", { name: "Open actions for Fresh deck" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete deck" }));
+    // Then: The heading of the list has focus.
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Decks" })).toHaveFocus());
+  });
+
   it("closes a failed deletion and retries after reopening the same Deck", async () => {
     // Given: Use this case's inputs and any shared test setup.
     mocks.deleteDeck.mockRejectedValueOnce(new Error("delete failed"));

@@ -68,21 +68,21 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   }
 
   if (query.status !== "studying") {
-    return query.status === "preparing" || pageState.swipePending ? (
+    const backAction = { label: t("studySession.completion.back"), onClick: goBack };
+    // Offline, the last answer stays pending until the connection returns, so this screen needs its own way out.
+    if (pageState.swipePending)
+      return <RouteFeedback title={t("studySession.savingAnswer")} tone="loading" primaryAction={backAction} />;
+    return query.status === "preparing" ? (
       <RouteFeedback title={t("studySession.loading")} tone="loading" />
     ) : (
-      <RouteFeedback
-        title={t("studySession.unavailable")}
-        tone="not-found"
-        primaryAction={{ label: t("studySession.completion.back"), onClick: goBack }}
-      />
+      <RouteFeedback title={t("studySession.unavailable")} tone="not-found" primaryAction={backAction} />
     );
   }
 
   const blocked = pageState.swipePending;
   // View mode has its own exit, and revealing from it would only leave view mode. While an answer saves, the
   // saving status takes the slot so the one-row dock on short screens still fits.
-  const offerShowAnswer = query.hasDockControls && !pageState.showBackText && !query.viewMode && !blocked;
+  const offerShowAnswer = query.hasDockControls && !query.viewMode && !blocked;
   const captions = {
     cardSwipeUp: t(`studySession.actionLabels.${query.swipeActions.cardSwipeUp}`),
     cardSwipeDown: t(`studySession.actionLabels.${query.swipeActions.cardSwipeDown}`),
@@ -146,6 +146,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
           onClose: closeHelp,
         }}
         onFrontClick={toggleBackText}
+        onAnswerClick={toggleBackText}
         onSwipeUp={swipeActions.onClickUp}
         onSwipeDown={swipeActions.onClickDown}
         onSwipeLeft={swipeActions.onClickLeft}
@@ -167,12 +168,13 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
           />
         }
         cardOverlaySlot={<CardOverlay fsrs={query.card.fsrs} />}
-        backTextSlot={<CardView {...query.card.back} onClick={toggleBackText} variant="bare" />}
+        backTextSlot={<CardView {...query.card.back} variant="bare" />}
         actionSlot={
           pageState.swipePending || query.showSkip || offerShowAnswer ? (
             <StudySaveControls
               pending={pageState.swipePending}
               showSkip={query.showSkip}
+              answerShown={pageState.showBackText}
               {...(offerShowAnswer ? { onShowAnswer: toggleBackText } : {})}
               onSkip={skip}
             />

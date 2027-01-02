@@ -13,12 +13,6 @@ import { showToast } from "@/shared/ui/toast";
 
 import { submit as submitAction } from "./actions/submit";
 
-export function useCardCreateRouteModel(deckId: string | undefined) {
-  if (deckId === undefined) throw new Error("invalid deck id");
-  const deck = useDeck(deckId);
-  return { deckId, deck };
-}
-
 export function useCardCreatePageModel(deckId: string) {
   const deck = useDeck(deckId);
   const preferences = usePreferences();

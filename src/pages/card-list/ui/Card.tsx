@@ -12,6 +12,7 @@ import type { CardId } from "@/entities/card";
 import { TagLabel } from "@/shared/ui/content";
 
 import { CardActionsMenu } from "./CardActionsMenu";
+import { getCardLabel } from "./getCardLabel";
 
 interface CardItem {
   id: CardId;
@@ -22,6 +23,7 @@ interface CardItem {
 export interface CardActionsProps {
   disabled?: boolean;
   onDelete?: (id: CardId) => void;
+  onCopyAnswer?: (id: CardId) => void;
   goToEdit?: (id: CardId) => void;
   goToView?: (id: CardId) => void;
 }
@@ -40,6 +42,7 @@ export interface CardProps extends CardActionsProps, CardRowMenuProps {
 export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
   const { t } = useTranslation();
   const { id, tags } = props.card;
+  const label = getCardLabel(props.card.frontText);
   const disabled = Boolean(props.disabled);
   /**
    * Wraps an optional action so it receives the current item's identifier when invoked.
@@ -63,7 +66,7 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
           ref={viewRef}
           type="button"
           disabled={disabled}
-          aria-label={t("cardList.card.view", { cardText: props.card.frontText })}
+          aria-label={t("cardList.card.view", { cardText: label })}
           className="absolute inset-0 z-10 rounded-control text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed"
           onClick={(event) => {
             if (disabled) return;
@@ -100,12 +103,13 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
       </div>
       <div className="shrink-0">
         <CardActionsMenu
-          cardText={props.card.frontText}
+          cardText={label}
           open={Boolean(props.menuOpen)}
           disabled={disabled}
           onToggle={withId(props.onToggleMenu)}
           onClose={() => props.onCloseMenu?.()}
           onEdit={withId(props.goToEdit)}
+          onCopyAnswer={withId(props.onCopyAnswer)}
           onDelete={withId(props.onDelete)}
         />
       </div>
