@@ -80,6 +80,24 @@ describe("Authentication feedback [ACCOUNT-04 SETTINGS-04]", () => {
     expect(screen.getByText(/Anonymous data cannot be recovered/)).toBeVisible();
     expect(screen.queryByText("Ready")).not.toBeInTheDocument();
   });
+  it("PLAYWRIGHT-APPLICATION-73 names a full browser storage and how to continue", () => {
+    // Given: The confirmed Cards did not fit into IndexedDB, whose error has no message.
+    replaceAuthSession({ status: "error", source: "firestore", error: new DOMException("", "QuotaExceededError") });
+    // When: The failed session reaches the authentication gate.
+    render(
+      <AuthProvider>
+        <p>Ready</p>
+      </AuthProvider>
+    );
+    // Then: The reason replaces the general one, while both recovery actions stay available.
+    expect(
+      screen.getByText(/^Your browser is out of storage space\. Free up space on this device, then reload/)
+    ).toBeVisible();
+    expect(screen.queryByText(/could not be initialized/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Clear local data and reload" })).toBeVisible();
+    expect(screen.queryByText("Ready")).not.toBeInTheDocument();
+  });
   it("NAVIGATION-03 keeps authentication failures reload-only", () => {
     // Given: Use this case's inputs and any shared test setup.
     replaceAuthSession({ status: "error", source: "auth", error: new Error("sign-in failed") });

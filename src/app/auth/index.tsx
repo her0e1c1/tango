@@ -31,7 +31,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return (
       <AppErrorFallback
         title={t("auth.failure.title")}
-        description={t("auth.failure.description")}
+        description={t(
+          // The browser's error names a full storage, but its message can be empty.
+          String(authState.error).includes("QuotaExceededError") ? "auth.storageFull" : "auth.failure.description"
+        )}
         error={authState.error}
         allowLocalDataReset={authState.source === "firestore"}
       />

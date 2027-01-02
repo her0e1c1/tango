@@ -147,6 +147,59 @@ for (const locale of ["en-US", "ja-JP"]) {
   });
 }
 
+for (const locale of ["ja", "en"]) {
+  // @case PLAYWRIGHT-APPLICATION-73 application 72 interaction error
+  // @title Ask to free up space when the browser storage is full at startup
+  test(`PLAYWRIGHT-APPLICATION-73 a full browser storage at startup asks to free up space in ${locale}`, async ({
+    page,
+  }) => {
+    const japanese = locale === "ja";
+    const starting = page.getByText(
+      japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress."
+    );
+    await test.step("Given: the Account route is waiting for the saved data", async () => {
+      await open(page, "recovery", "waiting", { locale });
+      await expect(starting).toBeVisible();
+    });
+    await test.step("When: the browser has no space left to save the cards", () =>
+      callScenario(page, "recovery", "storageFull"));
+    await test.step("Then: one localized explanation names the browser storage and how to continue, and both recovery actions are offered", async () => {
+      const alert = page.getByRole("alert");
+      await expect(alert).toContainText(japanese ? "Tango を起動できません" : "Unable to start Tango");
+      await expect(alert).toContainText(
+        japanese
+          ? "ブラウザの保存領域が足りません。端末の空き容量を増やしてから再読み込みすると、保存済みのデータで再開できます。"
+          : "Your browser is out of storage space. Free up space on this device, then reload to continue with your saved data."
+      );
+      await expect(alert).not.toContainText(
+        japanese
+          ? "認証または保存データを初期化できませんでした"
+          : "Authentication or saved data could not be initialized"
+      );
+      await expect(
+        page.getByRole("button", {
+          name: japanese ? "ローカルデータを削除して再読み込み" : "Clear local data and reload",
+          exact: true,
+        })
+      ).toBeEnabled();
+    });
+    await test.step("When: space is freed and reload is selected", async () => {
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.getByRole("button", { name: japanese ? "再読み込み" : "Reload", exact: true }).click(),
+      ]);
+      // Like `waitForApplication`, wait for the whole application without an assertion's time limit.
+      await starting.waitFor();
+    });
+    await test.step("Then: the Account route starts again without clearing data", async () => {
+      await expect(page).toHaveURL(/\/account$/);
+      await expect(starting).toBeVisible();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      expect(await page.evaluate(() => sessionStorage.getItem("tango-clear-local-data"))).toBeNull();
+    });
+  });
+}
+
 // @case PLAYWRIGHT-APPLICATION-04 application 4 interaction error
 test("PLAYWRIGHT-APPLICATION-04 local data reset and startup: ready", async ({ page }) => {
   const loading =
