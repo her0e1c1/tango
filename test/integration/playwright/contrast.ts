@@ -49,10 +49,13 @@ export const markContrast = async (mark: Locator) => {
  * and for its `::after` thumb, when it draws one, against the control's own fill.
  * A control without a bottom border shows its edge with its own fill; a transparent edge measures 1.
  * Also measures the focus outline, when one is drawn, against that background, and the text color against the first
- * opaque background at or behind the element.
+ * opaque background at or behind the element. Waits for running color transitions, so it reads the final colors.
  */
 export const controlContrast = (control: Locator) =>
-  control.evaluate((element) => {
+  control.evaluate(async (element) => {
+    // A palette or state change fades colors, and a color read halfway belongs to neither look.
+    const transitions = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+    await Promise.allSettled(transitions.map((transition) => transition.finished));
     const channels = (color: string) => (color.match(/[\d.]+/g) ?? []).map(Number);
     const weights = [0.2126, 0.7152, 0.0722];
     const luminance = (color: string) =>
