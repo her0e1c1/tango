@@ -271,7 +271,8 @@
       "category": "Display format",
       "required": "Required",
       "defaultFormat": "Default",
-      "mathFormat": "Math (math)",
+      "mathFormat": "Markdown and math (math)",
+      "markdownSourceFormat": "Markdown source ({{format}})",
       "rawFormat": "Plain text (raw)"
     },
     "information": {

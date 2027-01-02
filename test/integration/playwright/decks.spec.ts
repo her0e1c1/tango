@@ -964,6 +964,32 @@ for (const dark of [false, true])
     });
   });
 
+for (const [language, label, upload, rendered, source] of [
+  ["en", "Display format", "Upload a csv file", "Markdown and math (math)", "Markdown source (markdown)"],
+  ["ja", "表示形式", "CSVファイルをアップロード", "Markdown・数式（math）", "Markdownの記法のまま（markdown）"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-CREATE-52 deck-create 20 render normal
+  // @title Display format tells rendered Markdown from its source
+  test(`PLAYWRIGHT-DECK-CREATE-52 Display format tells rendered Markdown from its source: ${language}`, async ({
+    page,
+  }) => {
+    const format = page.getByRole("combobox", { name: label });
+    for (const screen of ["create", "edit", "import"]) {
+      await test.step("Given: a new deck, a saved deck or a selected CSV file", async () => {
+        await launch(page, screen, { language });
+        if (screen === "import") await page.getByLabel(upload).setInputFiles(csvFile());
+      });
+      await test.step("When: the display formats are listed", async () => {
+        await expect(format).toBeVisible();
+      });
+      await test.step("Then: one option says that it renders Markdown and math, and the markdown option says that it shows the source", async () => {
+        await expect(format.getByRole("option", { name: rendered, exact: true })).toHaveAttribute("value", "math");
+        await expect(format.getByRole("option", { name: source, exact: true })).toHaveAttribute("value", "markdown");
+      });
+    }
+  });
+}
+
 // @case PLAYWRIGHT-DECK-EDIT-09 deck-edit 12 interaction error
 test("PLAYWRIGHT-DECK-EDIT-09 Control+Enter from Display format shows the name error like Save changes", async ({
   page,
