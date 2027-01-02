@@ -94,6 +94,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
 | PLAYWRIGHT-STUDY-SESSION-70 | interaction | 正常系 | [Keep the same card after pressing Show answer twice](#playwright-study-session-70) |
+| PLAYWRIGHT-STUDY-SESSION-71 | interaction | 正常系 | [Returns to the deck list while the last answer is pending](#playwright-study-session-71) |
 | PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
@@ -1325,7 +1326,7 @@ Then:
 
 Given:
 
-- keeps the last pending answer in loading until success
+- keeps the last pending answer in saving until success
 - a one-Card session whose answer acknowledgement is held
 
 When:
@@ -1334,7 +1335,7 @@ When:
 
 Then:
 
-- loading stays on this route without premature completion
+- saving stays on this route without premature completion
 
 When:
 
@@ -2720,6 +2721,34 @@ When:
 Then:
 
 - the first card's answer stays open and no movement is requested
+
+<a id="playwright-study-session-71"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-71 Returns to the deck list while the last answer is pending
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a one-Card session whose answer acknowledgement is held
+
+When:
+
+- rate the Card and choose Back to deck list
+
+Then:
+
+- the deck list opens with the answer submitted once
+
+When:
+
+- the acknowledgement succeeds
+
+Then:
+
+- the deck list stays open without a completion screen
 
 <a id="playwright-study-session-75"></a>
 
