@@ -62,11 +62,9 @@ export function countReviewCards(
 
 export function selectStudyCards<TCard extends StudyCardSelectionCard>(
   cards: readonly TCard[],
-  deck: StudyCardSelectionDeck,
-  useCardInterval: boolean,
-  now = Date.now()
+  deck: StudyCardSelectionDeck
 ): TCard[] {
-  return selectStudyCardsWithDeadline(cards, deck, useCardInterval, now).cards;
+  return cards.filter((card) => isDeckTagSelectionMatching(card.tags, deck.selectedTags, deck.tagAndFilter));
 }
 
 // Resolves whether an active session can study now, is waiting for Cards, or is invalid.
