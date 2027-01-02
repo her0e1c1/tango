@@ -34,6 +34,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
 | PLAYWRIGHT-STUDY-SESSION-START-25 | interaction | 正常系 | [Clears the tag filter that leaves no card and starts](#playwright-study-session-start-25) |
 | PLAYWRIGHT-STUDY-SESSION-START-46 | interaction | 正常系 | [Shows focus and the chosen options in forced colors](#playwright-study-session-start-46) |
+| PLAYWRIGHT-STUDY-SESSION-START-48 | interaction | 正常系 | [Keep the focused study tag visible on a short screen](#playwright-study-session-start-48) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -798,3 +799,47 @@ When:
 Then:
 
 - the switch still looks different from when it was off
+
+<a id="playwright-study-session-start-48"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-48 Keep the focused study tag visible on a short screen
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a deck with 38 tags on a tall phone screen, where Start stays at the bottom
+
+When:
+
+- the screen becomes short and the keyboard opens every tag
+
+Then:
+
+- the first added tag has focus and nothing covers it
+
+When:
+
+- Tab moves to the next tag
+
+Then:
+
+- that tag has focus and nothing covers it
+
+When:
+
+- Tab moves to Show fewer tags
+
+Then:
+
+- the focused button is on screen above the session summary
+
+When:
+
+- Shift+Tab moves back to the last tag and Space selects it
+
+Then:
+
+- that tag is selected and its card can be started after scrolling

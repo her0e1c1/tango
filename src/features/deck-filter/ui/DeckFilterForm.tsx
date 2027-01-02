@@ -26,10 +26,11 @@ interface TagFilterChoiceProps {
 
 const TagFilterChoice: React.FC<TagFilterChoiceProps> = ({ tag, checked, name, onChange, ref }) => (
   <label className="relative inline-flex min-w-0 max-w-full">
+    {/* The invisible input covers the drawn tag, so keyboard focus scrolls the whole tag into view. */}
     <input
       ref={ref}
       type="checkbox"
-      className="peer sr-only"
+      className="peer pointer-events-none absolute inset-0 size-full opacity-0"
       name={name}
       value={tag}
       checked={checked}

@@ -230,7 +230,7 @@ function prepareSpecialState(variant: string, params: URLSearchParams) {
   }
   if (variant === "start-many-tags")
     replaceRemoteCards(
-      Array.from({ length: 20 }, (_, position) => ({
+      Array.from({ length: Number(params.get("tagCount") ?? "20") }, (_, position) => ({
         ...cards[0]!,
         id: `tag-card-${String(position).padStart(2, "0")}`,
         frontText: `Question ${position}`,
