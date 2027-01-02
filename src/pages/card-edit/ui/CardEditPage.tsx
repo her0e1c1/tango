@@ -27,6 +27,7 @@ const CardEditContainer: React.FC<{ card: Card }> = ({ card }) => {
         cardInfo={model.cardInfo}
         availableTags={model.availableTags}
         preview={<BackText {...model.preview} />}
+        mathFront={model.preview.category === "math"}
         initialSide={model.initialSide}
         form={model.form}
         pending={model.pending}

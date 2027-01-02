@@ -325,9 +325,15 @@
     "expandSide": "{{side}}を拡大",
     "done": "完了",
     "preview": {
-      "show": "裏面をプレビュー",
+      "show": {
+        "frontText": "表面をプレビュー",
+        "backText": "裏面をプレビュー"
+      },
       "hide": "プレビューを閉じる",
-      "title": "裏面プレビュー"
+      "title": {
+        "frontText": "表面プレビュー",
+        "backText": "裏面プレビュー"
+      }
     },
     "create": {
       "eyebrow": "カード作成",

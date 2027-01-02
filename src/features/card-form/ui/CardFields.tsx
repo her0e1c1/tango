@@ -6,6 +6,7 @@ import { type FieldError, type UseFormReturn, useController, useFormState } from
 import { AiOutlineExpandAlt, AiOutlineRight } from "react-icons/ai";
 
 import type { CardContentInput } from "@/entities/card";
+import { MathContent } from "@/shared/ui/content";
 import { Input, Tag, Textarea } from "@/shared/ui/forms";
 import { ModalDialog } from "@/shared/ui/modal-dialog";
 
@@ -20,6 +21,8 @@ export interface CardFieldsProps {
   onRemoveTag: (index: number) => void;
   onSelectTag: (tag: string, selected: boolean) => void;
   preview: React.ReactNode;
+  /** Whether the front is shown as Markdown and math, so that it gets a preview too. Defaults to false. */
+  mathFront?: boolean;
   /** Side whose tab is open first. Defaults to the front. */
   initialSide?: CardSide;
   form: UseFormReturn<CardContentInput>;
@@ -80,7 +83,7 @@ const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, childr
 };
 
 // Preview disclosure never replaces either textarea, preserving its native editing history.
-const BackPreview = ({ children }: { children: React.ReactNode }) => {
+const SidePreview = ({ side, children }: { side: CardSide; children: React.ReactNode }) => {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
@@ -102,14 +105,14 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
         className="min-h-touch rounded-control px-3 text-caption font-semibold text-accent-primary hover:bg-surface-muted"
         onClick={() => setOpen(!open)}
       >
-        {t(open ? "cardForm.preview.hide" : "cardForm.preview.show")}
+        {t(open ? "cardForm.preview.hide" : `cardForm.preview.show.${side}`)}
       </button>
       <section
         ref={previewRef}
         id={id}
         hidden={!open}
         tabIndex={open ? 0 : -1}
-        aria-label={t("cardForm.preview.title")}
+        aria-label={t(`cardForm.preview.title.${side}`)}
         className="max-h-[45dvh] overflow-auto rounded-control border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         {open ? children : null}
@@ -130,11 +133,12 @@ const CardSideError = ({ error, side, id }: { error: FieldError | undefined; sid
 
 interface CardSideFieldsProps {
   preview: React.ReactNode;
+  mathFront: boolean;
   initialSide: CardSide;
   form: UseFormReturn<CardContentInput>;
 }
 
-const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => {
+const CardSideFields = ({ preview, mathFront, initialSide, form }: CardSideFieldsProps) => {
   const { t } = useTranslation();
   const formState = useFormState({ control: form.control });
   const { field: frontField } = useController({ name: "frontText", control: form.control });
@@ -166,12 +170,23 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
       title: t("cardForm.front.title"),
       label: t("cardForm.front.label"),
       field: frontField,
+      preview: mathFront && (
+        <SidePreview side="frontText">
+          {/* An open preview in the closed tab would take the footnote links of the back. */}
+          {activeSide === "frontText" && (
+            <div className="px-study-inline py-section-gap">
+              <MathContent text={frontField.value} />
+            </div>
+          )}
+        </SidePreview>
+      ),
     },
     {
       name: "backText",
       title: t("cardForm.backSide.title"),
       label: t("cardForm.backSide.label"),
       field: backField,
+      preview: <SidePreview side="backText">{preview}</SidePreview>,
     },
   ] as const;
   const active = activeSide === "frontText" ? sides[0] : sides[1];
@@ -208,12 +223,12 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
               aria-describedby={activeError ? expandedErrorId : undefined}
               className="min-h-48 flex-1 resize-none text-xl leading-relaxed"
             />
-            {activeSide === "backText" && <BackPreview>{preview}</BackPreview>}
+            {active.preview}
             <CardSideError error={activeError} side={activeSide} id={expandedErrorId} />
           </div>
         </CardFieldsDialog>
       ) : null}
-      <section className="min-w-0 space-y-3" aria-label={t("cardForm.content")}>
+      <section className="flex min-w-0 flex-col gap-3" aria-label={t("cardForm.content")}>
         <div
           role="tablist"
           aria-label={t("cardForm.content")}
@@ -289,7 +304,7 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
                 aria-invalid={error != null || undefined}
                 aria-describedby={error ? errorId : undefined}
               />
-              {side.name === "backText" && <BackPreview>{preview}</BackPreview>}
+              {side.preview}
               <CardSideError error={error} side={side.name} id={errorId} />
             </div>
           );
@@ -299,7 +314,7 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
   );
 };
 
-type CardTagFieldsProps = Omit<CardFieldsProps, "preview" | "initialSide">;
+type CardTagFieldsProps = Omit<CardFieldsProps, "preview" | "mathFront" | "initialSide">;
 
 const CardTagFields = ({
   availableTags,
@@ -525,9 +540,14 @@ const CardTagFields = ({
   );
 };
 
-export const CardFields = ({ preview, initialSide = "frontText", ...tagFieldProps }: CardFieldsProps) => (
+export const CardFields = ({
+  preview,
+  mathFront = false,
+  initialSide = "frontText",
+  ...tagFieldProps
+}: CardFieldsProps) => (
   <>
-    <CardSideFields preview={preview} initialSide={initialSide} form={tagFieldProps.form} />
+    <CardSideFields preview={preview} mathFront={mathFront} initialSide={initialSide} form={tagFieldProps.form} />
     <CardTagFields {...tagFieldProps} />
   </>
 );

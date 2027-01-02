@@ -25,6 +25,7 @@ const CardCreateContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
         onRemoveTag={model.onRemoveTag}
         onSelectTag={model.onSelectTag}
         preview={<BackText {...model.preview} />}
+        mathFront={model.preview.category === "math"}
         availableTags={model.availableTags}
         deckName={deck.name}
         form={model.form}

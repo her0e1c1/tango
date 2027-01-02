@@ -58,6 +58,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-81 | interaction | 正常系 | [Reaches and scrolls a wide table and wide code with the keyboard in the expanded preview](#playwright-card-edit-81) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
 | PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
+| PLAYWRIGHT-CARD-FORM-26 | interaction | 正常系 | [Previews the front in both editors while the card is shown as math](#playwright-card-form-26) |
 | PLAYWRIGHT-CARD-EDIT-85 | interaction | 正常系 | [Edit the end of a long answer and save it on a small screen](#playwright-card-edit-85) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 | PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
@@ -1919,6 +1920,42 @@ When:
 Then:
 
 - close the tag editor and focus Edit tags
+
+<a id="playwright-card-form-26"></a>
+
+### PLAYWRIGHT-CARD-FORM-26 Previews the front in both editors while the card is shown as math
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a card of a math deck open for editing
+
+When:
+
+- enter Markdown and math and preview Front
+
+Then:
+
+- render bold and math without changing the input
+
+When:
+
+- expand Front, change it, and preview it there
+
+Then:
+
+- render the changed front
+
+When:
+
+- close the expanded editor and select the raw tag
+
+Then:
+
+- the front preview and its button are gone and the draft stays
 
 <a id="playwright-card-edit-85"></a>
 

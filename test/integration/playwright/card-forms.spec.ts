@@ -754,6 +754,44 @@ test("PLAYWRIGHT-CARD-FORM-15 updates open preview after format tag changes", as
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-26 card-edit 80 interaction normal
+test("PLAYWRIGHT-CARD-FORM-26 previews the front in both editors while the card is shown as math", async ({ page }) => {
+  const text = "See **this** $x^2$";
+  const input = page.getByRole("textbox", { name: "Front text", exact: true });
+  const preview = page.getByRole("region", { name: "Front preview", exact: true });
+  const editor = page.getByRole("dialog", { name: "Front text", exact: true });
+  const toggle = page.getByRole("button", { name: /^(Preview front|Hide preview)$/ });
+  await test.step("Given: a card of a math deck open for editing", () => open(page, domain, "edit"));
+  await test.step("When: enter Markdown and math and preview Front", async () => {
+    await input.fill(text);
+    await page.getByRole("button", { name: "Preview front", exact: true }).click();
+  });
+  await test.step("Then: render bold and math without changing the input", async () => {
+    await expect(preview.locator("strong")).toHaveText("this");
+    await expect(preview.locator(".katex")).toBeVisible();
+    await expect(input).toHaveValue(text);
+  });
+  await test.step("When: expand Front, change it, and preview it there", async () => {
+    await page.getByRole("button", { name: "Expand Front", exact: true }).click();
+    await editor.getByRole("textbox").fill("See **that**");
+    await editor.getByRole("button", { name: "Preview front", exact: true }).click();
+  });
+  await test.step("Then: render the changed front", () =>
+    expect(editor.getByRole("region", { name: "Front preview", exact: true }).locator("strong")).toHaveText("that"));
+  await test.step("When: close the expanded editor and select the raw tag", async () => {
+    await editor.getByRole("button", { name: "Done", exact: true }).click();
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await page.getByRole("checkbox", { name: "raw", exact: true }).locator("xpath=parent::label").click();
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+  });
+  await test.step("Then: the front preview and its button are gone and the draft stays", async () => {
+    await expect(preview).toHaveCount(0);
+    await expect(toggle).toHaveCount(0);
+    await expect(input).toHaveValue("See **that**");
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
 for (const width of [1280, 375]) {
   // @case PLAYWRIGHT-CARD-FORM-16 card-edit 15 interaction normal
   // @title Preserve preview when the language changes
@@ -1645,6 +1683,45 @@ test("PLAYWRIGHT-CARD-CREATE-05 previews an incomplete mobile draft without savi
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(page).toHaveURL(url!);
     expect(await command(page, "readData")).toEqual(before);
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-CREATE-41 card-create 30 interaction normal
+test("PLAYWRIGHT-CARD-CREATE-41 previews an unsaved front after adding the math tag and preserves native undo", async ({
+  page,
+}) => {
+  const input = page.getByRole("textbox", { name: "Front text", exact: true });
+  const preview = page.getByRole("region", { name: "Front preview", exact: true });
+  const trigger = page.getByRole("button", { name: "Preview front", exact: true });
+  await test.step("Given: a new card in a raw deck, which offers no front preview", async () => {
+    await open(page, domain, "create-preview");
+    await expect(input).toBeVisible();
+    await expect(trigger).toHaveCount(0);
+  });
+  await test.step("When: add the math tag", async () => {
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await page.getByRole("button", { name: "Add tag", exact: true }).click();
+    await page.getByRole("textbox", { name: "Tag name 1", exact: true }).fill("math");
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+  });
+  await test.step("Then: offer the front preview", () => expect(trigger).toBeVisible());
+  await test.step("When: type, open and close the preview, and undo", async () => {
+    await input.press("x");
+    await trigger.click();
+    await expect(preview).toHaveText("x");
+    await page.getByRole("button", { name: "Hide preview", exact: true }).click();
+    await input.focus();
+    await input.press("ControlOrMeta+z");
+  });
+  await test.step("Then: native undo restores the empty input", () => expect(input).toHaveValue(""));
+  await test.step("When: enter a formula and preview it", async () => {
+    await input.fill("$x^2$");
+    await trigger.click();
+  });
+  await test.step("Then: show the formula without an error or a saved card", async () => {
+    await expect(preview.locator(".katex")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
     expect(await requests(page)).toEqual([]);
   });
 });

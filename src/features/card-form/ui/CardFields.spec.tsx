@@ -42,6 +42,7 @@ const FormHarness = ({
         {...useCardTagFields(form, [])}
         availableTags={["language", "math", "python", "typescript", "md", "raw"]}
         preview={<BackText {...preview} />}
+        mathFront={preview.category === "math"}
         form={form}
       />
       <button type="submit">Save</button>
@@ -131,6 +132,65 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
     expect(others).toHaveLength(1);
     expect(dialog).toContainElement(footnote!);
     expect(within(dialog).getByRole("link", { name: "1" })).toHaveAttribute("href", `#${footnote!.id}`);
+  });
+
+  it("PLAYWRIGHT-CARD-FORM-26 previews a math front without changing the draft", async () => {
+    // Given: A math front on the Front tab.
+    const user = userEvent.setup();
+    const frontText = "# Question\n\n$x^2$";
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, frontText }} />);
+
+    // When: The front preview is opened.
+    await user.click(screen.getByRole("button", { name: "Preview front" }));
+
+    // Then: The front is rendered, and the form has not changed.
+    const preview = screen.getByRole("region", { name: "Front preview" });
+    expect(within(preview).getByRole("heading", { name: "Question" })).toBeVisible();
+    expect(within(preview).getAllByRole("math")).toHaveLength(1);
+    expect(screen.getByRole("textbox", { name: "Front text" })).toHaveValue(frontText);
+    expect(screen.getByRole("status", { name: "Form status" })).toHaveTextContent('"dirty":false');
+  });
+
+  it("PLAYWRIGHT-CARD-FORM-26 offers the front preview only while a tag selects math", async () => {
+    // Given: A Card in a raw Deck.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    const math = () => screen.getByRole("checkbox", { name: "math" });
+    expect(screen.queryByRole("button", { name: "Preview front" })).not.toBeInTheDocument();
+
+    // When: The math tag is selected.
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(math());
+
+    // Then: The front preview is offered.
+    expect(screen.getByRole("button", { name: "Preview front" })).toBeInTheDocument();
+
+    // When: The math tag is deselected.
+    await user.click(math());
+
+    // Then: The front preview is gone.
+    expect(screen.queryByRole("button", { name: "Preview front" })).not.toBeInTheDocument();
+  });
+
+  it("PLAYWRIGHT-CARD-FORM-26 keeps the footnote links of the back working after the front was previewed", async () => {
+    // Given: Both sides have a footnote, and the front preview was left open.
+    const user = userEvent.setup();
+    const text = "Start[^1]\n\n[^1]: Note.";
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, frontText: text, backText: text }} />);
+    await user.click(screen.getByRole("button", { name: "Preview front" }));
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+
+    // When: The back is previewed.
+    await user.click(screen.getByRole("button", { name: "Preview answer" }));
+
+    // Then: The document has only the footnote of the back, so its links cannot lead to the hidden front.
+    expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(1);
+
+    // When: The Front tab is opened again.
+    await user.click(screen.getByRole("tab", { name: "Front" }));
+
+    // Then: Its preview is still open.
+    expect(screen.getByRole("region", { name: "Front preview" })).toHaveTextContent("Note.");
   });
 
   it("switches sides with arrow and endpoint keys while keeping tab focus", async () => {
