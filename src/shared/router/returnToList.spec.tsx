@@ -76,6 +76,19 @@ describe("useReturnToList [PLAYWRIGHT-CARD-LIST-120]", () => {
     expect(await screen.findByRole("heading", { name: "Before" })).toBeVisible();
   });
 
+  it("returns without a question to a list that was opened with a search in its address", async () => {
+    // Given: The list's address has a search that the form does not know.
+    router = await renderAt("/list?from=link");
+    // When: Its form is opened, changed and saved.
+    await userEvent.click(screen.getByRole("button", { name: "Open form" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    // Then: The same list shows again.
+    expect(await screen.findByRole("heading", { name: "List" })).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe("?from=link");
+  });
+
   it("asks about unsaved changes before a cancelled form steps back to its list", async () => {
     // Given: A form that the list opened has an unsaved change.
     router = await renderAt("/list");

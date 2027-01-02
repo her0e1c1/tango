@@ -28,7 +28,9 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
     const matchesIntent =
       pending != null &&
       historyActions[pending.historyAction] === historyAction &&
-      pending.to === `${nextLocation.pathname}${nextLocation.search}${nextLocation.hash}`;
+      // A step back has one possible target, and its address can carry a search or hash that `to` does not name.
+      (historyAction === NavigationType.Pop ||
+        pending.to === `${nextLocation.pathname}${nextLocation.search}${nextLocation.hash}`);
     if (matchesIntent) {
       allowedNavigation.current = null;
       return false;
