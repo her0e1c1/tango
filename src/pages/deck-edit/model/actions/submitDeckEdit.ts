@@ -1,9 +1,22 @@
-import { getAuthUid } from "@/entities/auth";
+import { authSessionStore, getAuthSession, getAuthUid } from "@/entities/auth";
 import { type Deck, editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
 import { showToast } from "@/shared/ui/toast";
 
 import { deckEditPageStore as store } from "../store";
+
+// Signing out hides the account while it checks for unsaved changes, and restores it when it is refused.
+async function isAccountKept(uid: string): Promise<boolean> {
+  if (getAuthSession().status === "initializing") {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const stop = authSessionStore.subscribe(() => {
+      if (getAuthSession().status !== "initializing") resolve();
+    });
+    await promise;
+    stop();
+  }
+  return getAuthUid() === uid;
+}
 
 export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Promise<boolean> {
   const { deletionTarget, deletionId, submission: pending } = store.getState();
@@ -30,14 +43,14 @@ export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Pro
     return changes.name ?? deck.name;
   };
   const submission = save()
-    .then((name) => {
-      if (getAuthUid() !== uid) return false;
+    .then(async (name) => {
+      if (!(await isAccountKept(uid))) return false;
       // Shared Toast lifetime covers persistence that finishes after the editor unmounts.
       showToast({ messageKey: "deckForm.toast.updated", messageParams: { name }, tone: "success" });
       return true;
     })
-    .catch(() => {
-      if (getAuthUid() === uid) showToast({ messageKey: "toast.saveFailure", tone: "error" });
+    .catch(async () => {
+      if (await isAccountKept(uid)) showToast({ messageKey: "toast.saveFailure", tone: "error" });
       return false;
     });
   store.setState({ submission });
