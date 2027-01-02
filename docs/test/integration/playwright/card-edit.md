@@ -63,6 +63,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 | PLAYWRIGHT-CARD-EDIT-80 | interaction | 正常系 | [Reaches and scrolls a wide formula with the keyboard in the expanded preview](#playwright-card-edit-80) |
+| PLAYWRIGHT-CARD-FORM-27 | interaction | 正常系 | [Tells which tag sets the display format of the card](#playwright-card-form-27) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -2100,3 +2101,47 @@ When:
 Then:
 
 - focus returns to the formula
+
+<a id="playwright-card-form-27"></a>
+
+### PLAYWRIGHT-CARD-FORM-27 Tells which tag sets the display format of the card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an existing card whose tags language and custom set no format
+
+When:
+
+- select math and then raw
+
+Then:
+
+- name math, the first tag that sets a format
+
+When:
+
+- deselect math
+
+Then:
+
+- name raw
+
+When:
+
+- change to Japanese
+
+Then:
+
+- translate the note
+
+When:
+
+- change to English and deselect raw
+
+Then:
+
+- show no note for the other tags

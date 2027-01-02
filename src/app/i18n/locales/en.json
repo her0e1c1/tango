@@ -359,6 +359,7 @@
       "close": "Close tag editor",
       "select": "Select tags",
       "empty": "No tags",
+      "format": "The tag “{{tag}}” sets this card's display format instead of the deck.",
       "name": "Tag name {{count}}",
       "remove": "Remove tag {{count}}",
       "removeAction": "Remove",

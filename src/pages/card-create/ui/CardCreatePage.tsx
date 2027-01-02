@@ -19,6 +19,7 @@ const CardCreateContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
       <CardCreator
         tagRowIds={model.tagRowIds}
         tagOptions={model.tagOptions}
+        formatTag={model.formatTag}
         onAddTag={model.onAddTag}
         onRenameTag={model.onRenameTag}
         onRemoveTag={model.onRemoveTag}
