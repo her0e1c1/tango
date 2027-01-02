@@ -32,6 +32,7 @@ import {
   subscribeStudySessions,
   touchStudySession,
 } from "@/entities/study-session";
+import { studySessionStore } from "@/entities/study-session/model/store";
 import { saveStudyOperation } from "@/pages/study-session/model/actions/saveStudyOperation";
 import type { StudySession } from "@/entities/study-session/model/types";
 import { startStudySession } from "@/pages/study-session-start/model/actions/startStudySession";
@@ -786,5 +787,45 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
       endReason: "completed",
       endedAt: Timestamp.fromMillis(2000),
     });
+  });
+
+  // @case FIRESTORE-STUDY-SESSION-19 study-session 19 batch normal
+  // @title Start a new run after a completed run created by a device whose clock was ahead
+  it("[FIRESTORE-STUDY-SESSION-19] starts a new run after a completed run created ahead of this device's clock", async () => {
+    // Given: Another device with a clock one day ahead saved a completed run of the Deck, and this device has received it.
+    stop = subscribeStudySessions("uid", vi.fn());
+    const aheadId = crypto.randomUUID();
+    const ahead = Timestamp.fromMillis(Date.now() + 86_400_000);
+    await setDoc(doc(adminDb, "studySession", aheadId), {
+      uid: "uid",
+      deckId,
+      cardOrderIds: cards.map(({ id }) => id),
+      currentIndex: 2,
+      startedAt: ahead,
+      lastStudiedAt: ahead.toMillis(),
+      endedAt: ahead,
+      endReason: "completed",
+      createdAt: ahead,
+      updatedAt: serverTimestamp(),
+    });
+    await waitForCloud(() =>
+      expect(studySessionStore.getState().history.map(({ session }) => session.sessionId)).toContain(aheadId)
+    );
+    expect(getStudySession(deckId)).toBeUndefined();
+    // When: Start the Deck on this device.
+    const started = await startRemote();
+    await waitForPendingWrites(testDb);
+    // Then: The new run is the active session at its first Card, and the completed run stays completed.
+    expect(started).toMatchObject({ deckId, currentIndex: 0 });
+    expect((await readSession(started.sessionId)).data()).toMatchObject({ endReason: null });
+    expect((await readSession(aheadId)).data()).toMatchObject({ endReason: "completed" });
+    // When: Clear local sessions and resubscribe to the saved runs.
+    stop();
+    clearStudySessions();
+    const onReady = vi.fn();
+    stop = subscribeStudySessions("uid", vi.fn(), onReady);
+    // Then: The new run is restored as the active session.
+    await waitForCloud(() => expect(onReady).toHaveBeenCalled());
+    expect(getStudySession(deckId)?.sessionId).toBe(started.sessionId);
   });
 });
