@@ -91,7 +91,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-39 | interaction | 正常系 | [Selecting answer text with the mouse keeps the same answer](#playwright-deck-view-39) |
 | PLAYWRIGHT-CARD-PLAYER-54 | interaction | 正常系 | [Follow a footnote on the front without revealing the answer](#playwright-card-player-54) |
 | PLAYWRIGHT-CARD-PLAYER-55 | interaction | 正常系 | [Keep the toolbar and bottom controls apart with large text](#playwright-card-player-55) |
-| PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
+| PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll focused wide code, formulas and tables instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -3149,7 +3149,7 @@ Then:
 
 <a id="playwright-deck-view-38"></a>
 
-### PLAYWRIGHT-DECK-VIEW-38 Arrow keys scroll a focused wide code block instead of changing the card
+### PLAYWRIGHT-DECK-VIEW-38 Arrow keys scroll focused wide code, formulas and tables instead of changing the card
 
 カテゴリ: `interaction`
 
@@ -3157,27 +3157,30 @@ Then:
 
 Given:
 
-- the first of two cards shows a code answer wider than a 390x844 screen
+- arrow keys scroll a focused wide code block instead of changing the card
+- arrow keys scroll a focused wide formula instead of changing the card
+- arrow keys scroll a focused wide table instead of changing the card
+- the first of two cards shows an answer wider than a 390x844 screen
 
 When:
 
-- the code block is focused and ArrowRight is pressed
+- the wide content is focused with Tab and ArrowRight is pressed
 
 Then:
 
-- the code scrolls right and keeps focus on the same answer
+- the content scrolls right and keeps focus on the same answer
 
 When:
 
-- ArrowLeft is pressed on the scrolled code block
+- ArrowLeft is pressed on the scrolled content
 
 Then:
 
-- the code scrolls back without leaving the answer
+- the content scrolls back without leaving the answer
 
 When:
 
-- the answer outside the code block receives ArrowRight
+- the answer outside the wide content receives ArrowRight
 
 Then:
 

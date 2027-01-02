@@ -5,10 +5,13 @@ const studyShortcutButtonTarget =
 const studyShortcutSliderTarget = "input[type='range'], [role='slider']";
 const studyShortcutAnswerScrollTarget = "[data-study-answer-scroll], [data-study-front-scroll]";
 
+// The content that scrolls sideways in a box of its own: code, a table, a formula, or a text around a wide inline one.
+const studyShortcutWideContentTarget = "pre, table, .katex-display, .markdown-body";
+
 const usesArrowKeys = (target: Element): boolean =>
   target.closest(studyShortcutSliderTarget) !== null ||
-  // The same keys scroll a focused code block whose lines are wider than its box.
-  (target instanceof HTMLPreElement && target.scrollWidth > target.clientWidth);
+  // The same keys scroll focused content that is wider than its box.
+  (target.matches(studyShortcutWideContentTarget) && target.scrollWidth > target.clientWidth);
 
 // Held keys, browser shortcuts and an open Help stay with their own targets; reading mode keeps move keys inert.
 export const shouldIgnoreCardShortcut = (
