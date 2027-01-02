@@ -54,6 +54,7 @@ const CardFieldsStory = ({
         {...useCardTagFields(form, [])}
         availableTags={CATEGORY}
         preview={<BackText {...preview} />}
+        mathFront={preview.category === "math"}
         form={form}
       />
       <button type="submit">Save</button>
@@ -131,6 +132,16 @@ export const Preview: Story = {
     flushSync(() => {
       Array.from((canvasElement.querySelector("dialog") ?? canvasElement).querySelectorAll<HTMLButtonElement>("button"))
         .find((button) => button.textContent === "Preview answer")
+        ?.click();
+    });
+  },
+};
+export const FrontPreview: Story = {
+  args: { card: { ...fixture.card.default, frontText: "**Draft question**\n\n$x^2$", tags: ["math"] } },
+  play: ({ canvasElement }) => {
+    flushSync(() => {
+      Array.from(canvasElement.querySelectorAll<HTMLButtonElement>("button"))
+        .find((button) => button.textContent === "Preview front")
         ?.click();
     });
   },

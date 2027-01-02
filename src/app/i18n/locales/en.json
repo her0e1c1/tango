@@ -324,9 +324,15 @@
     "expandSide": "Expand {{side}}",
     "done": "Done",
     "preview": {
-      "show": "Preview answer",
+      "show": {
+        "frontText": "Preview front",
+        "backText": "Preview answer"
+      },
       "hide": "Hide preview",
-      "title": "Answer preview"
+      "title": {
+        "frontText": "Front preview",
+        "backText": "Answer preview"
+      }
     },
     "create": {
       "eyebrow": "Card creator",

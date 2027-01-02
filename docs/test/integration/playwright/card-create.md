@@ -30,6 +30,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-16 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-create-16) |
 | PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Locks the Card inputs while saving and unlocks them after a failure](#playwright-card-create-17) |
 | PLAYWRIGHT-CARD-CREATE-40 | interaction | 正常系 | [Enter on a tag candidate neither validates nor creates the card](#playwright-card-create-40) |
+| PLAYWRIGHT-CARD-CREATE-41 | interaction | 正常系 | [Previews an unsaved front after adding the math tag and preserves native undo](#playwright-card-create-41) |
 | PLAYWRIGHT-CARD-CREATE-38 | interaction | 正常系 | [Tell that both sides are required before saving](#playwright-card-create-38) |
 | PLAYWRIGHT-CARD-CREATE-39 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-create-39) |
 
@@ -787,6 +788,42 @@ When:
 Then:
 
 - create it once with the selected tag
+
+<a id="playwright-card-create-41"></a>
+
+### PLAYWRIGHT-CARD-CREATE-41 Previews an unsaved front after adding the math tag and preserves native undo
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a new card in a raw deck, which offers no front preview
+
+When:
+
+- add the math tag
+
+Then:
+
+- offer the front preview
+
+When:
+
+- type, open and close the preview, and undo
+
+Then:
+
+- native undo restores the empty input
+
+When:
+
+- enter a formula and preview it
+
+Then:
+
+- show the formula without an error or a saved card
 
 <a id="playwright-card-create-38"></a>
 
