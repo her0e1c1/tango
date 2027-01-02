@@ -134,7 +134,7 @@ test.describe("on a touch phone", () => {
     page,
   }) => {
     const slider = page.getByRole("slider", { name: "Maximum cards" });
-    const shell = page.getByRole("region", { name: "Application shell" });
+    const shell = page.getByLabel("Application shell", { exact: true });
     const scrollTop = () => shell.evaluate((element) => element.scrollTop);
     // Drags one finger in small steps from a point at the given share of the slider's width.
     const drag = async (share: number, distance: { x: number; y: number }) => {
