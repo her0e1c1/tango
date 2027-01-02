@@ -13,6 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const ShowAnswer: Story = { args: { onShowAnswer: fn() } };
+export const AnswerShown: Story = { args: { answerShown: true, onShowAnswer: fn() } };
 export const Saving: Story = { args: { pending: true } };
 
 export const Mobile: Story = {
