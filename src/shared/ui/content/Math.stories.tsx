@@ -4,6 +4,10 @@ import * as fixture from "@/storybook/fixture";
 
 import { MathContent } from "./Math";
 
+// remark-math keeps $$x$$ on one line inline; only $$ marks on lines of their own make a display formula.
+const inline = `Einstein's ${fixture.math.inline} fits in a sentence.`;
+const display = "The formula stands on its own line.\n\n$$\nE = mc^2\n$$\n\nThe text continues below it.";
+
 // Given: Story args and parameters define the render scenarios below.
 // When: Storybook renders each exported variant and runs its play when present.
 // Then: Assertions are in the relevant plays; rendering alone adds no behavioral checks.
@@ -19,13 +23,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Inline: Story = {
   args: {
-    text: fixture.math.inline,
+    text: inline,
   },
 };
 
 export const Block: Story = {
   args: {
-    text: fixture.math.block,
+    text: display,
   },
 };
 
@@ -36,8 +40,16 @@ export const Markdown: Story = {
 };
 
 export const WideMobile: Story = {
-  args: { text: "$$\\sum_{i=1}^{n} \\frac{x_i^2 + y_i^2}{\\sqrt{a_i^2 + b_i^2}} = \\prod_{j=1}^{m}(1 + z_j)$$" },
+  args: {
+    text: "$$\n\\sum_{i=1}^{n} \\frac{x_i^2 + y_i^2}{\\sqrt{a_i^2 + b_i^2}} = \\prod_{j=1}^{m}(1 + z_j)\n$$",
+  },
   globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+
+export const Mistyped: Story = {
+  args: {
+    text: "The unfinished $\\frac{1}{$ keeps its source and the sentence around it.\n\n$$\n\\sqrt{2\n$$\n\nThe text after it stays readable.",
+  },
 };
 
 export const Dark: Story = {
@@ -53,7 +65,7 @@ export const Tablet: Story = {
 };
 
 export const Desktop: Story = {
-  args: { text: `${fixture.math.inline}\n${fixture.math.markdown}\n${fixture.math.block}\n${fixture.math.block}` },
+  args: { text: `${inline}\n${fixture.math.markdown}\n${display}\n\n${display}` },
   decorators: [
     (StoryComponent) => (
       <div className="max-w-2xl min-w-0">

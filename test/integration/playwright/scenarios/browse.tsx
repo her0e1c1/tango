@@ -61,6 +61,9 @@ const longAnswer = Array.from(
 ).join("\n\n");
 const previewAnswer = `Selectable answer text.\n\n[Reference](#user-content-fn-1) and a note[^1].\n\n\`\`\`text\n${"wide-code-".repeat(100)}\n\`\`\`\n\n$$\n\\underbrace{${"x+".repeat(95)}x}_{wide}\n$$\n\n${Array.from({ length: 30 }, (_, i) => `Reading paragraph ${i + 1}.`).join("\n\n")}\n\n[^1]: Footnote answer.`;
 const wideMathAnswer = `Inline $\\underbrace{${"y+".repeat(40)}y}_{inline}$ ends here.\n\n${Array.from({ length: 40 }, (_, i) => `Reading paragraph ${i + 1}.`).join("\n\n")}\n\nLast line with $\\frac{a}{b}$ inline.`;
+const displayMathAnswer = `Before the formula.\n\n$$\n${Array.from({ length: 30 }, (_, i) => `x_{${i + 1}}`).join(" + ")} = \\text{total}\n$$\n\nAfter the formula.`;
+const mistypedMathAnswer =
+  "The area $\\frac{1}{$ stays readable.\n\nA correct $x^2$ follows.\n\n$$\n\\sqrt{2\n$$\n\nLast line.";
 const observations: { name: string; value?: unknown }[] = [];
 const record = (name: string, value?: unknown) => observations.push({ name, value });
 let deletion = Promise.withResolvers<void>();
@@ -345,6 +348,8 @@ function specialCards(variant: string) {
   if (variant === "exclusive") return cards.slice(0, 2);
   if (variant === "math-front")
     return [{ ...cards[0]!, frontText: `Simplify $x^2 + x^2$\n\n$$\n\\underbrace{${"x+".repeat(95)}x}_{wide}\n$$` }];
+  if (variant === "display-math") return [{ ...cards[0]!, backText: displayMathAnswer }];
+  if (variant === "mistyped-math") return [{ ...cards[0]!, backText: mistypedMathAnswer }];
   if (variant === "memory-short" || variant === "memory-long")
     return cards.slice(0, 2).map((card, index) => ({
       ...card,

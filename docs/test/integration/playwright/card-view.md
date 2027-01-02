@@ -28,6 +28,8 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-47 | render | 正常系 | [Enlarges every part of a math answer with the text size](#playwright-card-view-47) |
 | PLAYWRIGHT-CARD-VIEW-48 | interaction | 正常系 | [Follows a footnote and its backlink to text below the fixed header](#playwright-card-view-48) |
 | PLAYWRIGHT-CARD-VIEW-49 | interaction | 正常系 | [Select answer text by dragging without flipping the card](#playwright-card-view-49) |
+| PLAYWRIGHT-CARD-VIEW-50 | interaction | 正常系 | [Reach the right end of a long formula on its own line at 320px](#playwright-card-view-50) |
+| PLAYWRIGHT-CARD-VIEW-51 | render | 異常系 | [Keep the text around mistyped formulas](#playwright-card-view-51) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -594,3 +596,56 @@ When:
 Then:
 
 - the card flips to its front
+
+<a id="playwright-card-view-50"></a>
+
+### PLAYWRIGHT-CARD-VIEW-50 Reach the right end of a long formula on its own line at 320px
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- reaches the right end of a long light formula on its own line at 320px
+- reaches the right end of a long dark formula on its own line at 320px
+- a 320x568 screen
+
+When:
+
+- the card view shows an answer with a long formula on its own line in the light or dark theme
+
+Then:
+
+- the formula starts below the text, its right end is out of sight and the page is not wider
+
+When:
+
+- the pointer wheels sideways over the formula
+
+Then:
+
+- its right end is readable, and neither the text above nor the page has moved sideways
+
+<a id="playwright-card-view-51"></a>
+
+### PLAYWRIGHT-CARD-VIEW-51 Keep the text around mistyped formulas
+
+カテゴリ: `render`
+
+区分: 異常系
+
+Given:
+
+- keeps the text around mistyped formulas in the light theme
+- keeps the text around mistyped formulas in the dark theme
+- a card whose answer has an unfinished formula in a sentence, a correct one in the next sentence and an unfinished one on its own line
+
+When:
+
+- the card view shows the answer in the light or dark theme
+
+Then:
+
+- each unfinished formula shows as it was typed, and the correct one is drawn
+- every sentence around them is complete and stands out from the background
