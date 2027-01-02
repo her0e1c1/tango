@@ -867,11 +867,11 @@ Then:
 
 When:
 
-- the operation fails and restores controls
+- the session ends on another device before the operation settles
 
 Then:
 
-- enabling the trigger does not reopen its old menu
+- the list stays and enabling the trigger does not reopen its old menu
 
 <a id="playwright-app-layout-01"></a>
 

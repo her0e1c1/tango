@@ -2732,11 +2732,13 @@ test("PLAYWRIGHT-DECK-LIST-26 A menu closes when its deck becomes pending and re
     await expect(trigger).toBeDisabled();
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
-  await test.step("When: the operation fails and restores controls", async () => {
+  await test.step("When: the session ends on another device before the operation settles", async () => {
+    await callScenario(page, "decks", "endSessionElsewhere");
     await callScenario(page, "decks", "finish");
   });
-  await test.step("Then: enabling the trigger does not reopen its old menu", async () => {
+  await test.step("Then: the list stays and enabling the trigger does not reopen its old menu", async () => {
     await expect(trigger).toBeEnabled();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 });
