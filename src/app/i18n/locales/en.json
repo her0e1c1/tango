@@ -471,6 +471,8 @@
     "sessionCardCount_other": "{{count}} cards in this session",
     "matchingCards_one": "{{count}} card matches your filters.",
     "matchingCards_other": "{{count}} cards match your filters.",
+    "waitingCards_one": "{{count}} card is not due yet. Next review: {{date}}.",
+    "waitingCards_other": "{{count}} cards are not due yet. Next review: {{date}}.",
     "noMatchingCards": "No cards match your filters.",
     "noCards": "No cards held on this device.",
     "nextReview": "Next review: {{date}}.",

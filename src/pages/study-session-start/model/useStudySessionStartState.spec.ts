@@ -78,6 +78,8 @@ describe("useStudySessionStartState [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRI
       maxNumberOfCardsToLearn: 12,
       cardsLength: 1,
       hasHeldCards: true,
+      waitingCardCount: 1,
+      nextDueAt: 253_402_300_799_999,
       tags: ["eligible", "later"],
     });
   });
