@@ -64,6 +64,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 | PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
+| PLAYWRIGHT-DECK-LIST-97 | interaction | 異常系 | [Ask for free storage space when a save fails because the browser storage is full](#playwright-deck-list-97) |
 | PLAYWRIGHT-DECK-LIST-75 | render | 正常系 | [Primary actions keep an outline in forced colors](#playwright-deck-list-75) |
 | PLAYWRIGHT-DECK-LIST-105 | interaction | 正常系 | [Edit a deck near the end of a long list on a short screen](#playwright-deck-list-105) |
 | PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
@@ -866,11 +867,11 @@ Then:
 
 When:
 
-- the operation fails and restores controls
+- the session ends on another device before the operation settles
 
 Then:
 
-- enabling the trigger does not reopen its old menu
+- the list stays and enabling the trigger does not reopen its old menu
 
 <a id="playwright-app-layout-01"></a>
 
@@ -1659,6 +1660,37 @@ When:
 Then:
 
 - a notification gives the reason and no file or data is written
+
+<a id="playwright-deck-list-97"></a>
+
+### PLAYWRIGHT-DECK-LIST-97 Ask for free storage space when a save fails because the browser storage is full
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- asks for free storage space when deleting a deck fails
+- asks for free storage space when continuing a study session fails
+- asks for free storage space when creating a deck in Japanese fails
+- asks for free storage space when editing a deck fails
+- asks for free storage space when changing the tag filter fails
+- asks for free storage space when deleting a card fails
+- asks for free storage space when creating a card fails
+- asks for free storage space when editing a card fails
+- asks for free storage space when starting a study session fails
+- asks for free storage space when rating a card fails
+- asks for free storage space when skipping a card fails
+- the screen of the operation is open and the browser storage has no room for a write
+
+When:
+
+- the operation is saved
+
+Then:
+
+- the message asks for free storage space instead of a connection check
 
 <a id="playwright-deck-list-75"></a>
 

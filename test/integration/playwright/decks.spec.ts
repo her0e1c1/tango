@@ -2097,6 +2097,141 @@ test("PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains
   });
 });
 
+const fullStorageSaves: {
+  operation: string;
+  screen: [domain: string, variant: string, params?: Record<string, string>];
+  save: (page: Page) => Promise<void>;
+  message?: string;
+}[] = [
+  {
+    operation: "deleting a deck",
+    screen: ["decks", "list"],
+    save: async (page) => {
+      await page.getByRole("button", { name: `Open actions for ${deckName}`, exact: true }).click();
+      await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
+    },
+  },
+  {
+    operation: "continuing a study session",
+    screen: ["decks", "continue-success"],
+    save: (page) => page.getByRole("button", { name: `Continue ${deckName}`, exact: true }).click(),
+  },
+  {
+    operation: "creating a deck in Japanese",
+    screen: ["decks", "create", { language: "ja" }],
+    save: async (page) => {
+      await page.getByRole("textbox", { name: "デッキ名", exact: true }).fill("新しいデッキ");
+      await page.getByRole("button", { name: "デッキを作成", exact: true }).click();
+    },
+    message: "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。",
+  },
+  {
+    operation: "editing a deck",
+    screen: ["decks", "edit"],
+    save: async (page) => {
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed deck");
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    },
+  },
+  {
+    operation: "changing the tag filter",
+    screen: ["browse", "list"],
+    save: async (page) => {
+      await page.getByRole("button", { name: /Filters/ }).click();
+      await page.getByRole("checkbox", { name: "A", exact: true }).locator("..").click();
+    },
+  },
+  {
+    operation: "deleting a card",
+    screen: ["browse", "list"],
+    save: async (page) => {
+      await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true }).click();
+    },
+  },
+  {
+    operation: "creating a card",
+    screen: ["card-forms", "create"],
+    save: async (page) => {
+      await page.getByRole("textbox", { name: "Front text", exact: true }).fill("Question");
+      await page.getByRole("tab", { name: "Back", exact: true }).click();
+      await page.getByRole("textbox", { name: "Back text", exact: true }).fill("Answer");
+      await page.getByRole("button", { name: "Create card", exact: true }).click();
+    },
+  },
+  {
+    operation: "editing a card",
+    screen: ["card-forms", "edit"],
+    save: async (page) => {
+      await page.getByRole("textbox", { name: "Front text", exact: true }).fill("Changed question");
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    },
+  },
+  {
+    operation: "starting a study session",
+    screen: ["study-contracts", "start"],
+    save: (page) => page.getByRole("button", { name: /^Start \d+ cards?$/ }).click(),
+  },
+  {
+    operation: "rating a card",
+    screen: ["study-contracts", "session"],
+    save: (page) => page.getByRole("button", { name: /^Swipe right:/ }).click(),
+  },
+  {
+    operation: "skipping a card",
+    screen: ["study-contracts", "session"],
+    save: (page) => page.getByRole("button", { name: "Skip", exact: true }).click(),
+  },
+];
+
+async function fillBrowserStorage(page: Page) {
+  await page.evaluate(async () => {
+    const path = "/io.ts";
+    const { io } = await import(path);
+    // The error Firestore gives the caller when IndexedDB has no room for a write.
+    const reject = () =>
+      Promise.reject(
+        Object.assign(new Error("IndexedDB transaction 'Locally write mutations' failed: QuotaExceededError"), {
+          code: "unavailable",
+        })
+      );
+    Object.assign(io, {
+      createCard: reject,
+      editCard: reject,
+      deleteCard: reject,
+      createDeck: reject,
+      editDeck: reject,
+      deleteDeck: reject,
+      startStudy: reject,
+      touchStudySession: reject,
+      writeStudyAnswer: reject,
+      writeStudySessionPosition: reject,
+    });
+  });
+}
+
+for (const {
+  operation,
+  screen,
+  save,
+  message = "The data could not be saved. Free some storage space and try again.",
+} of fullStorageSaves) {
+  // @case PLAYWRIGHT-DECK-LIST-97 deck-list 57 interaction error
+  // @title Ask for free storage space when a save fails because the browser storage is full
+  test(`PLAYWRIGHT-DECK-LIST-97 asks for free storage space when ${operation} fails`, async ({ page }) => {
+    await test.step("Given: the screen of the operation is open and the browser storage has no room for a write", async () => {
+      await open(page, ...screen);
+      await fillBrowserStorage(page);
+    });
+    await test.step("When: the operation is saved", () => save(page));
+    await test.step("Then: the message asks for free storage space instead of a connection check", async () => {
+      await expect(page.getByRole("alert")).toContainText(message);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-DECK-LIST-44 deck-list 46 interaction normal
 test("PLAYWRIGHT-DECK-LIST-44 Export preserves every selected card field in one CSV record", async ({ page }) => {
   await test.step("Given: cards with commas, quotes, newlines, tags and Japanese text", async () => {
@@ -2599,11 +2734,13 @@ test("PLAYWRIGHT-DECK-LIST-26 A menu closes when its deck becomes pending and re
     await expect(trigger).toBeDisabled();
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
-  await test.step("When: the operation fails and restores controls", async () => {
+  await test.step("When: the session ends on another device before the operation settles", async () => {
+    await callScenario(page, "decks", "endSessionElsewhere");
     await callScenario(page, "decks", "finish");
   });
-  await test.step("Then: enabling the trigger does not reopen its old menu", async () => {
+  await test.step("Then: the list stays and enabling the trigger does not reopen its old menu", async () => {
     await expect(trigger).toBeEnabled();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 });

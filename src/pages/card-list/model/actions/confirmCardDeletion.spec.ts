@@ -8,6 +8,7 @@ const auth = vi.hoisted(() => ({ uid: "owner" }));
 vi.mock("@/entities/auth", () => ({ getAuthUid: () => auth.uid }));
 vi.mock("@/entities/card", () => ({ deleteCard: vi.fn() }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 describe("Card deletion account guards [CARD-MANAGEMENT-02 CARD-MANAGEMENT-08]", () => {
   beforeEach(() => {

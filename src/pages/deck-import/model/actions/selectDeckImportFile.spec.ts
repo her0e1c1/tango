@@ -16,6 +16,7 @@ vi.mock("@/entities/auth", () => ({
 }));
 vi.mock("../../lib/cardCsv", () => ({ parseCsv: vi.fn() }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 vi.mock("@/entities/card", () => ({ createCard: vi.fn() }));
 vi.mock("@/entities/deck", () => ({ createDeck: vi.fn() }));
 

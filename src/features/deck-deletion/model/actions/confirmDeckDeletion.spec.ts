@@ -10,6 +10,7 @@ vi.mock("@/entities/auth", () => ({ getAuthUid: () => auth.uid }));
 vi.mock("@/entities/deck", () => ({ deleteDeck: vi.fn(), getDecks: vi.fn(), mustFindDeckById: vi.fn() }));
 vi.mock("@/entities/study-session", () => ({ abandonStudySession: vi.fn() }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 describe("Deck deletion account guards [DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LIST-43 DECK-MANAGEMENT-04]", () => {
   beforeEach(() => {

@@ -1,5 +1,6 @@
 import { getAuthUid } from "@/entities/auth";
 import { editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import { areFiltersEqual, getDeckFilterKey } from "../rules";
 import { deckFilterStore } from "../store";
@@ -27,9 +28,10 @@ export function updateDeckFilterDraft(
         uid,
         scope === "card" ? { id: deckId, cardFilter: submitted } : { id: deckId, studyFilter: submitted }
       );
-    } catch {
+    } catch (error) {
       failed = true;
-      if (getAuthUid() === uid) showToast({ messageKey: "deckFilter.saveError", tone: "error" });
+      if (getAuthUid() === uid)
+        showToast({ messageKey: getSaveFailureKey(error, "deckFilter.saveError"), tone: "error" });
     }
     // Only the latest write settles the edit; a newer one still owns it.
     if (deckFilterStore.getState()[key]?.saving === saving) {

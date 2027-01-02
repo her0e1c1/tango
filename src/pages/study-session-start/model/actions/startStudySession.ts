@@ -1,5 +1,6 @@
 import { getCardsByDeckId } from "@/entities/card";
 import { buildStudyCardOrder } from "../queries/buildStudyCardOrder";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import { getAuthUid } from "@/entities/auth";
 import { type DeckId, getDecks } from "@/entities/deck";
@@ -26,8 +27,8 @@ export async function startStudySession(deckId: DeckId, filter: DeckFilterValues
   try {
     const sessionId = await startStudy({ deckId, cardOrderIds, uid, now });
     return getAuthUid() === uid ? sessionId : undefined;
-  } catch {
-    if (getAuthUid() === uid) showToast({ messageKey: "toast.saveFailure", tone: "error" });
+  } catch (error) {
+    if (getAuthUid() === uid) showToast({ messageKey: getSaveFailureKey(error, "toast.saveFailure"), tone: "error" });
     return;
   } finally {
     // An earlier account's result must not release a newer account's pending start.

@@ -1,6 +1,7 @@
 import { getAuthUid } from "@/entities/auth";
 import { deleteDeck, getDecks, mustFindDeckById } from "@/entities/deck";
 import { abandonStudySession } from "@/entities/study-session";
+import { getSaveFailureKey } from "@/shared/api";
 import { showToast } from "@/shared/ui/toast";
 import type { DeckDeletionTarget } from "../types";
 
@@ -39,12 +40,12 @@ export async function confirmDeckDeletion({
     setTarget(undefined);
     showToast({ messageKey: "deckDeletion.toast.deleted", messageParams: { name: deck.name }, tone: "success" });
     onDeleted?.();
-  } catch {
+  } catch (error) {
     if (isMounted() && getAuthUid() === uid) {
       // A failed attempt ends with the dialog closed; retry starts from a newly selected Deck.
       setTarget(undefined);
       showToast({
-        messageKey: "deckDeletion.toast.failure",
+        messageKey: getSaveFailureKey(error, "deckDeletion.toast.failure"),
         tone: "error",
       });
     }

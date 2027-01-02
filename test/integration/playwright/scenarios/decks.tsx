@@ -93,6 +93,15 @@ export function receivePreviousSession(unreadable: boolean) {
     ],
   });
 }
+/** Ends the Deck's session as another device does, so that Continue has nothing to open. */
+export function endSessionElsewhere() {
+  const session = getStudySession(deck.id);
+  if (!session) throw new Error("Current session missing");
+  applyStudySessionSnapshot(uid, {
+    fromCache: true,
+    values: [{ session, endedAt: now, endReason: "completed" }],
+  });
+}
 export function prepareDelayedCreate() {
   pending = Promise.withResolvers<void>();
   const wait = pending.promise;
