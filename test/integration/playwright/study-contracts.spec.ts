@@ -646,8 +646,8 @@ test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in saving until 
   });
 });
 
-// @case PLAYWRIGHT-STUDY-SESSION-74 study-session 90 interaction normal
-test("PLAYWRIGHT-STUDY-SESSION-74 returns to the deck list while the last answer is pending", async ({ page }) => {
+// @case PLAYWRIGHT-STUDY-SESSION-71 study-session 87 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-71 returns to the deck list while the last answer is pending", async ({ page }) => {
   await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
     await open(page, domain, "pending-answer", { count: "1" });
   });
