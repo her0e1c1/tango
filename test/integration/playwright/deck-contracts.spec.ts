@@ -751,6 +751,38 @@ test("PLAYWRIGHT-DECK-IMPORT-30 The browser confirms closing the tab until a pen
   });
 });
 
+// @case PLAYWRIGHT-DECK-IMPORT-32 deck-import 44 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-32 An import that finishes after leaving is announced there and not again later", async ({
+  page,
+}) => {
+  const notifications = page.getByRole("status", { name: "Toast notifications" });
+  await test.step("Given: the import screen was left while an accepted CSV import was being saved", async () => {
+    await launch(page, "import-pending-confirmation");
+    await page.getByLabel("Upload a csv file").setInputFiles(csv());
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await expect(notifications).toBeEmpty();
+  });
+  await test.step("When: the save succeeds", async () => {
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: the deck list stays open and announces the imported card", async () => {
+    await expect(notifications).toContainText("Imported 1 card.");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("article", { name: "contract", exact: true })).toContainText("1 card");
+  });
+  await test.step("When: the notification is dismissed and import is opened again", async () => {
+    await page.getByRole("button", { name: "Dismiss notification", exact: true }).click();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Import decks", exact: true }).click();
+  });
+  await test.step("Then: a new file can be selected and the earlier success is not announced again", async () => {
+    await expect(page.getByLabel("Upload a csv file")).toBeEnabled();
+    await expect(notifications).toBeEmpty();
+  });
+});
+
 for (const source of ["CSV", "Basic"]) {
   // @case PLAYWRIGHT-DECK-IMPORT-17 deck-import 29 interaction normal
   test(`PLAYWRIGHT-DECK-IMPORT-17 a pending ${source} import stays locked across departure and reentry without stale navigation`, async ({

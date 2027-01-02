@@ -16,13 +16,12 @@ export async function importDeckPreview(settings: DeckFormFields): Promise<boole
   const { uid, destination } = selection.preparedImport;
   const preparedImport = { ...selection.preparedImport, destination: { ...destination, ...settings } };
   const source = { ...selection, preparedImport };
-  deckImportStore.setState({ status: "importing", source, persistenceConfirmed: false });
+  deckImportStore.setState({ status: "importing", source });
   // Reloading or closing the tab now would leave a Deck with only some of its Cards.
   window.addEventListener("beforeunload", confirmUnload);
   try {
     await executePreparedDeckImport(preparedImport);
     if (getAuthUid() !== uid || deckImportStore.getState().source !== source) return false;
-    deckImportStore.setState({ persistenceConfirmed: true });
     return true;
   } catch (error: unknown) {
     if (getAuthUid() === uid && deckImportStore.getState().source === source) {
