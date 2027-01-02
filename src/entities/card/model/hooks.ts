@@ -7,7 +7,7 @@ import { useDeck, useDecks } from "@/entities/deck/@x/card";
 import { getNameCollator } from "@/shared/lib/intlFormat";
 import { getTimeToNextElapsedDay } from "./fsrs";
 import { listVisibleCards } from "./rules";
-import { cardStore } from "./store";
+import { cardStore, selectCardsByDeckId } from "./store";
 import type { Card, CardId, FsrsState } from "./types";
 
 export const useInvalidCardIds = (): readonly CardId[] =>
@@ -53,11 +53,7 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
   const uid = useDeck(deckId)?.uid;
   const cards = useStore(
     cardStore,
-    useShallow((state) =>
-      (state.cardIdsByDeckId.get(deckId) ?? [])
-        .map((id) => state.cardsById[id])
-        .filter((card): card is Card => card !== undefined && card.uid === uid)
-    )
+    useShallow((state) => selectCardsByDeckId(state, deckId, uid))
   );
   return {
     cards,
