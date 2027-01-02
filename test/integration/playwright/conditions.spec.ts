@@ -3307,9 +3307,10 @@ test.describe("study-session conditions", () => {
         await test.step(`Given: No study filter and ${reason} leaves no card to study`, async () => {
           const future = fixture.state.remote.cards.find((card) => card.id === fixture.card("card-future").id);
           if (future?.fsrs == null) throw new Error("Expected a scheduled future card");
-          // The fixed clock is 2026-07-01 12:00 UTC, so this card is due the next morning.
-          future.fsrs.dueAt = Date.UTC(2026, 6, 2, 9, 30);
-          fixture.state.remote.cards = reason === "no cards" ? [] : [future];
+          // The fixed clock is 2026-07-01 12:00 UTC, so this card is due the next morning. Later tests in the same
+          // worker read the same loaded fixture, so change only a copy.
+          const waiting = { ...future, fsrs: { ...future.fsrs, dueAt: Date.UTC(2026, 6, 2, 9, 30) } };
+          fixture.state.remote.cards = reason === "no cards" ? [] : [waiting];
           await fixture.apply(page, { preferences: { language, study: { useCardInterval: true } } });
           await page.setViewportSize({ width: 320, height: 568 });
         });
