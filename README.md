@@ -208,6 +208,9 @@ you stop it with Ctrl-C. Re-running tests and the cleanup in that UI are not ful
 ([#1973](https://github.com/her0e1c1/tango/issues/1973)). `npm run e2e:ui` only opens the UI and does not start the
 required app and emulators.
 
+Offline cases require the production build's own service worker. To run them against a Vite dev server, which has none,
+set `E2E_VITE_DEV=true`: they then install a test-only cache of the app shell.
+
 Failed local runs retain screenshots under
 `test-results/`. PR CI writes an HTML report and captures a trace on the first retry. Trusted `main` CI records
 traces for every attempt, including tests passing the first time, and retains the complete `playwright-report`
