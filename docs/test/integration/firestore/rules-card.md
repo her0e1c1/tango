@@ -37,6 +37,7 @@ Check card ownership, valid study states, immutable fields and deletion restrict
 | FIRESTORE-RULES-CARD-27 | write | 異常系 | [Requires server update times for card writes](#firestore-rules-card-27) |
 | FIRESTORE-RULES-CARD-28 | write | 異常系 | [Deny Card creation by the non-anonymous owner without an owned parent Deck](#firestore-rules-card-28) |
 | FIRESTORE-RULES-CARD-29 | write | 異常系 | [Deny Card updates by the non-anonymous owner when the parent Deck is missing](#firestore-rules-card-29) |
+| FIRESTORE-RULES-CARD-30 | write | 正常系 / 異常系 | [Validate Card field types and the embedded id](#firestore-rules-card-30) |
 
 <a id="firestore-rules-card-01"></a>
 
@@ -881,3 +882,32 @@ When:
 Then:
 
 - Rules accept it, so only the missing parent Deck caused the rejection.
+
+<a id="firestore-rules-card-30"></a>
+
+### FIRESTORE-RULES-CARD-30 Validate Card field types and the embedded id
+
+カテゴリ: `write`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The non-anonymous owner uid has a Deck and prepares a Card as the app writes it, with its document id.
+
+When:
+
+- Create the Card with an embedded id equal to its document id.
+
+Then:
+
+- Rules accept the create.
+
+When:
+
+- Create or update Cards with a wrong-typed field, a missing backText, or another id.
+
+Then:
+
+- Rules reject every write.

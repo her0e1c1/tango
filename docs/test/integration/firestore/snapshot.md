@@ -327,7 +327,7 @@ Given:
 
 When:
 
-- Save the existing Deck's change together with a malformed Deck.
+- Save the existing Deck's change together with a malformed Deck, written without Rules because they reject it.
 
 Then:
 

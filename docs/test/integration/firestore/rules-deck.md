@@ -37,6 +37,7 @@ Check deck ownership, authorized queries, server timestamps and deletion restric
 | FIRESTORE-RULES-DECK-27 | write | 異常系 | [Requires server update times for deck writes](#firestore-rules-deck-27) |
 | FIRESTORE-RULES-DECK-28 | write | 正常系 / 異常系 | [Deny Deck creation as public and accept queued creates with isPublic false](#firestore-rules-deck-28) |
 | FIRESTORE-RULES-DECK-29 | write | 正常系 / 異常系 | [Allow only updates that keep or remove legacy isPublic](#firestore-rules-deck-29) |
+| FIRESTORE-RULES-DECK-30 | write | 正常系 / 異常系 | [Validate Deck keys, field types, and the embedded id](#firestore-rules-deck-30) |
 
 <a id="firestore-rules-deck-01"></a>
 
@@ -716,3 +717,44 @@ When:
 Then:
 
 - Rules reject adding or changing isPublic and allow the rename and the deletion.
+
+<a id="firestore-rules-deck-30"></a>
+
+### FIRESTORE-RULES-DECK-30 Validate Deck keys, field types, and the embedded id
+
+カテゴリ: `write`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The non-anonymous owner uid prepares a Deck as the app writes it, with its document id and both filters.
+
+When:
+
+- Create the Deck with its document id as embedded id, then again with a later createdAt, as a retry does.
+
+Then:
+
+- Rules accept the create and the retry, which replaces the saved Deck.
+
+When:
+
+- Create or update Decks with an unknown key, a wrong-typed field, a missing name, another id, or a malformed filter.
+
+Then:
+
+- Rules reject every write.
+
+Given:
+
+- The owner also has a saved Deck that still carries a retired url field.
+
+When:
+
+- Rename the legacy Deck, then tombstone it.
+
+Then:
+
+- Rules accept both writes because they leave the retired field unchanged.

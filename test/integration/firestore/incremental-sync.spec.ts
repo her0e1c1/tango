@@ -285,11 +285,14 @@ describe("Firestore synchronization contracts", () => {
     stops.push(subscribeDecks(uid, onError));
     await vi.waitFor(() => expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("deck"));
     await serverBarrier("deck");
-    // When: Save the existing Deck's change together with a malformed Deck.
-    const batch = writeBatch(remote);
-    batch.update(doc(remote, "deck", "deck"), { name: "changed", updatedAt: serverTimestamp() });
-    batch.set(doc(remote, "deck", "invalid"), { ...deckData("invalid"), name: 42 });
-    await batch.commit();
+    // When: Save the existing Deck's change together with a malformed Deck, written without Rules because they reject it.
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      const batch = writeBatch(db);
+      batch.update(doc(db, "deck", "deck"), { name: "changed", updatedAt: serverTimestamp() });
+      batch.set(doc(db, "deck", "invalid"), { ...deckData("invalid"), name: 42 });
+      await batch.commit();
+    });
     // Then: Report validation errors and retain the preceding complete valid result.
     await vi.waitFor(() => expect(errors.length).toBeGreaterThan(0));
     expect(getDecks().find(({ id }) => id === "deck")?.name).toBe("deck");
