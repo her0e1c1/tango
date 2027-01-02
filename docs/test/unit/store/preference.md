@@ -16,6 +16,7 @@ Check initial settings, isolated updates, validation and restoration of older sa
 | UNIT-STORE-PREF-06 | persistence | 正常系 / 異常系 | [Repairs malformed fields without losing valid saved settings](#unit-store-pref-06) |
 | UNIT-STORE-PREF-07 | compatibility | 正常系 | [Migrate legacy swipe defaults and retain custom choices](#unit-store-pref-07) |
 | UNIT-STORE-PREF-08 | persistence | 異常系 | [Ignore unreadable or incompatible saved preferences](#unit-store-pref-08) |
+| UNIT-STORE-PREF-09 | persistence | 正常系 | [Keeps a setting that another tab saved when this tab saves another one](#unit-store-pref-09) |
 
 <a id="unit-store-pref-01"></a>
 
@@ -253,3 +254,24 @@ When:
 Then:
 
 - Standard settings are available.
+
+<a id="unit-store-pref-09"></a>
+
+### UNIT-STORE-PREF-09 Keeps a setting that another tab saved when this tab saves another one
+
+カテゴリ: `persistence`
+
+区分: 正常系
+
+Given:
+
+- The preferences store starts with fresh browser storage.
+- This tab has read the settings before another tab limits study to 20 Cards.
+
+When:
+
+- This tab switches to dark mode.
+
+Then:
+
+- The saved settings hold both changes.
