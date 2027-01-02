@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { getI18n } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { replaceAuthSession } from "@/entities/auth";
 import { ToastViewport } from "@/shared/ui/toast";
 import { dismissToast } from "@/test/utils/toast";
 import { actAsync } from "@/test/act";
@@ -22,6 +23,9 @@ vi.mock("@/entities/auth", async (importOriginal) => ({
   signInWithGoogle: mocks.action,
   signOutCurrentUser: mocks.action,
 }));
+
+const showAccount = (isAnonymous: boolean) =>
+  replaceAuthSession({ status: "authenticated", uid: "user", displayName: null, isAnonymous });
 
 const deferred = <T,>() => {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -50,8 +54,11 @@ describe.each([
     japanese: "ログアウトしました。",
   },
 ] as const)("ACCOUNT-02 ACCOUNT-03 PLAYWRIGHT-ACCOUNT-18 $name", ({ action, name, success, failure, japanese }) => {
+  const startsAnonymous = name === "signIn";
+
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
+    showAccount(startsAnonymous);
     store.setState(store.getInitialState(), true);
     mocks.action.mockReset();
     mocks.action.mockResolvedValue(undefined);
@@ -84,6 +91,7 @@ describe.each([
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       request.resolve();
+      showAccount(!startsAnonymous);
       await operation;
     });
 
@@ -118,6 +126,7 @@ describe.each([
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       retry.resolve();
+      showAccount(!startsAnonymous);
       await retryOperation;
     });
 
@@ -159,6 +168,7 @@ describe.each([
     await actAsync(async () => {
       await getI18n().changeLanguage("ja");
       request.resolve();
+      showAccount(!startsAnonymous);
       await operation;
     });
 

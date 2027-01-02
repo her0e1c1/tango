@@ -28,11 +28,11 @@ interface DeckImportPreview {
 }
 
 export interface DeckImportViewProps {
-  onChange?: (file: File) => void;
-  onChooseAgain?: () => void;
-  onSelectExample?: (id: DeckImportExampleId) => void;
-  onDownloadExample?: (id: DeckImportExampleId) => void;
-  onImport?: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
+  onChange: (file: File) => void;
+  onChooseAgain: () => void;
+  onSelectExample: (id: DeckImportExampleId) => void;
+  onDownloadExample: (id: DeckImportExampleId) => void;
+  onImport: (event: React.SubmitEvent<HTMLFormElement>) => void | Promise<void>;
   /** Deck settings shown with an importable preview; the import form submits them. */
   deckSettings?: React.ReactNode;
   examples: readonly { id: DeckImportExampleId; fileName: string; cards: readonly PreviewCard[]; csv: string }[];
@@ -249,16 +249,12 @@ const ImportFileSelection = ({
             <AiOutlineFileText aria-hidden="true" className="shrink-0 text-accent-primary" />
             <strong className="min-w-0 break-words">{props.preview.fileName}</strong>
           </p>
-          <Button variant="quiet" disabled={busy} onClick={() => props.onChooseAgain?.()}>
+          <Button variant="quiet" disabled={busy} onClick={() => props.onChooseAgain()}>
             {t("deckImport.file.chooseAgain")}
           </Button>
         </div>
       ) : (
-        <Upload
-          className="max-w-none"
-          disabled={busy}
-          {...(props.onChange === undefined ? {} : { onChange: props.onChange })}
-        />
+        <Upload className="max-w-none" disabled={busy} onChange={props.onChange} />
       )}
       {props.validating || props.pending ? (
         <p role="status" className="text-caption text-ink-muted">
@@ -309,7 +305,7 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            void props.onImport?.(event);
+            void props.onImport(event);
           }}
         >
           <ImportPreview
@@ -352,10 +348,10 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
               </div>
             </details>
             <div className="flex flex-wrap gap-2">
-              <Button variant="primary" disabled={busy} onClick={() => props.onSelectExample?.(example.id)}>
+              <Button variant="primary" disabled={busy} onClick={() => props.onSelectExample(example.id)}>
                 {t("deckImport.sample.try")}
               </Button>
-              <Button variant="quiet" disabled={busy} onClick={() => props.onDownloadExample?.(example.id)}>
+              <Button variant="quiet" disabled={busy} onClick={() => props.onDownloadExample(example.id)}>
                 <AiOutlineCloudDownload aria-hidden="true" />
                 {t("deckImport.sample.download")}
               </Button>

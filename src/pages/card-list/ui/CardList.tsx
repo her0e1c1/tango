@@ -42,21 +42,21 @@ export interface CardListProps {
   cards: CardListItem[];
   empty?: CardListEmptyProps | undefined;
   sortOrder?: "standard" | "newest";
-  onSortOrderChange?: (value: "standard" | "newest") => void;
+  onSortOrderChange: (value: "standard" | "newest") => void;
   sortDisabled?: boolean;
   searchText?: string;
-  onSearchTextChange?: (value: string) => void;
+  onSearchTextChange: (value: string) => void;
   filterDisabled?: boolean;
   disabled?: boolean;
   filter?: CardListFilterState;
   filterSlot?: React.ReactNode;
-  card?: CardActionsProps;
+  card: CardActionsProps;
   preview?: CardListPreviewProps;
   /** The Card deleted last. Its deletion moves focus to the Card next to it. */
   deletedCardId?: CardId | undefined;
-  onShowCard?: (id: CardId) => void;
-  onRemoveTag?: (tag: string) => void;
-  onAddCard?: () => void;
+  onShowCard: (id: CardId) => void;
+  onRemoveTag: (tag: string) => void;
+  onAddCard: () => void;
 }
 
 /**
@@ -99,16 +99,16 @@ const CardListRows: React.FC<
             if (element) props.viewRefs.current.set(card.id, element);
             else props.viewRefs.current.delete(card.id);
           }}
-          disabled={Boolean(props.disabled || props.card?.disabled)}
+          disabled={Boolean(props.disabled || props.card.disabled)}
           menuOpen={openMenuCardId === card.id}
           onToggleMenu={(id) => setOpenMenuCardId((value) => (value === id ? undefined : id))}
           onCloseMenu={() => setOpenMenuCardId(undefined)}
-          {...(props.card?.onDelete !== undefined ? { onDelete: props.card.onDelete } : {})}
-          {...(props.card?.onCopyAnswer !== undefined ? { onCopyAnswer: props.card.onCopyAnswer } : {})}
-          {...(props.card?.goToEdit !== undefined ? { goToEdit: props.card.goToEdit } : {})}
+          onDelete={props.card.onDelete}
+          onCopyAnswer={props.card.onCopyAnswer}
+          goToEdit={props.card.goToEdit}
           goToView={() => {
             setOpenMenuCardId(undefined);
-            props.onShowCard?.(card.id);
+            props.onShowCard(card.id);
           }}
         />
       ))}
@@ -224,7 +224,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
   const requestDeletion = (id: CardId) => {
     const index = props.cards.findIndex((card) => card.id === id);
     deletionNeighborRef.current = (props.cards[index + 1] ?? props.cards[index - 1])?.id;
-    props.card?.onDelete?.(id);
+    props.card.onDelete(id);
   };
 
   const restorePreviewFocus = () => {
@@ -261,7 +261,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
       (targetButton ?? filterButtonRef.current)?.focus();
     }
 
-    props.onRemoveTag?.(tag);
+    props.onRemoveTag(tag);
   };
 
   return (
@@ -284,7 +284,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
         </p>
       </div>
 
-      <CardSearch text={props.searchText ?? ""} onChange={(value) => props.onSearchTextChange?.(value)} />
+      <CardSearch text={props.searchText ?? ""} onChange={props.onSearchTextChange} />
 
       {/* With large text the controls wrap instead of shrinking. */}
       <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +294,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           className="w-auto max-w-full max-sm:bg-position-[right_0.625rem_center] max-sm:pl-2 max-sm:pr-7"
           value={props.sortOrder ?? "standard"}
           disabled={props.sortDisabled}
-          onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
+          onChange={(event) => props.onSortOrderChange(event.target.value === "newest" ? "newest" : "standard")}
           options={[
             { value: "standard", label: t("cardList.sort.standard") },
             { value: "newest", label: t("cardList.sort.newest") },
@@ -313,18 +313,16 @@ export const CardList: React.FC<CardListProps> = (props) => {
           {/* The chips below show the selection; screen readers also hear it here. */}
           <span className="sr-only">{filterLabel(filter, t)}</span>
         </button>
-        {props.onAddCard !== undefined && (
-          <button
-            type="button"
-            aria-label={t("cardList.add")}
-            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border"
-            onClick={props.onAddCard}
-            disabled={Boolean(props.disabled)}
-          >
-            <FiPlus aria-hidden="true" />
-            {t("cardList.addShort")}
-          </button>
-        )}
+        <button
+          type="button"
+          aria-label={t("cardList.add")}
+          className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border"
+          onClick={props.onAddCard}
+          disabled={Boolean(props.disabled)}
+        >
+          <FiPlus aria-hidden="true" />
+          {t("cardList.addShort")}
+        </button>
       </div>
 
       <div id={filterPanelId} hidden={!filterOpen}>
@@ -360,16 +358,12 @@ export const CardList: React.FC<CardListProps> = (props) => {
           viewRefs={viewRefs}
           cards={props.cards}
           disabled={Boolean(props.disabled)}
-          {...(props.card !== undefined ? { card: { ...props.card, onDelete: requestDeletion } } : {})}
-          {...(props.onShowCard !== undefined
-            ? {
-                onShowCard: (id: CardId) => {
-                  previewTriggerRef.current =
-                    document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
-                  props.onShowCard?.(id);
-                },
-              }
-            : {})}
+          card={{ ...props.card, onDelete: requestDeletion }}
+          onShowCard={(id) => {
+            previewTriggerRef.current =
+              document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+            props.onShowCard(id);
+          }}
         />
       ) : props.empty ? (
         <CardListEmpty empty={props.empty} />

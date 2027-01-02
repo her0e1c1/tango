@@ -16,6 +16,18 @@ const activeDeck = createDeck({ id: "active", name: "Active deck", category: "ma
 const otherDeck = createDeck({ id: "other", name: "Other deck", category: "history" });
 const onCreateDeck = () => undefined;
 const onImportDeck = () => undefined;
+const deckCard = {
+  onClickName: vi.fn(),
+  onClickView: vi.fn(),
+  onClickContinue: vi.fn(),
+  onClickStudy: vi.fn(),
+  onClickAddCards: vi.fn(),
+  onClickRestart: vi.fn(),
+  onClickHistory: vi.fn(),
+  onClickDownload: vi.fn(),
+  onClickEdit: vi.fn(),
+  onClickDelete: vi.fn(),
+};
 
 const sections = {
   studying: [
@@ -39,7 +51,9 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
   it("groups active decks before other decks with visible headings", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<DeckList sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />);
+    render(
+      <DeckList deckCard={deckCard} sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />
+    );
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Decks" })).toBeInTheDocument();
@@ -59,6 +73,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckList
+        deckCard={deckCard}
         sections={{ studying: [], other: sections.other }}
         onCreateDeck={onCreateDeck}
         onImportDeck={onImportDeck}
@@ -79,6 +94,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckList
+        deckCard={deckCard}
         sections={{
           ...sections,
           reviewNow: [{ deck: readyDeck, cardCount: 3, review: { due: 2, new: 1, nextDueAt: undefined } }],
@@ -106,7 +122,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
       // Given: Prepare `create`, `importDeck`, `trigger` and any shared test state below.
       const create = vi.fn();
       const importDeck = vi.fn();
-      render(<DeckList sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
+      render(<DeckList deckCard={deckCard} sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
       const trigger = screen.getByRole("button", { name: "Add" });
       // When: Exercise `userEvent.click` with the prepared inputs.
       await userEvent.click(trigger);
@@ -121,7 +137,9 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
 
   it("opens one deck actions menu at a time", () => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<DeckList sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />);
+    render(
+      <DeckList deckCard={deckCard} sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />
+    );
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Open actions for Active deck" }));
@@ -137,7 +155,9 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
 
   it("keeps the list and deck menus mutually exclusive", async () => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<DeckList sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />);
+    render(
+      <DeckList deckCard={deckCard} sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />
+    );
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Open actions for Active deck" }));
@@ -157,7 +177,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // Given: Prepare `create`, `importDeck`, `trigger` and any shared test state below.
     const create = vi.fn();
     const importDeck = vi.fn();
-    render(<DeckList sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
+    render(<DeckList deckCard={deckCard} sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
     const trigger = screen.getByRole("button", { name: "Add" });
 
     // When: Exercise `userEvent.click` with the prepared inputs.
@@ -182,7 +202,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // Given: Prepare `create`, `importDeck`, `trigger` and any shared test state below.
     const create = vi.fn();
     const importDeck = vi.fn();
-    render(<DeckList sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
+    render(<DeckList deckCard={deckCard} sections={sections} onCreateDeck={create} onImportDeck={importDeck} />);
     const trigger = screen.getByRole("button", { name: "Add" });
     trigger.focus();
 
@@ -208,6 +228,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // Given: Use this case's inputs and any shared test setup.
     render(
       <DeckList
+        deckCard={deckCard}
         sections={{ studying: [], other: [] }}
         empty={{
           reason: "confirmed-empty",
@@ -234,6 +255,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckList
+        deckCard={deckCard}
         sections={{ studying: [], other: [] }}
         empty={{
           reason: "checking",
@@ -255,6 +277,7 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     const importDeck = vi.fn();
     render(
       <DeckList
+        deckCard={deckCard}
         sections={{ studying: [], other: [] }}
         empty={{
           reason: "error",
@@ -287,7 +310,9 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
   it("localizes fixed copy without translating user-created deck names", async () => {
     // Given: Use this case's inputs and any shared test setup.
     await getI18n().changeLanguage("ja");
-    render(<DeckList sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />);
+    render(
+      <DeckList deckCard={deckCard} sections={sections} onCreateDeck={onCreateDeck} onImportDeck={onImportDeck} />
+    );
 
     expect(screen.getByRole("heading", { level: 1, name: "デッキ" })).toBeInTheDocument();
     // When: Exercise `userEvent.click` with the prepared inputs.

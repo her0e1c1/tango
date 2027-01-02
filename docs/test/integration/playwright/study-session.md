@@ -102,6 +102,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-77 | interaction | 正常系 | [Scrolls a long front with the up and down arrow keys without rating it](#playwright-study-session-77) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
+| PLAYWRIGHT-STUDY-SESSION-78 | render | 正常系 | [Keep the rating buttons apart with large text](#playwright-study-session-78) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2963,3 +2964,27 @@ When:
 Then:
 
 - the second card follows with playback still on
+
+<a id="playwright-study-session-78"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-78 Keep the rating buttons apart with large text
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- keeps the rating buttons apart at 150% text on a 390x844 screen
+- keeps the rating buttons apart at 200% text on a 375x812 screen
+- keeps the rating buttons apart at 150% text on a 320x568 screen
+- keeps the rating buttons apart at 200% text on a 320x568 screen
+- the first front is open in Study with the schedule on
+
+When:
+
+- the text size is raised
+
+Then:
+
+- the four buttons stay inside the dock with their text and at least 44px wide and tall, without overlapping

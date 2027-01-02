@@ -16,6 +16,9 @@ import { createLocalCard, createLocalDeck } from "@/test/factories";
 const writes = vi.hoisted(() => ({
   rejected: false,
   pending: null as Promise<void> | null,
+  // Set while an accepted write has not reached the Card list; runs it.
+  list: null as (() => Promise<void>) | null,
+  delayList: false,
 }));
 
 vi.mock("@/entities/auth", () => ({ getAuthUid: () => "user-id" }));
@@ -27,6 +30,10 @@ vi.mock("@/entities/card", async (importOriginal) => {
     createCard: async (...args: Parameters<typeof original.createCard>) => {
       if (writes.pending) await writes.pending;
       if (writes.rejected) throw new Error("write rejected");
+      if (writes.delayList) {
+        writes.list = () => original.createCard(...args);
+        return;
+      }
       await original.createCard(...args);
     },
   };
@@ -77,6 +84,8 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
     dismissToast();
     writes.rejected = false;
     writes.pending = null;
+    writes.list = null;
+    writes.delayList = false;
     await createDeck("user-id", deck);
   });
 
@@ -250,16 +259,16 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
 
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
 
-    const dialog = screen.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Leave while the card is being created?" });
     // Then: Verify the expected result in the assertions below.
     expect(
       screen.getByText(
-        "Card creation is in progress and will continue if you leave. You will be taken to the card list when it succeeds, or see a notification if it fails."
+        "Leaving does not cancel the creation that has started. If you leave, a notification will appear only if the creation fails."
       )
     ).toBeVisible();
 
     // When: Exercise `userEvent.click` with the prepared inputs.
-    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    await userEvent.click(screen.getByRole("button", { name: "Stay on this page" }));
     // Then: Verify the expected result in the assertions below.
     expect(dialog).not.toBeInTheDocument();
 
@@ -272,6 +281,34 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Card list destination" })).toBeVisible();
     expect(screen.getByText("Created card “Submitting front”.")).toBeVisible();
+  });
+
+  it("PLAYWRIGHT-CARD-CREATE-08 keeps the creation wording until an accepted Card reaches the list", async () => {
+    // Given: The write is accepted, but the new Card is not in the list yet.
+    writes.delayList = true;
+    renderPage();
+    await userEvent.type(screen.getByRole("textbox", { name: "Front text" }), "Accepted front");
+    await userEvent.click(screen.getByRole("tab", { name: "Back" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Back text" }), "Accepted back");
+    await userEvent.click(screen.getByRole("button", { name: "Create card" }));
+    await waitFor(() => expect(writes.list).not.toBeNull());
+
+    // When: The user tries to leave.
+    await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
+
+    // Then: The confirmation says that the Card is still created instead of offering to discard it.
+    expect(
+      screen.getByRole("alertdialog", { name: "Leave while the card is being created?" })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the creation that has started. If you leave, a notification will appear only if the creation fails."
+    );
+    expect(screen.getByRole("button", { name: "Leave page" })).toBeVisible();
+
+    // When: The Card reaches the list.
+    await actAsync(async () => writes.list?.());
+
+    // Then: The Page opens the Card list as after any creation.
+    expect(await screen.findByRole("heading", { level: 1, name: "Card list destination" })).toBeVisible();
   });
 
   it.each([
@@ -335,7 +372,7 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
     await userEvent.click(screen.getByRole("button", { name: "Create card" }));
 
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
 
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list destination" })).toBeVisible();
@@ -366,7 +403,7 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
 
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeVisible();
+    expect(screen.getByRole("alertdialog", { name: "Leave while the card is being created?" })).toBeVisible();
 
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
@@ -395,7 +432,7 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
 
     await userEvent.click(screen.getByRole("button", { name: "Leave route" }));
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeVisible();
+    expect(screen.getByRole("alertdialog", { name: "Leave while the card is being created?" })).toBeVisible();
 
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {

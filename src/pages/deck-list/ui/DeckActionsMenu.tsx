@@ -22,12 +22,12 @@ export interface DeckActionsMenuProps {
   disabled?: boolean;
   onToggle: () => void;
   onClose: () => void;
-  onView?: () => void;
+  onView: () => void;
   onRestart?: () => void;
-  onHistory?: () => void;
-  onDownload?: () => void;
-  onEdit?: () => void;
-  onDelete?: () => void;
+  onHistory: () => void;
+  onDownload: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
 }
 
 /**
@@ -47,7 +47,7 @@ export const DeckActionsMenu: React.FC<DeckActionsMenuProps> = (props) => {
       key: "view",
       label: t("deckView.title"),
       icon: <AiOutlineRead aria-hidden="true" />,
-      ...(props.onView !== undefined ? { onSelect: props.onView } : {}),
+      onSelect: props.onView,
     },
     ...(props.onRestart != null
       ? [
@@ -63,26 +63,26 @@ export const DeckActionsMenu: React.FC<DeckActionsMenuProps> = (props) => {
       key: "download",
       label: t("deckList.actions.download"),
       icon: <AiOutlineCloudDownload aria-hidden="true" />,
-      ...(props.onDownload !== undefined ? { onSelect: props.onDownload } : {}),
+      onSelect: props.onDownload,
     },
     {
       key: "edit",
       label: t("deckList.actions.edit"),
       icon: <AiOutlineEdit aria-hidden="true" />,
-      ...(props.onEdit !== undefined ? { onSelect: props.onEdit } : {}),
+      onSelect: props.onEdit,
     },
     {
       key: "history",
       icon: <AiOutlineBarChart aria-hidden="true" />,
       label: t("studyHistory.title"),
-      ...(props.onHistory !== undefined ? { onSelect: props.onHistory } : {}),
+      onSelect: props.onHistory,
     },
     {
       key: "delete",
       label: t("deckList.actions.delete"),
       icon: <AiOutlineDelete aria-hidden="true" />,
       danger: true,
-      ...(props.onDelete !== undefined ? { onSelect: props.onDelete } : {}),
+      onSelect: props.onDelete,
     },
   ];
 

@@ -19,7 +19,6 @@ export {
   filterCardsByTags,
   getCardContentChanges,
   getCardContentValidationErrors,
-  mustFindCardById,
   BackText,
   CardView,
   FrontText,

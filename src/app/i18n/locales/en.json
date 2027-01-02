@@ -331,7 +331,10 @@
       "eyebrow": "Card creator",
       "title": "Create card",
       "description": "Add a card to {{deckName}}.",
-      "submittingDescription": "Card creation is in progress and will continue if you leave. You will be taken to the card list when it succeeds, or see a notification if it fails."
+      "leave": {
+        "title": "Leave while the card is being created?",
+        "description": "Leaving does not cancel the creation that has started. If you leave, a notification will appear only if the creation fails."
+      }
     },
     "edit": {
       "eyebrow": "Card editor",
@@ -742,7 +745,6 @@
     }
   },
   "navigationGuard": {
-    "pending": "Please wait for the current save to finish before leaving.",
     "saving": {
       "title": "Leave while your changes are being saved?",
       "description": "Leaving does not cancel the save. A notification will tell you whether your changes were saved."

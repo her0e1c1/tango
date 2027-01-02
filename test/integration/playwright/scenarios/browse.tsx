@@ -244,6 +244,7 @@ function ComponentList({ variant }: { variant: string }) {
         }}
         onAddCard={() => record("add")}
         onSortOrderChange={(value) => record("sort", value)}
+        onSearchTextChange={(value) => record("search", value)}
         {...(previewOpen
           ? {
               preview: {
@@ -261,7 +262,11 @@ function ComponentList({ variant }: { variant: string }) {
             }
           : {})}
         onShowCard={(id) => record("view", id)}
-        card={{ goToEdit: (id) => record("edit", id) }}
+        card={{
+          goToEdit: (id) => record("edit", id),
+          onCopyAnswer: (id) => record("copy", id),
+          onDelete: (id) => record("delete", id),
+        }}
       />
     </>
   );
@@ -277,6 +282,7 @@ function Menu({ disabled }: { disabled: boolean }) {
       onToggle={() => setOpen((value) => !value)}
       onClose={() => setOpen(false)}
       onEdit={() => record("edit")}
+      onCopyAnswer={() => record("copy")}
       onDelete={() => record("delete")}
     />
   );

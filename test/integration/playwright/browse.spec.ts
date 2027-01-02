@@ -1490,6 +1490,50 @@ test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text
   });
 });
 
+for (const [kind, variant, text, selected] of [
+  ["plain", "plain-backs", "短い答え", "短い"],
+  ["code", "wide-code", "print(", "print"],
+  ["Markdown", "preview-rich", "Selectable answer text.", "Select"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-49 card-view 49 interaction normal
+  // @title Select answer text by dragging without flipping the card
+  test(`PLAYWRIGHT-CARD-VIEW-49 selects ${kind} answer text by dragging without flipping the card`, async ({
+    page,
+  }) => {
+    const answer = page.getByRole("region", { name: "Card answer" });
+    const front = page.getByRole("button", { name: "Card front", exact: true });
+    const line = { x: 0, y: 0 };
+    await test.step("Given: the card view shows the plain, code or Markdown answer of the card", async () => {
+      await start(page, variant, { page: "card" });
+      await expect(answer).toContainText(text);
+    });
+    await test.step("When: the pointer drags from the start of the first line of the answer", async () => {
+      const first = await answer
+        .locator("pre, p")
+        .first()
+        .evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const { x, y, height } = range.getClientRects()[0]!;
+          return { x, y: y + height / 2 };
+        });
+      Object.assign(line, first);
+      await page.mouse.move(line.x + 1, line.y);
+      await page.mouse.down();
+      await page.mouse.move(line.x + 90, line.y, { steps: 10 });
+      await page.mouse.up();
+    });
+    await test.step("Then: that text is selected and the answer stays shown", async () => {
+      expect(await page.evaluate(() => window.getSelection()?.toString())).toContain(selected);
+      await expect(answer).toContainText(text);
+      await expect(front).toHaveCount(0);
+    });
+    await test.step("When: the same line is clicked beside the selected text", () =>
+      page.mouse.click(line.x + 200, line.y));
+    await test.step("Then: the card flips to its front", () => expect(front).toBeVisible());
+  });
+}
+
 // @case PLAYWRIGHT-CARD-VIEW-48 card-view 48 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-48 follows a footnote and its backlink to text below the fixed header", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
@@ -1808,11 +1852,12 @@ for (const { width, height, size } of [
   { width: 320, height: 568, size: 200 },
 ]) {
   // @case PLAYWRIGHT-CARD-PLAYER-55 deck-view 83 interaction normal
-  // @title Keep the toolbar controls apart with large text
-  test(`PLAYWRIGHT-CARD-PLAYER-55 keeps the toolbar controls apart at ${size}% text on a ${width}x${height} screen`, async ({
+  // @title Keep the toolbar and bottom controls apart with large text
+  test(`PLAYWRIGHT-CARD-PLAYER-55 keeps the toolbar and bottom controls apart at ${size}% text on a ${width}x${height} screen`, async ({
     page,
   }) => {
-    const controls = page.getByTestId("toolbar-shortcuts").locator("..").locator("button, a");
+    const toolbar = page.getByTestId("toolbar-shortcuts").locator("..").locator("button, a");
+    const controls = toolbar.or(page.getByRole("group", { name: "Swipe actions", exact: true }).getByRole("button"));
     const expectApart = async () => {
       const boxes = await controls.evaluateAll((elements) =>
         elements.map((element) => {
@@ -1831,15 +1876,15 @@ for (const { width, height, size } of [
     await test.step("Given: the front of a card is open in Deck View with every shortcut shown", async () => {
       await page.setViewportSize({ width, height });
       await start(page, "list", { page: "deck" });
-      await expect(controls).toHaveCount(5);
+      await expect(controls).toHaveCount(9);
     });
     await test.step("When: the text size is raised", () =>
       page.addStyleTag({ content: `html { font-size: ${size}%; }` }));
     await test.step("Then: the controls stay on screen, at least 44px wide, without overlapping", expectApart);
     await test.step("When: the card actions are opened", () =>
       page.getByRole("button", { name: "Open card actions", exact: true }).click());
-    await test.step("Then: the shortcuts and the actions do not overlap either", async () => {
-      await expect(controls).toHaveCount(8);
+    await test.step("Then: the shortcuts, the actions and the bottom buttons do not overlap either", async () => {
+      await expect(controls).toHaveCount(12);
       await expectApart();
     });
     await test.step("When: the card actions are closed and Back to deck list is pressed", async () => {
