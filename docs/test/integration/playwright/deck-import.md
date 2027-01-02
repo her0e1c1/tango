@@ -1017,6 +1017,7 @@ Given:
 - System language updates safe permission failure without extending its toast
 - System language updates safe network failure without extending its toast
 - System language updates safe storage failure without extending its toast
+- System language updates safe storage-write failure without extending its toast
 - System language updates safe unknown failure without extending its toast
 - a confirmed preview whose save fails for the selected cause
 
@@ -1026,7 +1027,7 @@ When:
 
 Then:
 
-- failure and retry input are translated safely without resetting the timer
+- cause-specific guidance and retry input are translated safely without resetting the timer
 
 When:
 
