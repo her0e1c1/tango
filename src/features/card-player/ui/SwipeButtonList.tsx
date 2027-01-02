@@ -41,7 +41,8 @@ export const SwipeButtonList: React.FC<SwipeButtonListProps> = (props) => {
   };
 
   return (
-    <fieldset className="mx-auto grid w-full max-w-content grid-cols-4 gap-2 border-0 p-0 short-screen:w-auto short-screen:flex-initial short-screen:grid-cols-[repeat(4,minmax(var(--spacing-touch),auto))]">
+    // The touch size grows with the text size: below 12.5rem, four such buttons and their gaps do not fit in one row.
+    <fieldset className="mx-auto grid w-full max-w-content grid-cols-4 gap-2 border-0 p-0 @max-[12.5rem]:grid-cols-2 short-screen:w-auto short-screen:flex-initial short-screen:grid-cols-[repeat(4,minmax(var(--spacing-touch),auto))]">
       <legend className="sr-only">{t("studySession.swipeActions.legend")}</legend>
       {directions.map((d) => {
         const Icon = icons[d];

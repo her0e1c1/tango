@@ -90,7 +90,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
 | PLAYWRIGHT-DECK-VIEW-39 | interaction | 正常系 | [Selecting answer text with the mouse keeps the same answer](#playwright-deck-view-39) |
 | PLAYWRIGHT-CARD-PLAYER-54 | interaction | 正常系 | [Follow a footnote on the front without revealing the answer](#playwright-card-player-54) |
-| PLAYWRIGHT-CARD-PLAYER-55 | interaction | 正常系 | [Keep the toolbar controls apart with large text](#playwright-card-player-55) |
+| PLAYWRIGHT-CARD-PLAYER-55 | interaction | 正常系 | [Keep the toolbar and bottom controls apart with large text](#playwright-card-player-55) |
 | PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
@@ -3109,7 +3109,7 @@ Then:
 
 <a id="playwright-card-player-55"></a>
 
-### PLAYWRIGHT-CARD-PLAYER-55 Keep the toolbar controls apart with large text
+### PLAYWRIGHT-CARD-PLAYER-55 Keep the toolbar and bottom controls apart with large text
 
 カテゴリ: `interaction`
 
@@ -3117,10 +3117,10 @@ Then:
 
 Given:
 
-- keeps the toolbar controls apart at 175% text on a 390x844 screen
-- keeps the toolbar controls apart at 200% text on a 390x844 screen
-- keeps the toolbar controls apart at 150% text on a 320x568 screen
-- keeps the toolbar controls apart at 200% text on a 320x568 screen
+- keeps the toolbar and bottom controls apart at 175% text on a 390x844 screen
+- keeps the toolbar and bottom controls apart at 200% text on a 390x844 screen
+- keeps the toolbar and bottom controls apart at 150% text on a 320x568 screen
+- keeps the toolbar and bottom controls apart at 200% text on a 320x568 screen
 - the front of a card is open in Deck View with every shortcut shown
 
 When:
@@ -3137,7 +3137,7 @@ When:
 
 Then:
 
-- the shortcuts and the actions do not overlap either
+- the shortcuts, the actions and the bottom buttons do not overlap either
 
 When:
 
