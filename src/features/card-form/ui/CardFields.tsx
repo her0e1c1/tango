@@ -79,6 +79,19 @@ const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, childr
   );
 };
 
+// The browser would add a history entry without the router's state, and the next Back would then bypass or break the
+// unsaved-changes confirmation. Moving the focus reveals the target without changing the address.
+const followFragmentLink = (event: MouseEvent) => {
+  const preview = event.currentTarget as HTMLElement;
+  const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (!link) return;
+  event.preventDefault();
+  const target = preview.querySelector<HTMLElement>(`[id="${link.hash.slice(1)}"]`);
+  // A footnote is not focusable by itself, unlike the reference that its backlink leads to.
+  if (target?.tagName === "LI") target.tabIndex = -1;
+  target?.focus();
+};
+
 // Preview disclosure never replaces either textarea, preserving its native editing history.
 const BackPreview = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
@@ -92,6 +105,13 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
     const scrollers = previewRef.current?.querySelectorAll<HTMLElement>("pre:has(code), table, .katex-display") ?? [];
     for (const scroller of scrollers) scroller.tabIndex = 0;
   });
+
+  // The box only catches the clicks of the links that the card's text renders in it, so it is no control itself.
+  React.useEffect(() => {
+    const preview = previewRef.current;
+    preview?.addEventListener("click", followFragmentLink);
+    return () => preview?.removeEventListener("click", followFragmentLink);
+  }, []);
 
   return (
     <div className="min-w-0 shrink-0">
@@ -192,8 +212,6 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
 
   return (
     <>
-      {/* Both previews of the back can be open with the same footnote anchors, and a link goes to the first match in the
-          document. Only the dialog can be used while it is open, so it comes first. */}
       {expanded ? (
         <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
           <div className="flex h-full min-h-0 flex-col gap-2">
