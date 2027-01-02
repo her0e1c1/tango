@@ -10,7 +10,6 @@ import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
-import { useFocusAfterRemoval } from "@/shared/ui/focus-after-removal";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
 import { Input, Select } from "@/shared/ui/forms";
@@ -53,6 +52,8 @@ export interface CardListProps {
   filterSlot?: React.ReactNode;
   card?: CardActionsProps;
   preview?: CardListPreviewProps;
+  /** The Card deleted last. Its deletion moves focus to the Card next to it. */
+  deletedCardId?: CardId | undefined;
   onShowCard?: (id: CardId) => void;
   onRemoveTag?: (tag: string) => void;
   onAddCard?: () => void;
@@ -80,7 +81,6 @@ const emptyFilter: CardListFilterState = { selectedTags: [] };
 const CardListRows: React.FC<
   Pick<CardListProps, "cards" | "card" | "disabled" | "onShowCard"> & {
     viewRefs: React.RefObject<Map<CardId, HTMLButtonElement>>;
-    onFocus: React.FocusEventHandler;
   }
 > = (props) => {
   const [openMenuCardId, setOpenMenuCardId] = React.useState<CardId>();
@@ -90,11 +90,7 @@ const CardListRows: React.FC<
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: It only observes which control of its rows has focus.
-    <div
-      className="overflow-visible rounded-surface border border-border bg-surface shadow-surface"
-      onFocus={props.onFocus}
-    >
+    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface">
       {props.cards.map((card) => (
         <Card
           key={card.id}
@@ -214,7 +210,22 @@ export const CardList: React.FC<CardListProps> = (props) => {
   const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const handleRowFocus = useFocusAfterRemoval(headingRef);
+  const deletionNeighborRef = React.useRef<CardId>(undefined);
+  const { deletedCardId } = props;
+
+  React.useEffect(() => {
+    if (deletedCardId === undefined) return;
+    const neighborId = deletionNeighborRef.current;
+    const neighbor = neighborId === undefined ? undefined : viewRefs.current.get(neighborId);
+    (neighbor ?? headingRef.current)?.focus();
+  }, [deletedCardId]);
+
+  const requestDeletion = (id: CardId) => {
+    const index = props.cards.findIndex((card) => card.id === id);
+    deletionNeighborRef.current = (props.cards[index + 1] ?? props.cards[index - 1])?.id;
+    props.card?.onDelete?.(id);
+  };
+
   const restorePreviewFocus = () => {
     const sort = sortRef.current;
     // A route change unmounts this list; do not move focus back into the departing Page.
@@ -346,10 +357,9 @@ export const CardList: React.FC<CardListProps> = (props) => {
       {props.cards.length > 0 ? (
         <CardListRows
           viewRefs={viewRefs}
-          onFocus={handleRowFocus}
           cards={props.cards}
           disabled={Boolean(props.disabled)}
-          {...(props.card !== undefined ? { card: props.card } : {})}
+          {...(props.card !== undefined ? { card: { ...props.card, onDelete: requestDeletion } } : {})}
           {...(props.onShowCard !== undefined
             ? {
                 onShowCard: (id: CardId) => {

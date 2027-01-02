@@ -236,7 +236,7 @@ test("PLAYWRIGHT-CARD-LIST-119 keeps focus next to a deleted card", async ({ pag
     expect(page.getByRole("button", { name: "View Third", exact: true })).toBeFocused());
   await test.step("When: Fifth, the last card, is deleted", () => remove("Fifth"));
   await test.step("Then: the card before it has focus", () =>
-    expect(page.getByRole("button", { name: "Open actions for Fourth", exact: true })).toBeFocused());
+    expect(page.getByRole("button", { name: "View Fourth", exact: true })).toBeFocused());
   await test.step("When: every card that is left is deleted", async () => {
     for (const name of ["Hello", "Third", "Fourth"]) await remove(name);
   });

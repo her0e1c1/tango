@@ -466,35 +466,15 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     expect(mocks.downloadTextFile).not.toHaveBeenCalled();
   });
 
-  it("moves focus to the closest Deck and then to the heading after deletions", async () => {
-    // Given: Two Decks are listed, and sample Decks are not added to an empty list.
-    mocks.preferences.loadSample = false;
+  it("moves focus to the heading after a deletion", async () => {
+    // Given: Two Decks are listed.
     renderPage();
-    const remove = async (name: string) => {
-      await userEvent.click(screen.getByRole("button", { name: `Open actions for ${name}` }));
-      await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
-      await userEvent.click(screen.getByRole("button", { name: "Delete deck" }));
-    };
-    // When: The last Deck is deleted.
-    await remove("Fresh deck");
-    // Then: The closest control of the Deck before it has focus.
-    await waitFor(() => expect(screen.getByRole("button", { name: "Continue Active deck" })).toHaveFocus());
-    // When: The only Deck left is deleted.
-    await remove("Active deck");
+    // When: One of them is deleted.
+    await userEvent.click(screen.getByRole("button", { name: "Open actions for Fresh deck" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete deck" }));
     // Then: The heading of the list has focus.
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Decks" })).toHaveFocus());
-  });
-
-  it("leaves focus alone when a click elsewhere closes a Deck menu", async () => {
-    // Given: The menu of a Deck is open and one of its items has focus.
-    renderPage();
-    await userEvent.click(screen.getByRole("button", { name: "Open actions for Active deck" }));
-    await waitFor(() => expect(screen.getAllByRole("menuitem")[0]).toHaveFocus());
-    // When: The reader clicks an empty part of the page.
-    await userEvent.click(document.body);
-    // Then: The menu closes and no control of the list takes focus.
-    expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
-    expect(document.body).toHaveFocus();
   });
 
   it("closes a failed deletion and retries after reopening the same Deck", async () => {

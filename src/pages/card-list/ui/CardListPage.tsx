@@ -70,6 +70,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         />
       }
       onRemoveTag={filter.removeTag}
+      deletedCardId={list.deletedCardId}
       card={{
         disabled: list.busy,
         goToEdit: list.goToCardEdit,
