@@ -36,6 +36,7 @@ Check account identity, authentication outcomes and notifications across changes
 | PLAYWRIGHT-ACCOUNT-27 | interaction | 異常系 | [Explain each sign-in failure and how to retry](#playwright-account-27) |
 | PLAYWRIGHT-ACCOUNT-28 | interaction | 正常系 | [Keep the profile and authentication actions visible on narrow screens](#playwright-account-28) |
 | PLAYWRIGHT-ACCOUNT-29 | interaction | 正常系 | [Sign-in stays locked until the Google account is shown](#playwright-account-29) |
+| PLAYWRIGHT-ACCOUNT-30 | interaction | 異常系 | [Sign-out waits for a connection](#playwright-account-30) |
 
 <a id="playwright-account-01"></a>
 
@@ -837,3 +838,31 @@ When:
 Then:
 
 - Account shows it and offers sign-out
+
+<a id="playwright-account-30"></a>
+
+### PLAYWRIGHT-ACCOUNT-30 Sign-out waits for a connection
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the linked account has no unsynced changes and the browser is offline
+
+When:
+
+- the user tries to sign out
+
+Then:
+
+- Account keeps the same user and asks to check the connection
+
+When:
+
+- the connection returns and sign-out is tried again
+
+Then:
+
+- sign-out succeeds

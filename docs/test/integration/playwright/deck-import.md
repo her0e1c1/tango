@@ -49,6 +49,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-27 | interaction | 異常系 | [Reject a row that cannot fit in one Card document before saving](#playwright-deck-import-27) |
 | PLAYWRIGHT-DECK-IMPORT-28 | interaction | 正常系 | [Leaving before importing keeps the edited name and format](#playwright-deck-import-28) |
 | PLAYWRIGHT-DECK-IMPORT-29 | interaction | 正常系 | [Changing the import step moves the focus to its heading](#playwright-deck-import-29) |
+| PLAYWRIGHT-DECK-IMPORT-30 | interaction | 正常系 | [The browser confirms closing the tab until a pending import finishes](#playwright-deck-import-30) |
 
 <a id="playwright-import-01"></a>
 
@@ -1432,3 +1433,39 @@ When:
 Then:
 
 - the review heading has the focus again
+
+<a id="playwright-deck-import-30"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-30 The browser confirms closing the tab until a pending import finishes
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an accepted import whose save is pending
+
+When:
+
+- the tab is closed
+
+Then:
+
+- the browser asks first, and declining keeps the import running
+
+When:
+
+- the deck list is opened in the app and the tab is closed there
+
+Then:
+
+- only closing the tab asks again
+
+When:
+
+- the save finishes and the page is reloaded
+
+Then:
+
+- the page reloads without asking

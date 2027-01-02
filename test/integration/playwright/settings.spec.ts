@@ -96,6 +96,33 @@ for (const maximum of [2, 1, 0]) {
     });
   }
 }
+// @case PLAYWRIGHT-SETTINGS-21 settings 21 interaction normal
+test("PLAYWRIGHT-SETTINGS-21 settings changed in two open tabs are all kept", async ({ page, context }) => {
+  const other = await test.step("Given: Settings is open in two tabs", async () => {
+    await open(page, "settings", "legacy");
+    const tab = await context.newPage();
+    await open(tab, "settings", "legacy");
+    await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("10");
+    await expect(tab.getByRole("slider", { name: "Maximum cards" })).toHaveValue("10");
+    return tab;
+  });
+  await test.step("When: the first tab limits new sessions to 20 cards", () =>
+    page.getByRole("slider", { name: "Maximum cards" }).fill("20"));
+  await test.step("Then: the second tab shows the new limit", async () => {
+    await expect(other.getByRole("slider", { name: "Maximum cards" })).toHaveValue("20");
+  });
+  await test.step("When: the second tab selects Dark mode", () =>
+    other.getByRole("checkbox", { name: "Dark mode" }).press("Space"));
+  await test.step("Then: the first tab becomes dark", async () => {
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  });
+  await test.step("When: the first tab reloads", () => page.reload());
+  await test.step("Then: both changes are still set", async () => {
+    await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("20");
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
+  });
+});
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-SETTINGS-17 settings 17 interaction normal
   // @title Migrate only the former default swipe assignments
