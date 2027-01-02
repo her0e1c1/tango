@@ -25,8 +25,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const Pending: Story = { args: { pending: true } };
-
 export const Mobile: Story = {
   args: {
     description:
@@ -47,8 +45,6 @@ export const Desktop: Story = {
 };
 
 export const Dark: Story = {
-  args: { pending: false },
-  argTypes: { pending: { control: "boolean" } },
   ...Default,
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },
 };
