@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { useNavigate } from "react-router-dom";
+import { useStore } from "zustand";
 import { routes } from "@/shared/router";
 
 import { useAuth } from "@/entities/auth";
@@ -11,6 +12,7 @@ import { useDeckFilterDraft, updateDeckFilterDraft } from "@/features/deck-filte
 import { startStudySession } from "./actions/startStudySession";
 import { useStudyStartShortcut } from "./actions/useStudyStartShortcut";
 import { useStudySessionStartState } from "./queries/useStudySessionStartState";
+import { studySessionStartStore } from "./store";
 
 // A start stays pending from the click until navigation, so its conditions cannot change after they were read.
 type StartState = { status: "idle" } | { status: "starting" } | { status: "started"; sessionId: string };
@@ -26,7 +28,9 @@ export function useStudySessionStartPageModel(deck: Deck) {
   // Build the session from the latest selection, even while its autosave is still pending.
   const state = useStudySessionStartState(deck.id, filter.values);
   const startPending = startState.status !== "idle";
-  const saving = filter.saving || startPending;
+  // A start left waiting on another visit, such as one made offline, blocks this one until its save completes.
+  const savingStart = useStore(studySessionStartStore, ({ pendingStart }) => pendingStart?.uid === uid);
+  const saving = filter.saving || startPending || savingStart;
   const start = () => {
     if (saving) return;
     setStartState({ status: "starting" });
@@ -53,6 +57,7 @@ export function useStudySessionStartPageModel(deck: Deck) {
     filter: filter.values,
     saving,
     startPending,
+    savingStart,
     start,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, filterUpdate),
     clearFilters: () => updateDeckFilterDraft({ selectedTags: [] }, filterUpdate),

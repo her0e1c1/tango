@@ -6,15 +6,14 @@ import { type DeckId, getDecks } from "@/entities/deck";
 import { getPreferences } from "@/entities/preference";
 import { selectStudyCards, startStudy } from "@/entities/study-session";
 import type { DeckFilterValues } from "@/features/deck-filter";
-
-let starting = false;
+import { studySessionStartStore } from "../store";
 
 export async function startStudySession(deckId: DeckId, filter: DeckFilterValues): Promise<string | undefined> {
-  if (starting) return;
   const deck = getDecks().find(({ id }) => id === deckId);
   if (deck === undefined) return;
   const uid = getAuthUid();
   if (uid === "" || deck.uid !== uid) return;
+  if (studySessionStartStore.getState().pendingStart?.uid === uid) return;
   const { study } = getPreferences();
   // Use the current draft even when its autosave has not reached the Deck yet.
   const now = Date.now();
@@ -22,7 +21,8 @@ export async function startStudySession(deckId: DeckId, filter: DeckFilterValues
   const cards = selectStudyCards(getCardsByDeckId(deckId), filter);
   const cardOrderIds = buildStudyCardOrder(cards, study, now);
   if (cardOrderIds.length === 0) return;
-  starting = true;
+  const pendingStart = { uid };
+  studySessionStartStore.setState({ pendingStart });
   try {
     const sessionId = await startStudy({ deckId, cardOrderIds, uid, now });
     return getAuthUid() === uid ? sessionId : undefined;
@@ -30,6 +30,8 @@ export async function startStudySession(deckId: DeckId, filter: DeckFilterValues
     if (getAuthUid() === uid) showToast({ messageKey: "toast.saveFailure", tone: "error" });
     return;
   } finally {
-    starting = false;
+    // An earlier account's result must not release a newer account's pending start.
+    if (studySessionStartStore.getState().pendingStart === pendingStart)
+      studySessionStartStore.setState({ pendingStart: undefined });
   }
 }

@@ -146,7 +146,7 @@ function configureResponses(variant: string) {
       return original(...args);
     };
   }
-  if (variant === "start-pending" || variant === "start-restart-pending") {
+  if (["start-pending", "start-restart-pending", "start-pending-other-deck"].includes(variant)) {
     const original = io.startStudy;
     io.startStudy = (...args) => hold(() => original(...args));
   }
@@ -227,6 +227,13 @@ function prepareSpecialState(variant: string, params: URLSearchParams) {
     }));
     const parsed = parseLocalCardDocuments(damaged);
     applyCardChanges(parsed.cards, { invalidCards: parsed.invalidCards });
+  }
+  if (variant === "start-pending-other-deck") {
+    replaceRemoteDecks([...getDecks(), { ...deck, id: "other-deck", name: "Other deck" }]);
+    replaceRemoteCards([
+      ...getCards(),
+      { ...cards[0]!, id: "other-card", deckId: "other-deck", frontText: "Other question" },
+    ]);
   }
   if (variant === "start-many-tags")
     replaceRemoteCards(

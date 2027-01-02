@@ -484,6 +484,7 @@
     "noCards": "No cards held on this device.",
     "nextReview": "Next review: {{date}}.",
     "limitedCards": "Maximum cards: {{max}} of {{matching}}.",
+    "savingStart": "Saving the study session you started…",
     "options": {
       "title": "Study options",
       "sharedNote": "These options apply to every deck, as in Settings."

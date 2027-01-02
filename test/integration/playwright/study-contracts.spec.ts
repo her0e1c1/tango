@@ -177,6 +177,46 @@ for (const variant of ["start-pending", "start-restart-pending"] as const) {
   });
 }
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-49 study-session-start 27 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-START-49 explains that another deck's start is still being saved", async ({ page }) => {
+  const startButton = page.getByRole("button", { name: "Start 1 card", exact: true });
+  const reason = page.getByText("Saving the study session you started…", { exact: true });
+  await test.step("Given: the save of a started session is held and its page is left", async () => {
+    await open(page, domain, "start-pending-other-deck");
+    await start(page);
+    await expect(page.getByRole("button", { name: "Start 5 cards", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+  });
+  await test.step("When: another deck's start screen opens and Enter is pressed", async () => {
+    await page.getByRole("button", { name: "Study Other deck", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Other deck", exact: true })).toBeVisible();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: Start is disabled with the reason and no other session is created", async () => {
+    await expect(startButton).toBeDisabled();
+    await expect(reason).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Shuffle cards" })).toBeEnabled();
+    expect(await events(page, "startStudy")).toHaveLength(1);
+  });
+  await test.step("When: the held save succeeds", async () => {
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the same page offers Start again without the reason", async () => {
+    await expect(startButton).toBeEnabled();
+    await expect(reason).toHaveCount(0);
+    await expect(page).toHaveURL(/\/deck\/other-deck\/start$/);
+  });
+  await test.step("When: Start is pressed and its save succeeds", async () => {
+    await start(page);
+    await expect(startButton).toBeDisabled();
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the other deck's session opens", async () => {
+    await nextCard(page, "Other question");
+    await expect(page).toHaveURL(/\/deck\/other-deck\/study$/);
+  });
+});
+
 // @case PLAYWRIGHT-STUDY-SESSION-START-11 study-session-start 11 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-11 starts a new first Card after Restart", async ({ page }) => {
   await test.step("Given: Restart opens Start for a Deck previously at its third Card", async () => {

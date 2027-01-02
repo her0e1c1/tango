@@ -34,6 +34,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
 | PLAYWRIGHT-STUDY-SESSION-START-25 | interaction | 正常系 | [Clears the tag filter that leaves no card and starts](#playwright-study-session-start-25) |
 | PLAYWRIGHT-STUDY-SESSION-START-47 | interaction | 正常系 | [Explain the cards that the review schedule leaves out while others are ready](#playwright-study-session-start-47) |
+| PLAYWRIGHT-STUDY-SESSION-START-49 | interaction | 正常系 | [Explains that another deck's start is still being saved](#playwright-study-session-start-49) |
 | PLAYWRIGHT-STUDY-SESSION-START-46 | interaction | 正常系 | [Shows focus and the chosen options in forced colors](#playwright-study-session-start-46) |
 | PLAYWRIGHT-STUDY-SESSION-START-48 | interaction | 正常系 | [Keep the focused study tag visible on a short screen](#playwright-study-session-start-48) |
 
@@ -815,6 +816,42 @@ When:
 Then:
 
 - The message explains the limit, which decides how many cards start
+
+<a id="playwright-study-session-start-49"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-49 Explains that another deck's start is still being saved
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the save of a started session is held and its page is left
+
+When:
+
+- another deck's start screen opens and Enter is pressed
+
+Then:
+
+- Start is disabled with the reason and no other session is created
+
+When:
+
+- the held save succeeds
+
+Then:
+
+- the same page offers Start again without the reason
+
+When:
+
+- Start is pressed and its save succeeds
+
+Then:
+
+- the other deck's session opens
 
 <a id="playwright-study-session-start-46"></a>
 
