@@ -210,7 +210,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     }
   );
 
-  it("PLAYWRIGHT-STUDY-SESSION-77 scrolls a front taller than the screen with a held ArrowDown and ArrowUp", () => {
+  it("PLAYWRIGHT-STUDY-SESSION-77 scrolls a front taller than the screen with ArrowDown and ArrowUp", () => {
     // Given: The first front is three times as tall as the area that shows it.
     vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(900);
     vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(300);
@@ -220,16 +220,16 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
       scrollTop = top;
     });
     renderPage();
-    // When: ArrowDown is pressed and held.
+    // When: ArrowDown is pressed twice.
     fireEvent.keyDown(window, { key: "ArrowDown" });
-    fireEvent.keyDown(window, { key: "ArrowDown", repeat: true });
-    // Then: The front scrolls twice and the Card is not rated.
-    expect(scrollTop).toBe(80);
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    // Then: The front scrolls by a quarter of its visible height each time, and the Card is not rated.
+    expect(scrollTop).toBe(150);
     expect(mocks.persistOperation).not.toHaveBeenCalled();
     // When: ArrowUp is pressed.
     fireEvent.keyDown(window, { key: "ArrowUp" });
     // Then: The same front scrolls back.
-    expect(scrollTop).toBe(40);
+    expect(scrollTop).toBe(75);
     expect(screen.getByText("Front one")).toBeVisible();
     // When: ArrowRight is pressed.
     fireEvent.keyDown(window, { key: "ArrowRight" });

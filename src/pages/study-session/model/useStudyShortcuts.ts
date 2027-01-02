@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { useKey, useLatest } from "react-use";
 import {
   getPreferences,
@@ -5,7 +6,7 @@ import {
   type SwipeAction,
   type SwipeDirection,
 } from "@/entities/preference";
-import { scrollLongFront, shouldIgnoreCardShortcut } from "@/features/card-player";
+import { isLongFront, shouldIgnoreCardShortcut } from "@/features/card-player";
 import { toggleBackText } from "./actions/toggleBackText";
 import { toggleAutoPlay } from "./actions/toggleAutoPlay";
 
@@ -15,6 +16,7 @@ const swipeKeys: Partial<Record<string, SwipeDirection>> = {
   ArrowLeft: "cardSwipeLeft",
   ArrowRight: "cardSwipeRight",
 };
+const scrollDirections: Partial<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 };
 const ratingKeys: Partial<Record<string, SwipeAction>> = {
   "1": "RateAgain",
   "2": "RateHard",
@@ -27,13 +29,25 @@ const commandKeys: Partial<Record<string, () => void>> = {
   " ": toggleAutoPlay,
 };
 
+// The front has no focus of its own, so this scrolls it in place of the browser. A held key acts once here, as for the
+// other shortcuts, so each press moves by a quarter of the visible front.
+const scrollLongFront = (front: HTMLElement | null, event: KeyboardEvent): boolean => {
+  const direction = scrollDirections[event.key];
+  if (direction === undefined || !isLongFront(front)) return false;
+  event.preventDefault();
+  front.scrollTop += (direction * front.clientHeight) / 4;
+  return true;
+};
+
 export function useStudyShortcuts({
+  surfaceRef,
   onSwipe,
   onRate,
   status,
   helpOpen,
   showBackText,
 }: {
+  surfaceRef: RefObject<HTMLElement | null>;
   onSwipe: (direction: SwipeDirection) => void;
   onRate: (action: SwipeAction) => void;
   status: "studying" | "preparing" | "invalid";
@@ -58,7 +72,7 @@ export function useStudyShortcuts({
       return;
     }
     // Directional keys are an input gesture, so the answer keeps them inert even though its dock and edge overlays can act.
-    if (!current.showBackText && !scrollLongFront(event)) current.onSwipe(direction);
+    if (!current.showBackText && !scrollLongFront(surfaceRef.current, event)) current.onSwipe(direction);
   };
 
   useKey(

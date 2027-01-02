@@ -76,6 +76,7 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
     // Then: Verify the expected result in the assertions below.
     expect(rows).not.toEqual(expect.arrayContaining([{ control: "skipControls", action: expect.any(String) }]));
     expect(rows).not.toEqual(expect.arrayContaining([{ control: "ratingKeys", action: expect.any(String) }]));
+    expect(rows).not.toEqual(expect.arrayContaining([{ control: "longFront", action: expect.any(String) }]));
   });
 
   it.each([

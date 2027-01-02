@@ -4,6 +4,7 @@ type SwipeAction = Preferences["controls"][SwipeDirection];
 
 type StudyHelpControlId =
   | SwipeDirection
+  | "longFront"
   | "viewMode"
   | "flip"
   | "ratingKeys"
@@ -22,6 +23,7 @@ type StudyHelpActionId =
   | "viewModeAutoPlay"
   | SwipeAction
   | "previousCard"
+  | "longFront"
   | "flip"
   | "ratingKeys"
   | "autoPlay"
@@ -86,6 +88,7 @@ export const buildCardPlayerHelpRows = (
   );
   if (includeStudyControls) {
     rows.push(
+      { control: "longFront", action: "longFront" },
       { control: "ratingKeys", action: "ratingKeys" },
       {
         control: "skipControls",

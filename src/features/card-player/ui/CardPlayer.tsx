@@ -85,6 +85,8 @@ export interface CardPlayerProps {
   allowBackHorizontalSwipe?: boolean;
   answerLabel?: string;
   cardKey?: string;
+  /** Gives the page the element that scrolls the card. */
+  surfaceRef?: React.RefObject<HTMLDivElement | null>;
   showViewMode: boolean;
   onToggleShowViewMode: () => void;
   showBack: boolean;
@@ -654,7 +656,6 @@ function getReadingSurface(
         "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain short-screen:min-h-[50svh] short-screen:flex-none short-screen:h-[50svh]",
     };
   return {
-    "data-study-front": "",
     // Scroll padding keeps PageDown from moving lines under the toolbar or the controls. The toolbar has no
     // background, so the mask fades scrolled lines out before they reach its icons, across the gap under the
     // toolbar and the bottom quarter of the icon row.
@@ -728,10 +729,7 @@ const useCardSurfaceGestures = (
   };
 
   const allowVerticalSwipe = !viewMode && !props.showBackText;
-  const promptFits = () => {
-    const surface = surfaceRef.current;
-    return surface === null || !isLongFront(surface);
-  };
+  const promptFits = () => !isLongFront(surfaceRef.current);
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({
     onSwiped: ({ absX, absY, dir, event }) => {
@@ -789,6 +787,11 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     if (helpTriggerRef.current?.isConnected) helpTriggerRef.current.focus();
   };
   const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+  React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
+    props.surfaceRef,
+    () => surfaceRef.current,
+    []
+  );
   React.useEffect(() => {
     if (surfaceRef.current !== null) surfaceRef.current.scrollTop = 0;
   }, [props.cardKey, props.showBackText, viewMode]);
