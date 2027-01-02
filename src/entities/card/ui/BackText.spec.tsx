@@ -35,6 +35,23 @@ describe("BackText", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("keeps selected text without the click action of the answer [PLAYWRIGHT-CARD-VIEW-49]", () => {
+    // Given: The text of an answer with a click action is selected.
+    const onClick = vi.fn();
+    render(<BackText text="Selectable answer" onClick={onClick} />);
+    const text = screen.getByText("Selectable answer");
+    window.getSelection()?.selectAllChildren(text);
+    // When: The click that ends the selection arrives.
+    fireEvent.click(text);
+    // Then: The click action does not run.
+    expect(onClick).not.toHaveBeenCalled();
+    // When: The text is clicked without a selection.
+    window.getSelection()?.removeAllRanges();
+    fireEvent.click(text);
+    // Then: The click action runs once.
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it("preserves code and math rendering", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.

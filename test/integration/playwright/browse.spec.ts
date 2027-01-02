@@ -1490,6 +1490,50 @@ test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text
   });
 });
 
+for (const [kind, variant, text, selected] of [
+  ["plain", "plain-backs", "短い答え", "短い"],
+  ["code", "wide-code", "print(", "print"],
+  ["Markdown", "preview-rich", "Selectable answer text.", "Select"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-49 card-view 49 interaction normal
+  // @title Select answer text by dragging without flipping the card
+  test(`PLAYWRIGHT-CARD-VIEW-49 selects ${kind} answer text by dragging without flipping the card`, async ({
+    page,
+  }) => {
+    const answer = page.getByRole("region", { name: "Card answer" });
+    const front = page.getByRole("button", { name: "Card front", exact: true });
+    const line = { x: 0, y: 0 };
+    await test.step("Given: the card view shows the plain, code or Markdown answer of the card", async () => {
+      await start(page, variant, { page: "card" });
+      await expect(answer).toContainText(text);
+    });
+    await test.step("When: the pointer drags from the start of the first line of the answer", async () => {
+      const first = await answer
+        .locator("pre, p")
+        .first()
+        .evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const { x, y, height } = range.getClientRects()[0]!;
+          return { x, y: y + height / 2 };
+        });
+      Object.assign(line, first);
+      await page.mouse.move(line.x + 1, line.y);
+      await page.mouse.down();
+      await page.mouse.move(line.x + 90, line.y, { steps: 10 });
+      await page.mouse.up();
+    });
+    await test.step("Then: that text is selected and the answer stays shown", async () => {
+      expect(await page.evaluate(() => window.getSelection()?.toString())).toContain(selected);
+      await expect(answer).toContainText(text);
+      await expect(front).toHaveCount(0);
+    });
+    await test.step("When: the same line is clicked beside the selected text", () =>
+      page.mouse.click(line.x + 200, line.y));
+    await test.step("Then: the card flips to its front", () => expect(front).toBeVisible());
+  });
+}
+
 // @case PLAYWRIGHT-CARD-VIEW-48 card-view 48 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-48 follows a footnote and its backlink to text below the fixed header", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
