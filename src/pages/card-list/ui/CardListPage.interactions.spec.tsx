@@ -443,6 +443,30 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(screen.getByRole("tabpanel", { name: "Front" })).toHaveTextContent("First");
   });
 
+  it("[PLAYWRIGHT-CARD-LIST-35] keeps Tab inside the preview and returns focus to the row on Escape", async () => {
+    // Given: A Card is open on its back, so the Front tab before the Back tab is not a Tab stop.
+    renderCardList();
+    const opener = screen.getByRole("button", { name: /^View / });
+    await userEvent.click(opener);
+    const preview = within(screen.getByRole("dialog"));
+    const selectedTab = preview.getByRole("tab", { name: "Back" });
+    const lastControl = preview.getByRole("button", { name: "Next card" });
+    selectedTab.focus();
+    // When: Shift+Tab leaves the first Tab stop.
+    await userEvent.tab({ shift: true });
+    // Then: The last control of the preview has the focus.
+    expect(lastControl).toHaveFocus();
+    // When: Tab leaves the last control.
+    await userEvent.tab();
+    // Then: The first Tab stop has the focus again.
+    expect(selectedTab).toHaveFocus();
+    // When: Escape is pressed.
+    await userEvent.keyboard("{Escape}");
+    // Then: The preview is closed and the focus is on the row that opened it.
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
   it("[PLAYWRIGHT-CARD-LIST-83] renders a math front without taking over the footnote links of the back", async () => {
     // Given: Both sides of a math Card have a formula and a footnote.
     renderCardList({

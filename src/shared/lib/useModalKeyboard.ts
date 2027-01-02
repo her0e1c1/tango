@@ -18,7 +18,12 @@ export const useModalKeyboard = (
       // Escape during IME composition cancels the conversion and must not close the modal.
       if (!isImeKeydown(event)) onEscape(event);
     } else if (event.key === "Tab") {
-      trapTabFocus(event, Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []));
+      const candidates = dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? [];
+      // Tab skips a control such as an unselected tab, so the loop must not start or end there.
+      trapTabFocus(
+        event,
+        Array.from(candidates).filter((element) => element.tabIndex >= 0)
+      );
     }
   });
 
