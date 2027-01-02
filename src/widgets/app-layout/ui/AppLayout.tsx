@@ -28,6 +28,7 @@ export const AppLayout: React.FC<AppLayoutProps> = (props) => {
         dark: preferences.appearance.darkMode,
         labels: {
           menu: t("header.menu"),
+          navigation: t("header.navigation"),
           switchToLightMode: t("header.switchToLightMode"),
           switchToDarkMode: t("header.switchToDarkMode"),
           importDecks: t("header.importDecks"),

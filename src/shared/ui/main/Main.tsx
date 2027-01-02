@@ -24,7 +24,7 @@ export const Main: React.FC<{
   }, [takesFocus]);
 
   return (
-    <div className="flex w-full flex-1 flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <main className="flex w-full flex-1 flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div
         ref={contentRef}
         tabIndex={-1}
@@ -33,6 +33,6 @@ export const Main: React.FC<{
       >
         {props.children}
       </div>
-    </div>
+    </main>
   );
 };

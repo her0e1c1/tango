@@ -14,6 +14,9 @@ describe("Header", () => {
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("banner")).toContainElement(screen.getByText("tango"));
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toContainElement(
+      screen.getByRole("button", { name: "Open settings" })
+    );
   });
 
   it("preserves action callbacks and dark-mode payloads", () => {

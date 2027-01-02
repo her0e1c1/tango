@@ -20,7 +20,7 @@ export const Outer: React.FC<{
   takesFocus?: boolean;
 }> = (props) => {
   const { t } = useTranslation();
-  const shellRef = React.useRef<HTMLElement>(null);
+  const shellRef = React.useRef<HTMLDivElement>(null);
 
   const { takesFocus = false } = props;
 
@@ -30,8 +30,11 @@ export const Outer: React.FC<{
   }, [takesFocus]);
 
   return (
-    <section
+    // biome-ignore lint/a11y/useSemanticElements: A fieldset groups form controls, not a whole page.
+    <div
       ref={shellRef}
+      // The header and the page's main content are landmarks only while no other landmark contains them.
+      role="group"
       aria-label={t("outer.applicationShell")}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The application shell owns viewport scrolling and must be keyboard reachable.
       tabIndex={0}
@@ -56,6 +59,6 @@ export const Outer: React.FC<{
       )}
     >
       {props.children}
-    </section>
+    </div>
   );
 };

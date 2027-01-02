@@ -33,7 +33,8 @@ vi.mock("@/pages/card-view", () => ({ CardViewPage: () => null }));
 vi.mock("@/pages/deck-create", () => ({ DeckCreatePage: () => <div>Deck create</div> }));
 vi.mock("@/pages/deck-edit", () => ({ DeckEditPage: () => null }));
 vi.mock("@/pages/deck-import", () => ({ DeckImportPage: () => null }));
-vi.mock("@/pages/deck-list", () => ({ DeckListPage: () => <div>Deck list</div> }));
+// Plain text makes the application's own container the element that holds it.
+vi.mock("@/pages/deck-list", () => ({ DeckListPage: () => "Deck list" }));
 vi.mock("@/pages/deck-view", () => ({ DeckViewPage: () => null }));
 vi.mock("@/pages/settings", () => ({ SettingsPage: () => null }));
 vi.mock("@/pages/study-history", () => ({ StudyHistoryPage: () => <div>Study history</div> }));
@@ -145,7 +146,8 @@ describe("App [ACCOUNT-02] [PLAYWRIGHT-STUDY-HISTORY-10]", () => {
     fireEvent.click(dismissButton);
 
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("main")).toHaveFocus();
+    expect(document.body).not.toHaveFocus();
+    expect(screen.getByText("Deck list")).toHaveFocus();
   });
 
   it("matches the static Deck create route instead of treating new as a Deck id", () => {

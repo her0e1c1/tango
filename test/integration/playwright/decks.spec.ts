@@ -636,6 +636,40 @@ test("PLAYWRIGHT-DECK-LIST-21 PLAYWRIGHT-DECK-LIST-26 Pending deletion disables 
   });
 });
 
+for (const { screen, domain, variant, params, header } of [
+  { screen: "the deck list", domain: "decks", variant: "list", params: {}, header: true },
+  { screen: "study history", domain: "app", variant: "history", params: {}, header: true },
+  { screen: "an unknown page", domain: "app", variant: "not-found", params: {}, header: false },
+  { screen: "a study", domain: "study", variant: "session", params: {}, header: false },
+  { screen: "the deck view", domain: "browse", variant: "reading", params: { page: "deck" }, header: false },
+]) {
+  // @case PLAYWRIGHT-APP-LAYOUT-03 deck-list 102 render normal
+  // @title Separate the header's navigation from the page's content
+  // | Screen | Header |
+  // | --- | --- |
+  // | Deck list, study history | One banner that holds the navigation |
+  // | Unknown page, study, deck view | None |
+  test(`PLAYWRIGHT-APP-LAYOUT-03 ${screen} has one main landmark apart from the header`, async ({ page }) => {
+    const main = page.getByRole("main");
+    const banner = page.getByRole("banner");
+    await test.step("Given: a wide screen that shows every header button", () =>
+      page.setViewportSize({ width: 1280, height: 800 }));
+    await test.step("When: the screen opens", () => open(page, domain, variant, params));
+    await test.step("Then: one main landmark holds the content and only a screen with a header has a banner", async () => {
+      await expect(main).toHaveCount(1);
+      await expect(main.getByRole("button").first()).toBeVisible();
+      await expect(banner).toHaveCount(header ? 1 : 0);
+    });
+    await test.step("Then: the header's navigation is in the banner and not in the main landmark", async () => {
+      const settings = { name: "Open settings", exact: true };
+      await expect(main.getByRole("button", settings)).toHaveCount(0);
+      await expect(
+        banner.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("button", settings)
+      ).toHaveCount(header ? 1 : 0);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-APP-LAYOUT-01 deck-list 27 interaction normal
 // @case PLAYWRIGHT-APP-LAYOUT-02 deck-list 28 render normal
 test("PLAYWRIGHT-APP-LAYOUT-01 PLAYWRIGHT-APP-LAYOUT-02 Fixed header stays above scrollable deck content", async ({

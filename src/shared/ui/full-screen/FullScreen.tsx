@@ -9,18 +9,18 @@ import type * as React from "react";
 
 /**
  * Renders the Full Screen user interface.
- * Creates a viewport-sized column that clips content beyond the viewport.
+ * Creates a viewport-sized column that clips content beyond the viewport and is the page's main landmark.
  */
 export const FullScreen: React.FC<{
   className?: string;
   children?: React.ReactNode;
 }> = (props) => (
-  <div
+  <main
     className={cx(
       "bg-canvas text-ink h-dvh min-h-dvh w-full max-w-full flex flex-col overflow-hidden",
       props.className
     )}
   >
     {props.children}
-  </div>
+  </main>
 );
