@@ -21,6 +21,17 @@ export function getCards(): Card[] {
   return listVisibleCards(cardStore.getState().cardsById, getDecks());
 }
 
+// Selects the Cards that the Deck's owner holds in it, in CardId order, without scanning other Decks' Cards.
+export const selectCardsByDeckId = (state: CardState, deckId: string, uid: string | undefined): Card[] =>
+  (state.cardIdsByDeckId.get(deckId) ?? [])
+    .map((id) => state.cardsById[id])
+    .filter((card): card is RemoteCard => card !== undefined && card.uid === uid);
+
+export function getCardsByDeckId(deckId: string): Card[] {
+  const uid = getDecks().find((deck) => deck.id === deckId)?.uid;
+  return selectCardsByDeckId(cardStore.getState(), deckId, uid);
+}
+
 export const findCardById = (id: CardId): Card | undefined => {
   const cardId = cardIdSchema.parse(id);
   const card = Object.hasOwn(cardStore.getState().cardsById, cardId)
