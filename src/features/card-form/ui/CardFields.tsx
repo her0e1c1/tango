@@ -457,6 +457,10 @@ const CardTagFields = ({
           <fieldset
             className="flex flex-wrap gap-2"
             aria-label={t("cardForm.tags.title")}
+            onKeyDown={(event) => {
+              // Enter in a checkbox would submit the Card behind this dialog; only Space changes the selection.
+              if (event.key === "Enter") event.preventDefault();
+            }}
             onPointerDownCapture={(event) => {
               if (event.button !== 0 || !(event.target instanceof HTMLElement)) return;
               const input = event.target.closest("label")?.querySelector<HTMLInputElement>('input[type="checkbox"]');
