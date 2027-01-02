@@ -21,6 +21,7 @@ Check startup, language selection, recovery actions and data loss warnings at th
 | PLAYWRIGHT-APPLICATION-11 | interaction | 異常系 | [Explain how to start when the browser blocks site data](#playwright-application-11) |
 | PLAYWRIGHT-APPLICATION-72 | interaction | 異常系 | [Ask to check the connection when startup cannot reach the server](#playwright-application-72) |
 | PLAYWRIGHT-APPLICATION-71 | interaction | 正常系 / 異常系 | [IDs, the version and import review text can be selected for copying](#playwright-application-71) |
+| PLAYWRIGHT-APPLICATION-73 | interaction | 異常系 | [Ask to free up space when the browser storage is full at startup](#playwright-application-73) |
 
 <a id="playwright-application-01"></a>
 
@@ -427,3 +428,33 @@ Then:
 
 - the selection holds that text
 - the text of a control stays unselectable
+
+<a id="playwright-application-73"></a>
+
+### PLAYWRIGHT-APPLICATION-73 Ask to free up space when the browser storage is full at startup
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a full browser storage at startup asks to free up space in ja
+- a full browser storage at startup asks to free up space in en
+- the Account route is waiting for the saved data
+
+When:
+
+- the browser has no space left to save the cards
+
+Then:
+
+- one localized explanation names the browser storage and how to continue, and both recovery actions are offered
+
+When:
+
+- space is freed and reload is selected
+
+Then:
+
+- the Account route starts again without clearing data

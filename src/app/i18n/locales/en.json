@@ -54,6 +54,7 @@
       "title": "Starting Tango…",
       "description": "Preparing your decks and study progress."
     },
+    "storageFull": "Your browser is out of storage space. Free up space on this device, then reload to continue with your saved data.",
     "persistentCacheUnavailable": {
       "title": "Can't save in this tab",
       "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If Tango isn't open elsewhere, your browser may be out of storage space. Free up space on this device and reload to continue with your saved data. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."

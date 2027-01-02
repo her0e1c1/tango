@@ -44,6 +44,10 @@ export function interrupt(reason: string) {
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 }
+// Chromium reports this error without a message.
+export function storageFull() {
+  replaceAuthSession({ status: "error", source: "firestore", error: new DOMException("", "QuotaExceededError") });
+}
 export default function scenario(params: URLSearchParams) {
   const variant = params.get("variant");
   prepareApp({ preferences: { language: params.get("locale") === "ja" ? "ja" : "en" } });
