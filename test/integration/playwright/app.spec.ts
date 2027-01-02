@@ -1336,6 +1336,48 @@ for (const viewport of [
     });
   });
 
+// @case PLAYWRIGHT-SHARED-67 shared-components 67 interaction normal
+// @title Keep the focus in the header when its actions and its menu replace each other
+test("PLAYWRIGHT-SHARED-67 keeps the focus in the header when the window crosses the menu width", async ({ page }) => {
+  const action = page.getByRole("button", { name: "Open account", exact: true });
+  const menuButton = page.getByRole("button", { name: "Menu", exact: true });
+  const history = page.getByRole("button", { name: "Study history", exact: true });
+  await test.step("Given: Settings is open in a wide window with the Account action focused", async () => {
+    await page.setViewportSize({ width: 700, height: 800 });
+    await open(page, "app", "settings");
+    await action.focus();
+  });
+  await test.step("When: the window narrows to the last width that shows the actions", () =>
+    page.setViewportSize({ width: 640, height: 800 }));
+  await test.step("Then: the action keeps the focus", () => expect(action).toBeFocused());
+  await test.step("When: the window narrows by one more pixel", () =>
+    page.setViewportSize({ width: 639, height: 800 }));
+  await test.step("Then: the Menu button that replaced the actions has the focus", async () => {
+    await expect(action).toHaveCount(0);
+    await expect(menuButton).toBeFocused();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  });
+  await test.step("When: the menu opens, its Account item is focused and the window widens again", async () => {
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Import decks", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "Open account", exact: true })).toBeFocused();
+    await page.setViewportSize({ width: 640, height: 800 });
+  });
+  await test.step("Then: the Account action has the focus and nothing was opened", async () => {
+    await expect(action).toBeFocused();
+    await expect(page.getByRole("menu", { includeHidden: true })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Settings", exact: true })).toBeVisible();
+  });
+  await test.step("When: Study history is focused and the window narrows again", async () => {
+    await history.focus();
+    await page.setViewportSize({ width: 639, height: 800 });
+    await expect(menuButton).toBeVisible();
+  });
+  await test.step("Then: Study history, which both widths show, keeps the focus", () => expect(history).toBeFocused());
+});
+
 for (const key of ["PageDown", "Space", "ArrowDown", "End"]) {
   // @case PLAYWRIGHT-SHARED-66 shared-components 66 interaction normal
   // @title Scroll with the keyboard right after a page opens

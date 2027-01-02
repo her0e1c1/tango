@@ -45,6 +45,30 @@ const buttonClassName =
 export const Header: React.FC<HeaderProps> = (props) => {
   const labels = { ...defaultLabels, ...props.labels };
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const actionsRef = React.useRef<HTMLDivElement>(null);
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const actions = actionsRef.current;
+    const menu = menuRef.current;
+    if (actions === null || menu === null) return;
+    // The breakpoint hides one group and shows the other. The observer runs before the browser drops the focus of a
+    // hidden control, so the control that replaces it can take the focus.
+    const observer = new ResizeObserver(() => {
+      const focused = document.activeElement;
+      if (focused === null || focused.getClientRects().length > 0) return;
+      if (actions.contains(focused)) menu.querySelector("button")?.focus();
+      else if (menu.contains(focused)) {
+        const index = Array.from(menu.querySelectorAll('[role="menuitem"]')).indexOf(focused);
+        const buttons = actions.querySelectorAll("button");
+        // The Menu button and the Close item have no action of their own.
+        (buttons[index] ?? buttons[0])?.focus();
+      }
+    });
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, []);
+
   const items = [
     {
       key: "import",
@@ -96,7 +120,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
         >
           <FiBarChart2 aria-hidden="true" size={20} />
         </button>
-        <div className="hidden items-center gap-1 sm:flex">
+        <div ref={actionsRef} className="hidden items-center gap-1 sm:flex">
           {items.map((item) => (
             <button
               key={item.key}
@@ -110,7 +134,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
             </button>
           ))}
         </div>
-        <div className="sm:hidden">
+        <div ref={menuRef} className="sm:hidden">
           <ActionsMenu
             mobileSheet
             groupLabel={labels.menu}
