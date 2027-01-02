@@ -196,7 +196,8 @@ Playwright runs the browser-level acceptance suite documented in `docs/test/e2e/
 Firestore and Firebase Auth emulators, a healthy Vite preview server from the E2E build, and the official Playwright
 Docker image as a remote browser server before running the complete suite. The tests use emulator-backed remote data,
 local-only browser data, offline cache behavior, and the Auth emulator's local identity-provider flow; they do not
-connect to a real Firebase project or external identity provider.
+connect to a real Firebase project or external identity provider. The cases that open the Google popup still need outbound
+access to `https://apis.google.com`: the Firebase SDK loads a script from there before it opens the emulator's popup.
 
 ```bash
 mise run e2e
