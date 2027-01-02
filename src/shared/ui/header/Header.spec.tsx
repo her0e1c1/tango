@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Header } from "./Header";
 
@@ -70,31 +70,16 @@ describe("Header", () => {
   });
 
   describe("PLAYWRIGHT-SHARED-67 when the width switches between the actions and the menu", () => {
-    // jsdom has no layout: the test reports the resize, and a control counts as hidden unless it is given a box.
-    let reportResize = () => {};
-    beforeEach(() => {
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          constructor(callback: () => void) {
-            reportResize = () => act(callback);
-          }
-          observe = vi.fn();
-          disconnect = vi.fn();
-        }
-      );
-    });
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
+    // jsdom has no layout: every control counts as hidden unless it is given a box, and blur stands for the browser that
+    // drops the focus of a control when it is hidden.
     it("focuses the Menu button in place of a hidden action", () => {
       // Given: An action of the wide header has the focus.
       render(<Header />);
-      act(() => screen.getByRole("button", { name: "Open settings" }).focus());
+      const action = screen.getByRole("button", { name: "Open settings" });
+      act(() => action.focus());
 
       // When: The actions are hidden.
-      reportResize();
+      act(() => action.blur());
 
       // Then: The Menu button that now holds the action has the focus.
       expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
@@ -107,28 +92,29 @@ describe("Header", () => {
       // Given: A menu item has the focus.
       render(<Header />);
       await userEvent.click(screen.getByRole("button", { name: "Menu" }));
-      act(() => screen.getByRole("menuitem", { name: item }).focus());
+      const menuItem = screen.getByRole("menuitem", { name: item });
+      act(() => menuItem.focus());
 
       // When: The menu is hidden.
-      reportResize();
+      act(() => menuItem.blur());
 
       // Then: The action has the focus and the menu is closed.
       expect(screen.getByRole("button", { name: action })).toHaveFocus();
       await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     });
 
-    it("leaves the focus on an action that stays visible", () => {
+    it("does not take the focus back to the header when the user leaves a visible action", () => {
       // Given: A visible action has the focus.
       render(<Header />);
       const action = screen.getByRole("button", { name: "Open settings" });
       vi.spyOn(action, "getClientRects").mockReturnValue([new DOMRect()] as unknown as DOMRectList);
       act(() => action.focus());
 
-      // When: The header is resized on the same side of the breakpoint.
-      reportResize();
+      // When: The focus leaves it, for example by a click on the page.
+      act(() => action.blur());
 
-      // Then: The action keeps the focus.
-      expect(action).toHaveFocus();
+      // Then: No control of the header has the focus.
+      expect(document.body).toHaveFocus();
     });
   });
 });

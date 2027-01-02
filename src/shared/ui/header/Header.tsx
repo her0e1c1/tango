@@ -52,21 +52,26 @@ export const Header: React.FC<HeaderProps> = (props) => {
     const actions = actionsRef.current;
     const menu = menuRef.current;
     if (actions === null || menu === null) return;
-    // The breakpoint hides one group and shows the other. The observer runs before the browser drops the focus of a
-    // hidden control, so the control that replaces it can take the focus.
-    const observer = new ResizeObserver(() => {
-      const focused = document.activeElement;
-      if (focused === null || focused.getClientRects().length > 0) return;
-      if (actions.contains(focused)) menu.querySelector("button")?.focus();
-      else if (menu.contains(focused)) {
-        const index = Array.from(menu.querySelectorAll('[role="menuitem"]')).indexOf(focused);
-        const buttons = actions.querySelectorAll("button");
-        // The Menu button and the Close item have no action of their own.
-        (buttons[index] ?? buttons[0])?.focus();
-      }
-    });
-    observer.observe(actions);
-    return () => observer.disconnect();
+    // The breakpoint hides one group and shows the other. A control that loses the focus because it is hidden has no box
+    // any more, and the control that replaces it takes the focus.
+    const isHidden = ({ target, relatedTarget }: FocusEvent) =>
+      relatedTarget === null && target instanceof Element && target.getClientRects().length === 0;
+    const leaveActions = (event: FocusEvent) => {
+      if (isHidden(event)) menu.querySelector("button")?.focus();
+    };
+    const leaveMenu = (event: FocusEvent) => {
+      if (!isHidden(event)) return;
+      const index = Array.from<EventTarget | null>(menu.querySelectorAll('[role="menuitem"]')).indexOf(event.target);
+      const buttons = actions.querySelectorAll("button");
+      // The Menu button and the Close item have no action of their own.
+      (buttons[index] ?? buttons[0])?.focus();
+    };
+    actions.addEventListener("focusout", leaveActions);
+    menu.addEventListener("focusout", leaveMenu);
+    return () => {
+      actions.removeEventListener("focusout", leaveActions);
+      menu.removeEventListener("focusout", leaveMenu);
+    };
   }, []);
 
   const items = [
