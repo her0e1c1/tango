@@ -6,6 +6,7 @@ export {
   getStudyFilter,
   getCardFilter,
   getCategory,
+  getCategoryOptions,
   isHighlightLanguage,
   mustFindDeckById,
 } from "./model/rules";
