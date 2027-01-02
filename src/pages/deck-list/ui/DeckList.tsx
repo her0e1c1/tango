@@ -11,7 +11,7 @@ import type { StudySession } from "@/entities/study-session";
 import { ActionsMenu } from "@/shared/ui/actions-menu";
 import { Button } from "@/shared/ui/button";
 
-import { DeckListCard, type DeckListCardActions } from "./DeckListCard";
+import { DeckListCard, type DeckListCardActions, type LostDeckFocus } from "./DeckListCard";
 
 interface DeckListItem {
   deck: Deck;
@@ -112,6 +112,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
   const [openMenuDeckId, setOpenMenuDeckId] = React.useState<DeckId>();
   const [actionsOpen, setActionsOpen] = React.useState(false);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const lostFocusRef = React.useRef<LostDeckFocus>(undefined);
   const { deletedDeckId } = props;
   React.useEffect(() => {
     if (deletedDeckId !== undefined) headingRef.current?.focus();
@@ -209,6 +210,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
                       openMenuDeckId={openMenuDeckId}
                       onToggleMenu={toggleMenu}
                       onCloseMenu={closeMenu}
+                      lostFocusRef={lostFocusRef}
                     />
                   ))}
                 </div>

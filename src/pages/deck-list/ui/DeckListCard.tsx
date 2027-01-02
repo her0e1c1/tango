@@ -34,11 +34,19 @@ interface DeckListCardMenuState {
   onCloseMenu: () => void;
 }
 
+/** The control that had focus when its card was removed. */
+export interface LostDeckFocus {
+  deckId: DeckId;
+  controlName: string | null;
+}
+
 export interface DeckListCardProps extends DeckListCardActions, DeckListCardMenuState {
   deck: Deck;
   cardCount: number;
   studySession?: StudySession;
   review?: { due: number; new: number; nextDueAt: number | undefined };
+  /** Shared by the cards of one list, so that focus follows a Deck into the card that replaces this one. */
+  lostFocusRef?: React.RefObject<LostDeckFocus | undefined>;
 }
 
 const DeckReviewStatus: React.FC<{
@@ -171,9 +179,36 @@ const inactiveLayout = {
   action: "ml-auto",
 };
 
+const getControlName = (control: Element) => control.getAttribute("aria-label") ?? control.textContent;
+
+/** Each group of the list renders its own cards, so a Deck that changes its group gets a new card in the same render. */
+const useDeckFocus = (deckId: DeckId, lostFocusRef: DeckListCardProps["lostFocusRef"]) => {
+  const cardRef = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (card === null || lostFocusRef === undefined) return;
+    const lost = lostFocusRef.current;
+    if (lost?.deckId === deckId) {
+      lostFocusRef.current = undefined;
+      const controls = Array.from(card.querySelectorAll("button"));
+      // Only the main action, which is last, changes its name with the group.
+      const control = controls.find((candidate) => getControlName(candidate) === lost.controlName) ?? controls.at(-1);
+      if (document.activeElement === document.body) control?.focus();
+    }
+    return () => {
+      const control = document.activeElement;
+      if (control !== null && card.contains(control)) {
+        lostFocusRef.current = { deckId, controlName: getControlName(control) };
+      }
+    };
+  }, [deckId, lostFocusRef]);
+  return cardRef;
+};
+
 export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
   const { t } = useTranslation();
   const { deck, studySession, review } = props;
+  const cardRef = useDeckFocus(deck.id, props.lostFocusRef);
   const active = studySession != null;
   const pending = props.isPending?.(deck.id) ?? false;
   const continuing = props.continuingDeckId === deck.id;
@@ -185,6 +220,7 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
 
   return (
     <article
+      ref={cardRef}
       aria-label={deck.name}
       aria-busy={pending}
       className={cx(
