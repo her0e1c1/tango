@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
-import { CATEGORY, type Deck } from "@/entities/deck";
+import { type Deck, getCategoryOptions } from "@/entities/deck";
 import { getDeckDeletionTarget } from "@/features/deck-deletion";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
@@ -55,7 +55,7 @@ export function useDeckEditPageModel(deck: Deck) {
 
   return {
     form,
-    categories: CATEGORY,
+    categories: getCategoryOptions(deck.category),
     deckSaveDisabled: deletionPending,
     isSubmitting,
     navigationGuard: guard.element,

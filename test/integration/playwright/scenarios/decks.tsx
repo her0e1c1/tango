@@ -467,6 +467,8 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
         createCard({ ...cards[1]!, frontText: "日本語", backText: "回答", tags: [], uniqueKey: "export-two" }),
       ],
     };
+  if (variant === "edit-alias")
+    configuration = { ...configuration, decks: [{ ...deck, category: "golang" }, state.decks[1]!] };
   if (variant === "study-without-opening" || variant === "edit-delete") {
     configuration = {
       ...configuration,
