@@ -109,6 +109,7 @@
 | --- | --- |
 | [Card](./pages/card.md) | `Pages/Card List/Card` |
 | [CardActionsMenu](./pages/card-actions-menu.md) | `Pages/Card List/CardActionsMenu` |
+| [CardAnswerPreview](./pages/card-answer-preview.md) | `Pages/Card List/CardAnswerPreview` |
 | [CardList](./pages/card-list.md) | `Pages/Card List/CardList` |
 | [DeckListCard](./pages/deck-list-card.md) | `Pages/Deck List/DeckListCard` |
 | [DeckActionsMenu](./pages/deck-actions-menu.md) | `Pages/Deck List/DeckActionsMenu` |

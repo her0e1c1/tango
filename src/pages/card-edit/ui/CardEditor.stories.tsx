@@ -61,6 +61,12 @@ const CardEditorStory = ({ card, isSaving, validationError, onCancel }: CardEdit
 
 const longCard = { ...fixture.card.long, tags: [...fixture.tags.toolong] };
 
+const japaneseLongCard = {
+  ...fixture.card.long,
+  frontText: `教科書の第3章で学んだ表現を、例文の場面を思い浮かべながら日本語で説明してください。${"unbrokenfronttext0123456789".repeat(6)}`,
+  tags: ["日本語能力試験N3の語彙と文型をまとめて復習するためのタグ", "unbrokentagname0123456789".repeat(3)],
+};
+
 const meta = {
   title: "Pages/Card Edit/CardEditor",
   component: CardEditorStory,
@@ -108,4 +114,22 @@ export const MobileDark: Story = {
 export const DarkSaving: Story = {
   args: { card: longCard, isSaving: true },
   globals: { theme: "dark", viewport: { value: "iphone5", isRotated: false } },
+};
+
+export const JapaneseErrors: Story = {
+  parameters: { locale: "ja" },
+  args: { card: japaneseLongCard, validationError: true },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+
+export const JapaneseLargeText: Story = {
+  ...JapaneseErrors,
+  // The text size belongs to the whole document, so the Docs page shows this story in its own frame.
+  parameters: { ...JapaneseErrors.parameters, docs: { story: { inline: false, height: "568px" } } },
+  beforeEach: () => {
+    document.documentElement.style.fontSize = "200%";
+    return () => {
+      document.documentElement.style.fontSize = "";
+    };
+  },
 };

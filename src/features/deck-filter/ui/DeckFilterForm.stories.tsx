@@ -127,6 +127,11 @@ export const NarrowContainer: Story = {
   ],
 };
 
+export const NarrowManyTags: Story = {
+  ...AllSelectedManyTags,
+  decorators: NarrowContainer.decorators ?? [],
+};
+
 export const Selection: Story = {
   args: { tags: ["one", "two"] },
 };
