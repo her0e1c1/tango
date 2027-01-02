@@ -16,6 +16,7 @@ import type { DeckImportExampleId } from "../lib/examples";
 import { selectDeckImportExample } from "./actions/selectDeckImportExample";
 import { downloadDeckImportExample } from "./actions/downloadDeckImportExample";
 import { importDeckPreview as importDeckPreviewAction } from "./actions/importDeckPreview";
+import { keepDeckImportSettings } from "./actions/keepDeckImportSettings";
 import { selectDeckImportFile } from "./actions/selectDeckImportFile";
 import { useDeckImportState } from "./queries/useDeckImportState";
 import { getDeckImportExamples } from "./queries/getDeckImportExamples";
@@ -31,6 +32,7 @@ export function useDeckImportPageModel() {
   const auth = useAuthSession();
   const uid = auth.status === "authenticated" ? auth.uid : undefined;
   const form = useDeckImportFormState();
+  useEffect(() => () => keepDeckImportSettings(form.getValues()), [form]);
   useEffect(() => {
     if (uid !== undefined) resetDeckImportForAccount(uid);
   }, [uid]);
