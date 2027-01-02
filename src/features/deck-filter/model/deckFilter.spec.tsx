@@ -3,7 +3,7 @@ import { dismissToast } from "@/test/utils/toast";
 import { getAuthUid } from "@/entities/auth";
 import type React from "react";
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
@@ -213,6 +213,58 @@ describe("CARD-LIST-ACTIONS-01 STUDY-SESSION-08 PLAYWRIGHT-CARD-LIST-32 PLAYWRIG
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("checkbox", { name: "tag1" })).toBeChecked();
+  });
+
+  it("PLAYWRIGHT-CARD-LIST-122 saves a failed selection again without overtaking a newer one", async () => {
+    // Given: The card filter failed to save, while the study filter has no edit.
+    writeControls.write = () => Promise.reject(new Error("Unavailable"));
+    const deck = createRemoteDeck({ id: "retry-filter", studyFilter: { selectedTags: [], tagAndFilter: false } });
+    const draft = { selectedTags: [], tagAndFilter: false };
+    const update = { scope: "card" as const, uid: "user-id", deckId: deck.id, draft };
+    const { result: cardFilter } = renderHook(() => useDeckFilterDraft("user-id", deck, "card"));
+    const { result: studyFilter } = renderHook(() => useDeckFilterDraft("user-id", deck));
+    await actAsync(async () => updateDeckFilterDraft({ selectedTags: ["tag1"] }, update));
+    await waitFor(() => expect(cardFilter.current.unsaved).toBe(true));
+    expect(cardFilter.current.values.selectedTags).toEqual(["tag1"]);
+    expect(studyFilter.current.unsaved).toBe(false);
+
+    // When: The same selection is saved again, and a newer one is chosen before that save ends.
+    const retry = Promise.withResolvers<void>();
+    writeControls.calls = [];
+    writeControls.write = () => retry.promise;
+    await actAsync(async () => {
+      updateDeckFilterDraft({}, update);
+      updateDeckFilterDraft({ selectedTags: ["tag1", "tag2"] }, update);
+    });
+
+    // Then: The repeated save is no longer marked, and the newer selection waits for it.
+    expect(cardFilter.current).toMatchObject({ saving: true, unsaved: false });
+    expect(writeControls.calls).toHaveLength(1);
+
+    // When: The repeated save ends.
+    await actAsync(async () => retry.resolve());
+
+    // Then: The newer selection is saved last and stays shown without the mark.
+    await waitFor(() => expect(cardFilter.current.saving).toBe(false));
+    expect(cardFilter.current).toMatchObject({ unsaved: false, values: { selectedTags: ["tag1", "tag2"] } });
+    expect(writeControls.calls.map(([, input]) => input)).toEqual([
+      { id: deck.id, cardFilter: { selectedTags: ["tag1"], tagAndFilter: false } },
+      { id: deck.id, cardFilter: { selectedTags: ["tag1", "tag2"], tagAndFilter: false } },
+    ]);
+  });
+
+  it("does not save an unchanged selection that has no failed save", () => {
+    // Given: An owned Deck whose filter has no edit.
+    const deck = createRemoteDeck({ id: "unchanged-filter" });
+
+    // When: The shown selection is submitted unchanged.
+    updateDeckFilterDraft(
+      {},
+      { uid: deck.uid, deckId: deck.id, draft: { selectedTags: ["tag1"], tagAndFilter: false } }
+    );
+
+    // Then: Nothing is written.
+    expect(writeControls.calls).toEqual([]);
   });
 
   it.each<{ scope: DeckFilterScope; saved: object }>([

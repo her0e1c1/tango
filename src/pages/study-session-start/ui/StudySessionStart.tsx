@@ -6,6 +6,7 @@ import { FiChevronDown, FiFilter } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 
+import { UnsavedDeckFilter } from "@/features/deck-filter";
 import { Button } from "@/shared/ui/button";
 import { SettingsRow, SettingsSection, Slider, Switch } from "@/shared/ui/forms";
 
@@ -25,6 +26,8 @@ export interface StudySessionStartProps {
   optionsSlot?: React.ReactNode;
   onClickStart: () => void;
   onClearFilters: () => void;
+  /** Saves the shown filter again. Given only while the filter is not saved. */
+  onRetryFilter?: (() => void) | undefined;
 }
 
 export interface StudySessionOptionsProps {
@@ -162,7 +165,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
       </header>
       <div className="grid items-start gap-section-gap lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
         <div className="min-w-0 space-y-section-gap lg:col-start-1 lg:row-start-1">
-          <section aria-label={t("studyStart.filtersAria")} className="min-w-0">
+          <section aria-label={t("studyStart.filtersAria")} className="min-w-0 space-y-3">
             <details className="group">
               <summary
                 ref={tagsRef}
@@ -184,6 +187,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
               </summary>
               <div className="mt-3">{props.filterSlot}</div>
             </details>
+            <UnsavedDeckFilter onRetry={props.onRetryFilter} filterControlRef={tagsRef} />
           </section>
           {props.optionsSlot}
         </div>

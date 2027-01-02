@@ -457,6 +457,8 @@
   },
   "deckFilter": {
     "saveError": "Unable to save filters. Check your connection and change a filter to try again.",
+    "unsaved": "This filter has not been saved.",
+    "saveAgain": "Save again",
     "tagFilter": {
       "title": "Tags",
       "noFilter": "No filter",

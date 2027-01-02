@@ -10,6 +10,7 @@ import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
+import { UnsavedDeckFilter } from "@/features/deck-filter";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
 import { Input, Select } from "@/shared/ui/forms";
@@ -56,6 +57,8 @@ export interface CardListProps {
   deletedCardId?: CardId | undefined;
   onShowCard: (id: CardId) => void;
   onRemoveTag: (tag: string) => void;
+  /** Saves the shown filter again. Given only while the filter is not saved. */
+  onRetryFilter?: (() => void) | undefined;
   onAddCard: () => void;
 }
 
@@ -352,6 +355,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           </ul>
         </fieldset>
       )}
+      <UnsavedDeckFilter onRetry={props.onRetryFilter} filterControlRef={filterButtonRef} />
 
       {props.cards.length > 0 ? (
         <CardListRows

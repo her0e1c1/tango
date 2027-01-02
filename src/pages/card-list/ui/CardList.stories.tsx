@@ -186,6 +186,7 @@ export const NewestAdded: Story = {
 };
 
 export const FilterSaving: Story = { args: { disabled: true, sortOrder: "newest" } };
+export const FilterUnsaved: Story = { args: { onRetryFilter: fn() } };
 export const CardSaving: Story = { args: { disabled: true, sortDisabled: true } };
 
 export const UnconfirmedEmpty: Story = {

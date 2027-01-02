@@ -14,7 +14,9 @@ export function updateDeckFilterDraft(
   const previous = queued?.draft ?? draft;
   const submitted = { ...previous, ...patch };
   if (scope === "card" && patch.selectedTags?.length === 0) submitted.tagAndFilter = false;
-  if (areFiltersEqual(previous, submitted)) return;
+  // An edit without a pending write failed to save, so the same selection may be submitted again.
+  const unsaved = queued !== undefined && queued.saving === undefined;
+  if (!unsaved && areFiltersEqual(previous, submitted)) return;
 
   // Submit complete selections serially so newer changes cannot overtake earlier writes,
   // and changing any field also retries fields retained from a failed save.
