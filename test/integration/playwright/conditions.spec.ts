@@ -649,6 +649,58 @@ test.describe("study-controls conditions", () => {
           });
         }
       });
+
+      // @case PLAYWRIGHT-CARD-PLAYER-54 deck-view 82 interaction normal
+      // @title Follow a footnote on the front without revealing the answer
+      test(`PLAYWRIGHT-CARD-PLAYER-54 keeps a front open when its footnote links are followed in ${route}`, async ({
+        page,
+      }) => {
+        const fixture = createFixture("study-session-start", false);
+        const first = fixture.card("card-1");
+        const front = page.locator("#frontText");
+        const answer = page.getByRole("region", { name: route === "view" ? "Card answer" : "Study answer" });
+        const reference = front.locator("a[data-footnote-ref]");
+        const footnote = front.getByText("This is proof text at the end.");
+        const backLink = front.getByRole("link", { name: "Back to reference 1", exact: true });
+        await test.step("Given: The first card's math front with a footnote is open outside view mode", async () => {
+          fixture.state.remote.cards = fixture.state.remote.cards.map((card) =>
+            card.id === first.id
+              ? {
+                  ...card,
+                  frontText:
+                    "Read this theorem.[^proof]\n\nA short detail.\n\n[^proof]: This is proof text at the end.",
+                  tags: ["math"],
+                }
+              : card
+          );
+          await fixture.apply(page);
+          await goto(page, `/deck/${fixture.deck().id}/${route}`);
+          await expect(footnote).toBeVisible();
+        });
+        for (const [input, follow] of [
+          ["a click", (link: Locator) => link.click()],
+          ["Enter", (link: Locator) => link.press("Enter")],
+        ] as const) {
+          await test.step(`When: Follow the footnote reference with ${input}`, () => follow(reference));
+          await test.step("Then: The address points to the footnote on the same front", async () => {
+            await expect(page).toHaveURL(/#user-content-fn-proof$/);
+            await expect(footnote).toBeInViewport();
+            await expect(answer).toHaveCount(0);
+          });
+          await test.step(`When: Follow the link back to the reference with ${input}`, () => follow(backLink));
+          await test.step("Then: The address points to the reference on the same front", async () => {
+            await expect(page).toHaveURL(/#user-content-fnref-proof$/);
+            await expect(reference).toBeInViewport();
+            await expect(answer).toHaveCount(0);
+          });
+        }
+        await test.step("When: Click the ordinary text of the front", () =>
+          front.getByText("A short detail.", { exact: true }).click());
+        await test.step("Then: The answer of the same card appears without a rating", async () => {
+          await expect(answer).toContainText(first.backText);
+          expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+        });
+      });
     }
 
     for (const viewport of longFrontViewports) {
@@ -3665,7 +3717,9 @@ test.describe("study start options", () => {
     });
     await test.step("Then: The future card leaves the counts", async () => {
       await expect(page.getByRole("heading", { level: 2, name: "2 cards in this session" })).toBeVisible();
-      await expect(page.getByText("2 cards match your filters.", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("1 card is not due yet. Next review: Jan 1, 2999, 12:00 AM.", { exact: true })
+      ).toBeVisible();
       await expect(page.getByRole("button", { name: "Start 2 cards" })).toBeEnabled();
     });
     await test.step("When: Lower Maximum cards to 1", async () => {
@@ -3728,6 +3782,104 @@ test.describe("study start options", () => {
     await test.step("Then: The summary names the limit instead of only the matching count", async () => {
       await expect(page.getByText("Maximum cards: 2 of 3.", { exact: true })).toBeVisible();
       await expect(page.getByText("3 cards match your filters.", { exact: true })).toHaveCount(0);
+    });
+  });
+
+  // Two Cards are ready; the clock is 2026-07-01 12:00 UTC and three Cards wait, the one tagged "verb" the longest.
+  const createWaitingFixture = () => {
+    const fixture = createFixture("study-review-schedule");
+    const remoteCard = (id: string) => {
+      const card = fixture.state.remote.cards.find((candidate) => candidate.id === fixture.card(id).id);
+      if (card === undefined) throw new Error(`Expected the card ${id}`);
+      return card;
+    };
+    const due = { ...remoteCard("card-due"), tags: ["verb"] };
+    const future = remoteCard("card-future");
+    if (future.fsrs == null) throw new Error("Expected a scheduled future card");
+    const fsrs = future.fsrs;
+    const waiting = [
+      { dueAt: Date.UTC(2026, 6, 3, 9, 30), tags: ["noun"] },
+      { dueAt: Date.UTC(2026, 6, 2, 9, 30), tags: ["noun"] },
+      { dueAt: Date.UTC(2026, 6, 4, 9, 30), tags: ["verb"] },
+    ].map(({ dueAt, tags }, index) => ({
+      ...future,
+      id: `waiting-card-${index}`,
+      uniqueKey: `waiting-card-${index}`,
+      tags,
+      fsrs: { ...fsrs, dueAt },
+    }));
+    fixture.state.remote.cards = [due, remoteCard("card-unscheduled"), ...waiting];
+    return fixture;
+  };
+
+  for (const [language, message, start] of [
+    ["en", "3 cards are not due yet. Next review: Jul 2, 2026, 9:30 AM.", "Start 2 cards"],
+    ["ja", "3枚は復習時刻の前です。次回の復習は2026/07/02 9:30です。", "2枚で開始"],
+  ] as const) {
+    // @case PLAYWRIGHT-STUDY-SESSION-START-47 study-session-start 26 interaction normal
+    // @title Explain the cards that the review schedule leaves out while others are ready
+    test(`PLAYWRIGHT-STUDY-SESSION-START-47 shows how many cards wait and the next review in ${language}`, async ({
+      page,
+    }) => {
+      const fixture = createWaitingFixture();
+      await test.step("Given: A 320 by 568 viewport, no tag filter, and 3 of 5 cards waiting for their review time", async () => {
+        await fixture.apply(page, { preferences: { language, study: { useCardInterval: true } } });
+        await page.setViewportSize({ width: 320, height: 568 });
+      });
+      await test.step("When: Open Study Start", async () => {
+        await goto(page, `/deck/${fixture.deck().id}/start`);
+      });
+      await test.step("Then: The whole message gives the waiting count and the earliest review, and Start offers the 2 ready cards", async () => {
+        const waiting = page.getByText(message, { exact: true });
+        await expect(waiting).toBeVisible();
+        expect(await waiting.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+        await expect(page.getByText(/match your filters|フィルターに一致/u)).toHaveCount(0);
+        const startButton = page.getByRole("button", { name: start, exact: true });
+        await expect(startButton).toBeEnabled();
+        await expect(startButton).toBeInViewport({ ratio: 1 });
+      });
+    });
+  }
+
+  test("PLAYWRIGHT-STUDY-SESSION-START-47 counts only waiting cards that match the tags and the schedule option", async ({
+    page,
+  }) => {
+    const fixture = createWaitingFixture();
+    const schedule = options(page).getByRole("checkbox", { name: "Respect review schedule" });
+    await test.step("Given: 2 ready cards and 3 waiting cards, of which 1 ready and 1 waiting card have the tag verb", async () => {
+      await fixture.apply(page, { preferences: { study: { useCardInterval: true } } });
+      await goto(page, `/deck/${fixture.deck().id}/start`);
+      await expect(page.getByText(/^3 cards are not due yet\./u)).toBeVisible();
+    });
+    await test.step("When: Select the tag verb", async () => {
+      await page.locator("summary").click();
+      await page.getByText("verb", { exact: true }).click();
+    });
+    await test.step("Then: Only the waiting card with that tag is counted and dated", async () => {
+      await expect(
+        page.getByText("1 card is not due yet. Next review: Jul 4, 2026, 9:30 AM.", { exact: true })
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeEnabled();
+    });
+    await test.step("When: Clear the tag and turn off Respect review schedule", async () => {
+      await page.getByText("verb", { exact: true }).click();
+      await toggle(schedule);
+    });
+    await test.step("Then: No waiting card is mentioned and all 5 cards can be started", async () => {
+      await expect(page.getByText("5 cards match your filters.", { exact: true })).toBeVisible();
+      await expect(page.getByText(/not due yet|Next review/u)).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Start 5 cards", exact: true })).toBeEnabled();
+    });
+    await test.step("When: Turn on Respect review schedule and lower Maximum cards to 1", async () => {
+      await toggle(schedule);
+      const slider = options(page).getByRole("slider", { name: "Maximum cards" });
+      await slider.press("Home");
+      await slider.press("ArrowRight");
+    });
+    await test.step("Then: The message explains the limit, which decides how many cards start", async () => {
+      await expect(page.getByText("Maximum cards: 1 of 2.", { exact: true })).toBeVisible();
+      await expect(page.getByText(/not due yet/u)).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Start 1 card", exact: true })).toBeEnabled();
     });
   });
 

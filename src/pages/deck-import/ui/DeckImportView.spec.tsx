@@ -2,6 +2,7 @@ import { actAsync } from "@/test/act";
 import { getI18n } from "react-i18next";
 import { ImportFailure } from "../lib/importFailure";
 vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+import { FirebaseError } from "firebase/app";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
@@ -27,6 +28,13 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     [{ code: "unavailable" }, "接続できませんでした。接続を確認して再試行してください。"],
     [
       new DOMException("raw storage error", "QuotaExceededError"),
+      "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。",
+    ],
+    [
+      new FirebaseError(
+        "unavailable",
+        "Failed to persist write: IndexedDbTransactionError: [code=unavailable]: IndexedDB transaction 'Locally write mutations' failed: QuotaExceededError"
+      ),
       "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。",
     ],
     [new Error("private server details"), "インポートのプレビューを準備できませんでした。"],

@@ -33,6 +33,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [Shows a concise Japanese count on one line at desktop width](#playwright-study-session-start-23) |
 | PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
 | PLAYWRIGHT-STUDY-SESSION-START-25 | interaction | 正常系 | [Clears the tag filter that leaves no card and starts](#playwright-study-session-start-25) |
+| PLAYWRIGHT-STUDY-SESSION-START-47 | interaction | 正常系 | [Explain the cards that the review schedule leaves out while others are ready](#playwright-study-session-start-47) |
 | PLAYWRIGHT-STUDY-SESSION-START-46 | interaction | 正常系 | [Shows focus and the chosen options in forced colors](#playwright-study-session-start-46) |
 
 <a id="playwright-study-session-start-01"></a>
@@ -762,6 +763,57 @@ When:
 Then:
 
 - The session holds every card of the deck
+
+<a id="playwright-study-session-start-47"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-47 Explain the cards that the review schedule leaves out while others are ready
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- shows how many cards wait and the next review in en
+- shows how many cards wait and the next review in ja
+- A 320 by 568 viewport, no tag filter, and 3 of 5 cards waiting for their review time
+
+When:
+
+- Open Study Start
+
+Then:
+
+- The whole message gives the waiting count and the earliest review, and Start offers the 2 ready cards
+
+Given:
+
+- counts only waiting cards that match the tags and the schedule option
+- 2 ready cards and 3 waiting cards, of which 1 ready and 1 waiting card have the tag verb
+
+When:
+
+- Select the tag verb
+
+Then:
+
+- Only the waiting card with that tag is counted and dated
+
+When:
+
+- Clear the tag and turn off Respect review schedule
+
+Then:
+
+- No waiting card is mentioned and all 5 cards can be started
+
+When:
+
+- Turn on Respect review schedule and lower Maximum cards to 1
+
+Then:
+
+- The message explains the limit, which decides how many cards start
 
 <a id="playwright-study-session-start-46"></a>
 

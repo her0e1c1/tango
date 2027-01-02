@@ -16,6 +16,7 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
       maxNumberOfCardsToLearn={24}
       cardsLength={123}
       hasHeldCards
+      waitingCardCount={0}
       nextDueAt={undefined}
       onClickStart={onClickStart}
       onClearFilters={onClearFilters}
@@ -27,7 +28,7 @@ const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionS
   return { ...view, onClickStart, onClearFilters };
 };
 
-describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 PLAYWRIGHT-STUDY-SESSION-START-25 StudySessionStart", () => {
+describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15 PLAYWRIGHT-STUDY-SESSION-START-20 PLAYWRIGHT-STUDY-SESSION-START-25 PLAYWRIGHT-STUDY-SESSION-START-47 StudySessionStart", () => {
   it("shows deck context, capped session size, the limit, and closed filters", async () => {
     // Given: Prepare `view` and any shared test state below.
     const view = renderView();
@@ -94,8 +95,18 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     ["no tag match", { hasHeldCards: true, nextDueAt: undefined }, "en", "No cards match your filters."],
     ["no held Card", { hasHeldCards: false, nextDueAt: undefined }, "en", "No cards held on this device."],
     ["no held Card", { hasHeldCards: false, nextDueAt: undefined }, "ja", "この端末に保持中のカードはありません。"],
-    ["the review schedule", { hasHeldCards: true, nextDueAt }, "en", "Next review: Jul 2, 2026, 9:30 AM."],
-    ["the review schedule", { hasHeldCards: true, nextDueAt }, "ja", "次回の復習は2026/07/02 9:30です。"],
+    [
+      "the review schedule",
+      { hasHeldCards: true, waitingCardCount: 3, nextDueAt },
+      "en",
+      "Next review: Jul 2, 2026, 9:30 AM.",
+    ],
+    [
+      "the review schedule",
+      { hasHeldCards: true, waitingCardCount: 3, nextDueAt },
+      "ja",
+      "次回の復習は2026/07/02 9:30です。",
+    ],
   ])("explains an empty session caused by %s in %s", (_reason, cards, language, message) => {
     // Given: No Card is eligible for the given reason, in the given language.
     act(() => {
@@ -106,6 +117,32 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
     // Then: The summary names that reason and Start stays disabled.
     expect(screen.getByText(message, { exact: true })).toBeVisible();
     expect(screen.getByRole("button", { name: language === "en" ? "Start 0 cards" : "0枚で開始" })).toBeDisabled();
+  });
+
+  it.each([
+    ["en", 1, "1 card is not due yet. Next review: Jul 2, 2026, 9:30 AM."],
+    ["en", 3, "3 cards are not due yet. Next review: Jul 2, 2026, 9:30 AM."],
+    ["ja", 3, "3枚は復習時刻の前です。次回の復習は2026/07/02 9:30です。"],
+  ])("explains in %s that %i matching Cards wait for review next to the ready ones", (language, waiting, message) => {
+    // Given: Two Cards are ready and the review schedule holds the others back.
+    act(() => {
+      void getI18n().changeLanguage(language);
+    });
+    // When: Render the summary.
+    renderView({ cardsLength: 2, waitingCardCount: waiting, nextDueAt });
+    // Then: It names the waiting Cards instead of calling the ready ones all that match, and Start keeps its count.
+    expect(screen.getByText(message, { exact: true })).toBeVisible();
+    expect(screen.queryByText(/match your filters|フィルターに一致/u)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: language === "en" ? "Start 2 cards" : "2枚で開始" })).toBeEnabled();
+  });
+
+  it("keeps the limit message when the maximum also limits the ready Cards", () => {
+    // Given: Two Cards are ready, three wait for review, and the maximum is 1.
+    // When: Render the summary.
+    renderView({ maxNumberOfCardsToLearn: 1, cardsLength: 2, waitingCardCount: 3, nextDueAt });
+    // Then: The summary explains the limit that decides the number of Cards to start.
+    expect(screen.getByText("Maximum cards: 1 of 2.")).toBeVisible();
+    expect(screen.queryByText(/not due yet/u)).not.toBeInTheDocument();
   });
 
   it("clears the tag filter that leaves no card and moves focus to the tags", async () => {
@@ -123,7 +160,7 @@ describe("SETTINGS-04 PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION
   it.each([
     ["Cards are ready", { cardsLength: 1 }],
     ["no Card is held", { cardsLength: 0, hasHeldCards: false }],
-    ["matching Cards wait for review", { cardsLength: 0, nextDueAt }],
+    ["matching Cards wait for review", { cardsLength: 0, waitingCardCount: 1, nextDueAt }],
   ])("does not offer to clear the tag filter when %s", (_reason, overrides) => {
     // Given: Two tags are selected, but they are not what leaves the session empty.
     // When: Render the summary.

@@ -182,6 +182,18 @@ describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04
     expect(result.current).toEqual({ cards: [cardA, cardZ], tags: ["kanji", "n5", "verb"] });
   });
 
+  it("orders a Deck's tags by number and without separating capital letters", () => {
+    // Given: A visible Deck whose tags mix letter cases and numbers.
+    replaceRemoteDecks([createDeck({ id: "deck-a" })]);
+    applyCardChanges([createCard({ id: "a", deckId: "deck-a", tags: ["Zoo", "n10", "math", "Python", "n2", "css"] })]);
+
+    // When: The Deck's tags are read.
+    const { result } = renderHook(() => useCardsByDeckId("deck-a"));
+
+    // Then: The tags follow the alphabet and the size of their numbers.
+    expect(result.current.tags).toEqual(["css", "math", "n2", "n10", "Python", "Zoo"]);
+  });
+
   it.each(["tombstone", "removed", "quarantined"] as const)(
     "removes a %s Card from its Deck and detail while preserving other Decks",
     (removal) => {

@@ -217,6 +217,57 @@ for (const [language, front, back, field, expand, required] of [
   });
 }
 
+// @case PLAYWRIGHT-CARD-CREATE-40 card-create 22 interaction normal
+test("PLAYWRIGHT-CARD-CREATE-40 Enter on a tag candidate neither validates nor creates the card", async ({ page }) => {
+  const front = page.getByRole("textbox", { name: "Front text", exact: true });
+  const editTags = page.getByRole("button", { name: "Edit tags", exact: true });
+  const candidate = page.getByRole("checkbox", { name: "chapter-1", exact: true });
+  await test.step("Given: the tag editor is open over an empty new card", async () => {
+    await open(page, domain, "create-mobile");
+    await editTags.click();
+  });
+  await test.step("When: press Enter on a tag candidate", () => candidate.press("Enter"));
+  await test.step("Then: the candidate keeps its focus and stays unselected", async () => {
+    await expect(candidate).toBeFocused();
+    await expect(candidate).not.toBeChecked();
+  });
+  await test.step("When: select it with Space and close the tag editor with Escape", async () => {
+    await candidate.press("Space");
+    await expect(candidate).toBeChecked();
+    await page.keyboard.press("Escape");
+  });
+  await test.step("Then: focus Edit tags without a validation error", async () => {
+    await expect(editTags).toBeFocused();
+    await expect(front).not.toHaveAttribute("aria-invalid");
+  });
+  await test.step("When: create the empty card", () =>
+    page.getByRole("button", { name: "Create card", exact: true }).click());
+  await test.step("Then: focus the invalid front", async () => {
+    await expect(front).toBeFocused();
+    await expect(front).toHaveAccessibleDescription("Front text is required.");
+  });
+  await test.step("When: fill both sides and press Enter on the tag candidate again", async () => {
+    await fill(page);
+    await editTags.click();
+    await candidate.press("Enter");
+  });
+  await test.step("Then: the candidate keeps its focus and stays selected", async () => {
+    await expect(candidate).toBeFocused();
+    await expect(candidate).toBeChecked();
+  });
+  await test.step("When: close the tag editor and create the card", async () => {
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+    await command(page, "finish");
+  });
+  await test.step("Then: create it once with the selected tag", async () => {
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
+    const saved = await requests(page);
+    expect(saved).toHaveLength(1);
+    expect(saved).toMatchObject([{ kind: "create", input: { tags: ["chapter-1"] } }]);
+  });
+});
+
 // @case PLAYWRIGHT-CARD-CREATE-02 card-create 6 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-02 previews the unsaved answer and retains the draft", async ({ page }) => {
   const back = "**Strong answer** $x^2$";
@@ -707,6 +758,23 @@ test("PLAYWRIGHT-CARD-FORM-22 focuses the invalid front before the invalid back"
     await expect(page.getByRole("textbox", { name: "Back text" })).toHaveAccessibleDescription(
       "Back text is required."
     );
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-EDIT-77 card-edit 98 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-77 closes without saving or announcing an update when nothing changed", async ({ page }) => {
+  await test.step("Given: the front of an existing card was changed and then restored", async () => {
+    await open(page, domain, "edit");
+    const front = page.getByRole("textbox", { name: "Front text" });
+    await front.fill("Changed front");
+    await front.fill("Front");
+  });
+  await test.step("When: save", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
+  await test.step("Then: show the card list without a write or a notification", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Front", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toBeEmpty();
     expect(await requests(page)).toEqual([]);
   });
 });

@@ -62,6 +62,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const HelpOpen: Story = {
+  parameters: { docs: { story: { inline: false, height: "400px" } } },
   args: { help: { ...meta.args.help, open: true } },
 };
 

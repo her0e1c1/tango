@@ -395,6 +395,34 @@ describe("CARD-TAG-MANAGEMENT-01 CardFields tag save boundary PLAYWRIGHT-CARD-ED
       tags: ["renamed", "custom"],
     });
   });
+
+  it.each(["Front", ""])(
+    "does not submit front %j on Enter in a tag candidate, and Space selects it",
+    async (frontText) => {
+      // Given: A tag candidate has focus in the tag editor, over a valid or an invalid Card.
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(<FormHarness onSubmit={onSubmit} values={{ ...initialValues, frontText }} />);
+      await user.click(screen.getByRole("button", { name: "Edit tags" }));
+      const math = screen.getByRole("checkbox", { name: "math" });
+      math.focus();
+
+      // When: Press Enter.
+      await user.keyboard("{Enter}");
+
+      // Then: Nothing is submitted or validated, and the candidate keeps its focus and state.
+      expect(screen.getByRole("status", { name: "Form status", hidden: true })).toHaveTextContent('"submits":0');
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(math).toHaveFocus();
+      expect(math).not.toBeChecked();
+
+      // When: Press Space.
+      await user.keyboard(" ");
+
+      // Then: The candidate is selected.
+      expect(math).toBeChecked();
+    }
+  );
 });
 
 describe("PLAYWRIGHT-CARD-EDIT-16 CardFields validation", () => {

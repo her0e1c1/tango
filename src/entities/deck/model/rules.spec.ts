@@ -7,6 +7,7 @@ import {
   CATEGORY,
   getCardFilter,
   getCategory,
+  getCategoryOptions,
   getStudyFilter,
   isDeckTagSelectionMatching,
   isHighlightLanguage,
@@ -23,8 +24,43 @@ describe("PLAYWRIGHT-CARD-CREATE-05 PLAYWRIGHT-CARD-EDIT-04 category", () => {
     expect(CATEGORY).toContain("python");
     expect(CATEGORY).toContain("typescript");
     expect(CATEGORY).toContain("javascript");
-    expect(CATEGORY).toContain("golang");
-    expect(CATEGORY).toContain("sh");
+    expect(CATEGORY).toContain("go");
+    expect(CATEGORY).toContain("shell");
+  });
+
+  // Each row names a language first, then its aliases.
+  it.each([
+    ["csharp", "cs"],
+    ["go", "golang"],
+    ["javascript", "js"],
+    ["markdown", "md"],
+    ["python", "py"],
+    ["ruby", "rb"],
+    ["shell", "sh", "bash"],
+    ["typescript", "ts"],
+    ["yaml", "yml"],
+    ["haskell", "hs"],
+  ])("PLAYWRIGHT-DECK-EDIT-51 offers %s once while its aliases keep working", (language, ...aliases) => {
+    // Given: A language and its aliases, each of which a saved Deck may hold.
+    for (const saved of [language, ...aliases]) {
+      // When: The display formats are listed for a Deck that holds this name.
+      const options = getCategoryOptions(saved);
+
+      // Then: The language is listed once, under the saved name, in its usual place.
+      expect(options.filter((option) => [language, ...aliases].includes(option))).toEqual([saved]);
+      expect(options.indexOf(saved)).toBe(CATEGORY.indexOf(language));
+      expect(options).toHaveLength(CATEGORY.length);
+      // Then: The saved name and a Card tag with it still select code highlighting.
+      expect(isHighlightLanguage(saved)).toBe(true);
+      expect(getCategory("raw", [saved])).toBe(saved);
+    }
+  });
+
+  it.each(["", "math", "unknown"])("offers the standard display formats for a Deck saved with '%s'", (saved) => {
+    // Given: A saved value that is not a language alias.
+    // When: The display formats are listed.
+    // Then: The list is the one that a new Deck offers.
+    expect(getCategoryOptions(saved)).toEqual(CATEGORY);
   });
 
   it("identifies code languages correctly", () => {
