@@ -65,6 +65,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 | PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
 | PLAYWRIGHT-DECK-LIST-75 | render | 正常系 | [Primary actions keep an outline in forced colors](#playwright-deck-list-75) |
+| PLAYWRIGHT-DECK-LIST-105 | interaction | 正常系 | [Edit a deck near the end of a long list on a short screen](#playwright-deck-list-105) |
 | PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 | PLAYWRIGHT-DECK-LIST-96 | render | 正常系 | [Numbered deck names follow their numbers and the app language](#playwright-deck-list-96) |
 
@@ -1669,6 +1670,52 @@ When:
 Then:
 
 - `{action}` has an outline that stands out from its deck
+
+<a id="playwright-deck-list-105"></a>
+
+### PLAYWRIGHT-DECK-LIST-105 Edit a deck near the end of a long list on a short screen
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A deck near the end of a long list is edited from its menu at 568 by 320: mouse
+- A deck near the end of a long list is edited from its menu at 568 by 320: keyboard
+- forty decks on a 568 by 320 screen with the chosen deck below the visible part
+
+When:
+
+- the deck's menu button is reached with the `{input}`
+
+Then:
+
+- nothing covers the button
+
+When:
+
+- the menu is opened
+
+Then:
+
+- its sheet covers the list and the first action has focus
+
+When:
+
+- Edit is reached with the `{input}`
+
+Then:
+
+- nothing covers Edit
+
+When:
+
+- Edit is chosen
+
+Then:
+
+- the chosen deck opens for editing
 
 <a id="playwright-deck-list-95"></a>
 

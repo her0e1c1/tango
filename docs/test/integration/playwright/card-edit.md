@@ -57,6 +57,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-79 | interaction | 正常系 | [Footnote links stay in the expanded preview while both previews are open](#playwright-card-edit-79) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
 | PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
+| PLAYWRIGHT-CARD-EDIT-85 | interaction | 正常系 | [Edit the end of a long answer and save it on a small screen](#playwright-card-edit-85) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 | PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
@@ -1880,6 +1881,42 @@ When:
 Then:
 
 - close the tag editor and focus Edit tags
+
+<a id="playwright-card-edit-85"></a>
+
+### PLAYWRIGHT-CARD-EDIT-85 Edit the end of a long answer and save it on a small screen
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a card with a long answer is open for editing at 320 by 568
+
+When:
+
+- type at the end of the expanded editor
+
+Then:
+
+- the text is added at the end and the editor has scrolled there
+
+When:
+
+- return to the form with Done
+
+Then:
+
+- the form holds the text and Cancel can be reached by scrolling
+
+When:
+
+- save the card
+
+Then:
+
+- the whole answer is saved and the card list opens
 
 <a id="playwright-card-edit-76"></a>
 

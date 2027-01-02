@@ -949,6 +949,47 @@ test("PLAYWRIGHT-CARD-EDIT-01 reaches overflowing preview before other controls"
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-85 card-edit 80 interaction normal
+// @title Edit the end of a long answer and save it on a small screen
+test("PLAYWRIGHT-CARD-EDIT-85 edits the end of a long answer and saves it on a 320 by 568 screen", async ({ page }) => {
+  const editor = page.getByRole("dialog", { name: "Back text", exact: true });
+  const expandedBack = editor.getByRole("textbox", { name: "Back text", exact: true });
+  const back = page.getByRole("textbox", { name: "Back text", exact: true });
+  const addition = " Added at the very end.";
+  let original: string;
+  await test.step("Given: a card with a long answer is open for editing at 320 by 568", async () => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, domain, "long");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    original = await back.inputValue();
+  });
+  await test.step("When: type at the end of the expanded editor", async () => {
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await expandedBack.click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(addition);
+  });
+  await test.step("Then: the text is added at the end and the editor has scrolled there", async () => {
+    await expect(expandedBack).toHaveValue(`${original}${addition}`);
+    await expect.poll(() => expandedBack.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  });
+  await test.step("When: return to the form with Done", () =>
+    editor.getByRole("button", { name: "Done", exact: true }).click());
+  await test.step("Then: the form holds the text and Cancel can be reached by scrolling", async () => {
+    await expect(back).toHaveValue(`${original}${addition}`);
+    // A trial click scrolls to the button and fails when something covers it, without leaving the form.
+    await page.getByRole("button", { name: "Cancel", exact: true }).click({ trial: true });
+    expect(await requests(page)).toEqual([]);
+  });
+  await test.step("When: save the card", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
+  await test.step("Then: the whole answer is saved and the card list opens", async () => {
+    await expect(page).toHaveURL(/\/deck\/form-deck$/);
+    expect(await requests(page)).toMatchObject([
+      { kind: "edit", input: { id: "form-card", backText: `${original}${addition}` } },
+    ]);
+  });
+});
+
 for (const width of [1280, 812]) {
   // @case PLAYWRIGHT-CARD-EDIT-02 card-edit 23 interaction normal
   // @title Keep focus in the expanded editor after closing preview
