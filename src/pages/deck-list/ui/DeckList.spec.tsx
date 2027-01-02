@@ -16,6 +16,18 @@ const activeDeck = createDeck({ id: "active", name: "Active deck", category: "ma
 const otherDeck = createDeck({ id: "other", name: "Other deck", category: "history" });
 const onCreateDeck = () => undefined;
 const onImportDeck = () => undefined;
+const deckCard = {
+  onClickName: vi.fn(),
+  onClickView: vi.fn(),
+  onClickContinue: vi.fn(),
+  onClickStudy: vi.fn(),
+  onClickAddCards: vi.fn(),
+  onClickRestart: vi.fn(),
+  onClickHistory: vi.fn(),
+  onClickDownload: vi.fn(),
+  onClickEdit: vi.fn(),
+  onClickDelete: vi.fn(),
+};
 
 const sections = {
   studying: [
@@ -98,6 +110,46 @@ describe("SETTINGS-04 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT
     expect(within(readyGroup).getByRole("article", { name: readyDeck.name })).toBeVisible();
     expect(within(readyGroup).getByRole("button", { name: "Review Ready deck" })).toBeVisible();
     expect(within(list).getAllByRole("article")).toHaveLength(3);
+  });
+
+  it.each([
+    { before: "Open cards in Other deck", after: "Open cards in Other deck" },
+    { before: "Open actions for Other deck", after: "Open actions for Other deck" },
+    { before: "Study Other deck", after: "Review Other deck" },
+    { before: "Add", after: "Add" },
+  ])("PLAYWRIGHT-DECK-LIST-98 keeps focus on $after when the deck becomes due", ({ before, after }) => {
+    // Given: A control has focus while the deck is listed under Other decks.
+    const actions = { deckCard, onCreateDeck, onImportDeck };
+    const view = render(<DeckList sections={sections} {...actions} />);
+    screen.getByRole("button", { name: before }).focus();
+    const review = { due: 3, new: 0, nextDueAt: undefined };
+
+    // When: The deck moves to Ready to study.
+    view.rerender(
+      <DeckList
+        sections={{ ...sections, other: [], reviewNow: [{ deck: otherDeck, cardCount: 7, review }] }}
+        {...actions}
+      />
+    );
+
+    // Then: The same control has focus in the new group, or the control outside the deck keeps it.
+    expect(screen.getByRole("region", { name: "Ready to study" })).toBeVisible();
+    expect(screen.getByRole("button", { name: after })).toHaveFocus();
+  });
+
+  it("PLAYWRIGHT-DECK-LIST-98 leaves focus alone after it has left the moving deck", () => {
+    // Given: Focus has left the deck listed under Other decks without reaching another control.
+    const actions = { deckCard, onCreateDeck, onImportDeck };
+    const view = render(<DeckList sections={sections} {...actions} />);
+    const study = screen.getByRole("button", { name: "Study Other deck" });
+    study.focus();
+    study.blur();
+
+    // When: The deck moves to Ready to study.
+    view.rerender(<DeckList sections={{ ...sections, other: [], reviewNow: sections.other }} {...actions} />);
+
+    // Then: The deck does not take focus.
+    expect(document.body).toHaveFocus();
   });
 
   it.each(["button", "menuitem"] as const)(

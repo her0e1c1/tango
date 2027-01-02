@@ -64,6 +64,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 | PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
+| PLAYWRIGHT-DECK-LIST-98 | interaction | 正常系 | [Keep keyboard focus when a deck changes its group at a review deadline](#playwright-deck-list-98) |
 | PLAYWRIGHT-DECK-LIST-75 | render | 正常系 | [Primary actions keep an outline in forced colors](#playwright-deck-list-75) |
 | PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 | PLAYWRIGHT-DECK-LIST-96 | render | 正常系 | [Numbered deck names follow their numbers and the app language](#playwright-deck-list-96) |
@@ -1649,6 +1650,30 @@ When:
 Then:
 
 - a notification gives the reason and no file or data is written
+
+<a id="playwright-deck-list-98"></a>
+
+### PLAYWRIGHT-DECK-LIST-98 Keep keyboard focus when a deck changes its group at a review deadline
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a review deadline keeps focus on Open cards in Japanese verbs
+- a review deadline keeps focus on Open actions for Japanese verbs
+- a review deadline keeps focus on Review Japanese verbs
+- a review deadline keeps focus on Add
+- a control has focus while the deck under Other decks has reviews due in one day
+
+When:
+
+- the reviews become due
+
+Then:
+
+- the deck moves to Ready to study and focus stays on the same control
 
 <a id="playwright-deck-list-75"></a>
 

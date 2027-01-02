@@ -185,6 +185,7 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
 
   return (
     <article
+      data-deck-id={deck.id}
       aria-label={deck.name}
       aria-busy={pending}
       className={cx(

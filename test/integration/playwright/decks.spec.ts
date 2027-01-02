@@ -1742,6 +1742,33 @@ test("PLAYWRIGHT-DECK-LIST-29 Review deadlines update counts without writes", as
   });
 });
 
+for (const { before, after } of [
+  { before: `Open cards in ${deckName}`, after: `Open cards in ${deckName}` },
+  { before: `Open actions for ${deckName}`, after: `Open actions for ${deckName}` },
+  { before: `Study ${deckName}`, after: `Review ${deckName}` },
+  { before: "Add", after: "Add" },
+]) {
+  // @case PLAYWRIGHT-DECK-LIST-98 deck-list 62 interaction normal
+  // @title Keep keyboard focus when a deck changes its group at a review deadline
+  test(`PLAYWRIGHT-DECK-LIST-98 a review deadline keeps focus on ${after}`, async ({ page }) => {
+    await test.step("Given: a control has focus while the deck under Other decks has reviews due in one day", async () => {
+      await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 12));
+      await launch(page, "future");
+      await expect(page.getByRole("region", { name: "Other decks", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: before, exact: true }).focus();
+    });
+    await test.step("When: the reviews become due", async () => {
+      await page.clock.fastForward(86_400_000);
+    });
+    await test.step("Then: the deck moves to Ready to study and focus stays on the same control", async () => {
+      await expect(page.getByRole("region", { name: "Ready to study", exact: true })).toContainText("3 due · 0 new");
+      await expect(page.getByRole("region", { name: "Other decks", exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: after, exact: true })).toBeFocused();
+    });
+  });
+}
+
 // @case PLAYWRIGHT-DECK-LIST-38 deck-list 40 interaction normal
 test("PLAYWRIGHT-DECK-LIST-38 Continue accepts only the first activation: rejection=false", async ({ page }) => {
   await test.step("Given: two resumable decks and a delayed external touch operation", async () => {
