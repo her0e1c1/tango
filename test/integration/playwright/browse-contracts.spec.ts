@@ -407,6 +407,55 @@ test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current 
   });
 });
 
+// @case PLAYWRIGHT-DECK-VIEW-39 deck-view 81 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-39 selecting answer text with the mouse keeps the same answer", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer", exact: true });
+  const selectedText = () => page.evaluate(() => window.getSelection()!.toString());
+  // The code is one long string, so a slice of its text node gives the exact place of a few letters.
+  const placeOf = (start: number, end: number) =>
+    answer.locator("pre").evaluate(
+      (element, { start, end }) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node !== null && !node.textContent!.includes("wide-code")) node = walker.nextNode();
+        const range = document.createRange();
+        range.setStart(node!, start);
+        range.setEnd(node!, end);
+        const { left, right, top, height } = range.getBoundingClientRect();
+        return { left, right, y: top + height / 2, text: range.toString() };
+      },
+      { start, end }
+    );
+  await test.step("Given: the first of two cards shows a highlighted code answer", async () => {
+    await launch(page, "wide-code", { page: "deck" });
+    await page.getByRole("button", { name: "Card front", exact: true }).click();
+    await expect(answer.locator("pre")).toBeVisible();
+  });
+  for (const { size, start, end } of [
+    { size: "one letter", start: 30, end: 31 },
+    { size: "fifteen letters", start: 1, end: 16 },
+  ]) {
+    const place = await placeOf(start, end);
+    await test.step(`When: the mouse drags left to right across ${size} of the code`, async () => {
+      await page.mouse.move(place.left + 1, place.y);
+      await page.mouse.down();
+      await page.mouse.move(place.right - 1, place.y, { steps: 5 });
+      await page.mouse.up();
+    });
+    await test.step("Then: those letters stay selected on the same answer", async () => {
+      expect(await selectedText()).toBe(place.text);
+      await expect(answer).toContainText("wide-code");
+      await expect(page.getByRole("slider", { name: "Viewing progress", exact: true })).toHaveValue("0");
+    });
+  }
+  const unselected = await placeOf(40, 41);
+  await test.step("When: unselected code is clicked", () => page.mouse.click(unselected.left + 1, unselected.y));
+  await test.step("Then: the selection is gone and the same card's front returns", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+    await expect(answer).toHaveCount(0);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-38 deck-view 91 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-38 arrow keys scroll a focused wide code block instead of changing the card", async ({
   page,
