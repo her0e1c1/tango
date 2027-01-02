@@ -649,6 +649,58 @@ test.describe("study-controls conditions", () => {
           });
         }
       });
+
+      // @case PLAYWRIGHT-CARD-PLAYER-54 deck-view 82 interaction normal
+      // @title Follow a footnote on the front without revealing the answer
+      test(`PLAYWRIGHT-CARD-PLAYER-54 keeps a front open when its footnote links are followed in ${route}`, async ({
+        page,
+      }) => {
+        const fixture = createFixture("study-session-start", false);
+        const first = fixture.card("card-1");
+        const front = page.locator("#frontText");
+        const answer = page.getByRole("region", { name: route === "view" ? "Card answer" : "Study answer" });
+        const reference = front.locator("a[data-footnote-ref]");
+        const footnote = front.getByText("This is proof text at the end.");
+        const backLink = front.getByRole("link", { name: "Back to reference 1", exact: true });
+        await test.step("Given: The first card's math front with a footnote is open outside view mode", async () => {
+          fixture.state.remote.cards = fixture.state.remote.cards.map((card) =>
+            card.id === first.id
+              ? {
+                  ...card,
+                  frontText:
+                    "Read this theorem.[^proof]\n\nA short detail.\n\n[^proof]: This is proof text at the end.",
+                  tags: ["math"],
+                }
+              : card
+          );
+          await fixture.apply(page);
+          await goto(page, `/deck/${fixture.deck().id}/${route}`);
+          await expect(footnote).toBeVisible();
+        });
+        for (const [input, follow] of [
+          ["a click", (link: Locator) => link.click()],
+          ["Enter", (link: Locator) => link.press("Enter")],
+        ] as const) {
+          await test.step(`When: Follow the footnote reference with ${input}`, () => follow(reference));
+          await test.step("Then: The address points to the footnote on the same front", async () => {
+            await expect(page).toHaveURL(/#user-content-fn-proof$/);
+            await expect(footnote).toBeInViewport();
+            await expect(answer).toHaveCount(0);
+          });
+          await test.step(`When: Follow the link back to the reference with ${input}`, () => follow(backLink));
+          await test.step("Then: The address points to the reference on the same front", async () => {
+            await expect(page).toHaveURL(/#user-content-fnref-proof$/);
+            await expect(reference).toBeInViewport();
+            await expect(answer).toHaveCount(0);
+          });
+        }
+        await test.step("When: Click the ordinary text of the front", () =>
+          front.getByText("A short detail.", { exact: true }).click());
+        await test.step("Then: The answer of the same card appears without a rating", async () => {
+          await expect(answer).toContainText(first.backText);
+          expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+        });
+      });
     }
 
     for (const viewport of longFrontViewports) {
