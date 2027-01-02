@@ -11,5 +11,5 @@ export function exportDeck(id: DeckId): void {
     showToast({ messageKey: "deckList.toast.noCardsToDownload", tone: "error" });
     return;
   }
-  downloadDeckCsv(deck, cards);
+  void downloadDeckCsv(deck, cards);
 }
