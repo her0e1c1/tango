@@ -7,9 +7,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
-import { deckImportExamples } from "../lib/examples";
+import { getLocalizedExamples } from "../lib/examples";
 import { DeckImportView, type DeckImportViewProps } from "./DeckImportView";
 
+const deckImportExamples = getLocalizedExamples("en");
 const preview = {
   fileName: "deck.csv",
   analysis: {
