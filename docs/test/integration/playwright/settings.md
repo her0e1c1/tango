@@ -29,6 +29,7 @@ Check preference editing, persistence and application to later study sessions. [
 | PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [Distinguish fields, sliders and switches from their surroundings](#playwright-settings-19) |
 | PLAYWRIGHT-SETTINGS-20 | interaction | 正常系 | [Hides or keeps the answer on the next card as last chosen](#playwright-settings-20) |
 | PLAYWRIGHT-SETTINGS-21 | interaction | 正常系 | [Settings changed in two open tabs are all kept](#playwright-settings-21) |
+| PLAYWRIGHT-SETTINGS-22 | interaction | 正常系 | [Keep every focused control below the fixed header](#playwright-settings-22) |
 
 <a id="playwright-settings-01"></a>
 
@@ -622,3 +623,33 @@ When:
 Then:
 
 - both changes are still set
+
+<a id="playwright-settings-22"></a>
+
+### PLAYWRIGHT-SETTINGS-22 Keep every focused control below the fixed header
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps focused controls below the header at 360x640
+- keeps focused controls below the header at 1000x800
+- the Settings page is open with the language focused
+
+When:
+
+- Tab moves down to Advanced
+
+Then:
+
+- the header covered no focused control
+
+When:
+
+- Shift+Tab moves back up to the language
+
+Then:
+
+- the header covered no focused control on the way back

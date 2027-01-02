@@ -17,7 +17,9 @@ import { Outer } from "../outer";
  * viewport edge.
  */
 const Footer = () => <div className="shrink-0 pb-[calc(var(--spacing-section-gap)+env(safe-area-inset-bottom))]" />;
-const fixedHeaderOffsetClass = "pt-[calc(var(--spacing-touch)+1rem+env(safe-area-inset-top))]";
+// The scroll padding is 1rem larger than the header, so that a control focused below it keeps its whole focus ring.
+const fixedHeaderOffsetClass =
+  "pt-[calc(var(--spacing-touch)+1rem+env(safe-area-inset-top))] scroll-pt-[calc(var(--spacing-touch)+2rem+env(safe-area-inset-top))]";
 
 export interface LayoutProps {
   showHeader?: boolean;
