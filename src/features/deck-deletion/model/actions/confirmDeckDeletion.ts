@@ -1,5 +1,5 @@
 import { getAuthUid } from "@/entities/auth";
-import { deleteDeck, getDecks, mustFindDeckById } from "@/entities/deck";
+import { deleteDeck, getDecks } from "@/entities/deck";
 import { abandonStudySession } from "@/entities/study-session";
 import { showToast } from "@/shared/ui/toast";
 import type { DeckDeletionTarget } from "../types";
@@ -21,11 +21,17 @@ export async function confirmDeckDeletion({
 }): Promise<void> {
   if (target == null || pending) return;
   const { deck } = target;
+  const currentDeck = getDecks().find((candidate) => candidate.id === deck.id);
+  if (currentDeck === undefined) {
+    // The Deck can leave the loaded data while its confirmation is open.
+    setTarget(undefined);
+    showToast({ messageKey: "deckDeletion.toast.unavailable", tone: "error" });
+    return;
+  }
 
   const uid = getAuthUid();
   setPending(true);
   try {
-    const currentDeck = mustFindDeckById(getDecks(), deck.id);
     if (currentDeck.uid !== uid) throw new Error("Deck owner does not match the authenticated user");
     await deleteDeck(uid, deck.id);
     if (getAuthUid() !== uid) return;
