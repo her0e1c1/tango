@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { AiOutlineCheckCircle, AiOutlinePlayCircle } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
@@ -30,6 +31,12 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
     ? getDateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" })
     : days;
   const numbers = getNumberFormat(i18n.language);
+  const barsName = useId();
+  const [selectedDate, setSelectedDate] = useState<number>();
+  // The newest bar stays selected until the reader picks one, and again when a new period no longer has the picked bar.
+  const selected = chart.buckets.find((bucket) => bucket.date === selectedDate) ?? chart.buckets.at(-1);
+  const describe = (bucket: StudyHistorySummaryProps["chart"]["buckets"][number]) =>
+    `${dates.format(bucket.date)}${bucket.date === bucket.endDate ? "" : ` – ${dates.format(bucket.endDate)}`}: ${t("studyHistory.startedShort")} ${numbers.format(bucket.started)} / ${t("studyHistory.completedShort")} ${numbers.format(bucket.completed)}`;
   return (
     <>
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 text-ink">
@@ -73,7 +80,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
         </div>
         <div
           className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-2"
-          role="img"
+          role="radiogroup"
           aria-label={t("studyHistory.chartHelp")}
         >
           <div
@@ -94,11 +101,19 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
               className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-border"
             />
             {chart.buckets.map((bucket) => (
-              <div
+              <label
                 key={bucket.date}
-                className="relative flex h-full min-w-0 flex-1 items-end justify-center gap-px sm:gap-1"
-                title={`${dates.format(bucket.date)}${bucket.date === bucket.endDate ? "" : ` – ${dates.format(bucket.endDate)}`}: ${t("studyHistory.startedShort")} ${numbers.format(bucket.started)} / ${t("studyHistory.completedShort")} ${numbers.format(bucket.completed)}`}
+                className="relative flex h-full min-w-0 flex-1 cursor-pointer items-end justify-center gap-px rounded-t-sm has-checked:outline has-checked:outline-ink-muted has-focus-visible:ring-2 has-focus-visible:ring-focus sm:gap-1"
+                title={describe(bucket)}
               >
+                <input
+                  type="radio"
+                  name={barsName}
+                  aria-label={describe(bucket)}
+                  checked={bucket === selected}
+                  className="sr-only"
+                  onChange={() => setSelectedDate(bucket.date)}
+                />
                 <span
                   className={`max-w-3 flex-1 rounded-t-sm ${startedMark}`}
                   style={{ height: `${String((bucket.started / chart.maximum) * 100)}%` }}
@@ -107,10 +122,10 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
                   className={`max-w-3 flex-1 rounded-t-sm ${completedMark}`}
                   style={{ height: `${String((bucket.completed / chart.maximum) * 100)}%` }}
                 />
-              </div>
+              </label>
             ))}
           </div>
-          <div className="col-start-2 flex justify-between gap-1 text-xs text-ink-muted">
+          <div aria-hidden className="col-start-2 flex justify-between gap-1 text-xs text-ink-muted">
             {chart.ticks.map((date) => (
               <span key={date}>
                 {days.format(date)}
@@ -120,6 +135,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
             ))}
           </div>
         </div>
+        {selected !== undefined && <p className="mt-3 text-caption tabular-nums">{describe(selected)}</p>}
         <p className="sr-only">{t("studyHistory.scale", { maximum: numbers.format(chart.maximum) })}</p>
       </figure>
     </>

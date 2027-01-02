@@ -371,7 +371,7 @@ for (const days of ["30", "90"]) {
   test(`PLAYWRIGHT-SHARED-15 summary component ${days}-day aggregate`, async ({ page }) => {
     await test.step("Given: the prepared chart data", () => open(page, "shared", "history-summary", { days }));
     await test.step("Then: the chart and aggregation unit are visible", async () => {
-      await expect(page.getByRole("img")).toBeVisible();
+      await expect(page.getByRole("radiogroup")).toBeVisible();
       if (days === "90") await expect(page.getByText("Study counts per 7 days", { exact: true })).toBeVisible();
     });
   });

@@ -88,7 +88,7 @@ async function expectCompletedHistory(page: Page, deck: { name: string }, cards:
   await expect(page.getByRole("row")).toHaveCount(31);
   await expect(page.getByRole("row").nth(1).getByRole("cell")).toHaveText(["1", "1"]);
   await expect(page.locator("dl").first().locator("dd")).toHaveText(["1", "1"]);
-  await expect(page.getByRole("img", { name: /Starts and completions in the selected period/ })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: /Starts and completions in the selected period/ })).toBeVisible();
   const recent = page.getByRole("region", { name: "Recent sessions" });
   await expect(recent.getByRole("listitem")).toHaveCount(1);
   await expect(recent.getByRole("heading", { name: deck.name })).toBeVisible();

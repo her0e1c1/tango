@@ -10,7 +10,7 @@ const total = (page: Page, metric: "Started" | "Completed") =>
     .filter({ hasText: new RegExp(`^${metric}$`, "u") })
     .locator("..")
     .getByRole("definition");
-const chart = (page: Page) => page.getByRole("img", { name: /Starts and completions in the selected period/ });
+const chart = (page: Page) => page.getByRole("radiogroup", { name: /Starts and completions in the selected period/ });
 const recent = (page: Page) => page.getByRole("region", { name: "Recent sessions", exact: true });
 
 async function start(page: Page, variant: string, parameters: Record<string, string> = {}, time = referenceTime) {
@@ -366,7 +366,7 @@ for (const example of [
   test(`PLAYWRIGHT-STUDY-HISTORY-28 names the years of a two-year chart on a narrow screen locale=${example.locale}`, async ({
     page,
   }) => {
-    const graph = page.getByRole("figure").getByRole("img");
+    const graph = page.getByRole("figure").getByRole("radiogroup");
     await test.step("Given: A 320x568 screen and a period of exactly two years that ends today", async () => {
       await page.setViewportSize({ width: 320, height: 568 });
       await start(page, "completed", { locale: example.locale, query: "start=2024-07-01&end=2026-07-01" });
