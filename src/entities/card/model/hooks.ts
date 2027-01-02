@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 
 import { useDeck, useDecks } from "@/entities/deck/@x/card";
+import { getNameCollator } from "@/shared/lib/intlFormat";
 import { getTimeToNextElapsedDay } from "./fsrs";
 import { listVisibleCards } from "./rules";
 import { cardStore } from "./store";
@@ -47,6 +49,7 @@ export const useHasCards = (): boolean => {
 };
 
 export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[] } => {
+  const { i18n } = useTranslation();
   const uid = useDeck(deckId)?.uid;
   const cards = useStore(
     cardStore,
@@ -58,9 +61,7 @@ export const useCardsByDeckId = (deckId: string): { cards: Card[]; tags: string[
   );
   return {
     cards,
-    tags: [...new Set(cards.flatMap((card) => card.tags))].sort((left, right) =>
-      left < right ? -1 : left > right ? 1 : 0
-    ),
+    tags: [...new Set(cards.flatMap((card) => card.tags))].sort(getNameCollator(i18n.language).compare),
   };
 };
 
