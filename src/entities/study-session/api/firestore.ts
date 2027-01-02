@@ -8,6 +8,7 @@ import {
   updateDoc,
   setDoc,
   where,
+  type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { FirebaseError } from "firebase/app";
 import { waitForWrite } from "@/shared/api";
@@ -74,16 +75,24 @@ export function subscribeStudySessions(uid: string, onError: (error: Error) => v
     setStudySessionSyncError(error);
     onError(error);
   };
-  const listen = () =>
-    onSnapshot(
+  const listen = () => {
+    // Every position update delivers the whole history again, so only changed documents are read and validated.
+    const received = new Map<string, StudySessionSnapshot | null>();
+    const read = (item: QueryDocumentSnapshot) => {
+      const unchanged = received.get(item.id);
+      if (unchanged !== undefined) return unchanged;
+      const document = parseStudySessionDocument(item.data({ serverTimestamps: "estimate" }));
+      const value = document ? toStudySessionWrite(item.id, document) : null;
+      received.set(item.id, value);
+      return value;
+    };
+    return onSnapshot(
       query(collection(db, "studySession"), where("uid", "==", uid)),
       { includeMetadataChanges: true },
       (snapshot) => {
         try {
-          const values = snapshot.docs.map((item) => {
-            const document = parseStudySessionDocument(item.data({ serverTimestamps: "estimate" }));
-            return document ? toStudySessionWrite(item.id, document) : null;
-          });
+          for (const change of snapshot.docChanges({ includeMetadataChanges: true })) received.delete(change.doc.id);
+          const values = snapshot.docs.map(read);
           applyStudySessionSnapshot(uid, { values, fromCache: snapshot.metadata.fromCache });
           onReady?.();
         } catch (error) {
@@ -92,6 +101,7 @@ export function subscribeStudySessions(uid: string, onError: (error: Error) => v
       },
       reportError
     );
+  };
   let stopListener = listen();
   function reopen() {
     reopenFailedSessions = undefined;

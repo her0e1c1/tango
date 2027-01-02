@@ -24,6 +24,7 @@ Check resume positions, ownership and loading across changes, errors and subscri
 | UNIT-STORE-STUDY-14 | state-change | 正常系 | [Applies complete only after its subscription result](#unit-store-study-14) |
 | UNIT-STORE-STUDY-15 | state-change | 正常系 | [Applies abandon only after its subscription result](#unit-store-study-15) |
 | UNIT-STORE-STUDY-16 | state-change | 異常系 | [Reopens a stopped subscription on retry and replaces its error with the next result](#unit-store-study-16) |
+| UNIT-STORE-STUDY-48 | state-change | 正常系 | [Reads only the changed sessions of a newer subscription result](#unit-store-study-48) |
 | UNIT-STORE-STUDY-47 | state-change | 正常系 | [Studies a Deck whose ID is also a built-in object property name](#unit-store-study-47) |
 
 <a id="unit-store-study-01"></a>
@@ -460,6 +461,34 @@ When:
 Then:
 
 - The healthy listener is kept.
+
+<a id="unit-store-study-48"></a>
+
+### UNIT-STORE-STUDY-48 Reads only the changed sessions of a newer subscription result
+
+カテゴリ: `state-change`
+
+区分: 正常系
+
+Given:
+
+- The subscription has received B and an unreadable A whose position is beyond its Cards.
+
+When:
+
+- The next result repairs A and leaves B unchanged.
+
+Then:
+
+- Only A is read again, and both sessions are available.
+
+When:
+
+- A moves to its last Card, and then its run is completed.
+
+Then:
+
+- Each result applies A's change without reading B again.
 
 <a id="unit-store-study-47"></a>
 
