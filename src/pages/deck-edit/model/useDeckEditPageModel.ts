@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
 import { type Deck, getCategoryOptions } from "@/entities/deck";
 import { getDeckDeletionTarget } from "@/features/deck-deletion";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
-import { routes, useNavigationGuard } from "@/shared/router";
+import { routes, useNavigationGuard, useReturnToList } from "@/shared/router";
 
 import { cancelDeletion } from "./actions/cancelDeletion";
 import { confirmDeletion } from "./actions/confirmDeletion";
@@ -17,7 +16,6 @@ import { useDeckEditFormState } from "./useDeckEditFormState";
 
 export function useDeckEditPageModel(deck: Deck) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const form = useDeckEditFormState(deck);
   const { isDirty, isSubmitting } = form.formState;
   const isMounted = useMountedGuard();
@@ -36,14 +34,13 @@ export function useDeckEditPageModel(deck: Deck) {
   );
   useResetStoreOnMount(deckEditPageStore);
 
-  const deckListPath = routes.deckList.to();
-  const goToList = () => navigate(deckListPath, { replace: true });
+  const { intent, returnToList } = useReturnToList(routes.deckList.to());
   const onSubmit = form.handleSubmit(async (values) => {
     // Validation can finish after the originating form was replaced.
     if (!isMounted()) return;
     const saved = await submitDeckEdit(deck, values);
     if (!(saved && isMounted())) return;
-    await guard.allowNavigation({ historyAction: "REPLACE", to: deckListPath }, goToList);
+    await guard.allowNavigation(intent, returnToList);
   });
 
   return {
@@ -54,14 +51,14 @@ export function useDeckEditPageModel(deck: Deck) {
     navigationGuard: guard.element,
     deletionTarget: guard.isBlocked ? undefined : getDeckDeletionTarget(deletionTarget),
     deletionPending,
-    onCancel: () => void goToList(),
+    onCancel: () => void returnToList(),
     onSubmit,
     requestDeletion: () => requestDeletion(deck.id),
     cancelDeletion,
     confirmDeletion: async () => {
       if (!isMounted()) return;
       const deleted = await confirmDeletion();
-      if (deleted && isMounted()) await guard.allowNavigation({ historyAction: "REPLACE", to: deckListPath }, goToList);
+      if (deleted && isMounted()) await guard.allowNavigation(intent, returnToList);
     },
   };
 }

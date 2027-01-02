@@ -23,6 +23,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 | PLAYWRIGHT-DECK-EDIT-51 | interaction | 正常系 | [A deck saved with a language alias keeps it, and each language is offered once](#playwright-deck-edit-51) |
 | PLAYWRIGHT-DECK-EDIT-50 | interaction | 正常系 | [A save continues after leaving, as the confirmation explains](#playwright-deck-edit-50) |
 | PLAYWRIGHT-DECK-EDIT-52 | interaction | 異常系 | [Deleting a deck that left the loaded data explains why and keeps the draft](#playwright-deck-edit-52) |
+| PLAYWRIGHT-DECK-EDIT-54 | interaction | 正常系 | [Go back past the deck list at once after editing a deck](#playwright-deck-edit-54) |
 
 <a id="playwright-deck-form-04"></a>
 
@@ -387,3 +388,34 @@ When:
 Then:
 
 - the deck list shows only the other deck
+
+<a id="playwright-deck-edit-54"></a>
+
+### PLAYWRIGHT-DECK-EDIT-54 Go back past the deck list at once after editing a deck
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- goes back past the deck list at once after the edit ends with save
+- goes back past the deck list at once after the edit ends with cancel
+- goes back past the deck list at once after the edit ends with delete
+- the cards of one deck and then the deck list were opened
+
+When:
+
+- the other deck is opened for editing and then saved, cancelled or deleted
+
+Then:
+
+- the deck list is shown
+
+When:
+
+- the browser goes back once
+
+Then:
+
+- the cards opened before the deck list are shown

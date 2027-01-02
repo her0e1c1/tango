@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
-import { routes } from "@/shared/router";
+import { openedFromList, routes } from "@/shared/router";
 
 import { bootstrapSampleDeck } from "./actions/bootstrapSampleDeck";
 import { exportDeck } from "./actions/exportDeck";
@@ -20,7 +20,7 @@ export function useDeckListModel() {
     continuingDeckId,
     createDeck: () => void navigate(routes.deckCreate.to()),
     importDeck: () => void navigate(routes.deckImport.to()),
-    editDeck: (id: string) => void navigate(routes.deckForm.to(id)),
+    editDeck: (id: string) => void navigate(routes.deckForm.to(id), { state: openedFromList }),
     openDeck: (id: string) => void navigate(routes.cardList.to(id)),
     viewDeck: (id: string) => void navigate(routes.deckView.to(id)),
     addCards: (id: string) => void navigate(routes.cardCreate.to(id)),

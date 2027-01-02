@@ -818,6 +818,42 @@ test("PLAYWRIGHT-DECK-EDIT-01 Saved inputs belong only to the selected deck", as
   });
 });
 
+for (const finish of ["save", "cancel", "delete"]) {
+  // @case PLAYWRIGHT-DECK-EDIT-54 deck-edit 60 interaction normal
+  // @title Go back past the deck list at once after editing a deck
+  test(`PLAYWRIGHT-DECK-EDIT-54 goes back past the deck list at once after the edit ends with ${finish}`, async ({
+    page,
+  }) => {
+    await test.step("Given: the cards of one deck and then the deck list were opened", async () => {
+      await launch(page);
+      await page.getByRole("button", { name: `Open cards in ${deckName}`, exact: true }).click();
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+    });
+    await test.step("When: the other deck is opened for editing and then saved, cancelled or deleted", async () => {
+      await page.getByRole("button", { name: `Open actions for ${otherName}`, exact: true }).click();
+      await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+      if (finish === "save") {
+        await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed deck");
+        await page.getByRole("button", { name: "Save changes", exact: true }).click();
+      } else if (finish === "cancel") {
+        await page.getByRole("button", { name: "Back to decks", exact: true }).click();
+      } else {
+        await page.getByRole("button", { name: "Delete deck", exact: true }).click();
+        await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
+      }
+    });
+    await test.step("Then: the deck list is shown", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
+    });
+    await test.step("When: the browser goes back once", async () => {
+      await page.goBack();
+    });
+    await test.step("Then: the cards opened before the deck list are shown", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: deckName, exact: true })).toBeVisible();
+    });
+  });
+}
+
 // @case PLAYWRIGHT-DECK-FORM-04 deck-edit 1 interaction normal
 test("PLAYWRIGHT-DECK-FORM-04 Confirm deletion of 24 cards and retain the other deck", async ({ page }) => {
   await test.step("Given: the selected deck has twenty-four cards and the danger zone mentions its study records", async () => {

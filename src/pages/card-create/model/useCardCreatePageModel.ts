@@ -8,7 +8,7 @@ import { type CardContentInput, cardContentInputSchema, useCard, useCardsByDeckI
 import { useDeck } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
-import { routes, useNavigationGuard } from "@/shared/router";
+import { routes, useNavigationGuard, useReturnToList } from "@/shared/router";
 import { showToast } from "@/shared/ui/toast";
 
 import { submit as submitAction } from "./actions/submit";
@@ -22,6 +22,7 @@ export function useCardCreatePageModel(deckId: string) {
   const createdCard = useCard(pending?.id);
   const completedId = useRef<string | undefined>(undefined);
   const destination = routes.cardList.to(deckId);
+  const { intent, returnToList } = useReturnToList(destination);
   const form = useForm<CardContentInput>({
     defaultValues: { frontText: "", backText: "", tags: [] },
     resolver: zodResolver(cardContentInputSchema),
@@ -41,10 +42,8 @@ export function useCardCreatePageModel(deckId: string) {
     if (pending === undefined || createdCard === undefined || completedId.current === pending.id) return;
     completedId.current = pending.id;
     showToast({ messageKey: "cardForm.toast.created", messageParams: { name: pending.name }, tone: "success" });
-    void guard.allowNavigation({ historyAction: "REPLACE", to: destination }, () =>
-      navigate(destination, { replace: true })
-    );
-  }, [createdCard, destination, guard, navigate, pending]);
+    void guard.allowNavigation(intent, returnToList);
+  }, [createdCard, guard, intent, pending, returnToList]);
 
   const { tags: availableTags } = useCardsByDeckId(deckId);
   const tagFields = useCardTagFields(form, availableTags);

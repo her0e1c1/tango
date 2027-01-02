@@ -3,7 +3,7 @@ import { NavigationType, useBeforeUnload, useBlocker } from "react-router-dom";
 
 import { NavigationGuardDialog } from "../ui/navigation-guard-dialog";
 
-type AllowedNavigationIntent = { historyAction: "PUSH" | "REPLACE"; to: string };
+type AllowedNavigationIntent = { historyAction: "PUSH" | "REPLACE" | "POP"; to: string };
 
 const BeforeUnloadGuard = () => {
   useBeforeUnload(
@@ -23,7 +23,7 @@ export type NavigationGuardOptions = Omit<
 export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOptions) => {
   const allowedNavigation = React.useRef<AllowedNavigationIntent | null>(null);
   const blocker = useBlocker(({ historyAction, nextLocation }) => {
-    const historyActions = { PUSH: NavigationType.Push, REPLACE: NavigationType.Replace };
+    const historyActions = { PUSH: NavigationType.Push, REPLACE: NavigationType.Replace, POP: NavigationType.Pop };
     const pending = allowedNavigation.current;
     const matchesIntent =
       pending != null &&
@@ -49,6 +49,8 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
     };
     try {
       const result = navigate();
+      // The browser reports a step through its history later, so its intent waits for the blocker.
+      if (intent.historyAction === "POP") return result;
       if (result === undefined) {
         // Synchronous no-ops must not expose even a microtask-sized bypass window.
         clearAllowedNavigation();

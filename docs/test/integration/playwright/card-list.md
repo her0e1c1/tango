@@ -107,6 +107,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-118 | interaction | 異常系 | [Reports a failed copy and allows another try](#playwright-card-list-118) |
 | PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
 | PLAYWRIGHT-CARD-LIST-119 | interaction | 正常系 | [Keeps focus next to a deleted card](#playwright-card-list-119) |
+| PLAYWRIGHT-CARD-LIST-120 | interaction | 正常系 | [Goes back to the decks at once after cards were added and edited](#playwright-card-list-120) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3942,3 +3943,39 @@ When:
 Then:
 
 - the heading of the empty list has focus
+
+<a id="playwright-card-list-120"></a>
+
+### PLAYWRIGHT-CARD-LIST-120 Goes back to the decks at once after cards were added and edited
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the card list was opened from the deck list
+
+When:
+
+- a card is added from the list
+
+Then:
+
+- the list shows the new card
+
+When:
+
+- a card is edited from the list
+
+Then:
+
+- the list shows the edited card
+
+When:
+
+- the browser goes back once
+
+Then:
+
+- the deck list is shown
