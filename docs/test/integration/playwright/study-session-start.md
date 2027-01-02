@@ -37,6 +37,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-49 | interaction | 正常系 | [Explains that another deck's start is still being saved](#playwright-study-session-start-49) |
 | PLAYWRIGHT-STUDY-SESSION-START-46 | interaction | 正常系 | [Shows focus and the chosen options in forced colors](#playwright-study-session-start-46) |
 | PLAYWRIGHT-STUDY-SESSION-START-48 | interaction | 正常系 | [Keep the focused study tag visible on a short screen](#playwright-study-session-start-48) |
+| PLAYWRIGHT-STUDY-SESSION-START-50 | interaction | 異常系 | [Explain a selection that is too large for one session and let the user lower it](#playwright-study-session-start-50) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -932,3 +933,31 @@ When:
 Then:
 
 - that tag is selected and its card can be started after scrolling
+
+<a id="playwright-study-session-start-50"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-50 Explain a selection that is too large for one session and let the user lower it
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- 25,001 matching cards with no maximum
+
+When:
+
+- attempt Start
+
+Then:
+
+- the limit and both ways to meet it are explained, and the selection stays without a save
+
+When:
+
+- set Maximum cards to 1 and start
+
+Then:
+
+- the first card is studied

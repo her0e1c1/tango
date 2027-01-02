@@ -475,6 +475,9 @@
     }
   },
   "studyStart": {
+    "toast": {
+      "tooManyCards": "1回の学習に入れられるカードは{{max}}枚までです。最大カード数を設定するか、タグで絞り込んでください。"
+    },
     "eyebrow": "学習設定",
     "filtersAria": "学習フィルター",
     "session": "今回の学習",

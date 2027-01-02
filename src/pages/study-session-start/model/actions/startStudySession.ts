@@ -4,7 +4,7 @@ import { showToast } from "@/shared/ui/toast";
 import { getAuthUid } from "@/entities/auth";
 import { type DeckId, getDecks } from "@/entities/deck";
 import { getPreferences } from "@/entities/preference";
-import { selectStudyCards, startStudy } from "@/entities/study-session";
+import { maxStudySessionCards, selectStudyCards, startStudy } from "@/entities/study-session";
 import type { DeckFilterValues } from "@/features/deck-filter";
 import { studySessionStartStore } from "../store";
 
@@ -21,6 +21,14 @@ export async function startStudySession(deckId: DeckId, filter: DeckFilterValues
   const cards = selectStudyCards(getCardsByDeckId(deckId), filter);
   const cardOrderIds = buildStudyCardOrder(cards, study, now);
   if (cardOrderIds.length === 0) return;
+  if (cardOrderIds.length > maxStudySessionCards) {
+    showToast({
+      messageKey: "studyStart.toast.tooManyCards",
+      messageParams: { max: maxStudySessionCards },
+      tone: "error",
+    });
+    return;
+  }
   const pendingStart = { uid };
   studySessionStartStore.setState({ pendingStart });
   try {

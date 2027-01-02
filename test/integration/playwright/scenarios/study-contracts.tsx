@@ -244,6 +244,15 @@ function prepareSpecialState(variant: string, params: URLSearchParams) {
         tags: [`Tag ${String(position).padStart(2, "0")}`],
       }))
     );
+  if (variant === "start-many-cards")
+    replaceRemoteCards(
+      Array.from({ length: 25_001 }, (_, position) => ({
+        ...cards[0]!,
+        id: `many-card-${String(position).padStart(5, "0")}`,
+        frontText: `Question ${position}`,
+        tags: [],
+      }))
+    );
 }
 
 export default function scenario(params: URLSearchParams) {

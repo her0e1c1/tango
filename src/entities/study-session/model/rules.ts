@@ -67,6 +67,10 @@ export function selectStudyCards<TCard extends StudyCardSelectionCard>(
   return cards.filter((card) => isDeckTagSelectionMatching(card.tags, deck.selectedTags, deck.tagAndFilter));
 }
 
+// One document holds the whole card order. Firestore rejects a document over 1 MiB or with more than 40,000 index
+// entries, and every Card ID is one entry, so this stays clear of both limits.
+export const maxStudySessionCards = 25_000;
+
 // Resolves whether an active session can study now, is waiting for Cards, or is invalid.
 export const resolveStudySession = <Card extends { id: string }>(
   session: StudySession | undefined,
