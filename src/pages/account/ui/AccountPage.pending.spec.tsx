@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { linkWithPopup, signOut } from "firebase/auth";
 import { getI18n } from "react-i18next";
@@ -51,12 +51,20 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 AccountPage pending lifetime", () => 
           return { user: {} } as never;
         });
         vi.mocked(signOut).mockReturnValueOnce(request.promise);
-        replaceAuthSession({
-          displayName: operation === "signIn" ? null : "Test User",
-          isAnonymous: operation === "signIn",
-          status: "authenticated",
-          uid: "test-user",
-        });
+        const showAccount = (isAnonymous: boolean) =>
+          replaceAuthSession({
+            displayName: isAnonymous ? null : "Test User",
+            isAnonymous,
+            status: "authenticated",
+            uid: "test-user",
+          });
+        const startsAnonymous = operation === "signIn";
+        // After a success the new account is shown, and only a later account of the first kind offers the button again.
+        const changeAccountAndBack = () => {
+          showAccount(!startsAnonymous);
+          showAccount(startsAnonymous);
+        };
+        showAccount(startsAnonymous);
         const router = createMemoryRouter(
           [
             { path: "/", element: <div>Home Page</div> },
@@ -99,6 +107,7 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 AccountPage pending lifetime", () => 
           else request.reject(new Error("Action failed"));
           await request.promise.catch(() => undefined);
         });
+        if (outcome === "success") act(changeAccountAndBack);
 
         // Then: Verify the expected result in the assertions below.
         expect(screen.getByRole("button", { name: button })).toBeEnabled();
@@ -111,6 +120,7 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 AccountPage pending lifetime", () => 
         // Then: Verify the expected result in the assertions below.
         await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
         expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent(success);
+        act(changeAccountAndBack);
         expect(screen.getByRole("button", { name: button })).toBeEnabled();
       }
     );

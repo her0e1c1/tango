@@ -1,4 +1,10 @@
-import { getGoogleSignInFailure, signInWithGoogle, type GoogleSignInFailure } from "@/entities/auth";
+import {
+  authSessionStore,
+  getAuthSession,
+  getGoogleSignInFailure,
+  signInWithGoogle,
+  type GoogleSignInFailure,
+} from "@/entities/auth";
 import { showToast } from "@/shared/ui/toast";
 
 import { accountPageStore as store } from "../store";
@@ -9,6 +15,15 @@ const failureMessageKeys: Readonly<Record<GoogleSignInFailure, string | null>> =
   popupBlocked: "account.toast.signInPopupBlocked",
   network: "account.toast.signInNetworkFailure",
   unknown: "account.toast.signInFailure",
+};
+
+const unlock = () => store.setState({ signIn: { pending: false } });
+
+const unlockForGoogleAccount = (): boolean => {
+  const session = getAuthSession();
+  if (session.status !== "authenticated" || session.isAnonymous) return false;
+  unlock();
+  return true;
 };
 
 export async function signIn(): Promise<void> {
@@ -24,7 +39,13 @@ export async function signIn(): Promise<void> {
     // Auth transitions can temporarily unmount the Account route, but a failed user action still owns its result notification.
     const messageKey = failureMessageKeys[getGoogleSignInFailure(error)];
     if (messageKey !== null) showToast({ messageKey, tone: "error" });
-  } finally {
-    store.setState({ signIn: { pending: false } });
+    unlock();
+    return;
   }
+  // The session changes only after the linked account's data is ready. Until then Account still offers sign-in, and
+  // Firebase refuses a second one because its user is no longer anonymous.
+  if (unlockForGoogleAccount()) return;
+  const stop = authSessionStore.subscribe(() => {
+    if (unlockForGoogleAccount()) stop();
+  });
 }

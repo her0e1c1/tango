@@ -45,7 +45,15 @@ for (const linked of [false, true]) {
       await expect(button).toBeDisabled();
       await expect(button).toHaveAttribute("aria-busy", "true");
     });
-    await test.step("When: the response arrives", () => finish(page, linked));
+    await test.step("When: the response and the new identity arrive", async () => {
+      await finish(page, linked);
+      await callScenario(page, "app", "setAccount", !linked);
+    });
+    await test.step("Then: the opposite action is available", async () => {
+      await expect(page.getByRole("button", { name: operation(!linked), exact: true })).toBeEnabled();
+    });
+    await test.step("When: a later identity is of the first kind", () =>
+      callScenario(page, "app", "setAccount", linked));
     await test.step("Then: the action is available again", async () => {
       await expect(button).toBeEnabled();
     });
@@ -116,7 +124,12 @@ for (const linked of [false, true]) {
       await test.step("Then: the original operation is still pending", async () => {
         await expect(page.getByRole("button", { name: operation(linked), exact: true })).toBeDisabled();
       });
-      await test.step("When: the original response finishes", () => finish(page, linked, failed));
+      await test.step("When: the original response finishes and, after a success, the new identity is later replaced by one of the first kind", async () => {
+        await finish(page, linked, failed);
+        if (failed) return;
+        await callScenario(page, "app", "setAccount", !linked);
+        await callScenario(page, "app", "setAccount", linked);
+      });
       await test.step("Then: its result is visible and the button releases", async () => {
         if (failed) await expect(page.getByRole("alert")).toContainText(failure(linked));
         else await expect(notify(page)).toContainText(success(linked));
@@ -242,6 +255,26 @@ test("PLAYWRIGHT-ACCOUNT-07 concurrent authentication has independent pending st
     await expect(notify(page)).toContainText("Signed out.");
     await expect(page.getByText("next-anonymous-user", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeEnabled();
+  });
+});
+// @case PLAYWRIGHT-ACCOUNT-29 account 28 interaction normal
+test("PLAYWRIGHT-ACCOUNT-29 sign-in stays locked until the Google account is shown", async ({ page }) => {
+  const signIn = page.getByRole("button", { name: "Sign in with Google", exact: true });
+  await test.step("Given: an anonymous account awaits the Google response", async () => {
+    await account(page, { mode: "pending" });
+    await signIn.click();
+  });
+  await test.step("When: the response succeeds before the account changes", () => finish(page, false));
+  await test.step("Then: success is announced, and the anonymous account cannot start another sign-in", async () => {
+    await expect(notify(page)).toContainText("Signed in.");
+    await expect(page.getByText("Anonymous account", { exact: true })).toBeVisible();
+    await expect(signIn).toBeDisabled();
+    await expect(signIn).toHaveAttribute("aria-busy", "true");
+  });
+  await test.step("When: the Google account arrives", () => callScenario(page, "app", "setAccount", true));
+  await test.step("Then: Account shows it and offers sign-out", async () => {
+    await expect(page.getByText("Signed in with Google", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeEnabled();
   });
 });
 // @case PLAYWRIGHT-ACCOUNT-11 account 11 interaction error
