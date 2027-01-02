@@ -35,6 +35,27 @@ describe("downloadDeckCsv", () => {
     );
   });
 
+  it("[PLAYWRIGHT-DECK-LIST-07] saves the same rows of a large Deck while letting other work run in between", async () => {
+    // Given: A Deck with more Cards than are prepared at once, whose answers need quotes, and some other work is waiting.
+    const cards = Array.from({ length: 10_001 }, (_, index) =>
+      createCard({ frontText: `=${index}`, backText: 'Say "hi"\nagain', tags: [], uniqueKey: `key-${index}` })
+    );
+    const order: string[] = [];
+    mocks.downloadTextFile.mockImplementation(() => order.push("saved"));
+    setTimeout(() => order.push("other work"));
+
+    // When: The Deck is downloaded.
+    await downloadDeckCsv(createDeck({ name: "Large" }), cards);
+
+    // Then: The other work ran first, and one file holds every row in order, as one pass would write it.
+    expect(order).toEqual(["other work", "saved"]);
+    expect(mocks.downloadTextFile).toHaveBeenCalledExactlyOnceWith(
+      cards.map((_, index) => `"'=${index}","Say ""hi""\nagain",,key-${index}`).join("\r\n"),
+      "Large.csv",
+      "text/plain;charset=utf-8"
+    );
+  });
+
   it("escapes spreadsheet formulae in exported card data", () => {
     // Given: Prepare `deck`, `card` and any shared test state below.
     const deck = createDeck({ name: "Formula deck.csv" });
