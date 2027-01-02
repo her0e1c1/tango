@@ -51,6 +51,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-29 | interaction | 正常系 | [Changing the import step moves the focus to its heading](#playwright-deck-import-29) |
 | PLAYWRIGHT-DECK-IMPORT-30 | interaction | 正常系 | [The browser confirms closing the tab until a pending import finishes](#playwright-deck-import-30) |
 | PLAYWRIGHT-DECK-IMPORT-31 | interaction | 正常系 | [Show examples in the display language and keep imported ones as added](#playwright-deck-import-31) |
+| PLAYWRIGHT-DECK-IMPORT-35 | interaction | 正常系 | [A large file's card counts group their digits](#playwright-deck-import-35) |
 
 <a id="playwright-import-01"></a>
 
@@ -1501,3 +1502,23 @@ When:
 Then:
 
 - the English screen still has the Japanese card
+
+<a id="playwright-deck-import-35"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-35 A large file's card counts group their digits
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the import screen
+
+When:
+
+- a CSV with 1,500 cards is selected
+
+Then:
+
+- every count in the preview and on the Add button reads 1,500

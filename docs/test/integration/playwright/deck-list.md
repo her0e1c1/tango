@@ -67,6 +67,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-75 | render | 正常系 | [Primary actions keep an outline in forced colors](#playwright-deck-list-75) |
 | PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 | PLAYWRIGHT-DECK-LIST-96 | render | 正常系 | [Numbered deck names follow their numbers and the app language](#playwright-deck-list-96) |
+| PLAYWRIGHT-DECK-LIST-102 | interaction | 正常系 | [Group the digits of a large deck's card count and study position](#playwright-deck-list-102) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1719,3 +1720,33 @@ When:
 Then:
 
 - Japanese words without numbers follow the Japanese order
+
+<a id="playwright-deck-list-102"></a>
+
+### PLAYWRIGHT-DECK-LIST-102 Group the digits of a large deck's card count and study position
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A deck of 1,500 cards groups its digits while it is listed and studied: en
+- A deck of 1,500 cards groups its digits while it is listed and studied: ja
+- a study of 1,500 cards that stopped at the second card
+
+When:
+
+- the deck list is displayed
+
+Then:
+
+- the card count and the study position read 1,500
+
+When:
+
+- the study is continued
+
+Then:
+
+- the visible and the spoken position read 1,500 too

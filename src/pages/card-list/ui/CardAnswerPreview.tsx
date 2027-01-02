@@ -104,6 +104,7 @@ const CardStatus: React.FC<{ studyState: CardStudyState | undefined; position: C
   position,
 }) => {
   const { t, i18n } = useTranslation();
+  const numbers = getNumberFormat(i18n.language);
   return (
     <div className="flex shrink-0 justify-between gap-4 border-t border-border px-study-inline py-2 text-caption text-ink-muted">
       <div className="flex min-w-0 flex-wrap gap-x-4">
@@ -124,7 +125,7 @@ const CardStatus: React.FC<{ studyState: CardStudyState | undefined; position: C
         )}
       </div>
       <p aria-live="polite" aria-atomic="true" className="shrink-0">
-        {position !== undefined && `${String(position.current)} / ${String(position.total)}`}
+        {position !== undefined && `${numbers.format(position.current)} / ${numbers.format(position.total)}`}
       </p>
     </div>
   );

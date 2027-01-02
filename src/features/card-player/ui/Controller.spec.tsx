@@ -59,6 +59,16 @@ describe("PLAYWRIGHT-DECK-VIEW-13 PLAYWRIGHT-DECK-VIEW-14 Controller", () => {
     expect(onChange).toHaveBeenCalledWith(3);
   });
 
+  it("PLAYWRIGHT-DECK-LIST-102 groups the digits of the position in a large deck", () => {
+    // Given: The thousandth of 1,500 cards.
+    // When: The controller is shown.
+    render(<Controller index={999} numberOfCards={1500} />);
+
+    // Then: The visible and the spoken position use the same number format.
+    expect(screen.getByText("1,000 / 1,500")).toBeInTheDocument();
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "1,000 of 1,500");
+  });
+
   it("PLAYWRIGHT-STUDY-SESSION-62 keeps the slider focusable but ignores changes while disabled", () => {
     // Given: A disabled controller on the first of five cards.
     const onChange = vi.fn();
