@@ -97,6 +97,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
 | PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
+| PLAYWRIGHT-CARD-LIST-114 | interaction | 正常系 | [Moves between cards with the arrow keys while the text is focused](#playwright-card-list-114) |
 | PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
@@ -3637,6 +3638,42 @@ When:
 Then:
 
 - a gap separates the tag's fill from an outline that stands out from the background
+
+<a id="playwright-card-list-114"></a>
+
+### PLAYWRIGHT-CARD-LIST-114 Moves between cards with the arrow keys while the text is focused
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards is open and its back is wide code
+
+When:
+
+- the code is focused and ArrowRight is pressed
+
+Then:
+
+- the code scrolls sideways on the same card
+
+When:
+
+- the text is focused and ArrowRight is pressed with Control, Alt, Meta and Shift
+
+Then:
+
+- the same card stays open
+
+When:
+
+- `{key}` is pressed on its own
+
+Then:
+
+- the front of `{text}` is focused at `{position}`
 
 <a id="playwright-card-list-93"></a>
 
