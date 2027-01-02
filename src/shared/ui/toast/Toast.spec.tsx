@@ -444,11 +444,11 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
       expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(2);
       expect(screen.getByRole("alert")).toHaveTextContent("Unable to save changes. Try again.");
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+        "Unable to sign out. Check your connection, let any changes sync, and try again."
       );
       expect(screen.getByText("Unable to save changes. Try again.")).toBeVisible();
       expect(
-        screen.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.")
+        screen.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.")
       ).toBeVisible();
     }
   );
@@ -465,7 +465,7 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
     act(() => dismissToast(oldId));
     // Then: The prior failure is replaced but the primary remains unchanged.
     expect(
-      screen.queryByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.")
+      screen.queryByText("Unable to sign out. Check your connection, let any changes sync, and try again.")
     ).not.toBeInTheDocument();
     expect(screen.getByText("Signed out.")).toBeVisible();
     expect(screen.getByText("Unable to save changes. Try again.")).toBeVisible();
@@ -503,7 +503,7 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
       screen.getByText(
         supplementary
           ? "Unable to save changes. Try again."
-          : "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+          : "Unable to sign out. Check your connection, let any changes sync, and try again."
       )
     ).toBeVisible();
     expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(1);
