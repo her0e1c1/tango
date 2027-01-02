@@ -22,6 +22,7 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
   const navigate = useNavigate();
   const sortOrder = useStore(cardListStore, (state) => state.sortOrder);
   const searchText = useStore(cardListStore, (state) => state.searchText);
+  const deletedCardId = useStore(cardListStore, (state) => state.deletedCardId);
   const mutationPending = useStore(cardListStore, (state) => state.mutationId !== undefined);
   const { cards, tags, emptyReason } = useCardListQuery({ deck, filter: filter.values, sortOrder, searchText });
   const goToCardCreate = () => void navigate(routes.cardCreate.to(deck.id));
@@ -32,6 +33,7 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     empty: getCardListEmptyState(emptyReason, goToCardCreate, filter.clear),
     sortOrder,
     searchText,
+    deletedCardId,
     mutationPending,
     busy: mutationPending || filter.saving,
     changeSortOrder: changeCardSortOrder,

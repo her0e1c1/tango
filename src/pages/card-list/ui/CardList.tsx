@@ -52,6 +52,8 @@ export interface CardListProps {
   filterSlot?: React.ReactNode;
   card?: CardActionsProps;
   preview?: CardListPreviewProps;
+  /** The Card deleted last. Its deletion moves focus to the Card next to it. */
+  deletedCardId?: CardId | undefined;
   onShowCard?: (id: CardId) => void;
   onRemoveTag?: (tag: string) => void;
   onAddCard?: () => void;
@@ -208,6 +210,23 @@ export const CardList: React.FC<CardListProps> = (props) => {
   const viewRefs = React.useRef<Map<CardId, HTMLButtonElement>>(new Map());
   const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const deletionNeighborRef = React.useRef<CardId>(undefined);
+  const { deletedCardId } = props;
+
+  React.useEffect(() => {
+    if (deletedCardId === undefined) return;
+    const neighborId = deletionNeighborRef.current;
+    const neighbor = neighborId === undefined ? undefined : viewRefs.current.get(neighborId);
+    (neighbor ?? headingRef.current)?.focus();
+  }, [deletedCardId]);
+
+  const requestDeletion = (id: CardId) => {
+    const index = props.cards.findIndex((card) => card.id === id);
+    deletionNeighborRef.current = (props.cards[index + 1] ?? props.cards[index - 1])?.id;
+    props.card?.onDelete?.(id);
+  };
+
   const restorePreviewFocus = () => {
     const sort = sortRef.current;
     // A route change unmounts this list; do not move focus back into the departing Page.
@@ -257,7 +276,9 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
       <div>
         {/* Three lines keep a long name from pushing the list down. */}
-        <h1 className="line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="line-clamp-3 break-words text-title font-bold text-ink">
+          {props.deckName}
+        </h1>
         <p aria-live="polite" className="mt-1 text-caption text-ink-muted">
           {t("cardList.count", { count: props.cards.length })}
         </p>
@@ -339,7 +360,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           viewRefs={viewRefs}
           cards={props.cards}
           disabled={Boolean(props.disabled)}
-          {...(props.card !== undefined ? { card: props.card } : {})}
+          {...(props.card !== undefined ? { card: { ...props.card, onDelete: requestDeletion } } : {})}
           {...(props.onShowCard !== undefined
             ? {
                 onShowCard: (id: CardId) => {
