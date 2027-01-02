@@ -266,6 +266,48 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     expect(createDeck).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["a valid CSV", csv()],
+    ["a CSV with invalid rows", new File(["front,back"], "invalid.csv")],
+    ["a file that is not UTF-8", new File([new Uint8Array([0x82, 0xa0])], "encoding.csv")],
+  ])("never shows another account the selection of %s made before it signed in", async (_, file) => {
+    // Given: The selection is shown to the account that made it, which then leaves the page.
+    const view = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(file));
+    expect(view.result.current.view.preview ?? view.result.current.view.previewError).toBeDefined();
+    view.unmount();
+    // When: Another account opens the page.
+    controls.uid = "another-uid";
+    const renders: unknown[] = [];
+    renderHook(() => {
+      const { preview, previewError } = useDeckImportPageModel().view;
+      renders.push(preview, previewError);
+    });
+    // Then: No render contains the previous account's content, and it is discarded.
+    expect(renders.filter((value) => value !== undefined)).toEqual([]);
+    expect(deckImportStore.getState().source).toEqual({ kind: "empty" });
+  });
+
+  it("hides a running import from another account without releasing the lock", async () => {
+    // Given: An import is waiting for its first write.
+    vi.mocked(createDeck).mockImplementationOnce(() => new Promise(() => undefined));
+    const { result, rerender } = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(csv()));
+    await actAsync(() => result.current.importPreview());
+    expect(result.current.view.preview).toBeDefined();
+    // When: Another account becomes active.
+    controls.uid = "another-uid";
+    rerender();
+    // Then: The selection is hidden while new work stays blocked.
+    expect(result.current.view.preview).toBeUndefined();
+    expect(result.current.view.pending).toBe(true);
+    // When: The same account returns before the write settles.
+    controls.uid = "anonymous-uid";
+    rerender();
+    // Then: Its selection is shown again.
+    expect(result.current.view.preview).toBeDefined();
+  });
+
   it("keeps a pending import locked across unmount and reentry", async () => {
     // Given: Prepare `finish`, `view` and any shared test state below.
     let finish: () => void = () => undefined;

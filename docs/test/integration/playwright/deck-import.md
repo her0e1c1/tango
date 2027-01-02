@@ -735,7 +735,15 @@ Given:
 
 When:
 
-- account B becomes active before the old write rejects
+- account B becomes active while the old write is pending
+
+Then:
+
+- account A's file and cards are hidden and no other source can be chosen yet
+
+When:
+
+- the old write rejects
 
 Then:
 
