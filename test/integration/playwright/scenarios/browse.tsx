@@ -333,6 +333,11 @@ function playerCards(variant: string) {
     ];
   if (variant === "wide-code")
     return [{ ...cards[0]!, backText: `print("${"wide-code-".repeat(100)}")`, tags: ["python"] }, cards[1]!];
+  if (variant === "wide-formula" || variant === "wide-table") {
+    const formula = `$$\n${Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ")}\n$$`;
+    const table = `| Term | Meaning |\n| --- | --- |\n| wide | ${"meaning".repeat(30)} |`;
+    return [{ ...cards[0]!, backText: variant === "wide-formula" ? formula : table, tags: ["math"] }, cards[1]!];
+  }
   if (["order", "difficulty"].includes(variant))
     return [
       cards[0]!,

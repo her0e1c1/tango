@@ -399,6 +399,23 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     expect(screen.getByRole(role, { name })).toBeVisible();
   });
 
+  it.each([
+    ["scroll a table wider than its box", 900, "region", "Card answer"],
+    ["leave a table that fits its box", 300, "button", "Card front"],
+  ] as const)("[PLAYWRIGHT-DECK-VIEW-38] arrow keys %s", async (_case, contentWidth, role, name) => {
+    // Given: The first card's answer has a table in a box that is 300px wide.
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(contentWidth);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(300);
+    data.deck = createLocalDeck({ id: "deck-1", category: "math" });
+    data.cards[0] = createLocalCard({ ...data.cards[0], backText: "| a | b |\n| - | - |\n| 1 | 2 |" });
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Card front" }));
+    // When: The table receives ArrowRight.
+    fireEvent.keyDown(screen.getByRole("table"), { key: "ArrowRight" });
+    // Then: Only a table without hidden columns gives the key to the Deck.
+    expect(screen.getByRole(role, { name })).toBeVisible();
+  });
+
   it("toggles view mode from the toolbar button", () => {
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
