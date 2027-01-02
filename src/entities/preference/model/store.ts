@@ -41,6 +41,11 @@ export const preferencesStore = createStore<PreferencesStoreState>()(
   )
 );
 
+// Each save writes every setting, so adopt what another tab saved before a save here would undo it.
+window.addEventListener("storage", ({ key }) => {
+  if (key === PREFERENCES_STORAGE_KEY) void preferencesStore.persist.rehydrate();
+});
+
 export function getPreferences(): Preferences {
   return preferencesStore.getState().preferences;
 }

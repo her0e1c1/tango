@@ -29,6 +29,7 @@
 | UNIT-STORE-PREF-06 | Preference | 正常系 / 異常系 | [Repairs malformed fields without losing valid saved settings](./preference.md#unit-store-pref-06) |
 | UNIT-STORE-PREF-07 | Preference | 正常系 | [Migrate legacy swipe defaults and retain custom choices](./preference.md#unit-store-pref-07) |
 | UNIT-STORE-PREF-08 | Preference | 異常系 | [Ignore unreadable or incompatible saved preferences](./preference.md#unit-store-pref-08) |
+| UNIT-STORE-PREF-09 | Preference | 正常系 | [Keeps a setting that another tab saved when this tab saves another one](./preference.md#unit-store-pref-09) |
 | UNIT-STORE-STUDY-01 | Study Session | 正常系 | [Keeps independently received progress for each Deck](./study-session.md#unit-store-study-01) |
 | UNIT-STORE-STUDY-02 | Study Session | 正常系 | [Removes sessions missing from a newer subscription result](./study-session.md#unit-store-study-02) |
 | UNIT-STORE-STUDY-03 | Study Session | 正常系 | [Clears progress and loading while preserving the old backup](./study-session.md#unit-store-study-03) |
