@@ -1,4 +1,5 @@
 import type { Preferences } from "@/entities/preference";
+import type { Locator } from "@playwright/test";
 import { expect, open, test, callScenario } from "./fixtures";
 
 // @case PLAYWRIGHT-SETTINGS-13 settings 13 interaction normal
@@ -123,6 +124,47 @@ test("PLAYWRIGHT-SETTINGS-21 settings changed in two open tabs are all kept", as
     await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
   });
 });
+
+for (const viewport of [
+  { width: 360, height: 640 },
+  { width: 1000, height: 800 },
+]) {
+  // @case PLAYWRIGHT-SETTINGS-22 settings 22 interaction normal
+  // @title Keep every focused control below the fixed header
+  test(`PLAYWRIGHT-SETTINGS-22 keeps focused controls below the header at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    const language = page.getByRole("combobox", { name: "Language", exact: true });
+    const advanced = page.locator("summary").filter({ hasText: "Advanced" });
+    // Presses the key until it reaches the last control and returns the controls that the header covered on the way.
+    const walk = async (key: string, last: Locator) => {
+      const covered: string[] = [];
+      for (let presses = 0; presses < 40; presses++) {
+        await page.keyboard.press(key);
+        const focused = await page.evaluate(() => {
+          const control = document.activeElement!;
+          // A switch shows its focus on the track beside its visually hidden checkbox.
+          const shown = control.matches("input[type='checkbox']") ? control.nextElementSibling! : control;
+          const headerBottom = document.querySelector("header")!.getBoundingClientRect().bottom;
+          return { name: control.id, covered: shown.getBoundingClientRect().top < headerBottom };
+        });
+        if (focused.covered) covered.push(focused.name);
+        if (await last.evaluate((element) => element === document.activeElement)) break;
+      }
+      await expect(last).toBeFocused();
+      return covered;
+    };
+    await test.step("Given: the Settings page is open with the language focused", async () => {
+      await page.setViewportSize(viewport);
+      await open(page, "settings", "options");
+      await language.focus();
+    });
+    const down = await test.step("When: Tab moves down to Advanced", () => walk("Tab", advanced));
+    await test.step("Then: the header covered no focused control", () => expect(down).toEqual([]));
+    const up = await test.step("When: Shift+Tab moves back up to the language", () => walk("Shift+Tab", language));
+    await test.step("Then: the header covered no focused control on the way back", () => expect(up).toEqual([]));
+  });
+}
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-SETTINGS-17 settings 17 interaction normal
   // @title Migrate only the former default swipe assignments

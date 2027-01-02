@@ -1490,6 +1490,40 @@ test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text
   });
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-48 card-view 48 interaction normal
+test("PLAYWRIGHT-CARD-VIEW-48 follows a footnote and its backlink to text below the fixed header", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const reference = answer.locator("a[data-footnote-ref]");
+  const footnote = answer.getByText("Footnote answer.", { exact: false });
+  const gapBelowHeader = (target: Locator) =>
+    target.evaluate(
+      (element) =>
+        element.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom
+    );
+  await test.step("Given: a 360x640 card view shows a long math answer that ends with a footnote", async () => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await start(page, "preview-rich", { page: "card" });
+    await expect(footnote).not.toBeInViewport();
+  });
+  await test.step("When: the footnote reference is clicked", () => reference.click());
+  await test.step("Then: the whole footnote shows below the header", async () => {
+    await expect(footnote).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(footnote)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: the link back to the reference is clicked", () =>
+    answer.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the reference shows below the header", async () => {
+    await expect(reference).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(reference)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: ordinary answer text is clicked", () =>
+    answer.getByText("Selectable answer text.", { exact: true }).click());
+  await test.step("Then: the card flips to its front", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Reading card");
+    await expect(answer).toHaveCount(0);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
