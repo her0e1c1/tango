@@ -32,6 +32,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-22 | render | 正常系 | [Caller classes override text control defaults](#playwright-shared-22) |
 | PLAYWRIGHT-SHARED-23 | render | 正常系 | [The focused notification dismiss control stands out from every tone](#playwright-shared-23) |
 | PLAYWRIGHT-SHARED-24 | render | 正常系 | [Highlighted code stays readable in the light theme](#playwright-shared-24) |
+| PLAYWRIGHT-SHARED-68 | interaction | 正常系 | [Move the focus to the content of a screen opened inside the app](#playwright-shared-68) |
 | PLAYWRIGHT-SHARED-45 | render | 正常系 | [Text fields and lists have text large enough that iOS does not zoom in on them](#playwright-shared-45) |
 | PLAYWRIGHT-SHARED-65 | render | 正常系 | [Page content stays beside a landscape notch, in line with the header](#playwright-shared-65) |
 | PLAYWRIGHT-SHARED-66 | interaction | 正常系 | [Scroll with the keyboard right after a page opens](#playwright-shared-66) |
@@ -618,6 +619,42 @@ When:
 Then:
 
 - every highlighted word has at least 4.5:1 contrast with its background
+
+<a id="playwright-shared-68"></a>
+
+### PLAYWRIGHT-SHARED-68 Move the focus to the content of a screen opened inside the app
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the Deck list is open
+
+When:
+
+- Enter activates `{action}`
+
+Then:
+
+- the focus is on the content of `{title}` and not on the document
+
+When:
+
+- Tab is pressed
+
+Then:
+
+- the first control of the content has the focus
+
+When:
+
+- the browser goes back
+
+Then:
+
+- the Deck list is open and the focus is not on the document
 
 <a id="playwright-shared-45"></a>
 

@@ -639,6 +639,39 @@ test("PLAYWRIGHT-NOT-FOUND-02 unknown route can return to a usable Deck list", a
   });
 });
 
+// @case PLAYWRIGHT-SHARED-68 shared-components 30 interaction normal
+// @title Move the focus to the content of a screen opened inside the app
+test("PLAYWRIGHT-SHARED-68 continues with the content after an action opens another screen", async ({ page }) => {
+  const decks = page.getByRole("heading", { level: 1, name: "Decks", exact: true });
+  await test.step("Given: the Deck list is open", async () => {
+    await open(page, "app", "not-found");
+    await page.getByRole("button", { name: "Go home", exact: true }).click();
+    await expect(decks).toBeVisible();
+  });
+  for (const [action, title, firstControl] of [
+    ["Open settings", "Settings", page.getByRole("combobox", { name: "Language", exact: true })],
+    ["Import decks", "Add a deck", page.getByLabel("Upload a csv file")],
+    ["Study history", "Study history", page.getByRole("combobox", { name: "Deck", exact: true })],
+    ["Open cards in Japanese verbs", "Japanese verbs", page.getByRole("searchbox", { name: "Search front or back" })],
+  ] as const) {
+    await test.step(`When: Enter activates ${action}`, async () => {
+      await page.getByRole("button", { name: action, exact: true }).focus();
+      await page.keyboard.press("Enter");
+    });
+    await test.step(`Then: the focus is on the content of ${title} and not on the document`, async () => {
+      await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+      await expect(page.locator(":focus").getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+    });
+    await test.step("When: Tab is pressed", () => page.keyboard.press("Tab"));
+    await test.step("Then: the first control of the content has the focus", () => expect(firstControl).toBeFocused());
+    await test.step("When: the browser goes back", () => page.goBack());
+    await test.step("Then: the Deck list is open and the focus is not on the document", async () => {
+      await expect(decks).toBeVisible();
+      await expect(page.getByLabel("Application shell", { exact: true })).toBeFocused();
+    });
+  }
+});
+
 // @case PLAYWRIGHT-SETTINGS-01 settings 1 render normal
 // @when Display the settings view.
 test("PLAYWRIGHT-SETTINGS-01 system language follows the Japanese browser", async ({ page }) => {

@@ -23,7 +23,7 @@ export const AppLayout: React.FC<AppLayoutProps> = (props) => {
     <Layout
       {...layoutProps}
       fixedHeader={fixedHeader}
-      takesFocus={openedByBrowser}
+      takesFocus={openedByBrowser ? "shell" : "content"}
       headerProps={{
         dark: preferences.appearance.darkMode,
         labels: {

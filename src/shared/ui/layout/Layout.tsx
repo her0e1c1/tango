@@ -26,8 +26,8 @@ export interface LayoutProps {
   fixedHeader?: boolean;
   fullscreen?: boolean;
   children?: React.ReactNode;
-  /** Lets the scrolling shell take the focus when nothing else has it. */
-  takesFocus?: boolean;
+  /** The part that takes the focus when nothing else has it: the scrolling shell or the content below the header. */
+  takesFocus?: "shell" | "content";
   headerProps?: HeaderProps;
 }
 
@@ -51,9 +51,9 @@ export const Layout: React.FC<LayoutProps> = (props) => {
     );
   }
   return (
-    <Outer takesFocus={Boolean(props.takesFocus)} {...(fixedHeader ? { className: fixedHeaderOffsetClass } : {})}>
+    <Outer takesFocus={props.takesFocus === "shell"} {...(fixedHeader ? { className: fixedHeaderOffsetClass } : {})}>
       {header}
-      <Main>{props.children}</Main>
+      <Main takesFocus={props.takesFocus === "content"}>{props.children}</Main>
       <Footer />
     </Outer>
   );
