@@ -473,16 +473,22 @@ const CardTagFields = ({
                 value={tag}
                 checked={tags.includes(tag)}
                 onChange={(event) => {
-                  const selected = event.target.checked;
+                  const input = event.target;
+                  const dialog = input.closest("dialog");
+                  const selected = input.checked;
                   const edit = pendingTagEdit.current;
-                  if (!selected && edit?.name === tag) {
-                    // Cancel only the edited row before trim can merge its name with a saved tag.
-                    pendingTagEdit.current = null;
-                    onRemoveTag(edit.index);
-                  } else {
-                    finishTagEdit();
-                    onSelectTag(edit?.name === tag ? tag.trim() : tag, selected);
-                  }
+                  flushSync(() => {
+                    if (!selected && edit?.name === tag) {
+                      // Cancel only the edited row before trim can merge its name with a saved tag.
+                      pendingTagEdit.current = null;
+                      onRemoveTag(edit.index);
+                    } else {
+                      finishTagEdit();
+                      onSelectTag(edit?.name === tag ? tag.trim() : tag, selected);
+                    }
+                  });
+                  // A draft tag is a candidate only while it is selected, so deselecting it removes this focused checkbox.
+                  if (!input.isConnected) dialog?.querySelector<HTMLButtonElement>("[data-add-tag]")?.focus();
                 }}
                 onBlur={handleTagBlur}
               />

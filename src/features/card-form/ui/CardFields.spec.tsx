@@ -200,6 +200,36 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     expect(onSubmit).toHaveBeenCalledWith({ ...initialValues, tags: [saved] });
   });
 
+  it.each(["click", "Space"])("keeps focus in the dialog when %s deselects a draft tag", async (action) => {
+    // Given: An open tag editor whose draft tag exists only in this form.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(screen.getByRole("textbox", { name: "Tag name 3" }), "draft");
+    const press = async (name: string) => {
+      const checkbox = screen.getByRole("checkbox", { name });
+      if (action === "click") return user.click(checkbox);
+      checkbox.focus();
+      await user.keyboard(" ");
+    };
+
+    // When: The draft tag is deselected, which removes its checkbox.
+    await press("draft");
+
+    // Then: The draft is gone and focus moves to Add tag.
+    expect(screen.queryByRole("textbox", { name: "Tag name 3" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "draft" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add tag" })).toHaveFocus();
+
+    // When: A tag that stays a candidate is deselected.
+    await press("custom");
+
+    // Then: Its checkbox keeps the focus.
+    expect(screen.getByRole("checkbox", { name: "custom" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "custom" })).toHaveFocus();
+  });
+
   it("trims the edited name without losing a click on another candidate", async () => {
     // Given: Prepare `user`, `onSubmit` and any shared test state below.
     const user = userEvent.setup();

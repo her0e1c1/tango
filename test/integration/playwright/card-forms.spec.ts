@@ -1965,6 +1965,38 @@ for (const { id, scenario, name } of [
         expect(page.getByRole("textbox", { name, exact: true })).toHaveValue("verb"));
     });
 
+// @case PLAYWRIGHT-CARD-CREATE-39 card-create 43 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+// @case PLAYWRIGHT-CARD-EDIT-78 card-edit 68 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+for (const { id, scenario, name } of [
+  { id: "PLAYWRIGHT-CARD-CREATE-39", scenario: "create", name: "Tag name 1" },
+  { id: "PLAYWRIGHT-CARD-EDIT-78", scenario: "edit", name: "Tag name 3" },
+])
+  for (const action of ["click", "Space"])
+    test(`${id} keeps focus in the tag editor after deselecting a draft tag with ${action}`, async ({ page }) => {
+      await test.step(`Given: a draft tag typed in the tag editor of the ${scenario} form`, async () => {
+        await open(page, domain, scenario);
+        await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+        await page.getByRole("button", { name: "Add tag", exact: true }).click();
+        await page.getByRole("textbox", { name, exact: true }).fill("draft");
+      });
+      await test.step(`When: deselect the draft among the tag candidates with ${action}`, async () => {
+        if (action === "click") await page.getByRole("dialog").getByText("draft", { exact: true }).click();
+        else await page.getByRole("checkbox", { name: "draft", exact: true }).press("Space");
+      });
+      await test.step("Then: remove the draft and focus Add tag", async () => {
+        await expect(page.getByRole("textbox", { name, exact: true })).toHaveCount(0);
+        await expect(page.getByRole("checkbox", { name: "draft", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Add tag", exact: true })).toBeFocused();
+      });
+      await test.step("When: press Escape", () => page.keyboard.press("Escape"));
+      await test.step("Then: close the tag editor and focus Edit tags", async () => {
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toBeFocused();
+      });
+    });
+
 // @case PLAYWRIGHT-CARD-EDIT-24 card-edit 45 interaction error
 test("PLAYWRIGHT-CARD-EDIT-24 requires an added tag name after leaving it empty", async ({ page }) => {
   const name = (row: number) => page.getByRole("textbox", { name: `Tag name ${row}`, exact: true });

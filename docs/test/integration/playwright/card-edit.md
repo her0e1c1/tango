@@ -55,6 +55,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
+| PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 
@@ -1802,6 +1803,36 @@ When:
 Then:
 
 - math still shows a dot that unselected raw lacks
+
+<a id="playwright-card-edit-78"></a>
+
+### PLAYWRIGHT-CARD-EDIT-78 Keeps focus in the tag editor after deselecting a draft tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps focus in the tag editor after deselecting a draft tag with click
+- keeps focus in the tag editor after deselecting a draft tag with Space
+- a draft tag typed in the tag editor of the `{scenario}` form
+
+When:
+
+- deselect the draft among the tag candidates with `{action}`
+
+Then:
+
+- remove the draft and focus Add tag
+
+When:
+
+- press Escape
+
+Then:
+
+- close the tag editor and focus Edit tags
 
 <a id="playwright-card-edit-76"></a>
 
