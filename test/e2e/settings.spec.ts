@@ -90,6 +90,48 @@ test("SETTINGS-01 Dark mode is auto-saved across reload", async ({ fixture, page
   });
 });
 
+// @case SETTINGS-08 settings 5 write normal empty
+test("SETTINGS-08 Browser theme color follows the Tango theme instead of the system theme", async ({
+  fixture,
+  page,
+}) => {
+  // Browsers use the first tag whose media query matches the system theme.
+  const themeColor = () =>
+    page.evaluate(
+      () =>
+        Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')).find(
+          ({ media }) => matchMedia(media).matches
+        )?.content
+    );
+  await test.step("Given: Tango and the system use their light themes", async () => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await fixture.apply(page, { preferences: { appearance: { darkMode: false } } });
+    await page.goto("/settings");
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).not.toBeChecked();
+    await expect.poll(themeColor).toBe("#f7f8fa");
+  });
+  await test.step("When: Switch Tango to dark mode", async () => {
+    await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  });
+  await test.step("Then: The browser theme color is dark", async () => {
+    await expect.poll(themeColor).toBe("#111827");
+  });
+  await test.step("When: Reload settings", async () => {
+    await page.reload();
+  });
+  await test.step("Then: The browser theme color is still dark", async () => {
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
+    await expect.poll(themeColor).toBe("#111827");
+  });
+  await test.step("When: The system becomes dark and Tango returns to light mode", async () => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.getByRole("button", { name: "Switch to light mode" }).click();
+  });
+  await test.step("Then: The browser theme color is light", async () => {
+    await expect.poll(themeColor).toBe("#f7f8fa");
+  });
+});
+
 // @case SETTINGS-04 settings 2 write normal empty
 test("SETTINGS-04 Explicit Japanese language is auto-saved across reload", async ({ fixture, page }) => {
   const { language } = await test.step("Given: Settings initially use English", async () => {

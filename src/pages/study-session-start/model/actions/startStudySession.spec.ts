@@ -17,7 +17,8 @@ vi.mock("@/entities/deck", async (importOriginal) => ({
 }));
 vi.mock("@/entities/card", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/card")>()),
-  getCards: () => mocks.cards ?? [createCard({ id: "card", deckId: "deck" })],
+  getCardsByDeckId: (deckId: string) =>
+    (mocks.cards ?? [createCard({ id: "card", deckId: "deck" })]).filter((card) => card.deckId === deckId),
 }));
 vi.mock("@/entities/preference", () => ({
   getPreferences: () =>

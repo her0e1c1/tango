@@ -9,6 +9,14 @@ export interface DeckFormFields {
   category: string;
 }
 
+// Formats whose own name does not tell how an answer appears: math also renders Markdown, and markdown shows its source.
+const formatLabelKeys: Partial<Record<string, string>> = {
+  raw: "deckForm.basic.rawFormat",
+  math: "deckForm.basic.mathFormat",
+  markdown: "deckForm.basic.markdownSourceFormat",
+  md: "deckForm.basic.markdownSourceFormat",
+};
+
 interface DeckBasicFieldsProps {
   categories: readonly string[];
   form: UseFormReturn<DeckFormFields>;
@@ -55,15 +63,10 @@ export const DeckBasicFields: React.FC<DeckBasicFieldsProps> = ({ categories, fo
           {...form.register("category")}
           options={[
             { value: "", label: t("deckForm.basic.defaultFormat") },
-            ...categories.map((category) => ({
-              value: category,
-              label:
-                category === "math"
-                  ? t("deckForm.basic.mathFormat")
-                  : category === "raw"
-                    ? t("deckForm.basic.rawFormat")
-                    : category,
-            })),
+            ...categories.map((category) => {
+              const labelKey = formatLabelKeys[category];
+              return { value: category, label: labelKey === undefined ? category : t(labelKey, { format: category }) };
+            }),
           ]}
         />
       </label>

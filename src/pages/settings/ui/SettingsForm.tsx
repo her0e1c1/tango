@@ -106,6 +106,12 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           />
           <SwitchRow
             form={props.form}
+            name="appearance.hideBodyWhenCardChanged"
+            inputId={`${idPrefix}-hide-answer-on-card-change`}
+            copyKey="settings.appearance.hideAnswerOnCardChange"
+          />
+          <SwitchRow
+            form={props.form}
             name="controls.showPlaybackControls"
             inputId={`${idPrefix}-show-playback-controls`}
             copyKey="settings.appearance.showPlaybackControls"

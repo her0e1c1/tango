@@ -11,6 +11,7 @@ const source = vi.hoisted(() => ({
   next: undefined as ((snapshot: QuerySnapshot) => void) | undefined,
   error: undefined as ((error: Error) => void) | undefined,
 }));
+const account = vi.hoisted(() => ({ uid: "uid", isAnonymous: false }));
 vi.mock("firebase/firestore", async (original) => ({
   ...(await original<typeof import("firebase/firestore")>()),
   onSnapshot: (_query: unknown, _options: unknown, next: typeof source.next, error: typeof source.error) => {
@@ -30,11 +31,12 @@ vi.mock("@/shared/firebase", async () => {
   const { getFirestore } = await import("firebase/firestore");
   return {
     db: getFirestore(initializeApp({ projectId: "unit-card-store" }, "unit-card-store")),
-    auth: { currentUser: { uid: "uid", isAnonymous: false } },
+    auth: { currentUser: account },
   };
 });
 afterAll(() => deleteApp(getApp("unit-card-store")));
 beforeEach(() => {
+  account.isAnonymous = false;
   clearRemoteCards();
   replaceRemoteDecks([createDeck({ id: "deck", uid: "uid" })]);
 });
@@ -61,19 +63,20 @@ async function start() {
   await vi.waitFor(() => expect(source.next).toBeDefined());
   return { error, ready };
 }
-async function receive(cards: RemoteCard[], ready: ReturnType<typeof vi.fn>) {
+async function receive(cards: RemoteCard[], ready: ReturnType<typeof vi.fn>, removed: RemoteCard[] = []) {
   const count = ready.mock.calls.length;
+  const changes = (type: "added" | "removed", values: RemoteCard[]) =>
+    values.map((card) => ({
+      type,
+      doc: {
+        id: card.id,
+        metadata: { hasPendingWrites: false },
+        data: () => ({ ...card, updatedAt: Timestamp.fromMillis(card.updatedAt) }),
+      },
+    }));
   source.next?.({
     metadata: { fromCache: false, hasPendingWrites: false },
-    docChanges: () =>
-      cards.map((card) => ({
-        type: "added",
-        doc: {
-          id: card.id,
-          metadata: { hasPendingWrites: false },
-          data: () => ({ ...card, updatedAt: Timestamp.fromMillis(card.updatedAt) }),
-        },
-      })),
+    docChanges: () => [...changes("added", cards), ...changes("removed", removed)],
   } as unknown as QuerySnapshot);
   await vi.waitFor(() => expect(ready.mock.calls.length).toBeGreaterThan(count));
 }
@@ -85,17 +88,20 @@ describe("Card Store contracts", () => {
   // | None | A, B |
   // | A with old front, B | A with new front, C |
   // | A, B | None |
-  it.each([
-    { previous: [], incoming: [cardA, cardB] },
-    {
-      previous: [cardA, cardB],
-      incoming: [{ ...cardA, frontText: "Changed A" }, cardFixture({ id: "c", uid: "uid", deckId: "deck" })],
-    },
-    { previous: [cardA, cardB], incoming: [] },
-  ])(
+  it.each(
+    [
+      { previous: [], incoming: [cardA, cardB] },
+      {
+        previous: [cardA, cardB],
+        incoming: [{ ...cardA, frontText: "Changed A" }, cardFixture({ id: "c", uid: "uid", deckId: "deck" })],
+      },
+      { previous: [cardA, cardB], incoming: [] },
+    ].flatMap((row) => [false, true].map((isAnonymous) => ({ ...row, isAnonymous })))
+  )(
     "UNIT-STORE-CARD-01 receives the latest Card list after starting a fresh subscription",
-    async ({ previous, incoming }) => {
-      // Given: The model contains the previous Card list and has a visible owning Deck.
+    async ({ previous, incoming, isAnonymous }) => {
+      // Given: The model of a regular or an anonymous account contains the previous Card list and has a visible owning Deck.
+      account.isAnonymous = isAnonymous;
       const { applyCardChanges } = await import("./store");
       applyCardChanges(previous);
       // When: Start the owner's subscription and receive its initial complete result.
@@ -196,5 +202,32 @@ describe("Card Store contracts", () => {
     await receive(rows, observer.ready);
     // Then: The Cards follow the row numbers, not the character order of their IDs.
     expect(getCards().map((card) => card.frontText)).toEqual(["Row 1", "Row 2", "Row 10"]);
+  });
+
+  // @case UNIT-STORE-CARD-09 card 9 state-change normal
+  it("UNIT-STORE-CARD-09 keeps a Card that leaves a regular account's later result", async () => {
+    // Given: A regular account has received A and B.
+    const observer = await start();
+    await receive([cardA, cardB], observer.ready);
+    const changed = { ...cardA, frontText: "Changed A" };
+    // When: Receive a changed A while B leaves the result without being deleted.
+    await receive([changed], observer.ready, [cardB]);
+    // Then: A is updated and B remains available, because only a deletion notification removes a Card.
+    expect(getCards()).toEqual([changed, cardB]);
+    expect(findCardById(cardB.id)).toEqual(cardB);
+  });
+
+  // @case UNIT-STORE-CARD-10 card 10 state-change normal
+  it("UNIT-STORE-CARD-10 removes a Card that leaves an anonymous account's later result", async () => {
+    // Given: An anonymous account has received A and B.
+    account.isAnonymous = true;
+    const observer = await start();
+    await receive([cardA, cardB], observer.ready);
+    const changed = { ...cardA, frontText: "Changed A" };
+    // When: Receive a changed A while B leaves the result.
+    await receive([changed], observer.ready, [cardB]);
+    // Then: Only the updated A is available, because the result is the complete local list.
+    expect(getCards()).toEqual([changed]);
+    expect(findCardById(cardB.id)).toBeUndefined();
   });
 });

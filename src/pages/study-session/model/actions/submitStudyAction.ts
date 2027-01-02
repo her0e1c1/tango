@@ -1,4 +1,4 @@
-import { calculateFsrsState, getCards } from "@/entities/card";
+import { calculateFsrsState, findCardById } from "@/entities/card";
 import { planStudySessionSwipe } from "../queries/planStudySessionSwipe";
 import { getPreferences, type SwipeAction, type SwipeDirection } from "@/entities/preference";
 import { getStudySession } from "@/entities/study-session";
@@ -13,13 +13,12 @@ export async function submitStudyAction(
 ): Promise<boolean> {
   const session = getStudySession(deckId);
   if (session === undefined) return false;
-  const cards = getCards();
-  const plan = planStudySessionSwipe(session, cards, action);
+  const cardId = session.cardOrderIds[session.currentIndex];
+  const card = cardId === undefined ? undefined : findCardById(cardId);
+  const plan = planStudySessionSwipe(session, card === undefined ? [] : [card], action);
   if (plan.effect === "none") return false;
   // The save and abandon actions own the page lock and visit ownership checks.
   if (plan.effect === "exit") return abandonStudyPageSession(deckId, direction);
-  const cardId = session.cardOrderIds[session.currentIndex];
-  const card = cards.find(({ id }) => id === cardId);
   if (card === undefined) return false;
   const answeredAt = Date.now();
   await executeStudyOperation({

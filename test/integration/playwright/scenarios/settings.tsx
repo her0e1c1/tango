@@ -15,7 +15,10 @@ export function studyStart() {
 export default function scenario(params: URLSearchParams) {
   const variant = params.get("variant");
   if (variant === "legacy") prepareApp({ preferences: null });
-  else
+  else if (variant === "saved-study") {
+    // Each page load restarts the session at its first card and keeps the preferences saved in the browser.
+    prepareApp({ decks: [deck], cards, sessionsByDeckId: session(), preferences: null });
+  } else
     prepareApp({
       decks: [{ ...deck, studyFilter: { selectedTags: ["A"], tagAndFilter: false } }],
       cards: cards.map((card, index) =>

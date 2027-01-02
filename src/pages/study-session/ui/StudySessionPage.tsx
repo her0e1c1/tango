@@ -146,6 +146,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
           onClose: closeHelp,
         }}
         onFrontClick={toggleBackText}
+        onAnswerClick={toggleBackText}
         onSwipeUp={swipeActions.onClickUp}
         onSwipeDown={swipeActions.onClickDown}
         onSwipeLeft={swipeActions.onClickLeft}
@@ -167,7 +168,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
           />
         }
         cardOverlaySlot={<CardOverlay fsrs={query.card.fsrs} />}
-        backTextSlot={<CardView {...query.card.back} onClick={toggleBackText} variant="bare" />}
+        backTextSlot={<CardView {...query.card.back} variant="bare" />}
         actionSlot={
           pageState.swipePending || query.showSkip || offerShowAnswer ? (
             <StudySaveControls

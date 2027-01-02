@@ -42,6 +42,7 @@ vi.mock("@/entities/card", async (importOriginal) => ({
   useCardsByDeckId: () => ({ cards: mocks.cards, tags: [] }),
   useHasCards: () => mocks.cards.length > 0,
   getCards: () => mocks.cards,
+  findCardById: (id: string) => mocks.cards.find((card) => card.id === id),
 }));
 vi.mock("@/entities/deck", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/deck")>()),
@@ -243,6 +244,42 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     await actAsync(() => vi.advanceTimersByTimeAsync(1000));
     // Then: The session stays on the same Card.
     expect(getStudySession(deckId)?.currentIndex).toBe(0);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-28] stops autoplay when its move cannot be saved", async () => {
+    // Given: Autoplay is on, and every position save fails.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const save = vi.spyOn(studySessions, "setStudySessionIndex").mockRejectedValue(new Error("permission-denied"));
+    const { result } = renderHook(() => useStudySessionPageModel(deckId));
+    // When: Several intervals pass.
+    await actAsync(() => vi.advanceTimersByTimeAsync(5000));
+    // Then: Only the first move was tried, and playback is off.
+    expect(save).toHaveBeenCalledOnce();
+    expect(result.current.pageState).toMatchObject({ autoPlay: false, swipePending: false });
+    // When: The learner turns playback on again.
+    act(() => result.current.toggleAutoPlay());
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // Then: The move is tried once more.
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-28] keeps autoplay on when the failed move belongs to a replaced session", async () => {
+    // Given: Autoplay has requested a move whose save is pending.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const request = Promise.withResolvers<boolean>();
+    vi.spyOn(studySessions, "setStudySessionIndex").mockReturnValueOnce(request.promise);
+    const { result } = renderHook(() => useStudySessionPageModel(deckId));
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // When: The Deck's session is replaced before that save fails.
+    act(() => startStudy(deckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+    await actAsync(async () => {
+      request.reject(new Error("permission-denied"));
+      await request.promise.catch(() => undefined);
+    });
+    // Then: Playback of the new session goes on.
+    expect(result.current.pageState).toMatchObject({ autoPlay: true, swipePending: false });
   });
 
   it("does not advance a restarted session with an old autoplay timer", () => {

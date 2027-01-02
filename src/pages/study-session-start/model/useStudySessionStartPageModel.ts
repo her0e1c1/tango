@@ -4,18 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { routes } from "@/shared/router";
 
 import { useAuth } from "@/entities/auth";
-import { type Deck, useDeck } from "@/entities/deck";
+import type { Deck } from "@/entities/deck";
 import { useStudySession } from "@/entities/study-session";
 import { useDeckFilterDraft, updateDeckFilterDraft } from "@/features/deck-filter";
 
 import { startStudySession } from "./actions/startStudySession";
 import { useStudyStartShortcut } from "./actions/useStudyStartShortcut";
 import { useStudySessionStartState } from "./queries/useStudySessionStartState";
-
-export function useStudySessionStartRouteModel(deckId: string) {
-  const deck = useDeck(deckId);
-  return { deckId, deck };
-}
 
 // A start stays pending from the click until navigation, so its conditions cannot change after they were read.
 type StartState = { status: "idle" } | { status: "starting" } | { status: "started"; sessionId: string };

@@ -123,21 +123,26 @@ describe("NAVIGATION-22 PLAYWRIGHT-APPLICATION-05 Application startup recovery P
     expect(screen.queryByRole("button", { name: "Clear local data and reload" })).not.toBeInTheDocument();
   });
 
-  it("keeps recovery available when reading the reset request fails", async () => {
-    // Given: Use this case's inputs and any shared test setup.
+  it.each([
+    ["en-US", "en", "Allow this site to save data in your browser's site settings, then reload.", "Reload"],
+    ["ja-JP", "ja", "ブラウザのサイト設定でデータの保存を許可してから、再読み込みしてください。", "再読み込み"],
+  ])("PLAYWRIGHT-APPLICATION-11 explains blocked site data in %s", async (locale, language, guidance, reload) => {
+    // Given: The browser blocks this site's data, so reading the reset request fails.
+    vi.spyOn(navigator, "language", "get").mockReturnValue(locale);
     startup.requested.mockImplementation(() => {
       throw new DOMException("Storage denied", "SecurityError");
     });
-    // When: Exercise `actAsync` with the prepared inputs.
+    // When: The application starts.
     await actAsync(async () => {
       await import("./main");
     });
-    // Then: Verify the expected result in the assertions below.
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "delete Tango's site data in your browser's site settings"
-    );
-    expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Clear local data and reload" })).not.toBeInTheDocument();
+    // Then: Only allowing site data and reloading is offered, without deletion or the browser's own message.
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(guidance);
+    expect(alert).not.toHaveTextContent(/delete|削除|Storage denied/);
+    expect(document.documentElement).toHaveAttribute("lang", language);
+    expect(screen.getByRole("button", { name: reload })).toBeVisible();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(startup.start).not.toHaveBeenCalled();
     expect(startup.clear).not.toHaveBeenCalled();
   });
