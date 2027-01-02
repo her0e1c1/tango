@@ -89,9 +89,23 @@ export const resolveStudySession = <Card extends { id: string }>(
 export const canMoveStudySession = (session: StudySession): boolean =>
   session.currentIndex + 1 >= 0 && session.currentIndex + 1 < session.cardOrderIds.length;
 
-// Server creation time orders runs across devices without confusing it with domain or recent-study time.
+// Creation time orders runs across devices without confusing it with domain or recent-study time.
 export function compareStudySessionCreation(left: StudySession, right: StudySession): number {
   return (left.remote.createdAt ?? 0) - (right.remote.createdAt ?? 0) || left.sessionId.localeCompare(right.sessionId);
+}
+
+// A new run must be the latest of its Deck even when this device's clock is behind the one that created an earlier
+// run, so it is created after every run of the Deck that this device has received.
+export function nextStudySessionCreation(
+  history: readonly StudySessionSnapshot[],
+  deckId: string,
+  now: number
+): number {
+  return history.reduce(
+    (latest, { session }) =>
+      session.deckId === deckId ? Math.max(latest, (session.remote.createdAt ?? 0) + 1) : latest,
+    now
+  );
 }
 
 export function getStudyHistory(
