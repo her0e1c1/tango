@@ -37,6 +37,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
 | PLAYWRIGHT-STUDY-HISTORY-28 | render | 正常系 | [Tell the years apart on a chart that spans several years](#playwright-study-history-28) |
 | PLAYWRIGHT-STUDY-HISTORY-29 | interaction | 正常系 | [A phone at 200% text can read every total and daily count](#playwright-study-history-29) |
+| PLAYWRIGHT-STUDY-HISTORY-30 | interaction | 正常系 | [Keep the reading position in the daily table at midnight](#playwright-study-history-30) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -864,3 +865,33 @@ When:
 Then:
 
 - the heading and the counts of completed sessions are inside the screen
+
+<a id="playwright-study-history-30"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-30 Keep the reading position in the daily table at midnight
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- midnight keeps the open daily table, its page and focus custom=false
+- midnight keeps the open daily table, its page and focus custom=true
+- Days 31 to 60 of 90 are open with focus on Older dates immediately before local midnight
+
+When:
+
+- The browser clock crosses local midnight
+
+Then:
+
+- Only a relative range moves by one day, and the same page stays open with the focus
+
+When:
+
+- Another range is selected
+
+Then:
+
+- Its daily table starts closed
