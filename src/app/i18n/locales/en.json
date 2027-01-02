@@ -47,6 +47,7 @@
   "auth": {
     "failure": {
       "title": "Unable to start Tango",
+      "networkDescription": "Tango couldn't connect to the server. Check your internet connection, then reload.",
       "description": "Authentication or saved data could not be initialized."
     },
     "starting": {

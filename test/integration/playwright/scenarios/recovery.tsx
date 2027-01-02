@@ -1,3 +1,4 @@
+import { FirebaseError } from "firebase/app";
 import { useEffect, useState } from "react";
 import { AppErrorBoundary } from "@/app/error-boundary";
 import { appRoutes } from "@/app/routes";
@@ -6,6 +7,14 @@ import { prepareApp, renderRoutes, io } from "../support";
 
 export function authError() {
   replaceAuthSession({ status: "error", source: "auth", error: new Error("Identity refused") });
+}
+
+export function networkError() {
+  replaceAuthSession({
+    status: "error",
+    source: "auth",
+    error: new FirebaseError("auth/network-request-failed", "Firebase: Error (auth/network-request-failed)."),
+  });
 }
 
 function InterruptedSettings() {

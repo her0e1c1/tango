@@ -19,6 +19,7 @@ Check startup, language selection, recovery actions and data loss warnings at th
 | PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [Describe initial authentication failure in the current language](#playwright-application-09) |
 | PLAYWRIGHT-APPLICATION-10 | interaction | 異常系 | [The reason on the recovery screen can be selected for copying](#playwright-application-10) |
 | PLAYWRIGHT-APPLICATION-11 | interaction | 異常系 | [Explain how to start when the browser blocks site data](#playwright-application-11) |
+| PLAYWRIGHT-APPLICATION-72 | interaction | 異常系 | [Ask to check the connection when startup cannot reach the server](#playwright-application-72) |
 | PLAYWRIGHT-APPLICATION-71 | interaction | 正常系 / 異常系 | [IDs, the version and import review text can be selected for copying](#playwright-application-71) |
 
 <a id="playwright-application-01"></a>
@@ -360,6 +361,36 @@ When:
 Then:
 
 - the application starts as usual
+
+<a id="playwright-application-72"></a>
+
+### PLAYWRIGHT-APPLICATION-72 Ask to check the connection when startup cannot reach the server
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a failed connection at startup asks to check it in ja
+- a failed connection at startup asks to check it in en
+- the Account route is waiting for its first identity
+
+When:
+
+- anonymous sign-in cannot reach the server
+
+Then:
+
+- one localized explanation asks to check the connection and reload, without suggesting deletion or showing the original error
+
+When:
+
+- the connection returns and reload is selected
+
+Then:
+
+- the Account route starts again
 
 <a id="playwright-application-71"></a>
 

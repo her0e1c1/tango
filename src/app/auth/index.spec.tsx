@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { FirebaseError } from "firebase/app";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { replaceAuthSession } from "@/entities/auth";
@@ -94,5 +95,24 @@ describe("Authentication feedback [ACCOUNT-04 SETTINGS-04]", () => {
     expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Clear local data and reload" })).not.toBeInTheDocument();
+  });
+  it("PLAYWRIGHT-APPLICATION-72 explains a failed connection without suggesting to delete data", () => {
+    // Given: Anonymous sign-in could not reach the authentication server.
+    const error = new FirebaseError("auth/network-request-failed", "Firebase: Error (auth/network-request-failed).");
+    replaceAuthSession({ status: "error", source: "auth", error });
+    // When: The failed session reaches the authentication gate.
+    render(
+      <AuthProvider>
+        <p>Ready</p>
+      </AuthProvider>
+    );
+    // Then: The alert holds only the connection advice and a reload.
+    expect(screen.getByRole("heading", { level: 1, name: "Unable to start Tango" })).toBeVisible();
+    expect(
+      screen.getByText("Tango couldn't connect to the server. Check your internet connection, then reload.")
+    ).toBeVisible();
+    expect(screen.queryByText(/delete|Firebase/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Reload"]);
+    expect(screen.queryByText("Ready")).not.toBeInTheDocument();
   });
 });

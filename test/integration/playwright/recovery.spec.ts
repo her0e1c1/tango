@@ -247,6 +247,46 @@ for (const locale of ["ja", "en"]) {
     });
   });
 }
+for (const locale of ["ja", "en"]) {
+  // @case PLAYWRIGHT-APPLICATION-72 application 12 interaction error
+  // @title Ask to check the connection when startup cannot reach the server
+  test(`PLAYWRIGHT-APPLICATION-72 a failed connection at startup asks to check it in ${locale}`, async ({ page }) => {
+    const japanese = locale === "ja";
+    const starting = page.getByText(
+      japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress."
+    );
+    await test.step("Given: the Account route is waiting for its first identity", async () => {
+      await open(page, "recovery", "waiting", { locale });
+      await expect(starting).toBeVisible();
+    });
+    await test.step("When: anonymous sign-in cannot reach the server", () =>
+      callScenario(page, "recovery", "networkError"));
+    await test.step("Then: one localized explanation asks to check the connection and reload, without suggesting deletion or showing the original error", async () => {
+      const alert = page.getByRole("alert");
+      await expect(alert).toContainText(japanese ? "Tango を起動できません" : "Unable to start Tango");
+      await expect(alert).toContainText(
+        japanese
+          ? "サーバーに接続できませんでした。インターネット接続を確認してから、再読み込みしてください。"
+          : "Tango couldn't connect to the server. Check your internet connection, then reload."
+      );
+      await expect(alert).not.toContainText(/delete|削除|Firebase/);
+      await expect(page.getByRole("button")).toHaveCount(1);
+    });
+    await test.step("When: the connection returns and reload is selected", async () => {
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.getByRole("button", { name: japanese ? "再読み込み" : "Reload", exact: true }).click(),
+      ]);
+      // Like `waitForApplication`, wait for the whole application without an assertion's time limit.
+      await starting.waitFor();
+    });
+    await test.step("Then: the Account route starts again", async () => {
+      await expect(page).toHaveURL(/\/account$/);
+      await expect(starting).toBeVisible();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+  });
+}
 for (const reason of ["render", "route", "authentication"]) {
   // @case PLAYWRIGHT-APPLICATION-01 application 1 interaction error
   // @title Report the original error in the current language

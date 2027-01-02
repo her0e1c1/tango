@@ -47,6 +47,7 @@
   "auth": {
     "failure": {
       "title": "Tango を起動できません",
+      "networkDescription": "サーバーに接続できませんでした。インターネット接続を確認してから、再読み込みしてください。",
       "description": "認証または保存データを初期化できませんでした。"
     },
     "starting": {
