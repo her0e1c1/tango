@@ -855,6 +855,27 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67]
     expect(onSwipeRight).toHaveBeenCalledOnce();
   });
 
+  it("cancels a touch swipe when a second finger taps the toolbar while the first one holds still", () => {
+    // Given: The front has a right swipe action.
+    const onSwipeRight = vi.fn();
+    render(<CardPlayer {...toolbarProps()} frontTextSlot={<div>Front</div>} onSwipeRight={onSwipeRight} />);
+    const front = screen.getByText("Front");
+    const first = { identifier: 1, target: front, clientX: 200, clientY: 200 };
+    const moved = { ...first, clientX: 265 };
+    const toolbar = screen.getByRole("button", { name: "Open card actions" });
+    const second = { identifier: 2, target: toolbar, clientX: 100, clientY: 20 };
+
+    // When: Move one finger 65px right, tap the toolbar with a second finger, then lift the first finger.
+    fireEvent.touchStart(front, { touches: [first], targetTouches: [first], changedTouches: [first] });
+    fireEvent.touchMove(front, { touches: [moved], targetTouches: [moved], changedTouches: [moved] });
+    fireEvent.touchStart(toolbar, { touches: [moved, second], targetTouches: [second], changedTouches: [second] });
+    fireEvent.touchEnd(toolbar, { touches: [moved], targetTouches: [], changedTouches: [second] });
+    fireEvent.touchEnd(front, { touches: [], targetTouches: [], changedTouches: [moved] });
+
+    // Then: The swipe action does not run.
+    expect(onSwipeRight).not.toHaveBeenCalled();
+  });
+
   it("treats a mouse swipe that returns to its start as neither a swipe nor a click", () => {
     // Given: The front has a swipe action and a click action.
     const onSwipeUp = vi.fn();
