@@ -711,6 +711,23 @@ test("PLAYWRIGHT-CARD-FORM-22 focuses the invalid front before the invalid back"
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-77 card-edit 98 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-77 closes without saving or announcing an update when nothing changed", async ({ page }) => {
+  await test.step("Given: the front of an existing card was changed and then restored", async () => {
+    await open(page, domain, "edit");
+    const front = page.getByRole("textbox", { name: "Front text" });
+    await front.fill("Changed front");
+    await front.fill("Front");
+  });
+  await test.step("When: save", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
+  await test.step("Then: show the card list without a write or a notification", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Front", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toBeEmpty();
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
 // @case PLAYWRIGHT-CARD-FORM-23 card-edit 19 interaction error
 test("PLAYWRIGHT-CARD-FORM-23 preserves a failed edit and explicitly retries the same content", async ({ page }) => {
   await test.step("Given: a failing first save", () => open(page, domain, "edit-retry"));

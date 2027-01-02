@@ -446,6 +446,16 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
       ],
       preferences: { ...configuration.preferences, study: { ...state.preferences.study, useCardInterval: true } },
     };
+  if (variant === "numbered-names")
+    configuration = {
+      ...configuration,
+      decks: ["第10課", "Lesson 10", "一般", "第2課", "Lesson 2", "亜熱帯", "第1課", "Lesson 1"].map((name, index) => ({
+        ...deck,
+        id: `numbered-${index}`,
+        name,
+      })),
+      cards: [],
+    };
   if (variant === "long-delete")
     configuration = {
       ...configuration,
@@ -467,6 +477,8 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
         createCard({ ...cards[1]!, frontText: "日本語", backText: "回答", tags: [], uniqueKey: "export-two" }),
       ],
     };
+  if (variant === "edit-alias")
+    configuration = { ...configuration, decks: [{ ...deck, category: "golang" }, state.decks[1]!] };
   if (variant === "study-without-opening" || variant === "edit-delete") {
     configuration = {
       ...configuration,

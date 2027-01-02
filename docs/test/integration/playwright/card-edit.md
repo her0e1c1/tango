@@ -56,6 +56,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
+| PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 
 <a id="playwright-card-form-01"></a>
@@ -1856,6 +1857,26 @@ When:
 Then:
 
 - return to the card list with the page scroll released and nothing saved
+
+<a id="playwright-card-edit-77"></a>
+
+### PLAYWRIGHT-CARD-EDIT-77 Closes without saving or announcing an update when nothing changed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the front of an existing card was changed and then restored
+
+When:
+
+- save
+
+Then:
+
+- show the card list without a write or a notification
 
 <a id="playwright-card-edit-66"></a>
 

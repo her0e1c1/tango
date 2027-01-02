@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { createCard } from "@/test/factories";
-import { filterCardsByDeckId, filterCardsByTags, getCardContentValidationErrors, mustFindCardById } from "./rules";
+import {
+  filterCardsByDeckId,
+  filterCardsByTags,
+  getCardContentValidationErrors,
+  listVisibleCards,
+  mustFindCardById,
+} from "./rules";
 
 describe("PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 getCardContentValidationErrors", () => {
   it("returns field errors from the Card content schema", () => {
@@ -50,6 +56,29 @@ describe("PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-DECK-VIEW-04 PLAYWRIGHT-CARD-LIST-0
     // Then: Verify the expected result in the assertions below.
     expect(filterCardsByDeckId(cards, "empty-deck")).toEqual([]);
     expect(cards).toEqual(originalCards);
+  });
+});
+
+describe("PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-CARD-LIST-42 listVisibleCards", () => {
+  it("lists the Cards of available Decks with the same owner in numeric ID order", () => {
+    // Given: Two loaded Decks, a Card without a loaded Deck, and a Card whose owner differs from its Deck's owner.
+    const decks = [
+      { id: "deck-a", uid: "owner" },
+      { id: "deck-b", uid: "other-owner" },
+    ];
+    const cards = [
+      createCard({ id: "card-10", deckId: "deck-a", uid: "owner" }),
+      createCard({ id: "card-2", deckId: "deck-b", uid: "other-owner" }),
+      createCard({ id: "card-1", deckId: "deck-a", uid: "owner" }),
+      createCard({ id: "orphan", deckId: "missing-deck", uid: "owner" }),
+      createCard({ id: "foreign", deckId: "deck-b", uid: "owner" }),
+    ];
+
+    // When: The visible Cards are listed.
+    const visible = listVisibleCards(Object.fromEntries(cards.map((card) => [card.id, card])), decks);
+
+    // Then: Only Cards with a loaded Deck of the same owner remain, and their numbers set the order.
+    expect(visible.map((card) => card.id)).toEqual(["card-1", "card-2", "card-10"]);
   });
 });
 

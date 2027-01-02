@@ -33,7 +33,7 @@ vi.mock("@/entities/card", async (original) => ({
 const settings = { name: "Imported deck", category: "" };
 const csv = (name = "deck.csv") => new File(["front,back,tag,key"], name, { type: "text/csv" });
 
-describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 DECK-IMPORT-03 DECK-IMPORT-04 DECK-IMPORT-05 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-18 PLAYWRIGHT-DECK-IMPORT-20]", () => {
+describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 DECK-IMPORT-03 DECK-IMPORT-04 DECK-IMPORT-05 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-18 PLAYWRIGHT-DECK-IMPORT-20 PLAYWRIGHT-DECK-IMPORT-28]", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     vi.clearAllMocks();
@@ -234,6 +234,26 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     expect(retried).toMatchObject({ name: "Orders", category: "python" });
     expect(controls.navigate).toHaveBeenCalledWith(`/deck/${retried!.id}`, { replace: true });
     expect(getDecks()).toEqual([expect.objectContaining({ id: retried!.id, name: "Orders" })]);
+  });
+
+  it("keeps edited settings when the page is left before importing", async () => {
+    // Given: order.csv is previewed and its suggested settings are edited.
+    const view = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(csv("order.csv")));
+    act(() => {
+      view.result.current.form.setValue("name", "Orders");
+      view.result.current.form.setValue("category", "python");
+    });
+    // When: the page is left and re-entered without importing.
+    view.unmount();
+    const { result } = renderHook(useDeckImportPageModel);
+    // Then: the edited settings are shown, and nothing is saved.
+    expect(result.current.form.getValues()).toEqual({ name: "Orders", category: "python" });
+    expect(createDeck).not.toHaveBeenCalled();
+    // When: another file is selected.
+    await actAsync(() => selectDeckImportFile(csv("other.csv")));
+    // Then: the form starts from that file's suggested settings.
+    expect(result.current.form.getValues()).toEqual({ name: "other", category: "" });
   });
 
   it("does not import a selection prepared by another account", async () => {

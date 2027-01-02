@@ -49,6 +49,9 @@ const createDeckEditRouter = (deckId: string) =>
     { initialEntries: [`/deck/${deckId}/edit`] }
   );
 
+// Only a changed Deck is saved. Editing the display format keeps the name, which the notification shows.
+const editFormat = () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Display format" }), "math");
+
 describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
   const deckId = "deck-edit-submit-deck";
 
@@ -75,6 +78,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
         <ToastViewport />
       </>
     );
+    await editFormat();
     const submitButton = screen.getByRole("button", { name: "Save changes" });
 
     // When: Exercise `fireEvent.submit` with the prepared inputs.
@@ -88,6 +92,25 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     await actAsync(async () => finishSave());
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+  });
+
+  it("returns to the Deck list without a write or a notification when nothing changed", async () => {
+    // Given: An open editor whose name was changed and then restored.
+    render(
+      <>
+        <RouterProvider router={createDeckEditRouter(deckId)} />
+        <ToastViewport />
+      </>
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: "Deck name" }), "x{Backspace}");
+
+    // When: The unchanged Deck is saved.
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    // Then: The editor closes without claiming an update.
+    expect(await screen.findByRole("heading", { level: 1, name: "Deck list" })).toBeVisible();
+    expect(mocks.editInputs).toEqual([]);
+    expect(screen.queryByText("Updated deck “Deck name”.")).not.toBeInTheDocument();
   });
 
   it("saves a corrected draft after validation rejects the first submission", async () => {
@@ -167,6 +190,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
         });
       const oldRouter = createDeckEditRouter(deckId);
       const view = render(<RouterProvider router={oldRouter} />);
+      await editFormat();
       // When: Exercise `userEvent.click` with the prepared inputs.
       await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
       // Then: Verify the expected result in the assertions below.
@@ -185,6 +209,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
           <RouterProvider router={router} />
         </React.StrictMode>
       );
+      await editFormat();
       await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
       const saving = await screen.findByRole("button", { name: "Saving…" });
       // Then: Verify the expected result in the assertions below.
@@ -212,6 +237,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     // Given: Prepare `oldRouter`, `view` and any shared test state below.
     const oldRouter = createDeckEditRouter(deckId);
     const view = render(<RouterProvider router={oldRouter} />);
+    await editFormat();
     // When: Exercise `fireEvent.submit` with the prepared inputs.
     fireEvent.submit(screen.getByRole("button", { name: "Save changes" }));
     view.unmount();
@@ -223,6 +249,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     // Then: Verify the expected result in the assertions below.
     expect(mocks.editInputs).toHaveLength(0);
     expect(screen.getByRole("textbox", { name: "Deck name" })).toHaveValue("Deck name");
+    await editFormat();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     // Then: Verify the expected result in the assertions below.
@@ -240,6 +267,7 @@ describe("DeckEditPage submission [DECK-MANAGEMENT-01]", () => {
     const router = createDeckEditRouter(deckId);
     const { unmount } = render(<RouterProvider router={router} />);
     render(<ToastViewport />);
+    await editFormat();
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));

@@ -7,7 +7,7 @@ const meta = {
   title: "Features/Deck Deletion/DeckDeletionDialog",
   component: DeckDeletionDialog,
   tags: ["autodocs"],
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "400px" } } },
   args: {
     target: {
       deckName: "Japanese verbs",

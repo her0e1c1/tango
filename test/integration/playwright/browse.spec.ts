@@ -1965,8 +1965,48 @@ test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row"
       .getByRole("button", { name: "Edit", exact: true })
       .click());
   await test.step("Then: Second opens in the editor without the preview", async () => {
+    await expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Second answer");
+    await page.getByRole("tab", { name: "Front", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-116 card-list 135 interaction normal
+test("PLAYWRIGHT-CARD-LIST-116 opens the editor on the side that was shown", async ({ page }) => {
+  const view = page.getByRole("button", { name: "View Second", exact: true });
+  const edit = page.getByRole("dialog").getByRole("button", { name: "Edit", exact: true });
+  const editorSide = (name: string) => page.getByRole("tab", { name, exact: true, selected: true });
+  await test.step("Given: Second is open on its back", async () => {
+    await start(page);
+    await view.click();
+  });
+  await test.step("When: Edit is selected on the back", () => edit.click());
+  await test.step("Then: the editor starts on the back", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Back")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Second answer");
+  });
+  await test.step("When: Second is opened again and Edit is selected on the front", async () => {
+    await page.goBack();
+    await view.click();
+    await page.getByRole("button", { name: "Show front", exact: true }).click();
+    await edit.click();
+  });
+  await test.step("Then: the editor starts on the front", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Front")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
+  });
+  await test.step("When: Edit is selected in the menu of the row", async () => {
+    await page.goBack();
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+  });
+  await test.step("Then: the editor starts on the front as before", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Front")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
   });
 });
 

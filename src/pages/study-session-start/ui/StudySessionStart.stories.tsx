@@ -65,6 +65,7 @@ const meta = {
     maxNumberOfCardsToLearn: 24,
     cardsLength: 123,
     hasHeldCards: true,
+    waitingCardCount: 0,
     nextDueAt: undefined,
     selectedTagCount: 0,
     filterSlot: filters(),
@@ -100,7 +101,11 @@ export const DisabledStart: Story = {
   args: { cardsLength: 0, selectedTagCount: 2, filterSlot: filters(["tag 1", "tag 3"], true) },
 };
 export const WaitingForReview: Story = {
-  args: { cardsLength: 0, nextDueAt: new Date(2026, 6, 2, 9, 30).getTime() },
+  args: { cardsLength: 0, waitingCardCount: 3, nextDueAt: new Date(2026, 6, 2, 9, 30).getTime() },
+};
+export const SomeWaitingForReview: Story = {
+  args: { cardsLength: 2, waitingCardCount: 3, nextDueAt: new Date(2026, 6, 2, 9, 30).getTime() },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
 };
 export const NoCards: Story = {
   args: { cardsLength: 0, hasHeldCards: false },

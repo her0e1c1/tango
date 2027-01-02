@@ -47,6 +47,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-24 | render | 正常系 | [Make the selected filename readable and offer one replacement action](#playwright-deck-import-24) |
 | PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [Confirm import from anywhere in a long preview](#playwright-deck-import-26) |
 | PLAYWRIGHT-DECK-IMPORT-27 | interaction | 異常系 | [Reject a row that cannot fit in one Card document before saving](#playwright-deck-import-27) |
+| PLAYWRIGHT-DECK-IMPORT-28 | interaction | 正常系 | [Leaving before importing keeps the edited name and format](#playwright-deck-import-28) |
 
 <a id="playwright-import-01"></a>
 
@@ -1365,3 +1366,31 @@ When:
 Then:
 
 - a row over the Firestore document limit is diagnosed and cannot be confirmed
+
+<a id="playwright-deck-import-28"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-28 Leaving before importing keeps the edited name and format
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the previewed Basic example has an edited name and format
+
+When:
+
+- another page is opened from the header and import is opened again
+
+Then:
+
+- the preview keeps the edited name and format without saving
+
+When:
+
+- a CSV is chosen instead of the example
+
+Then:
+
+- the form starts from the new file's name and the Default format

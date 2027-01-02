@@ -24,6 +24,8 @@ interface CardStudyState {
   isDue: boolean;
 }
 
+type CardSide = "front" | "back";
+
 export interface CardAnswerPreviewProps {
   cardId: CardId;
   title: string;
@@ -34,15 +36,13 @@ export interface CardAnswerPreviewProps {
   studyState?: CardStudyState | undefined;
   children: React.ReactNode;
   editDisabled?: boolean | undefined;
-  onEdit: () => void;
+  onEdit: (side: CardSide) => void;
   onClose: () => void;
   /** Leave undefined for a Card that is no longer in the list. */
   position?: CardPosition | undefined;
   onShowCard: (id: CardId) => void;
   restoreTriggerFocus: () => void;
 }
-
-type CardSide = "front" | "back";
 
 const SideTabs: React.FC<{ id: string; side: CardSide; onSelect: (side: CardSide) => void }> = ({
   id,
@@ -279,7 +279,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-study-inline py-1">
         <SideTabs id={id} side={side} onSelect={selectSide} />
         <div className="ml-auto flex gap-2">
-          <Button variant="quiet" size="sm" disabled={Boolean(editDisabled)} onClick={onEdit}>
+          <Button variant="quiet" size="sm" disabled={Boolean(editDisabled)} onClick={() => onEdit(side)}>
             {t("cardList.actions.edit")}
           </Button>
           <button
