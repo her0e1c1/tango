@@ -260,7 +260,8 @@
     "toast": {
       "created": "Created deck “{{name}}”.",
       "updated": "Updated deck “{{name}}”.",
-      "createFailure": "Unable to create this deck."
+      "createFailure": "Unable to create this deck.",
+      "unavailable": "This deck is no longer available on this device, so your changes cannot be saved."
     },
     "back": "Back to decks",
     "create": {

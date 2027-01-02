@@ -260,7 +260,8 @@
     "toast": {
       "created": "デッキ「{{name}}」を作成しました。",
       "updated": "デッキ「{{name}}」を更新しました。",
-      "createFailure": "デッキを作成できませんでした。"
+      "createFailure": "デッキを作成できませんでした。",
+      "unavailable": "このデッキはこの端末で利用できなくなったため、変更を保存できません。"
     },
     "back": "デッキ一覧に戻る",
     "create": {

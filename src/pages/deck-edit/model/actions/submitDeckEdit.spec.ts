@@ -50,3 +50,21 @@ describe("PLAYWRIGHT-ACCOUNT-31 Deck save that ends while sign-out hides the acc
     expect(vi.mocked(showToast).mock.calls.map(([toast]) => toast.messageKey)).toEqual(message ? [message] : []);
   });
 });
+
+describe("PLAYWRIGHT-DECK-EDIT-53 Deck save after the Deck left the loaded data", () => {
+  it("explains that the changes cannot be saved", async () => {
+    // Given: The edited Deck is no longer among the loaded Decks.
+    vi.mocked(showToast).mockClear();
+    vi.mocked(editDeck).mockClear();
+    replaceAuthSession(owner);
+    replaceRemoteDecks([createDeck({ id: "other-deck", uid: owner.uid })]);
+
+    // When: A changed name is saved.
+    const saved = await submitDeckEdit(deck, { name: "New name", category: deck.category });
+
+    // Then: The message names the reason, and nothing is written.
+    expect(saved).toBe(false);
+    expect(showToast).toHaveBeenCalledExactlyOnceWith({ messageKey: "deckForm.toast.unavailable", tone: "error" });
+    expect(editDeck).not.toHaveBeenCalled();
+  });
+});

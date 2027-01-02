@@ -2008,6 +2008,29 @@ test("PLAYWRIGHT-DECK-LIST-43 Deletion success remains successful when session c
   });
 });
 
+// @case PLAYWRIGHT-DECK-EDIT-53 deck-edit 56 interaction error
+test("PLAYWRIGHT-DECK-EDIT-53 Saving a deck that left the loaded data explains why and keeps the draft", async ({
+  page,
+}) => {
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+  await test.step("Given: an unsaved name for a deck that leaves the loaded data", async () => {
+    await launch(page, "edit");
+    await name.fill("Unsaved deck");
+    await callScenario(page, "decks", "removeOpenedDeck");
+  });
+  await test.step("When: the changes are saved", async () => {
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: a message says that the deck is no longer available, and the draft stays without a save", async () => {
+    await expect(page.getByRole("alert")).toContainText(
+      "This deck is no longer available on this device, so your changes cannot be saved."
+    );
+    await expect(name).toHaveValue("Unsaved deck");
+    await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeEnabled();
+    expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [] });
+  });
+});
+
 // @case PLAYWRIGHT-DECK-EDIT-07 deck-edit 10 interaction normal
 test("PLAYWRIGHT-DECK-EDIT-07 Keep editing preserves a draft and a later discard returns to saved values", async ({
   page,
@@ -2046,6 +2069,7 @@ test("PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains
 }) => {
   const name = page.getByRole("textbox", { name: "Deck name", exact: true });
   const remove = page.getByRole("button", { name: "Delete deck", exact: true });
+  const unavailable = "This deck is no longer available on this device, so it cannot be deleted.";
   await test.step("Given: an unsaved name and an open deletion confirmation for a deck that leaves the loaded data", async () => {
     await launch(page, "edit");
     await name.fill("Unsaved deck");
@@ -2056,17 +2080,17 @@ test("PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains
   await test.step("When: deletion is confirmed", async () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
   });
-  await test.step("Then: the confirmation closes and a failure is reported", async () => {
+  await test.step("Then: the confirmation closes and a message says that the deck is no longer available", async () => {
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
-    await expect(page.getByRole("alert")).toContainText("Unable to delete this deck.");
+    await expect(page.getByRole("alert")).toContainText(unavailable);
   });
-  await test.step("When: deletion is requested again", async () => {
+  await test.step("When: the message is dismissed and deletion is requested again", async () => {
+    await page.getByRole("button", { name: "Dismiss notification", exact: true }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
     await remove.click();
   });
-  await test.step("Then: a message says that the deck is no longer available, and the draft stays without a deletion", async () => {
-    await expect(page.getByRole("alert")).toContainText(
-      "This deck is no longer available on this device, so it cannot be deleted."
-    );
+  await test.step("Then: the same message appears without a confirmation, and the draft stays without a deletion", async () => {
+    await expect(page.getByRole("alert")).toContainText(unavailable);
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(name).toHaveValue("Unsaved deck");
     expect((await inspect(page)) as unknown).toMatchObject({ deletedDecks: [], deckWrites: [], cardWrites: [] });

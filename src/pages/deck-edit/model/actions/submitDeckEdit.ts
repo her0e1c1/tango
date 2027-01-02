@@ -1,5 +1,5 @@
 import { authSessionStore, getAuthSession, getAuthUid } from "@/entities/auth";
-import { type Deck, editDeck, getDecks, mustFindDeckById } from "@/entities/deck";
+import { type Deck, editDeck, getDecks } from "@/entities/deck";
 import type { DeckFormFields } from "@/features/deck-form";
 import { showToast } from "@/shared/ui/toast";
 
@@ -36,8 +36,14 @@ export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Pro
   // An unchanged Deck needs neither a write nor an "updated" notification; the editor just closes.
   if (changes.name === undefined && changes.category === undefined) return true;
 
+  const deck = getDecks().find((candidate) => candidate.id === opening.id);
+  if (deck === undefined) {
+    // An open editor outlives its Deck in the loaded data, for example after a deletion on another device.
+    showToast({ messageKey: "deckForm.toast.unavailable", tone: "error" });
+    return false;
+  }
+
   const save = async (): Promise<string> => {
-    const deck = mustFindDeckById(getDecks(), opening.id);
     if (deck.uid !== uid) throw new Error("Deck owner does not match the authenticated user");
     await editDeck(uid, { ...changes, id: opening.id });
     return changes.name ?? deck.name;

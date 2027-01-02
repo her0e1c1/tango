@@ -23,6 +23,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 | PLAYWRIGHT-DECK-EDIT-51 | interaction | 正常系 | [A deck saved with a language alias keeps it, and each language is offered once](#playwright-deck-edit-51) |
 | PLAYWRIGHT-DECK-EDIT-50 | interaction | 正常系 | [A save continues after leaving, as the confirmation explains](#playwright-deck-edit-50) |
 | PLAYWRIGHT-DECK-EDIT-52 | interaction | 異常系 | [Deleting a deck that left the loaded data explains why and keeps the draft](#playwright-deck-edit-52) |
+| PLAYWRIGHT-DECK-EDIT-53 | interaction | 異常系 | [Saving a deck that left the loaded data explains why and keeps the draft](#playwright-deck-edit-53) |
 
 <a id="playwright-deck-form-04"></a>
 
@@ -370,15 +371,15 @@ When:
 
 Then:
 
-- the confirmation closes and a failure is reported
+- the confirmation closes and a message says that the deck is no longer available
 
 When:
 
-- deletion is requested again
+- the message is dismissed and deletion is requested again
 
 Then:
 
-- a message says that the deck is no longer available, and the draft stays without a deletion
+- the same message appears without a confirmation, and the draft stays without a deletion
 
 When:
 
@@ -387,3 +388,23 @@ When:
 Then:
 
 - the deck list shows only the other deck
+
+<a id="playwright-deck-edit-53"></a>
+
+### PLAYWRIGHT-DECK-EDIT-53 Saving a deck that left the loaded data explains why and keeps the draft
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- an unsaved name for a deck that leaves the loaded data
+
+When:
+
+- the changes are saved
+
+Then:
+
+- a message says that the deck is no longer available, and the draft stays without a save
