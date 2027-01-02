@@ -33,4 +33,5 @@ jobs:
           git fetch --depth=1 origin claude/evidence-2675-2687
           git show FETCH_HEAD:test/integration/playwright/evidence.spec.ts > test/integration/playwright/evidence.spec.ts
           echo "@@REF $(git rev-parse HEAD)"
+          mise run //sample:build
           npx --no-install playwright test --config playwright.integration.config.ts -g "EVIDENCE-${{ matrix.pr }}"
