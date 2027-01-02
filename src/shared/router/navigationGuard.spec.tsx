@@ -7,10 +7,10 @@ import "@testing-library/jest-dom/vitest";
 
 import { useNavigationGuard } from "./navigationGuard";
 
-const GuardedRoute = ({ pending = false }: { pending?: boolean }) => {
+const GuardedRoute = () => {
   const navigate = useNavigate();
   const [isDirty, setDirty] = React.useState(false);
-  const guard = useNavigationGuard(isDirty, { pending });
+  const guard = useNavigationGuard(isDirty);
 
   return (
     <>
@@ -174,40 +174,54 @@ describe("PLAYWRIGHT-DECK-EDIT-06 PLAYWRIGHT-DECK-EDIT-07 PLAYWRIGHT-CARD-EDIT-0
   });
 });
 
-describe("PLAYWRIGHT-CARD-CREATE-09 pending navigation", () => {
-  it("keeps the route mounted until saving finishes even when discard is requested", async () => {
-    // Given: Prepare `PendingContext`, `PendingRoute`, `router` and any shared test state below.
-    const PendingContext = React.createContext(true);
-    const PendingRoute = () => <GuardedRoute pending={React.useContext(PendingContext)} />;
+describe("PLAYWRIGHT-CARD-CREATE-09 navigation during a save", () => {
+  it("lets the user leave before saving finishes and stays there when the save succeeds", async () => {
+    // Given: A page guards navigation while its save is pending and moves on by itself once the save succeeds.
+    const SavedContext = React.createContext(false);
+    const SavingRoute = () => {
+      const saved = React.useContext(SavedContext);
+      const navigate = useNavigate();
+      const guard = useNavigationGuard(true, { description: "The save continues after you leave." });
+      React.useEffect(() => {
+        if (saved) void guard.allowNavigation({ historyAction: "PUSH", to: "/saved" }, () => navigate("/saved"));
+      }, [guard, navigate, saved]);
+      return (
+        <>
+          <Link to="/next">Leave</Link>
+          {guard.element}
+        </>
+      );
+    };
     const router = createMemoryRouter(
       [
-        { path: "/form", element: <PendingRoute /> },
+        { path: "/form", element: <SavingRoute /> },
         { path: "/next", element: <h1>Next page</h1> },
+        { path: "/saved", element: <h1>Saved page</h1> },
       ],
       { initialEntries: ["/form"] }
     );
     const view = render(
-      <PendingContext value={true}>
+      <SavedContext value={false}>
         <RouterProvider router={router} />
-      </PendingContext>
+      </SavedContext>
     );
-    // When: Exercise `userEvent.click` with the prepared inputs.
+    // When: The user leaves during the save.
     await userEvent.click(screen.getByRole("link", { name: "Leave" }));
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("button", { name: "Discard changes" })).toBeDisabled();
-    expect(screen.getByText("Please wait for the current save to finish before leaving.")).toBeVisible();
-    // When: Exercise `userEvent.click` with the prepared inputs.
+    // Then: The confirmation explains the save and offers leaving right away.
+    expect(screen.getByText("The save continues after you leave.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Discard changes" })).toBeEnabled();
+    // When: The user confirms leaving.
     await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
-    // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("heading", { name: "Next page" })).not.toBeInTheDocument();
-    // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(
-      <PendingContext value={false}>
-        <RouterProvider router={router} />
-      </PendingContext>
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
-    // Then: Verify the expected result in the assertions below.
+    // Then: The requested page opens without waiting for the save.
     expect(await screen.findByRole("heading", { name: "Next page" })).toBeVisible();
+    // When: The save succeeds afterwards.
+    view.rerender(
+      <SavedContext value={true}>
+        <RouterProvider router={router} />
+      </SavedContext>
+    );
+    // Then: The user stays on the page they chose.
+    expect(screen.getByRole("heading", { name: "Next page" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Saved page" })).not.toBeInTheDocument();
   });
 });

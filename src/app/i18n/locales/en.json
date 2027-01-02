@@ -742,7 +742,6 @@
     }
   },
   "navigationGuard": {
-    "pending": "Please wait for the current save to finish before leaving.",
     "saving": {
       "title": "Leave while your changes are being saved?",
       "description": "Leaving does not cancel the save. A notification will tell you whether your changes were saved."

@@ -9,7 +9,6 @@ interface NavigationGuardDialogProps {
   description?: React.ReactNode;
   keepEditingLabel?: string;
   discardLabel?: string;
-  pending?: boolean | undefined;
   onDiscardChanges: () => void;
   onKeepEditing: () => void;
 }
@@ -19,7 +18,6 @@ export const NavigationGuardDialog: React.FC<NavigationGuardDialogProps> = ({
   description,
   keepEditingLabel,
   discardLabel,
-  pending,
   onDiscardChanges,
   onKeepEditing,
 }) => {
@@ -41,7 +39,7 @@ export const NavigationGuardDialog: React.FC<NavigationGuardDialogProps> = ({
         {title ?? t("navigationGuard.title")}
       </h2>
       <p id={descriptionId} className="mt-4 text-body text-ink-muted">
-        {pending ? t("navigationGuard.pending") : (description ?? t("navigationGuard.description"))}
+        {description ?? t("navigationGuard.description")}
       </p>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button
@@ -52,7 +50,7 @@ export const NavigationGuardDialog: React.FC<NavigationGuardDialogProps> = ({
         >
           {keepEditingLabel ?? t("navigationGuard.keepEditing")}
         </button>
-        <Button variant="destructive" disabled={Boolean(pending)} onClick={onDiscardChanges}>
+        <Button variant="destructive" onClick={onDiscardChanges}>
           {discardLabel ?? t("navigationGuard.discard")}
         </Button>
       </div>
