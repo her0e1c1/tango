@@ -49,6 +49,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
   };
   useStudyShortcuts({
     onSwipe: (direction) => void swipe(direction),
+    onRate: (action) => void submitStudyAction(deckId, action),
     status: query.status,
     helpOpen: pageState.helpOpen,
     showBackText: pageState.showBackText,

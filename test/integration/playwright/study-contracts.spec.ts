@@ -557,6 +557,89 @@ for (const input of ["button", "key", "swipe", "edge"] as const)
     });
   }
 
+for (const [key, rating] of [
+  ["1", "again"],
+  ["2", "hard"],
+  ["3", "good"],
+  ["4", "easy"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-72 study-session 88 interaction normal
+  // @title Rate the shown answer once with a number key
+  test(`PLAYWRIGHT-STUDY-SESSION-72 rates the shown answer once with ${key} as ${rating}`, async ({ page }) => {
+    await test.step("Given: the first Card's answer is open and saves succeed", async () => {
+      await open(page, domain, "session");
+      await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Study answer", exact: true })).toContainText("Hola");
+    });
+    await test.step("When: press and hold the number key", async () => {
+      await page.keyboard.down(key);
+    });
+    await test.step("Then: the matching rating is saved and the next front is shown", async () => {
+      await nextCard(page);
+      const answers = await events(page, "writeStudyAnswer");
+      expect(answers).toHaveLength(1);
+      expect(answers[0]?.args[0]).toMatchObject({ cardId: cardIds[0], rating });
+    });
+    await test.step("When: reveal the next answer while the held key repeats", async () => {
+      await page.getByRole("button", { name: "Show answer", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Study answer", exact: true })).toContainText("Second answer");
+      await page.keyboard.down(key);
+    });
+    await test.step("Then: the next Card is not rated", async () => {
+      await expect(page.getByRole("region", { name: "Study answer", exact: true })).toContainText("Second answer");
+      expect((await inspect(page)).session?.currentIndex).toBe(1);
+      expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-STUDY-SESSION-73 study-session 89 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-73 ignores number keys until the answer is shown", async ({ page }) => {
+  let before: Snapshot;
+  await test.step("Given: the first Card's front", async () => {
+    await open(page, domain, "session");
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    before = await inspect(page);
+  });
+  await test.step("When: press every number key and then reveal the answer", async () => {
+    for (const key of ["1", "2", "3", "4"]) await page.keyboard.press(key);
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the same Card's answer opens without a rating", async () => {
+    await expect(page.getByRole("region", { name: "Study answer", exact: true })).toContainText("Hola");
+    const after = await inspect(page);
+    expect(after.cards).toEqual(before.cards);
+    expect(after.session?.currentIndex).toBe(0);
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(0);
+  });
+});
+
+for (const [locale, trigger, title, description] of [
+  [
+    "en",
+    "Open study help",
+    "Study controls",
+    "While the answer is shown, rate Again / Hard / Good / Easy and continue",
+  ],
+  ["ja", "学習ヘルプを開く", "学習画面の操作", "裏面の表示中に Again / Hard / Good / Easy で回答して次へ"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-74 study-session 90 render normal
+  // @title List the number keys in Help
+  test(`PLAYWRIGHT-STUDY-SESSION-74 lists the number keys in Help in ${locale}`, async ({ page }) => {
+    await test.step("Given: an active study session", async () => {
+      await open(page, domain, "session", { locale });
+    });
+    await test.step("When: open Help", async () => {
+      await page.getByRole("button", { name: trigger, exact: true }).click();
+    });
+    await test.step("Then: Help names the number keys and their ratings", async () => {
+      const dialog = page.getByRole("dialog", { name: title, exact: true });
+      await expect(dialog.getByText("1 / 2 / 3 / 4", { exact: true })).toBeVisible();
+      await expect(dialog.getByText(description, { exact: true })).toBeVisible();
+    });
+  });
+}
+
 for (const operation of ["reveal", "help", "leave", "slider", "autoplay", "skip"] as const) {
   test(`PLAYWRIGHT-STUDY-SESSION-26 preserves answers and memory during ${operation}`, async ({ page }) => {
     let before: Snapshot;

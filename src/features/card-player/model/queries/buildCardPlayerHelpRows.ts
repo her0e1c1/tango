@@ -6,6 +6,7 @@ type StudyHelpControlId =
   | SwipeDirection
   | "viewMode"
   | "flip"
+  | "ratingKeys"
   | "autoPlay"
   | "swipeButtons"
   | "playbackControls"
@@ -22,6 +23,7 @@ type StudyHelpActionId =
   | SwipeAction
   | "previousCard"
   | "flip"
+  | "ratingKeys"
   | "autoPlay"
   | "autoPlayUnavailable"
   | "swipeButtonsVisible"
@@ -50,7 +52,7 @@ const directionOrder: readonly SwipeDirection[] = ["cardSwipeUp", "cardSwipeDown
 export const buildCardPlayerHelpRows = (
   preferences: Preferences,
   { exit = "exit", ...mappings }: HelpActionOverrides = {},
-  includeSkipControl = true
+  includeStudyControls = true
 ): readonly StudyHelpRow[] => {
   const viewMode = preferences.controls.viewMode;
   const playbackAvailable = preferences.study.cardInterval > 0;
@@ -82,11 +84,14 @@ export const buildCardPlayerHelpRows = (
         : "playbackControlsUnavailable",
     }
   );
-  if (includeSkipControl) {
-    rows.push({
-      control: "skipControls",
-      action: preferences.controls.showSkip ? "skipControlsVisible" : "skipControlsHidden",
-    });
+  if (includeStudyControls) {
+    rows.push(
+      { control: "ratingKeys", action: "ratingKeys" },
+      {
+        control: "skipControls",
+        action: preferences.controls.showSkip ? "skipControlsVisible" : "skipControlsHidden",
+      }
+    );
   }
   rows.push(
     { control: "cardDetails", action: "cardDetails" },

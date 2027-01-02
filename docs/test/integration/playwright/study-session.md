@@ -95,6 +95,9 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
 | PLAYWRIGHT-STUDY-SESSION-70 | interaction | 正常系 | [Keep the same card after pressing Show answer twice](#playwright-study-session-70) |
 | PLAYWRIGHT-STUDY-SESSION-71 | interaction | 正常系 | [Returns to the deck list while the last answer is pending](#playwright-study-session-71) |
+| PLAYWRIGHT-STUDY-SESSION-72 | interaction | 正常系 | [Rate the shown answer once with a number key](#playwright-study-session-72) |
+| PLAYWRIGHT-STUDY-SESSION-73 | interaction | 正常系 | [Ignores number keys until the answer is shown](#playwright-study-session-73) |
+| PLAYWRIGHT-STUDY-SESSION-74 | render | 正常系 | [List the number keys in Help](#playwright-study-session-74) |
 | PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
@@ -2749,6 +2752,80 @@ When:
 Then:
 
 - the deck list stays open without a completion screen
+
+<a id="playwright-study-session-72"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-72 Rate the shown answer once with a number key
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- rates the shown answer once with 1 as again
+- rates the shown answer once with 2 as hard
+- rates the shown answer once with 3 as good
+- rates the shown answer once with 4 as easy
+- the first Card's answer is open and saves succeed
+
+When:
+
+- press and hold the number key
+
+Then:
+
+- the matching rating is saved and the next front is shown
+
+When:
+
+- reveal the next answer while the held key repeats
+
+Then:
+
+- the next Card is not rated
+
+<a id="playwright-study-session-73"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-73 Ignores number keys until the answer is shown
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first Card's front
+
+When:
+
+- press every number key and then reveal the answer
+
+Then:
+
+- the same Card's answer opens without a rating
+
+<a id="playwright-study-session-74"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-74 List the number keys in Help
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- lists the number keys in Help in en
+- lists the number keys in Help in ja
+- an active study session
+
+When:
+
+- open Help
+
+Then:
+
+- Help names the number keys and their ratings
 
 <a id="playwright-study-session-75"></a>
 

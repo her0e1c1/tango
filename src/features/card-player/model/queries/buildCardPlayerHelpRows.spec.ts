@@ -68,13 +68,14 @@ describe("PLAYWRIGHT-STUDY-SESSION-07 PLAYWRIGHT-STUDY-SESSION-08 PLAYWRIGHT-STU
     );
   });
 
-  it("omits skip help when the player does not provide a skip control", () => {
+  it("omits skip and rating-key help when the player does not rate cards", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `buildCardPlayerHelpRows` with the prepared inputs.
     const rows = buildCardPlayerHelpRows(createPreferences(), {}, false);
 
     // Then: Verify the expected result in the assertions below.
     expect(rows).not.toEqual(expect.arrayContaining([{ control: "skipControls", action: expect.any(String) }]));
+    expect(rows).not.toEqual(expect.arrayContaining([{ control: "ratingKeys", action: expect.any(String) }]));
   });
 
   it.each([
