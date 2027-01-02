@@ -1412,7 +1412,7 @@ for (const viewport of [
   test(`PLAYWRIGHT-SETTINGS-18 only the application shell scrolls at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
-    const shell = page.getByRole("region", { name: "Application shell" });
+    const shell = page.getByRole("group", { name: "Application shell" });
     await test.step("Given: Settings at the chosen viewport with content taller than the viewport", async () => {
       await page.setViewportSize(viewport);
       await open(page, "app", "settings");
@@ -1433,7 +1433,7 @@ for (const key of ["PageDown", "Space", "ArrowDown", "End"]) {
   // @case PLAYWRIGHT-SHARED-66 shared-components 66 interaction normal
   // @title Scroll with the keyboard right after a page opens
   test(`PLAYWRIGHT-SHARED-66 ${key} scrolls right after a page opens or reloads`, async ({ page }) => {
-    const shell = page.getByRole("region", { name: "Application shell" });
+    const shell = page.getByRole("group", { name: "Application shell" });
     const scrollTop = () => shell.evaluate((element) => element.scrollTop);
     await test.step("Given: Settings with content taller than the viewport was just opened", async () => {
       await page.setViewportSize({ width: 1280, height: 800 });

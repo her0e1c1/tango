@@ -2030,9 +2030,9 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     await expect(dismiss).not.toHaveCSS("box-shadow", "none");
   });
   await test.step("When: dismiss with Enter", () => page.keyboard.press("Enter"));
-  await test.step("Then: remove the notification and focus the persistent main content", async () => {
+  await test.step("Then: remove the notification and focus the container that every page keeps", async () => {
     await expect(dismiss).toHaveCount(0);
-    await expect(page.getByRole("main")).toBeFocused();
+    await expect(page.locator('#root > [tabindex="-1"]')).toBeFocused();
   });
   await test.step("When: inspect the created Card", async () => {
     await expect(page.getByRole("button", { name: `View ${label}`, exact: true })).toHaveCount(1);

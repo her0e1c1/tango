@@ -69,6 +69,7 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 | PLAYWRIGHT-DECK-LIST-96 | render | 正常系 | [Numbered deck names follow their numbers and the app language](#playwright-deck-list-96) |
 | PLAYWRIGHT-DECK-LIST-102 | interaction | 正常系 | [Group the digits of a large deck's card count and study position](#playwright-deck-list-102) |
+| PLAYWRIGHT-APP-LAYOUT-03 | render | 正常系 | [Separate the header's navigation from the page's content](#playwright-app-layout-03) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1805,3 +1806,34 @@ When:
 Then:
 
 - the visible and the spoken position read 1,500 too
+
+<a id="playwright-app-layout-03"></a>
+
+### PLAYWRIGHT-APP-LAYOUT-03 Separate the header's navigation from the page's content
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- the deck list has one main landmark apart from the header
+- study history has one main landmark apart from the header
+- an unknown page has one main landmark apart from the header
+- a study has one main landmark apart from the header
+- the deck view has one main landmark apart from the header
+- a wide screen that shows every header button
+
+| Screen | Header |
+| --- | --- |
+| Deck list, study history | One banner that holds the navigation |
+| Unknown page, study, deck view | None |
+
+When:
+
+- the screen opens
+
+Then:
+
+- one main landmark holds the content and only a screen with a header has a banner
+- the header's navigation is in the banner and not in the main landmark

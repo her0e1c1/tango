@@ -547,12 +547,12 @@ test("PLAYWRIGHT-DECK-VIEW-25 body shortcuts preserve native toolbar and answer 
     await launch(page, "reading", { page: "deck", account: "anonymous" });
   });
   await test.step("When: the body receives Enter, Space and b", async () => {
-    await page.locator("main").focus();
+    await page.locator('#root > [tabindex="-1"]').focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "Card answer", exact: true })).toBeVisible();
-    await page.locator("main").focus();
+    await page.locator('#root > [tabindex="-1"]').focus();
     await page.keyboard.press(" ");
-    await page.locator("main").focus();
+    await page.locator('#root > [tabindex="-1"]').focus();
     await page.keyboard.press("b");
   });
   await test.step("Then: the answer is open and playback is selected", async () => {

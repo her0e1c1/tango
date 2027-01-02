@@ -173,6 +173,7 @@
   },
   "header": {
     "menu": "メニュー",
+    "navigation": "メインナビゲーション",
     "switchToLightMode": "ライトモードに切り替える",
     "switchToDarkMode": "ダークモードに切り替える",
     "importDecks": "デッキをインポート",

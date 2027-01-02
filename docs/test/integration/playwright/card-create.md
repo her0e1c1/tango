@@ -433,7 +433,7 @@ When:
 
 Then:
 
-- remove the notification and focus the persistent main content
+- remove the notification and focus the container that every page keeps
 
 When:
 

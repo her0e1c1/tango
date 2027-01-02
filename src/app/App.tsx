@@ -25,7 +25,7 @@ interface AppProps {
 const AppShell: React.FC<AppProps> = ({ router }) => {
   useRouterLocationSource(router);
   const { darkMode } = usePreferences().appearance;
-  const focusFallbackRef = React.useRef<HTMLElement>(null);
+  const focusFallbackRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const root = document.documentElement;
@@ -37,15 +37,15 @@ const AppShell: React.FC<AppProps> = ({ router }) => {
 
   return (
     <>
-      <main
+      <div
         ref={focusFallbackRef}
-        // This landmark survives route replacement so removing a focused Toast never leaves focus on the document body.
+        // This container survives route replacement so removing a focused Toast never leaves focus on the document body.
         tabIndex={-1}
       >
         <AuthProvider>
           <RouterProvider router={router} />
         </AuthProvider>
-      </main>
+      </div>
       <ToastViewport focusFallbackRef={focusFallbackRef} />
     </>
   );

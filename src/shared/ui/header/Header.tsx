@@ -15,6 +15,7 @@ interface HeaderLabels {
   openSettings: string;
   studyHistory: string;
   menu: string;
+  navigation: string;
 }
 
 export interface HeaderProps {
@@ -37,6 +38,7 @@ const defaultLabels: HeaderLabels = {
   openSettings: "Open settings",
   studyHistory: "Study history",
   menu: "Menu",
+  navigation: "Main navigation",
 };
 
 const buttonClassName =
@@ -82,7 +84,10 @@ export const Header: React.FC<HeaderProps> = (props) => {
         props.fixed && ["fixed", "inset-x-0", "top-0", "z-50"]
       )}
     >
-      <div className="mx-auto flex w-full max-w-content items-center gap-1 px-shell-gutter">
+      <nav
+        aria-label={labels.navigation}
+        className="mx-auto flex w-full max-w-content items-center gap-1 px-shell-gutter"
+      >
         <Logo
           className="mr-auto min-h-touch min-w-0 rounded-control"
           {...(props.onClickLogo !== undefined ? { onClick: props.onClickLogo } : {})}
@@ -123,7 +128,7 @@ export const Header: React.FC<HeaderProps> = (props) => {
             items={items}
           />
         </div>
-      </div>
+      </nav>
     </header>
   );
 };

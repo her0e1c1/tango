@@ -1092,7 +1092,7 @@ test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preservi
   });
   await test.step("When: close Help, press Space, and manually Skip", async () => {
     await page.getByRole("button", { name: "Close help", exact: true }).click();
-    await page.locator("main").focus();
+    await page.locator('#root > [tabindex="-1"]').focus();
     await page.keyboard.press("Space");
   });
   await test.step("Then: zero-interval controls stay absent and preferences are unchanged", async () => {

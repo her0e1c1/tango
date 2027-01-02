@@ -121,7 +121,7 @@ describe("AppLayout", () => {
     render(<RouterProvider router={router} />);
 
     // Then: Its scrolling shell has the focus.
-    expect(screen.getByRole("region", { name: "Application shell" })).toHaveFocus();
+    expect(screen.getByRole("group", { name: "Application shell" })).toHaveFocus();
 
     // When: The app moves on to the other one.
     await act(() => router.navigate("/next"));

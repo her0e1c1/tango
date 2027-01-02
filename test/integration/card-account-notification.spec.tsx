@@ -74,7 +74,14 @@ describe("PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-13 ACCOUNT-03 composed Ca
         const router = createMemoryRouter(
           [
             { path: "/account", element: <AccountPage /> },
-            { path: "/", element: <h1>Home</h1> },
+            {
+              path: "/",
+              element: (
+                <main>
+                  <h1>Home</h1>
+                </main>
+              ),
+            },
           ],
           { initialEntries: [path] }
         );
@@ -130,7 +137,14 @@ describe("PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-13 ACCOUNT-03 composed Ca
       const router = createMemoryRouter(
         [
           { path: "/account", element: <AccountPage /> },
-          { path: "/", element: <h1>Home</h1> },
+          {
+            path: "/",
+            element: (
+              <main>
+                <h1>Home</h1>
+              </main>
+            ),
+          },
         ],
         { initialEntries: ["/account"] }
       );
@@ -163,7 +177,14 @@ describe("PLAYWRIGHT-CARD-EDIT-11 PLAYWRIGHT-CARD-EDIT-13 ACCOUNT-03 composed Ca
     const router = createMemoryRouter(
       [
         { path: "/account", element: <AccountPage /> },
-        { path: "/", element: <h1>Home</h1> },
+        {
+          path: "/",
+          element: (
+            <main>
+              <h1>Home</h1>
+            </main>
+          ),
+        },
       ],
       { initialEntries: ["/account"] }
     );

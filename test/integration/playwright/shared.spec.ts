@@ -66,7 +66,7 @@ for (const variant of ["layout", "app-layout"] as const) {
       await page.setViewportSize({ width: 800, height: 300 });
       await open(page, "shared", variant);
     });
-    const shell = page.getByRole("region", { name: "Application shell" });
+    const shell = page.getByRole("group", { name: "Application shell" });
     const header = page.locator("header");
     const first = page
       .getByRole("heading", { name: variant === "layout" ? "Section 1" : "Application section 1", exact: true })
@@ -127,7 +127,7 @@ for (const [name, scenario, variant] of [
       open(page, scenario, variant));
     await test.step("Then: the page heading starts where the header's content starts, inside the left safe area", async () => {
       const left = await page
-        .locator("header > div")
+        .locator("header > nav")
         .first()
         .evaluate((row) => row.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(row).paddingLeft));
       expect(left).toBeGreaterThan(47);
