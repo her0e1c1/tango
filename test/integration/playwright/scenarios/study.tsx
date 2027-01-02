@@ -284,6 +284,8 @@ function renderTimingScenario(variant: string) {
 }
 
 function createSessionCards(variant: string) {
+  if (variant === "arabic")
+    return [{ ...cards[0]!, frontText: "مرحبا.", backText: "طوكيو (Tokyo) هي العاصمة.\n\nTokyo is the capital." }];
   return variant === "playback"
     ? Array.from({ length: 24 }, (_, index) => ({
         ...cards[0]!,
@@ -388,13 +390,15 @@ export default function study(params: URLSearchParams) {
     ...state,
     auth: { status: "authenticated", uid: deck.uid, isAnonymous: false, displayName: "Playwright user" },
     cards:
-      ["playback", "answer", "pilot", "intervals"].includes(variant) || variant.startsWith("next-")
+      ["playback", "answer", "pilot", "intervals", "arabic"].includes(variant) || variant.startsWith("next-")
         ? createDeckCards(variant, pageCards)
         : state.cards,
     preferences,
     ...(studyTag === undefined
       ? {}
       : { decks: [{ ...deck, studyFilter: { selectedTags: [studyTag], tagAndFilter: false } }] }),
+    // Without a display format both sides are plain text.
+    ...(variant === "arabic" ? { decks: [{ ...deck, category: "" }] } : {}),
     ...(starting ? {} : { sessionsByDeckId: session(startIndexes[variant] ?? 0, pageCards) }),
   });
   if (variant.startsWith("widget-")) return renderWidget(variant, params);

@@ -43,7 +43,7 @@ export const BackText: React.FC<BackTextProps> = (props) => (
       ) : (
         <pre
           className={cx(
-            "whitespace-pre-wrap break-words font-sans",
+            "whitespace-pre-wrap break-words font-sans [unicode-bidi:plaintext]",
             // The title's own line height is too tight for an answer of several lines.
             props.large ? "text-title leading-[var(--calm-leading-body)]" : "text-body"
           )}

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect, open, readEvents, callScenario } from "./fixtures";
+import { readingStart } from "./textDirection";
 
 // @case PLAYWRIGHT-STUDY-CONTROLS-01 study-session 1 interaction normal
 // @case PLAYWRIGHT-STUDY-CONTROLS-03 study-session 3 interaction normal
@@ -471,6 +472,33 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   await test.step("Then: feedback and its direction icon have disappeared", async () => {
     await expect(page.getByRole("status").filter({ hasText: "Swiped right" })).toHaveCount(0);
     await expect(page.getByTestId("swipe-feedback-direction")).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-79 study-session 101 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-79 each paragraph of an Arabic card follows its own direction", async ({ page }) => {
+  const front = page.locator("#frontText");
+  const answer = page.getByRole("region", { name: "Study answer" }).locator("pre");
+  await test.step("Given: a plain card with an Arabic front and an answer of one Arabic and one English paragraph", async () => {
+    await open(page, "study", "arabic");
+    await expect(front).toContainText("مرحبا.");
+  });
+  await test.step("Then: the front reads from right to left", async () => {
+    expect((await readingStart(front, "مرحبا.")).side).toBe("right");
+  });
+  await test.step("When: the answer is revealed", async () => {
+    await front.click();
+    await expect(answer).toBeVisible();
+  });
+  await test.step("Then: the Arabic paragraph starts at the right edge and ends with its full stop on the left", async () => {
+    const { side, gap } = await readingStart(answer, "طوكيو (Tokyo) هي العاصمة.");
+    expect(side).toBe("right");
+    expect(gap).toBeLessThanOrEqual(1);
+  });
+  await test.step("Then: the English paragraph starts at the left edge", async () => {
+    const { side, gap } = await readingStart(answer, "Tokyo is the capital.");
+    expect(side).toBe("left");
+    expect(gap).toBeLessThanOrEqual(1);
   });
 });
 

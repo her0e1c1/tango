@@ -102,6 +102,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
 | PLAYWRIGHT-STUDY-SESSION-78 | render | 正常系 | [Keep the rating buttons apart with large text](#playwright-study-session-78) |
+| PLAYWRIGHT-STUDY-SESSION-79 | interaction | 正常系 | [Each paragraph of an Arabic card follows its own direction](#playwright-study-session-79) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2959,3 +2960,28 @@ When:
 Then:
 
 - the four buttons stay inside the dock with their text and at least 44px wide and tall, without overlapping
+
+<a id="playwright-study-session-79"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-79 Each paragraph of an Arabic card follows its own direction
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a plain card with an Arabic front and an answer of one Arabic and one English paragraph
+
+Then:
+
+- the front reads from right to left
+
+When:
+
+- the answer is revealed
+
+Then:
+
+- the Arabic paragraph starts at the right edge and ends with its full stop on the left
+- the English paragraph starts at the left edge

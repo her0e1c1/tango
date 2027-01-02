@@ -32,6 +32,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-40 | interaction | 正常系 | [Enter on a tag candidate neither validates nor creates the card](#playwright-card-create-40) |
 | PLAYWRIGHT-CARD-CREATE-38 | interaction | 正常系 | [Tell that both sides are required before saving](#playwright-card-create-38) |
 | PLAYWRIGHT-CARD-CREATE-39 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-create-39) |
+| PLAYWRIGHT-CARD-CREATE-42 | interaction | 正常系 | [The typed text decides the direction of its field and preview](#playwright-card-create-42) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -855,3 +856,39 @@ When:
 Then:
 
 - close the tag editor and focus Edit tags
+
+<a id="playwright-card-create-42"></a>
+
+### PLAYWRIGHT-CARD-CREATE-42 The typed text decides the direction of its field and preview
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a new plain card whose empty fields start on the left
+
+When:
+
+- an Arabic front and an Arabic back are typed
+
+Then:
+
+- the back is written from right to left
+
+When:
+
+- the answer preview is opened
+
+Then:
+
+- the preview starts at the right edge
+
+When:
+
+- the back is replaced with Japanese
+
+Then:
+
+- the field and the preview start on the left again

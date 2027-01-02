@@ -70,6 +70,17 @@ describe("SETTINGS-04 shared rich content", () => {
     expect(screen.getByText("x^2")).toBeDefined();
   });
 
+  it("PLAYWRIGHT-DECK-IMPORT-37 lets each list take its direction from its own text", () => {
+    // Given: Markdown with a bullet list and a numbered list.
+    const text = "- مرحبا\n\n1. First";
+    // When: The Markdown is shown.
+    render(<MathContent text={text} />);
+    // Then: Both lists leave their direction to the browser, which reads it from the text.
+    const lists = screen.getAllByRole("list");
+    expect(lists).toHaveLength(2);
+    for (const list of lists) expect(list).toHaveAttribute("dir", "auto");
+  });
+
   it("localizes task status without changing user-authored Markdown", async () => {
     // Given: Prepare `checkbox` and any shared test state below.
     render(<MathContent text="- [ ] Keep this task" />);

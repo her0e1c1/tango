@@ -8,10 +8,10 @@ import type * as React from "react";
 
 /**
  * Renders the Title user interface.
- * Displays prominent title content.
+ * Displays prominent title content. Each paragraph takes its direction from its own text, such as Arabic.
  */
 export const Title: React.FC<{ children: React.ReactNode }> = (props) => (
-  <div className="mr-2 inline-block min-w-0 whitespace-pre-wrap break-words text-title font-bold text-ink">
+  <div className="mr-2 inline-block min-w-0 whitespace-pre-wrap break-words [unicode-bidi:plaintext] text-title font-bold text-ink">
     {props.children}
   </div>
 );

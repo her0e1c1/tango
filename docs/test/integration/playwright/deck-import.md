@@ -52,6 +52,8 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-30 | interaction | 正常系 | [The browser confirms closing the tab until a pending import finishes](#playwright-deck-import-30) |
 | PLAYWRIGHT-DECK-IMPORT-31 | interaction | 正常系 | [Show examples in the display language and keep imported ones as added](#playwright-deck-import-31) |
 | PLAYWRIGHT-DECK-IMPORT-35 | interaction | 正常系 | [A large file's card counts group their digits](#playwright-deck-import-35) |
+| PLAYWRIGHT-DECK-IMPORT-36 | interaction | 正常系 | [An Arabic card reads from right to left in the preview and in the card list](#playwright-deck-import-36) |
+| PLAYWRIGHT-DECK-IMPORT-37 | interaction | 正常系 | [Arabic Markdown reads from right to left while formulas and code do not](#playwright-deck-import-37) |
 
 <a id="playwright-import-01"></a>
 
@@ -1522,3 +1524,68 @@ When:
 Then:
 
 - every count in the preview and on the Add button reads 1,500
+
+<a id="playwright-deck-import-36"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-36 An Arabic card reads from right to left in the preview and in the card list
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the import screen
+
+When:
+
+- a CSV with an Arabic card is selected
+
+Then:
+
+- both sides read from right to left in the preview
+
+When:
+
+- the card is added
+
+Then:
+
+- its row in the card list reads from right to left
+
+When:
+
+- the card is opened
+
+Then:
+
+- its answer and then its front read from right to left
+
+<a id="playwright-deck-import-37"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-37 Arabic Markdown reads from right to left while formulas and code do not
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an Arabic card with a formula, a paragraph and a numbered list
+
+When:
+
+- math is chosen as the display format
+
+Then:
+
+- the paragraph starts on the right and the list has its numbers there
+- the formula keeps its order from left to right
+
+When:
+
+- python is chosen as the display format
+
+Then:
+
+- the code starts on the left whatever it says

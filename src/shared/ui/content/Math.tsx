@@ -30,9 +30,15 @@ const MarkdownInput: NonNullable<Components["input"]> = ({ node: _node, ...props
   );
 };
 
+// A list takes its direction from its text, which puts the markers of an Arabic list on the right.
+const MarkdownBulletList: NonNullable<Components["ul"]> = ({ node: _node, ...props }) => <ul {...props} dir="auto" />;
+const MarkdownNumberedList: NonNullable<Components["ol"]> = ({ node: _node, ...props }) => <ol {...props} dir="auto" />;
+
 const markdownComponents = {
   a: MarkdownLink,
   input: MarkdownInput,
+  ul: MarkdownBulletList,
+  ol: MarkdownNumberedList,
 } satisfies Components;
 
 // KaTeX writes this color into style attributes, so a theme variable keeps mistyped math readable in both themes.

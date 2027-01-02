@@ -325,7 +325,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         <React.Fragment key={cardId}>
           <div ref={frontRef} {...panel("front")}>
             {front === undefined ? (
-              <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">
+              <p className="whitespace-pre-wrap break-words [unicode-bidi:plaintext] px-study-inline py-section-gap text-title font-bold">
                 {title}
               </p>
             ) : (

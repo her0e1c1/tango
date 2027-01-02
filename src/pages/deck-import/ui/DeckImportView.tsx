@@ -74,7 +74,7 @@ const CardContent = ({
 }) => {
   if (category === "math") return <MathContent text={text} />;
   if (!front && category) return <Code text={text} category={category} dark={dark} />;
-  return <p className="whitespace-pre-wrap break-words">{text}</p>;
+  return <p className="whitespace-pre-wrap break-words [unicode-bidi:plaintext]">{text}</p>;
 };
 
 const CardExamples = ({ cards, dark, limit = 3 }: { cards: readonly PreviewCard[]; dark: boolean; limit?: number }) => {
