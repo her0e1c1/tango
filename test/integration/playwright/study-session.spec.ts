@@ -190,7 +190,7 @@ test("PLAYWRIGHT-STUDY-SESSION-01 PLAYWRIGHT-STUDY-SESSION-02 reveals and rates 
 
 for (const [language, showAnswer, answer] of [
   ["en", "Show answer", "Study answer"],
-  ["ja", "答えを表示", "学習カードの回答"],
+  ["ja", "裏面を表示", "学習カードの裏面"],
 ] as const) {
   test(`PLAYWRIGHT-STUDY-SESSION-59 reveals the answer from a visible control in ${language}`, async ({ page }) => {
     await test.step("Given: the first card front of a two-card session", async () => {
