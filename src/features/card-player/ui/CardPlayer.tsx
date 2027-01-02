@@ -620,8 +620,8 @@ const Controls: React.FC<{
       )}
     >
       {/* Short screens put every control in one row, so a one-line front fits without scrolling and
-          vertical swipes still rate it. */}
-      <div className="pointer-events-auto mx-auto w-full max-w-content space-y-2 rounded-surface border border-border bg-surface-elevated/90 p-2 shadow-elevated backdrop-blur-md short-screen:flex short-screen:items-center short-screen:justify-center short-screen:gap-2 short-screen:py-1 short-screen:*:m-0">
+          vertical swipes still rate it. Large text makes the dock taller, so it scrolls before it hides the card. */}
+      <div className="@container pointer-events-auto mx-auto max-h-[65svh] w-full max-w-content space-y-2 overflow-y-auto rounded-surface border border-border bg-surface-elevated/90 p-2 shadow-elevated backdrop-blur-md short-screen:flex short-screen:items-center short-screen:justify-center short-screen:gap-2 short-screen:py-1 short-screen:*:m-0">
         {showSwipeControls ? <SwipeButtonList {...swipeButtonList} /> : null}
         {showController ? <Controller {...controller} /> : null}
         {actionSlot ? <div className="short-screen:flex-none">{actionSlot}</div> : null}

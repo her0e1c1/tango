@@ -701,6 +701,57 @@ for (const viewport of [
   });
 }
 
+for (const { width, height, size } of [
+  { width: 390, height: 844, size: 150 },
+  { width: 375, height: 812, size: 200 },
+  { width: 320, height: 568, size: 150 },
+  { width: 320, height: 568, size: 200 },
+]) {
+  // @case PLAYWRIGHT-STUDY-SESSION-78 study-session 98 render normal
+  // @title Keep the rating buttons apart with large text
+  test(`PLAYWRIGHT-STUDY-SESSION-78 keeps the rating buttons apart at ${size}% text on a ${width}x${height} screen`, async ({
+    page,
+  }) => {
+    const group = page.getByRole("group", { name: "Swipe actions", exact: true });
+    await test.step("Given: the first front is open in Study with the schedule on", async () => {
+      await page.setViewportSize({ width, height });
+      await open(page, "study", "intervals");
+      await expect(group).toBeVisible();
+    });
+    await test.step("When: the text size is raised", () =>
+      page.addStyleTag({ content: `html { font-size: ${size}%; }` }));
+    await test.step("Then: the four buttons stay inside the dock with their text and at least 44px wide and tall, without overlapping", async () => {
+      const dock = (await group.locator("..").boundingBox())!;
+      expect(dock.y).toBeGreaterThan(0);
+      const boxes = [];
+      for (const [name, rating] of [
+        ["Swipe left: Again", "Again"],
+        ["Swipe up: Easy", "Easy"],
+        ["Swipe down: Hard", "Hard"],
+        ["Swipe right: Good", "Good"],
+      ] as const) {
+        const button = group.getByRole("button", { name, exact: true });
+        const box = (await button.boundingBox())!;
+        const text = (await button.getByText(rating, { exact: true }).boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(dock.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(dock.x + dock.width);
+        expect(box.y).toBeGreaterThanOrEqual(dock.y);
+        expect(box.y + box.height).toBeLessThanOrEqual(dock.y + dock.height);
+        expect(text.x).toBeGreaterThanOrEqual(box.x);
+        expect(text.x + text.width).toBeLessThanOrEqual(box.x + box.width);
+        boxes.push(box);
+      }
+      for (const [index, a] of boxes.entries())
+        for (const b of boxes.slice(index + 1))
+          expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(
+            true
+          );
+    });
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-SESSION-50 study-session 66 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-50 keeps the intervals and saves a rating when the shown card was rated on a later UTC day", async ({
   page,
