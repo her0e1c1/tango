@@ -1004,6 +1004,43 @@ test("PLAYWRIGHT-CARD-EDIT-80 reaches and scrolls a wide formula with the keyboa
   await test.step("Then: focus returns to the formula", () => expect(formula).toBeFocused());
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-81 card-edit 50 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-81 reaches and scrolls a wide table and wide code with the keyboard in the expanded preview", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const preview = dialog.getByRole("region", { name: "Answer preview", exact: true });
+  const table = preview.getByRole("table");
+  const code = preview.locator("pre");
+  await test.step("Given: a table and, last, a code block wider than a 390x844 screen in the focused preview of the expanded Back", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, domain, "wide-blocks");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await preview.focus();
+    for (const block of [table, code])
+      expect(await block.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  });
+  await test.step("When: press Tab and ArrowRight", async () => {
+    await page.keyboard.press("Tab");
+    await expect(table).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the table scrolls sideways", () =>
+    expect.poll(() => table.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0));
+  await test.step("When: press Tab and ArrowRight", async () => {
+    await page.keyboard.press("Tab");
+    await expect(code).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the code scrolls sideways", () =>
+    expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0));
+  await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+  await test.step("Then: focus continues to Done inside the dialog", () =>
+    expect(dialog.getByRole("button", { name: "Done", exact: true })).toBeFocused());
+});
+
 // @case PLAYWRIGHT-CARD-EDIT-03 card-edit 24 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", async ({ page }) => {
   await test.step("Given: a dirty existing card", async () => {

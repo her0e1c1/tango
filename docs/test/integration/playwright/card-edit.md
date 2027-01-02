@@ -55,6 +55,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
 | PLAYWRIGHT-CARD-EDIT-79 | interaction | 正常系 | [Footnote links stay in the expanded preview while both previews are open](#playwright-card-edit-79) |
+| PLAYWRIGHT-CARD-EDIT-81 | interaction | 正常系 | [Reaches and scrolls a wide table and wide code with the keyboard in the expanded preview](#playwright-card-edit-81) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
 | PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
@@ -1822,6 +1823,42 @@ When:
 Then:
 
 - the ordinary preview shows the footnote
+
+<a id="playwright-card-edit-81"></a>
+
+### PLAYWRIGHT-CARD-EDIT-81 Reaches and scrolls a wide table and wide code with the keyboard in the expanded preview
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a table and, last, a code block wider than a 390x844 screen in the focused preview of the expanded Back
+
+When:
+
+- press Tab and ArrowRight
+
+Then:
+
+- the table scrolls sideways
+
+When:
+
+- press Tab and ArrowRight
+
+Then:
+
+- the code scrolls sideways
+
+When:
+
+- press Tab
+
+Then:
+
+- focus continues to Done inside the dialog
 
 <a id="playwright-card-edit-46"></a>
 
