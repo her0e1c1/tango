@@ -730,8 +730,10 @@ const useCardSurfaceGestures = (
   };
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({
-    onSwiped: ({ absX, absY, dir }) => {
+    onSwiped: ({ absX, absY, dir, event }) => {
       suppressTrailingCardClick();
+      // The same mouse drag that selects answer text must not move to another card and lose the selection.
+      if (event.type === "mouseup" && props.showBackText && hasSelectedText(surfaceRef.current)) return;
       // react-swipeable reports every started swipe on release, however close to its start the pointer returned.
       if (Math.max(absX, absY) < minimumSwipeReleaseDistance) return;
       const allowed = dir === "Left" || dir === "Right" ? allowHorizontalSwipe : allowVerticalSwipe && promptFits();

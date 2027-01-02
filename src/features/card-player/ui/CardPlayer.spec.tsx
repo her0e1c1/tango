@@ -204,6 +204,46 @@ describe("CardPlayer [PLAYWRIGHT-STUDY-SESSION-12] [PLAYWRIGHT-STUDY-SESSION-67]
     expect(onSwipeLeft).toHaveBeenCalledOnce();
   });
 
+  it("keeps the answer while a mouse drag or click leaves its text selected", () => {
+    // Given: An answer that a click flips and a horizontal drag leaves has a text selection.
+    const onSwipeRight = vi.fn();
+    const onAnswerClick = vi.fn();
+    render(
+      <CardPlayer
+        {...toolbarProps()}
+        showBackText
+        allowBackHorizontalSwipe
+        backTextSlot={<div>Selectable answer</div>}
+        onSwipeRight={onSwipeRight}
+        onAnswerClick={onAnswerClick}
+      />
+    );
+    const text = screen.getByText("Selectable answer");
+    const selection = window.getSelection();
+    if (selection === null) throw new Error("Selection API unavailable");
+    selection.selectAllChildren(text);
+    expect(selection.toString()).toBe("Selectable answer");
+
+    // When: Release a drag longer than a swipe, then click the text on its own.
+    swipeWithMouse(text, { clientX: 100, clientY: 24 }, { clientX: 205, clientY: 24 });
+    fireEvent.click(text);
+    fireEvent.click(text);
+
+    // Then: Neither the swipe nor a click leaves the selected answer.
+    expect(onSwipeRight).not.toHaveBeenCalled();
+    expect(onAnswerClick).not.toHaveBeenCalled();
+
+    // When: Clear the selection, then repeat the drag with its trailing click and the click.
+    selection.removeAllRanges();
+    swipeWithMouse(text, { clientX: 100, clientY: 24 }, { clientX: 205, clientY: 24 });
+    fireEvent.click(text);
+    fireEvent.click(text);
+
+    // Then: The drag and the click each act once.
+    expect(onSwipeRight).toHaveBeenCalledOnce();
+    expect(onAnswerClick).toHaveBeenCalledOnce();
+  });
+
   it("uses the edit shortcut slot to toggle visibility only while actions are open", async () => {
     // Given: Use this case's inputs and any shared test setup.
     function Player() {
