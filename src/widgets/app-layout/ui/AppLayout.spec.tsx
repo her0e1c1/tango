@@ -101,4 +101,33 @@ describe("AppLayout", () => {
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
   });
+
+  it("PLAYWRIGHT-SHARED-66 focuses the shell of an opened page but not of a screen reached by a link", async () => {
+    // Given: Two screens have their own layout.
+    const screenNamed = (name: string) => (
+      <AppLayout key={name} showHeader>
+        {name}
+      </AppLayout>
+    );
+    const router = createMemoryRouter(
+      [
+        { path: "/", element: screenNamed("First") },
+        { path: "/next", element: screenNamed("Next") },
+      ],
+      { initialEntries: ["/"] }
+    );
+
+    // When: The browser opens the first one.
+    render(<RouterProvider router={router} />);
+
+    // Then: Its scrolling shell has the focus.
+    expect(screen.getByRole("region", { name: "Application shell" })).toHaveFocus();
+
+    // When: The app moves on to the other one.
+    await act(() => router.navigate("/next"));
+
+    // Then: The new shell does not take the focus.
+    expect(screen.getByText("Next")).toBeVisible();
+    expect(document.body).toHaveFocus();
+  });
 });

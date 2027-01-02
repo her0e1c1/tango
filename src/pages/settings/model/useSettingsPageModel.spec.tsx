@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { setDarkMode, updatePreferences, usePreferences } from "@/entities/preference";
@@ -116,6 +116,34 @@ describe("SETTINGS-01 PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-S
       expect(screen.getByLabelText("Saved sample preference")).toHaveTextContent("false");
       expect(screen.getByLabelText("Saved help preference")).toHaveTextContent("false");
     });
+  });
+
+  it("keeps settings saved elsewhere while it is open when another setting changes [PLAYWRIGHT-SETTINGS-21]", async () => {
+    // Given: Settings is open while another tab saves several settings.
+    render(<PreferencesFormHarness />, { wrapper: MemoryRouter });
+    const save = vi.spyOn(Storage.prototype, "setItem");
+    act(() => {
+      updatePreferences({
+        language: "en",
+        controls: { showPlaybackControls: true },
+        study: { maxNumberOfCardsToLearn: 20, cardInterval: 5 },
+      });
+    });
+    expect(screen.getByRole("slider", { name: "Maximum cards" })).toHaveValue("20");
+    expect(screen.getByRole("checkbox", { name: "Show playback controls" })).toBeChecked();
+    // The form must not answer with saves of its own: the other tab would receive them as new changes.
+    expect(save).toHaveBeenCalledOnce();
+    save.mockRestore();
+
+    // When: The user changes one setting here.
+    await userEvent.click(screen.getByRole("checkbox", { name: "Dark mode" }));
+
+    // Then: The change is saved together with the settings from the other tab.
+    expect(screen.getByLabelText("Saved dark mode preference")).toHaveTextContent("true");
+    expect(screen.getByLabelText("Saved language preference")).toHaveTextContent("en");
+    expect(screen.getByLabelText("Saved playback controls preference")).toHaveTextContent("true");
+    expect(screen.getByLabelText("Saved maximum cards")).toHaveTextContent("20");
+    expect(screen.getByLabelText("Saved autoplay interval")).toHaveTextContent("5");
   });
 
   it("reflects a theme change saved elsewhere in the application", async () => {

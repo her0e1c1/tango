@@ -15,15 +15,24 @@ interface StudyHistorySummaryProps {
 
 // Both series use full-strength accent tokens for contrast. Stripes distinguish Started from solid Completed
 // even without color. Horizontal stripes still read as dashed at 2px wide.
-const startedMark = "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)]";
+// A forced palette replaces background colors and gradients with the page background, so the marks opt out and draw
+// with that palette's text color instead.
+const startedMark =
+  "bg-[repeating-linear-gradient(to_top,var(--color-accent-primary)_0_2px,transparent_2px_4px)] forced-color-adjust-none forced-colors:[--color-accent-primary:CanvasText]";
+const completedMark = "bg-accent-secondary forced-color-adjust-none forced-colors:bg-[CanvasText]";
 
 export function StudyHistorySummary({ started, completed, chart }: StudyHistorySummaryProps) {
   const { t, i18n } = useTranslation();
-  const dates = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
+  const days = getDateTimeFormat(i18n.language, { month: "short", day: "numeric" });
+  const years = getDateTimeFormat(i18n.language, { year: "numeric" });
+  const spansYears = new Set(chart.ticks.map((date) => years.format(date))).size > 1;
+  const dates = spansYears
+    ? getDateTimeFormat(i18n.language, { year: "numeric", month: "short", day: "numeric" })
+    : days;
   const numbers = getNumberFormat(i18n.language);
   return (
     <>
-      <dl className="grid grid-cols-2 gap-3 text-ink">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 text-ink">
         {(["started", "completed"] as const).map((metric) => (
           <div
             key={metric}
@@ -57,7 +66,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
               {t("studyHistory.startedShort")}
             </span>
             <span>
-              <span aria-hidden className="mr-2 inline-block size-2.5 rounded-sm bg-accent-secondary" />
+              <span aria-hidden className={`mr-2 inline-block size-2.5 rounded-sm ${completedMark}`} />
               {t("studyHistory.completedShort")}
             </span>
           </div>
@@ -95,7 +104,7 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
                   style={{ height: `${String((bucket.started / chart.maximum) * 100)}%` }}
                 />
                 <span
-                  className="max-w-3 flex-1 rounded-t-sm bg-accent-secondary"
+                  className={`max-w-3 flex-1 rounded-t-sm ${completedMark}`}
                   style={{ height: `${String((bucket.completed / chart.maximum) * 100)}%` }}
                 />
               </div>
@@ -103,7 +112,11 @@ export function StudyHistorySummary({ started, completed, chart }: StudyHistoryS
           </div>
           <div className="col-start-2 flex justify-between gap-1 text-xs text-ink-muted">
             {chart.ticks.map((date) => (
-              <span key={date}>{dates.format(date)}</span>
+              <span key={date}>
+                {days.format(date)}
+                {/* A line of its own keeps four dates with years within a phone's width. */}
+                {spansYears && <span className="block">{years.format(date)}</span>}
+              </span>
             ))}
           </div>
         </div>

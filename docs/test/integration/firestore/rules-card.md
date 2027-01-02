@@ -35,7 +35,9 @@ Check card ownership, valid study states, immutable fields and deletion restrict
 | FIRESTORE-RULES-CARD-25 | write | 正常系 | [Allow owner tombstoning and edits that preserve Card deletion](#firestore-rules-card-25) |
 | FIRESTORE-RULES-CARD-26 | write | 異常系 | [Deny clearing or omitting an existing Card tombstone](#firestore-rules-card-26) |
 | FIRESTORE-RULES-CARD-27 | write | 異常系 | [Requires server update times for card writes](#firestore-rules-card-27) |
-| FIRESTORE-RULES-CARD-28 | write | 正常系 / 異常系 | [Validate Card field types and the embedded id](#firestore-rules-card-28) |
+| FIRESTORE-RULES-CARD-28 | write | 異常系 | [Deny Card creation by the non-anonymous owner without an owned parent Deck](#firestore-rules-card-28) |
+| FIRESTORE-RULES-CARD-29 | write | 異常系 | [Deny Card updates by the non-anonymous owner when the parent Deck is missing](#firestore-rules-card-29) |
+| FIRESTORE-RULES-CARD-30 | write | 正常系 / 異常系 | [Validate Card field types and the embedded id](#firestore-rules-card-30) |
 
 <a id="firestore-rules-card-01"></a>
 
@@ -210,7 +212,7 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client as non-owner invalid through google.com.
-- The requester is a different authenticated user. The proposed Card document claims owner uid.
+- The requester is a different authenticated user. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -219,6 +221,14 @@ When:
 Then:
 
 - Rules reject this Card create request.
+
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-09"></a>
 
@@ -231,15 +241,23 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client as non-owner invalid through google.com.
-- The requester is a different authenticated user. An existing Card belongs to uid.
+- The requester is a different authenticated user. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-10"></a>
 
@@ -283,6 +301,14 @@ Then:
 
 - Rules reject this Card create request.
 
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the anonymous sign-in caused the rejection.
+
 <a id="firestore-rules-card-12"></a>
 
 ### FIRESTORE-RULES-CARD-12 Deny Card updates by an anonymous account with the owner UID
@@ -294,15 +320,23 @@ Then:
 Given:
 
 - Authenticate the Rules-enabled client anonymously with UID uid.
-- The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
+- The requester is an anonymous account with the owner UID. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the anonymous sign-in caused the rejection.
 
 <a id="firestore-rules-card-13"></a>
 
@@ -407,7 +441,7 @@ Then:
 Given:
 
 - Use a Rules-enabled client without authentication credentials.
-- The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
+- The requester is an unauthenticated visitor. The proposed Card document claims owner uid and the parent Deck belongs to uid.
 
 When:
 
@@ -416,6 +450,14 @@ When:
 Then:
 
 - Rules reject this Card create request.
+
+When:
+
+- The non-anonymous owner sends the same create request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-18"></a>
 
@@ -428,15 +470,23 @@ Then:
 Given:
 
 - Use a Rules-enabled client without authentication credentials.
-- The requester is an unauthenticated visitor. An existing Card belongs to uid.
+- The requester is an unauthenticated visitor. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
 
 When:
 
-- Update the Card document with the supplied name change.
+- Update the Card document with frontText set to Updated.
 
 Then:
 
 - Rules reject this Card update request.
+
+When:
+
+- The non-anonymous owner sends the same update request.
+
+Then:
+
+- Rules accept it, so only the requester caused the rejection.
 
 <a id="firestore-rules-card-19"></a>
 
@@ -769,7 +819,73 @@ Then:
 
 <a id="firestore-rules-card-28"></a>
 
-### FIRESTORE-RULES-CARD-28 Validate Card field types and the embedded id
+### FIRESTORE-RULES-CARD-28 Deny Card creation by the non-anonymous owner without an owned parent Deck
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The requester is the non-anonymous owner and the proposed Card claims owner uid. Rows use a parent Deck that does not exist or belongs to other.
+
+When:
+
+- Create the Card document through the Rules-enabled SDK.
+
+Then:
+
+- Rules reject this Card create request.
+
+Given:
+
+- The parent Deck now belongs to uid.
+
+When:
+
+- Send the same create request again.
+
+Then:
+
+- Rules accept it, so only the parent Deck caused the rejection.
+
+<a id="firestore-rules-card-29"></a>
+
+### FIRESTORE-RULES-CARD-29 Deny Card updates by the non-anonymous owner when the parent Deck is missing
+
+カテゴリ: `write`
+
+区分: 異常系
+
+Given:
+
+- Authenticate the Rules-enabled client as owner uid through google.com.
+- The requester is the non-anonymous owner. An existing Card belongs to uid, but its parent Deck does not exist. Its FSRS and deletedAt are null.
+
+When:
+
+- Update the Card document with frontText set to Updated.
+
+Then:
+
+- Rules reject this Card update request.
+
+Given:
+
+- The parent Deck now exists and belongs to uid.
+
+When:
+
+- Send the same update request again.
+
+Then:
+
+- Rules accept it, so only the missing parent Deck caused the rejection.
+
+<a id="firestore-rules-card-30"></a>
+
+### FIRESTORE-RULES-CARD-30 Validate Card field types and the embedded id
 
 カテゴリ: `write`
 

@@ -6,7 +6,8 @@ import { DeckFilterForm } from "@/features/deck-filter";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
 import { useStudySessionOptionsModel } from "../model/useStudySessionOptionsModel";
-import { useStudySessionStartPageModel, useStudySessionStartRouteModel } from "../model/useStudySessionStartPageModel";
+import { useStudySessionStartPageModel } from "../model/useStudySessionStartPageModel";
+import { useStudySessionStartRouteModel } from "../model/useStudySessionStartRouteModel";
 import { StudySessionOptions, StudySessionStart } from "./StudySessionStart";
 
 const StudySessionOptionsSection: React.FC<{ disabled: boolean }> = ({ disabled }) => {
@@ -35,6 +36,7 @@ const AvailableStudySessionStartPage: React.FC<{ deck: Deck }> = ({ deck }) => {
         cardsLength={model.cardsLength}
         hasHeldCards={model.hasHeldCards}
         unreadableCardCount={model.unreadableCardCount}
+        waitingCardCount={model.waitingCardCount}
         nextDueAt={model.nextDueAt}
         disabled={model.saving}
         onClickStart={model.start}

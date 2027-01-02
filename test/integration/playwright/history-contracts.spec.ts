@@ -19,7 +19,8 @@ async function start(page: Page, variant: string, parameters: Record<string, str
 }
 
 async function selectRange(page: Page, startDate: string, endDate: string) {
-  await page.getByRole("button", { name: "Custom range", exact: true }).click();
+  const toggle = page.getByRole("button", { name: "Custom range", exact: true });
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   await page.getByLabel("Start date", { exact: true }).fill(startDate);
   await page.getByLabel("End date", { exact: true }).fill(endDate);
   await page.getByRole("button", { name: "Apply", exact: true }).click();
@@ -201,7 +202,7 @@ for (const custom of [false, true]) {
         query: custom ? "start=2026-06-25&end=2026-07-01" : "days=7",
       });
       await expectCounts(page, 2, 2);
-      await page.getByRole("button", { name: "Custom range", exact: true }).click();
+      if (!custom) await page.getByRole("button", { name: "Custom range", exact: true }).click();
       await expect(page.getByLabel("End date", { exact: true })).toHaveAttribute("max", "2026-07-01");
     });
     await test.step("When: The browser clock crosses local midnight", () => page.clock.runFor(2000));
@@ -211,6 +212,78 @@ for (const custom of [false, true]) {
       await expect(page.getByLabel("End date", { exact: true })).toHaveValue(custom ? "2026-07-01" : "2026-07-02");
       await expectCounts(page, custom ? 2 : 1, custom ? 2 : 1);
       await expect(recent(page).getByRole("listitem")).toHaveCount(custom ? 2 : 1);
+    });
+  });
+}
+
+for (const custom of [false, true]) {
+  test(`PLAYWRIGHT-STUDY-HISTORY-15 a device woken on a later day updates relative periods while preserving explicit dates custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    await test.step("Given: The history range is displayed at 22:00 and the device sleeps past midnight", async () => {
+      await page.clock.install({ time: referenceTime });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 22));
+      await open(page, "history-contracts", "rollover", {
+        query: custom ? "start=2026-06-25&end=2026-07-01" : "days=7",
+      });
+      await expectCounts(page, 2, 2);
+      // Move the wall clock without running timers, as when a sleeping device pauses them.
+      await page.clock.setSystemTime(Date.UTC(2026, 6, 2, 8));
+      await expect(page.getByText("Jun 25, 2026 – Jul 1, 2026", { exact: true })).toBeVisible();
+    });
+    await test.step("When: The user returns to the page at 8:00 on the next day", () =>
+      page.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("focus"));
+      }));
+    await test.step("Then: Only a relative range moves to the current date and changes its results", async () => {
+      await expect(
+        page.getByText(custom ? "Jun 25, 2026 – Jul 1, 2026" : "Jun 26, 2026 – Jul 2, 2026", { exact: true })
+      ).toBeVisible();
+      await expectCounts(page, custom ? 2 : 1, custom ? 2 : 1);
+      if (!custom) await page.getByRole("button", { name: "Custom range", exact: true }).click();
+      await expect(page.getByLabel("End date", { exact: true })).toHaveAttribute("max", "2026-07-02");
+    });
+  });
+}
+
+for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-30 study-history 30 interaction normal
+  // @title Keep the reading position in the daily table at midnight
+  test(`PLAYWRIGHT-STUDY-HISTORY-30 midnight keeps the open daily table, its page and focus custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    const older = page.getByRole("button", { name: "Older dates", exact: true });
+    const table = page.getByRole("table", { name: "Daily counts" });
+    await test.step("Given: Days 31 to 60 of 90 are open with focus on Older dates immediately before local midnight", async () => {
+      await page.clock.install({ time: referenceTime });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 23, 59, 59));
+      await open(page, "history-contracts", "rollover", {
+        query: custom ? "start=2026-04-03&end=2026-07-01" : "days=90",
+      });
+      await page.getByText("Show daily counts · 90 days", { exact: true }).click();
+      await older.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+      await expect(table.getByRole("row", { name: "Jun 1, 2026 0 0", exact: true })).toBeVisible();
+      await expect(older).toBeFocused();
+    });
+    await test.step("When: The browser clock crosses local midnight", () => page.clock.runFor(2000));
+    await test.step("Then: Only a relative range moves by one day, and the same page stays open with the focus", async () => {
+      await expect(
+        page.getByText(custom ? "Apr 3, 2026 – Jul 1, 2026" : "Apr 4, 2026 – Jul 2, 2026", { exact: true })
+      ).toBeVisible();
+      await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+      await expect(
+        table.getByRole("row", { name: custom ? "Jun 1, 2026 0 0" : "Jun 2, 2026 0 0", exact: true })
+      ).toBeVisible();
+      await expect(older).toBeFocused();
+    });
+    await test.step("When: Another range is selected", () =>
+      page.getByRole("button", { name: "30 days", exact: true }).click());
+    await test.step("Then: Its daily table starts closed", async () => {
+      await expect(page.getByText("Show daily counts · 30 days", { exact: true })).toBeVisible();
+      await expect(table).toHaveCount(0);
     });
   });
 }
@@ -268,6 +341,51 @@ test("PLAYWRIGHT-STUDY-HISTORY-17 excludes abandoned study and deleted Decks fro
   });
 });
 
+for (const example of [
+  {
+    locale: "en",
+    ticks: ["Jul 1 2024", "Mar 1 2025", "Oct 31 2025", "Jul 1 2026"],
+    bars: [
+      "Dec 3, 2024 – Jan 2, 2025: Started 0 / Completed 0",
+      "Dec 10, 2025 – Jan 9, 2026: Started 0 / Completed 0",
+      "Jun 14, 2026 – Jul 1, 2026: Started 1 / Completed 1",
+    ],
+  },
+  {
+    locale: "ja",
+    ticks: ["7月1日 2024年", "3月1日 2025年", "10月31日 2025年", "7月1日 2026年"],
+    bars: [
+      "2024年12月3日 – 2025年1月2日: 開始 0 / 完了 0",
+      "2025年12月10日 – 2026年1月9日: 開始 0 / 完了 0",
+      "2026年6月14日 – 2026年7月1日: 開始 1 / 完了 1",
+    ],
+  },
+]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-28 study-history 28 render normal
+  // @title Tell the years apart on a chart that spans several years
+  test(`PLAYWRIGHT-STUDY-HISTORY-28 names the years of a two-year chart on a narrow screen locale=${example.locale}`, async ({
+    page,
+  }) => {
+    const graph = page.getByRole("figure").getByRole("img");
+    await test.step("Given: A 320x568 screen and a period of exactly two years that ends today", async () => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await start(page, "completed", { locale: example.locale, query: "start=2024-07-01&end=2026-07-01" });
+    });
+    await test.step("When: Display the chart", async () => {
+      await expect(graph).toBeVisible();
+    });
+    const dates = graph.locator(":scope > div").last();
+    await test.step("Then: Every date on the axis has its year and the dates fit in the chart", async () => {
+      await expect(dates.locator(":scope > span")).toHaveText(example.ticks, { useInnerText: true });
+      expect(await dates.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    });
+    await test.step("Then: Bars that cross New Year name both years and today's study stays in the last bar", async () => {
+      for (const bar of example.bars) await expect(graph.getByTitle(bar, { exact: true })).toHaveCount(1);
+      await expect(graph.locator("[title]").last()).toHaveAttribute("title", example.bars[2] ?? "");
+    });
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-HISTORY-25 study-history 25 render normal
 test("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name after All decks", async ({ page }) => {
   await test.step("Given: Three Decks whose saved order differs from their names, one of them selected for seven days", () =>
@@ -284,6 +402,62 @@ test("PLAYWRIGHT-STUDY-HISTORY-25 lists Decks by name after All decks", async ({
     await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+// @case PLAYWRIGHT-STUDY-HISTORY-27 study-history 27 interaction normal
+test("PLAYWRIGHT-STUDY-HISTORY-27 opens the Deck of a recent session and returns to the same history", async ({
+  page,
+}) => {
+  const link = recent(page).getByRole("link", { name: "Japanese verbs", exact: true });
+  await test.step("Given: One Deck's history for seven days lists a completed session", async () => {
+    await start(page, "completed", { query: "deckId=contract-deck&days=7" });
+    await expect(link).toBeVisible();
+  });
+  await test.step("When: The Deck name is activated with the keyboard", async () => {
+    await link.focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: The Card list of that Deck opens", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck$/u);
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+  });
+  await test.step("When: The browser goes back", () => page.goBack());
+  await test.step("Then: The same Deck and period are still selected", async () => {
+    await expect(page).toHaveURL(/\/study-history\?deckId=contract-deck&days=7$/u);
+    await expect(page.getByRole("combobox", { name: "Deck", exact: true })).toHaveValue("contract-deck");
+    await expect(page.getByRole("button", { name: "7 days", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-26 study-history 26 interaction normal
+  // @title Close and reopen the custom dates without changing the period
+  test(`PLAYWRIGHT-STUDY-HISTORY-26 Custom range closes its dates and keeps the period custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    const query = custom ? "start=2026-06-25&end=2026-07-01" : "days=7";
+    const toggle = page.getByRole("button", { name: "Custom range", exact: true });
+    const startDate = page.getByLabel("Start date", { exact: true });
+    await test.step("Given: The custom dates are open for the applied period", async () => {
+      await start(page, "completed", { query });
+      if (!custom) await toggle.click();
+      await expect(startDate).toBeVisible();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    });
+    await test.step("When: Custom range is pressed", () => toggle.click());
+    await test.step("Then: The dates close and the applied period and its counts stay", async () => {
+      await expect(startDate).toHaveCount(0);
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page).toHaveURL(new RegExp(`/study-history\\?${query}$`, "u"));
+      await expect(page.getByText("Jun 25, 2026 – Jul 1, 2026", { exact: true })).toBeVisible();
+      await expectCounts(page, 1, 1);
+    });
+    await test.step("When: Custom range is pressed again", () => toggle.click());
+    await test.step("Then: The dates of the applied period are shown again", async () => {
+      await expect(startDate).toHaveValue("2026-06-25");
+      await expect(page.getByLabel("End date", { exact: true })).toHaveValue("2026-07-01");
+    });
+  });
+}
 
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-STUDY-HISTORY-18 study-history 21 interaction error

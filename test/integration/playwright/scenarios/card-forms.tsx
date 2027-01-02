@@ -163,6 +163,10 @@ export default function scenario(params: URLSearchParams) {
     preview: { backText: mathDraft, tags: [] },
     "preview-tags": { backText: "**Draft**", tags: ["python"] },
     external: { frontText: "Front text", backText: "Back text" },
+    footnote: {
+      backText: `Start[^proof]\n\n${"Paragraph\n\n".repeat(40)}[^proof]: Proof note.`,
+      tags: [],
+    },
     "edit-retry": { frontText: "Front text", backText: "Back text" },
     long: {
       backText: Array.from(
@@ -170,6 +174,10 @@ export default function scenario(params: URLSearchParams) {
         (_, index) => `Paragraph ${index + 1}: a long answer with meaningful content.`
       ).join("\n\n"),
       tags: ["raw"],
+    },
+    "wide-formula": {
+      backText: `$$\n${Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ")}\n$$`,
+      tags: [],
     },
   };
   let value: Card = { ...card, ...values[variant] };

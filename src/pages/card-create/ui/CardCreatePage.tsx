@@ -7,7 +7,8 @@ import type { Deck } from "@/entities/deck";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
 
-import { useCardCreatePageModel, useCardCreateRouteModel } from "../model/useCardCreatePageModel";
+import { useCardCreatePageModel } from "../model/useCardCreatePageModel";
+import { useCardCreateRouteModel } from "../model/useCardCreateRouteModel";
 import { CardCreator } from "./CardCreator";
 
 const CardCreateContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
@@ -38,6 +39,7 @@ const CardCreateContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const CardCreatePage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const { deckId, deck } = useCardCreateRouteModel(params.id);
   if (deck === undefined) {
     return (

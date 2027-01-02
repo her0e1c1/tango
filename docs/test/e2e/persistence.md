@@ -405,7 +405,7 @@ When:
 
 Then:
 
-- Only the second tab is blocked with a reload hint
+- Only the second tab is blocked with a reload hint that also covers a lack of storage space
 
 <a id="persistence-07"></a>
 

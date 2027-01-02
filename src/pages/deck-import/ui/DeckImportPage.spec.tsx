@@ -115,7 +115,7 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
     // When: Exercise `renderPage` with the prepared inputs.
     renderPage();
     // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("radio", { name: /Local only/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
 
   it("translates cached CSV diagnostics without reading again or changing the selected source", async () => {
@@ -217,6 +217,11 @@ describe("DeckImportPage [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IM
   ])("opens $destination with the $key shortcut", ({ key, destination }) => {
     // Given: Use this case's inputs and any shared test setup.
     renderPage();
+
+    // When: The key is pressed with a browser modifier.
+    for (const modifier of ["ctrlKey", "metaKey", "altKey"]) fireEvent.keyDown(window, { key, [modifier]: true });
+    // Then: The import page stays open.
+    expect(screen.getByRole("heading", { level: 1, name: "Add a deck" })).toBeVisible();
 
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(window, { key });

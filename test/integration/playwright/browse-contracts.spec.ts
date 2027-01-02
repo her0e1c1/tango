@@ -95,6 +95,42 @@ for (const kind of ["add", "update-second", "remove-second", "remove-first"]) {
   });
 }
 
+for (const kind of ["add", "update-second", "remove-second"]) {
+  for (const target of ["View", "Edit"]) {
+    test(`PLAYWRIGHT-CARD-LIST-29 keyboard focus stays on ${target} after ${kind}`, async ({ page }) => {
+      const view = page.getByRole("button", { name: "View Hello", exact: true });
+      const focused = target === "View" ? view : page.getByRole("menuitem", { name: "Edit", exact: true });
+      await test.step("Given: the newest-first list has keyboard focus on View or on Edit in the menu of Hello", async () => {
+        await launch(page);
+        await page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest");
+        await view.focus();
+        if (target === "Edit") {
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Enter");
+        }
+        await expect(focused).toBeFocused();
+      });
+      await test.step("When: another card is added, updated or removed", async () => {
+        await command(page, "updateCards", kind);
+      });
+      await test.step("Then: the change is shown, focus has not moved and nothing is saved", async () => {
+        if (kind === "add")
+          await expect(page.getByRole("button", { name: "View Added prompt", exact: true })).toBeVisible();
+        else await expect(page.getByRole("button", { name: "View Second", exact: true })).toHaveCount(0);
+        await expect(focused).toBeFocused();
+        expect(await readEvents(page)).toEqual([]);
+      });
+      await test.step("When: Enter is pressed without moving focus", async () => {
+        await page.keyboard.press("Enter");
+      });
+      await test.step("Then: the answer or the editor of Hello opens", async () => {
+        if (target === "View") await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toBeVisible();
+        else await expect(page.getByRole("textbox", { name: "Front text", exact: true })).toHaveValue("Hello");
+      });
+    });
+  }
+}
+
 for (const failure of [false, true]) {
   // @case PLAYWRIGHT-CARD-LIST-32 card-list 53 interaction normal
   // @case PLAYWRIGHT-CARD-LIST-34 card-list 55 interaction error
@@ -183,6 +219,31 @@ test("PLAYWRIGHT-CARD-LIST-45 deleting the last card shows the empty list", asyn
   await test.step("When: deletion is confirmed", () => confirmHelloDeletion(page));
   await test.step("Then: success closes confirmation and the card list becomes empty", () =>
     expectOnlyOtherDeckCard(page));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-119 card-list 170 interaction normal
+test("PLAYWRIGHT-CARD-LIST-119 keeps focus next to a deleted card", async ({ page }) => {
+  const remove = async (name: string) => {
+    await page.getByRole("button", { name: `Open actions for ${name}`, exact: true }).press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeFocused();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).press("Enter");
+    await page.getByRole("button", { name: "Delete card", exact: true }).press("Enter");
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  };
+  await test.step("Given: five cards are listed", () => launch(page));
+  await test.step("When: Second is deleted with the keyboard", () => remove("Second"));
+  await test.step("Then: the next card has focus", () =>
+    expect(page.getByRole("button", { name: "View Third", exact: true })).toBeFocused());
+  await test.step("When: Fifth, the last card, is deleted", () => remove("Fifth"));
+  await test.step("Then: the card before it has focus", () =>
+    expect(page.getByRole("button", { name: "View Fourth", exact: true })).toBeFocused());
+  await test.step("When: every card that is left is deleted", async () => {
+    for (const name of ["Hello", "Third", "Fourth"]) await remove(name);
+  });
+  await test.step("Then: the heading of the empty list has focus", async () => {
+    await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeFocused();
+  });
 });
 
 // @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
@@ -369,6 +430,94 @@ test("PLAYWRIGHT-DECK-VIEW-15 answer links and task status preserve the current 
     await expect(page.getByRole("slider", { name: "Viewing progress", exact: true })).toBeVisible();
     expect(await command(page, "getPreviewState")).toBe(before);
   });
+});
+
+// @case PLAYWRIGHT-DECK-VIEW-39 deck-view 81 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-39 selecting answer text with the mouse keeps the same answer", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer", exact: true });
+  const selectedText = () => page.evaluate(() => window.getSelection()!.toString());
+  // The code is one long string, so a slice of its text node gives the exact place of a few letters.
+  const placeOf = (start: number, end: number) =>
+    answer.locator("pre").evaluate(
+      (element, { start, end }) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node !== null && !node.textContent!.includes("wide-code")) node = walker.nextNode();
+        const range = document.createRange();
+        range.setStart(node!, start);
+        range.setEnd(node!, end);
+        const { left, right, top, height } = range.getBoundingClientRect();
+        return { left, right, y: top + height / 2, text: range.toString() };
+      },
+      { start, end }
+    );
+  await test.step("Given: the first of two cards shows a highlighted code answer", async () => {
+    await launch(page, "wide-code", { page: "deck" });
+    await page.getByRole("button", { name: "Card front", exact: true }).click();
+    await expect(answer.locator("pre")).toBeVisible();
+  });
+  for (const { size, start, end } of [
+    { size: "one letter", start: 30, end: 31 },
+    { size: "fifteen letters", start: 1, end: 16 },
+  ]) {
+    const place = await placeOf(start, end);
+    await test.step(`When: the mouse drags left to right across ${size} of the code`, async () => {
+      await page.mouse.move(place.left + 1, place.y);
+      await page.mouse.down();
+      await page.mouse.move(place.right - 1, place.y, { steps: 5 });
+      await page.mouse.up();
+    });
+    await test.step("Then: those letters stay selected on the same answer", async () => {
+      expect(await selectedText()).toBe(place.text);
+      await expect(answer).toContainText("wide-code");
+      await expect(page.getByRole("slider", { name: "Viewing progress", exact: true })).toHaveValue("0");
+    });
+  }
+  const unselected = await placeOf(40, 41);
+  await test.step("When: unselected code is clicked", () => page.mouse.click(unselected.left + 1, unselected.y));
+  await test.step("Then: the selection is gone and the same card's front returns", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+    await expect(answer).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-DECK-VIEW-38 deck-view 91 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-38 arrow keys scroll a focused wide code block instead of changing the card", async ({
+  page,
+}) => {
+  const answer = page.getByRole("region", { name: "Card answer", exact: true });
+  const code = answer.locator("pre");
+  const scrollLeft = () => code.evaluate((element) => element.scrollLeft);
+  await test.step("Given: the first of two cards shows a code answer wider than a 390x844 screen", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await launch(page, "wide-code", { page: "deck" });
+    await page.getByRole("button", { name: "Card front", exact: true }).click();
+  });
+  await test.step("When: the code block is focused and ArrowRight is pressed", async () => {
+    await code.focus();
+    await expect(code).toBeFocused();
+    await code.evaluate((element) =>
+      element.addEventListener("scrollend", () => element.setAttribute("data-scroll-ended", ""), { once: true })
+    );
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the code scrolls right and keeps focus on the same answer", async () => {
+    // Chromium animates a key's 40 pixels, and a key pressed before the animation ends can be lost.
+    await expect(code).toHaveAttribute("data-scroll-ended");
+    expect(await scrollLeft()).toBe(40);
+    await expect(code).toBeFocused();
+  });
+  await test.step("When: ArrowLeft is pressed on the scrolled code block", () => page.keyboard.press("ArrowLeft"));
+  await test.step("Then: the code scrolls back without leaving the answer", async () => {
+    await expect.poll(scrollLeft).toBe(0);
+    await expect(code).toBeFocused();
+  });
+  await test.step("When: the answer outside the code block receives ArrowRight", async () => {
+    await answer.focus();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the next card's front appears", () =>
+    expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Second"));
 });
 
 // @case PLAYWRIGHT-DECK-VIEW-25 deck-view 77 interaction normal

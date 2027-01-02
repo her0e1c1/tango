@@ -23,6 +23,10 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-13 | render | 正常系 | [Marks Markdown list items with a disc and a number](#playwright-card-view-13) |
 | PLAYWRIGHT-CARD-VIEW-14 | interaction | 正常系 | [Shows a math answer without a blank gap and wheels a wide formula sideways inside the card](#playwright-card-view-14) |
 | PLAYWRIGHT-CARD-VIEW-15 | interaction | 正常系 | [Scrolls a long math answer with one wheel tick when its last line has a fraction](#playwright-card-view-15) |
+| PLAYWRIGHT-CARD-VIEW-16 | render | 正常系 | [Draw task list checkboxes in the app's theme](#playwright-card-view-16) |
+| PLAYWRIGHT-CARD-VIEW-27 | render | 正常系 | [Keeps the line breaks and indentation of a plain front](#playwright-card-view-27) |
+| PLAYWRIGHT-CARD-VIEW-47 | render | 正常系 | [Enlarges every part of a math answer with the text size](#playwright-card-view-47) |
+| PLAYWRIGHT-CARD-VIEW-48 | interaction | 正常系 | [Follows a footnote and its backlink to text below the fixed header](#playwright-card-view-48) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -452,3 +456,109 @@ When:
 Then:
 
 - the answer scrolls by about one wheel step
+
+<a id="playwright-card-view-16"></a>
+
+### PLAYWRIGHT-CARD-VIEW-16 Draw task list checkboxes in the app's theme
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- draws task list checkboxes in the light app theme on a dark system
+- draws task list checkboxes in the dark app theme on a light system
+- the system theme differs from the app theme
+
+When:
+
+- the card view shows a task list
+
+Then:
+
+- its checkboxes follow the app theme
+
+<a id="playwright-card-view-27"></a>
+
+### PLAYWRIGHT-CARD-VIEW-27 Keeps the line breaks and indentation of a plain front
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- a card whose plain front has three lines, the last one indented
+
+When:
+
+- the card view shows the front
+
+Then:
+
+- the front shows three lines with the indentation
+
+When:
+
+- Deck View opens the same card
+
+Then:
+
+- the front shows the same three lines
+
+<a id="playwright-card-view-47"></a>
+
+### PLAYWRIGHT-CARD-VIEW-47 Enlarges every part of a math answer with the text size
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- the card view shows a math answer with a code block, a formula and a footnote
+
+When:
+
+- the text size is raised to 200%
+
+Then:
+
+- the text, the code block, the formula and the footnote are all twice as large
+
+<a id="playwright-card-view-48"></a>
+
+### PLAYWRIGHT-CARD-VIEW-48 Follows a footnote and its backlink to text below the fixed header
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a 360x640 card view shows a long math answer that ends with a footnote
+
+When:
+
+- the footnote reference is clicked
+
+Then:
+
+- the whole footnote shows below the header
+
+When:
+
+- the link back to the reference is clicked
+
+Then:
+
+- the reference shows below the header
+
+When:
+
+- ordinary answer text is clicked
+
+Then:
+
+- the card flips to its front

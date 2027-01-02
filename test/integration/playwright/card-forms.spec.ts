@@ -183,6 +183,91 @@ test("PLAYWRIGHT-CARD-CREATE-01 rejects empty sides without a success toast", as
   });
 });
 
+for (const [language, front, back, field, expand, required] of [
+  ["en", "Front", "Back", "Back text", "Expand Back", "Required"],
+  ["ja", "表面", "裏面", "裏面のテキスト", "裏面を拡大", "必須"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-CREATE-38 card-create 42 interaction normal
+  // @title Tell that both sides are required before saving
+  test(`PLAYWRIGHT-CARD-CREATE-38 both sides are marked as required in ${language}`, async ({ page }) => {
+    const expectRequired = async (input: Locator) => {
+      await expect(input).toHaveAttribute("aria-required", "true");
+      await expect(input).not.toHaveAttribute("aria-invalid");
+      // The native attribute would replace the form's own error with a browser message.
+      await expect(input).not.toHaveAttribute("required");
+    };
+    await test.step("Given: an empty card form in English or Japanese", async () => {
+      await open(page, domain, "create");
+      await command(page, "setLanguage", language);
+    });
+    await test.step("When: Front is open and nothing has been saved", () =>
+      expect(page.getByRole("tab", { name: front, exact: true })).toHaveAttribute("aria-selected", "true"));
+    await test.step("Then: both tabs show that their side is required and the Front field exposes it", async () => {
+      for (const name of [front, back])
+        await expect(page.getByRole("tab", { name, exact: true }).getByText(required, { exact: true })).toBeVisible();
+      await expectRequired(page.getByRole("tabpanel").getByRole("textbox"));
+    });
+    await test.step("When: Back is opened", () => page.getByRole("tab", { name: back, exact: true }).click());
+    await test.step("Then: the Back field exposes that it is required without an error", () =>
+      expectRequired(page.getByRole("textbox", { name: field, exact: true })));
+    await test.step("When: the Back field is expanded", () =>
+      page.getByRole("button", { name: expand, exact: true }).click());
+    await test.step("Then: the expanded field exposes that it is required without an error", () =>
+      expectRequired(page.getByRole("dialog").getByRole("textbox")));
+  });
+}
+
+// @case PLAYWRIGHT-CARD-CREATE-40 card-create 22 interaction normal
+test("PLAYWRIGHT-CARD-CREATE-40 Enter on a tag candidate neither validates nor creates the card", async ({ page }) => {
+  const front = page.getByRole("textbox", { name: "Front text", exact: true });
+  const editTags = page.getByRole("button", { name: "Edit tags", exact: true });
+  const candidate = page.getByRole("checkbox", { name: "chapter-1", exact: true });
+  await test.step("Given: the tag editor is open over an empty new card", async () => {
+    await open(page, domain, "create-mobile");
+    await editTags.click();
+  });
+  await test.step("When: press Enter on a tag candidate", () => candidate.press("Enter"));
+  await test.step("Then: the candidate keeps its focus and stays unselected", async () => {
+    await expect(candidate).toBeFocused();
+    await expect(candidate).not.toBeChecked();
+  });
+  await test.step("When: select it with Space and close the tag editor with Escape", async () => {
+    await candidate.press("Space");
+    await expect(candidate).toBeChecked();
+    await page.keyboard.press("Escape");
+  });
+  await test.step("Then: focus Edit tags without a validation error", async () => {
+    await expect(editTags).toBeFocused();
+    await expect(front).not.toHaveAttribute("aria-invalid");
+  });
+  await test.step("When: create the empty card", () =>
+    page.getByRole("button", { name: "Create card", exact: true }).click());
+  await test.step("Then: focus the invalid front", async () => {
+    await expect(front).toBeFocused();
+    await expect(front).toHaveAccessibleDescription("Front text is required.");
+  });
+  await test.step("When: fill both sides and press Enter on the tag candidate again", async () => {
+    await fill(page);
+    await editTags.click();
+    await candidate.press("Enter");
+  });
+  await test.step("Then: the candidate keeps its focus and stays selected", async () => {
+    await expect(candidate).toBeFocused();
+    await expect(candidate).toBeChecked();
+  });
+  await test.step("When: close the tag editor and create the card", async () => {
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+    await command(page, "finish");
+  });
+  await test.step("Then: create it once with the selected tag", async () => {
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toBeVisible();
+    const saved = await requests(page);
+    expect(saved).toHaveLength(1);
+    expect(saved).toMatchObject([{ kind: "create", input: { tags: ["chapter-1"] } }]);
+  });
+});
+
 // @case PLAYWRIGHT-CARD-CREATE-02 card-create 6 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-02 previews the unsaved answer and retains the draft", async ({ page }) => {
   const back = "**Strong answer** $x^2$";
@@ -325,6 +410,39 @@ test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, a
     expect(await requests(page)).toEqual([
       { kind: "edit", uid: "playwright-user", input: { id: "form-card", tags: ["language", "custom", "math"] } },
     ]);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-EDIT-46 card-edit 67 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-46 shows focus and selected tags in forced colors", async ({ page }) => {
+  const math = page.getByRole("checkbox", { name: "math", exact: true });
+  const raw = page.getByRole("checkbox", { name: "raw", exact: true });
+  // The native checkbox is visually hidden, so check the tag that is drawn next to it.
+  const drawn = (tag: Locator) => tag.locator("xpath=following-sibling::span");
+  const dotColor = (tag: Locator) =>
+    drawn(tag).evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+  await test.step("Given: the system's high contrast colors and the tag editor without math and raw selected", async () => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page, domain, "edit");
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await expect(math).not.toBeChecked();
+    await expect(raw).not.toBeChecked();
+  });
+  await test.step("When: the keyboard selects math", async () => {
+    await math.press("Space");
+    await expect(math).toBeChecked();
+    await expect(math).toBeFocused();
+  });
+  await test.step("Then: math shows a focus outline", async () => {
+    await expect.poll(async () => (await controlContrast(drawn(math))).outline).toBeGreaterThanOrEqual(3);
+  });
+  await test.step("When: focus leaves math", async () => {
+    await page.keyboard.press("Tab");
+    await expect(math).not.toBeFocused();
+  });
+  await test.step("Then: math still shows a dot that unselected raw lacks", async () => {
+    await expect(math).toBeChecked();
+    expect(await dotColor(math)).not.toBe(await dotColor(raw));
   });
 });
 
@@ -504,6 +622,39 @@ test("PLAYWRIGHT-CARD-FORM-13 updates expanded math preview and retains the fron
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-79 card-edit 47 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-79 footnote links stay in the expanded preview while both previews are open", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const expanded = dialog.getByRole("region", { name: "Answer preview", exact: true });
+  const reference = (preview: Locator) => preview.locator("a[data-footnote-ref]");
+  const note = (preview: Locator) => preview.getByText("Proof note.", { exact: false });
+  await test.step("Given: a long math answer with a footnote is open in the ordinary and the expanded preview", async () => {
+    await open(page, domain, "footnote");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await expect(note(expanded)).not.toBeInViewport();
+  });
+  await test.step("When: follow the footnote reference in the expanded preview", () => reference(expanded).click());
+  await test.step("Then: the expanded preview shows the footnote", () => expect(note(expanded)).toBeInViewport());
+  await test.step("When: follow its backlink", () =>
+    dialog.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the expanded preview shows the reference again", () =>
+    expect(reference(expanded)).toBeInViewport());
+  await test.step("When: close the expanded editor", () =>
+    dialog.getByRole("button", { name: "Done", exact: true }).click());
+  const inline = page.getByRole("region", { name: "Answer preview", exact: true });
+  await test.step("Then: the ordinary preview has not moved", async () => {
+    await expect(dialog).toHaveCount(0);
+    expect(await inline.evaluate((element) => element.scrollTop)).toBe(0);
+  });
+  await test.step("When: follow the footnote reference in the ordinary preview", () => reference(inline).click());
+  await test.step("Then: the ordinary preview shows the footnote", () => expect(note(inline)).toBeInViewport());
+});
+
 for (const [category, tags, language, dark] of [
   ["python", [], "python", false],
   ["math", ["custom", "typescript", "python"], "typescript", false],
@@ -579,7 +730,7 @@ for (const width of [1280, 375]) {
     });
     await test.step("When: change to Japanese", () => command(page, "setLanguage", "ja"));
     await test.step("Then: translate the open region and expanded trigger", async () => {
-      await expect(page.getByRole("region", { name: "解答プレビュー" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "裏面プレビュー" })).toBeVisible();
       await expect(page.getByRole("button", { name: "プレビューを閉じる", exact: true })).toHaveAttribute(
         "aria-expanded",
         "true"
@@ -644,6 +795,23 @@ test("PLAYWRIGHT-CARD-FORM-22 focuses the invalid front before the invalid back"
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-77 card-edit 98 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-77 closes without saving or announcing an update when nothing changed", async ({ page }) => {
+  await test.step("Given: the front of an existing card was changed and then restored", async () => {
+    await open(page, domain, "edit");
+    const front = page.getByRole("textbox", { name: "Front text" });
+    await front.fill("Changed front");
+    await front.fill("Front");
+  });
+  await test.step("When: save", () => page.getByRole("button", { name: "Save changes", exact: true }).click());
+  await test.step("Then: show the card list without a write or a notification", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "View Front", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toBeEmpty();
+    expect(await requests(page)).toEqual([]);
+  });
+});
+
 // @case PLAYWRIGHT-CARD-FORM-23 card-edit 19 interaction error
 test("PLAYWRIGHT-CARD-FORM-23 preserves a failed edit and explicitly retries the same content", async ({ page }) => {
   await test.step("Given: a failing first save", () => open(page, domain, "edit-retry"));
@@ -681,8 +849,10 @@ test("PLAYWRIGHT-CARD-FORM-24 edits tag drafts directly without confirmation", a
     await expect(page.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("renamed");
   });
   await test.step("When: remove the second tag", () => page.getByRole("button", { name: "Remove tag 2" }).click());
-  await test.step("Then: remove its input", () =>
-    expect(page.getByRole("textbox", { name: "Tag name 2" })).toHaveCount(0));
+  await test.step("Then: remove its input and focus the remaining tag", async () => {
+    await expect(page.getByRole("textbox", { name: "Tag name 2" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Tag name 1" })).toBeFocused();
+  });
   await test.step("When: add a new second tag", async () => {
     await page.getByRole("button", { name: "Add tag", exact: true }).click();
     await page.getByRole("textbox", { name: "Tag name 2" }).fill("new");
@@ -805,6 +975,35 @@ for (const width of [1280, 812]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-80 card-edit 118 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-80 reaches and scrolls a wide formula with the keyboard in the expanded preview", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const formula = dialog.locator(".katex-display");
+  const done = dialog.getByRole("button", { name: "Done", exact: true });
+  await test.step("Given: a formula wider than a 390x844 screen in the focused preview of the expanded Back", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, domain, "wide-formula");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await dialog.getByRole("region", { name: "Answer preview", exact: true }).focus();
+    expect(await formula.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  });
+  await test.step("When: press Tab and ArrowRight", async () => {
+    await page.keyboard.press("Tab");
+    await expect(formula).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the formula scrolls sideways", () =>
+    expect.poll(() => formula.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0));
+  await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+  await test.step("Then: focus continues to Done inside the dialog", () => expect(done).toBeFocused());
+  await test.step("When: press Shift+Tab", () => page.keyboard.press("Shift+Tab"));
+  await test.step("Then: focus returns to the formula", () => expect(formula).toBeFocused());
+});
+
 // @case PLAYWRIGHT-CARD-EDIT-03 card-edit 24 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", async ({ page }) => {
   await test.step("Given: a dirty existing card", async () => {
@@ -853,6 +1052,66 @@ test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", 
     await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Front");
   });
 });
+
+for (const { trigger, title, input } of [
+  { trigger: "Expand Front", title: "Front text", input: "Front text" },
+  { trigger: "Edit tags", title: "Select tags", input: "Tag name 1" },
+]) {
+  // @case PLAYWRIGHT-CARD-EDIT-76 card-edit 97 interaction normal
+  // @title Confirm browser Back above an open editing dialog
+  test(`PLAYWRIGHT-CARD-EDIT-76 confirms browser Back above the dialog opened by ${trigger}`, async ({ page }) => {
+    const openEditing = page.getByRole("button", { name: trigger, exact: true });
+    const editing = page.getByRole("dialog", { name: title, exact: true });
+    const draft = editing.getByRole("textbox", { name: input, exact: true });
+    const leave = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+    const keep = leave.getByRole("button", { name: "Keep editing", exact: true });
+    const discard = leave.getByRole("button", { name: "Discard changes", exact: true });
+    const body = page.locator("body");
+    await test.step("Given: an editor opened from the card list with unsaved text in an editing dialog", async () => {
+      await open(page, domain, "edit");
+      await page.getByRole("button", { name: "tango", exact: true }).click();
+      await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+      await page.getByRole("button", { name: "Open actions for Front", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+      await openEditing.click();
+      await draft.fill("Unsaved");
+    });
+    await test.step("When: go back in the browser", () => page.goBack());
+    await test.step("Then: stay on the editor and focus Keep editing in the leave confirmation", async () => {
+      await expect(keep).toBeFocused();
+      await expect(page).toHaveURL(/\/card\/form-card\/edit$/);
+    });
+    await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+    await test.step("Then: focus Discard changes instead of the editing dialog", () => expect(discard).toBeFocused());
+    await test.step("When: click Keep editing", () => keep.click());
+    await test.step("Then: return to the unsaved text in the editing dialog", async () => {
+      await expect(leave).toHaveCount(0);
+      await expect(draft).toBeFocused();
+      await expect(draft).toHaveValue("Unsaved");
+      await expect(body).toHaveCSS("overflow", "hidden");
+    });
+    await test.step("When: close the editing dialog", () => page.keyboard.press("Escape"));
+    await test.step("Then: focus its trigger and release the page scroll", async () => {
+      await expect(editing).toHaveCount(0);
+      await expect(openEditing).toBeFocused();
+      await expect(body).toHaveCSS("overflow", "visible");
+    });
+    await test.step("When: reopen the editing dialog, go back, and discard changes", async () => {
+      await openEditing.click();
+      await expect(draft).toHaveValue("Unsaved");
+      await page.goBack();
+      await discard.click();
+    });
+    await test.step("Then: return to the card list with the page scroll released and nothing saved", async () => {
+      await expect(page).toHaveURL(/\/deck\/form-deck$/);
+      await expect(page.getByRole("button", { name: "View Front", exact: true })).toBeVisible();
+      await expect(leave).toHaveCount(0);
+      await expect(editing).toHaveCount(0);
+      await expect(body).toHaveCSS("overflow", "visible");
+      expect(await requests(page)).toEqual([]);
+    });
+  });
+}
 
 // @case PLAYWRIGHT-CARD-CREATE-03 card-create 7 interaction normal
 test("PLAYWRIGHT-CARD-CREATE-03 confirms dirty cancellation and discards only the draft", async ({ page }) => {
@@ -992,6 +1251,48 @@ test("PLAYWRIGHT-CARD-CREATE-10 retains a pending leave dialog through rejection
       "Created card “Rejected front”."
     );
     expect(await requests(page)).toHaveLength(2);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-CREATE-17 card-create 21 interaction error
+test("PLAYWRIGHT-CARD-CREATE-17 locks the Card inputs while saving and unlocks them after a failure", async ({
+  page,
+}) => {
+  const back = page.getByRole("textbox", { name: "Back text", exact: true });
+  const controls = [
+    back,
+    page.getByRole("tab", { name: "Front", exact: true }),
+    page.getByRole("button", { name: "Expand Back", exact: true }),
+    page.getByRole("button", { name: "Edit tags", exact: true }),
+  ];
+  await test.step("Given: both sides are entered", async () => {
+    await open(page, domain, "create-pending-retry");
+    await fill(page);
+    for (const control of controls) await expect(control).toBeEnabled();
+  });
+  await test.step("When: the Card is submitted and its save is still pending", async () => {
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+    await expect.poll(async () => (await requests(page)).length).toBe(1);
+  });
+  await test.step("Then: the entered values stay and neither text nor tags can be changed", async () => {
+    for (const control of controls) await expect(control).toBeDisabled();
+    await expect(back).toHaveValue("Hola");
+  });
+  await test.step("When: the save fails", () => command(page, "fail"));
+  await test.step("Then: the same values can be edited again", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to create this card. Try again.");
+    for (const control of controls) await expect(control).toBeEnabled();
+    await expect(back).toHaveValue("Hola");
+  });
+  await test.step("When: the back is corrected and the Card is submitted again", async () => {
+    await back.fill("corrected");
+    await page.getByRole("button", { name: "Create card", exact: true }).click();
+  });
+  await test.step("Then: the corrected Card is created", async () => {
+    await expect(page).toHaveURL(/\/deck\/form-deck$/);
+    const saved = await requests(page);
+    expect(saved).toHaveLength(2);
+    expect(saved[1]?.input).toMatchObject({ frontText: "Hello", backText: "corrected" });
   });
 });
 
@@ -1549,6 +1850,7 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     );
   const backText = "CARD-MANAGEMENT-06 local back";
   const messageText = `Created card “${frontText}”.`;
+  const label = `${frontText.slice(0, 60)}…`;
   await test.step("Given: an anonymous creation form at 360 by 640 with notification time controlled", async () => {
     const time = Date.UTC(2026, 6, 1, 12);
     await page.clock.install({ time });
@@ -1614,13 +1916,17 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     await expect(page.getByRole("main")).toBeFocused();
   });
   await test.step("When: inspect the created Card", async () => {
-    await expect(page.getByRole("button", { name: `View ${frontText}`, exact: true })).toHaveCount(1);
-    await page.getByRole("button", { name: `View ${frontText}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `View ${label}`, exact: true })).toHaveCount(1);
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
   });
   await test.step("Then: preserve full Card content independently of the toast preview", async () => {
-    await expect(page.getByRole("dialog", { name: frontText, exact: true })).toContainText(backText);
+    await expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(backText);
     expect(await requests(page)).toMatchObject([{ kind: "create", input: { frontText, backText, tags: [] } }]);
   });
+  await test.step("When: show the front of the created Card", () =>
+    page.getByRole("dialog", { name: label, exact: true }).getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: the whole front is readable in the dialog", () =>
+    expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(frontText));
 });
 
 // Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
@@ -1794,6 +2100,38 @@ for (const { id, scenario, name } of [
         expect(page.getByRole("textbox", { name, exact: true })).toHaveValue("verb"));
     });
 
+// @case PLAYWRIGHT-CARD-CREATE-39 card-create 43 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+// @case PLAYWRIGHT-CARD-EDIT-78 card-edit 68 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+for (const { id, scenario, name } of [
+  { id: "PLAYWRIGHT-CARD-CREATE-39", scenario: "create", name: "Tag name 1" },
+  { id: "PLAYWRIGHT-CARD-EDIT-78", scenario: "edit", name: "Tag name 3" },
+])
+  for (const action of ["click", "Space"])
+    test(`${id} keeps focus in the tag editor after deselecting a draft tag with ${action}`, async ({ page }) => {
+      await test.step(`Given: a draft tag typed in the tag editor of the ${scenario} form`, async () => {
+        await open(page, domain, scenario);
+        await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+        await page.getByRole("button", { name: "Add tag", exact: true }).click();
+        await page.getByRole("textbox", { name, exact: true }).fill("draft");
+      });
+      await test.step(`When: deselect the draft among the tag candidates with ${action}`, async () => {
+        if (action === "click") await page.getByRole("dialog").getByText("draft", { exact: true }).click();
+        else await page.getByRole("checkbox", { name: "draft", exact: true }).press("Space");
+      });
+      await test.step("Then: remove the draft and focus Add tag", async () => {
+        await expect(page.getByRole("textbox", { name, exact: true })).toHaveCount(0);
+        await expect(page.getByRole("checkbox", { name: "draft", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Add tag", exact: true })).toBeFocused();
+      });
+      await test.step("When: press Escape", () => page.keyboard.press("Escape"));
+      await test.step("Then: close the tag editor and focus Edit tags", async () => {
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toBeFocused();
+      });
+    });
+
 // @case PLAYWRIGHT-CARD-EDIT-24 card-edit 45 interaction error
 test("PLAYWRIGHT-CARD-EDIT-24 requires an added tag name after leaving it empty", async ({ page }) => {
   const name = (row: number) => page.getByRole("textbox", { name: `Tag name ${row}`, exact: true });
@@ -1827,3 +2165,41 @@ test("PLAYWRIGHT-CARD-EDIT-24 requires an added tag name after leaving it empty"
     expect(await requests(page)).toEqual([]);
   });
 });
+
+// Keydowns that cancel an IME conversion: during composition, and Safari's cancellation after compositionend.
+const imeCancelKeydowns = [
+  { label: "while IME composition is active", init: { isComposing: true } },
+  { label: "as Safari's IME cancellation with keyCode 229", init: { isComposing: false, keyCode: 229 } },
+] as const;
+
+for (const { label, init } of imeCancelKeydowns) {
+  // @case PLAYWRIGHT-CARD-EDIT-25 card-edit 46 interaction normal
+  // @title Keep editing dialogs open when Escape cancels an IME conversion
+  test(`PLAYWRIGHT-CARD-EDIT-25 keeps editing dialogs open for Escape ${label}`, async ({ page }) => {
+    const dialog = page.getByRole("dialog");
+    const surfaces = [
+      { trigger: "Expand Front", input: "Front text" },
+      { trigger: "Edit tags", input: "Tag name 1" },
+    ] as const;
+    await test.step("Given: a saved card", () => open(page, domain, "edit"));
+    for (const { trigger, input } of surfaces) {
+      const text = dialog.getByRole("textbox", { name: input, exact: true });
+      await test.step(`When: open ${trigger}, type, and press Escape ${label}`, async () => {
+        await page.getByRole("button", { name: trigger, exact: true }).click();
+        await text.fill("かんじ");
+        await text.evaluate((element, options: KeyboardEventInit) => {
+          element.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...options })
+          );
+        }, init);
+      });
+      await test.step("Then: the dialog stays open with the text and its focus", async () => {
+        await expect(dialog).toBeVisible();
+        await expect(text).toHaveValue("かんじ");
+        await expect(text).toBeFocused();
+      });
+      await test.step("When: press Escape without a conversion", () => page.keyboard.press("Escape"));
+      await test.step("Then: the dialog closes", () => expect(dialog).toHaveCount(0));
+    }
+  });
+}

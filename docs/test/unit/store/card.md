@@ -15,6 +15,9 @@ Check card visibility by owner and deck and the effects of subscription notifica
 | UNIT-STORE-CARD-05 | state-change | 異常系 | [Preserves received Cards after a subscription failure](#unit-store-card-05) |
 | UNIT-STORE-CARD-06 | state-change | 正常系 | [Replaces edited Card content only after its notification](#unit-store-card-06) |
 | UNIT-STORE-CARD-07 | state-change | 正常系 | [Removes a deleted Card after its tombstone notification](#unit-store-card-07) |
+| UNIT-STORE-CARD-08 | visibility | 正常系 | [Lists row-numbered Cards in row order](#unit-store-card-08) |
+| UNIT-STORE-CARD-09 | state-change | 正常系 | [Keeps a Card that leaves a regular account's later result](#unit-store-card-09) |
+| UNIT-STORE-CARD-10 | state-change | 正常系 | [Removes a Card that leaves an anonymous account's later result](#unit-store-card-10) |
 
 <a id="unit-store-card-01"></a>
 
@@ -26,7 +29,7 @@ Check card visibility by owner and deck and the effects of subscription notifica
 
 Given:
 
-- The model contains the previous Card list and has a visible owning Deck.
+- The model of a regular or an anonymous account contains the previous Card list and has a visible owning Deck.
 
 | Prior cards | New result |
 | --- | --- |
@@ -214,3 +217,63 @@ When:
 Then:
 
 - Only B remains and A cannot be individually retrieved.
+
+<a id="unit-store-card-08"></a>
+
+### UNIT-STORE-CARD-08 Lists row-numbered Cards in row order
+
+カテゴリ: `visibility`
+
+区分: 正常系
+
+Given:
+
+- Rows 1, 2, and 10 of an imported file, received in a different order.
+
+When:
+
+- Receive the Cards from the subscription.
+
+Then:
+
+- The Cards follow the row numbers, not the character order of their IDs.
+
+<a id="unit-store-card-09"></a>
+
+### UNIT-STORE-CARD-09 Keeps a Card that leaves a regular account's later result
+
+カテゴリ: `state-change`
+
+区分: 正常系
+
+Given:
+
+- A regular account has received A and B.
+
+When:
+
+- Receive a changed A while B leaves the result without being deleted.
+
+Then:
+
+- A is updated and B remains available, because only a deletion notification removes a Card.
+
+<a id="unit-store-card-10"></a>
+
+### UNIT-STORE-CARD-10 Removes a Card that leaves an anonymous account's later result
+
+カテゴリ: `state-change`
+
+区分: 正常系
+
+Given:
+
+- An anonymous account has received A and B.
+
+When:
+
+- Receive a changed A while B leaves the result.
+
+Then:
+
+- Only the updated A is available, because the result is the complete local list.

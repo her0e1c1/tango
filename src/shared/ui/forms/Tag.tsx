@@ -37,7 +37,9 @@ export const Tag: React.FC<{
         "before:mr-2 before:size-2 before:shrink-0 before:rounded-pill before:bg-ink-muted before:content-['']",
         "peer-checked:border-accent-primary peer-checked:bg-accent-primary/10 peer-checked:text-accent-primary",
         "peer-checked:before:bg-accent-primary peer-checked:before:ring-2 peer-checked:before:ring-accent-primary/20",
-        "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
+        // Forced colors remove the accent colors, so only a selected tag shows its dot.
+        "forced-colors:peer-checked:before:bg-[CanvasText]",
+        "peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
         // A disabled ancestor fieldset disables this input, so the disabled style needs no `disabled` prop.
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
       )}

@@ -108,7 +108,7 @@ export default function scenario(params: URLSearchParams) {
             { ...deck, id: "order-c", name: "Nouns" },
           ]
         : [deck, other],
-    preferences: { language: "en", loadSample: false },
+    preferences: { language: params.get("locale") === "ja" ? "ja" : "en", loadSample: false },
     auth: { status: "authenticated", uid, isAnonymous: params.get("anonymous") === "true", displayName: null },
   });
   retrySucceeds = false;

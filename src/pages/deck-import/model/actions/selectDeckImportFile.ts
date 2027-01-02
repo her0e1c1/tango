@@ -13,7 +13,8 @@ function prepareDeckImport(name: string, rows: DeckImportRow[], uid: string): Pr
   return {
     uid,
     destination: { id: deckId, name },
-    cards: rows.map(({ card }) => ({ ...card, id: generateId(), deckId })),
+    // Row-numbered CardIds make the standard CardId order follow the file, as for the Sample Deck.
+    cards: rows.map(({ card }, index) => ({ ...card, id: `${deckId}-card-${String(index + 1)}`, deckId })),
   };
 }
 

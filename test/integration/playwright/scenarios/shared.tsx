@@ -13,6 +13,7 @@ import { StudyHistorySummary } from "@/pages/study-history/ui/StudyHistorySummar
 import { getStudyHistoryChart } from "@/pages/study-history/model/queries/getStudyHistoryChart";
 import { AccountView } from "@/pages/account/ui/AccountView";
 import { ActionsMenu } from "@/shared/ui/actions-menu/ActionsMenu";
+import { Code } from "@/shared/ui/content/Code";
 import { RemovableTag } from "@/shared/ui/content/RemovableTag";
 import { Style } from "@/shared/ui/content/Style";
 import { Slider } from "@/shared/ui/forms/Slider";
@@ -117,6 +118,7 @@ const days = Array.from({ length: 90 }, (_, index) => ({
 const sessions = (more: boolean) =>
   Array.from({ length: more ? 10 : 3 }, (_, index) => ({
     sessionId: String(index),
+    deckId: String(index),
     deckName: more
       ? `Deck ${String(index + 1)}`
       : "A long deck name for studying vocabulary across multiple languages 日本語の単語帳",
@@ -162,6 +164,36 @@ function ToastExample({ tone, dark }: { tone: ToastTone; dark: boolean }) {
   }, [dark, tone]);
   return <p>Page behind the notification</p>;
 }
+// Each sample uses syntax whose color comes from a different rule of the light theme.
+const codeSamples = {
+  cpp: "#include <string>\nint size = 1;",
+  css: "a:hover { color: red; }",
+  diff: "+added line\n-removed line",
+  html: '<div class="note">text</div>',
+  java: "/** @param name the owner */\nint size = 1;",
+  md: "> quoted text\n\n`inline code`",
+  python: "print(len('text'))  # comment",
+  ruby: "{ name: :value }",
+  typescript: 'console.log("size");',
+};
+function AppLayoutExample({ fixedHeader }: { fixedHeader: boolean }) {
+  return (
+    <MemoryRouter>
+      <AppLayout showHeader fixedHeader={fixedHeader}>
+        {fixedHeader ? (
+          Array.from({ length: 8 }, (_, index) => (
+            <section key={index} className="rounded-control bg-surface-muted p-shell-gutter">
+              <h2>Application section {index + 1}</h2>
+              <p>Application navigation remains available while this content scrolls.</p>
+            </section>
+          ))
+        ) : (
+          <h1>Non-fixed application content</h1>
+        )}
+      </AppLayout>
+    </MemoryRouter>
+  );
+}
 const getLanguage = (params: URLSearchParams) => (params.get("locale") === "ja" ? "ja" : "en");
 function contents(params: URLSearchParams): ReactNode {
   prepareApp({ preferences: { language: getLanguage(params) } });
@@ -173,6 +205,10 @@ function contents(params: URLSearchParams): ReactNode {
       return <RemovableTag label="TypeScript" onRemove={(label) => events.push({ name: "remove", args: [label] })} />;
     case "style":
       return <Style onClick={() => events.push({ name: "click", args: [] })}>Click this styled content</Style>;
+    case "code":
+      return Object.entries(codeSamples).map(([category, text]) => (
+        <Code key={category} category={category} text={text} />
+      ));
     case "slider":
       return <Range />;
     case "switch":
@@ -213,7 +249,12 @@ function contents(params: URLSearchParams): ReactNode {
     case "history-summary":
       return <SummaryExample params={params} />;
     case "recent":
-      return <RecentStudySessions sessions={sessions(params.get("more") === "true")} />;
+      return (
+        <RecentStudySessions
+          sessions={sessions(params.get("more") === "true")}
+          renderDeckLink={(deckId, deckName) => <a href={`#${deckId}`}>{deckName}</a>}
+        />
+      );
     case "toast":
       return <ToastExample tone={params.get("tone") as ToastTone} dark={params.get("dark") === "true"} />;
     case "account":
@@ -230,22 +271,7 @@ function contents(params: URLSearchParams): ReactNode {
         </Layout>
       );
     case "app-layout":
-      return (
-        <MemoryRouter>
-          <AppLayout showHeader fixedHeader={params.get("fixed") !== "false"}>
-            {params.get("fixed") === "false" ? (
-              <h1>Non-fixed application content</h1>
-            ) : (
-              Array.from({ length: 8 }, (_, index) => (
-                <section key={index} className="rounded-control bg-surface-muted p-shell-gutter">
-                  <h2>Application section {index + 1}</h2>
-                  <p>Application navigation remains available while this content scrolls.</p>
-                </section>
-              ))
-            )}
-          </AppLayout>
-        </MemoryRouter>
-      );
+      return <AppLayoutExample fixedHeader={params.get("fixed") !== "false"} />;
     default:
       throw new Error(`Unknown shared scenario: ${variant}`);
   }

@@ -73,6 +73,9 @@ describe("Firestore ownership and guest write restrictions", () => {
     });
   };
 
+  const ownerDb = () =>
+    testEnv.authenticatedContext("uid", { firebase: { sign_in_provider: "google.com", identities: {} } }).firestore();
+
   beforeAll(async () => {
     // Given: Load the actual repository Rules in the isolated test-rule emulator project.
     testEnv = await initializeTestEnvironment({
@@ -107,13 +110,6 @@ describe("Firestore ownership and guest write restrictions", () => {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    const ownerDb = () =>
-      testEnv
-        .authenticatedContext("uid", {
-          firebase: { sign_in_provider: "google.com", identities: {} },
-        })
-        .firestore();
-
     // @case FIRESTORE-RULES-STUDY-SESSION-01 rules-study-session 1 batch normal
     // @title Allow owner session creation, reads, progress, and completion
     it("[FIRESTORE-RULES-STUDY-SESSION-01] allows the owner to create, resume and complete a private session", async () => {
@@ -398,13 +394,19 @@ describe("Firestore ownership and guest write restrictions", () => {
         // Then: Rules deny the private answer read.
         await assertFails(getDoc(doc(db, "studyAnswer", "saved")));
         // Given: Prepare an answer batch that also modifies Card FSRS and session position.
-        const batch = writeBatch(db);
-        batch.set(doc(db, "studyAnswer", "new"), answer());
-        batch.update(doc(db, "card", "first"), { fsrs: validFsrs, updatedAt: serverTimestamp() });
-        batch.update(doc(db, "studySession", "session"), { currentIndex: 1 });
+        const answerBatch = (client: typeof db) => {
+          const batch = writeBatch(client);
+          batch.set(doc(client, "studyAnswer", "new"), answer());
+          batch.update(doc(client, "card", "first"), { fsrs: validFsrs, updatedAt: serverTimestamp() });
+          batch.update(doc(client, "studySession", "session"), { currentIndex: 1, updatedAt: serverTimestamp() });
+          return batch;
+        };
         // When: Commit the prepared batch as the foreign or anonymous requester.
         // Then: Rules reject the complete answer batch in both requester rows.
-        await assertFails(batch.commit());
+        await assertFails(answerBatch(db).commit());
+        // When: The non-anonymous owner commits the same batch.
+        // Then: Rules accept it, so only the requester caused the rejection.
+        await assertSucceeds(answerBatch(ownerDb()).commit());
       }
     );
     // @case FIRESTORE-RULES-STUDY-ANSWER-06 rules-study-answer 6 write error
@@ -658,6 +660,26 @@ describe("Firestore ownership and guest write restrictions", () => {
         await assertSucceeds(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid", deckId }));
       });
 
+      // @case FIRESTORE-RULES-CARD-28 rules-card 28 write error
+      // @title Deny Card creation by the non-anonymous owner without an owned parent Deck
+      it.each(["missing", "foreign-owned"])(
+        "[FIRESTORE-RULES-CARD-28] rejects creating a card under a %s parent Deck",
+        async (parent) => {
+          // Given: The requester is the non-anonymous owner and the proposed Card claims owner uid. Rows use a parent Deck that does not exist or belongs to other.
+          const [deckId, id] = [uuid(), uuid()];
+          if (parent === "foreign-owned") await createData("deck", deckId, { uid: "other" });
+          const card = { ...cardFields, uid: "uid", deckId };
+          // When: Create the Card document through the Rules-enabled SDK.
+          // Then: Rules reject this Card create request.
+          await assertFails(setDoc(doc(db, "card", id), card));
+          // Given: The parent Deck now belongs to uid.
+          await createData("deck", deckId, { uid: "uid" });
+          // When: Send the same create request again.
+          // Then: Rules accept it, so only the parent Deck caused the rejection.
+          await assertSucceeds(setDoc(doc(db, "card", id), card));
+        }
+      );
+
       // @case FIRESTORE-RULES-CARD-04 rules-card 4 write normal
       // @title Allow Card updates by the non-anonymous owner
       it("[FIRESTORE-RULES-CARD-04] should update a card", async () => {
@@ -667,6 +689,22 @@ describe("Firestore ownership and guest write restrictions", () => {
         await createData("card", id, { uid: "uid", deckId });
         // When: Update the Card document with frontText set to Updated.
         // Then: Rules authorize this Card update request.
+        await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+      });
+
+      // @case FIRESTORE-RULES-CARD-29 rules-card 29 write error
+      // @title Deny Card updates by the non-anonymous owner when the parent Deck is missing
+      it("[FIRESTORE-RULES-CARD-29] rejects updating a card whose parent Deck is missing", async () => {
+        // Given: The requester is the non-anonymous owner. An existing Card belongs to uid, but its parent Deck does not exist. Its FSRS and deletedAt are null.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("card", id, { uid: "uid", deckId });
+        // When: Update the Card document with frontText set to Updated.
+        // Then: Rules reject this Card update request.
+        await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+        // Given: The parent Deck now exists and belongs to uid.
+        await createData("deck", deckId, { uid: "uid" });
+        // When: Send the same update request again.
+        // Then: Rules accept it, so only the missing parent Deck caused the rejection.
         await assertSucceeds(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
       });
 
@@ -721,9 +759,9 @@ describe("Firestore ownership and guest write restrictions", () => {
         }
       );
 
-      // @case FIRESTORE-RULES-CARD-28 rules-card 28 write both
+      // @case FIRESTORE-RULES-CARD-30 rules-card 30 write both
       // @title Validate Card field types and the embedded id
-      it("[FIRESTORE-RULES-CARD-28] accepts app-shaped Cards and rejects wrong types and foreign ids", async () => {
+      it("[FIRESTORE-RULES-CARD-30] accepts app-shaped Cards and rejects wrong types and foreign ids", async () => {
         // Given: The non-anonymous owner uid has a Deck and prepares a Card as the app writes it, with its document id.
         const deckId = uuid();
         await createData("deck", deckId, { uid: "uid" });
@@ -871,22 +909,31 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-08 rules-card 8 write error
       // @title Deny Card creation by a different authenticated user
       it("[FIRESTORE-RULES-CARD-08] should not create a card", async () => {
-        // Given: The requester is a different authenticated user. The proposed Card document claims owner uid.
-        const id = uuid();
+        // Given: The requester is a different authenticated user. The proposed Card document claims owner uid and the parent Deck belongs to uid.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("deck", deckId, { uid: "uid" });
+        const card = { ...cardFields, uid: "uid", deckId };
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
-        await assertFails(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid" }));
+        await assertFails(setDoc(doc(db, "card", id), card));
+        // When: The non-anonymous owner sends the same create request.
+        // Then: Rules accept it, so only the requester caused the rejection.
+        await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
       });
 
       // @case FIRESTORE-RULES-CARD-09 rules-card 9 write error
       // @title Deny Card updates by a different authenticated user
       it("[FIRESTORE-RULES-CARD-09] should not update a card", async () => {
-        // Given: The requester is a different authenticated user. An existing Card belongs to uid.
-        const id = uuid();
-        await createData("card", id, { uid: "uid" });
-        // When: Update the Card document with the supplied name change.
+        // Given: The requester is a different authenticated user. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("deck", deckId, { uid: "uid" });
+        await createData("card", id, { uid: "uid", deckId });
+        // When: Update the Card document with frontText set to Updated.
         // Then: Rules reject this Card update request.
-        await assertFails(updateDoc(doc(db, "card", id), { uid: "uid", name: "update" }));
+        await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+        // When: The non-anonymous owner sends the same update request.
+        // Then: Rules accept it, so only the requester caused the rejection.
+        await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
       });
 
       // @case FIRESTORE-RULES-CARD-10 rules-card 10 write error
@@ -927,11 +974,15 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @title Deny Card creation by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-CARD-11] rejects creating a card", async () => {
       // Given: The requester is an anonymous account with the owner UID. The proposed Card document claims owner uid and the parent Deck belongs to uid.
-      const deckId = uuid();
+      const [deckId, id] = [uuid(), uuid()];
       await createData("deck", deckId, { uid: "uid" });
+      const card = { ...cardFields, uid: "uid", deckId };
       // When: Create the Card document through the Rules-enabled SDK.
       // Then: Rules reject this Card create request.
-      await assertFails(setDoc(doc(db, "card", uuid()), { ...cardFields, uid: "uid", deckId }));
+      await assertFails(setDoc(doc(db, "card", id), card));
+      // When: The non-anonymous owner sends the same create request.
+      // Then: Rules accept it, so only the anonymous sign-in caused the rejection.
+      await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
     });
 
     // @case FIRESTORE-RULES-DECK-12 rules-deck 12 write error
@@ -951,13 +1002,16 @@ describe("Firestore ownership and guest write restrictions", () => {
     // @case FIRESTORE-RULES-CARD-12 rules-card 12 write error
     // @title Deny Card updates by an anonymous account with the owner UID
     it("[FIRESTORE-RULES-CARD-12] rejects updating an existing card", async () => {
-      // Given: The requester is an anonymous account with the owner UID. An existing Card belongs to uid.
+      // Given: The requester is an anonymous account with the owner UID. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
       const [deckId, id] = [uuid(), uuid()];
       await createData("deck", deckId, { uid: "uid" });
       await createData("card", id, { uid: "uid", deckId });
-      // When: Update the Card document with the supplied name change.
+      // When: Update the Card document with frontText set to Updated.
       // Then: Rules reject this Card update request.
-      await assertFails(updateDoc(doc(db, "card", id), { name: "guest update" }));
+      await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+      // When: The non-anonymous owner sends the same update request.
+      // Then: Rules accept it, so only the anonymous sign-in caused the rejection.
+      await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
     });
 
     // @case FIRESTORE-RULES-DECK-13 rules-deck 13 write error
@@ -1132,22 +1186,31 @@ describe("Firestore ownership and guest write restrictions", () => {
       // @case FIRESTORE-RULES-CARD-17 rules-card 17 write error
       // @title Deny Card creation by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-17] should not create a card", async () => {
-        // Given: The requester is an unauthenticated visitor. The proposed Card document claims owner uid.
-        const id = uuid();
+        // Given: The requester is an unauthenticated visitor. The proposed Card document claims owner uid and the parent Deck belongs to uid.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("deck", deckId, { uid: "uid" });
+        const card = { ...cardFields, uid: "uid", deckId };
         // When: Create the Card document through the Rules-enabled SDK.
         // Then: Rules reject this Card create request.
-        await assertFails(setDoc(doc(db, "card", id), { ...cardFields, uid: "uid" }));
+        await assertFails(setDoc(doc(db, "card", id), card));
+        // When: The non-anonymous owner sends the same create request.
+        // Then: Rules accept it, so only the requester caused the rejection.
+        await assertSucceeds(setDoc(doc(ownerDb(), "card", id), card));
       });
 
       // @case FIRESTORE-RULES-CARD-18 rules-card 18 write error
       // @title Deny Card updates by an unauthenticated visitor
       it("[FIRESTORE-RULES-CARD-18] should not update a card", async () => {
-        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid.
-        const id = uuid();
-        await createData("card", id, { uid: "uid" });
-        // When: Update the Card document with the supplied name change.
+        // Given: The requester is an unauthenticated visitor. An existing Card belongs to uid. Its parent Deck also belongs to uid, and FSRS and deletedAt are null.
+        const [deckId, id] = [uuid(), uuid()];
+        await createData("deck", deckId, { uid: "uid" });
+        await createData("card", id, { uid: "uid", deckId });
+        // When: Update the Card document with frontText set to Updated.
         // Then: Rules reject this Card update request.
-        await assertFails(updateDoc(doc(db, "card", id), { uid: "uid", name: "update" }));
+        await assertFails(updateDoc(doc(db, "card", id), { frontText: "Updated" }));
+        // When: The non-anonymous owner sends the same update request.
+        // Then: Rules accept it, so only the requester caused the rejection.
+        await assertSucceeds(updateDoc(doc(ownerDb(), "card", id), { frontText: "Updated" }));
       });
 
       // @case FIRESTORE-RULES-CARD-19 rules-card 19 write error

@@ -26,6 +26,8 @@ Check saved position and order, restart, completion, abandonment and recovery ac
 | FIRESTORE-STUDY-SESSION-16 | write | 異常系 | [Reject start, position, answer, abandonment, and touch operations after the owner changes](#firestore-study-session-16) |
 | FIRESTORE-STUDY-SESSION-17 | read | 正常系 | [Shares ended sessions with history while preserving event times](#firestore-study-session-17) |
 | FIRESTORE-STUDY-SESSION-18 | batch | 正常系 | [Restart offline without overwriting a run that another device completed](#firestore-study-session-18) |
+| FIRESTORE-STUDY-SESSION-19 | batch | 正常系 | [Start a new run after a completed run created by a device whose clock was ahead](#firestore-study-session-19) |
+| FIRESTORE-STUDY-SESSION-49 | write | 正常系 | [Studies, restores and ends a Deck whose ID is also a built-in object property name](#firestore-study-session-49) |
 
 <a id="firestore-study-session-01"></a>
 
@@ -569,3 +571,61 @@ When:
 Then:
 
 - The restart and the progress succeed, the new run stays open at index one, and the previous run stays completed at 2000.
+
+<a id="firestore-study-session-19"></a>
+
+### FIRESTORE-STUDY-SESSION-19 Start a new run after a completed run created by a device whose clock was ahead
+
+カテゴリ: `batch`
+
+区分: 正常系
+
+Given:
+
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
+- Another device with a clock one day ahead saved a completed run of the Deck, and this device has received it.
+
+When:
+
+- Start the Deck on this device.
+
+Then:
+
+- The new run is the active session at its first Card, and the completed run stays completed.
+
+When:
+
+- Clear local sessions and resubscribe to the saved runs.
+
+Then:
+
+- The new run is restored as the active session.
+
+<a id="firestore-study-session-49"></a>
+
+### FIRESTORE-STUDY-SESSION-49 Studies, restores and ends a Deck whose ID is also a built-in object property name
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
+- The Deck's ID is "constructor", and the subscribed owner has no run of it.
+
+When:
+
+- Start a run, advance to its second Card, and resume the subscription.
+
+Then:
+
+- The same run, Card order and position return for that Deck.
+
+When:
+
+- Abandon the run.
+
+Then:
+
+- The Deck has no run again, and the saved run is marked as abandoned.

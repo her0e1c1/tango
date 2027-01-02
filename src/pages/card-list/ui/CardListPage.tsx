@@ -2,7 +2,7 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-import { BackText } from "@/entities/card";
+import { BackText, FrontText } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { DeckFilterForm } from "@/features/deck-filter";
 import { DestructiveActionDialog } from "@/shared/ui/destructive-action-dialog";
@@ -70,9 +70,11 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         />
       }
       onRemoveTag={filter.removeTag}
+      deletedCardId={list.deletedCardId}
       card={{
         disabled: list.busy,
         goToEdit: list.goToCardEdit,
+        onCopyAnswer: list.copyAnswer,
         onDelete: list.requestDeletion,
       }}
       {...(answer != null
@@ -80,11 +82,15 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
             preview: {
               cardId: answer.id,
               title: answer.frontText,
+              front:
+                answer.content.category === "math" ? (
+                  <FrontText viewMode text={answer.frontText} category="math" />
+                ) : undefined,
               tags: answer.tags,
               studyState,
               children: <BackText {...answer.content} />,
               editDisabled: list.busy,
-              onEdit: () => list.goToCardEdit(answer.id),
+              onEdit: (side) => list.goToCardEdit(answer.id, side),
               onClose: close,
               position,
               onShowCard: show,
@@ -112,6 +118,7 @@ const CardListContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const CardListPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const { deckId, deck } = useCardListRouteModel(params.id);
   if (deck == null) {
     return (

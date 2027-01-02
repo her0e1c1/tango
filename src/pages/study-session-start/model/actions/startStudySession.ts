@@ -1,4 +1,4 @@
-import { getCards } from "@/entities/card";
+import { getCardsByDeckId } from "@/entities/card";
 import { buildStudyCardOrder } from "../queries/buildStudyCardOrder";
 import { showToast } from "@/shared/ui/toast";
 import { getAuthUid } from "@/entities/auth";
@@ -18,16 +18,13 @@ export async function startStudySession(deckId: DeckId, filter: DeckFilterValues
   const { study } = getPreferences();
   // Use the current draft even when its autosave has not reached the Deck yet.
   const now = Date.now();
-  const cards = selectStudyCards(
-    getCards().filter((card) => card.deckId === deckId),
-    filter,
-    study.useCardInterval,
-    now
-  );
-  if (cards.length === 0) return;
+  // Read only this Deck's Cards, so Start stays fast however many Cards other Decks hold.
+  const cards = selectStudyCards(getCardsByDeckId(deckId), filter);
+  const cardOrderIds = buildStudyCardOrder(cards, study, now);
+  if (cardOrderIds.length === 0) return;
   starting = true;
   try {
-    const sessionId = await startStudy({ deckId, cardOrderIds: buildStudyCardOrder(cards, study, now), uid, now });
+    const sessionId = await startStudy({ deckId, cardOrderIds, uid, now });
     return getAuthUid() === uid ? sessionId : undefined;
   } catch {
     if (getAuthUid() === uid) showToast({ messageKey: "toast.saveFailure", tone: "error" });

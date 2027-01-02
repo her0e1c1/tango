@@ -240,10 +240,15 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
     // Given: Use this case's inputs and any shared test setup.
     render(<ToastViewport />);
     // When: Exercise `displayToast` with the prepared inputs.
-    displayToast({ messageKey: "studySession.feedback.swipedRight", dismissible: false, durationMs: 900 });
+    displayToast({
+      messageKey: "studySession.feedback.swipedRight",
+      messageParams: { action: "RateGood" },
+      dismissible: false,
+      durationMs: 900,
+    });
 
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByRole("status")).toHaveTextContent("Swiped right");
+    expect(screen.getByRole("status")).toHaveTextContent("Swiped right: Good");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -253,6 +258,7 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
     // When: Exercise `displayToast` with the prepared inputs.
     displayToast({
       messageKey: "studySession.feedback.swipedRight",
+      messageParams: { action: "RateGood" },
       visualContent: <span data-testid="direction-icon">→</span>,
       dismissible: false,
       durationMs: null,
@@ -260,8 +266,8 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByTestId("direction-icon")).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("Information: Swiped right");
-    expect(screen.getAllByText("Swiped right")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("Information: Swiped right: Good");
+    expect(screen.getAllByText("Swiped right: Good")).toHaveLength(1);
   });
 
   it.each(["neutral", "success", "error"] as const)(
@@ -302,16 +308,21 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
     // Given: Use this case's inputs and any shared test setup.
     vi.useFakeTimers();
     render(<ToastViewport />);
-    displayToast({ messageKey: "studySession.feedback.swipedUp", durationMs: 900, dismissible: false });
+    displayToast({
+      messageKey: "studySession.feedback.swipedUp",
+      messageParams: { action: "RateEasy" },
+      durationMs: 900,
+      dismissible: false,
+    });
 
     // When: Exercise `act` with the prepared inputs.
     act(() => vi.advanceTimersByTime(899));
     // Then: Verify the expected result in the assertions below.
-    expect(screen.getByText("Swiped up")).toBeVisible();
+    expect(screen.getByText("Swiped up: Easy")).toBeVisible();
     // When: Exercise `act` with the prepared inputs.
     act(() => vi.advanceTimersByTime(1));
     // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByText("Swiped up")).not.toBeInTheDocument();
+    expect(screen.queryByText("Swiped up: Easy")).not.toBeInTheDocument();
   });
 
   it("restores focus before replacing a global notification", () => {
@@ -433,11 +444,11 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
       expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(2);
       expect(screen.getByRole("alert")).toHaveTextContent("Unable to save changes. Try again.");
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+        "Unable to sign out. Check your connection, let any changes sync, and try again."
       );
       expect(screen.getByText("Unable to save changes. Try again.")).toBeVisible();
       expect(
-        screen.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.")
+        screen.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.")
       ).toBeVisible();
     }
   );
@@ -454,7 +465,7 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
     act(() => dismissToast(oldId));
     // Then: The prior failure is replaced but the primary remains unchanged.
     expect(
-      screen.queryByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.")
+      screen.queryByText("Unable to sign out. Check your connection, let any changes sync, and try again.")
     ).not.toBeInTheDocument();
     expect(screen.getByText("Signed out.")).toBeVisible();
     expect(screen.getByText("Unable to save changes. Try again.")).toBeVisible();
@@ -492,7 +503,7 @@ describe("Toast [PLAYWRIGHT-ACCOUNT-18] [STUDY-ACTIONS-01] [ACCOUNT-02] [DECK-IM
       screen.getByText(
         supplementary
           ? "Unable to save changes. Try again."
-          : "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+          : "Unable to sign out. Check your connection, let any changes sync, and try again."
       )
     ).toBeVisible();
     expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(1);

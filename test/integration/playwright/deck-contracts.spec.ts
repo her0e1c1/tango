@@ -54,7 +54,7 @@ test("PLAYWRIGHT-DECK-CREATE-06 retains input after a delayed create rejection w
 }) => {
   await test.step("Given: a linked account with valid deck fields and a delayed save response", async () => {
     await launch(page, "create", { account: "linked" });
-    await callScenario(page, "decks", "prepareRejectedCreate");
+    await callScenario(page, "decks", "prepareDelayedCreate");
     await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Rejected deck");
     await page.getByRole("combobox").selectOption("raw");
   });
@@ -73,6 +73,102 @@ test("PLAYWRIGHT-DECK-CREATE-06 retains input after a delayed create rejection w
     await expect(page.getByRole("combobox")).toHaveValue("raw");
     expect((await inspect(page)).deckWrites).toHaveLength(1);
     expect((await inspect(page)).decks.some(({ name }) => name === "Rejected deck")).toBe(false);
+  });
+});
+
+const leaveCreation = (page: Page) =>
+  page.getByRole("alertdialog", { name: "Leave while the deck is being created?", exact: true });
+const startDelayedCreation = async (page: Page) => {
+  await launch(page, "create", { account: "linked" });
+  await callScenario(page, "decks", "prepareDelayedCreate");
+  await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Pending deck");
+  await page.getByRole("button", { name: "Create deck", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toBeDisabled();
+};
+
+// @case PLAYWRIGHT-DECK-CREATE-49 deck-create 51 interaction normal
+test("PLAYWRIGHT-DECK-CREATE-49 leaving a pending creation is explained and keeps the creation running", async ({
+  page,
+}) => {
+  await test.step("Given: a linked account is creating a deck with a delayed response", () =>
+    startDelayedCreation(page));
+  await test.step("When: the user tries to leave through the header", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+  });
+  await test.step("Then: the confirmation offers to stay or leave and says that creation is not cancelled", async () => {
+    await expect(leaveCreation(page)).toHaveAccessibleDescription(
+      "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck."
+    );
+    await expect(page.getByRole("button", { name: "Stay on this page", exact: true })).toBeFocused();
+  });
+  await test.step("When: the user stays", async () => {
+    await page.getByRole("button", { name: "Stay on this page", exact: true }).click();
+  });
+  await test.step("Then: the creation form stays open with the same creation pending", async () => {
+    await expect(leaveCreation(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/deck\/new$/);
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Pending deck");
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toBeDisabled();
+  });
+  await test.step("When: the user leaves and the creation succeeds", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: the deck list stays open with the new deck and without a completion message", async () => {
+    await expect(page.getByRole("article", { name: "Pending deck", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("status", { name: "Toast notifications" })).not.toContainText("Created deck");
+    expect((await inspect(page)).deckWrites).toHaveLength(1);
+  });
+});
+
+// @case PLAYWRIGHT-DECK-CREATE-50 deck-create 52 interaction normal
+test("PLAYWRIGHT-DECK-CREATE-50 completes a pending creation over an unanswered leave confirmation", async ({
+  page,
+}) => {
+  await test.step("Given: a leave confirmation is open during a delayed creation", async () => {
+    await startDelayedCreation(page);
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(leaveCreation(page)).toBeVisible();
+  });
+  await test.step("When: the creation succeeds before the user answers", async () => {
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: the confirmation closes and the new deck opens with its completion message", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Pending deck", exact: true })).toBeVisible();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText(
+      "Created deck “Pending deck”."
+    );
+  });
+});
+
+// @case PLAYWRIGHT-DECK-CREATE-51 deck-create 53 interaction error
+test("PLAYWRIGHT-DECK-CREATE-51 returns to the unsaved-changes confirmation when a pending creation fails", async ({
+  page,
+}) => {
+  await test.step("Given: a leave confirmation is open during a delayed creation", async () => {
+    await startDelayedCreation(page);
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(leaveCreation(page)).toBeVisible();
+  });
+  await test.step("When: the creation fails before the user answers", async () => {
+    await callScenario(page, "decks", "reject");
+  });
+  await test.step("Then: the confirmation warns about losing the draft again", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Discard unsaved changes?", exact: true })
+    ).toHaveAccessibleDescription("Your changes will be lost if you leave this page.");
+    await expect(page.getByRole("button", { name: "Discard changes", exact: true })).toBeVisible();
+  });
+  await test.step("When: the user keeps editing", async () => {
+    await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+  });
+  await test.step("Then: the draft remains and can be submitted again", async () => {
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Pending deck");
+    await expect(page.getByRole("button", { name: "Create deck", exact: true })).toBeEnabled();
   });
 });
 
@@ -101,6 +197,62 @@ test("PLAYWRIGHT-DECK-EDIT-08 saves editable fields while keeping card content a
   });
 });
 
+// @case PLAYWRIGHT-DECK-EDIT-51 deck-edit 20 interaction normal
+test("PLAYWRIGHT-DECK-EDIT-51 a deck saved with a language alias keeps it, and each language is offered once", async ({
+  page,
+}) => {
+  const format = page.getByRole("combobox", { name: "Display format" });
+  await test.step("Given: a deck whose saved display format is golang, another name of go", async () => {
+    await launch(page, "edit-alias");
+  });
+  await test.step("When: the deck editor is displayed", async () => {
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Japanese verbs");
+  });
+  await test.step("Then: golang is selected and takes the place of go, and no other language is listed twice", async () => {
+    await expect(format).toHaveValue("golang");
+    expect(
+      await format.evaluate((select: HTMLSelectElement) => Array.from(select.options, (option) => option.value))
+    ).toEqual([
+      "",
+      "raw",
+      "math",
+      "c",
+      "cpp",
+      "csharp",
+      "css",
+      "golang",
+      "html",
+      "java",
+      "javascript",
+      "jsx",
+      "json",
+      "kotlin",
+      "markdown",
+      "php",
+      "python",
+      "ruby",
+      "rust",
+      "shell",
+      "sql",
+      "swift",
+      "typescript",
+      "tsx",
+      "yaml",
+      "haskell",
+    ]);
+  });
+  await test.step("When: only the name is changed and saved", async () => {
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: the saved deck has the new name and keeps golang", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Updated deck" })).toBeVisible();
+    expect((await inspect(page)) as unknown).toMatchObject({
+      decks: [{ name: "Renamed contract", category: "golang" }, { name: "Other deck" }],
+    });
+  });
+});
+
 for (const change of ["dismiss", "replace"]) {
   // @case PLAYWRIGHT-DECK-EDIT-06 deck-edit 9 interaction normal
   test(`PLAYWRIGHT-DECK-EDIT-06 keeps the navigation dialog focused when notifications ${change}`, async ({ page }) => {
@@ -124,6 +276,38 @@ for (const change of ["dismiss", "replace"]) {
     });
   });
 }
+
+// @case PLAYWRIGHT-DECK-EDIT-50 deck-edit 53 interaction normal
+test("PLAYWRIGHT-DECK-EDIT-50 a save continues after leaving, as the confirmation explains", async ({ page }) => {
+  await test.step("Given: a renamed deck is saving with a delayed response", async () => {
+    await launch(page, "edit", { account: "linked" });
+    await callScenario(page, "decks", "prepareDelayedEdit");
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+  });
+  await test.step("When: the user tries to leave through the header", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+  });
+  await test.step("Then: the confirmation says that the save continues and its result is announced", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Leave while your changes are being saved?", exact: true })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    );
+  });
+  await test.step("When: the user leaves and the save succeeds", async () => {
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await callScenario(page, "decks", "finish");
+  });
+  await test.step("Then: the deck list shows the new name and the saved-deck notification", async () => {
+    await expect(page.getByRole("article", { name: "Renamed contract", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Toast notifications" })).toContainText(
+      "Updated deck “Renamed contract”."
+    );
+  });
+});
 
 for (const action of ["Create deck", "Import decks"]) {
   // @document integration/playwright/deck-list Deck List Playwright Integration | Check deck actions, counts, study availability, keyboard navigation and recovery. [AGENTS](./AGENTS.md)
@@ -317,31 +501,34 @@ for (const example of ["CSV", "Basic", "Math", "Markdown", "Sample deck"]) {
 
 for (const invalid of [false, true]) {
   // @case PLAYWRIGHT-DECK-IMPORT-02 deck-import 14 interaction normal
-  // @title Preserve preview and diagnostics when cancelling file selection
-  test(`PLAYWRIGHT-DECK-IMPORT-02 cancelling the file picker preserves ${invalid ? "diagnostics" : "preview"}`, async ({
+  // @title Keep the import screen unchanged when cancelling file selection
+  test(`PLAYWRIGHT-DECK-IMPORT-02 cancelling the file picker keeps ${invalid ? "diagnostics" : "the screen ready after choosing again"}`, async ({
     page,
   }) => {
-    await test.step("Given: a CSV with a known validation result is selected", async () => {
+    const upload = page.getByLabel("Upload a csv file");
+    await test.step("Given: a rejected CSV shows its error, or Choose file or example has left a valid preview", async () => {
       await launch(page, "import");
-      await page
-        .getByLabel("Upload a csv file")
-        .setInputFiles(
-          invalid
-            ? { name: "contract.csv", mimeType: "text/csv", buffer: Buffer.from([0x82, 0xa0]) }
-            : csv("front,back,,key\n")
-        );
+      await upload.setInputFiles(
+        invalid
+          ? { name: "contract.csv", mimeType: "text/csv", buffer: Buffer.from([0x82, 0xa0]) }
+          : csv("front,back,,key\n")
+      );
       if (invalid) await expect(page.getByRole("alert")).toBeVisible();
-      else await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeVisible();
+      else {
+        await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeVisible();
+        await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
+        await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toHaveCount(0);
+      }
+      await upload.click({ trial: true });
     });
     const before = await page.locator("main").innerText();
     await test.step("When: the native file selection is cancelled", async () => {
-      if (invalid) await page.locator('input[type="file"]').dispatchEvent("cancel");
-      else await page.locator("main").dispatchEvent("cancel");
+      await upload.dispatchEvent("cancel");
     });
-    await test.step("Then: the result and confirmation state are unchanged", async () => {
+    await test.step("Then: the screen is unchanged, a file can still be chosen, and nothing is saved", async () => {
       await expect(page.locator("main")).toHaveText(before, { useInnerText: true });
-      if (invalid) await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
-      else await expect(page.getByRole("button", { name: "Add 1 card", exact: true })).toBeEnabled();
+      await upload.click({ trial: true });
+      await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
       expect((await inspect(page)).deckWrites).toEqual([]);
     });
   });
@@ -521,6 +708,46 @@ test("PLAYWRIGHT-DECK-IMPORT-15 System language changes retain valid unsaved CSV
     await expect(page.getByText("Question, 日本語", { exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "デッキ名", exact: true })).toHaveValue("contract");
     expect((await inspect(page)).deckWrites).toEqual([]);
+  });
+});
+
+// @case PLAYWRIGHT-DECK-IMPORT-30 deck-import 42 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-30 The browser confirms closing the tab until a pending import finishes", async ({
+  page,
+}) => {
+  const confirmations: string[] = [];
+  await test.step("Given: an accepted import whose save is pending", async () => {
+    page.on("dialog", async (dialog) => {
+      confirmations.push(dialog.type());
+      await dialog.dismiss();
+    });
+    await launch(page, "import-pending-confirmation");
+    await page.getByLabel("Upload a csv file").setInputFiles(csv());
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
+    await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the tab is closed", () => page.close({ runBeforeUnload: true }));
+  await test.step("Then: the browser asks first, and declining keeps the import running", async () => {
+    await expect.poll(() => confirmations).toEqual(["beforeunload"]);
+    await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the deck list is opened in the app and the tab is closed there", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await page.close({ runBeforeUnload: true });
+  });
+  await test.step("Then: only closing the tab asks again", async () => {
+    await expect.poll(() => confirmations).toEqual(["beforeunload", "beforeunload"]);
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  });
+  await test.step("When: the save finishes and the page is reloaded", async () => {
+    await callScenario(page, "decks", "finish");
+    await expect(page.getByRole("article", { name: "contract", exact: true })).toContainText("1 card");
+    await page.reload();
+  });
+  await test.step("Then: the page reloads without asking", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    expect(confirmations).toHaveLength(2);
   });
 });
 
@@ -832,7 +1059,14 @@ test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried fo
   });
 });
 
-for (const kind of ["authentication", "permission", "network", "storage", "unknown"]) {
+for (const [kind, guidance] of [
+  ["authentication", "アカウントへのインポートには認証済みユーザーが必要です。"],
+  ["permission", "このデータをインポートする権限がありません。"],
+  ["network", "接続できませんでした。接続を確認して再試行してください。"],
+  ["storage", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["storage-write", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["unknown", "インポートに失敗しました。インポートを完了できませんでした。"],
+] as const) {
   // @case PLAYWRIGHT-DECK-IMPORT-16 deck-import 28 interaction error
   // @title Preserve retry data and notification deadlines during language changes
   test(`PLAYWRIGHT-DECK-IMPORT-16 System language updates safe ${kind} failure without extending its toast`, async ({
@@ -851,7 +1085,8 @@ for (const kind of ["authentication", "permission", "network", "storage", "unkno
       await page.clock.runFor(2000);
       await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
     });
-    await test.step("Then: failure and retry input are translated safely without resetting the timer", async () => {
+    await test.step("Then: cause-specific guidance and retry input are translated safely without resetting the timer", async () => {
+      await expect(page.getByRole("alert")).toContainText(guidance);
       await expect(page.getByRole("alert")).not.toContainText("private diagnostic");
       await expect(page.getByRole("button", { name: "1枚のカードを追加", exact: true })).toBeEnabled();
       await expect(page.getByText("Question, 日本語", { exact: true })).toBeVisible();

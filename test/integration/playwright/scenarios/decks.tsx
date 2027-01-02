@@ -1,6 +1,6 @@
 import { appI18n } from "@/app/i18n/instance";
 import { calculateFsrsState } from "@/entities/card";
-import { replaceAuthSession } from "@/entities/auth";
+import { getAuthSession, replaceAuthSession } from "@/entities/auth";
 import { updatePreferences } from "@/entities/preference";
 import { replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { showToast } from "@/shared/ui/toast";
@@ -27,6 +27,7 @@ import {
 } from "../support";
 
 let pending: ReturnType<typeof Promise.withResolvers<void>> | undefined;
+let signOutCheck: ReturnType<typeof Promise.withResolvers<void>> | undefined;
 export function finish() {
   pending?.resolve();
 }
@@ -54,6 +55,9 @@ export function inspect() {
   };
 }
 
+export function removeOpenedDeck() {
+  replaceRemoteDecks(getDecks().filter((item) => item.id !== deck.id));
+}
 export function accountChanged() {
   replaceAuthSession({ status: "authenticated", uid: "another-user", isAnonymous: false, displayName: "Another user" });
   replaceRemoteDecks([]);
@@ -89,7 +93,7 @@ export function receivePreviousSession(unreadable: boolean) {
     ],
   });
 }
-export function prepareRejectedCreate() {
+export function prepareDelayedCreate() {
   pending = Promise.withResolvers<void>();
   const wait = pending.promise;
   io.createDeck = async (owner, input) => {
@@ -111,6 +115,32 @@ export function prepareRejectedCreate() {
       throw error;
     }
   };
+}
+export function prepareDelayedEdit() {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  const save = io.editDeck;
+  io.editDeck = async (...args) => {
+    await wait;
+    await save(...args);
+  };
+}
+// As in the auth lifecycle, sign-out hides the account during its check and shows it again when the check fails.
+export function prepareSignOutCheck() {
+  signOutCheck = Promise.withResolvers<void>();
+  const wait = signOutCheck.promise;
+  const owner = getAuthSession();
+  io.signOutCurrentUser = async () => {
+    replaceAuthSession({ status: "initializing" });
+    try {
+      await wait;
+    } finally {
+      replaceAuthSession(owner);
+    }
+  };
+}
+export function refuseSignOut() {
+  signOutCheck?.reject(new Error("Changes are pending"));
 }
 export function prepareDeleteRetry() {
   const save = io.deleteDeck;
@@ -196,6 +226,12 @@ function failure(kind: string) {
   if (kind === "authentication" || kind === "account-changed") return new ImportFailure(kind);
   if (kind === "permission") return { code: "permission-denied", message: "private diagnostic" };
   if (kind === "network") return { code: "unavailable", message: "private diagnostic" };
+  // The error Firestore gives the caller when IndexedDB has no room for a write.
+  if (kind === "storage-write")
+    return Object.assign(
+      new Error("private diagnostic: IndexedDB transaction 'Locally write mutations' failed: QuotaExceededError"),
+      { code: "unavailable" }
+    );
   if (kind === "storage") return new DOMException("private diagnostic", "QuotaExceededError");
   return new Error("private diagnostic");
 }
@@ -437,6 +473,16 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
       ],
       preferences: { ...configuration.preferences, study: { ...state.preferences.study, useCardInterval: true } },
     };
+  if (variant === "numbered-names")
+    configuration = {
+      ...configuration,
+      decks: ["第10課", "Lesson 10", "一般", "第2課", "Lesson 2", "亜熱帯", "第1課", "Lesson 1"].map((name, index) => ({
+        ...deck,
+        id: `numbered-${index}`,
+        name,
+      })),
+      cards: [],
+    };
   if (variant === "long-delete")
     configuration = {
       ...configuration,
@@ -458,6 +504,8 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
         createCard({ ...cards[1]!, frontText: "日本語", backText: "回答", tags: [], uniqueKey: "export-two" }),
       ],
     };
+  if (variant === "edit-alias")
+    configuration = { ...configuration, decks: [{ ...deck, category: "golang" }, state.decks[1]!] };
   if (variant === "study-without-opening" || variant === "edit-delete") {
     configuration = {
       ...configuration,

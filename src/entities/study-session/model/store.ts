@@ -22,8 +22,11 @@ export const studySessionStore = createStore<StudySessionState>(() => ({
   syncError: null,
 }));
 
-export const getStudySession = (deckId: DeckId): StudySession | undefined =>
-  studySessionStore.getState().sessionsByDeckId[deckId];
+// A Deck ID such as "constructor" also names an inherited object property, so only own entries are sessions.
+export const getStudySession = (deckId: DeckId): StudySession | undefined => {
+  const { sessionsByDeckId } = studySessionStore.getState();
+  return Object.hasOwn(sessionsByDeckId, deckId) ? sessionsByDeckId[deckId] : undefined;
+};
 
 export function clearStudySessions(): void {
   studySessionStore.setState({

@@ -17,6 +17,9 @@ Check startup, language selection, recovery actions and data loss warnings at th
 | PLAYWRIGHT-APPLICATION-07 | interaction | 異常系 | [Local data reset and startup: deletion failure](#playwright-application-07) |
 | PLAYWRIGHT-APPLICATION-08 | interaction | 異常系 | [Local data reset and startup: loading failure](#playwright-application-08) |
 | PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [Describe initial authentication failure in the current language](#playwright-application-09) |
+| PLAYWRIGHT-APPLICATION-10 | interaction | 異常系 | [The reason on the recovery screen can be selected for copying](#playwright-application-10) |
+| PLAYWRIGHT-APPLICATION-11 | interaction | 異常系 | [Explain how to start when the browser blocks site data](#playwright-application-11) |
+| PLAYWRIGHT-APPLICATION-71 | interaction | 正常系 / 異常系 | [IDs, the version and import review text can be selected for copying](#playwright-application-71) |
 
 <a id="playwright-application-01"></a>
 
@@ -299,3 +302,97 @@ When:
 Then:
 
 - the Account route restarts without duplicate recovery controls
+
+<a id="playwright-application-10"></a>
+
+### PLAYWRIGHT-APPLICATION-10 The reason on the recovery screen can be selected for copying
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- an authentication failure interrupted Settings
+
+When:
+
+- the explanation is triple-clicked
+
+Then:
+
+- the selection holds the reason
+
+When:
+
+- the selection is cleared and everything is selected
+
+Then:
+
+- the selection holds the reason again
+
+<a id="playwright-application-11"></a>
+
+### PLAYWRIGHT-APPLICATION-11 Explain how to start when the browser blocks site data
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- blocked site data asks to allow saving in en-US
+- blocked site data asks to allow saving in ja-JP
+- the browser does not allow this site to save data
+
+When:
+
+- the application starts
+
+Then:
+
+- recovery asks to allow saving and reload in the browser's language, without suggesting deletion or showing the browser's message
+
+When:
+
+- saving is allowed and reload is selected
+
+Then:
+
+- the application starts as usual
+
+<a id="playwright-application-71"></a>
+
+### PLAYWRIGHT-APPLICATION-71 IDs, the version and import review text can be selected for copying
+
+カテゴリ: `interaction`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- text to copy can be selected on Account
+- text to copy can be selected on Card editing
+- text to copy can be selected on Deck editing
+- text to copy can be selected on Settings
+- text to copy can be selected on Import preview
+- text to copy can be selected on Import of an unreadable file
+- the screen with its collapsed details expanded
+
+| Screen | Selectable text | Unselectable control |
+| --- | --- | --- |
+| Account | User ID | Sign in with Google |
+| Card editing | Unique key and Card ID | Save changes |
+| Deck editing | Deck ID | Save changes |
+| Settings | Version | Advanced |
+| Import preview | Both sides and key of a Card, an expanded long answer, and a CSV diagnostic | Show the full answer |
+| Import of an unreadable file | The reason | CSV format |
+
+When:
+
+- a text to copy is triple-clicked
+
+Then:
+
+- the selection holds that text
+- the text of a control stays unselectable

@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
-import { CATEGORY, type Deck } from "@/entities/deck";
+import { type Deck, getCategoryOptions } from "@/entities/deck";
 import { getDeckDeletionTarget } from "@/features/deck-deletion";
 import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 import { useResetStoreOnMount } from "@/shared/lib/useResetStoreOnMount";
@@ -13,22 +14,26 @@ import { requestDeletion } from "./actions/requestDeletion";
 import { submitDeckEdit } from "./actions/submitDeckEdit";
 import { deckEditPageStore } from "./store";
 import { useDeckEditFormState } from "./useDeckEditFormState";
-import { useOpeningDeck } from "./useOpeningDeck";
-
-export function useDeckEditRouteModel(deckId: string | undefined) {
-  if (deckId == null) throw new Error("invalid deck id");
-  const openingDeck = useOpeningDeck(deckId);
-  return { deckId, openingDeck };
-}
 
 export function useDeckEditPageModel(deck: Deck) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const form = useDeckEditFormState(deck);
   const { isDirty, isSubmitting } = form.formState;
   const isMounted = useMountedGuard();
   const deletionTarget = useStore(deckEditPageStore, (state) => state.deletionTarget);
   const deletionPending = useStore(deckEditPageStore, (state) => state.deletionId !== undefined);
-  const guard = useNavigationGuard(isDirty || isSubmitting);
+  const guard = useNavigationGuard(
+    isDirty || isSubmitting,
+    isSubmitting
+      ? {
+          title: t("navigationGuard.saving.title"),
+          description: t("navigationGuard.saving.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
   useResetStoreOnMount(deckEditPageStore);
 
   const deckListPath = routes.deckList.to();
@@ -43,7 +48,7 @@ export function useDeckEditPageModel(deck: Deck) {
 
   return {
     form,
-    categories: CATEGORY,
+    categories: getCategoryOptions(deck.category),
     deckSaveDisabled: deletionPending,
     isSubmitting,
     navigationGuard: guard.element,

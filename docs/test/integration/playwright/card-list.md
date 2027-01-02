@@ -95,6 +95,18 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-69 | interaction | 正常系 | [Types shortcut letters and composed text in the search](#playwright-card-list-69) |
 | PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
+| PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
+| PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
+| PLAYWRIGHT-CARD-LIST-114 | interaction | 正常系 | [Moves between cards with the arrow keys while the text is focused](#playwright-card-list-114) |
+| PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
+| PLAYWRIGHT-CARD-LIST-115 | interaction | 正常系 | [Shortens a long front in the names of its controls](#playwright-card-list-115) |
+| PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
+| PLAYWRIGHT-CARD-LIST-116 | interaction | 正常系 | [Opens the editor on the side that was shown](#playwright-card-list-116) |
+| PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
+| PLAYWRIGHT-CARD-LIST-117 | interaction | 正常系 | [Copies the answer of a row as it was typed](#playwright-card-list-117) |
+| PLAYWRIGHT-CARD-LIST-118 | interaction | 異常系 | [Reports a failed copy and allows another try](#playwright-card-list-118) |
+| PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
+| PLAYWRIGHT-CARD-LIST-119 | interaction | 正常系 | [Keeps focus next to a deleted card](#playwright-card-list-119) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -592,7 +604,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -1240,7 +1252,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -2445,6 +2457,32 @@ Then:
 
 - only removal of the menu target closes its menu
 
+Given:
+
+- keyboard focus stays on View after add
+- keyboard focus stays on Edit after add
+- keyboard focus stays on View after update-second
+- keyboard focus stays on Edit after update-second
+- keyboard focus stays on View after remove-second
+- keyboard focus stays on Edit after remove-second
+- the newest-first list has keyboard focus on View or on Edit in the menu of Hello
+
+When:
+
+- another card is added, updated or removed
+
+Then:
+
+- the change is shown, focus has not moved and nothing is saved
+
+When:
+
+- Enter is pressed without moving focus
+
+Then:
+
+- the answer or the editor of Hello opens
+
 <a id="playwright-card-list-30"></a>
 
 ### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting available while row deletion stays guarded
@@ -3547,3 +3585,360 @@ When:
 Then:
 
 - the footnote heading and backlink have Japanese names
+
+<a id="playwright-card-list-72"></a>
+
+### PLAYWRIGHT-CARD-LIST-72 Announces the number of cards when the tag filter changes it
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the count of three cards is a live region and the tag filter is open
+
+When:
+
+- tag A is selected with Space
+
+Then:
+
+- the live region changes to two cards and the selection is still announced
+
+When:
+
+- tag A is cleared with Space
+
+Then:
+
+- the live region changes back to three cards
+
+When:
+
+- the sort order changes
+
+Then:
+
+- the rows move and the count is not announced again
+
+<a id="playwright-deck-filter-18"></a>
+
+### PLAYWRIGHT-DECK-FILTER-18 Separate the focus outline from a selected tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the focus outline is separate from a selected tag dark=false
+- the focus outline is separate from a selected tag dark=true
+- open tag filters in the light or dark theme
+
+When:
+
+- the keyboard selects tag A
+
+Then:
+
+- a gap separates the tag's fill from an outline that stands out from the background
+
+<a id="playwright-card-list-114"></a>
+
+### PLAYWRIGHT-CARD-LIST-114 Moves between cards with the arrow keys while the text is focused
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards is open and its back is wide code
+
+When:
+
+- the code is focused and ArrowRight is pressed
+
+Then:
+
+- the code scrolls sideways on the same card
+
+When:
+
+- the text is focused and ArrowRight is pressed with Control, Alt, Meta and Shift
+
+Then:
+
+- the same card stays open
+
+When:
+
+- `{key}` is pressed on its own
+
+Then:
+
+- the front of `{text}` is focused at `{position}`
+
+<a id="playwright-card-list-93"></a>
+
+### PLAYWRIGHT-CARD-LIST-93 Outlines filled buttons and notifications in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the browser forces the system's high contrast colors
+
+When:
+
+- the Card List opens
+
+Then:
+
+- Add card has an outline that stands out from the page
+
+When:
+
+- a warning notification arrives
+
+Then:
+
+- the notification has an outline that stands out from the page
+
+When:
+
+- Hello's delete action is requested
+
+Then:
+
+- Delete card has an outline that stands out from the dialog
+
+<a id="playwright-card-list-115"></a>
+
+### PLAYWRIGHT-CARD-LIST-115 Shortens a long front in the names of its controls
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card whose front has more than 60 characters is listed
+
+When:
+
+- its actions menu is opened
+
+Then:
+
+- the button and the menu are named by the first 60 characters
+
+When:
+
+- the menu is closed and the Card is opened on its front
+
+Then:
+
+- the dialog has the short name and the whole front to read
+
+<a id="playwright-card-list-113"></a>
+
+### PLAYWRIGHT-CARD-LIST-113 Leave browser key combinations alone while page shortcuts open Settings and Decks
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- only s on its own opens Settings
+- only t on its own opens Decks
+- a deck's cards are listed
+
+When:
+
+- the key is pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the card list stays open
+
+When:
+
+- the key is pressed on its own
+
+Then:
+
+- its page opens
+
+<a id="playwright-card-list-116"></a>
+
+### PLAYWRIGHT-CARD-LIST-116 Opens the editor on the side that was shown
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Second is open on its back
+
+When:
+
+- Edit is selected on the back
+
+Then:
+
+- the editor starts on the back
+
+When:
+
+- Second is opened again and Edit is selected on the front
+
+Then:
+
+- the editor starts on the front
+
+When:
+
+- Edit is selected in the menu of the row
+
+Then:
+
+- the editor starts on the front as before
+
+<a id="playwright-card-list-103"></a>
+
+### PLAYWRIGHT-CARD-LIST-103 Shows a link of an unsupported type as text that keeps the answer open
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an open math answer has a phone link, a mail link and a web link
+
+When:
+
+- the text of the phone link is pressed
+
+Then:
+
+- the answer stays open, and only the mail and web links are links
+
+<a id="playwright-card-list-117"></a>
+
+### PLAYWRIGHT-CARD-LIST-117 Copies the answer of a row as it was typed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card with Markdown, code and a formula on its back is listed
+
+When:
+
+- Copy answer is chosen in its menu with the keyboard
+
+Then:
+
+- success is announced, the menu closes and its button has focus
+- the clipboard holds the source of the back with its notation and line breaks
+
+<a id="playwright-card-list-118"></a>
+
+### PLAYWRIGHT-CARD-LIST-118 Reports a failed copy and allows another try
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the browser offers no clipboard
+
+When:
+
+- Copy answer is chosen for Second
+
+Then:
+
+- only the failure is reported on the same list
+
+When:
+
+- the clipboard is back and Copy answer is chosen again
+
+Then:
+
+- success is announced and Second's answer is on the clipboard
+
+<a id="playwright-card-list-83"></a>
+
+### PLAYWRIGHT-CARD-LIST-83 Renders a math front as formulas and scrolls a wide one using ArrowRight
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a card of a math deck with formulas on its front is open on its back
+
+When:
+
+- Front is selected
+
+Then:
+
+- both formulas are drawn without their notation
+
+When:
+
+- the wide formula is focused and ArrowRight is pressed
+
+Then:
+
+- the formula scrolls sideways on the same side of the card
+
+<a id="playwright-card-list-119"></a>
+
+### PLAYWRIGHT-CARD-LIST-119 Keeps focus next to a deleted card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- five cards are listed
+
+When:
+
+- Second is deleted with the keyboard
+
+Then:
+
+- the next card has focus
+
+When:
+
+- Fifth, the last card, is deleted
+
+Then:
+
+- the card before it has focus
+
+When:
+
+- every card that is left is deleted
+
+Then:
+
+- the heading of the empty list has focus

@@ -83,6 +83,28 @@ describe("SETTINGS-04 shared rich content", () => {
     expect(screen.getByText("Keep this task")).toBeVisible();
   });
 
+  it("shows links with an unsupported or missing address as text and keeps the other links", () => {
+    // Given: Markdown with links that the app does not open, next to web, mail and in-page links.
+    const text = [
+      "Call [the office](tel:+81-3-0000-0000), open [my note](obsidian://open?vault=v), run [js](javascript:alert(1)).",
+      "See <tel:+123> and [nothing]().",
+      "Keep [web](https://example.test/), [mail](mailto:a@example.test) and [section](#section).",
+    ].join("\n\n");
+
+    // When: The Markdown is shown.
+    render(<MathContent text={text} />);
+
+    // Then: The unsupported links are plain text, and the others still lead to their address.
+    // These match only when no link element splits the sentence; the link query itself skips empty addresses.
+    expect(screen.getByText("Call the office, open my note, run js.")).toBeVisible();
+    expect(screen.getByText("See tel:+123 and nothing.")).toBeVisible();
+    expect(screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["web", "https://example.test/"],
+      ["mail", "mailto:a@example.test"],
+      ["section", "#section"],
+    ]);
+  });
+
   it("names the footnotes and their backlinks in the language of the screen", async () => {
     // Given: A note is referenced twice.
     render(<MathContent text={["First[^1] and again[^1].", "[^1]: Keep this note"].join("\n\n")} />);

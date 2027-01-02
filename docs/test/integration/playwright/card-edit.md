@@ -53,6 +53,14 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-22 | render | 正常系 | [Shows Save changes on a phone without scrolling](#playwright-card-edit-22) |
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
+| PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
+| PLAYWRIGHT-CARD-EDIT-79 | interaction | 正常系 | [Footnote links stay in the expanded preview while both previews are open](#playwright-card-edit-79) |
+| PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
+| PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
+| PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
+| PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
+| PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
+| PLAYWRIGHT-CARD-EDIT-80 | interaction | 正常系 | [Reaches and scrolls a wide formula with the keyboard in the expanded preview](#playwright-card-edit-80) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -588,7 +596,7 @@ When:
 
 Then:
 
-- remove its input
+- remove its input and focus the remaining tag
 
 When:
 
@@ -1740,3 +1748,281 @@ When:
 Then:
 
 - ask for a correction without persistence
+
+<a id="playwright-card-edit-25"></a>
+
+### PLAYWRIGHT-CARD-EDIT-25 Keep editing dialogs open when Escape cancels an IME conversion
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps editing dialogs open for Escape while IME composition is active
+- keeps editing dialogs open for Escape as Safari's IME cancellation with keyCode 229
+- a saved card
+
+When:
+
+- open `{trigger}`, type, and press Escape `{label}`
+
+Then:
+
+- the dialog stays open with the text and its focus
+
+When:
+
+- press Escape without a conversion
+
+Then:
+
+- the dialog closes
+
+<a id="playwright-card-edit-79"></a>
+
+### PLAYWRIGHT-CARD-EDIT-79 Footnote links stay in the expanded preview while both previews are open
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a long math answer with a footnote is open in the ordinary and the expanded preview
+
+When:
+
+- follow the footnote reference in the expanded preview
+
+Then:
+
+- the expanded preview shows the footnote
+
+When:
+
+- follow its backlink
+
+Then:
+
+- the expanded preview shows the reference again
+
+When:
+
+- close the expanded editor
+
+Then:
+
+- the ordinary preview has not moved
+
+When:
+
+- follow the footnote reference in the ordinary preview
+
+Then:
+
+- the ordinary preview shows the footnote
+
+<a id="playwright-card-edit-46"></a>
+
+### PLAYWRIGHT-CARD-EDIT-46 Shows focus and selected tags in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the system's high contrast colors and the tag editor without math and raw selected
+
+When:
+
+- the keyboard selects math
+
+Then:
+
+- math shows a focus outline
+
+When:
+
+- focus leaves math
+
+Then:
+
+- math still shows a dot that unselected raw lacks
+
+<a id="playwright-card-edit-78"></a>
+
+### PLAYWRIGHT-CARD-EDIT-78 Keeps focus in the tag editor after deselecting a draft tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps focus in the tag editor after deselecting a draft tag with click
+- keeps focus in the tag editor after deselecting a draft tag with Space
+- a draft tag typed in the tag editor of the `{scenario}` form
+
+When:
+
+- deselect the draft among the tag candidates with `{action}`
+
+Then:
+
+- remove the draft and focus Add tag
+
+When:
+
+- press Escape
+
+Then:
+
+- close the tag editor and focus Edit tags
+
+<a id="playwright-card-edit-76"></a>
+
+### PLAYWRIGHT-CARD-EDIT-76 Confirm browser Back above an open editing dialog
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- confirms browser Back above the dialog opened by Expand Front
+- confirms browser Back above the dialog opened by Edit tags
+- an editor opened from the card list with unsaved text in an editing dialog
+
+When:
+
+- go back in the browser
+
+Then:
+
+- stay on the editor and focus Keep editing in the leave confirmation
+
+When:
+
+- press Tab
+
+Then:
+
+- focus Discard changes instead of the editing dialog
+
+When:
+
+- click Keep editing
+
+Then:
+
+- return to the unsaved text in the editing dialog
+
+When:
+
+- close the editing dialog
+
+Then:
+
+- focus its trigger and release the page scroll
+
+When:
+
+- reopen the editing dialog, go back, and discard changes
+
+Then:
+
+- return to the card list with the page scroll released and nothing saved
+
+<a id="playwright-card-edit-77"></a>
+
+### PLAYWRIGHT-CARD-EDIT-77 Closes without saving or announcing an update when nothing changed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the front of an existing card was changed and then restored
+
+When:
+
+- save
+
+Then:
+
+- show the card list without a write or a notification
+
+<a id="playwright-card-edit-66"></a>
+
+### PLAYWRIGHT-CARD-EDIT-66 Leaving during a save is explained until the save fails
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a linked account is saving an edited card with a delayed response
+
+When:
+
+- the user tries to leave through the header
+
+Then:
+
+- the confirmation says that the save continues and its result is announced
+
+When:
+
+- the save fails while the confirmation is open
+
+Then:
+
+- the confirmation warns that the unsaved changes will be lost
+
+When:
+
+- the user keeps editing
+
+Then:
+
+- the changed front remains and can be saved again
+
+<a id="playwright-card-edit-80"></a>
+
+### PLAYWRIGHT-CARD-EDIT-80 Reaches and scrolls a wide formula with the keyboard in the expanded preview
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a formula wider than a 390x844 screen in the focused preview of the expanded Back
+
+When:
+
+- press Tab and ArrowRight
+
+Then:
+
+- the formula scrolls sideways
+
+When:
+
+- press Tab
+
+Then:
+
+- focus continues to Done inside the dialog
+
+When:
+
+- press Shift+Tab
+
+Then:
+
+- focus returns to the formula

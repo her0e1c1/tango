@@ -3,9 +3,7 @@ import type { StudyRating } from "@/entities/study-answer";
 import { resolveStudySession, type StudySession } from "@/entities/study-session";
 
 type StudySessionSwipePlan =
-  | { effect: "none" }
-  | { effect: "exit" }
-  | { effect: "next"; rating: StudyRating | undefined };
+  { effect: "none" } | { effect: "exit" } | { effect: "next"; rating: StudyRating | undefined };
 
 export const swipeActionRatings: Partial<Record<SwipeAction, StudyRating>> = {
   RateAgain: "again",

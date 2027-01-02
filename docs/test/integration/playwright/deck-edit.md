@@ -20,6 +20,9 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 | PLAYWRIGHT-DECK-EDIT-07 | interaction | 正常系 | [Keep editing preserves a draft and a later discard returns to saved values](#playwright-deck-edit-07) |
 | PLAYWRIGHT-DECK-EDIT-08 | interaction | 正常系 | [Saves editable fields while keeping card content and legacy metadata](#playwright-deck-edit-08) |
 | PLAYWRIGHT-DECK-EDIT-09 | interaction | 異常系 | [Control+Enter from Display format shows the name error like Save changes](#playwright-deck-edit-09) |
+| PLAYWRIGHT-DECK-EDIT-51 | interaction | 正常系 | [A deck saved with a language alias keeps it, and each language is offered once](#playwright-deck-edit-51) |
+| PLAYWRIGHT-DECK-EDIT-50 | interaction | 正常系 | [A save continues after leaving, as the confirmation explains](#playwright-deck-edit-50) |
+| PLAYWRIGHT-DECK-EDIT-52 | interaction | 異常系 | [Deleting a deck that left the loaded data explains why and keeps the draft](#playwright-deck-edit-52) |
 
 <a id="playwright-deck-form-04"></a>
 
@@ -31,7 +34,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 
 Given:
 
-- the selected deck has twenty-four cards
+- the selected deck has twenty-four cards and the danger zone mentions its study records
 
 When:
 
@@ -39,7 +42,7 @@ When:
 
 Then:
 
-- the dialog identifies the target and the number of cards
+- the dialog identifies the target, the number of cards and the effect on Study history
 
 When:
 
@@ -292,3 +295,95 @@ When:
 Then:
 
 - Deck name is focused with its required error and nothing is saved
+
+<a id="playwright-deck-edit-51"></a>
+
+### PLAYWRIGHT-DECK-EDIT-51 A deck saved with a language alias keeps it, and each language is offered once
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a deck whose saved display format is golang, another name of go
+
+When:
+
+- the deck editor is displayed
+
+Then:
+
+- golang is selected and takes the place of go, and no other language is listed twice
+
+When:
+
+- only the name is changed and saved
+
+Then:
+
+- the saved deck has the new name and keeps golang
+
+<a id="playwright-deck-edit-50"></a>
+
+### PLAYWRIGHT-DECK-EDIT-50 A save continues after leaving, as the confirmation explains
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a renamed deck is saving with a delayed response
+
+When:
+
+- the user tries to leave through the header
+
+Then:
+
+- the confirmation says that the save continues and its result is announced
+
+When:
+
+- the user leaves and the save succeeds
+
+Then:
+
+- the deck list shows the new name and the saved-deck notification
+
+<a id="playwright-deck-edit-52"></a>
+
+### PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains why and keeps the draft
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- an unsaved name and an open deletion confirmation for a deck that leaves the loaded data
+
+When:
+
+- deletion is confirmed
+
+Then:
+
+- the confirmation closes and a failure is reported
+
+When:
+
+- deletion is requested again
+
+Then:
+
+- a message says that the deck is no longer available, and the draft stays without a deletion
+
+When:
+
+- the editor is left and the draft is discarded
+
+Then:
+
+- the deck list shows only the other deck

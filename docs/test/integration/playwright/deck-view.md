@@ -62,7 +62,7 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-CARD-PLAYER-52 | render | 正常系 | [Visually distinguish enabled and disabled display options](#playwright-card-player-52) |
 | PLAYWRIGHT-DECK-VIEW-01 | interaction | 正常系 | [Browses only this Deck independently of due dates](#playwright-deck-view-01) |
 | PLAYWRIGHT-DECK-VIEW-02 | render | 正常系 | [Explains an empty Deck and returns to Decks](#playwright-deck-view-02) |
-| PLAYWRIGHT-DECK-VIEW-03 | render | 正常系 | [Distinguishes unmatched filters from no cards](#playwright-deck-view-03) |
+| PLAYWRIGHT-DECK-VIEW-03 | interaction | 正常系 | [Distinguishes unmatched filters from no cards and clears them](#playwright-deck-view-03) |
 | PLAYWRIGHT-DECK-VIEW-04 | interaction | 正常系 | [Isolates browsing from study conditions and other Deck filters](#playwright-deck-view-04) |
 | PLAYWRIGHT-DECK-VIEW-05 | interaction | 正常系 | [Apply the browsing filter and matching mode](#playwright-deck-view-05) |
 | PLAYWRIGHT-DECK-VIEW-06 | interaction | 正常系 | [Recovers from empty and missing Deck views without saving](#playwright-deck-view-06) |
@@ -87,6 +87,11 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-25 | interaction | 正常系 | [Body shortcuts preserve native toolbar and answer scrolling actions](#playwright-deck-view-25) |
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
+| PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
+| PLAYWRIGHT-DECK-VIEW-39 | interaction | 正常系 | [Selecting answer text with the mouse keeps the same answer](#playwright-deck-view-39) |
+| PLAYWRIGHT-CARD-PLAYER-54 | interaction | 正常系 | [Follow a footnote on the front without revealing the answer](#playwright-card-player-54) |
+| PLAYWRIGHT-CARD-PLAYER-55 | interaction | 正常系 | [Keep the toolbar controls apart with large text](#playwright-card-player-55) |
+| PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
 
@@ -1785,7 +1790,7 @@ When:
 
 Then:
 
-- empty copy appears without a card
+- empty copy appears without a card or a loading icon
 
 When:
 
@@ -1797,9 +1802,9 @@ Then:
 
 <a id="playwright-deck-view-03"></a>
 
-### PLAYWRIGHT-DECK-VIEW-03 Distinguishes unmatched filters from no cards
+### PLAYWRIGHT-DECK-VIEW-03 Distinguishes unmatched filters from no cards and clears them
 
-カテゴリ: `render`
+カテゴリ: `interaction`
 
 区分: 正常系
 
@@ -1813,7 +1818,23 @@ When:
 
 Then:
 
-- the unmatched explanation and available return action appear
+- the unmatched explanation and return action appear without a loading icon
+
+When:
+
+- Clear filters is chosen
+
+Then:
+
+- viewing starts at the first of all five cards
+
+When:
+
+- the Card List of the same Deck opens
+
+Then:
+
+- it shows all five cards without the filter
 
 <a id="playwright-deck-view-04"></a>
 
@@ -2997,3 +3018,167 @@ When:
 Then:
 
 - Autoplay starts without recording an answer
+
+<a id="playwright-card-player-53"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-53 Show mistyped math in the theme's error color
+
+カテゴリ: `render`
+
+区分: 異常系
+
+Given:
+
+- shows mistyped math in the light error color
+- shows mistyped math in the dark error color
+- an answer with two unfinished formulas, one in a table, and an unknown command
+
+When:
+
+- the answer is displayed
+
+Then:
+
+- each mistake uses the theme's error color
+
+<a id="playwright-deck-view-39"></a>
+
+### PLAYWRIGHT-DECK-VIEW-39 Selecting answer text with the mouse keeps the same answer
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a highlighted code answer
+
+When:
+
+- the mouse drags left to right across `{size}` of the code
+
+Then:
+
+- those letters stay selected on the same answer
+
+When:
+
+- unselected code is clicked
+
+Then:
+
+- the selection is gone and the same card's front returns
+
+<a id="playwright-card-player-54"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-54 Follow a footnote on the front without revealing the answer
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps a front open when its footnote links are followed in view
+- keeps a front open when its footnote links are followed in study
+- The first card's math front with a footnote is open outside view mode
+
+When:
+
+- Follow the footnote reference with `{input}`
+
+Then:
+
+- The address points to the footnote on the same front
+
+When:
+
+- Follow the link back to the reference with `{input}`
+
+Then:
+
+- The address points to the reference on the same front
+
+When:
+
+- Click the ordinary text of the front
+
+Then:
+
+- The answer of the same card appears without a rating
+
+<a id="playwright-card-player-55"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-55 Keep the toolbar controls apart with large text
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps the toolbar controls apart at 175% text on a 390x844 screen
+- keeps the toolbar controls apart at 200% text on a 390x844 screen
+- keeps the toolbar controls apart at 150% text on a 320x568 screen
+- keeps the toolbar controls apart at 200% text on a 320x568 screen
+- the front of a card is open in Deck View with every shortcut shown
+
+When:
+
+- the text size is raised
+
+Then:
+
+- the controls stay on screen, at least 44px wide, without overlapping
+
+When:
+
+- the card actions are opened
+
+Then:
+
+- the shortcuts and the actions do not overlap either
+
+When:
+
+- the card actions are closed and Back to deck list is pressed
+
+Then:
+
+- the Deck list opens
+
+<a id="playwright-deck-view-38"></a>
+
+### PLAYWRIGHT-DECK-VIEW-38 Arrow keys scroll a focused wide code block instead of changing the card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a code answer wider than a 390x844 screen
+
+When:
+
+- the code block is focused and ArrowRight is pressed
+
+Then:
+
+- the code scrolls right and keeps focus on the same answer
+
+When:
+
+- ArrowLeft is pressed on the scrolled code block
+
+Then:
+
+- the code scrolls back without leaving the answer
+
+When:
+
+- the answer outside the code block receives ArrowRight
+
+Then:
+
+- the next card's front appears

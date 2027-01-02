@@ -9,6 +9,11 @@ const call = (page: Page, name: string, value?: unknown) => callScenario(page, "
 const observations = (page: Page) => call(page, "getObservations");
 const filters = (page: Page) => page.getByText("Filters", { exact: true });
 const emptyState = (page: Page) => page.getByRole("region", { name: /^No cards/ });
+const stateIcon = (page: Page, name: string) =>
+  page
+    .getByRole("status")
+    .filter({ has: page.getByRole("heading", { name }) })
+    .locator("svg");
 const scrollable = async (target: Locator) =>
   expect(await target.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
 async function drag(target: Locator, dx: number, dy = 0, button = 0) {
@@ -187,6 +192,26 @@ test("PLAYWRIGHT-CARD-LIST-58 shows up to two lines of a long front", async ({ p
     expect(await front.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
     await expect(row.getByRole("button", { name: /^Open actions for/ })).toBeInViewport({ ratio: 1 });
   });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-115 card-list 120 interaction normal
+test("PLAYWRIGHT-CARD-LIST-115 shortens a long front in the names of its controls", async ({ page }) => {
+  const label = "Could you walk us through the proposal and explain how it ch…";
+  const full = /^Could you walk us through .* the team we agreed on last month\?$/;
+  const trigger = page.getByRole("button", { name: `Open actions for ${label}`, exact: true });
+  const preview = page.getByRole("dialog", { name: label, exact: true });
+  await test.step("Given: a Card whose front has more than 60 characters is listed", () =>
+    start(page, "row-long-front"));
+  await test.step("When: its actions menu is opened", () => trigger.click());
+  await test.step("Then: the button and the menu are named by the first 60 characters", () =>
+    expect(page.getByRole("menu", { name: `Actions for ${label}`, exact: true })).toBeVisible());
+  await test.step("When: the menu is closed and the Card is opened on its front", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
+    await preview.getByRole("tab", { name: "Front", exact: true }).click();
+  });
+  await test.step("Then: the dialog has the short name and the whole front to read", () =>
+    expect(preview.getByRole("tabpanel", { name: "Front", exact: true })).toHaveText(full));
 });
 
 // @case PLAYWRIGHT-CARD-LIST-04 card-list 8 render normal
@@ -398,7 +423,7 @@ test("PLAYWRIGHT-CARD-LIST-08 PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-19 so
   });
   await test.step("When: Second's Edit action is chosen", async () => {
     await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
   });
   await test.step("Then: that editor has Second's front and no menu", async () => {
@@ -526,6 +551,85 @@ for (const viewport of [
     });
   });
 
+// @case PLAYWRIGHT-CARD-LIST-93 card-list 110 interaction normal
+test("PLAYWRIGHT-CARD-LIST-93 outlines filled buttons and notifications in forced colors", async ({ page }) => {
+  const message = page.getByText("Unable to save changes. Try again.", { exact: true });
+  const expectOutline = async (target: Locator) =>
+    expect((await controlContrast(target)).edge).toBeGreaterThanOrEqual(3);
+  await test.step("Given: the browser forces the system's high contrast colors", () =>
+    page.emulateMedia({ forcedColors: "active" }));
+  await test.step("When: the Card List opens", () => start(page));
+  await test.step("Then: Add card has an outline that stands out from the page", () =>
+    expectOutline(page.getByRole("button", { name: "Add card", exact: true })));
+  await test.step("When: a warning notification arrives", () => call(page, "notify"));
+  await test.step("Then: the notification has an outline that stands out from the page", () =>
+    expectOutline(message.locator("..")));
+  await test.step("When: Hello's delete action is requested", async () => {
+    await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  });
+  await test.step("Then: Delete card has an outline that stands out from the dialog", () =>
+    expectOutline(page.getByRole("alertdialog").getByRole("button", { name: "Delete card", exact: true })));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-72 card-list 88 interaction normal
+test("PLAYWRIGHT-CARD-LIST-72 announces the number of cards when the tag filter changes it", async ({ page }) => {
+  const count = page.locator('[aria-live="polite"]').filter({ hasText: /^\d+ cards?$/ });
+  const tag = page.getByRole("checkbox", { name: "A", exact: true });
+  const announced =
+    await test.step("Given: the count of three cards is a live region and the tag filter is open", async () => {
+      await start(page, "tags");
+      await filters(page).click();
+      await expect(count).toHaveText("3 cards");
+      return count.evaluateHandle((element) => {
+        const texts: string[] = [];
+        new MutationObserver(() => texts.push(element.textContent ?? "")).observe(element, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+        return texts;
+      });
+    });
+  await test.step("When: tag A is selected with Space", async () => {
+    await tag.focus();
+    await page.keyboard.press("Space");
+  });
+  await test.step("Then: the live region changes to two cards and the selection is still announced", async () => {
+    await expect(count).toHaveText("2 cards");
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: /^1 selected$/ })).toBeVisible();
+  });
+  await test.step("When: tag A is cleared with Space", () => page.keyboard.press("Space"));
+  await test.step("Then: the live region changes back to three cards", () => expect(count).toHaveText("3 cards"));
+  await test.step("When: the sort order changes", () =>
+    page.getByRole("combobox", { name: "Sort order", exact: true }).selectOption("newest"));
+  await test.step("Then: the rows move and the count is not announced again", async () => {
+    await expect(page.getByRole("article").first()).toContainText("Third");
+    expect(await announced.jsonValue()).toEqual(["2 cards", "3 cards"]);
+  });
+});
+
+for (const [key, destination] of [
+  ["s", "Settings"],
+  ["t", "Decks"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-LIST-113 card-list 130 interaction normal
+  // @title Leave browser key combinations alone while page shortcuts open Settings and Decks
+  test(`PLAYWRIGHT-CARD-LIST-113 only ${key} on its own opens ${destination}`, async ({ page }) => {
+    await test.step("Given: a deck's cards are listed", () => start(page));
+    await test.step("When: the key is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+${key}`);
+    });
+    await test.step("Then: the card list stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeVisible();
+      await expect(page).toHaveURL(/\/deck\/browse-deck$/);
+    });
+    await test.step("When: the key is pressed on its own", () => page.keyboard.press(key));
+    await test.step("Then: its page opens", () =>
+      expect(page.getByRole("heading", { level: 1, name: destination, exact: true })).toBeVisible());
+  });
+}
+
 test("PLAYWRIGHT-DECK-FILTER-01 PLAYWRIGHT-DECK-FILTER-03 PLAYWRIGHT-DECK-FILTER-04 PLAYWRIGHT-DECK-FILTER-05 PLAYWRIGHT-DECK-FILTER-10 PLAYWRIGHT-DECK-FILTER-11 PLAYWRIGHT-CARD-LIST-14 filters real rows, switches Any/All and clears", async ({
   page,
 }) => {
@@ -607,6 +711,28 @@ for (const dark of [false, true])
     await test.step("Then: only the selected All edge stands out from the unselected segment's background", () => {
       expect(allSelected.edge).toBeGreaterThanOrEqual(3);
       expect(anyUnselected.edge).toBe(1);
+    });
+  });
+
+// @case PLAYWRIGHT-DECK-FILTER-18 card-list 89 interaction normal
+// @title Separate the focus outline from a selected tag
+for (const dark of [false, true])
+  test(`PLAYWRIGHT-DECK-FILTER-18 the focus outline is separate from a selected tag dark=${dark}`, async ({ page }) => {
+    const tag = page.getByRole("checkbox", { name: "A", exact: true });
+    const chip = tag.locator("xpath=following-sibling::span");
+    await test.step("Given: open tag filters in the light or dark theme", async () => {
+      await start(page, "tags", { dark: String(dark) });
+      await filters(page).click();
+    });
+    await test.step("When: the keyboard selects tag A", async () => {
+      await tag.focus();
+      await page.keyboard.press("Space");
+      await expect(tag).toBeChecked();
+    });
+    await test.step("Then: a gap separates the tag's fill from an outline that stands out from the background", async () => {
+      await expect(tag).toBeFocused();
+      await expect(chip).toHaveCSS("outline-offset", "2px");
+      await expect.poll(async () => (await controlContrast(chip)).outline).toBeGreaterThanOrEqual(3);
     });
   });
 
@@ -848,10 +974,10 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   await test.step("Given: the real menu presentation has a Binary search target", () => start(page, "menu-component"));
   await test.step("When: its action menu opens", () =>
     page.getByRole("button", { name: "Open actions for Binary search" }).click());
-  await test.step("Then: the named group exposes Edit then Delete", async () => {
+  await test.step("Then: the named group exposes Edit, Copy answer, then Delete", async () => {
     await expect(page.getByRole("group", { name: "Card actions for Binary search" })).toBeVisible();
     await expect(page.getByRole("menu", { name: "Actions for Binary search" })).toBeVisible();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
   });
   await test.step("When: Edit is selected", () => page.getByRole("menuitem", { name: "Edit", exact: true }).click());
   await test.step("Then: Edit is reported once and the menu closes", async () => {
@@ -864,6 +990,63 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   });
   await test.step("Then: Delete is reported once", async () =>
     expect(await observations(page)).toEqual([{ name: "edit" }, { name: "delete" }]));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-117 card-list 145 interaction normal
+test("PLAYWRIGHT-CARD-LIST-117 copies the answer of a row as it was typed", async ({ page, context }) => {
+  const trigger = page.getByRole("button", { name: "Open actions for Reading card", exact: true });
+  await test.step("Given: a Card with Markdown, code and a formula on its back is listed", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page, "preview-rich");
+  });
+  await test.step("When: Copy answer is chosen in its menu with the keyboard", async () => {
+    await trigger.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: success is announced, the menu closes and its button has focus", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+  await test.step("Then: the clipboard holds the source of the back with its notation and line breaks", async () => {
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(
+      /^Selectable answer text\.\n\n\[Reference\]\(#user-content-fn-1\) and a note\[\^1\]\.\n\n```text\n/
+    );
+    expect(copied).toContain("\n$$\n\\underbrace{x+");
+    expect(copied).toMatch(/Reading paragraph 30\.\n\n\[\^1\]: Footnote answer\.$/);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-118 card-list 146 interaction error
+test("PLAYWRIGHT-CARD-LIST-118 reports a failed copy and allows another try", async ({ page, context }) => {
+  const copy = async () => {
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Copy answer", exact: true }).click();
+  };
+  await test.step("Given: the browser offers no clipboard", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    });
+  });
+  await test.step("When: Copy answer is chosen for Second", copy);
+  await test.step("Then: only the failure is reported on the same list", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to copy the answer. Try again.");
+    await expect(page.getByText("Copied the answer.")).toHaveCount(0);
+    await expect(page.getByRole("article")).toHaveCount(5);
+  });
+  await test.step("When: the clipboard is back and Copy answer is chosen again", async () => {
+    await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+    await copy();
+  });
+  await test.step("Then: success is announced and Second's answer is on the clipboard", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Second answer");
+  });
 });
 
 // @case PLAYWRIGHT-CARD-LIST-22 card-list 26 render normal
@@ -1174,6 +1357,24 @@ test("PLAYWRIGHT-CARD-VIEW-12 flips a short front from the blank area above or b
   }
 });
 
+// @case PLAYWRIGHT-CARD-VIEW-27 card-view 27 render normal
+test("PLAYWRIGHT-CARD-VIEW-27 keeps the line breaks and indentation of a plain front", async ({ page }) => {
+  const shownFront = () =>
+    page.getByRole("button", { name: "Card front", exact: true }).evaluate((element: HTMLElement) => element.innerText);
+  const threeLines = "What does this print?\nfor i in range(3):\n    print(i)";
+  await test.step("Given: a card whose plain front has three lines, the last one indented", () =>
+    start(page, "multiline-front", { page: "card" }));
+  await test.step("When: the card view shows the front", () =>
+    page.getByRole("button", { name: "Front", exact: true }).click());
+  await test.step("Then: the front shows three lines with the indentation", () =>
+    expect.poll(shownFront).toBe(threeLines));
+  await test.step("When: Deck View opens the same card", async () => {
+    await call(page, "navigate", "/deck/browse-deck/view");
+    await expect(page.getByRole("slider", { name: "Viewing progress" })).toBeVisible();
+  });
+  await test.step("Then: the front shows the same three lines", () => expect.poll(shownFront).toBe(threeLines));
+});
+
 // @case PLAYWRIGHT-CARD-VIEW-13 card-view 13 render normal
 test("PLAYWRIGHT-CARD-VIEW-13 marks Markdown list items with a disc and a number", async ({ page }) => {
   const answer = page.getByRole("region", { name: "Card answer" });
@@ -1242,6 +1443,87 @@ test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick whe
   await test.step("Then: the answer scrolls by about one wheel step", () => expect.poll(top).toBeLessThan(before - 50));
 });
 
+for (const [app, system] of [
+  ["light", "dark"],
+  ["dark", "light"],
+] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-16 card-view 16 render normal
+  // @title Draw task list checkboxes in the app's theme
+  test(`PLAYWRIGHT-CARD-VIEW-16 draws task list checkboxes in the ${app} app theme on a ${system} system`, async ({
+    page,
+  }) => {
+    await test.step("Given: the system theme differs from the app theme", () =>
+      page.emulateMedia({ colorScheme: system }));
+    await test.step("When: the card view shows a task list", () =>
+      start(page, "lists", { page: "card", dark: String(app === "dark") }));
+    await test.step("Then: its checkboxes follow the app theme", async () => {
+      const checkboxes = page.getByRole("region", { name: "Card answer" }).getByRole("checkbox");
+      await expect(checkboxes).toHaveCount(2);
+      for (const checkbox of await checkboxes.all()) await expect(checkbox).toHaveCSS("color-scheme", app);
+    });
+  });
+}
+
+// @case PLAYWRIGHT-CARD-VIEW-47 card-view 47 render normal
+test("PLAYWRIGHT-CARD-VIEW-47 enlarges every part of a math answer with the text size", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const fontSizes = () =>
+    Promise.all(
+      [
+        answer.getByText("Selectable answer text.", { exact: true }),
+        answer.locator("pre code"),
+        answer.locator(".katex-display .katex"),
+        answer.getByText("Footnote answer.", { exact: false }),
+      ].map((part) =>
+        part.evaluate((element) => Math.round(Number.parseFloat(getComputedStyle(element).fontSize) * 100) / 100)
+      )
+    );
+  await test.step("Given: the card view shows a math answer with a code block, a formula and a footnote", async () => {
+    await start(page, "preview-rich", { page: "card" });
+    await expect(answer).toContainText("Selectable answer text.");
+    expect(await fontSizes()).toEqual([16, 13.6, 19.36, 12]);
+  });
+  await test.step("When: the text size is raised to 200%", () =>
+    page.addStyleTag({ content: "html { font-size: 200%; }" }));
+  await test.step("Then: the text, the code block, the formula and the footnote are all twice as large", async () => {
+    expect(await fontSizes()).toEqual([32, 27.2, 38.72, 24]);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-VIEW-48 card-view 48 interaction normal
+test("PLAYWRIGHT-CARD-VIEW-48 follows a footnote and its backlink to text below the fixed header", async ({ page }) => {
+  const answer = page.getByRole("region", { name: "Card answer" });
+  const reference = answer.locator("a[data-footnote-ref]");
+  const footnote = answer.getByText("Footnote answer.", { exact: false });
+  const gapBelowHeader = (target: Locator) =>
+    target.evaluate(
+      (element) =>
+        element.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom
+    );
+  await test.step("Given: a 360x640 card view shows a long math answer that ends with a footnote", async () => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await start(page, "preview-rich", { page: "card" });
+    await expect(footnote).not.toBeInViewport();
+  });
+  await test.step("When: the footnote reference is clicked", () => reference.click());
+  await test.step("Then: the whole footnote shows below the header", async () => {
+    await expect(footnote).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(footnote)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: the link back to the reference is clicked", () =>
+    answer.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the reference shows below the header", async () => {
+    await expect(reference).toBeInViewport({ ratio: 1 });
+    expect(await gapBelowHeader(reference)).toBeGreaterThanOrEqual(0);
+  });
+  await test.step("When: ordinary answer text is clicked", () =>
+    answer.getByText("Selectable answer text.", { exact: true }).click());
+  await test.step("Then: the card flips to its front", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Reading card");
+    await expect(answer).toHaveCount(0);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-VIEW-01 deck-view 53 interaction normal
 test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates", async ({ page }) => {
   await test.step("Given: an unstudied card, a future review card and another Deck's card", () =>
@@ -1271,9 +1553,10 @@ test("PLAYWRIGHT-DECK-VIEW-01 browses only this Deck independently of due dates"
 test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", async ({ page }) => {
   await test.step("Given: no cards in the viewed Deck", () => start(page, "deck-empty", { page: "deck" }));
   await test.step("When: Deck View renders", async () => {});
-  await test.step("Then: empty copy appears without a card", async () => {
+  await test.step("Then: empty copy appears without a card or a loading icon", async () => {
     await expect(page.getByRole("heading", { name: "No cards yet" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toHaveCount(0);
+    await expect(stateIcon(page, "No cards yet")).toHaveCSS("animation-name", "none");
   });
   await test.step("When: Back to deck list is chosen", () =>
     page.getByRole("button", { name: "Back to deck list" }).click());
@@ -1281,16 +1564,25 @@ test("PLAYWRIGHT-DECK-VIEW-02 explains an empty Deck and returns to Decks", asyn
     expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
 });
 
-// @case PLAYWRIGHT-DECK-VIEW-03 deck-view 55 render normal
-test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards", async ({ page }) => {
+// @case PLAYWRIGHT-DECK-VIEW-03 deck-view 55 interaction normal
+test("PLAYWRIGHT-DECK-VIEW-03 distinguishes unmatched filters from no cards and clears them", async ({ page }) => {
   await test.step("Given: a Deck has cards but none match missing", () =>
     start(page, "deck-unmatched", { page: "deck" }));
   await test.step("When: Deck View renders", async () => {});
-  await test.step("Then: the unmatched explanation and available return action appear", async () => {
+  await test.step("Then: the unmatched explanation and return action appear without a loading icon", async () => {
     await expect(page.getByRole("heading", { name: "No cards match the current filters." })).toBeVisible();
     await expect(page.getByText("No cards yet", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Back to deck list" })).toBeEnabled();
+    await expect(stateIcon(page, "No cards match the current filters.")).toHaveCSS("animation-name", "none");
   });
+  await test.step("When: Clear filters is chosen", () => page.getByRole("button", { name: "Clear filters" }).click());
+  await test.step("Then: viewing starts at the first of all five cards", async () => {
+    await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
+    await expect(page.getByRole("slider")).toHaveAttribute("aria-valuetext", "1 of 5");
+  });
+  await test.step("When: the Card List of the same Deck opens", () => call(page, "navigate", "/deck/browse-deck"));
+  await test.step("Then: it shows all five cards without the filter", () =>
+    expect(page.getByRole("article")).toHaveCount(5));
 });
 
 // @case PLAYWRIGHT-CARD-PLAYER-01 deck-view 1 interaction normal
@@ -1508,6 +1800,56 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
     await expect(page.getByRole("button", { name: "Card front", exact: true })).toContainText("Hello");
   });
 });
+
+for (const { width, height, size } of [
+  { width: 390, height: 844, size: 175 },
+  { width: 390, height: 844, size: 200 },
+  { width: 320, height: 568, size: 150 },
+  { width: 320, height: 568, size: 200 },
+]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-55 deck-view 83 interaction normal
+  // @title Keep the toolbar controls apart with large text
+  test(`PLAYWRIGHT-CARD-PLAYER-55 keeps the toolbar controls apart at ${size}% text on a ${width}x${height} screen`, async ({
+    page,
+  }) => {
+    const controls = page.getByTestId("toolbar-shortcuts").locator("..").locator("button, a");
+    const expectApart = async () => {
+      const boxes = await controls.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, top, bottom, width } = element.getBoundingClientRect();
+          return { left, right, top, bottom, width };
+        })
+      );
+      for (const [index, a] of boxes.entries()) {
+        expect(a.width).toBeGreaterThanOrEqual(44);
+        expect(a.left).toBeGreaterThanOrEqual(0);
+        expect(a.right).toBeLessThanOrEqual(width);
+        for (const b of boxes.slice(index + 1))
+          expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+      }
+    };
+    await test.step("Given: the front of a card is open in Deck View with every shortcut shown", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "list", { page: "deck" });
+      await expect(controls).toHaveCount(5);
+    });
+    await test.step("When: the text size is raised", () =>
+      page.addStyleTag({ content: `html { font-size: ${size}%; }` }));
+    await test.step("Then: the controls stay on screen, at least 44px wide, without overlapping", expectApart);
+    await test.step("When: the card actions are opened", () =>
+      page.getByRole("button", { name: "Open card actions", exact: true }).click());
+    await test.step("Then: the shortcuts and the actions do not overlap either", async () => {
+      await expect(controls).toHaveCount(8);
+      await expectApart();
+    });
+    await test.step("When: the card actions are closed and Back to deck list is pressed", async () => {
+      await page.getByRole("button", { name: "Close card actions", exact: true }).click();
+      await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+    });
+    await test.step("Then: the Deck list opens", () =>
+      expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
+  });
+}
 
 // @case PLAYWRIGHT-CARD-PLAYER-12 deck-view 12 interaction normal
 // @case PLAYWRIGHT-CARD-PLAYER-13 deck-view 13 interaction normal
@@ -1784,8 +2126,48 @@ test("PLAYWRIGHT-CARD-LIST-60 edits the shown Card without returning to its row"
       .getByRole("button", { name: "Edit", exact: true })
       .click());
   await test.step("Then: Second opens in the editor without the preview", async () => {
+    await expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Second answer");
+    await page.getByRole("tab", { name: "Front", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-116 card-list 135 interaction normal
+test("PLAYWRIGHT-CARD-LIST-116 opens the editor on the side that was shown", async ({ page }) => {
+  const view = page.getByRole("button", { name: "View Second", exact: true });
+  const edit = page.getByRole("dialog").getByRole("button", { name: "Edit", exact: true });
+  const editorSide = (name: string) => page.getByRole("tab", { name, exact: true, selected: true });
+  await test.step("Given: Second is open on its back", async () => {
+    await start(page);
+    await view.click();
+  });
+  await test.step("When: Edit is selected on the back", () => edit.click());
+  await test.step("Then: the editor starts on the back", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Back")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Second answer");
+  });
+  await test.step("When: Second is opened again and Edit is selected on the front", async () => {
+    await page.goBack();
+    await view.click();
+    await page.getByRole("button", { name: "Show front", exact: true }).click();
+    await edit.click();
+  });
+  await test.step("Then: the editor starts on the front", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Front")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
+  });
+  await test.step("When: Edit is selected in the menu of the row", async () => {
+    await page.goBack();
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+  });
+  await test.step("Then: the editor starts on the front as before", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Edit card" })).toBeVisible();
+    await expect(editorSide("Front")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Front text" })).toHaveValue("Second");
   });
 });
 
@@ -1830,6 +2212,48 @@ test("PLAYWRIGHT-CARD-LIST-62 moves through the displayed order and starts each 
     await expect(row).toBeFocused();
     await expect(row).toBeInViewport();
   });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-114 card-list 100 interaction normal
+test("PLAYWRIGHT-CARD-LIST-114 moves between cards with the arrow keys while the text is focused", async ({ page }) => {
+  const panel = page.getByRole("dialog").getByRole("tabpanel");
+  const code = panel.locator("pre");
+  await test.step("Given: the first of two cards is open and its back is wide code", async () => {
+    await start(page, "wide-code");
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(panel).toContainText("wide-code-");
+    await expect(panel).toBeFocused();
+  });
+  await test.step("When: the code is focused and ArrowRight is pressed", async () => {
+    await code.focus();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the code scrolls sideways on the same card", async () => {
+    await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  });
+  await test.step("When: the text is focused and ArrowRight is pressed with Control, Alt, Meta and Shift", async () => {
+    await panel.focus();
+    for (const modifier of ["Control", "Alt", "Meta", "Shift"]) await page.keyboard.press(`${modifier}+ArrowRight`);
+  });
+  await test.step("Then: the same card stays open", async () => {
+    await expect(panel).toBeFocused();
+    await expect(panel).toContainText("wide-code-");
+    await expect(page.getByText("1 / 2", { exact: true })).toBeVisible();
+  });
+  for (const [key, text, position] of [
+    ["ArrowRight", "Second", "2 / 2"],
+    ["ArrowRight", "Second", "2 / 2"],
+    ["ArrowLeft", "Hello", "1 / 2"],
+    ["ArrowLeft", "Hello", "1 / 2"],
+  ] as const) {
+    await test.step(`When: ${key} is pressed on its own`, () => page.keyboard.press(key));
+    await test.step(`Then: the front of ${text} is focused at ${position}`, async () => {
+      await expect(panel).toHaveText(text);
+      await expect(panel).toBeFocused();
+      await expect(page.getByText(position, { exact: true })).toBeVisible();
+    });
+  }
 });
 
 for (const [width, height] of [
@@ -2089,6 +2513,29 @@ test("PLAYWRIGHT-CARD-LIST-38 follows reference, footnote and backlink inside th
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-103 card-list 140 interaction normal
+test("PLAYWRIGHT-CARD-LIST-103 shows a link of an unsupported type as text that keeps the answer open", async ({
+  page,
+}) => {
+  const preview = page.getByRole("dialog", { name: "Hello", exact: true });
+  const reader = preview.getByRole("tabpanel", { name: "Back", exact: true });
+  const text = reader.getByText("the office", { exact: true });
+  await test.step("Given: an open math answer has a phone link, a mail link and a web link", async () => {
+    await start(page, "unsupported-link");
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+    await expect(text).toBeVisible();
+  });
+  await test.step("When: the text of the phone link is pressed", () => text.click());
+  await test.step("Then: the answer stays open, and only the mail and web links are links", async () => {
+    await expect(reader.getByRole("link")).toHaveText(["mail", "web"]);
+    await expect(reader.getByRole("link", { name: "mail", exact: true })).toHaveAttribute(
+      "href",
+      "mailto:a@example.test"
+    );
+    await expect(text).toBeVisible();
+  });
+});
+
 // @case PLAYWRIGHT-CARD-LIST-39 card-list 69 interaction normal
 test("PLAYWRIGHT-CARD-LIST-39 scrolls a long answer vertically using PageDown", async ({ page }) => {
   let preview: Locator;
@@ -2106,6 +2553,35 @@ test("PLAYWRIGHT-CARD-LIST-39 scrolls a long answer vertically using PageDown", 
   await test.step("Then: that reader scrolls and the preview stays open", async () => {
     await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBeGreaterThan(before);
     await expect(preview).toBeVisible();
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-83 card-list 150 interaction normal
+test("PLAYWRIGHT-CARD-LIST-83 renders a math front as formulas and scrolls a wide one using ArrowRight", async ({
+  page,
+}) => {
+  const preview = page.getByRole("dialog", { name: /^Simplify/ });
+  const front = preview.getByRole("tabpanel", { name: "Front", exact: true });
+  const wide = front.locator(".katex-display");
+  await test.step("Given: a card of a math deck with formulas on its front is open on its back", async () => {
+    await start(page, "math-front");
+    await page.getByRole("button", { name: /^View Simplify/ }).click();
+    await expect(preview.getByRole("tabpanel", { name: "Back", exact: true })).toHaveText("Hola");
+  });
+  await test.step("When: Front is selected", () => preview.getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: both formulas are drawn without their notation", async () => {
+    await expect(front.locator(".katex")).toHaveCount(2);
+    await expect(wide).toBeVisible();
+    await expect(front).not.toContainText("$");
+  });
+  await test.step("When: the wide formula is focused and ArrowRight is pressed", async () => {
+    await wide.focus();
+    await expect(wide).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the formula scrolls sideways on the same side of the card", async () => {
+    await expect.poll(() => wide.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    await expect(front).toBeVisible();
   });
 });
 

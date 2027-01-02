@@ -1,7 +1,8 @@
 import { useFormState } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router-dom";
 
-import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
+import { type Card, useCardsByDeckId } from "@/entities/card";
 import { useDeck } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
@@ -12,19 +13,26 @@ import { submit } from "./actions/submit";
 import { getCardEditInfo } from "./queries/getCardEditInfo";
 import { useCardEditFormState } from "./useCardEditFormState";
 
-export function useCardEditRouteModel(cardId: string | undefined) {
-  if (cardId == null) throw new Error("invalid card id");
-  const card = useCard(cardId);
-  return { cardId, card };
-}
-
 export function useCardEditPageModel(card: Card) {
   const { snapshot, form } = useCardEditFormState(card);
   const preferences = usePreferences();
   const deck = useDeck(snapshot.deckId);
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  // The card list passes the side that was shown. A direct visit has no state.
+  const shownSide: unknown = useLocation().state;
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
-  const guard = useNavigationGuard(isDirty || isSubmitting);
+  const guard = useNavigationGuard(
+    isDirty || isSubmitting,
+    isSubmitting
+      ? {
+          title: t("navigationGuard.saving.title"),
+          description: t("navigationGuard.saving.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
   const isMounted = useMountedGuard();
   const cardListPath = routes.cardList.to(snapshot.deckId);
 
@@ -43,6 +51,7 @@ export function useCardEditPageModel(card: Card) {
   return {
     form,
     preview,
+    initialSide: shownSide === "back" ? ("backText" as const) : ("frontText" as const),
     cardInfo: getCardEditInfo(snapshot),
     availableTags,
     ...tagFields,

@@ -106,6 +106,12 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           />
           <SwitchRow
             form={props.form}
+            name="appearance.hideBodyWhenCardChanged"
+            inputId={`${idPrefix}-hide-answer-on-card-change`}
+            copyKey="settings.appearance.hideAnswerOnCardChange"
+          />
+          <SwitchRow
+            form={props.form}
             name="controls.showPlaybackControls"
             inputId={`${idPrefix}-show-playback-controls`}
             copyKey="settings.appearance.showPlaybackControls"
@@ -235,7 +241,9 @@ export const SettingsForm: React.FC<SettingsFormProps> = (props) => {
           <div className="border-t border-border">
             <div className="flex min-h-touch items-center justify-between gap-4 px-4 py-3">
               <span className="text-body font-medium text-ink">{t("settings.advanced.version")}</span>
-              <span className="min-w-0 break-all text-right text-caption text-ink-muted">{props.version}</span>
+              <span className="min-w-0 select-text break-all text-right text-caption text-ink-muted">
+                {props.version}
+              </span>
             </div>
             <div className="flex min-h-touch items-center justify-between gap-4 border-t border-border px-4 py-3">
               <span className="text-body font-medium text-ink">{t("settings.advanced.commitHash")}</span>

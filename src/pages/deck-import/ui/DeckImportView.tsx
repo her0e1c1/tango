@@ -44,7 +44,8 @@ export interface DeckImportViewProps {
 }
 
 const panelClass = "min-w-0 space-y-4 rounded-surface border border-border bg-surface p-4 shadow-surface sm:p-6";
-const summaryClass = "min-h-touch cursor-pointer content-center rounded-control text-caption text-accent-primary";
+const summaryClass =
+  "min-h-touch cursor-pointer select-none content-center rounded-control text-caption text-accent-primary";
 
 const PreviewError = ({ error }: { error: unknown }) => {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const PreviewError = ({ error }: { error: unknown }) => {
   return (
     <section role="alert" className="rounded-surface border border-danger bg-surface-muted p-4 text-ink">
       <h2 className="font-semibold">{t("deckImport.errors.previewTitle")}</h2>
-      <p className="mt-1 break-words text-caption text-ink-muted">
+      <p className="mt-1 select-text break-words text-caption text-ink-muted">
         {t(importFailureKey(error) ?? "deckImport.errors.previewFailure")}
       </p>
       <p className="mt-2 text-caption text-ink-muted">{t("deckImport.errors.retry")}</p>
@@ -115,12 +116,14 @@ const CardExamples = ({ cards, dark, limit = 3 }: { cards: readonly PreviewCard[
 };
 
 const ImportPreview = ({
+  headingRef,
   preview,
   busy,
   pending,
   dark,
   deckSettings,
 }: {
+  headingRef: React.Ref<HTMLHeadingElement>;
   preview: DeckImportPreview;
   busy: boolean;
   pending: boolean;
@@ -134,7 +137,12 @@ const ImportPreview = ({
     <section aria-labelledby="import-preview-heading" className={panelClass}>
       {/* Keyboard focus scrolls these controls clear of the pinned confirmation. */}
       <div className="space-y-4 **:scroll-mb-[calc(6rem+env(safe-area-inset-bottom))]">
-        <h2 id="import-preview-heading" className="flex items-center gap-3 text-lg font-semibold">
+        <h2
+          ref={headingRef}
+          id="import-preview-heading"
+          tabIndex={-1}
+          className="flex w-fit items-center gap-3 rounded-control text-lg font-semibold"
+        >
           <span
             aria-hidden="true"
             className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
@@ -167,7 +175,7 @@ const ImportPreview = ({
         {analysis.issues.length > 0 && (
           <div role="alert" className="rounded-control border border-danger bg-surface-muted p-3 text-caption">
             <h3 className="font-semibold">{t("deckImport.preview.issuesTitle")}</h3>
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-2 select-text space-y-2">
               {analysis.issues.map((issue) => (
                 <li key={JSON.stringify([issue.rowNumber, issue.diagnostic])}>
                   <strong>
@@ -187,7 +195,9 @@ const ImportPreview = ({
           </div>
         )}
         {analysis.rows.length > 0 && (
-          <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />
+          <div className="select-text">
+            <CardExamples cards={analysis.rows.map((row) => row.card)} dark={dark} limit={10} />
+          </div>
         )}
         <p className="text-caption text-ink-muted">{t("deckImport.preview.newDeck")}</p>
       </div>
@@ -208,16 +218,22 @@ const ImportPreview = ({
   );
 };
 
-const ImportFileSelection = (
-  props: Pick<DeckImportViewProps, "preview" | "validating" | "pending" | "onChooseAgain" | "onChange"> & {
-    busy: boolean;
-  }
-) => {
+const ImportFileSelection = ({
+  headingRef,
+  ...props
+}: Pick<DeckImportViewProps, "preview" | "validating" | "pending" | "onChooseAgain" | "onChange"> & {
+  headingRef: React.Ref<HTMLHeadingElement>;
+  busy: boolean;
+}) => {
   const { t } = useTranslation();
   const { busy } = props;
   return (
     <section className={panelClass}>
-      <h2 className="flex items-center gap-3 text-lg font-semibold">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="flex w-fit items-center gap-3 rounded-control text-lg font-semibold"
+      >
         <span
           aria-hidden="true"
           className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent-primary/10 text-caption font-semibold text-accent-primary"
@@ -269,6 +285,17 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
   const [exampleId, setExampleId] = React.useState<DeckImportExampleId>("basic");
   const busy = Boolean(props.pending || props.validating);
   const example = props.examples.find((candidate) => candidate.id === exampleId);
+  const reviewing = props.preview !== undefined;
+  const focusedStep = React.useRef(reviewing);
+  const fileHeading = React.useRef<HTMLHeadingElement>(null);
+  const previewHeading = React.useRef<HTMLHeadingElement>(null);
+  React.useLayoutEffect(() => {
+    // Opening the page is no change of step, so it leaves the focus where it is.
+    if (focusedStep.current === reviewing) return;
+    focusedStep.current = reviewing;
+    // The control that changed the step is gone, so focus the new step to keep the position and announce it.
+    (reviewing ? previewHeading : fileHeading).current?.focus();
+  }, [reviewing]);
   return (
     <section className="mx-auto w-full max-w-3xl space-y-6 text-ink">
       <div>
@@ -276,7 +303,7 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
         <p className="mt-2 max-w-prose text-body text-ink-muted">{t("deckImport.description")}</p>
       </div>
       <PreviewError error={props.previewError} />
-      <ImportFileSelection {...props} busy={busy} />
+      <ImportFileSelection {...props} headingRef={fileHeading} busy={busy} />
       {props.preview !== undefined && (
         <form
           noValidate
@@ -286,6 +313,7 @@ export const DeckImportView: React.FC<DeckImportViewProps> = (props) => {
           }}
         >
           <ImportPreview
+            headingRef={previewHeading}
             preview={props.preview}
             busy={busy}
             pending={props.pending ?? false}

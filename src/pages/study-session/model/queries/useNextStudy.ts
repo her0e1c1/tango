@@ -17,7 +17,7 @@ function getNextStudy(
   now: number
 ): { next: NextStudy; nextDueAt: number | undefined } {
   if (!useCardInterval) {
-    const hasCards = selectStudyCards(cards, filter, false, now).length > 0;
+    const hasCards = selectStudyCards(cards, filter).length > 0;
     return { next: hasCards ? { status: "study" } : { status: "done", nextDueAt: undefined }, nextDueAt: undefined };
   }
   // Use the Deck List's counts so both screens agree on what remains.

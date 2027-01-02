@@ -42,6 +42,7 @@ vi.mock("@/entities/card", async (importOriginal) => ({
   useCardsByDeckId: () => ({ cards: mocks.cards, tags: [] }),
   useHasCards: () => mocks.cards.length > 0,
   getCards: () => mocks.cards,
+  findCardById: (id: string) => mocks.cards.find((card) => card.id === id),
 }));
 vi.mock("@/entities/deck", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/deck")>()),
@@ -212,6 +213,73 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       status: "studying",
       card: { frontText: "card-2" },
     });
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-27] waits a full autoplay interval from the moment the document is shown", async () => {
+    // Given: Autoplay is on, but the document is hidden from the start.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    renderHook(() => useStudySessionPageModel(deckId));
+    // When: Several intervals pass, and the document is shown just under one interval.
+    await actAsync(() => vi.advanceTimersByTimeAsync(3000));
+    visibility.mockReturnValue("visible");
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    await actAsync(() => vi.advanceTimersByTimeAsync(999));
+    // Then: The hidden time has not counted.
+    expect(getStudySession(deckId)?.currentIndex).toBe(0);
+    // When: The interval completes.
+    await actAsync(() => vi.advanceTimersByTimeAsync(1));
+    // Then: The session advances once.
+    expect(getStudySession(deckId)?.currentIndex).toBe(1);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-27] does not advance when autoplay fires before the document reports being hidden", async () => {
+    // Given: Autoplay is waiting in a visible document.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    renderHook(() => useStudySessionPageModel(deckId));
+    // When: The document is hidden and the interval ends before its event arrives.
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // Then: The session stays on the same Card.
+    expect(getStudySession(deckId)?.currentIndex).toBe(0);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-28] stops autoplay when its move cannot be saved", async () => {
+    // Given: Autoplay is on, and every position save fails.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const save = vi.spyOn(studySessions, "setStudySessionIndex").mockRejectedValue(new Error("permission-denied"));
+    const { result } = renderHook(() => useStudySessionPageModel(deckId));
+    // When: Several intervals pass.
+    await actAsync(() => vi.advanceTimersByTimeAsync(5000));
+    // Then: Only the first move was tried, and playback is off.
+    expect(save).toHaveBeenCalledOnce();
+    expect(result.current.pageState).toMatchObject({ autoPlay: false, swipePending: false });
+    // When: The learner turns playback on again.
+    act(() => result.current.toggleAutoPlay());
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // Then: The move is tried once more.
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-28] keeps autoplay on when the failed move belongs to a replaced session", async () => {
+    // Given: Autoplay has requested a move whose save is pending.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const request = Promise.withResolvers<boolean>();
+    vi.spyOn(studySessions, "setStudySessionIndex").mockReturnValueOnce(request.promise);
+    const { result } = renderHook(() => useStudySessionPageModel(deckId));
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // When: The Deck's session is replaced before that save fails.
+    act(() => startStudy(deckId, cards, { shuffled: false, maxNumberOfCardsToLearn: 0 }, mocks.uid));
+    await actAsync(async () => {
+      request.reject(new Error("permission-denied"));
+      await request.promise.catch(() => undefined);
+    });
+    // Then: Playback of the new session goes on.
+    expect(result.current.pageState).toMatchObject({ autoPlay: true, swipePending: false });
   });
 
   it("does not advance a restarted session with an old autoplay timer", () => {
@@ -474,9 +542,10 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       await request.promise;
     });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: The new session stays active and the old rating shows no feedback over it.
     expect(result.current.query.status).toBe("studying");
     expect(getStudySession(deckId)).toBeDefined();
+    expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
   });
 
   it("advances after a timestamp-only session touch during the write", async () => {

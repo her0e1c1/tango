@@ -190,7 +190,7 @@ test("PLAYWRIGHT-STUDY-SESSION-01 PLAYWRIGHT-STUDY-SESSION-02 reveals and rates 
 
 for (const [language, showAnswer, answer] of [
   ["en", "Show answer", "Study answer"],
-  ["ja", "答えを表示", "学習カードの回答"],
+  ["ja", "裏面を表示", "学習カードの裏面"],
 ] as const) {
   test(`PLAYWRIGHT-STUDY-SESSION-59 reveals the answer from a visible control in ${language}`, async ({ page }) => {
     await test.step("Given: the first card front of a two-card session", async () => {
@@ -249,6 +249,43 @@ test("PLAYWRIGHT-STUDY-SESSION-59 offers Show answer only outside view mode and 
     await expect(showAnswer).toBeVisible();
   });
 });
+
+for (const [viewport, skip] of [
+  [{ width: 375, height: 812 }, "on"],
+  [{ width: 375, height: 812 }, "off"],
+  [{ width: 844, height: 390 }, "on"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-70 study-session 86 interaction normal
+  // @title Keep the same card after pressing Show answer twice
+  test(`PLAYWRIGHT-STUDY-SESSION-70 keeps the card after pressing Show answer twice at ${viewport.width}x${viewport.height} with Skip ${skip}`, async ({
+    page,
+  }) => {
+    const answer = page.getByRole("region", { name: "Study answer", exact: true });
+    for (const ratio of [0.25, 0.5, 0.75]) {
+      const point =
+        await test.step(`Given: the first card front and a point at ${ratio} of Show answer's width`, async () => {
+          await page.setViewportSize(viewport);
+          await open(page, "study", "pilot", { controls: "on", skip });
+          const box = (await page.getByRole("button", { name: "Show answer", exact: true }).boundingBox())!;
+          return { x: box.x + box.width * ratio, y: box.y + box.height / 2 };
+        });
+      await test.step("When: press that point twice", async () => {
+        await page.mouse.click(point.x, point.y);
+        await expect(answer).toContainText("Hola");
+        await page.mouse.click(point.x, point.y);
+      });
+      await test.step("Then: the first card's answer stays open and no movement is requested", async () => {
+        const requests = (await readEvents(page)).filter(({ name }) =>
+          ["writeStudySessionPosition", "setStudySessionIndex", "writeStudyAnswer"].includes(name)
+        );
+        expect(requests).toHaveLength(0);
+        await expect(answer).toContainText("Hola");
+        await expect(page.getByRole("slider")).toHaveValue("0");
+        await expect(page.getByRole("button", { name: "Show answer", exact: true })).toHaveCount(0);
+      });
+    }
+  });
+}
 
 // @case PLAYWRIGHT-STUDY-SESSION-03 study-session 13 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without completing", async ({ page }) => {
@@ -412,8 +449,11 @@ test("PLAYWRIGHT-STUDY-SESSION-42 shows right-direction feedback and expires it 
   await test.step("When: rate the first card Good using the right direction", async () => {
     await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
   });
-  await test.step("Then: the nondismissible feedback shows the mapped icon and the real rating advances", async () => {
-    await expect(page.getByRole("status").filter({ hasText: "Swiped right" })).toBeVisible();
+  await test.step("Then: the nondismissible feedback names the action, shows the mapped icon, and the real rating advances", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Swiped right: Good" })).toBeVisible();
+    // The live region is visually hidden, so check the notification's own text as well.
+    const text = page.getByText("Swiped right: Good", { exact: true });
+    expect((await text.boundingBox())!.width).toBeGreaterThan(50);
     const icon = page.getByTestId("swipe-feedback-direction");
     await expect(icon).toHaveAttribute("data-swipe-feedback-direction", "cardSwipeRight");
     await expect(icon).toBeVisible();

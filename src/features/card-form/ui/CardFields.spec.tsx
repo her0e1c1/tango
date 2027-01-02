@@ -114,6 +114,25 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
     });
   });
 
+  it("PLAYWRIGHT-CARD-EDIT-79 keeps footnote links inside the expanded preview while both previews are open", async () => {
+    // Given: The ordinary preview of a math answer with a footnote is open behind the expanded editor.
+    const user = userEvent.setup();
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText: "Start[^1]\n\n[^1]: Note." }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Preview answer" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = screen.getByRole("dialog", { name: "Back text" });
+
+    // When: The expanded preview is opened too.
+    await user.click(within(dialog).getByRole("button", { name: "Preview answer" }));
+
+    // Then: The first footnote in the document, which the browser scrolls to, belongs to the expanded preview.
+    const [footnote, ...others] = screen.getAllByRole("listitem", { hidden: true });
+    expect(others).toHaveLength(1);
+    expect(dialog).toContainElement(footnote!);
+    expect(within(dialog).getByRole("link", { name: "1" })).toHaveAttribute("href", `#${footnote!.id}`);
+  });
+
   it("switches sides with arrow and endpoint keys while keeping tab focus", async () => {
     // Given: Prepare `user`, `front`, `back` and any shared test state below.
     const user = userEvent.setup();
@@ -142,6 +161,33 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
   });
 });
 
+describe("PLAYWRIGHT-CARD-EDIT-80 CardFields expanded preview", () => {
+  it("includes the formula in the dialog's Tab cycle, also after the answer changes", async () => {
+    // Given: A display formula in the preview of the expanded editor.
+    const user = userEvent.setup();
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText: "$$\nx\n$$" }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Back text" }));
+    await user.click(dialog.getByRole("button", { name: "Preview answer" }));
+    const preview = dialog.getByRole("region", { name: "Answer preview" });
+
+    for (const answer of ["$$\nx\n$$", "Text\n\n$$\ny\n$$"]) {
+      // When: Tab from the preview of this answer.
+      fireEvent.change(dialog.getByRole("textbox", { name: "Back text" }), { target: { value: answer } });
+      preview.focus();
+      const onFormulaFocus = vi.fn();
+      preview.addEventListener("focusin", onFormulaFocus, { once: true });
+      await user.tab();
+
+      // Then: Focus stops inside the preview, and the next Tab wraps to the first control of the dialog.
+      expect(onFormulaFocus).toHaveBeenCalledOnce();
+      await user.tab();
+      expect(dialog.getByRole("button", { name: "Done" })).toHaveFocus();
+    }
+  });
+});
+
 describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06 PLAYWRIGHT-CARD-EDIT-08 PLAYWRIGHT-CARD-EDIT-07 PLAYWRIGHT-CARD-FORM-25 CardFields tag input", () => {
   it("asks keyboards to keep a tag name exactly as typed", async () => {
     // Given: A Card form with an open tag editor.
@@ -155,6 +201,28 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     expect(input).toHaveAttribute("autocapitalize", "none");
     expect(input).toHaveAttribute("autocorrect", "off");
     expect(input).toHaveAttribute("spellcheck", "false");
+  });
+
+  it("moves focus to the neighboring tag after each removal, and to Add tag only when none remain", async () => {
+    // Given: An open tag editor with three tags.
+    const user = userEvent.setup();
+    render(<FormHarness values={{ ...initialValues, tags: ["first", "second", "third"] }} />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    // When: The first tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
+    // Then: The tag after it is ready to edit.
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
+    // When: The last tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 2" }));
+    // Then: The tag before it is ready to edit.
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
+    // When: The only remaining tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
+    // Then: No tag remains and the next tag can be added.
+    expect(screen.queryByRole("textbox", { name: /^Tag name / })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add tag" })).toHaveFocus();
   });
 
   it("removes a padded draft tag by clicking its candidate before leaving the input", async () => {
@@ -176,6 +244,36 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     await user.click(screen.getByRole("button", { name: "Save" }));
     // Then: Verify the expected result in the assertions below.
     expect(onSubmit).toHaveBeenCalledWith({ ...initialValues, tags: [saved] });
+  });
+
+  it.each(["click", "Space"])("keeps focus in the dialog when %s deselects a draft tag", async (action) => {
+    // Given: An open tag editor whose draft tag exists only in this form.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(screen.getByRole("textbox", { name: "Tag name 3" }), "draft");
+    const press = async (name: string) => {
+      const checkbox = screen.getByRole("checkbox", { name });
+      if (action === "click") return user.click(checkbox);
+      checkbox.focus();
+      await user.keyboard(" ");
+    };
+
+    // When: The draft tag is deselected, which removes its checkbox.
+    await press("draft");
+
+    // Then: The draft is gone and focus moves to Add tag.
+    expect(screen.queryByRole("textbox", { name: "Tag name 3" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "draft" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add tag" })).toHaveFocus();
+
+    // When: A tag that stays a candidate is deselected.
+    await press("custom");
+
+    // Then: Its checkbox keeps the focus.
+    expect(screen.getByRole("checkbox", { name: "custom" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "custom" })).toHaveFocus();
   });
 
   it("trims the edited name without losing a click on another candidate", async () => {
@@ -373,6 +471,34 @@ describe("CARD-TAG-MANAGEMENT-01 CardFields tag save boundary PLAYWRIGHT-CARD-ED
       tags: ["renamed", "custom"],
     });
   });
+
+  it.each(["Front", ""])(
+    "does not submit front %j on Enter in a tag candidate, and Space selects it",
+    async (frontText) => {
+      // Given: A tag candidate has focus in the tag editor, over a valid or an invalid Card.
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      render(<FormHarness onSubmit={onSubmit} values={{ ...initialValues, frontText }} />);
+      await user.click(screen.getByRole("button", { name: "Edit tags" }));
+      const math = screen.getByRole("checkbox", { name: "math" });
+      math.focus();
+
+      // When: Press Enter.
+      await user.keyboard("{Enter}");
+
+      // Then: Nothing is submitted or validated, and the candidate keeps its focus and state.
+      expect(screen.getByRole("status", { name: "Form status", hidden: true })).toHaveTextContent('"submits":0');
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(math).toHaveFocus();
+      expect(math).not.toBeChecked();
+
+      // When: Press Space.
+      await user.keyboard(" ");
+
+      // Then: The candidate is selected.
+      expect(math).toBeChecked();
+    }
+  );
 });
 
 describe("PLAYWRIGHT-CARD-EDIT-16 CardFields validation", () => {
@@ -385,6 +511,8 @@ describe("PLAYWRIGHT-CARD-EDIT-16 CardFields validation", () => {
     const backTab = screen.getByRole("tab", { name: "Back" });
     expect(within(frontTab).queryByText("●")).not.toBeInTheDocument();
     expect(within(backTab).queryByText("●")).not.toBeInTheDocument();
+    expect(within(frontTab).getByText("Required")).toBeVisible();
+    expect(within(backTab).getByText("Required")).toBeVisible();
     const front = screen.getByRole("textbox", { name: "Front text" });
     // When: Exercise `user.clear` with the prepared inputs.
     await user.clear(front);
@@ -666,6 +794,6 @@ describe("PLAYWRIGHT-CARD-CREATE-05 PLAYWRIGHT-CARD-EDIT-04 unsaved answer previ
     await actAsync(() => getI18n().changeLanguage("ja"));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "プレビューを閉じる" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("region", { name: "解答プレビュー" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "裏面プレビュー" })).toBeInTheDocument();
   });
 });

@@ -115,11 +115,16 @@ export function StudyHistoryPage() {
               started={model.summary.started}
               completed={model.summary.completed}
             />
-            <RecentStudySessions sessions={model.recentSessions} />
-            <StudyHistoryTable
-              key={`${String(model.period?.start)}-${String(model.period?.end)}`}
-              days={model.summary.days}
+            <RecentStudySessions
+              sessions={model.recentSessions}
+              renderDeckLink={(deckId, deckName) => (
+                <Link to={routes.cardList.to(deckId)} className="text-accent-primary underline underline-offset-2">
+                  {deckName}
+                </Link>
+              )}
             />
+            {/* A newly selected range starts closed at its newest dates; a period that moves at midnight keeps both. */}
+            <StudyHistoryTable key={model.search} days={model.summary.days} />
           </>
         )}
         <p className="text-caption text-ink-muted">{t("studyHistory.countHelp")}</p>

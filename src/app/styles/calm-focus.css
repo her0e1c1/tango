@@ -153,10 +153,17 @@ body {
   --borderColor-done-emphasis: var(--calm-color-accent-secondary);
   --borderColor-success-emphasis: var(--calm-color-success);
   --focus-outlineColor: var(--calm-color-focus);
+  color-scheme: inherit;
   background-color: transparent;
   color: var(--calm-color-ink);
   font-family: var(--calm-font-sans);
+  /* github-markdown-css sets pixel sizes here and on footnotes, which would ignore the reader's text size. */
+  font-size: var(--calm-text-body);
   line-height: var(--calm-leading-body);
+}
+
+.markdown-body.markdown-body .footnotes {
+  font-size: 0.75em;
 }
 
 .markdown-body.markdown-body a {

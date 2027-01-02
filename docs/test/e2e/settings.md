@@ -12,6 +12,7 @@ Check preference changes across navigation and reloads.
 | SETTINGS-04 | write | 正常系 | [Explicit Japanese language is auto-saved across reload](#settings-04) |
 | SETTINGS-07 | read | 正常系 | [Saved dark mode applies before the app script loads](#settings-07) |
 | SETTINGS-06 | read | 異常系 | [Recovers current defaults from invalid persisted preferences](#settings-06) |
+| SETTINGS-08 | write | 正常系 | [Browser theme color follows the Tango theme instead of the system theme](#settings-08) |
 
 <a id="settings-01"></a>
 
@@ -128,3 +129,40 @@ When:
 Then:
 
 - Current defaults recover the preferences screen
+
+<a id="settings-08"></a>
+
+### SETTINGS-08 Browser theme color follows the Tango theme instead of the system theme
+
+カテゴリ: `write`
+
+区分: 正常系
+
+Given:
+
+- Fixture: [`empty`](./fixture/empty.yaml)
+- Tango and the system use their light themes
+
+When:
+
+- Switch Tango to dark mode
+
+Then:
+
+- The browser theme color is dark
+
+When:
+
+- Reload settings
+
+Then:
+
+- The browser theme color is still dark
+
+When:
+
+- The system becomes dark and Tango returns to light mode
+
+Then:
+
+- The browser theme color is light

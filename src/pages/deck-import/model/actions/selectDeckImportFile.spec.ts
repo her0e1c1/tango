@@ -19,7 +19,7 @@ vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
 vi.mock("@/entities/card", () => ({ createCard: vi.fn() }));
 vi.mock("@/entities/deck", () => ({ createDeck: vi.fn() }));
 
-describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IMPORT-03 DECK-IMPORT-04]", () => {
+describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 DECK-IMPORT-03 DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-30]", () => {
   const row = {
     rowNumber: 1,
     card: { frontText: "front", backText: "back", tags: ["tag"], uniqueKey: "key-1" },
@@ -70,6 +70,15 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     expect(parseCsv).toHaveBeenCalledWith(text);
   });
 
+  it("drops the byte order mark of a downloaded CSV before its first column is parsed", async () => {
+    // Given: A CSV file that starts with a byte order mark, as a downloaded Deck does.
+    const text = '"食べる, 飲む",回答,タグ,key';
+    // When: Select the file for import.
+    await selectDeckImportFile(new File(["\uFEFF", text], "downloaded.csv"));
+    // Then: The parser receives the same text as from a file without the mark.
+    expect(parseCsv).toHaveBeenCalledExactlyOnceWith(text);
+  });
+
   it("previews a remote CSV before saving its Deck and Cards", async () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `selectDeckImportFile` with the prepared inputs.
@@ -80,8 +89,30 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("uid", { id: "deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("uid", { ...row.card, id: "card", deckId: "deck" });
+    expect(createCard).toHaveBeenCalledWith("uid", { ...row.card, id: "deck-card-1", deckId: "deck" });
   });
+
+  it.each(["success", "failure"])(
+    "asks before leaving the browser page only until the save ends in %s",
+    async (outcome) => {
+      const asksBeforeUnload = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+      // Given: A prepared preview does not guard the browser page, and its Deck save will stay pending.
+      await selectDeckImportFile(file("deck.csv"));
+      expect(asksBeforeUnload()).toBe(false);
+      const pending = Promise.withResolvers<void>();
+      vi.mocked(createDeck).mockReturnValueOnce(pending.promise);
+      // When: The import is confirmed.
+      const result = importDeckPreview(settings);
+      // Then: Reloading or closing asks for confirmation.
+      expect(asksBeforeUnload()).toBe(true);
+      // When: The save ends.
+      if (outcome === "failure") pending.reject(new Error("denied"));
+      else pending.resolve();
+      await expect(result).resolves.toBe(outcome === "success");
+      // Then: Reloading or closing no longer asks.
+      expect(asksBeforeUnload()).toBe(false);
+    }
+  );
 
   it.each(["success", "failure"])("detaches an old account import on %s and permits a new import", async (outcome) => {
     // Given: The current account has a prepared preview whose first Deck save is pending.
@@ -154,7 +185,11 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "local-deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "local-card", deckId: "local-deck" });
+    expect(createCard).toHaveBeenCalledWith("anonymous-uid", {
+      ...row.card,
+      id: "local-deck-card-1",
+      deckId: "local-deck",
+    });
   });
 
   it("uses the same API for anonymous imports", async () => {
@@ -166,6 +201,6 @@ describe("Deck import selection and saving [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK
     await expect(importDeckPreview(settings)).resolves.toBe(true);
 
     expect(createDeck).toHaveBeenCalledWith("anonymous-uid", { id: "deck", ...settings });
-    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "card", deckId: "deck" });
+    expect(createCard).toHaveBeenCalledWith("anonymous-uid", { ...row.card, id: "deck-card-1", deckId: "deck" });
   });
 });
