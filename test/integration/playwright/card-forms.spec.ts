@@ -1160,11 +1160,16 @@ test("PLAYWRIGHT-CARD-CREATE-08 completes a pending creation over an unanswered 
   await test.step("When: attempt Header departure", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
   });
-  await test.step("Then: explain how the pending creation completes", () =>
-    expect(page.getByRole("alertdialog")).toContainText(
-      "Card creation is in progress and will continue if you leave. You will be taken to the card list when it succeeds, or see a notification if it fails."
-    ));
-  await test.step("When: Keep editing", () => page.getByRole("button", { name: "Keep editing", exact: true }).click());
+  await test.step("Then: explain that leaving does not cancel the creation and reports only a failure", async () => {
+    await expect(
+      page.getByRole("alertdialog", { name: "Leave while the card is being created?", exact: true })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the creation that has started. If you leave, a notification will appear only if the creation fails."
+    );
+    await expect(page.getByRole("button", { name: "Leave page", exact: true })).toBeVisible();
+  });
+  await test.step("When: stay on the page", () =>
+    page.getByRole("button", { name: "Stay on this page", exact: true }).click());
   await test.step("Then: retain the pending draft and route", async () => {
     await expect(page.getByRole("textbox", { name: "Back text" })).toHaveValue("Pending back");
     await expect(page).toHaveURL(/\/deck\/form-deck\/card\/new$/);
@@ -1195,7 +1200,7 @@ test("PLAYWRIGHT-CARD-CREATE-09 keeps the current screen after a background crea
   });
   await test.step("When: explicitly leave the pending form", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
-    await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
   });
   await test.step("Then: reach Deck list", () => expect(page).toHaveURL(/\/$/));
   await test.step("When: complete the background external response", () => command(page, "finish"));
