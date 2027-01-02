@@ -277,6 +277,8 @@ for (const locale of ["ja", "en"]) {
         page.waitForEvent("load"),
         page.getByRole("button", { name: japanese ? "再読み込み" : "Reload", exact: true }).click(),
       ]);
+      // Like `waitForApplication`, wait for the whole application without an assertion's time limit.
+      await starting.waitFor();
     });
     await test.step("Then: the Account route starts again", async () => {
       await expect(page).toHaveURL(/\/account$/);
