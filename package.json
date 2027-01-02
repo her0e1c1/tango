@@ -46,6 +46,7 @@
     "lint:markdown:fix": "markdownlint-cli2 --fix",
     "lint:tsc": "node node_modules/@typescript/native/bin/tsc",
     "lint:react-doctor": "react-doctor --no-telemetry --no-supply-chain --blocking warning -y",
+    "prestorybook": "test -f sample/build/output.json || npm run build:sample",
     "storybook": "storybook dev",
     "generate:test-specs": "node scripts/lint-test-specs.ts --write"
   },
