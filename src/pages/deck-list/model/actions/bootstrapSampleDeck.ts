@@ -29,7 +29,8 @@ export async function bootstrapSampleDeck(): Promise<void> {
     }
   } catch {
     if (getAuthUid() !== uid) return;
-    showToast({ messageKey: "toast.saveFailure", tone: "error" });
+    // An empty list reports this failure itself, with Retry. A partly saved sample hides that report.
+    if (getDecks().length > 0) showToast({ messageKey: "toast.saveFailure", tone: "error" });
     deckListStore.setState({ bootstrapStatus: "error" });
   }
 }
