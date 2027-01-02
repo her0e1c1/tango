@@ -3798,11 +3798,6 @@ test.describe("study start options", () => {
     });
     await test.step("Then: The future card leaves the counts", async () => {
       await expect(page.getByRole("heading", { level: 2, name: "2 cards in this session" })).toBeVisible();
-      const text = () => page.locator("section[aria-labelledby=study-session-summary] p").allInnerTexts();
-      for (let n = 0; n < 8; n += 1) {
-        console.log("DIAG", test.info().repeatEachIndex, n, JSON.stringify(await text()), await page.evaluate(() => `${new Date().toString()} ${Intl.DateTimeFormat().resolvedOptions().timeZone} ${navigator.language}`));
-        await page.waitForTimeout(150);
-      }
       await expect(
         page.getByText("1 card is not due yet. Next review: Jan 1, 2999, 12:00 AM.", { exact: true })
       ).toBeVisible();

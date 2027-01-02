@@ -8,7 +8,6 @@ export default defineConfig({
   outputDir: "test-results/playwright",
   fullyParallel: true,
   workers: 2,
-  ...(process.argv.includes("--list") ? {} : { repeatEach: 6, testMatch: /conditions\.spec\.ts/ }),
   forbidOnly: Boolean(process.env.CI),
   use: {
     ...devices["Desktop Chrome"],
