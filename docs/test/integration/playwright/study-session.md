@@ -96,6 +96,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-70 | interaction | 正常系 | [Keep the same card after pressing Show answer twice](#playwright-study-session-70) |
 | PLAYWRIGHT-STUDY-SESSION-71 | interaction | 正常系 | [Returns to the deck list while the last answer is pending](#playwright-study-session-71) |
 | PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
+| PLAYWRIGHT-STUDY-SESSION-76 | interaction | 正常系 | [Cancels a touch swipe that a second finger joins](#playwright-study-session-76) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
 
@@ -2785,6 +2786,34 @@ When:
 Then:
 
 - The front of the same card returns without a rating
+
+<a id="playwright-study-session-76"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-76 Cancels a touch swipe that a second finger joins
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- The first front in Study at 390x844 with the default rating directions
+
+When:
+
+- Move one finger 65px right on the front, add a second finger, spread them, and lift the first finger first
+
+Then:
+
+- The same front stays without a rating, a move, or a flip
+
+When:
+
+- Swipe the front right with one finger
+
+Then:
+
+- The card is rated Good once and the next front appears
 
 <a id="playwright-study-controls-27"></a>
 

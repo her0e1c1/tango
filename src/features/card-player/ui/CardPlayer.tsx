@@ -707,6 +707,14 @@ const useCardSurfaceGestures = (
 ) => {
   const suppressCardClick = React.useRef(false);
   const suppressCardClickTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  // react-swipeable keeps a swipe that a second finger joined and reports it when a finger lifts, so a pinch that
+  // follows a one-finger move would still rate or advance the Card. The mark lasts until the next gesture starts.
+  const touchJoinedBySecondFinger = React.useRef(false);
+  // The Card sees a second finger on itself. The player sees one on the toolbar or the control dock, which are
+  // siblings of the Card. One that lands elsewhere shows up in the first finger's next move on the Card.
+  const markSecondFinger = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length > 1) touchJoinedBySecondFinger.current = true;
+  };
 
   React.useEffect(
     () => () => {
@@ -738,8 +746,13 @@ const useCardSurfaceGestures = (
       if (event.type === "mouseup" && props.showBackText && hasSelectedText(surfaceRef.current)) return;
       // react-swipeable reports every started swipe on release, however close to its start the pointer returned.
       if (Math.max(absX, absY) < minimumSwipeReleaseDistance) return;
+      if (touchJoinedBySecondFinger.current) return;
       const allowed = dir === "Left" || dir === "Right" ? allowHorizontalSwipe : allowVerticalSwipe && promptFits();
       if (allowed) props[`onSwipe${dir}`]?.();
+    },
+    // react-swipeable calls this only for a one-finger touch or a mouse press, so it starts a new gesture.
+    onTouchStartOrOnMouseDown: () => {
+      touchJoinedBySecondFinger.current = false;
     },
     trackMouse: true,
   });
@@ -760,10 +773,14 @@ const useCardSurfaceGestures = (
   };
 
   return {
-    ...swipeHandlers,
-    onClickCapture: stopTrailingCardClick,
-    onClick: (event: React.MouseEvent<HTMLDivElement>) => clickCardSurface(event, viewMode, props),
-    onMouseDown: startPrimaryMouseSwipe,
+    playerTouchStartCapture: markSecondFinger,
+    surfaceHandlers: {
+      ...swipeHandlers,
+      onClickCapture: stopTrailingCardClick,
+      onClick: (event: React.MouseEvent<HTMLDivElement>) => clickCardSurface(event, viewMode, props),
+      onMouseDown: startPrimaryMouseSwipe,
+      onTouchMove: markSecondFinger,
+    },
   };
 };
 
@@ -793,10 +810,15 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
   React.useEffect(() => {
     if (viewMode) surfaceRef.current?.focus({ preventScroll: true });
   }, [viewMode]);
-  const cardGestureHandlers = useCardSurfaceGestures(surfaceRef, viewMode, props);
+  const { playerTouchStartCapture, surfaceHandlers: cardGestureHandlers } = useCardSurfaceGestures(
+    surfaceRef,
+    viewMode,
+    props
+  );
 
   return (
     <div
+      onTouchStartCapture={playerTouchStartCapture}
       className={cx(
         "relative flex h-full min-h-0 flex-1 flex-col bg-canvas text-ink",
         viewMode && "short-screen:overflow-y-auto"
