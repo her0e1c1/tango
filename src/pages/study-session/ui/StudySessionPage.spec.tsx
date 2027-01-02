@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { replaceAuthSession } from "@/entities/auth";
-import { createCard, deleteCard } from "@/entities/card";
+import { calculateFsrsState, createCard, deleteCard } from "@/entities/card";
 import { createDeck } from "@/entities/deck";
 import { clearStudySessions, getStudySession, subscribeStudySessions } from "@/entities/study-session";
 import { startStudy, restoreStudySession } from "@/test/utils/entityFixtures";
@@ -493,6 +493,35 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(getStudySession(deckId)?.currentIndex).toBe(0);
   });
 
+  it.each([
+    ["1", "again"],
+    ["2", "hard"],
+    ["3", "good"],
+    ["4", "easy"],
+  ] as const)(
+    "PLAYWRIGHT-STUDY-SESSION-70 PLAYWRIGHT-STUDY-SESSION-71 rates with %s as %s only from the answer",
+    async (key, rating) => {
+      // Given: The front of the first Card.
+      const user = userEvent.setup();
+      renderPage();
+      // When: The key is pressed before the answer is shown.
+      await user.keyboard(key);
+      // Then: The Card is not rated.
+      expect(mocks.persistOperation).not.toHaveBeenCalled();
+      // When: The answer is shown and the key is pressed again.
+      await user.keyboard(`{Enter}${key}`);
+      // Then: The Card is rated once and the next front is shown.
+      expect(await screen.findByText("Front two")).toBeVisible();
+      expect(mocks.persistOperation).toHaveBeenCalledExactlyOnceWith(
+        "user-id",
+        expect.objectContaining({
+          cardId: firstCard.id,
+          fsrs: expect.objectContaining({ stability: calculateFsrsState(null, rating, 0).stability }),
+        })
+      );
+    }
+  );
+
   it("runs a configured back-text edge action and shows the next card front", async () => {
     // Given: Prepare `user` and any shared test state below.
     mocks.preferences = createPreferences({
@@ -686,6 +715,9 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     expect(dialog).toHaveTextContent("Arrow Right / Swipe RightEasy — answer and continue");
     expect(dialog).toHaveTextContent("Arrow Left / Swipe LeftHard — answer and continue");
     expect(dialog).toHaveTextContent("Enter / Select CardFlip or reveal the current card");
+    expect(dialog).toHaveTextContent(
+      "1 / 2 / 3 / 4While the answer is shown, rate Again / Hard / Good / Easy and continue"
+    );
     expect(dialog).toHaveTextContent("Space / Play or Pause buttonPlay or pause autoplay");
     expect(dialog).toHaveTextContent("B / Swipe controls buttonHide the currently visible swipe buttons");
     expect(dialog).toHaveTextContent("Card details buttonShow or hide FSRS difficulty and last review");
