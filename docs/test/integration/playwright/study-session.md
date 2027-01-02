@@ -93,6 +93,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
+| PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
 
@@ -1060,6 +1061,19 @@ When:
 Then:
 
 - The answer text is selected without rating or advancing
+
+Given:
+
+- keeps the answer open when one letter is selected
+- The current answer is open
+
+When:
+
+- Select one letter of the answer with a mouse drag shorter than a swipe
+
+Then:
+
+- The letter stays selected on the open answer without a rating
 
 Given:
 
@@ -2682,6 +2696,42 @@ When:
 Then:
 
 - the Deck list opens
+
+<a id="playwright-study-session-75"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-75 Follow links in the Study answer without returning to the front
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A math answer with a footnote is open in Study
+
+When:
+
+- Follow the footnote reference with `{input}`
+
+Then:
+
+- The address points to the footnote, which is readable on the open answer
+
+When:
+
+- Follow the link back to the reference with `{input}`
+
+Then:
+
+- The address points to the reference, which is readable on the open answer
+
+When:
+
+- Click the ordinary text of the answer
+
+Then:
+
+- The front of the same card returns without a rating
 
 <a id="playwright-study-controls-27"></a>
 
