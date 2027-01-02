@@ -5,7 +5,7 @@ import {
   type SwipeAction,
   type SwipeDirection,
 } from "@/entities/preference";
-import { shouldIgnoreCardShortcut } from "@/features/card-player";
+import { scrollLongFront, shouldIgnoreCardShortcut } from "@/features/card-player";
 import { toggleBackText } from "./actions/toggleBackText";
 import { toggleAutoPlay } from "./actions/toggleAutoPlay";
 
@@ -58,7 +58,7 @@ export function useStudyShortcuts({
       return;
     }
     // Directional keys are an input gesture, so the answer keeps them inert even though its dock and edge overlays can act.
-    if (!current.showBackText) current.onSwipe(direction);
+    if (!current.showBackText && !scrollLongFront(event)) current.onSwipe(direction);
   };
 
   useKey(

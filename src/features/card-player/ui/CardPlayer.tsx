@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
 import { Overlay } from "@/shared/ui/feedback";
 
+import { isLongFront } from "../lib/longFront";
 import { Controller, type ControllerProps } from "./Controller";
 import { StudyHelpDialog, type StudyHelpDialogProps } from "./StudyHelpDialog";
 import { SwipeButtonList, type SwipeButtonListProps } from "./SwipeButtonList";
@@ -653,6 +654,7 @@ function getReadingSurface(
         "relative min-h-0 flex-1 overflow-y-auto [touch-action:pan-y_pinch-zoom] overscroll-contain short-screen:min-h-[50svh] short-screen:flex-none short-screen:h-[50svh]",
     };
   return {
+    "data-study-front": "",
     // Scroll padding keeps PageDown from moving lines under the toolbar or the controls. The toolbar has no
     // background, so the mask fades scrolled lines out before they reach its icons, across the gap under the
     // toolbar and the bottom quarter of the icon row.
@@ -728,7 +730,7 @@ const useCardSurfaceGestures = (
   const allowVerticalSwipe = !viewMode && !props.showBackText;
   const promptFits = () => {
     const surface = surfaceRef.current;
-    return surface === null || surface.scrollHeight <= surface.clientHeight;
+    return surface === null || !isLongFront(surface);
   };
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({

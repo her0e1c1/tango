@@ -99,6 +99,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-73 | interaction | 正常系 | [Ignores number keys until the answer is shown](#playwright-study-session-73) |
 | PLAYWRIGHT-STUDY-SESSION-74 | render | 正常系 | [List the number keys in Help](#playwright-study-session-74) |
 | PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
+| PLAYWRIGHT-STUDY-SESSION-77 | interaction | 正常系 | [Scrolls a long front with the up and down arrow keys without rating it](#playwright-study-session-77) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
 
@@ -2862,6 +2863,34 @@ When:
 Then:
 
 - The front of the same card returns without a rating
+
+<a id="playwright-study-session-77"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-77 Scrolls a long front with the up and down arrow keys without rating it
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- A front taller than a 390x844 screen was just opened outside view mode
+
+When:
+
+- Press ArrowDown without clicking or pressing Tab first
+
+Then:
+
+- The front scrolls down and its card stays unrated
+
+When:
+
+- Press ArrowUp
+
+Then:
+
+- The front scrolls back to its first line and its card stays unrated
 
 <a id="playwright-study-controls-27"></a>
 
