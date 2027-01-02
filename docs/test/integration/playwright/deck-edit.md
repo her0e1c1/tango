@@ -21,6 +21,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 | PLAYWRIGHT-DECK-EDIT-08 | interaction | 正常系 | [Saves editable fields while keeping card content and legacy metadata](#playwright-deck-edit-08) |
 | PLAYWRIGHT-DECK-EDIT-09 | interaction | 異常系 | [Control+Enter from Display format shows the name error like Save changes](#playwright-deck-edit-09) |
 | PLAYWRIGHT-DECK-EDIT-50 | interaction | 正常系 | [A save continues after leaving, as the confirmation explains](#playwright-deck-edit-50) |
+| PLAYWRIGHT-DECK-EDIT-52 | interaction | 異常系 | [Deleting a deck that left the loaded data explains why and keeps the draft](#playwright-deck-edit-52) |
 
 <a id="playwright-deck-form-04"></a>
 
@@ -321,3 +322,39 @@ When:
 Then:
 
 - the deck list shows the new name and the saved-deck notification
+
+<a id="playwright-deck-edit-52"></a>
+
+### PLAYWRIGHT-DECK-EDIT-52 Deleting a deck that left the loaded data explains why and keeps the draft
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- an unsaved name and an open deletion confirmation for a deck that leaves the loaded data
+
+When:
+
+- deletion is confirmed
+
+Then:
+
+- the confirmation closes and a failure is reported
+
+When:
+
+- deletion is requested again
+
+Then:
+
+- a message says that the deck is no longer available, and the draft stays without a deletion
+
+When:
+
+- the editor is left and the draft is discarded
+
+Then:
+
+- the deck list shows only the other deck

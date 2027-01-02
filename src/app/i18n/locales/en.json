@@ -294,6 +294,7 @@
     "toast": {
       "deleted": "Deleted deck “{{name}}”.",
       "failure": "Unable to delete this deck. Check your connection and try again.",
+      "unavailable": "This deck is no longer available on this device, so it cannot be deleted.",
       "cleanupFailure": "The deck was deleted, but its study session could not be closed."
     },
     "title": "Delete deck?",
