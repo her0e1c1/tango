@@ -53,4 +53,20 @@ describe("SETTINGS-04 Outer", () => {
     // Then: The control keeps the focus.
     expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
   });
+
+  it("PLAYWRIGHT-SHARED-66 leaves focus alone on screens reached inside the app", () => {
+    // Given: The app has moved from the opened page to another one.
+    const openedUrl = window.location.href;
+    window.history.pushState(null, "", "/settings");
+
+    // When: The shell of that screen opens, and then the one of the first page again.
+    const { unmount } = render(<Outer>Settings</Outer>);
+    expect(document.body).toHaveFocus();
+    unmount();
+    window.history.pushState(null, "", openedUrl);
+    render(<Outer>Content</Outer>);
+
+    // Then: No shell takes the focus.
+    expect(document.body).toHaveFocus();
+  });
 });

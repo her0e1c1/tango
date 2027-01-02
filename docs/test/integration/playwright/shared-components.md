@@ -691,6 +691,10 @@ Given:
 - End scrolls right after a page opens or reloads
 - Settings with content taller than the viewport was just opened
 
+Then:
+
+- no focus ring is drawn around the page
+
 When:
 
 - a scrolling key is pressed without clicking or pressing Tab first

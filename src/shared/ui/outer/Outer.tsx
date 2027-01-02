@@ -8,6 +8,9 @@ import cx from "classnames";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
+// The page that the browser opened or reloaded, until the app shows another one.
+let openedUrl: string | undefined = window.location.href;
+
 /**
  * Renders the Outer user interface.
  * Provides the application-wide canvas, text colors, minimum height, and optional caller styling
@@ -18,9 +21,10 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
   const shellRef = React.useRef<HTMLElement>(null);
 
   React.useLayoutEffect(() => {
-    // A new page leaves the focus on the body, where scrolling keys do nothing because only this shell scrolls.
-    // Focus that is already on a control stays there.
-    if (document.activeElement === document.body) shellRef.current?.focus();
+    // Moving between screens inside the app does not change the focus here.
+    if (window.location.href !== openedUrl) openedUrl = undefined;
+    // An opened page leaves the focus on the body, where scrolling keys do nothing because only this shell scrolls.
+    else if (document.activeElement === document.body) shellRef.current?.focus();
   }, []);
 
   return (
@@ -32,6 +36,8 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
       className={cx(
         // Anchor absolutely positioned descendants, such as sr-only inputs, to scroll in the shell, not the document.
         "relative",
+        // The shell fills the window, so a ring around it would be outside the window.
+        "focus-visible:outline-none",
         "bg-canvas",
         "text-ink",
         "cursor-default",

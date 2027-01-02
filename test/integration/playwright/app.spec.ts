@@ -1311,6 +1311,8 @@ for (const key of ["PageDown", "Space", "ArrowDown", "End"]) {
       expect(await shell.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
       expect(await scrollTop()).toBe(0);
     });
+    await test.step("Then: no focus ring is drawn around the page", () =>
+      expect(shell).toHaveCSS("outline-style", "none"));
     await test.step("When: a scrolling key is pressed without clicking or pressing Tab first", () =>
       page.keyboard.press(key));
     await test.step("Then: the page scrolls down", () => expect.poll(scrollTop).toBeGreaterThan(0));
