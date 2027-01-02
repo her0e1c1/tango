@@ -1422,6 +1422,80 @@ test("PLAYWRIGHT-CARD-VIEW-14 shows a math answer without a blank gap and wheels
   });
 });
 
+for (const theme of ["light", "dark"] as const) {
+  // @case PLAYWRIGHT-CARD-VIEW-50 card-view 50 interaction normal
+  // @title Reach the right end of a long formula on its own line at 320px
+  test(`PLAYWRIGHT-CARD-VIEW-50 reaches the right end of a long ${theme} formula on its own line at 320px`, async ({
+    page,
+  }) => {
+    const answer = page.getByRole("region", { name: "Card answer" });
+    const before = answer.getByText("Before the formula.", { exact: true });
+    const formula = answer.locator(".katex-display");
+    const end = formula.locator(".katex-html").getByText("total", { exact: true });
+    const pageOverflow = () =>
+      page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth);
+    let left = 0;
+    await test.step("Given: a 320x568 screen", () => page.setViewportSize({ width: 320, height: 568 }));
+    await test.step("When: the card view shows an answer with a long formula on its own line in the light or dark theme", async () => {
+      await start(page, "display-math", { page: "card", dark: String(theme === "dark") });
+      await expect(before).toBeVisible();
+      await expect(answer).toHaveCSS("color-scheme", theme);
+      // A font that arrives after the scroll would widen the formula and move its end away.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+    });
+    await test.step("Then: the formula starts below the text, its right end is out of sight and the page is not wider", async () => {
+      const text = (await before.boundingBox())!;
+      left = text.x;
+      expect((await formula.boundingBox())!.y).toBeGreaterThanOrEqual(text.y + text.height);
+      await expect(end).not.toBeInViewport();
+      expect(await pageOverflow()).toBe(0);
+    });
+    await test.step("When: the pointer wheels sideways over the formula", async () => {
+      await formula.hover();
+      await page.mouse.wheel(3000, 0);
+    });
+    await test.step("Then: its right end is readable, and neither the text above nor the page has moved sideways", async () => {
+      // The browser scrolls by whole pixels, so a fraction of the last letter may stay cut off.
+      await expect(end).toBeInViewport({ ratio: 0.9 });
+      expect((await before.boundingBox())!.x).toBe(left);
+      expect(await pageOverflow()).toBe(0);
+      for (const part of [before, end]) expect((await controlContrast(part)).text).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  // @case PLAYWRIGHT-CARD-VIEW-51 card-view 51 render error
+  // @title Keep the text around mistyped formulas
+  test(`PLAYWRIGHT-CARD-VIEW-51 keeps the text around mistyped formulas in the ${theme} theme`, async ({ page }) => {
+    const answer = page.getByRole("region", { name: "Card answer" });
+    const mistyped = answer.locator(".katex-error");
+    const paragraphs = answer.getByRole("paragraph");
+    await test.step("Given: a card whose answer has an unfinished formula in a sentence, a correct one in the next sentence and an unfinished one on its own line", () =>
+      start(page, "mistyped-math", { page: "card", dark: String(theme === "dark") }));
+    await test.step("When: the card view shows the answer in the light or dark theme", async () => {
+      await expect(answer).toBeVisible();
+      await expect(answer).toHaveCSS("color-scheme", theme);
+    });
+    await test.step("Then: each unfinished formula shows as it was typed, and the correct one is drawn", async () => {
+      await expect(mistyped).toHaveText(["\\frac{1}{", "\\sqrt{2"]);
+      await expect(answer.locator(".katex")).toHaveCount(1);
+      await expect(answer.locator(".katex")).toBeVisible();
+    });
+    await test.step("Then: every sentence around them is complete and stands out from the background", async () => {
+      await expect(paragraphs).toHaveText([
+        "The area \\frac{1}{ stays readable.",
+        /^A correct .+ follows\.$/,
+        "Last line.",
+      ]);
+      for (const part of [...(await paragraphs.all()), ...(await mistyped.all())]) {
+        await expect(part).toBeVisible();
+        expect((await controlContrast(part)).text).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  });
+}
+
 // @case PLAYWRIGHT-CARD-VIEW-15 card-view 15 interaction normal
 test("PLAYWRIGHT-CARD-VIEW-15 scrolls a long math answer with one wheel tick when its last line has a fraction", async ({
   page,
