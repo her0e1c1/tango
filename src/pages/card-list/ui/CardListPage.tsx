@@ -43,7 +43,7 @@ const CardDeletionDialog: React.FC = () => {
 
 const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
   const filter = useCardListFilterModel(deck);
-  const list = useCardListModel(deck, { values: filter.values, saving: filter.saving, clear: filter.clear });
+  const list = useCardListModel(deck, { values: filter.values, clear: filter.clear });
   const { answer, position, studyState, show, close } = useCardAnswerModel(deck, list.cards);
 
   return (
@@ -57,7 +57,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       searchText={list.searchText}
       onSearchTextChange={list.changeSearchText}
       filterDisabled={list.mutationPending}
-      disabled={list.busy}
+      disabled={list.mutationPending}
       onAddCard={list.goToCardCreate}
       filter={filter.values}
       filterSlot={
@@ -72,7 +72,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
       onRemoveTag={filter.removeTag}
       deletedCardId={list.deletedCardId}
       card={{
-        disabled: list.busy,
+        disabled: list.mutationPending,
         goToEdit: list.goToCardEdit,
         onCopyAnswer: list.copyAnswer,
         onDelete: list.requestDeletion,
@@ -89,7 +89,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
               tags: answer.tags,
               studyState,
               children: <BackText {...answer.content} />,
-              editDisabled: list.busy,
+              editDisabled: list.mutationPending,
               onEdit: (side) => list.goToCardEdit(answer.id, side),
               onClose: close,
               position,

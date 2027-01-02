@@ -168,9 +168,7 @@ for (const failure of [false, true]) {
 }
 
 // @case PLAYWRIGHT-CARD-LIST-30 card-list 51 interaction normal
-test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting available while row deletion stays guarded", async ({
-  page,
-}) => {
+test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting and the cards available", async ({ page }) => {
   await test.step("Given: a filter save is waiting on external persistence", async () => {
     await launch(page);
     await command(page, "prepareFilterSave", false);
@@ -182,7 +180,28 @@ test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting available while 
   });
   await test.step("Then: sorting is accepted and retains its value", async () => {
     await expect(page.getByRole("combobox", { name: "Sort order", exact: true })).toHaveValue("newest");
+  });
+  await test.step("When: a matching card is opened during the same save", async () => {
+    await page.getByRole("button", { name: "View Hello", exact: true }).click();
+  });
+  await test.step("Then: its answer is shown", async () => {
+    await expect(page.getByRole("dialog", { name: "Hello", exact: true })).toContainText("Hola");
+  });
+  await test.step("When: the answer is closed and that card is deleted during the same save", async () => {
+    await page.getByRole("button", { name: "Close card", exact: true }).click();
+    await confirmHelloDeletion(page);
+  });
+  await test.step("Then: only that card leaves the filtered list, and a card can be added", async () => {
+    await expect(page.getByRole("button", { name: "View Hello", exact: true })).toHaveCount(0);
+    await expect(page.getByText("3 cards", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add card", exact: true })).toBeEnabled();
+  });
+  await test.step("When: the filter save finishes", async () => {
     await command(page, "finishDelete");
+  });
+  await test.step("Then: the same cards stay under the chosen tag", async () => {
+    await expect(page.getByRole("checkbox", { name: "A", exact: true })).toBeChecked();
+    await expect(page.getByText("3 cards", { exact: true })).toBeVisible();
   });
 });
 

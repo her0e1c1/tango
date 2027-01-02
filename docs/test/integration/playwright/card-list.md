@@ -58,7 +58,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-27 | interaction | 正常系 | [Switch back to the standard order](#playwright-card-list-27) |
 | PLAYWRIGHT-CARD-LIST-28 | interaction | 正常系 | [Keep previews and row actions attached to the sorted card](#playwright-card-list-28) |
 | PLAYWRIGHT-CARD-LIST-29 | interaction | 正常系 | [Preserve the focused menu when another card changes](#playwright-card-list-29) |
-| PLAYWRIGHT-CARD-LIST-30 | interaction | 正常系 | [Filter persistence leaves sorting available while row deletion stays guarded](#playwright-card-list-30) |
+| PLAYWRIGHT-CARD-LIST-30 | interaction | 正常系 | [Filter persistence leaves sorting and the cards available](#playwright-card-list-30) |
 | PLAYWRIGHT-CARD-LIST-31 | interaction | 正常系 | [Reset sorting on departure or deck change](#playwright-card-list-31) |
 | PLAYWRIGHT-CARD-LIST-32 | interaction | 正常系 | [Filter changes retain the latest choice after pending save failure=false](#playwright-card-list-32) |
 | PLAYWRIGHT-CARD-LIST-33 | interaction | 正常系 | [Language and zero-result filters preserve the selected sort order](#playwright-card-list-33) |
@@ -2485,7 +2485,7 @@ Then:
 
 <a id="playwright-card-list-30"></a>
 
-### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting available while row deletion stays guarded
+### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting and the cards available
 
 カテゴリ: `interaction`
 
@@ -2502,6 +2502,30 @@ When:
 Then:
 
 - sorting is accepted and retains its value
+
+When:
+
+- a matching card is opened during the same save
+
+Then:
+
+- its answer is shown
+
+When:
+
+- the answer is closed and that card is deleted during the same save
+
+Then:
+
+- only that card leaves the filtered list, and a card can be added
+
+When:
+
+- the filter save finishes
+
+Then:
+
+- the same cards stay under the chosen tag
 
 <a id="playwright-card-list-31"></a>
 

@@ -14,7 +14,6 @@ import { cardListStore } from "./store";
 
 interface CardListFilter {
   values: DeckFilterValues;
-  saving: boolean;
   clear: () => void;
 }
 
@@ -35,7 +34,6 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     searchText,
     deletedCardId,
     mutationPending,
-    busy: mutationPending || filter.saving,
     changeSortOrder: changeCardSortOrder,
     changeSearchText: changeCardSearchText,
     requestDeletion: requestCardDeletion,
