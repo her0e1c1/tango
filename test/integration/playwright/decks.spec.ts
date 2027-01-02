@@ -2078,6 +2078,40 @@ test("PLAYWRIGHT-DECK-IMPORT-01 Upload focus outline and preview use normal keyb
   });
 });
 
+// @case PLAYWRIGHT-DECK-IMPORT-29 deck-import 41 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-29 Changing the import step moves the focus to its heading", async ({ page }) => {
+  const review = page.getByRole("heading", { name: "Review import", exact: true });
+  const upload = page.getByLabel("Upload a csv file");
+  await test.step("Given: the import page before anything is chosen", async () => {
+    await launch(page, "import");
+  });
+  await test.step("When: Try this example is activated with Enter", async () => {
+    await page.getByRole("button", { name: "Try this example", exact: true }).focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the review heading has the focus and Tab continues to the deck name", async () => {
+    await expect(review).toBeFocused();
+    await expect(review).toBeInViewport();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toBeFocused();
+  });
+  await test.step("When: Choose file or example is activated with Enter", async () => {
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the file step's heading has the focus and Tab continues to the upload", async () => {
+    await expect(page.getByRole("heading", { name: "Choose what to import", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(upload).toBeFocused();
+  });
+  await test.step("When: a CSV is selected", async () => {
+    await upload.setInputFiles(csvFile());
+  });
+  await test.step("Then: the review heading has the focus again", async () => {
+    await expect(review).toBeFocused();
+  });
+});
+
 for (const [name, row, message] of [
   ["blank key", '"invalid front","invalid back","tag",""', "Unique key is required."],
   ["three columns", '"invalid front","invalid back","key"', "Expected 4 columns, found 3."],
