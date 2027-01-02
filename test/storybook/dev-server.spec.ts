@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The static build and the server's own smoke test both pass when the browser cannot load a module.
+// The other Storybook checks generate the sample data first or never open a browser, so they miss a module that the
+// development server cannot load.
 // The component catalog opens first and imports most story files, so one visit covers their modules.
 test("the development server opens in a browser without errors", async ({ page }) => {
   const errors: string[] = [];
@@ -21,6 +22,8 @@ test("the development server opens in a browser without errors", async ({ page }
 
   await test.step("Then: it shows the component catalog without errors", async () => {
     expect(errors).toEqual([]);
-    await expect(catalog).toBeVisible();
+    // The catalog embeds each story in its own frame, which loads after the page.
+    const story = preview.frameLocator('iframe[src*="shared-forms-button--variant-and-size"]');
+    await expect(story.getByRole("button", { name: "primary sm" })).toBeVisible();
   });
 });
