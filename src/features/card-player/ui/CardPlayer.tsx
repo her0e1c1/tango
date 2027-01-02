@@ -662,6 +662,11 @@ function getReadingSurface(
   };
 }
 
+const hasSelectedText = (surface: Element | null) => {
+  const selection = window.getSelection();
+  return selection !== null && !selection.isCollapsed && (surface?.contains(selection.anchorNode) ?? false);
+};
+
 function clickCardSurface(
   event: React.MouseEvent<HTMLDivElement>,
   viewMode: boolean,
@@ -670,14 +675,12 @@ function clickCardSurface(
   if (event.button !== 0) return;
   if (event.target instanceof Element && event.target.closest("a, button, [role='button'], input, select, textarea"))
     return;
+  if ((viewMode || props.showBackText) && hasSelectedText(event.currentTarget)) return;
   if (!viewMode) {
     if (props.showBackText) props.onAnswerClick?.();
     else props.onFrontClick?.();
     return;
   }
-  const selection = window.getSelection();
-  const selectingFront = selection !== null && !selection.isCollapsed;
-  if (selectingFront && selection.anchorNode !== null && event.currentTarget.contains(selection.anchorNode)) return;
   if (event.target instanceof Element && event.target.closest("[data-study-front-content]")) props.onToggleViewMode();
 }
 
