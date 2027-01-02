@@ -91,6 +91,32 @@ test("PLAYWRIGHT-DECK-LIST-03 Japanese controls retain user deck names", async (
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-96 deck-list 98 render normal
+test("PLAYWRIGHT-DECK-LIST-96 Numbered deck names follow their numbers and the app language", async ({ page }) => {
+  const names = () =>
+    page.getByRole("article").evaluateAll((rows) => rows.map((row) => row.getAttribute("aria-label")));
+  await test.step("Given: a System-language user whose unstudied decks have English and Japanese names with and without lesson numbers", async () => {
+    await launch(page, "numbered-names", { language: "system" });
+  });
+  await test.step("When: the deck list is displayed in English", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  });
+  await test.step("Then: the English and the Japanese lessons each run 1, 2 and 10", async () => {
+    await expect
+      .poll(names)
+      .toEqual(["Lesson 1", "Lesson 2", "Lesson 10", "一般", "亜熱帯", "第1課", "第2課", "第10課"]);
+  });
+  await test.step("When: the app language changes to Japanese", async () => {
+    await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
+    await expect(page.getByRole("heading", { name: "デッキ", exact: true })).toBeVisible();
+  });
+  await test.step("Then: Japanese words without numbers follow the Japanese order", async () => {
+    await expect
+      .poll(names)
+      .toEqual(["Lesson 1", "Lesson 2", "Lesson 10", "亜熱帯", "一般", "第1課", "第2課", "第10課"]);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-LIST-05 deck-list 5 render normal
 test("PLAYWRIGHT-DECK-LIST-05 Empty results keep all creation choices available", async ({ page }) => {
   await test.step("Given: no decks and completed bootstrap", async () => {

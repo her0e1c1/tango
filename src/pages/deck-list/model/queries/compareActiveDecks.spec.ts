@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StudySession } from "@/entities/study-session";
+import { getNameCollator } from "@/shared/lib/intlFormat";
 import { compareActiveDecks } from "./compareActiveDecks";
 
 const session: StudySession = {
@@ -13,7 +14,8 @@ const session: StudySession = {
 
 describe("compareActiveDecks [STUDY-SESSION-06]", () => {
   it("orders recent sessions first and uses deck name as the tie breaker", () => {
-    // Given: Prepare `activeDecks` and any shared test state below.
+    // Given: Prepare `activeDecks`, `collator` and any shared test state below.
+    const collator = getNameCollator("en");
     const activeDecks = [
       { deck: { name: "Bravo" }, session: { ...session, lastStudiedAt: 100 } },
       { deck: { name: "Charlie" }, session: { ...session, lastStudiedAt: 200 } },
@@ -22,6 +24,8 @@ describe("compareActiveDecks [STUDY-SESSION-06]", () => {
 
     // When: Evaluate `activeDecks.sort` as part of the following checks.
     // Then: Verify the expected result in the assertions below.
-    expect(activeDecks.sort(compareActiveDecks).map(({ deck }) => deck.name)).toEqual(["Alpha", "Charlie", "Bravo"]);
+    expect(
+      activeDecks.sort((left, right) => compareActiveDecks(left, right, collator)).map(({ deck }) => deck.name)
+    ).toEqual(["Alpha", "Charlie", "Bravo"]);
   });
 });

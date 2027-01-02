@@ -2,17 +2,17 @@ import { useAuth } from "@/entities/auth";
 import { useCards } from "@/entities/card";
 import { compareActiveDecks } from "./compareActiveDecks";
 import { groupDecksByStudyStatus } from "./groupDecksByStudyStatus";
+import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 
 import type { Card } from "@/entities/card";
 import { getStudyFilter, type Deck, type DeckId, useDecks } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { countReviewCards, type StudySession, useStudySessions } from "@/entities/study-session";
+import { getNameCollator } from "@/shared/lib/intlFormat";
 import { useDeadlineQuery } from "@/shared/lib/useDeadlineQuery";
 
 import { deckListStore, type DeckListBootstrapStatus } from "../store";
-
-const compareDeckNames = (left: Deck, right: Deck): number => left.name.localeCompare(right.name);
 
 export type DeckListEmptyReason = "checking" | "error" | "confirmed-empty";
 
@@ -39,11 +39,13 @@ function buildDeckListSections(
     cards,
     sessionsByDeckId,
     enabled,
+    language,
   }: {
     decks: Deck[];
     cards: Card[];
     sessionsByDeckId: Partial<Record<DeckId, StudySession>>;
     enabled: boolean;
+    language: string;
   },
   now: number
 ) {
@@ -65,16 +67,17 @@ function buildDeckListSections(
     }
     return { deck, cardCount: deckCards.length, ...(review ? { review } : {}) };
   };
+  const nameCollator = getNameCollator(language);
   const { active, inactive } = groupDecksByStudyStatus(decks, sessionsByDeckId);
   const studying = active
-    .sort(compareActiveDecks)
+    .sort((left, right) => compareActiveDecks(left, right, nameCollator))
     .map(({ deck, session }) => ({ ...buildItem(deck), studySession: session }));
-  const remaining = inactive.sort(compareDeckNames).map(buildItem);
+  const remaining = inactive.sort((left, right) => nameCollator.compare(left.name, right.name)).map(buildItem);
   const reviewNow = remaining.filter((item) => item.review && item.review.due + item.review.new > 0);
   reviewNow.sort(
     (a, b) =>
       (a.review?.earliestDueAt ?? Number.POSITIVE_INFINITY) - (b.review?.earliestDueAt ?? Number.POSITIVE_INFINITY) ||
-      compareDeckNames(a.deck, b.deck)
+      nameCollator.compare(a.deck.name, b.deck.name)
   );
   const other = remaining.filter((item) => !item.review || item.review.due + item.review.new === 0);
   return { studying, reviewNow, other, ...(enabled ? { totals } : {}), nextDueAt };
@@ -86,10 +89,11 @@ export const useDeckListState = () => {
   const sessionsByDeckId = useStudySessions();
   const preferences = usePreferences();
   const { uid } = useAuth();
+  const { i18n } = useTranslation();
   const { bootstrapStatus, pendingContinue } = useStore(deckListStore);
 
   const sections = useDeadlineQuery(buildDeckListSections, [
-    { decks, cards, sessionsByDeckId, enabled: preferences.study.useCardInterval },
+    { decks, cards, sessionsByDeckId, enabled: preferences.study.useCardInterval, language: i18n.language },
   ]);
 
   const emptyReason = deriveDeckListEmptyReason({
