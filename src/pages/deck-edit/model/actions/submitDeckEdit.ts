@@ -7,7 +7,7 @@ import { deckEditPageStore as store } from "../store";
 
 // Signing out hides the account while it checks for unsaved changes, and restores it when it is refused.
 async function isAccountKept(uid: string): Promise<boolean> {
-  if (getAuthSession().status === "initializing") {
+  if (getAuthUid() !== uid && getAuthSession().status === "initializing") {
     const { promise, resolve } = Promise.withResolvers<void>();
     const stop = authSessionStore.subscribe(() => {
       if (getAuthSession().status !== "initializing") resolve();
