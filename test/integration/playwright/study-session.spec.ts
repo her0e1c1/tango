@@ -255,9 +255,9 @@ for (const [viewport, skip] of [
   [{ width: 375, height: 812 }, "off"],
   [{ width: 844, height: 390 }, "on"],
 ] as const) {
-  // @case PLAYWRIGHT-STUDY-SESSION-73 study-session 89 interaction normal
+  // @case PLAYWRIGHT-STUDY-SESSION-70 study-session 86 interaction normal
   // @title Keep the same card after pressing Show answer twice
-  test(`PLAYWRIGHT-STUDY-SESSION-73 keeps the card after pressing Show answer twice at ${viewport.width}x${viewport.height} with Skip ${skip}`, async ({
+  test(`PLAYWRIGHT-STUDY-SESSION-70 keeps the card after pressing Show answer twice at ${viewport.width}x${viewport.height} with Skip ${skip}`, async ({
     page,
   }) => {
     const answer = page.getByRole("region", { name: "Study answer", exact: true });

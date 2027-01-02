@@ -93,6 +93,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-67 | interaction | 正常系 | [Cancels a touch swipe that returns to its start](#playwright-study-session-67) |
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
+| PLAYWRIGHT-STUDY-SESSION-70 | interaction | 正常系 | [Keep the same card after pressing Show answer twice](#playwright-study-session-70) |
 | PLAYWRIGHT-STUDY-SESSION-75 | interaction | 正常系 | [Follow links in the Study answer without returning to the front](#playwright-study-session-75) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
 | PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
@@ -2696,6 +2697,29 @@ When:
 Then:
 
 - the Deck list opens
+
+<a id="playwright-study-session-70"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-70 Keep the same card after pressing Show answer twice
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps the card after pressing Show answer twice at 375x812 with Skip on
+- keeps the card after pressing Show answer twice at 375x812 with Skip off
+- keeps the card after pressing Show answer twice at 844x390 with Skip on
+- the first card front and a point at `{ratio}` of Show answer's width
+
+When:
+
+- press that point twice
+
+Then:
+
+- the first card's answer stays open and no movement is requested
 
 <a id="playwright-study-session-75"></a>
 
