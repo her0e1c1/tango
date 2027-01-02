@@ -8,8 +8,8 @@ import cx from "classnames";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-// The page that the browser opened or reloaded, until the app shows another one.
-let openedUrl: string | undefined = window.location.href;
+// The first page that the app shows after the browser opened or reloaded it, and whether the app has left it since.
+const opened = { url: "", left: false };
 
 /**
  * Renders the Outer user interface.
@@ -21,10 +21,11 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
   const shellRef = React.useRef<HTMLElement>(null);
 
   React.useLayoutEffect(() => {
-    // Moving between screens inside the app does not change the focus here.
-    if (window.location.href !== openedUrl) openedUrl = undefined;
+    opened.url ||= window.location.href;
+    opened.left ||= window.location.href !== opened.url;
     // An opened page leaves the focus on the body, where scrolling keys do nothing because only this shell scrolls.
-    else if (document.activeElement === document.body) shellRef.current?.focus();
+    // Moving between screens inside the app does not change the focus here.
+    if (!opened.left && document.activeElement === document.body) shellRef.current?.focus();
   }, []);
 
   return (
