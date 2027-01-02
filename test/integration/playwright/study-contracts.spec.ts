@@ -328,6 +328,76 @@ test("PLAYWRIGHT-STUDY-SESSION-START-46 shows focus and the chosen options in fo
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-48 study-session-start 47 interaction normal
+// @title Keep the focused study tag visible on a short screen
+test("PLAYWRIGHT-STUDY-SESSION-START-48 keeps each focused tag uncovered at 568 by 320 pixels", async ({ page }) => {
+  const tag = (position: number) =>
+    page.getByRole("checkbox", { name: `Tag ${String(position).padStart(2, "0")}`, exact: true });
+  const startButton = page.getByRole("button", { name: "Start 38 cards", exact: true });
+  // The checkbox itself is invisible, so test the drawn tag next to it at its center and near its corners.
+  const expectUncovered = async (input: Locator) => {
+    await expect(input).toBeFocused();
+    await expect
+      .poll(() =>
+        input.locator("xpath=following-sibling::span").evaluate((chip) => {
+          const { left, right, top, bottom } = chip.getBoundingClientRect();
+          const points: [number, number][] = [
+            [(left + right) / 2, (top + bottom) / 2],
+            [left + 6, top + 6],
+            [right - 6, top + 6],
+            [left + 6, bottom - 6],
+            [right - 6, bottom - 6],
+          ];
+          return points.every(([x, y]) => chip.contains(document.elementFromPoint(x, y)));
+        })
+      )
+      .toBe(true);
+  };
+  await test.step("Given: a deck with 38 tags on a tall phone screen, where Start stays at the bottom", async () => {
+    await page.setViewportSize({ width: 568, height: 844 });
+    await open(page, domain, "start-many-tags", { tagCount: "38" });
+    await expect(startButton).toBeInViewport({ ratio: 1 });
+  });
+  await test.step("When: the screen becomes short and the keyboard opens every tag", async () => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.locator("summary").press("Enter");
+    await page.getByRole("button", { name: "Show 30 more tags", exact: true }).press("Enter");
+  });
+  await test.step("Then: the first added tag has focus and nothing covers it", async () => {
+    await expectUncovered(tag(8));
+  });
+  for (let position = 9; position < 38; position++) {
+    await test.step("When: Tab moves to the next tag", async () => {
+      await page.keyboard.press("Tab");
+    });
+    await test.step("Then: that tag has focus and nothing covers it", async () => {
+      await expectUncovered(tag(position));
+    });
+  }
+  await test.step("When: Tab moves to Show fewer tags", async () => {
+    await page.keyboard.press("Tab");
+  });
+  await test.step("Then: the focused button is on screen above the session summary", async () => {
+    const fewer = page.getByRole("button", { name: "Show fewer tags", exact: true });
+    await expect(fewer).toBeFocused();
+    // Scrolling stops at whole pixels, so less than one pixel of the button may be outside.
+    await expect(fewer).toBeInViewport({ ratio: 0.97 });
+    const button = (await fewer.boundingBox())!;
+    const summary = (await page.getByRole("region", { name: "38 cards in this session", exact: true }).boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(summary.y);
+  });
+  await test.step("When: Shift+Tab moves back to the last tag and Space selects it", async () => {
+    await page.keyboard.press("Shift+Tab");
+    await expectUncovered(tag(37));
+    await page.keyboard.press("Space");
+  });
+  await test.step("Then: that tag is selected and its card can be started after scrolling", async () => {
+    await expect(tag(37)).toBeChecked();
+    await page.getByRole("button", { name: "Start 1 card", exact: true }).click();
+    await nextCard(page, "Question 37");
+  });
+});
+
 // @case PLAYWRIGHT-STUDY-SESSION-START-15 study-session-start 15 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-15 prevents creating a zero-candidate session", async ({ page }) => {
   await test.step("Given: existing Cards have no matching study tags", async () => {
