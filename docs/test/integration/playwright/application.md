@@ -18,6 +18,7 @@ Check startup, language selection, recovery actions and data loss warnings at th
 | PLAYWRIGHT-APPLICATION-08 | interaction | 異常系 | [Local data reset and startup: loading failure](#playwright-application-08) |
 | PLAYWRIGHT-APPLICATION-09 | interaction | 異常系 | [Describe initial authentication failure in the current language](#playwright-application-09) |
 | PLAYWRIGHT-APPLICATION-10 | interaction | 異常系 | [The reason on the recovery screen can be selected for copying](#playwright-application-10) |
+| PLAYWRIGHT-APPLICATION-11 | interaction | 異常系 | [Explain how to start when the browser blocks site data](#playwright-application-11) |
 | PLAYWRIGHT-APPLICATION-71 | interaction | 正常系 / 異常系 | [IDs, the version and import review text can be selected for copying](#playwright-application-71) |
 
 <a id="playwright-application-01"></a>
@@ -329,6 +330,36 @@ When:
 Then:
 
 - the selection holds the reason again
+
+<a id="playwright-application-11"></a>
+
+### PLAYWRIGHT-APPLICATION-11 Explain how to start when the browser blocks site data
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- blocked site data asks to allow saving in en-US
+- blocked site data asks to allow saving in ja-JP
+- the browser does not allow this site to save data
+
+When:
+
+- the application starts
+
+Then:
+
+- recovery asks to allow saving and reload in the browser's language, without suggesting deletion or showing the browser's message
+
+When:
+
+- saving is allowed and reload is selected
+
+Then:
+
+- the application starts as usual
 
 <a id="playwright-application-71"></a>
 

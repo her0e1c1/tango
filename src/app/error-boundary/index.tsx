@@ -5,6 +5,7 @@ import { appI18n } from "../i18n/instance";
 import { getRecoveryMessages } from "../i18n/resources";
 
 import { clearLocalDataAndReload, isLocalDataResetRequested } from "./clear-local-data";
+import { StorageBlockedFallback } from "./StorageBlockedFallback";
 
 import { isBackgroundWriteError } from "@/shared/lib/backgroundWriteError";
 import { RouteFeedback, type RouteFeedbackProps } from "@/shared/ui/route-feedback";
@@ -122,7 +123,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     try {
       resetting = isLocalDataResetRequested();
     } catch {
-      // Storage access may be the startup failure; recovery must still render without it.
+      // sessionStorage is unreadable only while the browser blocks this site's data, which reloading cannot fix.
+      return <StorageBlockedFallback />;
     }
     return (
       <AppErrorFallback
