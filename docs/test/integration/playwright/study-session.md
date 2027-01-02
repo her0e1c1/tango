@@ -94,6 +94,7 @@ Check reading and grading cards, control visibility, shortcuts and progress whil
 | PLAYWRIGHT-STUDY-SESSION-68 | interaction | 正常系 | [Shows the next review time until it arrives](#playwright-study-session-68) |
 | PLAYWRIGHT-STUDY-SESSION-69 | interaction | 異常系 | [Offers a way out when the Deck does not exist](#playwright-study-session-69) |
 | PLAYWRIGHT-STUDY-CONTROLS-27 | interaction | 正常系 | [Pauses autoplay while the page is hidden and resumes a full interval](#playwright-study-controls-27) |
+| PLAYWRIGHT-STUDY-CONTROLS-28 | interaction | 異常系 | [Stops autoplay after a failed move until Play is pressed again](#playwright-study-controls-28) |
 
 <a id="playwright-study-controls-01"></a>
 
@@ -2717,3 +2718,39 @@ When:
 Then:
 
 - the session moves on to the second card only
+
+<a id="playwright-study-controls-28"></a>
+
+### PLAYWRIGHT-STUDY-CONTROLS-28 Stops autoplay after a failed move until Play is pressed again
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- autoplay has requested a move from the first card and its save is held
+
+When:
+
+- the save fails
+
+Then:
+
+- the failure is announced and playback is off
+
+When:
+
+- Help opens and closes and several intervals pass
+
+Then:
+
+- no further move is requested and the preferences are unchanged
+
+When:
+
+- press Play and let the next move succeed
+
+Then:
+
+- the second card follows with playback still on
