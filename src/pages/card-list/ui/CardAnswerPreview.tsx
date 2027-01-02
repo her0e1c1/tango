@@ -4,12 +4,10 @@ import { AiOutlineClose, AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
-import { focusableElementSelector } from "@/shared/lib/focusableElementSelector";
 import { getDateTimeFormat, getNumberFormat } from "@/shared/lib/intlFormat";
-import { trapTabFocus } from "@/shared/lib/trapTabFocus";
 import { Button } from "@/shared/ui/button";
 import { TagLabel } from "@/shared/ui/content";
-import { useToastModalFocusTarget } from "@/shared/ui/toast";
+import { ModalDialog } from "@/shared/ui/modal-dialog";
 
 import { getCardLabel } from "./getCardLabel";
 
@@ -186,7 +184,6 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   restoreTriggerFocus,
 }) => {
   const { t } = useTranslation();
-  const dialogRef = React.useRef<HTMLDialogElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const frontRef = React.useRef<HTMLDivElement>(null);
@@ -194,26 +191,6 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   const id = React.useId();
   // The row that opens the preview already shows the front.
   const [side, setSide] = React.useState<CardSide>("back");
-  const restoreFocus = React.useEffectEvent(restoreTriggerFocus);
-  useToastModalFocusTarget(dialogRef, closeRef);
-
-  React.useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    dialog.showModal();
-    answerRef.current?.focus();
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-      // Wait for the list's DOM and refs to settle; Strict Mode also cleans up a still-mounted dialog.
-      queueMicrotask(() => {
-        if (!dialog.isConnected) restoreFocus();
-      });
-    };
-  }, []);
 
   React.useLayoutEffect(() => {
     // Rendered code and formulas need explicit keyboard targets across browsers.
@@ -249,28 +226,6 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     if (target !== undefined) showCard(target);
   };
 
-  const handleTab = (event: React.KeyboardEvent<HTMLDialogElement>) => {
-    if (event.key !== "Tab" || event.defaultPrevented) return;
-    const dialog = dialogRef.current;
-    if (dialog === null) return;
-    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>("*")).filter((element) => {
-      if (
-        element.getClientRects().length === 0 ||
-        element.closest("[hidden], [inert]") ||
-        element.getAttribute("tabindex") === "-1"
-      )
-        return false;
-      if (element.matches(focusableElementSelector)) return true;
-      // Keep native tab stops on other overflowing descendants without an explicit tabindex.
-      const style = getComputedStyle(element);
-      return (
-        (element.scrollWidth > element.clientWidth && /^(auto|scroll)$/u.test(style.overflowX)) ||
-        (element.scrollHeight > element.clientHeight && /^(auto|scroll)$/u.test(style.overflowY))
-      );
-    });
-    trapTabFocus(event, focusable);
-  };
-
   const panel = (value: CardSide) => ({
     role: "tabpanel",
     id: `${id}-${value}`,
@@ -283,18 +238,14 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   });
 
   return (
-    <dialog
-      ref={dialogRef}
+    <ModalDialog
       aria-label={getCardLabel(title)}
       className="fixed inset-0 m-auto h-[calc(100dvh_-_2rem)] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-content flex-col overflow-hidden overscroll-contain rounded-surface border border-border bg-surface-elevated p-0 text-ink shadow-elevated backdrop:bg-canvas/70 open:flex"
-      onKeyDown={(event) => {
-        handleTab(event);
-        handleArrow(event);
-      }}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      initialFocusRef={answerRef}
+      toastFocusFallbackRef={closeRef}
+      restoreFocus={restoreTriggerFocus}
+      onKeyDown={handleArrow}
+      onCancel={onClose}
     >
       {/* With large text the actions wrap instead of shrinking. */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-study-inline py-1">
@@ -354,6 +305,6 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         )}
       </div>
       <CardNavigation position={position} side={side} onSelectSide={selectSide} onShowCard={showCard} />
-    </dialog>
+    </ModalDialog>
   );
 };
