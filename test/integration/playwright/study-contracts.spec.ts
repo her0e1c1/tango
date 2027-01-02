@@ -811,6 +811,49 @@ test("PLAYWRIGHT-STUDY-CONTROLS-27 pauses autoplay while the page is hidden and 
   });
 });
 
+// @case PLAYWRIGHT-STUDY-CONTROLS-28 study-session 97 interaction error
+test("PLAYWRIGHT-STUDY-CONTROLS-28 stops autoplay after a failed move until Play is pressed again", async ({
+  page,
+}) => {
+  let before: Snapshot;
+  await test.step("Given: autoplay has requested a move from the first card and its save is held", async () => {
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
+    await open(page, domain, "pending-position");
+    before = await inspect(page);
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(1000);
+    await expect.poll(async () => (await events(page, "setStudySessionIndex")).length).toBe(1);
+  });
+  await test.step("When: the save fails", async () => {
+    await callScenario(page, domain, "rejectPending");
+  });
+  await test.step("Then: the failure is announced and playback is off", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to save");
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toHaveAttribute("aria-pressed", "false");
+  });
+  await test.step("When: Help opens and closes and several intervals pass", async () => {
+    await page.getByRole("button", { name: "Open study help" }).click();
+    await page.getByRole("button", { name: "Close help", exact: true }).click();
+    await page.clock.runFor(5000);
+  });
+  await test.step("Then: no further move is requested and the preferences are unchanged", async () => {
+    await nextCard(page, "Hello");
+    expect(await events(page, "setStudySessionIndex")).toHaveLength(1);
+    expect((await inspect(page)).preferences).toEqual(before.preferences);
+  });
+  await test.step("When: press Play and let the next move succeed", async () => {
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(1000);
+    await expect.poll(async () => (await events(page, "setStudySessionIndex")).length).toBe(2);
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the second card follows with playback still on", async () => {
+    await nextCard(page);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
 // @case PLAYWRIGHT-STUDY-SESSION-35 study-session 45 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-35 disables zero-interval autoplay while preserving manual learning", async ({
   page,
