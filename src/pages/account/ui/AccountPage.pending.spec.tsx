@@ -107,7 +107,7 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 AccountPage pending lifetime", () => 
           else request.reject(new Error("Action failed"));
           await request.promise.catch(() => undefined);
         });
-        if (outcome === "success") act(changeAccountAndBack);
+        if (outcome === "success") await act(async () => changeAccountAndBack());
 
         // Then: Verify the expected result in the assertions below.
         expect(screen.getByRole("button", { name: button })).toBeEnabled();
@@ -120,7 +120,7 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 AccountPage pending lifetime", () => 
         // Then: Verify the expected result in the assertions below.
         await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
         expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent(success);
-        act(changeAccountAndBack);
+        await act(async () => changeAccountAndBack());
         expect(screen.getByRole("button", { name: button })).toBeEnabled();
       }
     );

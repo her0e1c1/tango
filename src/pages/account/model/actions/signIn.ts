@@ -17,14 +17,18 @@ const failureMessageKeys: Readonly<Record<GoogleSignInFailure, string | null>> =
   unknown: "account.toast.signInFailure",
 };
 
-const unlock = () => store.setState({ signIn: { pending: false } });
-
-const unlockForGoogleAccount = (): boolean => {
-  const session = getAuthSession();
-  if (session.status !== "authenticated" || session.isAnonymous) return false;
-  unlock();
-  return true;
-};
+// The session changes only after the linked account's data is ready. Until then Account still offers sign-in, and
+// Firebase refuses a second one because its user is no longer anonymous.
+function waitForGoogleAccount(): Promise<void> {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  const check = () => {
+    const session = getAuthSession();
+    if (session.status === "authenticated" && !session.isAnonymous) resolve();
+  };
+  const stop = authSessionStore.subscribe(check);
+  check();
+  return promise.finally(stop);
+}
 
 export async function signIn(): Promise<void> {
   // Acquire the synchronous store state before awaiting so duplicate actions cannot outrun React rendering.
@@ -35,17 +39,12 @@ export async function signIn(): Promise<void> {
     await signInWithGoogle();
     // Auth transitions can temporarily unmount the Account route, but a completed user action still owns its result.
     showToast({ messageKey: "account.toast.signInSuccess", tone: "success" });
+    await waitForGoogleAccount();
   } catch (error) {
     // Auth transitions can temporarily unmount the Account route, but a failed user action still owns its result notification.
     const messageKey = failureMessageKeys[getGoogleSignInFailure(error)];
     if (messageKey !== null) showToast({ messageKey, tone: "error" });
-    unlock();
-    return;
+  } finally {
+    store.setState({ signIn: { pending: false } });
   }
-  // The session changes only after the linked account's data is ready. Until then Account still offers sign-in, and
-  // Firebase refuses a second one because its user is no longer anonymous.
-  if (unlockForGoogleAccount()) return;
-  const stop = authSessionStore.subscribe(() => {
-    if (unlockForGoogleAccount()) stop();
-  });
 }

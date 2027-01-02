@@ -21,13 +21,16 @@ vi.mock("@/entities/auth", async (importOriginal) => ({
   signInWithGoogle: mocks.signInWithGoogle,
 }));
 
+const session = { status: "authenticated", uid: "user", displayName: null } as const;
+const showGoogleAccount = () => replaceAuthSession({ ...session, isAnonymous: false });
+
 describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
     dismissToast();
     accountPageStore.setState(accountPageStore.getInitialState(), true);
     mocks.signInWithGoogle.mockReset();
-    mocks.signInWithGoogle.mockResolvedValue(undefined);
+    mocks.signInWithGoogle.mockImplementation(async () => showGoogleAccount());
   });
 
   it("announces a successful sign-in", async () => {
@@ -45,11 +48,13 @@ describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
 
   it("stays pending after success until the Google account is shown [PLAYWRIGHT-ACCOUNT-29]", async () => {
     // Given: An anonymous account is shown.
-    const session = { status: "authenticated", uid: "user", displayName: null } as const;
     replaceAuthSession({ ...session, isAnonymous: true });
+    mocks.signInWithGoogle.mockResolvedValue(undefined);
 
     // When: Google sign-in succeeds, and the user selects it again before the account changes.
-    await signIn();
+    render(<ToastViewport />);
+    const operation = signIn();
+    expect(await screen.findByText("Signed in.")).toBeVisible();
     await signIn();
 
     // Then: The second request is ignored.
@@ -57,7 +62,8 @@ describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
     expect(mocks.signInWithGoogle).toHaveBeenCalledOnce();
 
     // When: The Google account arrives.
-    replaceAuthSession({ ...session, isAnonymous: false });
+    showGoogleAccount();
+    await operation;
 
     // Then: Sign-in is available for a later anonymous account.
     expect(accountPageStore.getState().signIn.pending).toBe(false);

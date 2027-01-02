@@ -91,8 +91,8 @@ describe.each([
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       request.resolve();
-      await operation;
       showAccount(!startsAnonymous);
+      await operation;
     });
 
     // Then: Verify the expected result in the assertions below.
@@ -126,8 +126,8 @@ describe.each([
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       retry.resolve();
-      await retryOperation;
       showAccount(!startsAnonymous);
+      await retryOperation;
     });
 
     // Then: Verify the expected result in the assertions below.
@@ -168,6 +168,7 @@ describe.each([
     await actAsync(async () => {
       await getI18n().changeLanguage("ja");
       request.resolve();
+      showAccount(!startsAnonymous);
       await operation;
     });
 
