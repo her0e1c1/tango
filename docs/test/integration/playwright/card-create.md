@@ -441,6 +441,14 @@ Then:
 
 - preserve full Card content independently of the toast preview
 
+When:
+
+- show the front of the created Card
+
+Then:
+
+- the whole front is readable in the dialog
+
 <a id="playwright-card-create-08"></a>
 
 ### PLAYWRIGHT-CARD-CREATE-08 Completes a pending creation over an unanswered leave confirmation

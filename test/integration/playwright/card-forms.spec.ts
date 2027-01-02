@@ -1790,11 +1790,13 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
   });
   await test.step("Then: preserve full Card content independently of the toast preview", async () => {
-    const preview = page.getByRole("dialog", { name: label, exact: true });
-    await expect(preview).toContainText(frontText);
-    await expect(preview).toContainText(backText);
+    await expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(backText);
     expect(await requests(page)).toMatchObject([{ kind: "create", input: { frontText, backText, tags: [] } }]);
   });
+  await test.step("When: show the front of the created Card", () =>
+    page.getByRole("dialog", { name: label, exact: true }).getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: the whole front is readable in the dialog", () =>
+    expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(frontText));
 });
 
 // Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
