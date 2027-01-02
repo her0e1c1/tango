@@ -83,4 +83,21 @@ export const ShortScreen: Story = {
   globals: { viewport: { value: "iphone5", isRotated: true } },
 };
 export const Narrow: Story = { ...LongText, globals: { viewport: { value: "iphone5", isRotated: false } } };
+export const NarrowCode: Story = { ...Code, globals: { viewport: { value: "iphone5", isRotated: false } } };
+export const NarrowFormula: Story = {
+  args: {
+    children: (
+      <BackText
+        category="math"
+        text={`長い式の全体は横にスクロールして読みます。\n\n$$\n${Array.from({ length: 30 }, (_, index) => `x_{${index}}`).join(" + ")}\n$$`}
+      />
+    ),
+  },
+  parameters: { locale: "ja" },
+  globals: { viewport: { value: "iphone5", isRotated: false } },
+};
+export const LandscapeFormula: Story = {
+  ...NarrowFormula,
+  globals: { viewport: { value: "iphone5", isRotated: true } },
+};
 export const Dark: Story = { ...MarkdownAndMath, globals: { theme: "dark" } };

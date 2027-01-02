@@ -22,6 +22,7 @@ Storybook: `Features/Deck Filter/DeckFilterForm`。
 | `Dark` | 暗いテーマで2件選択する。 | 選択・未選択、Any／All、展開・解除操作とフォーカスを判別できる。 |
 | `Japanese` | 日本語の候補と2件の選択を渡す。 | 日本語の説明、条件、選択数を表示する。 |
 | `NarrowContainer` | 日本語表示を狭い親領域に置く。 | 候補と操作が親領域に収まる。 |
+| `NarrowManyTags` | 選択した120候補を幅384pxの親領域に置く。 | 候補が折り返し、選択数と操作が親領域に収まり、末尾の候補までスクロールできる。 |
 | `Selection` | 2候補から選択し、All／Any の切替後に Clear を操作する。 | 選択・条件を通知し、解除後は Clear が無効になって Any にフォーカスが移る。 |
 | `DuplicateSelectionAdded` | one が重複して選択された状態から two を追加する。 | 初期選択数は1となり、重複のない one・two を通知する。 |
 | `DuplicateSelectionRemoved` | one が重複して選択された状態で one を解除する。 | 空の選択を通知する。 |

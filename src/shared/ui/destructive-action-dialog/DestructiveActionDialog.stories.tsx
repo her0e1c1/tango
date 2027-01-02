@@ -77,3 +77,27 @@ export const Landscape: Story = {
   args: { ...Card.args, targetName: String(Card.args?.targetName).repeat(5) },
   globals: { theme: "light", viewport: { value: "landscape812", isRotated: false } },
 };
+
+export const JapaneseLandscape: Story = {
+  parameters: { locale: "ja" },
+  args: {
+    title: "デッキを削除しますか？",
+    targetLabel: "デッキ",
+    targetName:
+      "日本語能力試験N3の語彙と文型をまとめて復習するためのデッキ（教科書の第1章から第12章までの動詞・形容詞・慣用表現を含む）",
+    description: (
+      <>
+        <p>このデッキに含まれる24枚のカードを完全に削除します。</p>
+        <p>このデッキの進行中の学習セッションも終了し、学習記録は学習履歴に表示も集計もされなくなります。</p>
+        <p>この操作は取り消せません。</p>
+      </>
+    ),
+    confirmLabel: "デッキとすべてのカードを削除",
+  },
+  globals: { viewport: { value: "iphone5", isRotated: true } },
+};
+
+export const JapaneseLandscapePending: Story = {
+  ...JapaneseLandscape,
+  args: { ...JapaneseLandscape.args, pending: true },
+};
