@@ -376,6 +376,42 @@ test("PLAYWRIGHT-CARD-FORM-06 retains both expanded drafts and restores focus", 
   });
 });
 
+// @case PLAYWRIGHT-CARD-FORM-27 card-edit 130 interaction normal
+test("PLAYWRIGHT-CARD-FORM-27 tells which tag sets the display format of the card", async ({ page }) => {
+  const note = page.getByText(/display format/);
+  const toggleTag = async (name: string) => {
+    await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+    await page.getByRole("checkbox", { name, exact: true }).locator("xpath=parent::label").click();
+    await page.getByRole("button", { name: "Close tag editor", exact: true }).click();
+  };
+  await test.step("Given: an existing card whose tags language and custom set no format", async () => {
+    await open(page, domain, "edit");
+    await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toHaveAccessibleDescription(
+      "language, custom"
+    );
+    await expect(note).toHaveCount(0);
+  });
+  await test.step("When: select math and then raw", async () => {
+    await toggleTag("math");
+    await toggleTag("raw");
+  });
+  await test.step("Then: name math, the first tag that sets a format", () =>
+    expect(note).toHaveText("The tag “math” sets this card's display format instead of the deck."));
+  await test.step("When: deselect math", () => toggleTag("math"));
+  await test.step("Then: name raw", () =>
+    expect(note).toHaveText("The tag “raw” sets this card's display format instead of the deck."));
+  await test.step("When: change to Japanese", () => command(page, "setLanguage", "ja"));
+  await test.step("Then: translate the note", () =>
+    expect(
+      page.getByText("このカードの表示形式は、デッキの設定ではなくタグ「raw」で決まります。", { exact: true })
+    ).toBeVisible());
+  await test.step("When: change to English and deselect raw", async () => {
+    await command(page, "setLanguage", "en");
+    await toggleTag("raw");
+  });
+  await test.step("Then: show no note for the other tags", () => expect(note).toHaveCount(0));
+});
+
 // @case PLAYWRIGHT-CARD-FORM-07 card-edit 6 interaction normal
 test("PLAYWRIGHT-CARD-FORM-07 retains custom selections, summary count, focus, and saved tags", async ({ page }) => {
   await test.step("Given: custom and language selected", () => open(page, domain, "edit"));

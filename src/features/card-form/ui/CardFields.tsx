@@ -13,6 +13,8 @@ export interface CardFieldsProps {
   availableTags: readonly string[];
   tagRowIds: readonly string[];
   tagOptions: readonly string[];
+  /** Tag that sets the display format instead of the Deck. Empty when no tag does. */
+  formatTag: string;
   onAddTag: () => void;
   onRenameTag: (index: number, name: string, trim?: boolean) => void;
   onRemoveTag: (index: number) => void;
@@ -303,6 +305,7 @@ const CardTagFields = ({
   availableTags,
   tagRowIds,
   tagOptions,
+  formatTag,
   onAddTag,
   onRenameTag,
   onRemoveTag,
@@ -374,6 +377,9 @@ const CardTagFields = ({
           {tags.length === 0 ? t("cardForm.tags.empty") : tags.join(", ")}
         </span>
       </button>
+      {formatTag !== "" && (
+        <p className="text-caption text-ink-muted">{t("cardForm.tags.format", { tag: formatTag })}</p>
+      )}
       {formState.errors.tags !== undefined && openTagOptions === null && (
         <p role="alert" className="text-caption text-danger">
           {t("cardForm.tags.invalid")}

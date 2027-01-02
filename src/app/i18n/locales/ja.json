@@ -355,6 +355,7 @@
       "close": "タグ編集を閉じる",
       "select": "タグを選択",
       "empty": "未選択",
+      "format": "このカードの表示形式は、デッキの設定ではなくタグ「{{tag}}」で決まります。",
       "name": "タグ名 {{count}}",
       "remove": "タグ {{count}} を外す",
       "removeAction": "外す",

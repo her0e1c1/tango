@@ -3,6 +3,7 @@ import { type UseFormReturn, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import type { CardContentInput } from "@/entities/card";
+import { getCategory } from "@/entities/deck";
 
 import { addCardTag } from "./actions/addCardTag";
 import { removeCardTag } from "./actions/removeCardTag";
@@ -22,6 +23,7 @@ export function useCardTagFields(
   return {
     tagRowIds,
     tagOptions: getCardTagOptions(availableTags, tags, i18n.language),
+    formatTag: getCategory("", tags),
     onAddTag: () => addCardTag("", getValues, setValue, setTagRowIds),
     onRenameTag: (index: number, name: string, trim = false) =>
       renameCardTag({ index, name, trim }, getValues, setValue),

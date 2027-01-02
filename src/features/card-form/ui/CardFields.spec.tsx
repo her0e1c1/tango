@@ -203,6 +203,22 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     expect(input).toHaveAttribute("spellcheck", "false");
   });
 
+  it.each([
+    { tags: ["language"], format: null },
+    { tags: ["language", "md", "math"], format: "md" },
+    { tags: [""], format: null },
+  ])("PLAYWRIGHT-CARD-FORM-27 names $format as the tag of $tags that sets the display format", ({ tags, format }) => {
+    // Given: A Card with these tags in a Deck that has its own display format.
+    // When: The form is shown.
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, tags }} />);
+
+    // Then: Only a tag that the display format comes from is named, and the first one wins.
+    const notes = screen.queryAllByText(/display format/).map((note) => note.textContent);
+    expect(notes).toEqual(
+      format === null ? [] : [`The tag “${format}” sets this card's display format instead of the deck.`]
+    );
+  });
+
   it("moves focus to the neighboring tag after each removal, and to Add tag only when none remain", async () => {
     // Given: An open tag editor with three tags.
     const user = userEvent.setup();
