@@ -196,7 +196,8 @@ Playwright runs the browser-level acceptance suite documented in `docs/test/e2e/
 Firestore and Firebase Auth emulators, a healthy Vite preview server from the E2E build, and the official Playwright
 Docker image as a remote browser server before running the complete suite. The tests use emulator-backed remote data,
 local-only browser data, offline cache behavior, and the Auth emulator's local identity-provider flow; they do not
-connect to a real Firebase project or external identity provider.
+connect to a real Firebase project or external identity provider. The cases that open the Google popup still need outbound
+access to `https://apis.google.com`: the Firebase SDK loads a script from there before it opens the emulator's popup.
 
 ```bash
 mise run e2e
@@ -207,6 +208,9 @@ environment, serves the UI at `http://127.0.0.1:8077` (`E2E_UI_PORT` changes the
 you stop it with Ctrl-C. Re-running tests and the cleanup in that UI are not fully verified yet
 ([#1973](https://github.com/her0e1c1/tango/issues/1973)). `npm run e2e:ui` only opens the UI and does not start the
 required app and emulators.
+
+Offline cases require the production build's own service worker. To run them against a Vite dev server, which has none,
+set `E2E_VITE_DEV=true`: they then install a test-only cache of the app shell.
 
 Failed local runs retain screenshots under
 `test-results/`. PR CI writes an HTML report and captures a trace on the first retry. Trusted `main` CI records

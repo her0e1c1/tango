@@ -12,6 +12,7 @@ const meta = {
   tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
+    docs: { story: { inline: false, height: "400px" } },
   },
   args: {
     title: "Delete deck?",

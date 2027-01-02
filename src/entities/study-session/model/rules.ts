@@ -24,17 +24,19 @@ export function selectStudyCardsWithDeadline<TCard extends StudyCardSelectionCar
   deck: StudyCardSelectionDeck,
   useCardInterval: boolean,
   now: number
-): { cards: TCard[]; nextDueAt: number | undefined } {
+): { cards: TCard[]; waitingCardCount: number; nextDueAt: number | undefined } {
   const selected: TCard[] = [];
+  let waitingCardCount = 0;
   let nextDueAt: number | undefined;
   for (const card of cards) {
     if (!isDeckTagSelectionMatching(card.tags, deck.selectedTags, deck.tagAndFilter)) continue;
     const timing = classifyFsrsState(card.fsrs, now);
     if (useCardInterval && timing.status === "future") {
       nextDueAt = nextDueAt === undefined ? timing.dueAt : Math.min(nextDueAt, timing.dueAt);
+      waitingCardCount += 1;
     } else selected.push(card);
   }
-  return { cards: selected, nextDueAt };
+  return { cards: selected, waitingCardCount, nextDueAt };
 }
 
 // Counts what a review-schedule session would select now; nextDueAt is when the counts next change.

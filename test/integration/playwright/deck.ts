@@ -8,6 +8,7 @@ export {
   getStudyFilter,
   getCardFilter,
   getCategory,
+  getCategoryOptions,
   isHighlightLanguage,
   mustFindDeckById,
   deckFormSchema,

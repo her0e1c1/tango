@@ -410,6 +410,41 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(screen.getByRole("dialog", { name: languageCard.frontText })).toHaveTextContent(languageCard.backText);
   });
 
+  it("[PLAYWRIGHT-CARD-LIST-114] moves between Cards with the arrow keys only from the text itself", async () => {
+    // Given: The first of two Cards is open on a back made of code.
+    // jsdom has no layout, so it does not implement the scrolling to the shown Card's row.
+    Element.prototype.scrollIntoView = vi.fn();
+    renderCardList({
+      cards: [
+        createCard({ ...card, id: "first", frontText: "First", backText: "const first = 1;", tags: ["typescript"] }),
+        createCard({ ...card, id: "second", frontText: "Second" }),
+      ],
+    });
+    await userEvent.click(screen.getByRole("button", { name: "View First" }));
+    const back = screen.getByRole("tabpanel", { name: "Back" });
+    expect(back).toHaveFocus();
+    // When: An arrow key reaches the code, or comes with a modifier.
+    fireEvent.keyDown(within(back).getByRole("code"), { key: "ArrowRight" });
+    for (const modifier of ["ctrlKey", "altKey", "metaKey", "shiftKey"]) {
+      fireEvent.keyDown(back, { key: "ArrowRight", [modifier]: true });
+    }
+    // Then: The same Card stays open.
+    expect(screen.getByRole("dialog", { name: "First" })).toBeVisible();
+    for (const [key, name] of [
+      ["ArrowLeft", "First"],
+      ["ArrowRight", "Second"],
+      ["ArrowRight", "Second"],
+      ["ArrowLeft", "First"],
+    ] as const) {
+      // When: The arrow key is pressed on the focused text.
+      await userEvent.keyboard(`{${key}}`);
+      // Then: The Card in that direction shows, if there is one, and its text keeps focus.
+      expect(screen.getByRole("dialog", { name })).toBeVisible();
+      expect(screen.getByRole("tabpanel")).toHaveFocus();
+    }
+    expect(screen.getByRole("tabpanel", { name: "Front" })).toHaveTextContent("First");
+  });
+
   it("[PLAYWRIGHT-CARD-LIST-83] renders a math front without taking over the footnote links of the back", async () => {
     // Given: Both sides of a math Card have a formula and a footnote.
     renderCardList({

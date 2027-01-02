@@ -20,6 +20,7 @@ Check editing deck details while retaining unrelated preferences. [AGENTS](./AGE
 | PLAYWRIGHT-DECK-EDIT-07 | interaction | 正常系 | [Keep editing preserves a draft and a later discard returns to saved values](#playwright-deck-edit-07) |
 | PLAYWRIGHT-DECK-EDIT-08 | interaction | 正常系 | [Saves editable fields while keeping card content and legacy metadata](#playwright-deck-edit-08) |
 | PLAYWRIGHT-DECK-EDIT-09 | interaction | 異常系 | [Control+Enter from Display format shows the name error like Save changes](#playwright-deck-edit-09) |
+| PLAYWRIGHT-DECK-EDIT-51 | interaction | 正常系 | [A deck saved with a language alias keeps it, and each language is offered once](#playwright-deck-edit-51) |
 | PLAYWRIGHT-DECK-EDIT-50 | interaction | 正常系 | [A save continues after leaving, as the confirmation explains](#playwright-deck-edit-50) |
 
 <a id="playwright-deck-form-04"></a>
@@ -293,6 +294,34 @@ When:
 Then:
 
 - Deck name is focused with its required error and nothing is saved
+
+<a id="playwright-deck-edit-51"></a>
+
+### PLAYWRIGHT-DECK-EDIT-51 A deck saved with a language alias keeps it, and each language is offered once
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a deck whose saved display format is golang, another name of go
+
+When:
+
+- the deck editor is displayed
+
+Then:
+
+- golang is selected and takes the place of go, and no other language is listed twice
+
+When:
+
+- only the name is changed and saved
+
+Then:
+
+- the saved deck has the new name and keeps golang
 
 <a id="playwright-deck-edit-50"></a>
 

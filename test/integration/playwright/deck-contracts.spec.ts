@@ -197,6 +197,62 @@ test("PLAYWRIGHT-DECK-EDIT-08 saves editable fields while keeping card content a
   });
 });
 
+// @case PLAYWRIGHT-DECK-EDIT-51 deck-edit 20 interaction normal
+test("PLAYWRIGHT-DECK-EDIT-51 a deck saved with a language alias keeps it, and each language is offered once", async ({
+  page,
+}) => {
+  const format = page.getByRole("combobox", { name: "Display format" });
+  await test.step("Given: a deck whose saved display format is golang, another name of go", async () => {
+    await launch(page, "edit-alias");
+  });
+  await test.step("When: the deck editor is displayed", async () => {
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Japanese verbs");
+  });
+  await test.step("Then: golang is selected and takes the place of go, and no other language is listed twice", async () => {
+    await expect(format).toHaveValue("golang");
+    expect(
+      await format.evaluate((select: HTMLSelectElement) => Array.from(select.options, (option) => option.value))
+    ).toEqual([
+      "",
+      "raw",
+      "math",
+      "c",
+      "cpp",
+      "csharp",
+      "css",
+      "golang",
+      "html",
+      "java",
+      "javascript",
+      "jsx",
+      "json",
+      "kotlin",
+      "markdown",
+      "php",
+      "python",
+      "ruby",
+      "rust",
+      "shell",
+      "sql",
+      "swift",
+      "typescript",
+      "tsx",
+      "yaml",
+      "haskell",
+    ]);
+  });
+  await test.step("When: only the name is changed and saved", async () => {
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: the saved deck has the new name and keeps golang", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Updated deck" })).toBeVisible();
+    expect((await inspect(page)) as unknown).toMatchObject({
+      decks: [{ name: "Renamed contract", category: "golang" }, { name: "Other deck" }],
+    });
+  });
+});
+
 for (const change of ["dismiss", "replace"]) {
   // @case PLAYWRIGHT-DECK-EDIT-06 deck-edit 9 interaction normal
   test(`PLAYWRIGHT-DECK-EDIT-06 keeps the navigation dialog focused when notifications ${change}`, async ({ page }) => {
@@ -963,7 +1019,14 @@ test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried fo
   });
 });
 
-for (const kind of ["authentication", "permission", "network", "storage", "unknown"]) {
+for (const [kind, guidance] of [
+  ["authentication", "アカウントへのインポートには認証済みユーザーが必要です。"],
+  ["permission", "このデータをインポートする権限がありません。"],
+  ["network", "接続できませんでした。接続を確認して再試行してください。"],
+  ["storage", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["storage-write", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["unknown", "インポートに失敗しました。インポートを完了できませんでした。"],
+] as const) {
   // @case PLAYWRIGHT-DECK-IMPORT-16 deck-import 28 interaction error
   // @title Preserve retry data and notification deadlines during language changes
   test(`PLAYWRIGHT-DECK-IMPORT-16 System language updates safe ${kind} failure without extending its toast`, async ({
@@ -982,7 +1045,8 @@ for (const kind of ["authentication", "permission", "network", "storage", "unkno
       await page.clock.runFor(2000);
       await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
     });
-    await test.step("Then: failure and retry input are translated safely without resetting the timer", async () => {
+    await test.step("Then: cause-specific guidance and retry input are translated safely without resetting the timer", async () => {
+      await expect(page.getByRole("alert")).toContainText(guidance);
       await expect(page.getByRole("alert")).not.toContainText("private diagnostic");
       await expect(page.getByRole("button", { name: "1枚のカードを追加", exact: true })).toBeEnabled();
       await expect(page.getByText("Question, 日本語", { exact: true })).toBeVisible();

@@ -91,6 +91,32 @@ test("PLAYWRIGHT-DECK-LIST-03 Japanese controls retain user deck names", async (
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-96 deck-list 98 render normal
+test("PLAYWRIGHT-DECK-LIST-96 Numbered deck names follow their numbers and the app language", async ({ page }) => {
+  const names = () =>
+    page.getByRole("article").evaluateAll((rows) => rows.map((row) => row.getAttribute("aria-label")));
+  await test.step("Given: a System-language user whose unstudied decks have English and Japanese names with and without lesson numbers", async () => {
+    await launch(page, "numbered-names", { language: "system" });
+  });
+  await test.step("When: the deck list is displayed in English", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+  });
+  await test.step("Then: the English and the Japanese lessons each run 1, 2 and 10", async () => {
+    await expect
+      .poll(names)
+      .toEqual(["Lesson 1", "Lesson 2", "Lesson 10", "一般", "亜熱帯", "第1課", "第2課", "第10課"]);
+  });
+  await test.step("When: the app language changes to Japanese", async () => {
+    await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
+    await expect(page.getByRole("heading", { name: "デッキ", exact: true })).toBeVisible();
+  });
+  await test.step("Then: Japanese words without numbers follow the Japanese order", async () => {
+    await expect
+      .poll(names)
+      .toEqual(["Lesson 1", "Lesson 2", "Lesson 10", "亜熱帯", "一般", "第1課", "第2課", "第10課"]);
+  });
+});
+
 // @case PLAYWRIGHT-DECK-LIST-05 deck-list 5 render normal
 test("PLAYWRIGHT-DECK-LIST-05 Empty results keep all creation choices available", async ({ page }) => {
   await test.step("Given: no decks and completed bootstrap", async () => {
@@ -1417,6 +1443,39 @@ test("PLAYWRIGHT-DECK-IMPORT-20 A retry after a failed save keeps the entered na
     expect(result.decks.filter((deck) => deck.name === "Orders 2026")).toEqual([
       expect.objectContaining({ id: retried!.id, category: "math" }),
     ]);
+  });
+});
+
+// @case PLAYWRIGHT-DECK-IMPORT-28 deck-import 40 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-28 Leaving before importing keeps the edited name and format", async ({ page }) => {
+  const name = page.getByRole("textbox", { name: "Deck name", exact: true });
+  const format = page.getByLabel("Display format");
+  await test.step("Given: the previewed Basic example has an edited name and format", async () => {
+    await launch(page, "import");
+    await page.getByRole("button", { name: "Try this example", exact: true }).click();
+    await expect(name).toHaveValue("basic-sample.csv");
+    await name.fill("Fruits lesson");
+    await format.selectOption("math");
+  });
+  await test.step("When: another page is opened from the header and import is opened again", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Import decks", exact: true }).click();
+  });
+  await test.step("Then: the preview keeps the edited name and format without saving", async () => {
+    await expect(page.getByRole("button", { name: "Add 3 cards", exact: true })).toBeEnabled();
+    await expect(name).toHaveValue("Fruits lesson");
+    await expect(format).toHaveValue("math");
+    expect((await inspect(page)) as unknown).toMatchObject({ deckWrites: [], cardWrites: [] });
+  });
+  await test.step("When: a CSV is chosen instead of the example", async () => {
+    await page.getByRole("button", { name: "Choose file or example", exact: true }).click();
+    await page.getByLabel("Upload a csv file").setInputFiles(csvFile("front,back,,key-1", "order.csv"));
+  });
+  await test.step("Then: the form starts from the new file's name and the Default format", async () => {
+    await expect(name).toHaveValue("order");
+    await expect(format).toHaveValue("");
   });
 });
 
