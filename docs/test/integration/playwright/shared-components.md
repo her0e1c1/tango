@@ -34,6 +34,7 @@ Check public component behavior through visible output, input and focus changes.
 | PLAYWRIGHT-SHARED-24 | render | 正常系 | [Highlighted code stays readable in the light theme](#playwright-shared-24) |
 | PLAYWRIGHT-SHARED-45 | render | 正常系 | [Text fields and lists have text large enough that iOS does not zoom in on them](#playwright-shared-45) |
 | PLAYWRIGHT-SHARED-65 | render | 正常系 | [Page content stays beside a landscape notch, in line with the header](#playwright-shared-65) |
+| PLAYWRIGHT-SHARED-66 | interaction | 正常系 | [Scroll with the keyboard right after a page opens](#playwright-shared-66) |
 
 <a id="playwright-shared-01"></a>
 
@@ -673,3 +674,35 @@ Then:
 
 - the page heading starts where the header's content starts, inside the left safe area
 - every button below the header ends inside the right safe area
+
+<a id="playwright-shared-66"></a>
+
+### PLAYWRIGHT-SHARED-66 Scroll with the keyboard right after a page opens
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- PageDown scrolls right after a page opens or reloads
+- Space scrolls right after a page opens or reloads
+- ArrowDown scrolls right after a page opens or reloads
+- End scrolls right after a page opens or reloads
+- Settings with content taller than the viewport was just opened
+
+When:
+
+- a scrolling key is pressed without clicking or pressing Tab first
+
+Then:
+
+- the page scrolls down
+
+When:
+
+- the page is reloaded and the same key is pressed
+
+Then:
+
+- the page scrolls down again

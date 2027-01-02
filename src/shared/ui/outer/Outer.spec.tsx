@@ -24,4 +24,33 @@ describe("SETTINGS-04 Outer", () => {
     expect(screen.getByRole("textbox", { name: "Draft" })).toBe(draft);
     expect(draft).toHaveValue("preserved");
   });
+
+  it("PLAYWRIGHT-SHARED-66 takes the focus on opening so that keys scroll it", () => {
+    // Given: Nothing on the page is focused.
+    expect(document.body).toHaveFocus();
+
+    // When: The shell opens.
+    render(<Outer>Content</Outer>);
+
+    // Then: The scrolling shell is focused.
+    expect(screen.getByRole("region")).toHaveFocus();
+  });
+
+  it("PLAYWRIGHT-SHARED-66 leaves focus where the page placed it", () => {
+    // Given: A control outside the shell is focused.
+    const { rerender } = render(<button type="button">Dismiss</button>);
+    const control = screen.getByRole("button", { name: "Dismiss" });
+    control.focus();
+
+    // When: The shell opens next to it.
+    rerender(
+      <>
+        <button type="button">Dismiss</button>
+        <Outer>Content</Outer>
+      </>
+    );
+
+    // Then: The control keeps the focus.
+    expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
+  });
 });

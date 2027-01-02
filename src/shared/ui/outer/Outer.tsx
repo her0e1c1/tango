@@ -5,7 +5,7 @@
  */
 
 import cx from "classnames";
-import type * as React from "react";
+import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -15,9 +15,17 @@ import { useTranslation } from "react-i18next";
  */
 export const Outer: React.FC<{ children?: React.ReactNode; className?: string }> = (props) => {
   const { t } = useTranslation();
+  const shellRef = React.useRef<HTMLElement>(null);
+
+  React.useLayoutEffect(() => {
+    // A new page leaves the focus on the body, where scrolling keys do nothing because only this shell scrolls.
+    // Focus that is already on a control stays there.
+    if (document.activeElement === document.body) shellRef.current?.focus();
+  }, []);
 
   return (
     <section
+      ref={shellRef}
       aria-label={t("outer.applicationShell")}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The application shell owns viewport scrolling and must be keyboard reachable.
       tabIndex={0}
