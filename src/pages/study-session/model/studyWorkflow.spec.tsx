@@ -42,6 +42,7 @@ vi.mock("@/entities/card", async (importOriginal) => ({
   useCardsByDeckId: () => ({ cards: mocks.cards, tags: [] }),
   useHasCards: () => mocks.cards.length > 0,
   getCards: () => mocks.cards,
+  findCardById: (id: string) => mocks.cards.find((card) => card.id === id),
 }));
 vi.mock("@/entities/deck", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/deck")>()),
