@@ -2,6 +2,7 @@ export { useStudySession, useStudySessions, useRemoteStudySessionsLoading } from
 export {
   canMoveStudySession,
   countReviewCards,
+  maxStudySessionCards,
   resolveStudySession,
   selectStudyCards,
   selectStudyCardsWithDeadline,

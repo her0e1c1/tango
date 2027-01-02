@@ -12,6 +12,7 @@ export {
   canMoveStudySession,
   countReviewCards,
   resolveStudySession,
+  maxStudySessionCards,
   selectStudyCards,
   selectStudyCardsWithDeadline,
   clearStudySessions,

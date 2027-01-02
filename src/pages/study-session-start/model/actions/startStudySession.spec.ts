@@ -2,7 +2,7 @@ import { getStudyFilter } from "@/entities/deck";
 import { calculateFsrsState } from "@/entities/card";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceAuthSession } from "@/entities/auth";
-import { clearStudySessions, getStudySession } from "@/entities/study-session";
+import { clearStudySessions, getStudySession, maxStudySessionCards } from "@/entities/study-session";
 import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { createCard, createDeck, createPreferences } from "@/test/factories";
@@ -138,6 +138,32 @@ describe("Study start persistence mode [PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWR
       expect(getStudySession("deck")?.cardOrderIds).toEqual(expected);
     }
   );
+  it("refuses more Cards than one session document can hold and keeps the current session [PLAYWRIGHT-STUDY-SESSION-START-50]", async () => {
+    // Given: A Deck with one Card more than the limit, no maximum, and a session in progress.
+    const order = Array.from({ length: maxStudySessionCards + 1 }, (_, index) => `card-${index}`);
+    mocks.cards = order.map((id) => createCard({ id, deckId: "deck", uid: "uid" }));
+    const deck = createDeck({ id: "deck", uid: "uid" });
+    restoreStudySession({
+      sessionId: "current",
+      deckId: deck.id,
+      cardOrderIds: ["card-0", "card-1"],
+      currentIndex: 1,
+      lastStudiedAt: 1,
+      remote: { uid: "uid", startedAt: 1 },
+    });
+    const current = getStudySession(deck.id);
+    // When: Start without lowering the number of Cards.
+    const refused = await startStudySession(deck.id, getStudyFilter(deck));
+    // Then: No session replaces the current one.
+    expect(refused).toBeUndefined();
+    expect(getStudySession(deck.id)).toBe(current);
+    // When: Start again after the Deck has exactly as many Cards as the limit.
+    mocks.cards.pop();
+    const started = await startStudySession(deck.id, getStudyFilter(deck));
+    // Then: The new session holds every Card.
+    expect(started).toEqual(expect.any(String));
+    expect(getStudySession(deck.id)?.cardOrderIds).toEqual(order.slice(0, -1));
+  });
   it("reselects at click time and refuses an empty selection [PLAYWRIGHT-STUDY-SESSION-START-02 PLAYWRIGHT-STUDY-SESSION-START-15]", async () => {
     // Given: Prepare `now` and any shared test state below.
     vi.useFakeTimers();

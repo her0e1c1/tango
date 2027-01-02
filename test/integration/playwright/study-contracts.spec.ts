@@ -28,7 +28,7 @@ const events = async (page: Page, name: string) => (await readEvents(page)).filt
 const direction = (page: Page, name = "right") => page.getByRole("button", { name: new RegExp(`^Swipe ${name}:`) });
 const nextCard = (page: Page, name = "Second") => expect(page.getByRole("button", { name, exact: true })).toBeVisible();
 async function start(page: Page) {
-  await page.getByRole("button", { name: /^Start \d+ cards?$/, exact: true }).click();
+  await page.getByRole("button", { name: /^Start [\d,]+ cards?$/, exact: true }).click();
 }
 async function navigate(page: Page, path: string) {
   await callScenario(page, domain, "navigate", path);
@@ -256,6 +256,36 @@ test("PLAYWRIGHT-STUDY-SESSION-START-12 retains previous progress after a failed
   });
   await test.step("Then: the successful new session begins from its first front", async () => {
     await nextCard(page, "Hello");
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-START-50 study-session-start 62 interaction error
+// @title Explain a selection that is too large for one session and let the user lower it
+test("PLAYWRIGHT-STUDY-SESSION-START-50 refuses a selection too large for one session and starts a lower one", async ({
+  page,
+}) => {
+  await test.step("Given: 25,001 matching cards with no maximum", async () => {
+    await open(page, domain, "start-many-cards");
+    await expect(page.getByRole("button", { name: "Start 25,001 cards", exact: true })).toBeEnabled();
+  });
+  await test.step("When: attempt Start", async () => {
+    await start(page);
+  });
+  await test.step("Then: the limit and both ways to meet it are explained, and the selection stays without a save", async () => {
+    await expect(page.getByRole("alert")).toContainText(
+      "One session can hold up to 25,000 cards. Set Maximum cards or filter by tag."
+    );
+    await expect(page.getByRole("button", { name: "Start 25,001 cards", exact: true })).toBeEnabled();
+    expect(await events(page, "startStudy")).toHaveLength(0);
+    await expect(page).toHaveURL(new RegExp(`${startPath}$`));
+  });
+  await test.step("When: set Maximum cards to 1 and start", async () => {
+    await page.getByRole("slider", { name: "Maximum cards", exact: true }).press("ArrowRight");
+    await page.getByRole("button", { name: "Start 1 card", exact: true }).click();
+  });
+  await test.step("Then: the first card is studied", async () => {
+    await nextCard(page, "Question 0");
+    expect(await events(page, "startStudy")).toHaveLength(1);
   });
 });
 

@@ -475,6 +475,9 @@
     }
   },
   "studyStart": {
+    "toast": {
+      "tooManyCards": "One session can hold up to {{max}} cards. Set Maximum cards or filter by tag."
+    },
     "eyebrow": "Study setup",
     "filtersAria": "Study filters",
     "session": "This session",
