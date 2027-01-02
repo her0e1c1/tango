@@ -247,6 +247,47 @@ for (const custom of [false, true]) {
   });
 }
 
+for (const custom of [false, true]) {
+  // @case PLAYWRIGHT-STUDY-HISTORY-30 study-history 30 interaction normal
+  // @title Keep the reading position in the daily table at midnight
+  test(`PLAYWRIGHT-STUDY-HISTORY-30 midnight keeps the open daily table, its page and focus custom=${String(custom)}`, async ({
+    page,
+  }) => {
+    const older = page.getByRole("button", { name: "Older dates", exact: true });
+    const table = page.getByRole("table", { name: "Daily counts" });
+    await test.step("Given: Days 31 to 60 of 90 are open with focus on Older dates immediately before local midnight", async () => {
+      await page.clock.install({ time: referenceTime });
+      await page.clock.pauseAt(Date.UTC(2026, 6, 1, 23, 59, 59));
+      await open(page, "history-contracts", "rollover", {
+        query: custom ? "start=2026-04-03&end=2026-07-01" : "days=90",
+      });
+      await page.getByText("Show daily counts · 90 days", { exact: true }).click();
+      await older.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+      await expect(table.getByRole("row", { name: "Jun 1, 2026 0 0", exact: true })).toBeVisible();
+      await expect(older).toBeFocused();
+    });
+    await test.step("When: The browser clock crosses local midnight", () => page.clock.runFor(2000));
+    await test.step("Then: Only a relative range moves by one day, and the same page stays open with the focus", async () => {
+      await expect(
+        page.getByText(custom ? "Apr 3, 2026 – Jul 1, 2026" : "Apr 4, 2026 – Jul 2, 2026", { exact: true })
+      ).toBeVisible();
+      await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+      await expect(
+        table.getByRole("row", { name: custom ? "Jun 1, 2026 0 0" : "Jun 2, 2026 0 0", exact: true })
+      ).toBeVisible();
+      await expect(older).toBeFocused();
+    });
+    await test.step("When: Another range is selected", () =>
+      page.getByRole("button", { name: "30 days", exact: true }).click());
+    await test.step("Then: Its daily table starts closed", async () => {
+      await expect(page.getByText("Show daily counts · 30 days", { exact: true })).toBeVisible();
+      await expect(table).toHaveCount(0);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-HISTORY-16 study-history 19 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-16 shows one completed run consistently across thirty daily counts", async ({
   page,

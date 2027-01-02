@@ -19,6 +19,18 @@ const accountUid = async (page: Page) => {
   return value.trim();
 };
 
+const failOnUnavailableGoogleScript = (page: Page) =>
+  new Promise<never>((_resolve, reject) => {
+    page.on("requestfailed", (request) => {
+      if (!request.url().startsWith("https://apis.google.com/js/api.js")) return;
+      reject(
+        new Error(
+          `The Google popup needs https://apis.google.com/js/api.js, which the browser could not load: ${request.failure()?.errorText ?? "unknown error"}`
+        )
+      );
+    });
+  });
+
 const openGooglePopup = async (page: Page) => {
   // The emulator's identity flow is self-contained; remote styles and Material Components only decorate it and
   // must not exhaust a test's timeout before the inline form behavior can initialize.
@@ -34,7 +46,8 @@ const openGooglePopup = async (page: Page) => {
       .route("https://fonts.googleapis.com/**", (route) => route.fulfill({ body: "", contentType: "text/css" })),
   ]);
   const [popup] = await Promise.all([
-    page.waitForEvent("popup"),
+    // The Firebase SDK loads this script before it opens even the emulator's local popup.
+    Promise.race([page.waitForEvent("popup"), failOnUnavailableGoogleScript(page)]),
     page.getByRole("button", { name: "Sign in with Google", exact: true }).click(),
   ]);
   await popup.waitForFunction(() => typeof Reflect.get(window, "validateForm") === "function");
@@ -299,7 +312,7 @@ test("ACCOUNT-15 refuses sign-out while an offline answer is pending and advises
   });
   await test.step("Then: The current Google identity remains available with synchronization guidance", async () => {
     await expect(
-      page.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.", {
+      page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
         exact: true,
       })
     ).toBeVisible();
@@ -416,10 +429,9 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
           await expect(client.page.getByText(fixture.user().uid, { exact: true })).toHaveCount(0);
         } else {
           await expect(
-            client.page.getByText(
-              "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.",
-              { exact: true }
-            )
+            client.page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
+              exact: true,
+            })
           ).toBeVisible();
           expect(await accountUid(client.page)).toBe(fixture.user().uid);
           const card = fixture.card("card-2");

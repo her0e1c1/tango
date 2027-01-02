@@ -1,5 +1,5 @@
 import type { User } from "firebase/auth";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getAuthSession, replaceAuthSession } from "@/entities/auth";
 
 type CacheConstraint = { field: string; operator: string; value: string };
@@ -203,6 +203,27 @@ describe("Authentication and sync lifecycle [ACCOUNT-01 ACCOUNT-03 ACCOUNT-04 PE
     expect(control.subscribed).toBe("");
     expect(control.stops).toEqual(["account"]);
     expect(getAuthSession().status).toBe("initializing");
+  });
+  it("PLAYWRIGHT-ACCOUNT-30 refuses sign-out while offline and keeps the account", async () => {
+    // Given: A synchronized account has lost its connection.
+    await publish(user("account", false, "Account Owner"));
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    onTestFinished(() => onLine.mockRestore());
+
+    // When: Sign-out is attempted.
+    const authChange = control.before?.(null);
+
+    // Then: Sign-out is refused while the account and its subscription remain.
+    await expect(authChange).rejects.toThrow("Reconnect");
+    expect(getAuthSession()).toEqual({
+      status: "authenticated",
+      uid: "account",
+      isAnonymous: false,
+      displayName: "Account Owner",
+    });
+    expect(control.subscribed).toBe("account");
+    expect(control.stops).toEqual([]);
+    expect(control.network).toBe(true);
   });
   it.each(["pending changes", "cache read failure"])(
     "ACCOUNT-15 ACCOUNT-17 closes editing while checking sync and restores the account after %s",

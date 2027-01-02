@@ -47,6 +47,8 @@ async function prepareAuthChange(state: AuthLifecycle, nextUser: User | null) {
   const generation = state.generation;
   try {
     if (previous && !previous.isAnonymous) {
+      // Without a connection the next anonymous session cannot start, which would end in the startup error screen.
+      if (!navigator.onLine) throw new Error("Reconnect before signing out");
       // Close editing before checking both this run's writes and writes restored from the SDK cache.
       replaceAuthSession({ status: "initializing" });
       if (await hasPendingChanges(previous.uid)) throw new Error("Sync changes before signing out");

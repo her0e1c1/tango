@@ -328,6 +328,76 @@ test("PLAYWRIGHT-STUDY-SESSION-START-46 shows focus and the chosen options in fo
   });
 });
 
+// @case PLAYWRIGHT-STUDY-SESSION-START-48 study-session-start 47 interaction normal
+// @title Keep the focused study tag visible on a short screen
+test("PLAYWRIGHT-STUDY-SESSION-START-48 keeps each focused tag uncovered at 568 by 320 pixels", async ({ page }) => {
+  const tag = (position: number) =>
+    page.getByRole("checkbox", { name: `Tag ${String(position).padStart(2, "0")}`, exact: true });
+  const startButton = page.getByRole("button", { name: "Start 38 cards", exact: true });
+  // The checkbox itself is invisible, so test the drawn tag next to it at its center and near its corners.
+  const expectUncovered = async (input: Locator) => {
+    await expect(input).toBeFocused();
+    await expect
+      .poll(() =>
+        input.locator("xpath=following-sibling::span").evaluate((chip) => {
+          const { left, right, top, bottom } = chip.getBoundingClientRect();
+          const points: [number, number][] = [
+            [(left + right) / 2, (top + bottom) / 2],
+            [left + 6, top + 6],
+            [right - 6, top + 6],
+            [left + 6, bottom - 6],
+            [right - 6, bottom - 6],
+          ];
+          return points.every(([x, y]) => chip.contains(document.elementFromPoint(x, y)));
+        })
+      )
+      .toBe(true);
+  };
+  await test.step("Given: a deck with 38 tags on a tall phone screen, where Start stays at the bottom", async () => {
+    await page.setViewportSize({ width: 568, height: 844 });
+    await open(page, domain, "start-many-tags", { tagCount: "38" });
+    await expect(startButton).toBeInViewport({ ratio: 1 });
+  });
+  await test.step("When: the screen becomes short and the keyboard opens every tag", async () => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.locator("summary").press("Enter");
+    await page.getByRole("button", { name: "Show 30 more tags", exact: true }).press("Enter");
+  });
+  await test.step("Then: the first added tag has focus and nothing covers it", async () => {
+    await expectUncovered(tag(8));
+  });
+  for (let position = 9; position < 38; position++) {
+    await test.step("When: Tab moves to the next tag", async () => {
+      await page.keyboard.press("Tab");
+    });
+    await test.step("Then: that tag has focus and nothing covers it", async () => {
+      await expectUncovered(tag(position));
+    });
+  }
+  await test.step("When: Tab moves to Show fewer tags", async () => {
+    await page.keyboard.press("Tab");
+  });
+  await test.step("Then: the focused button is on screen above the session summary", async () => {
+    const fewer = page.getByRole("button", { name: "Show fewer tags", exact: true });
+    await expect(fewer).toBeFocused();
+    // Scrolling stops at whole pixels, so less than one pixel of the button may be outside.
+    await expect(fewer).toBeInViewport({ ratio: 0.97 });
+    const button = (await fewer.boundingBox())!;
+    const summary = (await page.getByRole("region", { name: "38 cards in this session", exact: true }).boundingBox())!;
+    expect(button.y + button.height).toBeLessThanOrEqual(summary.y);
+  });
+  await test.step("When: Shift+Tab moves back to the last tag and Space selects it", async () => {
+    await page.keyboard.press("Shift+Tab");
+    await expectUncovered(tag(37));
+    await page.keyboard.press("Space");
+  });
+  await test.step("Then: that tag is selected and its card can be started after scrolling", async () => {
+    await expect(tag(37)).toBeChecked();
+    await page.getByRole("button", { name: "Start 1 card", exact: true }).click();
+    await nextCard(page, "Question 37");
+  });
+});
+
 // @case PLAYWRIGHT-STUDY-SESSION-START-15 study-session-start 15 interaction normal
 test("PLAYWRIGHT-STUDY-SESSION-START-15 prevents creating a zero-candidate session", async ({ page }) => {
   await test.step("Given: existing Cards have no matching study tags", async () => {
@@ -493,9 +563,9 @@ for (const [key, rating] of [
   ["3", "good"],
   ["4", "easy"],
 ] as const) {
-  // @case PLAYWRIGHT-STUDY-SESSION-70 study-session 86 interaction normal
+  // @case PLAYWRIGHT-STUDY-SESSION-72 study-session 88 interaction normal
   // @title Rate the shown answer once with a number key
-  test(`PLAYWRIGHT-STUDY-SESSION-70 rates the shown answer once with ${key} as ${rating}`, async ({ page }) => {
+  test(`PLAYWRIGHT-STUDY-SESSION-72 rates the shown answer once with ${key} as ${rating}`, async ({ page }) => {
     await test.step("Given: the first Card's answer is open and saves succeed", async () => {
       await open(page, domain, "session");
       await page.getByRole("button", { name: "Show answer", exact: true }).click();
@@ -523,8 +593,8 @@ for (const [key, rating] of [
   });
 }
 
-// @case PLAYWRIGHT-STUDY-SESSION-71 study-session 87 interaction normal
-test("PLAYWRIGHT-STUDY-SESSION-71 ignores number keys until the answer is shown", async ({ page }) => {
+// @case PLAYWRIGHT-STUDY-SESSION-73 study-session 89 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-73 ignores number keys until the answer is shown", async ({ page }) => {
   let before: Snapshot;
   await test.step("Given: the first Card's front", async () => {
     await open(page, domain, "session");
@@ -553,9 +623,9 @@ for (const [locale, trigger, title, description] of [
   ],
   ["ja", "学習ヘルプを開く", "学習画面の操作", "裏面の表示中に Again / Hard / Good / Easy で回答して次へ"],
 ] as const) {
-  // @case PLAYWRIGHT-STUDY-SESSION-72 study-session 88 render normal
+  // @case PLAYWRIGHT-STUDY-SESSION-74 study-session 90 render normal
   // @title List the number keys in Help
-  test(`PLAYWRIGHT-STUDY-SESSION-72 lists the number keys in Help in ${locale}`, async ({ page }) => {
+  test(`PLAYWRIGHT-STUDY-SESSION-74 lists the number keys in Help in ${locale}`, async ({ page }) => {
     await test.step("Given: an active study session", async () => {
       await open(page, domain, "session", { locale });
     });
@@ -639,15 +709,15 @@ for (const operation of ["answer", "position", "abandon"] as const) {
 
 // @case PLAYWRIGHT-STUDY-SESSION-27 study-session 37 interaction normal
 // @title Block conflicting actions during a pending save
-test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until success", async ({ page }) => {
+test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in saving until success", async ({ page }) => {
   await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
     await open(page, domain, "pending-answer", { count: "1" });
   });
   await test.step("When: answer while the session becomes absent before acknowledgement", async () => {
     await direction(page).click();
   });
-  await test.step("Then: loading stays on this route without premature completion", async () => {
-    await expect(page.getByRole("heading", { name: "Loading…", exact: true })).toBeVisible();
+  await test.step("Then: saving stays on this route without premature completion", async () => {
+    await expect(page.getByRole("heading", { name: "Saving…", exact: true })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
     await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
   });
@@ -656,6 +726,30 @@ test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until
   });
   await test.step("Then: completion appears only after success", async () => {
     await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeVisible();
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-71 study-session 87 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-71 returns to the deck list while the last answer is pending", async ({ page }) => {
+  await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
+    await open(page, domain, "pending-answer", { count: "1" });
+  });
+  await test.step("When: rate the Card and choose Back to deck list", async () => {
+    await direction(page).click();
+    await expect(page.getByRole("heading", { name: "Saving…", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+  });
+  await test.step("Then: the deck list opens with the answer submitted once", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+    expect(await events(page, "abandonStudySession")).toHaveLength(0);
+  });
+  await test.step("When: the acknowledgement succeeds", async () => {
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the deck list stays open without a completion screen", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
   });
 });
 
@@ -891,6 +985,49 @@ test("PLAYWRIGHT-STUDY-CONTROLS-27 pauses autoplay while the page is hidden and 
   await test.step("Then: the session moves on to the second card only", async () => {
     await nextCard(page);
     expect((await inspect(page)).session?.currentIndex).toBe(1);
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-CONTROLS-28 study-session 97 interaction error
+test("PLAYWRIGHT-STUDY-CONTROLS-28 stops autoplay after a failed move until Play is pressed again", async ({
+  page,
+}) => {
+  let before: Snapshot;
+  await test.step("Given: autoplay has requested a move from the first card and its save is held", async () => {
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
+    await open(page, domain, "pending-position");
+    before = await inspect(page);
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(1000);
+    await expect.poll(async () => (await events(page, "setStudySessionIndex")).length).toBe(1);
+  });
+  await test.step("When: the save fails", async () => {
+    await callScenario(page, domain, "rejectPending");
+  });
+  await test.step("Then: the failure is announced and playback is off", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to save");
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toHaveAttribute("aria-pressed", "false");
+  });
+  await test.step("When: Help opens and closes and several intervals pass", async () => {
+    await page.getByRole("button", { name: "Open study help" }).click();
+    await page.getByRole("button", { name: "Close help", exact: true }).click();
+    await page.clock.runFor(5000);
+  });
+  await test.step("Then: no further move is requested and the preferences are unchanged", async () => {
+    await nextCard(page, "Hello");
+    expect(await events(page, "setStudySessionIndex")).toHaveLength(1);
+    expect((await inspect(page)).preferences).toEqual(before.preferences);
+  });
+  await test.step("When: press Play and let the next move succeed", async () => {
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(1000);
+    await expect.poll(async () => (await events(page, "setStudySessionIndex")).length).toBe(2);
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the second card follows with playback still on", async () => {
+    await nextCard(page);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveAttribute("aria-pressed", "true");
   });
 });
 

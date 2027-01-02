@@ -39,6 +39,7 @@ describe("study card selection [PLAYWRIGHT-STUDY-SESSION-START-04] [PLAYWRIGHT-D
       useInterval ? ["due", "new"] : ["due", "future-latest", "new", "future-earliest", "future-middle"]
     );
     expect(selected.nextDueAt).toBe(useInterval ? due.dueAt + 10 : undefined);
+    expect(selected.waitingCardCount).toBe(useInterval ? 3 : 0);
     expect(cards).toEqual(before);
   });
   it("rejects malformed FSRS state instead of classifying it as new", () => {

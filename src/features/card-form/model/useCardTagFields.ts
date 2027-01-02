@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import type { CardContentInput } from "@/entities/card";
 
@@ -13,13 +14,14 @@ export function useCardTagFields(
   { control, getValues, setValue }: UseFormReturn<CardContentInput>,
   availableTags: string[]
 ) {
+  const { i18n } = useTranslation();
   const tags = useWatch({ control, name: "tags" });
   // Row identity is presentation state, separate from editable names and persisted Card fields.
   const [tagRowIds, setTagRowIds] = useState<string[]>(() => getValues("tags").map(() => crypto.randomUUID()));
 
   return {
     tagRowIds,
-    tagOptions: getCardTagOptions(availableTags, tags),
+    tagOptions: getCardTagOptions(availableTags, tags, i18n.language),
     onAddTag: () => addCardTag("", getValues, setValue, setTagRowIds),
     onRenameTag: (index: number, name: string, trim = false) =>
       renameCardTag({ index, name, trim }, getValues, setValue),

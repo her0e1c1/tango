@@ -499,7 +499,7 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     ["3", "good"],
     ["4", "easy"],
   ] as const)(
-    "PLAYWRIGHT-STUDY-SESSION-70 PLAYWRIGHT-STUDY-SESSION-71 rates with %s as %s only from the answer",
+    "PLAYWRIGHT-STUDY-SESSION-72 PLAYWRIGHT-STUDY-SESSION-73 rates with %s as %s only from the answer",
     async (key, rating) => {
       // Given: The front of the first Card.
       const user = userEvent.setup();
@@ -639,6 +639,8 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByText("Front two")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Study session unavailable." })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Saving…" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back to deck list" })).toBeEnabled();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       request.reject(new Error("permission-denied"));

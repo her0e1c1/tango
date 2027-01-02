@@ -20,6 +20,9 @@ export async function submitDeckEdit(opening: Deck, values: DeckFormFields): Pro
     name: values.name === opening.name ? undefined : values.name,
     category: values.category === opening.category ? undefined : values.category,
   };
+  // An unchanged Deck needs neither a write nor an "updated" notification; the editor just closes.
+  if (changes.name === undefined && changes.category === undefined) return true;
+
   const save = async (): Promise<string> => {
     const deck = mustFindDeckById(getDecks(), opening.id);
     if (deck.uid !== uid) throw new Error("Deck owner does not match the authenticated user");

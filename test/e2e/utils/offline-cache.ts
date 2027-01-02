@@ -1,4 +1,20 @@
 import type { Page, Route } from "@playwright/test";
+import { expect } from "./fixtures";
+
+// The production build precaches the app. Requiring its own worker keeps a broken registration from being hidden by the
+// test worker.
+const requireProductionWorker = async (page: Page, baseURL: string) => {
+  const activeWorkerUrl = () =>
+    page.evaluate(
+      async () => (await navigator.serviceWorker.getRegistration())?.active?.scriptURL ?? "no active worker"
+    );
+  await expect
+    .poll(activeWorkerUrl, {
+      message: "The production app must register and activate its own service worker",
+      timeout: 20_000,
+    })
+    .toBe(new URL("/sw.js", baseURL).href);
+};
 
 export const installApplicationCacheForOfflineReload = async (page: Page, baseURL: string | undefined) => {
   if (baseURL === undefined) throw new Error("Playwright baseURL is required for an offline reload");
@@ -64,17 +80,8 @@ export const installApplicationCacheForOfflineReload = async (page: Page, baseUR
   // online. The grant is restricted to the app origin and context.setOffline(true) still disconnects every request.
   await context.grantPermissions(["local-network-access"], { origin: new URL(baseURL).origin });
 
-  const hasProductionWorker = await page.evaluate(() =>
-    [...document.scripts].some((script) => new URL(script.src, location.href).pathname === "/registerSW.js")
-  );
-  if (hasProductionWorker) {
-    // Production previews already precache the app. Replacing that root-scope worker races the next reload:
-    // ready can resolve for the old controller before the test worker has cached the document.
-    await page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      if (registration.active?.scriptURL !== new URL("/sw.js", location.href).href)
-        throw new Error("The production app cache must use its own active service worker");
-    });
+  if (process.env.E2E_VITE_DEV !== "true") {
+    await requireProductionWorker(page, baseURL);
     return async () => undefined;
   }
   await context.route(workerUrl, serveWorker);

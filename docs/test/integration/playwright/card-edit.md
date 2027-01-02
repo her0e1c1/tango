@@ -54,9 +54,13 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
 | PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
+| PLAYWRIGHT-CARD-EDIT-79 | interaction | 正常系 | [Footnote links stay in the expanded preview while both previews are open](#playwright-card-edit-79) |
 | PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
+| PLAYWRIGHT-CARD-EDIT-78 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-edit-78) |
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
+| PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
+| PLAYWRIGHT-CARD-EDIT-80 | interaction | 正常系 | [Reaches and scrolls a wide formula with the keyboard in the expanded preview](#playwright-card-edit-80) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1775,6 +1779,50 @@ Then:
 
 - the dialog closes
 
+<a id="playwright-card-edit-79"></a>
+
+### PLAYWRIGHT-CARD-EDIT-79 Footnote links stay in the expanded preview while both previews are open
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a long math answer with a footnote is open in the ordinary and the expanded preview
+
+When:
+
+- follow the footnote reference in the expanded preview
+
+Then:
+
+- the expanded preview shows the footnote
+
+When:
+
+- follow its backlink
+
+Then:
+
+- the expanded preview shows the reference again
+
+When:
+
+- close the expanded editor
+
+Then:
+
+- the ordinary preview has not moved
+
+When:
+
+- follow the footnote reference in the ordinary preview
+
+Then:
+
+- the ordinary preview shows the footnote
+
 <a id="playwright-card-edit-46"></a>
 
 ### PLAYWRIGHT-CARD-EDIT-46 Shows focus and selected tags in forced colors
@@ -1802,6 +1850,36 @@ When:
 Then:
 
 - math still shows a dot that unselected raw lacks
+
+<a id="playwright-card-edit-78"></a>
+
+### PLAYWRIGHT-CARD-EDIT-78 Keeps focus in the tag editor after deselecting a draft tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps focus in the tag editor after deselecting a draft tag with click
+- keeps focus in the tag editor after deselecting a draft tag with Space
+- a draft tag typed in the tag editor of the `{scenario}` form
+
+When:
+
+- deselect the draft among the tag candidates with `{action}`
+
+Then:
+
+- remove the draft and focus Add tag
+
+When:
+
+- press Escape
+
+Then:
+
+- close the tag editor and focus Edit tags
 
 <a id="playwright-card-edit-76"></a>
 
@@ -1857,6 +1935,26 @@ Then:
 
 - return to the card list with the page scroll released and nothing saved
 
+<a id="playwright-card-edit-77"></a>
+
+### PLAYWRIGHT-CARD-EDIT-77 Closes without saving or announcing an update when nothing changed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the front of an existing card was changed and then restored
+
+When:
+
+- save
+
+Then:
+
+- show the card list without a write or a notification
+
 <a id="playwright-card-edit-66"></a>
 
 ### PLAYWRIGHT-CARD-EDIT-66 Leaving during a save is explained until the save fails
@@ -1892,3 +1990,39 @@ When:
 Then:
 
 - the changed front remains and can be saved again
+
+<a id="playwright-card-edit-80"></a>
+
+### PLAYWRIGHT-CARD-EDIT-80 Reaches and scrolls a wide formula with the keyboard in the expanded preview
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a formula wider than a 390x844 screen in the focused preview of the expanded Back
+
+When:
+
+- press Tab and ArrowRight
+
+Then:
+
+- the formula scrolls sideways
+
+When:
+
+- press Tab
+
+Then:
+
+- focus continues to Done inside the dialog
+
+When:
+
+- press Shift+Tab
+
+Then:
+
+- focus returns to the formula

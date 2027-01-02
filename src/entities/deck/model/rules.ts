@@ -2,47 +2,56 @@ import type { CardFilter, Category, Deck, DeckId } from "./types";
 
 const APPLICATION_CATEGORIES: Category[] = ["raw", "math"];
 
-const MAJOR_LANGUAGES: Category[] = [
+const LANGUAGES: Category[] = [
   "c",
   "cpp",
   "csharp",
-  "cs",
   "css",
   "go",
-  "golang",
   "html",
   "java",
   "javascript",
-  "js",
   "jsx",
   "json",
   "kotlin",
   "markdown",
-  "md",
   "php",
   "python",
-  "py",
   "ruby",
-  "rb",
   "rust",
   "shell",
-  "sh",
-  "bash",
   "sql",
   "swift",
   "typescript",
-  "ts",
   "tsx",
   "yaml",
-  "yml",
   "haskell",
-  "hs",
 ];
 
-export const CATEGORY: Category[] = [...new Set([...APPLICATION_CATEGORIES, ...MAJOR_LANGUAGES])];
+// Other names of the languages above. Card tags may use them, and Decks saved earlier may hold them.
+const LANGUAGE_ALIASES: ReadonlyMap<Category, Category> = new Map([
+  ["cs", "csharp"],
+  ["golang", "go"],
+  ["js", "javascript"],
+  ["md", "markdown"],
+  ["py", "python"],
+  ["rb", "ruby"],
+  ["sh", "shell"],
+  ["bash", "shell"],
+  ["ts", "typescript"],
+  ["yml", "yaml"],
+  ["hs", "haskell"],
+]);
 
-// Reports whether a category names a language alias supported by syntax highlighting.
-export const isHighlightLanguage = (category: Category): boolean => MAJOR_LANGUAGES.includes(category);
+export const CATEGORY: Category[] = [...APPLICATION_CATEGORIES, ...LANGUAGES];
+
+// Offers a language under the alias that the Deck already holds, so that editing the Deck keeps its stored value.
+export const getCategoryOptions = (savedCategory: Category): Category[] =>
+  CATEGORY.map((category) => (category === LANGUAGE_ALIASES.get(savedCategory) ? savedCategory : category));
+
+// Reports whether a category names a language, or an alias of one, supported by syntax highlighting.
+export const isHighlightLanguage = (category: Category): boolean =>
+  LANGUAGES.includes(category) || LANGUAGE_ALIASES.has(category);
 
 // Uses the first supported tag as the rendering category and falls back to the Deck category when none qualifies.
 export const getCategory = (category: Category, tags: string[]): Category => {

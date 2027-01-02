@@ -15,7 +15,7 @@ import type * as React from "react";
 export const Style: React.FC<{
   div?: boolean;
   className?: string;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler;
   children?: React.ReactNode;
 }> = (props) => {
   const Tag = props.div ? "div" : "span";

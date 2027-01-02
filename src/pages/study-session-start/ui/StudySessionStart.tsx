@@ -15,6 +15,8 @@ export interface StudySessionStartProps {
   cardsLength: number;
   hasHeldCards: boolean;
   unreadableCardCount?: number;
+  /** Number of tag-matching Cards the review schedule holds back. */
+  waitingCardCount: number;
   /** Earliest review time of a tag-matching Card the review schedule holds back. */
   nextDueAt: number | undefined;
   disabled?: boolean;
@@ -110,12 +112,26 @@ export const StudySessionOptions: React.FC<StudySessionOptionsProps> = (props) =
   );
 };
 
+const formatReviewTime = (dueAt: number, language: string) =>
+  getDateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(dueAt);
+
 const getEmptyCopy = (props: StudySessionStartProps, t: TFunction, language: string) => {
   if ((props.unreadableCardCount ?? 0) > 0) return t("savedCards.invalid", { count: props.unreadableCardCount });
   if (!props.hasHeldCards) return t("studyStart.noCards");
   if (props.nextDueAt === undefined) return t("studyStart.noMatchingCards");
-  const date = getDateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(props.nextDueAt);
-  return t("studyStart.nextReview", { date });
+  return t("studyStart.nextReview", { date: formatReviewTime(props.nextDueAt, language) });
+};
+
+const getReadyCopy = (props: StudySessionStartProps, sessionCardsLength: number, t: TFunction, language: string) => {
+  if (sessionCardsLength < props.cardsLength)
+    return t("studyStart.limitedCards", { max: sessionCardsLength, matching: props.cardsLength });
+  // The ready Cards are not all that match the filters while others wait for their review time.
+  if (props.nextDueAt !== undefined)
+    return t("studyStart.waitingCards", {
+      count: props.waitingCardCount,
+      date: formatReviewTime(props.nextDueAt, language),
+    });
+  return t("studyStart.matchingCards", { count: props.cardsLength });
 };
 
 export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
@@ -126,11 +142,9 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
   const hasCards = props.cardsLength > 0;
   // Held Cards that neither match nor wait for a review can only be left out by the tag filter.
   const filteredOut = !hasCards && props.hasHeldCards && props.nextDueAt === undefined;
-  const matchingCopy = !hasCards
-    ? getEmptyCopy(props, t, i18n.language)
-    : sessionCardsLength < props.cardsLength
-      ? t("studyStart.limitedCards", { max: sessionCardsLength, matching: props.cardsLength })
-      : t("studyStart.matchingCards", { count: props.cardsLength });
+  const matchingCopy = hasCards
+    ? getReadyCopy(props, sessionCardsLength, t, i18n.language)
+    : getEmptyCopy(props, t, i18n.language);
   const sessionCardCount = t("studyStart.cardCount", { count: sessionCardsLength });
   const clearFilters = () => {
     // Clearing removes the pressed button, so first move focus to the control that shows the tag filter.
@@ -140,7 +154,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
 
   return (
     <div
-      className={`mx-auto w-full max-w-content space-y-section-gap md:pb-0 ${filteredOut ? "pb-[calc(12rem+env(safe-area-inset-bottom))]" : "pb-[calc(8.5rem+env(safe-area-inset-bottom))]"}`}
+      className={`mx-auto w-full max-w-content space-y-section-gap max-md:short-screen:pb-0 md:pb-0 ${filteredOut ? "pb-[calc(12rem+env(safe-area-inset-bottom))]" : "pb-[calc(8.5rem+env(safe-area-inset-bottom))]"}`}
     >
       <header className="max-w-reading">
         <p className="text-caption font-bold uppercase tracking-wider text-accent-primary">{t("studyStart.eyebrow")}</p>
@@ -173,10 +187,11 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
           </section>
           {props.optionsSlot}
         </div>
-        {/* One responsive summary keeps live updates and keyboard focus attached to a single CTA. */}
+        {/* One responsive summary keeps live updates and keyboard focus attached to a single CTA.
+            On a short screen it follows the options, because a fixed one would cover the focused control. */}
         <section
           aria-labelledby="study-session-summary"
-          className="@container fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-elevated/95 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-left))] pr-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-right))] pt-3 shadow-elevated backdrop-blur-md md:static md:rounded-surface md:border md:bg-surface md:p-4 md:shadow-surface md:backdrop-blur-none lg:sticky lg:top-section-gap lg:col-start-2 lg:row-start-1 lg:p-5"
+          className="@container fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-elevated/95 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-left))] pr-[calc(min(5vw,var(--spacing-shell-gutter))+env(safe-area-inset-right))] pt-3 shadow-elevated backdrop-blur-md max-md:short-screen:static md:static md:rounded-surface md:border md:bg-surface md:p-4 md:shadow-surface md:backdrop-blur-none lg:sticky lg:top-section-gap lg:col-start-2 lg:row-start-1 lg:p-5"
         >
           <div className="flex items-center gap-3 @max-2xs:flex-col @max-2xs:gap-2 @max-2xs:text-center md:block">
             <div aria-live="polite" className="min-w-0 flex-1">

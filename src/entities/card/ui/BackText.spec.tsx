@@ -21,6 +21,20 @@ describe("BackText", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("follows a link without the click action of the answer", () => {
+    // Given: An answer with an in-page link and ordinary text has a click action.
+    const onClick = vi.fn();
+    render(<BackText text={"[Reference](#reference)\n\nOrdinary text"} category="math" onClick={onClick} />);
+    // When: The link is clicked.
+    fireEvent.click(screen.getByRole("link", { name: "Reference" }));
+    // Then: The click action does not run.
+    expect(onClick).not.toHaveBeenCalled();
+    // When: The ordinary text is clicked.
+    fireEvent.click(screen.getByText("Ordinary text"));
+    // Then: The click action runs once.
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
   it("preserves code and math rendering", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.

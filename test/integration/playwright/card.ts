@@ -14,6 +14,7 @@ export {
   clearRemoteCards,
   findCardById,
   getCards,
+  getCardsByDeckId,
   filterCardsByDeckId,
   filterCardsByTags,
   getCardContentChanges,

@@ -88,6 +88,8 @@ Check deck reading, filters, playback and navigation across cards. [AGENTS](./AG
 | PLAYWRIGHT-DECK-VIEW-26 | interaction | 正常系 | [Read a long front from start to finish](#playwright-deck-view-26) |
 | PLAYWRIGHT-DECK-VIEW-27 | interaction | 正常系 | [Preserve Space controls after revealing the back](#playwright-deck-view-27) |
 | PLAYWRIGHT-CARD-PLAYER-53 | render | 異常系 | [Show mistyped math in the theme's error color](#playwright-card-player-53) |
+| PLAYWRIGHT-DECK-VIEW-39 | interaction | 正常系 | [Selecting answer text with the mouse keeps the same answer](#playwright-deck-view-39) |
+| PLAYWRIGHT-CARD-PLAYER-54 | interaction | 正常系 | [Follow a footnote on the front without revealing the answer](#playwright-card-player-54) |
 | PLAYWRIGHT-DECK-VIEW-38 | interaction | 正常系 | [Arrow keys scroll a focused wide code block instead of changing the card](#playwright-deck-view-38) |
 
 <a id="playwright-card-player-01"></a>
@@ -3037,6 +3039,72 @@ When:
 Then:
 
 - each mistake uses the theme's error color
+
+<a id="playwright-deck-view-39"></a>
+
+### PLAYWRIGHT-DECK-VIEW-39 Selecting answer text with the mouse keeps the same answer
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the first of two cards shows a highlighted code answer
+
+When:
+
+- the mouse drags left to right across `{size}` of the code
+
+Then:
+
+- those letters stay selected on the same answer
+
+When:
+
+- unselected code is clicked
+
+Then:
+
+- the selection is gone and the same card's front returns
+
+<a id="playwright-card-player-54"></a>
+
+### PLAYWRIGHT-CARD-PLAYER-54 Follow a footnote on the front without revealing the answer
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps a front open when its footnote links are followed in view
+- keeps a front open when its footnote links are followed in study
+- The first card's math front with a footnote is open outside view mode
+
+When:
+
+- Follow the footnote reference with `{input}`
+
+Then:
+
+- The address points to the footnote on the same front
+
+When:
+
+- Follow the link back to the reference with `{input}`
+
+Then:
+
+- The address points to the reference on the same front
+
+When:
+
+- Click the ordinary text of the front
+
+Then:
+
+- The answer of the same card appears without a rating
 
 <a id="playwright-deck-view-38"></a>
 

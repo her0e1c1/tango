@@ -13,6 +13,8 @@
 | UNIT-STORE-CARD-06 | Card | 正常系 | [Replaces edited Card content only after its notification](./card.md#unit-store-card-06) |
 | UNIT-STORE-CARD-07 | Card | 正常系 | [Removes a deleted Card after its tombstone notification](./card.md#unit-store-card-07) |
 | UNIT-STORE-CARD-08 | Card | 正常系 | [Lists row-numbered Cards in row order](./card.md#unit-store-card-08) |
+| UNIT-STORE-CARD-09 | Card | 正常系 | [Keeps a Card that leaves a regular account's later result](./card.md#unit-store-card-09) |
+| UNIT-STORE-CARD-10 | Card | 正常系 | [Removes a Card that leaves an anonymous account's later result](./card.md#unit-store-card-10) |
 | UNIT-STORE-DECK-01 | Deck | 正常系 | [Replaces previous Decks with the latest subscription result](./deck.md#unit-store-deck-01) |
 | UNIT-STORE-DECK-02 | Deck | 正常系 | [Clears an empty or populated Deck list](./deck.md#unit-store-deck-02) |
 | UNIT-STORE-DECK-03 | Deck | 正常系 | [Waits for the creation notification while preserving another Deck](./deck.md#unit-store-deck-03) |
@@ -27,6 +29,7 @@
 | UNIT-STORE-PREF-06 | Preference | 正常系 / 異常系 | [Repairs malformed fields without losing valid saved settings](./preference.md#unit-store-pref-06) |
 | UNIT-STORE-PREF-07 | Preference | 正常系 | [Migrate legacy swipe defaults and retain custom choices](./preference.md#unit-store-pref-07) |
 | UNIT-STORE-PREF-08 | Preference | 異常系 | [Ignore unreadable or incompatible saved preferences](./preference.md#unit-store-pref-08) |
+| UNIT-STORE-PREF-09 | Preference | 正常系 | [Keeps a setting that another tab saved when this tab saves another one](./preference.md#unit-store-pref-09) |
 | UNIT-STORE-STUDY-01 | Study Session | 正常系 | [Keeps independently received progress for each Deck](./study-session.md#unit-store-study-01) |
 | UNIT-STORE-STUDY-02 | Study Session | 正常系 | [Removes sessions missing from a newer subscription result](./study-session.md#unit-store-study-02) |
 | UNIT-STORE-STUDY-03 | Study Session | 正常系 | [Clears progress and loading while preserving the old backup](./study-session.md#unit-store-study-03) |

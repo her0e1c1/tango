@@ -24,7 +24,7 @@ const meta = {
   title: "Features/Card Player/StudyHelpDialog",
   component: StudyHelpDialog,
   tags: ["autodocs"],
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "400px" } } },
   args: {
     rows,
     restoreTriggerFocus: fn(),

@@ -54,6 +54,9 @@ export function inspect() {
   };
 }
 
+export function removeOpenedDeck() {
+  replaceRemoteDecks(getDecks().filter((item) => item.id !== deck.id));
+}
 export function accountChanged() {
   replaceAuthSession({ status: "authenticated", uid: "another-user", isAnonymous: false, displayName: "Another user" });
   replaceRemoteDecks([]);
@@ -205,6 +208,12 @@ function failure(kind: string) {
   if (kind === "authentication" || kind === "account-changed") return new ImportFailure(kind);
   if (kind === "permission") return { code: "permission-denied", message: "private diagnostic" };
   if (kind === "network") return { code: "unavailable", message: "private diagnostic" };
+  // The error Firestore gives the caller when IndexedDB has no room for a write.
+  if (kind === "storage-write")
+    return Object.assign(
+      new Error("private diagnostic: IndexedDB transaction 'Locally write mutations' failed: QuotaExceededError"),
+      { code: "unavailable" }
+    );
   if (kind === "storage") return new DOMException("private diagnostic", "QuotaExceededError");
   return new Error("private diagnostic");
 }
@@ -446,6 +455,16 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
       ],
       preferences: { ...configuration.preferences, study: { ...state.preferences.study, useCardInterval: true } },
     };
+  if (variant === "numbered-names")
+    configuration = {
+      ...configuration,
+      decks: ["第10課", "Lesson 10", "一般", "第2課", "Lesson 2", "亜熱帯", "第1課", "Lesson 1"].map((name, index) => ({
+        ...deck,
+        id: `numbered-${index}`,
+        name,
+      })),
+      cards: [],
+    };
   if (variant === "long-delete")
     configuration = {
       ...configuration,
@@ -467,6 +486,8 @@ function prepareListState(configuration: AppParameters, variant: string): AppPar
         createCard({ ...cards[1]!, frontText: "日本語", backText: "回答", tags: [], uniqueKey: "export-two" }),
       ],
     };
+  if (variant === "edit-alias")
+    configuration = { ...configuration, decks: [{ ...deck, category: "golang" }, state.decks[1]!] };
   if (variant === "study-without-opening" || variant === "edit-delete") {
     configuration = {
       ...configuration,

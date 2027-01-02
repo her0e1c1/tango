@@ -1,5 +1,7 @@
-import { useCards } from "@/entities/card";
-import { useDecks } from "@/entities/deck";
+import { useState } from "react";
+
+import { getCards } from "@/entities/card";
+import { type DeckId, getDecks } from "@/entities/deck";
 import {
   cancelDeckDeletion,
   confirmDeckDeletion,
@@ -11,8 +13,7 @@ import { useMountedGuard } from "@/shared/lib/useMountedGuard";
 
 export function useDeckListDeletionModel() {
   const { target, setTarget, pending, setPending } = useDeckDeletionState();
-  const cards = useCards();
-  const decks = useDecks();
+  const [deletedDeckId, setDeletedDeckId] = useState<DeckId>();
   const isMounted = useMountedGuard();
   const shown = getDeckDeletionTarget(target);
 
@@ -20,8 +21,17 @@ export function useDeckListDeletionModel() {
     target: shown,
     pending,
     isDeleting: (id: string) => pending && shown?.deckId === id,
-    request: (id: string) => requestDeckDeletion(id, { pending, decks, cards, setTarget }),
+    request: (id: string) => requestDeckDeletion(id, { pending, decks: getDecks(), cards: getCards(), setTarget }),
     cancel: () => cancelDeckDeletion({ pending, setTarget }),
-    confirm: () => confirmDeckDeletion({ target, pending, setTarget, setPending, isMounted }),
+    deletedDeckId,
+    confirm: () =>
+      confirmDeckDeletion({
+        target,
+        pending,
+        setTarget,
+        setPending,
+        isMounted,
+        onDeleted: () => setDeletedDeckId(shown?.deckId),
+      }),
   };
 }

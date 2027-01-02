@@ -1,4 +1,4 @@
-import { editCard, getCards } from "@/entities/card";
+import { editCard, findCardById } from "@/entities/card";
 import { writeStudyAnswer } from "@/entities/study-answer";
 import { getDecks } from "@/entities/deck";
 import { getAuthUid } from "@/entities/auth";
@@ -24,7 +24,7 @@ export async function saveStudyOperation(input: StudyOperation, session: StudySe
   const operation = studyOperationSchema.parse(input);
   if (operation.uid === "" || getAuthUid() !== operation.uid) throw new Error("Study user changed");
   assertMatchingStudySession(operation, session);
-  const card = getCards().find(({ id }) => id === operation.cardId);
+  const card = findCardById(operation.cardId);
   const deck = getDecks().find(({ id }) => id === operation.deckId);
   if (card?.uid !== operation.uid || deck?.uid !== operation.uid || card.deckId !== deck.id || card.deletedAt !== null)
     throw new Error("Study references do not match");

@@ -40,6 +40,8 @@ export interface DeckListProps {
   deckCard?: DeckListCardActions;
   onCreateDeck: () => void;
   onImportDeck: () => void;
+  /** The Deck deleted last. Its deletion moves focus to the heading. */
+  deletedDeckId?: DeckId | undefined;
 }
 
 const DeckListEmpty = (props: {
@@ -109,6 +111,11 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
   const { t } = useTranslation();
   const [openMenuDeckId, setOpenMenuDeckId] = React.useState<DeckId>();
   const [actionsOpen, setActionsOpen] = React.useState(false);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const { deletedDeckId } = props;
+  React.useEffect(() => {
+    if (deletedDeckId !== undefined) headingRef.current?.focus();
+  }, [deletedDeckId]);
   const total = props.sections.studying.length + props.sections.other.length + (props.sections.reviewNow?.length ?? 0);
   const toggleMenu = (id: DeckId) => {
     setActionsOpen(false);
@@ -120,7 +127,9 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="break-words text-title font-bold text-ink">{t("deckList.title")}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="break-words text-title font-bold text-ink">
+            {t("deckList.title")}
+          </h1>
           <span className="shrink-0 text-caption text-ink-muted">{t("deckList.count", { count: total })}</span>
         </div>
         <ActionsMenu

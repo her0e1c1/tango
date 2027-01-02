@@ -22,7 +22,11 @@ export async function confirmCardDeletion(): Promise<void> {
     return;
   }
   // Both outcomes close the dialog; retry requires selecting the Card again.
-  cardListStore.setState({ deletionTarget: undefined, mutationId: undefined });
+  cardListStore.setState({
+    deletionTarget: undefined,
+    mutationId: undefined,
+    ...(failed ? {} : { deletedCardId: deletionTarget.id }),
+  });
   showToast(
     failed
       ? { messageKey: "cardList.toast.deleteFailure", tone: "error" }

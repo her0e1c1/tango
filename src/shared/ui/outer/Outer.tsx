@@ -5,7 +5,7 @@
  */
 
 import cx from "classnames";
-import type * as React from "react";
+import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -13,17 +13,33 @@ import { useTranslation } from "react-i18next";
  * Provides the application-wide canvas, text colors, minimum height, and optional caller styling
  * around its children.
  */
-export const Outer: React.FC<{ children?: React.ReactNode; className?: string }> = (props) => {
+export const Outer: React.FC<{
+  children?: React.ReactNode;
+  className?: string;
+  /** Takes the focus when nothing else has it, so that the keyboard scrolls the page. */
+  takesFocus?: boolean;
+}> = (props) => {
   const { t } = useTranslation();
+  const shellRef = React.useRef<HTMLElement>(null);
+
+  const { takesFocus = false } = props;
+
+  React.useLayoutEffect(() => {
+    // Without a focused control the focus is on the body, where scrolling keys do nothing because only this shell scrolls.
+    if (takesFocus && document.activeElement === document.body) shellRef.current?.focus();
+  }, [takesFocus]);
 
   return (
     <section
+      ref={shellRef}
       aria-label={t("outer.applicationShell")}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: The application shell owns viewport scrolling and must be keyboard reachable.
       tabIndex={0}
       className={cx(
         // Anchor absolutely positioned descendants, such as sr-only inputs, to scroll in the shell, not the document.
         "relative",
+        // The shell fills the window, so the app-wide focus ring (calm-focus.css) would be outside the window.
+        "focus-visible:outline-none!",
         "bg-canvas",
         "text-ink",
         "cursor-default",

@@ -18,6 +18,7 @@ Check creating a deck, validation and navigation after saving. [AGENTS](./AGENTS
 | PLAYWRIGHT-DECK-CREATE-06 | interaction | 異常系 | [Retains input after a delayed create rejection without reporting success](#playwright-deck-create-06) |
 | PLAYWRIGHT-DECK-CREATE-07 | interaction | 正常系 | [Control+Enter creates the deck after IME composition ends](#playwright-deck-create-07) |
 | PLAYWRIGHT-DECK-CREATE-08 | render | 正常系 | [The Deck name field border stands out dark=false](#playwright-deck-create-08) |
+| PLAYWRIGHT-DECK-CREATE-52 | render | 正常系 | [Display format tells rendered Markdown from its source](#playwright-deck-create-52) |
 | PLAYWRIGHT-DECK-CREATE-49 | interaction | 正常系 | [Leaving a pending creation is explained and keeps the creation running](#playwright-deck-create-49) |
 | PLAYWRIGHT-DECK-CREATE-50 | interaction | 正常系 | [Completes a pending creation over an unanswered leave confirmation](#playwright-deck-create-50) |
 | PLAYWRIGHT-DECK-CREATE-51 | interaction | 異常系 | [Returns to the unsaved-changes confirmation when a pending creation fails](#playwright-deck-create-51) |
@@ -255,6 +256,28 @@ When:
 Then:
 
 - it reaches 3:1 against the form background
+
+<a id="playwright-deck-create-52"></a>
+
+### PLAYWRIGHT-DECK-CREATE-52 Display format tells rendered Markdown from its source
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- Display format tells rendered Markdown from its source: en
+- Display format tells rendered Markdown from its source: ja
+- a new deck, a saved deck or a selected CSV file
+
+When:
+
+- the display formats are listed
+
+Then:
+
+- one option says that it renders Markdown and math, and the markdown option says that it shows the source
 
 <a id="playwright-deck-create-49"></a>
 

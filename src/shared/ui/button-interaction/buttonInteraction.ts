@@ -32,7 +32,11 @@ export const useButtonInteraction = <Element extends HTMLElement>(
     onBlur: (event) => {
       if (event.target === event.currentTarget) spacePressed.current = false;
     },
-    onClick,
+    onClick: (event) => {
+      // Following a nested link, which Enter also reports as a click, must not run this element's own action.
+      if (event.target instanceof Element && event.target.closest("a") !== null) return;
+      onClick();
+    },
     onKeyDown: (event) => {
       if (event.target !== event.currentTarget) return;
 

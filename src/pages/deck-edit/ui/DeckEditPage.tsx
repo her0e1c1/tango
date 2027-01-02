@@ -9,7 +9,8 @@ import { Button } from "@/shared/ui/button";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
 
-import { useDeckEditPageModel, useDeckEditRouteModel } from "../model/useDeckEditPageModel";
+import { useDeckEditPageModel } from "../model/useDeckEditPageModel";
+import { useDeckEditRouteModel } from "../model/useDeckEditRouteModel";
 
 const DeckEditContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   const { t } = useTranslation();
@@ -66,6 +67,7 @@ const DeckEditContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const DeckEditPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const { deckId, openingDeck } = useDeckEditRouteModel(params.id);
 
   if (openingDeck == null) {

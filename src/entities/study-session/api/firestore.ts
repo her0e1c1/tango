@@ -14,7 +14,7 @@ import { waitForWrite } from "@/shared/api";
 import { db } from "@/shared/firebase";
 import { toError } from "@/shared/lib/toError";
 import { applyStudySessionSnapshot } from "../model/store";
-import { getStudyHistory } from "../model/rules";
+import { getStudyHistory, nextStudySessionCreation } from "../model/rules";
 import { studySessionSchema } from "../model/schema";
 import type { StudySession, StudySessionSnapshot, StudyHistoryRecord, StudyHistoryPeriod } from "../model/types";
 import { parseStudySessionDocument, toStudySessionDocument, toStudySessionWrite } from "./document";
@@ -30,7 +30,7 @@ async function createStudySession(session: StudySession, previous: StudySession 
     ...toStudySessionDocument(value),
     endedAt: null,
     endReason: null,
-    createdAt: now,
+    createdAt: Timestamp.fromMillis(value.remote.createdAt ?? now.toMillis()),
     updatedAt: serverTimestamp(),
   });
   await waitForWrite(write, reference);
@@ -172,7 +172,11 @@ export async function startStudy({
     cardOrderIds: [...cardOrderIds],
     currentIndex: 0,
     lastStudiedAt: now,
-    remote: { uid, startedAt: now },
+    remote: {
+      uid,
+      startedAt: now,
+      createdAt: nextStudySessionCreation(studySessionStore.getState().history, deckId, now),
+    },
   };
   if (session.cardOrderIds.length === 0) return;
   await createStudySession(session, previous);

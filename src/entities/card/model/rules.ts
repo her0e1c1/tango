@@ -46,10 +46,12 @@ export const compareCardIds = (left: CardId, right: CardId): number => cardIdCol
 export const listVisibleCards = (
   cardsById: Readonly<Record<CardId, Card>>,
   decks: readonly { id: string; uid: string }[]
-): Card[] =>
-  Object.values(cardsById)
-    .filter((card) => decks.some((deck) => deck.id === card.deckId && deck.uid === card.uid))
+): Card[] => {
+  const ownerByDeckId = new Map(decks.map((deck) => [deck.id, deck.uid]));
+  return Object.values(cardsById)
+    .filter((card) => ownerByDeckId.get(card.deckId) === card.uid)
     .sort((left, right) => compareCardIds(left.id, right.id));
+};
 
 export function filterCardsByTags(cards: Card[], filter: CardFilter): Card[] {
   if (filter.selectedTags.length === 0) return cards;

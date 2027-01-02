@@ -17,13 +17,17 @@ import { Outer } from "../outer";
  * viewport edge.
  */
 const Footer = () => <div className="shrink-0 pb-[calc(var(--spacing-section-gap)+env(safe-area-inset-bottom))]" />;
-const fixedHeaderOffsetClass = "pt-[calc(var(--spacing-touch)+1rem+env(safe-area-inset-top))]";
+// The scroll padding is 1rem larger than the header, so that a control focused below it keeps its whole focus ring.
+const fixedHeaderOffsetClass =
+  "pt-[calc(var(--spacing-touch)+1rem+env(safe-area-inset-top))] scroll-pt-[calc(var(--spacing-touch)+2rem+env(safe-area-inset-top))]";
 
 export interface LayoutProps {
   showHeader?: boolean;
   fixedHeader?: boolean;
   fullscreen?: boolean;
   children?: React.ReactNode;
+  /** Lets the scrolling shell take the focus when nothing else has it. */
+  takesFocus?: boolean;
   headerProps?: HeaderProps;
 }
 
@@ -47,7 +51,7 @@ export const Layout: React.FC<LayoutProps> = (props) => {
     );
   }
   return (
-    <Outer {...(fixedHeader ? { className: fixedHeaderOffsetClass } : {})}>
+    <Outer takesFocus={Boolean(props.takesFocus)} {...(fixedHeader ? { className: fixedHeaderOffsetClass } : {})}>
       {header}
       <Main>{props.children}</Main>
       <Footer />
