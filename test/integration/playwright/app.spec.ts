@@ -452,6 +452,45 @@ for (const boundary of ["visit", "identity"]) {
   });
 }
 
+for (const failSave of [false, true]) {
+  // @case PLAYWRIGHT-ACCOUNT-31 account 30 interaction both
+  // @title Announce a deck save that ends during a refused sign-out
+  test(`PLAYWRIGHT-ACCOUNT-31 deck save ${failSave ? "failure" : "success"} is announced after a refused sign-out`, async ({
+    page,
+  }) => {
+    await test.step("Given: a renamed deck is saving while the user is on Account", async () => {
+      await open(page, "decks", "edit", { account: "linked" });
+      await callScenario(page, "decks", "prepareDelayedEdit");
+      await callScenario(page, "decks", "prepareSignOutCheck");
+      await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Saving…", exact: true })).toBeDisabled();
+      await page.getByRole("button", { name: "Open account", exact: true }).click();
+      await page.getByRole("button", { name: "Leave page", exact: true }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
+    });
+    await test.step("When: the save ends while sign-out checks for pending changes, and sign-out is refused", async () => {
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Starting Tango…" })).toBeVisible();
+      await callScenario(page, "decks", failSave ? "reject" : "finish");
+      await callScenario(page, "decks", "refuseSignOut");
+    });
+    await test.step("Then: Account shows both the save result and the refused sign-out", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
+          exact: true,
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByText(failSave ? "Unable to save changes. Try again." : "Updated deck “Renamed contract”.", {
+          exact: true,
+        })
+      ).toBeVisible();
+    });
+  });
+}
+
 for (const { screen, launch, texts, control } of [
   {
     screen: "Account",

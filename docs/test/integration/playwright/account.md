@@ -36,6 +36,7 @@ Check account identity, authentication outcomes and notifications across changes
 | PLAYWRIGHT-ACCOUNT-27 | interaction | 異常系 | [Explain each sign-in failure and how to retry](#playwright-account-27) |
 | PLAYWRIGHT-ACCOUNT-28 | interaction | 正常系 | [Keep the profile and authentication actions visible on narrow screens](#playwright-account-28) |
 | PLAYWRIGHT-ACCOUNT-30 | interaction | 異常系 | [Sign-out waits for a connection](#playwright-account-30) |
+| PLAYWRIGHT-ACCOUNT-31 | interaction | 正常系 / 異常系 | [Announce a deck save that ends during a refused sign-out](#playwright-account-31) |
 
 <a id="playwright-account-01"></a>
 
@@ -821,3 +822,25 @@ When:
 Then:
 
 - sign-out succeeds
+
+<a id="playwright-account-31"></a>
+
+### PLAYWRIGHT-ACCOUNT-31 Announce a deck save that ends during a refused sign-out
+
+カテゴリ: `interaction`
+
+区分: 正常系 / 異常系
+
+Given:
+
+- deck save success is announced after a refused sign-out
+- deck save failure is announced after a refused sign-out
+- a renamed deck is saving while the user is on Account
+
+When:
+
+- the save ends while sign-out checks for pending changes, and sign-out is refused
+
+Then:
+
+- Account shows both the save result and the refused sign-out
