@@ -50,6 +50,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-28 | interaction | 正常系 | [Leaving before importing keeps the edited name and format](#playwright-deck-import-28) |
 | PLAYWRIGHT-DECK-IMPORT-29 | interaction | 正常系 | [Changing the import step moves the focus to its heading](#playwright-deck-import-29) |
 | PLAYWRIGHT-DECK-IMPORT-30 | interaction | 正常系 | [The browser confirms closing the tab until a pending import finishes](#playwright-deck-import-30) |
+| PLAYWRIGHT-DECK-IMPORT-31 | interaction | 正常系 | [Show examples in the display language and keep imported ones as added](#playwright-deck-import-31) |
 
 <a id="playwright-import-01"></a>
 
@@ -1469,3 +1470,34 @@ When:
 Then:
 
 - the page reloads without asking
+
+<a id="playwright-deck-import-31"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-31 Show examples in the display language and keep imported ones as added
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- The Japanese example stays Japanese after switching to English: 基本
+- The Japanese example stays Japanese after switching to English: 数式
+- The Japanese example stays Japanese after switching to English: マークダウン
+- the examples on the Japanese import page
+
+When:
+
+- an example is downloaded and previewed
+
+Then:
+
+- the download has the Japanese card and the preview is ready to add
+
+When:
+
+- the example is added and the language changes to English
+
+Then:
+
+- the English screen still has the Japanese card

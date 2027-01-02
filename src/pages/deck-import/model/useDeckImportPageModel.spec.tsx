@@ -319,7 +319,7 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
   it("previews the built-in CSV example without writing it", async () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `selectDeckImportExample` with the prepared inputs.
-    await selectDeckImportExample("basic");
+    await selectDeckImportExample("basic", "en");
     // Then: Verify the expected result in the assertions below.
     expect(deckImportStore.getState().source.kind).toBe("selected");
     expect(createDeck).not.toHaveBeenCalled();

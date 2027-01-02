@@ -1,8 +1,8 @@
-import { deckImportExamples } from "../../lib/examples";
+import { getLocalizedExamples } from "../../lib/examples";
 import { getDeckImportCardPreview } from "./getDeckImportCardPreview";
 
-export function getDeckImportExamples() {
-  return deckImportExamples.map((example) => ({
+export function getDeckImportExamples(language: string) {
+  return getLocalizedExamples(language).map((example) => ({
     ...example,
     cards: example.cards.map((card) => getDeckImportCardPreview(card, "")),
   }));

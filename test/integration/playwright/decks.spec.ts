@@ -2237,18 +2237,23 @@ test("PLAYWRIGHT-DECK-IMPORT-08 Same-path invalid UTF-8 can be selected repeated
 });
 
 for (const example of [
-  { label: "Basic", file: "basic-sample.csv", count: 3, row: ["apple", "りんご", "果物", "apple-001"] },
+  {
+    label: "Basic",
+    file: "basic-sample.csv",
+    count: 3,
+    row: ["apple", "A round fruit with red, green, or yellow skin", "fruit", "apple-001"],
+  },
   {
     label: "Math",
     file: "math-sample.csv",
     count: 2,
-    row: ["半径 $r$ の円の面積は？", "$\\pi r^2$", "math", "circle-area"],
+    row: ["What is the area of a circle with radius $r$?", "$\\pi r^2$", "math", "circle-area"],
   },
   {
     label: "Markdown",
     file: "markdown-sample.csv",
     count: 2,
-    row: ["Markdownで強調するには？", "**重要**な語句を強調します。", "md", "markdown-source"],
+    row: ["How do you emphasize text in Markdown?", "Make the **important** words bold.", "md", "markdown-source"],
   },
   {
     label: "Sample deck",
@@ -2340,6 +2345,54 @@ for (const example of [
       });
     });
   }
+}
+
+for (const { label, count, row } of [
+  { label: "基本", count: 3, row: ["apple", "りんご", "果物", "apple-001"] },
+  { label: "数式", count: 2, row: ["半径 $r$ の円の面積は？", "$\\pi r^2$", "math", "circle-area"] },
+  {
+    label: "マークダウン",
+    count: 2,
+    row: ["Markdownで強調するには？", "**重要**な語句を強調します。", "md", "markdown-source"],
+  },
+]) {
+  // @case PLAYWRIGHT-DECK-IMPORT-31 deck-import 43 interaction normal
+  // @title Show examples in the display language and keep imported ones as added
+  test(`PLAYWRIGHT-DECK-IMPORT-31 The Japanese example stays Japanese after switching to English: ${label}`, async ({
+    page,
+  }) => {
+    const importedRows = async () => {
+      const { cards } = (await inspect(page)) as {
+        cards: { frontText: string; backText: string; tags: string[]; uniqueKey: string }[];
+      };
+      return cards.map((card) => [card.frontText, card.backText, card.tags.join(","), card.uniqueKey]);
+    };
+    await test.step("Given: the examples on the Japanese import page", async () => {
+      await launch(page, "import", { language: "ja" });
+    });
+    await test.step("When: an example is downloaded and previewed", async () => {
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await page.getByRole("button", { name: "CSVをダウンロード", exact: true }).click();
+      await page.getByRole("button", { name: "この例で試す", exact: true }).click();
+    });
+    await test.step("Then: the download has the Japanese card and the preview is ready to add", async () => {
+      const { downloads } = (await inspect(page)) as { downloads: { content: string }[] };
+      expect(downloads).toHaveLength(1);
+      expect(Papa.parse<string[]>(downloads[0]!.content).data).toContainEqual(row);
+      await expect(page.getByText(`一意キー: ${row[3]}`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: `${count}枚のカードを追加`, exact: true })).toBeEnabled();
+    });
+    await test.step("When: the example is added and the language changes to English", async () => {
+      await page.getByRole("button", { name: `${count}枚のカードを追加`, exact: true }).click();
+      await expect(page).toHaveURL(/\/deck\/[^/]+$/);
+      expect(await importedRows()).toContainEqual(row);
+      await callScenario(page, "decks", "setLanguage", "en");
+    });
+    await test.step("Then: the English screen still has the Japanese card", async () => {
+      await expect(page.getByRole("button", { name: "Study history", exact: true })).toBeVisible();
+      expect(await importedRows()).toContainEqual(row);
+    });
+  });
 }
 
 for (const [key, path] of [
