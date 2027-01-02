@@ -471,6 +471,8 @@
     "sessionCardCount_other": "{{count}}枚をこのセッションで学習",
     "matchingCards_one": "フィルターに一致するカードは{{count}}枚です。",
     "matchingCards_other": "フィルターに一致するカードは{{count}}枚です。",
+    "waitingCards_one": "{{count}}枚は復習時刻の前です。次回の復習は{{date}}です。",
+    "waitingCards_other": "{{count}}枚は復習時刻の前です。次回の復習は{{date}}です。",
     "noMatchingCards": "フィルターに一致するカードはありません。",
     "noCards": "この端末に保持中のカードはありません。",
     "nextReview": "次回の復習は{{date}}です。",

@@ -52,6 +52,7 @@ export function useStudySessionStartPageModel(deck: Deck) {
     cardsLength: state.cardsLength,
     hasHeldCards: state.hasHeldCards,
     unreadableCardCount: state.unreadableCardCount,
+    waitingCardCount: state.waitingCardCount,
     nextDueAt: state.nextDueAt,
     tags: state.tags,
     filter: filter.values,
