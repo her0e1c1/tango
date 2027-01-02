@@ -610,6 +610,8 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByText("Front two")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Study session unavailable." })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Saving…" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Back to deck list" })).toBeEnabled();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => {
       request.reject(new Error("permission-denied"));

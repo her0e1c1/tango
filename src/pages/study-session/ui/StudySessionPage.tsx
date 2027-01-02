@@ -68,14 +68,14 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   }
 
   if (query.status !== "studying") {
-    return query.status === "preparing" || pageState.swipePending ? (
+    const backAction = { label: t("studySession.completion.back"), onClick: goBack };
+    // Offline, the last answer stays pending until the connection returns, so this screen needs its own way out.
+    if (pageState.swipePending)
+      return <RouteFeedback title={t("studySession.savingAnswer")} tone="loading" primaryAction={backAction} />;
+    return query.status === "preparing" ? (
       <RouteFeedback title={t("studySession.loading")} tone="loading" />
     ) : (
-      <RouteFeedback
-        title={t("studySession.unavailable")}
-        tone="not-found"
-        primaryAction={{ label: t("studySession.completion.back"), onClick: goBack }}
-      />
+      <RouteFeedback title={t("studySession.unavailable")} tone="not-found" primaryAction={backAction} />
     );
   }
 

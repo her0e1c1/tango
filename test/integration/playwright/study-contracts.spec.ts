@@ -626,15 +626,15 @@ for (const operation of ["answer", "position", "abandon"] as const) {
 
 // @case PLAYWRIGHT-STUDY-SESSION-27 study-session 37 interaction normal
 // @title Block conflicting actions during a pending save
-test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until success", async ({ page }) => {
+test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in saving until success", async ({ page }) => {
   await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
     await open(page, domain, "pending-answer", { count: "1" });
   });
   await test.step("When: answer while the session becomes absent before acknowledgement", async () => {
     await direction(page).click();
   });
-  await test.step("Then: loading stays on this route without premature completion", async () => {
-    await expect(page.getByRole("heading", { name: "Loading…", exact: true })).toBeVisible();
+  await test.step("Then: saving stays on this route without premature completion", async () => {
+    await expect(page.getByRole("heading", { name: "Saving…", exact: true })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${studyPath}$`));
     await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
   });
@@ -643,6 +643,30 @@ test("PLAYWRIGHT-STUDY-SESSION-27 keeps the last pending answer in loading until
   });
   await test.step("Then: completion appears only after success", async () => {
     await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toBeVisible();
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-74 study-session 90 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-74 returns to the deck list while the last answer is pending", async ({ page }) => {
+  await test.step("Given: a one-Card session whose answer acknowledgement is held", async () => {
+    await open(page, domain, "pending-answer", { count: "1" });
+  });
+  await test.step("When: rate the Card and choose Back to deck list", async () => {
+    await direction(page).click();
+    await expect(page.getByRole("heading", { name: "Saving…", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+  });
+  await test.step("Then: the deck list opens with the answer submitted once", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    expect(await events(page, "writeStudyAnswer")).toHaveLength(1);
+    expect(await events(page, "abandonStudySession")).toHaveLength(0);
+  });
+  await test.step("When: the acknowledgement succeeds", async () => {
+    await callScenario(page, domain, "resolvePending");
+  });
+  await test.step("Then: the deck list stays open without a completion screen", async () => {
+    await expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Study complete", exact: true })).toHaveCount(0);
   });
 });
 
