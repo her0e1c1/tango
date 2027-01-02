@@ -30,6 +30,7 @@ Check preference editing, persistence and application to later study sessions. [
 | PLAYWRIGHT-SETTINGS-20 | interaction | 正常系 | [Hides or keeps the answer on the next card as last chosen](#playwright-settings-20) |
 | PLAYWRIGHT-SETTINGS-21 | interaction | 正常系 | [Settings changed in two open tabs are all kept](#playwright-settings-21) |
 | PLAYWRIGHT-SETTINGS-22 | interaction | 正常系 | [Keep every focused control below the fixed header](#playwright-settings-22) |
+| PLAYWRIGHT-SETTINGS-23 | interaction | 正常系 | [Keep a slider value while scrolling from it with a finger](#playwright-settings-23) |
 
 <a id="playwright-settings-01"></a>
 
@@ -653,3 +654,39 @@ When:
 Then:
 
 - the header covered no focused control on the way back
+
+<a id="playwright-settings-23"></a>
+
+### PLAYWRIGHT-SETTINGS-23 Keep a slider value while scrolling from it with a finger
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Settings shows a maximum of 10 cards in the middle of the screen
+
+When:
+
+- a finger on the right side of the slider moves straight down
+
+Then:
+
+- the page scrolls and the maximum stays 10
+
+When:
+
+- the page is reloaded
+
+Then:
+
+- the saved maximum is still 10
+
+When:
+
+- a finger moves sideways along the slider
+
+Then:
+
+- the maximum follows the finger

@@ -125,6 +125,55 @@ test("PLAYWRIGHT-SETTINGS-21 settings changed in two open tabs are all kept", as
   });
 });
 
+test.describe("on a touch phone", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  // @case PLAYWRIGHT-SETTINGS-23 settings 23 interaction normal
+  // @title Keep a slider value while scrolling from it with a finger
+  test("PLAYWRIGHT-SETTINGS-23 scrolling from a slider keeps its value and a sideways drag changes it", async ({
+    page,
+  }) => {
+    const slider = page.getByRole("slider", { name: "Maximum cards" });
+    const shell = page.getByLabel("Application shell", { exact: true });
+    const scrollTop = () => shell.evaluate((element) => element.scrollTop);
+    // Drags one finger in small steps from a point at the given share of the slider's width.
+    const drag = async (share: number, distance: { x: number; y: number }) => {
+      const box = (await slider.boundingBox())!;
+      const start = { x: box.x + box.width * share, y: box.y + box.height / 2 };
+      const session = await page.context().newCDPSession(page);
+      await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+      for (let step = 1; step <= 10; step++) {
+        const point = { x: start.x + (distance.x * step) / 10, y: start.y + (distance.y * step) / 10 };
+        await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+      }
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await session.detach();
+    };
+    const before =
+      await test.step("Given: Settings shows a maximum of 10 cards in the middle of the screen", async () => {
+        await open(page, "settings", "legacy");
+        await slider.evaluate((element) => element.scrollIntoView({ block: "center" }));
+        await expect(slider).toHaveValue("10");
+        return scrollTop();
+      });
+    await test.step("When: a finger on the right side of the slider moves straight down", () =>
+      drag(0.8, { x: 0, y: 200 }));
+    await test.step("Then: the page scrolls and the maximum stays 10", async () => {
+      await expect.poll(scrollTop).toBeLessThan(before);
+      await expect(slider).toHaveValue("10");
+      await expect(slider).toHaveAttribute("aria-valuetext", "10 cards");
+    });
+    await test.step("When: the page is reloaded", () => page.reload());
+    await test.step("Then: the saved maximum is still 10", () => expect(slider).toHaveValue("10"));
+    await test.step("When: a finger moves sideways along the slider", async () => {
+      await slider.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await drag(0.2, { x: 150, y: 0 });
+    });
+    await test.step("Then: the maximum follows the finger", () =>
+      expect.poll(() => slider.evaluate((element: HTMLInputElement) => element.valueAsNumber)).toBeGreaterThan(50));
+  });
+});
+
 for (const viewport of [
   { width: 360, height: 640 },
   { width: 1000, height: 800 },
