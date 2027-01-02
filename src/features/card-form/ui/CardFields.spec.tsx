@@ -161,7 +161,7 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
   });
 });
 
-describe("PLAYWRIGHT-CARD-EDIT-80 CardFields expanded preview", () => {
+describe("PLAYWRIGHT-CARD-EDIT-80 PLAYWRIGHT-CARD-EDIT-81 CardFields expanded preview", () => {
   it("includes the formula in the dialog's Tab cycle, also after the answer changes", async () => {
     // Given: A display formula in the preview of the expanded editor.
     const user = userEvent.setup();
@@ -185,6 +185,47 @@ describe("PLAYWRIGHT-CARD-EDIT-80 CardFields expanded preview", () => {
       await user.tab();
       expect(dialog.getByRole("button", { name: "Done" })).toHaveFocus();
     }
+  });
+
+  it("PLAYWRIGHT-CARD-EDIT-81 includes tables and code in the dialog's Tab cycle", async () => {
+    // Given: A table and a code block end the preview of the expanded editor.
+    const user = userEvent.setup();
+    const backText = "| A |\n| --- |\n\n```\ncode\n```";
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Back text" }));
+    await user.click(dialog.getByRole("button", { name: "Preview answer" }));
+    const preview = dialog.getByRole("region", { name: "Answer preview" });
+    preview.focus();
+    const stops: string[] = [];
+    preview.addEventListener("focusin", (event) => stops.push((event.target as Element).tagName));
+
+    // When: Tab three times from the preview.
+    await user.tab();
+    await user.tab();
+    await user.tab();
+
+    // Then: Focus passes the table and the code before the first control of the dialog.
+    expect(stops).toEqual(["TABLE", "PRE"]);
+    expect(dialog.getByRole("button", { name: "Done" })).toHaveFocus();
+  });
+
+  it("PLAYWRIGHT-CARD-EDIT-81 adds no stop for an answer shown as plain text", async () => {
+    // Given: The focused expanded preview of a raw answer, which wraps instead of scrolling sideways.
+    const user = userEvent.setup();
+    render(<FormHarness />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Back text" }));
+    await user.click(dialog.getByRole("button", { name: "Preview answer" }));
+    dialog.getByRole("region", { name: "Answer preview" }).focus();
+
+    // When: Tab from the preview.
+    await user.tab();
+
+    // Then: Focus goes on to the first control of the dialog.
+    expect(dialog.getByRole("button", { name: "Done" })).toHaveFocus();
   });
 });
 

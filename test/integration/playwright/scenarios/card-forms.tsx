@@ -58,6 +58,7 @@ const mathDraft = "**Draft**\n\n$x^2$\n\n| A | B |\n| --- | --- |\n| 1 | 2 |";
 let pending = Promise.withResolvers<void>();
 let validationPending = false;
 let currentCard: Card = card;
+const wideTable = `| ${Array.from({ length: 20 }, (_, index) => `Column ${index}`).join(" | ")} |\n|${" --- |".repeat(20)}`;
 
 export function finish() {
   pending.resolve();
@@ -179,6 +180,7 @@ export default function scenario(params: URLSearchParams) {
       backText: `$$\n${Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ")}\n$$`,
       tags: [],
     },
+    "wide-blocks": { backText: `${wideTable}\n\n\`\`\`\n${"const value = 1; ".repeat(20)}\n\`\`\``, tags: [] },
   };
   let value: Card = { ...card, ...values[variant] };
   if (variant === "edit-contract") value = { ...value, fsrs: calculateFsrsState(null, "good", now) };

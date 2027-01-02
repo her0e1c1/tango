@@ -84,11 +84,11 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
   const id = React.useId();
   const previewRef = React.useRef<HTMLElement>(null);
 
-  // Every edit can render new formulas. The dialog's Tab cycle skips a formula that only the browser makes focusable.
+  // Every edit can render new formulas, code, and tables. The dialog's Tab cycle skips one that only the browser makes
+  // focusable.
   React.useLayoutEffect(() => {
-    for (const formula of previewRef.current?.querySelectorAll<HTMLElement>(".katex-display") ?? []) {
-      formula.tabIndex = 0;
-    }
+    const scrollers = previewRef.current?.querySelectorAll<HTMLElement>("pre:has(code), table, .katex-display") ?? [];
+    for (const scroller of scrollers) scroller.tabIndex = 0;
   });
 
   return (
