@@ -376,8 +376,7 @@ for (const leave of [false, true])
       page,
     }) => {
       const cardMessage = failSave ? "Unable to save changes. Try again." : "Updated card “Saved content”.";
-      const logoutMessage =
-        "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.";
+      const logoutMessage = "Unable to sign out. Check your connection, let any changes sync, and try again.";
       await test.step("Given: the real Card save action waits for external I/O", async () => {
         await page.clock.install();
         await account(page, { mode: "concurrent", save: failSave ? "failure" : "success" });
@@ -1462,9 +1461,7 @@ test("PLAYWRIGHT-ACCOUNT-21 refused sign-out keeps the linked account editable",
   await test.step("When: the user tries to sign out", () => button.click());
   await test.step("Then: Account identifies the same user, explains how to sync and allows a retry", async () => {
     await expect(page.getByText("linked-user", { exact: true })).toBeVisible();
-    await expect(page.getByRole("alert")).toContainText(
-      "If changes are pending, reconnect and let them sync before trying again."
-    );
+    await expect(page.getByRole("alert")).toContainText("Check your connection, let any changes sync, and try again.");
     await expect(button).toBeEnabled();
     await expect(button).not.toHaveAttribute("aria-busy", "true");
   });
@@ -1509,7 +1506,8 @@ for (const failed of [false, true]) {
           await expect(
             page.getByRole("heading", { name: home ? "Decks" : "Account", level: 1, exact: true })
           ).toBeVisible();
-          if (timing !== "owner") await expect(page.getByText(/^Unable to sign out\. If changes/)).toBeVisible();
+          if (timing !== "owner")
+            await expect(page.getByText(/^Unable to sign out\. Check your connection/)).toBeVisible();
           await expect(error).toHaveCount(failed && !stale ? 1 : 0);
           await expect(successNotice).toHaveCount(failed ? 0 : 1);
         });
