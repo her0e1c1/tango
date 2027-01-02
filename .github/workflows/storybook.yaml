@@ -1,79 +1,36 @@
 name: Storybook
 
+# Temporary: captures evidence pictures for #2675 and #2687. Never merge.
 on:
-  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  storybook:
-    name: Storybook
+  capture:
+    name: Capture ${{ matrix.pr }} ${{ matrix.side }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      STORYBOOK_DISABLE_TELEMETRY: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-
-      - run: mise run init
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      # Later steps generate the sample data, so run this first to cover `npm run storybook` on a new checkout.
-      - name: Check the Storybook development server in a browser
-        timeout-minutes: 10
-        run: npm run test:storybook-dev
-
-      # Exercise the mise task's CLI startup path explicitly; smoke-test exits after successful startup.
-      - name: Check Storybook startup
-        timeout-minutes: 5
-        run: mise run storybook -- -- --ci --smoke-test --host 127.0.0.1 --port 6006 --exact-port
-
-      - name: Check every story
-        run: mise run test-storybook
-
-      - name: Upload Storybook diagnostics
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: storybook-diagnostics
-          path: |
-            debug-storybook.log
-            test-results/storybook/
-            test-results/storybook-dev/
-          if-no-files-found: ignore
-
-  playwright-integration:
-    name: Playwright integration (${{ matrix.shard }}/${{ strategy.job-total }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
-      # Keep the other parts running, so one run reports every failure.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        include:
+          - { pr: "2675", side: before, ref: 15df4e47f14cc288dc5c609133c82029d114e061 }
+          - { pr: "2675", side: after, ref: 75cc895f522fd33c570ada68506111f06031759e }
+          - { pr: "2687", side: before, ref: 14ab20d852a8f80f25431a06fbab3e868f321774 }
+          - { pr: "2687", side: after, ref: 0a8c10d4461cf1079697118445c277a8b0ed777b }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
+        with:
+          ref: ${{ matrix.ref }}
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-
       - run: mise run init
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright integration tests
-        run: mise run test-playwright -- -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
-
-      - name: Upload Playwright integration diagnostics
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-integration-diagnostics-${{ matrix.shard }}
-          path: test-results/playwright/
-          if-no-files-found: ignore
+      - name: Capture
+        run: |
+          git fetch --depth=1 origin claude/evidence-2675-2687
+          git show FETCH_HEAD:test/integration/playwright/evidence.spec.ts > test/integration/playwright/evidence.spec.ts
+          echo "@@REF $(git rev-parse HEAD)"
+          npx --no-install playwright test --config playwright.integration.config.ts -g "EVIDENCE-${{ matrix.pr }}"
