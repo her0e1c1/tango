@@ -136,7 +136,8 @@ for (const locale of ["en-US", "ja-JP"]) {
     await test.step("Then: the application starts as usual", async () => {
       await expect(
         page.getByText(japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress.")
-      ).toBeVisible();
+        // This is often the first full start on the test server, which then compiles the whole application.
+      ).toBeVisible({ timeout: 20_000 });
       await expect(page.getByRole("alert")).toHaveCount(0);
     });
   });
