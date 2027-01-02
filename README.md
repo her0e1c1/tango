@@ -64,9 +64,11 @@ mise run test-integration
 mise run test-sample
 # Builds Storybook and checks every story for render errors, accessibility violations, and horizontal overflow
 mise run test-storybook
+# Starts `npm run storybook` and checks that its first page opens in a browser without errors
+npm run test:storybook-dev
 ```
 
-`mise run test-storybook` needs the Chromium build that Playwright pins, which `mise run init` does not install. Before the
+The two Storybook checks need the Chromium build that Playwright pins, which `mise run init` does not install. Before the
 first run, install it with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an
 existing Chromium executable.
 
