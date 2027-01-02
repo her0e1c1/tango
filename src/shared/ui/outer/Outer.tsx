@@ -11,6 +11,14 @@ import { useTranslation } from "react-i18next";
 // The first page that the app shows after the browser opened or reloaded it, and whether the app has left it since.
 const opened = { url: "", left: false };
 
+const focusOpenedShell = (shell: HTMLElement | null) => {
+  opened.url ||= window.location.href;
+  opened.left ||= window.location.href !== opened.url;
+  // An opened page leaves the focus on the body, where scrolling keys do nothing because only the shell scrolls.
+  // Moving between screens inside the app does not change the focus here.
+  if (!opened.left && document.activeElement === document.body) shell?.focus();
+};
+
 /**
  * Renders the Outer user interface.
  * Provides the application-wide canvas, text colors, minimum height, and optional caller styling
@@ -20,13 +28,7 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
   const { t } = useTranslation();
   const shellRef = React.useRef<HTMLElement>(null);
 
-  React.useLayoutEffect(() => {
-    opened.url ||= window.location.href;
-    opened.left ||= window.location.href !== opened.url;
-    // An opened page leaves the focus on the body, where scrolling keys do nothing because only this shell scrolls.
-    // Moving between screens inside the app does not change the focus here.
-    if (!opened.left && document.activeElement === document.body) shellRef.current?.focus();
-  }, []);
+  React.useLayoutEffect(() => focusOpenedShell(shellRef.current), []);
 
   return (
     <section
