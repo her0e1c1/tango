@@ -1,3 +1,4 @@
+import { isImeKeydown } from "./submitOnShortcut";
 import * as React from "react";
 
 import { focusableElementSelector } from "./focusableElementSelector";
@@ -12,8 +13,10 @@ export const useModalKeyboard = (
 ): void => {
   const handleKeyDown = React.useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") {
+      // Preventing the key also keeps the browser from requesting to close a native dialog.
       event.preventDefault();
-      onEscape(event);
+      // Escape during IME composition cancels the conversion and must not close the modal.
+      if (!isImeKeydown(event)) onEscape(event);
     } else if (event.key === "Tab") {
       trapTabFocus(event, Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(focusableElementSelector) ?? []));
     }

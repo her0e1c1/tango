@@ -4,6 +4,7 @@ import { useKey } from "react-use";
 
 import { useDecks } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
+import { isBareKey } from "@/shared/lib/submitOnShortcut";
 import { routes } from "@/shared/router";
 
 import { bootstrapSampleDeck } from "./actions/bootstrapSampleDeck";
@@ -22,6 +23,6 @@ export function useDeckListPageModel(dialogOpen: boolean) {
   const goToImport = () => {
     if (!dialogOpen) void navigate(routes.deckImport.to());
   };
-  useKey("s", goToSettings, undefined, [goToSettings]);
-  useKey("i", goToImport, undefined, [goToImport]);
+  useKey((event) => isBareKey(event, "s"), goToSettings, undefined, [goToSettings]);
+  useKey((event) => isBareKey(event, "i"), goToImport, undefined, [goToImport]);
 }

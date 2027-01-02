@@ -157,6 +157,28 @@ describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06
     expect(input).toHaveAttribute("spellcheck", "false");
   });
 
+  it("moves focus to the neighboring tag after each removal, and to Add tag only when none remain", async () => {
+    // Given: An open tag editor with three tags.
+    const user = userEvent.setup();
+    render(<FormHarness values={{ ...initialValues, tags: ["first", "second", "third"] }} />);
+    await user.click(screen.getByRole("button", { name: "Edit tags" }));
+    // When: The first tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
+    // Then: The tag after it is ready to edit.
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
+    // When: The last tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 2" }));
+    // Then: The tag before it is ready to edit.
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveValue("second");
+    expect(screen.getByRole("textbox", { name: "Tag name 1" })).toHaveFocus();
+    // When: The only remaining tag is removed.
+    await user.click(screen.getByRole("button", { name: "Remove tag 1" }));
+    // Then: No tag remains and the next tag can be added.
+    expect(screen.queryByRole("textbox", { name: /^Tag name / })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add tag" })).toHaveFocus();
+  });
+
   it("removes a padded draft tag by clicking its candidate before leaving the input", async () => {
     // Given: Prepare `user`, `onSubmit`, `saved` and any shared test state below.
     const user = userEvent.setup();
@@ -385,6 +407,8 @@ describe("PLAYWRIGHT-CARD-EDIT-16 CardFields validation", () => {
     const backTab = screen.getByRole("tab", { name: "Back" });
     expect(within(frontTab).queryByText("●")).not.toBeInTheDocument();
     expect(within(backTab).queryByText("●")).not.toBeInTheDocument();
+    expect(within(frontTab).getByText("Required")).toBeVisible();
+    expect(within(backTab).getByText("Required")).toBeVisible();
     const front = screen.getByRole("textbox", { name: "Front text" });
     // When: Exercise `user.clear` with the prepared inputs.
     await user.clear(front);

@@ -369,7 +369,14 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    // Then: The confirmation explains that leaving does not stop the save.
+    expect(
+      screen.getByRole("alertdialog", { name: "Leave while your changes are being saved?" })
+    ).toHaveAccessibleDescription(
+      "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    );
+    // When: The user leaves while the write is still pending.
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { name: "Previous page" })).toBeVisible();
 
@@ -392,7 +399,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     // When: Save and leave while the read model still holds the original values.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
 
     // Then: Returning from the write alone does not announce success.
     expect(screen.queryByText("Updated card “Saved after leaving”.")).not.toBeInTheDocument();
@@ -423,7 +430,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     await userEvent.type(front, "First edit");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
     await actAsync(async () => view.router.navigate(`/card/${cardId}/edit`));
 
     // When: A second edit of that Card finishes before the first content is observed.
@@ -453,7 +460,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const view = renderPage();
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
 
     // When: The old write finishes after switching accounts.
     mocks.authUid = "other-user";
@@ -472,7 +479,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { name: "Previous page" })).toBeVisible();
 
@@ -496,7 +503,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/card/other-card/edit"));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("textbox", { name: "Front text" })).toHaveValue("Other front");
     // When: Exercise `actAsync` with the prepared inputs.

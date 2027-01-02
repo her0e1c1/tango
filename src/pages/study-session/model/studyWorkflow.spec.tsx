@@ -214,6 +214,37 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
     });
   });
 
+  it("[PLAYWRIGHT-STUDY-CONTROLS-27] waits a full autoplay interval from the moment the document is shown", async () => {
+    // Given: Autoplay is on, but the document is hidden from the start.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    renderHook(() => useStudySessionPageModel(deckId));
+    // When: Several intervals pass, and the document is shown just under one interval.
+    await actAsync(() => vi.advanceTimersByTimeAsync(3000));
+    visibility.mockReturnValue("visible");
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    await actAsync(() => vi.advanceTimersByTimeAsync(999));
+    // Then: The hidden time has not counted.
+    expect(getStudySession(deckId)?.currentIndex).toBe(0);
+    // When: The interval completes.
+    await actAsync(() => vi.advanceTimersByTimeAsync(1));
+    // Then: The session advances once.
+    expect(getStudySession(deckId)?.currentIndex).toBe(1);
+  });
+
+  it("[PLAYWRIGHT-STUDY-CONTROLS-27] does not advance when autoplay fires before the document reports being hidden", async () => {
+    // Given: Autoplay is waiting in a visible document.
+    vi.useFakeTimers();
+    mocks.preferences = createPreferences({ cardInterval: 1, defaultAutoPlay: true });
+    renderHook(() => useStudySessionPageModel(deckId));
+    // When: The document is hidden and the interval ends before its event arrives.
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    await actAsync(() => vi.advanceTimersByTimeAsync(1000));
+    // Then: The session stays on the same Card.
+    expect(getStudySession(deckId)?.currentIndex).toBe(0);
+  });
+
   it("does not advance a restarted session with an old autoplay timer", () => {
     // Given: Prepare `previousSessionId` and any shared test state below.
     vi.useFakeTimers();
@@ -474,9 +505,10 @@ describe("Study Page model [PLAYWRIGHT-STUDY-SESSION-24] [STUDY-ACTIONS-01] [STU
       await request.promise;
     });
 
-    // Then: Verify the expected result in the assertions below.
+    // Then: The new session stays active and the old rating shows no feedback over it.
     expect(result.current.query.status).toBe("studying");
     expect(getStudySession(deckId)).toBeDefined();
+    expect(mocks.onSwipeFeedback).not.toHaveBeenCalled();
   });
 
   it("advances after a timestamp-only session touch during the write", async () => {

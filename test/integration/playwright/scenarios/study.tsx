@@ -86,6 +86,16 @@ function applyAnswerFixture(props: CardPlayerProps, variant: string) {
       <CardView text={`${fixture.math.markdown}\n${fixture.math.block}`} category="math" variant="bare" />
     );
   }
+  if (variant === "math-errors") {
+    props.showBackText = true;
+    props.backTextSlot = (
+      <CardView
+        text={"Broken $\\frac{1}{$ and $\\foo{x}$\n\n| Formula |\n| --- |\n| $\\sqrt{2$ |"}
+        category="math"
+        variant="bare"
+      />
+    );
+  }
   if (variant === "answer-chrome")
     props.editLink = { visible: true, onToggle: record("edit"), element: <a href="#edit">Edit card</a> };
 }

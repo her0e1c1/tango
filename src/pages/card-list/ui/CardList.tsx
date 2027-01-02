@@ -269,7 +269,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
         <Select
           ref={sortRef}
           aria-label={t("cardList.sort.label")}
-          className="w-auto max-w-full text-caption max-sm:pl-3 max-sm:pr-8"
+          className="w-auto max-w-full max-sm:bg-position-[right_0.625rem_center] max-sm:pl-2 max-sm:pr-7"
           value={props.sortOrder ?? "standard"}
           disabled={props.sortDisabled}
           onChange={(event) => props.onSortOrderChange?.(event.target.value === "newest" ? "newest" : "standard")}
@@ -295,7 +295,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
           <button
             type="button"
             aria-label={t("cardList.add")}
-            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto inline-flex min-h-touch items-center justify-center gap-2 rounded-control bg-accent-primary px-3 py-2 text-body font-semibold text-ink-inverse hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border"
             onClick={props.onAddCard}
             disabled={Boolean(props.disabled)}
           >

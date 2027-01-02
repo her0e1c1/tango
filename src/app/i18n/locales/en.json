@@ -260,7 +260,11 @@
     },
     "back": "Back to decks",
     "create": {
-      "title": "Create deck"
+      "title": "Create deck",
+      "leave": {
+        "title": "Leave while the deck is being created?",
+        "description": "Leaving does not cancel the creation that has started. If you leave, this page will not report the result or open the new deck."
+      }
     },
     "basic": {
       "name": "Deck name",
@@ -298,9 +302,10 @@
     "cardCount_one": "This permanently deletes {{count}} card in this deck.",
     "cardCount_other": "This permanently deletes {{count}} cards in this deck.",
     "activeStudy": "Any in-progress study session for this deck will also end.",
+    "studyHistory": "This deck's study records will no longer appear or count in Study history.",
     "irreversible": "This action cannot be undone.",
     "dangerTitle": "Danger zone",
-    "dangerDescription": "Permanently delete this deck, its cards, and study session."
+    "dangerDescription": "Permanently delete this deck, its cards, and study session. Its study records will no longer appear in Study history."
   },
   "cardForm": {
     "toast": {
@@ -500,10 +505,10 @@
     "syncFailure": "A data save or sync failed. Check your connection and reload to review the saved data.",
     "answerAria": "Study answer",
     "feedback": {
-      "swipedUp": "Swiped up",
-      "swipedDown": "Swiped down",
-      "swipedLeft": "Swiped left",
-      "swipedRight": "Swiped right"
+      "swipedUp": "Swiped up: $t(studySession.actionLabels.{{action}})",
+      "swipedDown": "Swiped down: $t(studySession.actionLabels.{{action}})",
+      "swipedLeft": "Swiped left: $t(studySession.actionLabels.{{action}})",
+      "swipedRight": "Swiped right: $t(studySession.actionLabels.{{action}})"
     },
     "swipeActions": {
       "legend": "Swipe actions",
@@ -727,6 +732,12 @@
   },
   "navigationGuard": {
     "pending": "Please wait for the current save to finish before leaving.",
+    "saving": {
+      "title": "Leave while your changes are being saved?",
+      "description": "Leaving does not cancel the save. A notification will tell you whether your changes were saved."
+    },
+    "stay": "Stay on this page",
+    "leave": "Leave page",
     "title": "Discard unsaved changes?",
     "description": "Your changes will be lost if you leave this page.",
     "keepEditing": "Keep editing",

@@ -33,6 +33,10 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-20 | interaction | 異常系 | [Recover from an invalid URL period](#playwright-study-history-20) |
 | PLAYWRIGHT-STUDY-HISTORY-21 | render | 異常系 | [Keeps unavailable Deck selection without displaying all history](#playwright-study-history-21) |
 | PLAYWRIGHT-STUDY-HISTORY-25 | render | 正常系 | [Lists Decks by name after All decks](#playwright-study-history-25) |
+| PLAYWRIGHT-STUDY-HISTORY-26 | interaction | 正常系 | [Close and reopen the custom dates without changing the period](#playwright-study-history-26) |
+| PLAYWRIGHT-STUDY-HISTORY-27 | interaction | 正常系 | [Opens the Deck of a recent session and returns to the same history](#playwright-study-history-27) |
+| PLAYWRIGHT-STUDY-HISTORY-28 | render | 正常系 | [Tell the years apart on a chart that spans several years](#playwright-study-history-28) |
+| PLAYWRIGHT-STUDY-HISTORY-29 | interaction | 正常系 | [A phone at 200% text can read every total and daily count](#playwright-study-history-29) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -113,6 +117,30 @@ When:
 Then:
 
 - the second page replaces the first and newer navigation is available
+
+When:
+
+- Enter on Older dates reaches the oldest page
+
+Then:
+
+- Older dates is unavailable but keeps the focus on screen
+
+When:
+
+- Shift+Tab and Enter go one page back
+
+Then:
+
+- the middle page is shown and Newer dates is available with the focus
+
+When:
+
+- Enter reaches the newest page
+
+Then:
+
+- Newer dates is unavailable but keeps the focus on screen
 
 <a id="playwright-study-history-05"></a>
 
@@ -224,8 +252,10 @@ Then:
 
 Given:
 
-- both chart series stand out from the page dark=false
-- both chart series stand out from the page dark=true
+- both chart series stand out from the page dark=false forced colors=false
+- both chart series stand out from the page dark=true forced colors=false
+- both chart series stand out from the page dark=false forced colors=true
+- both chart series stand out from the page dark=true forced colors=true
 - today's start and completion in the chosen palette
 
 When:
@@ -235,6 +265,7 @@ When:
 Then:
 
 - each series reaches 3:1 against the chart background
+- Started stays striped and Completed stays solid
 
 <a id="playwright-study-history-10"></a>
 
@@ -530,6 +561,20 @@ Then:
 
 - The latest allowed date advances and only a relative range changes its results
 
+Given:
+
+- a device woken on a later day updates relative periods while preserving explicit dates custom=false
+- a device woken on a later day updates relative periods while preserving explicit dates custom=true
+- The history range is displayed at 22:00 and the device sleeps past midnight
+
+When:
+
+- The user returns to the page at 8:00 on the next day
+
+Then:
+
+- Only a relative range moves to the current date and changes its results
+
 <a id="playwright-study-history-16"></a>
 
 ### PLAYWRIGHT-STUDY-HISTORY-16 Shows one completed run consistently across thirty daily counts
@@ -706,3 +751,116 @@ Then:
 
 - All decks comes first and the Decks follow by name
 - The selected Deck and period stay selected
+
+<a id="playwright-study-history-26"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-26 Close and reopen the custom dates without changing the period
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Custom range closes its dates and keeps the period custom=false
+- Custom range closes its dates and keeps the period custom=true
+- The custom dates are open for the applied period
+
+When:
+
+- Custom range is pressed
+
+Then:
+
+- The dates close and the applied period and its counts stay
+
+When:
+
+- Custom range is pressed again
+
+Then:
+
+- The dates of the applied period are shown again
+
+<a id="playwright-study-history-27"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-27 Opens the Deck of a recent session and returns to the same history
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- One Deck's history for seven days lists a completed session
+
+When:
+
+- The Deck name is activated with the keyboard
+
+Then:
+
+- The Card list of that Deck opens
+
+When:
+
+- The browser goes back
+
+Then:
+
+- The same Deck and period are still selected
+
+<a id="playwright-study-history-28"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-28 Tell the years apart on a chart that spans several years
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- names the years of a two-year chart on a narrow screen locale=en
+- names the years of a two-year chart on a narrow screen locale=ja
+- A 320x568 screen and a period of exactly two years that ends today
+
+When:
+
+- Display the chart
+
+Then:
+
+- Every date on the axis has its year and the dates fit in the chart
+- Bars that cross New Year name both years and today's study stays in the last bar
+
+<a id="playwright-study-history-29"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-29 A phone at 200% text can read every total and daily count
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the history on a 390x844 screen with the text size raised to 200%
+
+Then:
+
+- each total fits in its card
+
+When:
+
+- daily counts are opened and Tab is pressed
+
+Then:
+
+- the table can be scrolled with the keyboard
+
+When:
+
+- the table is scrolled to the right
+
+Then:
+
+- the heading and the counts of completed sessions are inside the screen

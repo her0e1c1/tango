@@ -453,13 +453,110 @@ for (const boundary of ["visit", "identity"]) {
   });
 }
 
+for (const { screen, launch, texts, control } of [
+  {
+    screen: "Account",
+    launch: (page: Page) => account(page),
+    texts: ["anonymous-user"],
+    control: "Sign in with Google",
+  },
+  {
+    screen: "Card editing",
+    launch: async (page: Page) => {
+      await open(page, "card-forms", "edit");
+      await page.getByText("Card information", { exact: true }).click();
+    },
+    texts: ["form-key", "form-card"],
+    control: "Save changes",
+  },
+  {
+    screen: "Deck editing",
+    launch: async (page: Page) => {
+      await open(page, "decks", "edit");
+      await page.getByText("Deck information", { exact: true }).click();
+    },
+    texts: ["contract-deck"],
+    control: "Save changes",
+  },
+  {
+    screen: "Settings",
+    launch: async (page: Page) => {
+      await open(page, "app", "settings");
+      await page.getByText("Advanced", { exact: true }).click();
+    },
+    texts: ["1.2.3"],
+    control: "Advanced",
+  },
+  {
+    screen: "Import preview",
+    launch: async (page: Page) => {
+      const longAnswer = "Long answer ".repeat(30);
+      await open(page, "decks", "import");
+      await page.getByLabel("Upload a csv file").setInputFiles({
+        name: "deck.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          `Import question,Import answer,,key-1\nOther question,${longAnswer},,key-2\nNo key,answer,,`
+        ),
+      });
+      await page.getByText("Show the full answer", { exact: true }).click();
+    },
+    texts: ["Import question", "Import answer", "Unique key: key-1", "Long answer", "Unique key is required."],
+    control: "Show the full answer",
+  },
+  {
+    screen: "Import of an unreadable file",
+    launch: async (page: Page) => {
+      await open(page, "decks", "import");
+      await page
+        .getByLabel("Upload a csv file")
+        .setInputFiles({ name: "deck.csv", mimeType: "text/csv", buffer: Buffer.from([0xff]) });
+    },
+    texts: ["This CSV cannot be read as UTF-8."],
+    control: "CSV format",
+  },
+]) {
+  // @case PLAYWRIGHT-APPLICATION-71 application 71 interaction both
+  // @title IDs, the version and import review text can be selected for copying
+  // | Screen | Selectable text | Unselectable control |
+  // | --- | --- | --- |
+  // | Account | User ID | Sign in with Google |
+  // | Card editing | Unique key and Card ID | Save changes |
+  // | Deck editing | Deck ID | Save changes |
+  // | Settings | Version | Advanced |
+  // | Import preview | Both sides and key of a Card, an expanded long answer, and a CSV diagnostic | Show the full answer |
+  // | Import of an unreadable file | The reason | CSV format |
+  test(`PLAYWRIGHT-APPLICATION-71 text to copy can be selected on ${screen}`, async ({ page }) => {
+    await test.step("Given: the screen with its collapsed details expanded", () => launch(page));
+    for (const text of texts) {
+      // The start of a text holds its first line, while the center of a block with several lines can hold another.
+      await test.step("When: a text to copy is triple-clicked", () =>
+        page.getByText(text).click({ clickCount: 3, position: { x: 4, y: 4 } }));
+      await test.step("Then: the selection holds that text", async () => {
+        await expect.poll(() => page.evaluate(() => String(getSelection()))).toContain(text);
+      });
+    }
+    await test.step("Then: the text of a control stays unselectable", async () => {
+      await expect(page.getByText(control, { exact: true })).toHaveCSS("user-select", "none");
+    });
+  });
+}
+
 for (const variant of ["account", "settings"]) {
   const id = variant === "account" ? "PLAYWRIGHT-ACCOUNT-09" : "PLAYWRIGHT-SETTINGS-11";
   // @case PLAYWRIGHT-ACCOUNT-09 account 9 interaction normal
   // @document integration/playwright/settings Settings Playwright Integration | Check preference editing, persistence and application to later study sessions. [AGENTS](./AGENTS.md)
   // @case PLAYWRIGHT-SETTINGS-11 settings 11 interaction normal
   test(`${id} home shortcut`, async ({ page }) => {
+    const heading = variant === "account" ? "Account" : "Settings";
     await test.step("Given: the real page", () => open(page, "app", variant));
+    await test.step("When: t is pressed with Ctrl, Meta and Alt", async () => {
+      for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+t`);
+    });
+    await test.step("Then: the page stays open", async () => {
+      await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/${variant}$`));
+    });
     await test.step("When: t is pressed", () => page.keyboard.press("t"));
     await test.step("Then: Decks is shown", async () => {
       await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
@@ -816,10 +913,19 @@ test("PLAYWRIGHT-STUDY-HISTORY-09 a 90-day chart explains grouped counts", async
 });
 // @case PLAYWRIGHT-STUDY-HISTORY-23 study-history 10 render normal
 // @title Distinguish starts and completions from the chart background
-for (const dark of [false, true])
-  test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark}`, async ({ page }) => {
+for (const { dark, forced } of [
+  { dark: false, forced: false },
+  { dark: true, forced: false },
+  { dark: false, forced: true },
+  { dark: true, forced: true },
+])
+  test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark} forced colors=${forced}`, async ({
+    page,
+  }) => {
     const today = page.getByRole("img", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
     await test.step("Given: today's start and completion in the chosen palette", async () => {
+      // The browser picks its light or dark forced palette from the system color scheme, not from the app's theme.
+      if (forced) await page.emulateMedia({ forcedColors: "active", colorScheme: dark ? "dark" : "light" });
       await open(page, "app", "history", { dark: String(dark) });
       if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/);
       else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
@@ -830,6 +936,10 @@ for (const dark of [false, true])
     await test.step("Then: each series reaches 3:1 against the chart background", () => {
       expect(started).toBeGreaterThanOrEqual(3);
       expect(completed).toBeGreaterThanOrEqual(3);
+    });
+    await test.step("Then: Started stays striped and Completed stays solid", async () => {
+      await expect(today.locator("span").first()).toHaveCSS("background-image", /^repeating-linear-gradient/);
+      await expect(today.locator("span").last()).toHaveCSS("background-image", "none");
     });
   });
 // @case PLAYWRIGHT-STUDY-HISTORY-22 study-history 14 render normal
@@ -892,6 +1002,42 @@ test("PLAYWRIGHT-STUDY-HISTORY-03 expand the first thirty daily rows", async ({ 
     await expect(table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true })).toBeVisible();
   });
 });
+// @case PLAYWRIGHT-STUDY-HISTORY-29 study-history 29 interaction normal
+test("PLAYWRIGHT-STUDY-HISTORY-29 a phone at 200% text can read every total and daily count", async ({ page }) => {
+  const table = page.getByRole("table", { name: "Daily counts" });
+  const today = table.getByRole("row", { name: "Jul 1, 2026 1 1", exact: true });
+  const rightEdge = async (target: Locator) => {
+    const box = (await target.boundingBox())!;
+    return box.x + box.width;
+  };
+  await test.step("Given: the history on a 390x844 screen with the text size raised to 200%", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "app", "history");
+    await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  });
+  await test.step("Then: each total fits in its card", async () => {
+    for (const name of ["Started", "Completed"] as const) {
+      const card = historyTotal(page, name).locator("..");
+      await expect(card).toBeVisible();
+      expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    }
+  });
+  await test.step("When: daily counts are opened and Tab is pressed", async () => {
+    await page.getByText("Show daily counts · 30 days", { exact: true }).click();
+    await page.keyboard.press("Tab");
+  });
+  await test.step("Then: the table can be scrolled with the keyboard", () =>
+    expect(page.getByRole("region", { name: "Daily counts", exact: true })).toBeFocused());
+  await test.step("When: the table is scrolled to the right", async () => {
+    await today.hover();
+    await page.mouse.wheel(300, 0);
+  });
+  await test.step("Then: the heading and the counts of completed sessions are inside the screen", async () => {
+    const heading = table.getByRole("columnheader", { name: "Completed", exact: true });
+    await expect.poll(() => rightEdge(heading)).toBeLessThanOrEqual(390);
+    await expect.poll(() => rightEdge(today.getByRole("cell").last())).toBeLessThanOrEqual(390);
+  });
+});
 // @case PLAYWRIGHT-STUDY-HISTORY-04 study-history 4 interaction normal
 test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts", async ({ page }) => {
   await test.step("Given: the first thirty days are expanded", async () => {
@@ -905,6 +1051,34 @@ test("PLAYWRIGHT-STUDY-HISTORY-04 daily paging retains each older date's counts"
     await expect(table.getByRole("row", { name: /Jul 1, 2026/ })).toHaveCount(0);
     await expect(table.getByRole("row", { name: "Jun 1, 2026 0 0", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Newer dates" })).toBeEnabled();
+  });
+  const older = page.getByRole("button", { name: "Older dates" });
+  const newer = page.getByRole("button", { name: "Newer dates" });
+  await test.step("When: Enter on Older dates reaches the oldest page", async () => {
+    await older.focus();
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: Older dates is unavailable but keeps the focus on screen", async () => {
+    await expect(page.getByText("61–90 of 90 days", { exact: true })).toBeVisible();
+    await expect(older).toBeDisabled();
+    await expect(older).toBeFocused();
+    await expect(older).toBeInViewport({ ratio: 1 });
+  });
+  await test.step("When: Shift+Tab and Enter go one page back", async () => {
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: the middle page is shown and Newer dates is available with the focus", async () => {
+    await expect(page.getByText("31–60 of 90 days", { exact: true })).toBeVisible();
+    await expect(newer).toBeEnabled();
+    await expect(newer).toBeFocused();
+  });
+  await test.step("When: Enter reaches the newest page", () => page.keyboard.press("Enter"));
+  await test.step("Then: Newer dates is unavailable but keeps the focus on screen", async () => {
+    await expect(page.getByText("1–30 of 90 days", { exact: true })).toBeVisible();
+    await expect(newer).toBeDisabled();
+    await expect(newer).toBeFocused();
+    await expect(newer).toBeInViewport({ ratio: 1 });
   });
 });
 for (const locale of ["en", "ja"]) {

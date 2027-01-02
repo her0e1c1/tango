@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "zustand";
 
@@ -12,12 +13,24 @@ import { deckCreatePageStore } from "./store";
 import { useDeckCreateFormState } from "./useDeckCreateFormState";
 
 export function useDeckCreatePageModel() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const form = useDeckCreateFormState();
   const pending = useStore(deckCreatePageStore, (state) => state.mutationId !== undefined);
   const [target, setTarget] = useState<SubmittedDeck | undefined>(undefined);
   const createdDeck = useDeck(target?.deckId);
-  const guard = useNavigationGuard(form.formState.isDirty || pending);
+  const guard = useNavigationGuard(
+    form.formState.isDirty || pending,
+    // Leaving discards nothing once creation has started, so the unsaved-changes wording would be wrong.
+    pending
+      ? {
+          title: t("deckForm.create.leave.title"),
+          description: t("deckForm.create.leave.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
   useResetStoreOnMount(deckCreatePageStore);
 
   const onSubmit = form.handleSubmit(async (values) => {

@@ -520,6 +520,49 @@ describe("Study Session Store subscription contracts", () => {
     expect(getStudySession("deck-b")).toEqual(sessionB);
   });
 
+  // @case UNIT-STORE-STUDY-47 study-session 47 state-change normal
+  // @title studies a Deck whose ID is also a built-in object property name
+  it.each(["constructor", "toString", "__proto__"])(
+    "UNIT-STORE-STUDY-47 studies a Deck whose ID is also a built-in object property name (%s)",
+    async (deckId) => {
+      // Given: Only B has a resumable session and the owner is subscribed.
+      observeSessions();
+      deliverSessions([sessionB]);
+      const { result } = renderHook(() => useStudySession(deckId));
+      // When: Move and end the named Deck's study before any run exists.
+      const moved = await setStudySessionIndex(deckId, 1);
+      await abandonStudySession(deckId);
+      // Then: The Deck still has no session and B is unchanged.
+      expect(moved).toBe(false);
+      expect(getStudySession("deck-b")).toEqual(sessionB);
+      expect(result.current).toBeUndefined();
+      expect(getStudySession(deckId)).toBeUndefined();
+      // When: Start the Deck and receive its new run.
+      const id = await startRemoteStudy({ deckId, cardOrderIds: ["a3", "a1"], uid: "uid", now: 900 });
+      if (!id) throw new Error("A new session was expected");
+      const created = {
+        sessionId: id,
+        deckId,
+        cardOrderIds: ["a3", "a1"],
+        currentIndex: 0,
+        lastStudiedAt: 900,
+        remote: { uid: "uid", startedAt: 900, createdAt: 900 },
+      };
+      deliverSessions([created, sessionB]);
+      // Then: The Deck exposes its own run, which can move to the next Card.
+      expect(result.current).toEqual(created);
+      expect(getStudySession(deckId)).toEqual(created);
+      expect(await setStudySessionIndex(deckId, 1)).toBe(true);
+      // When: End the run and receive the result without it.
+      await abandonStudySession(deckId);
+      deliverSessions([created, sessionB], { [id]: "abandoned" });
+      // Then: The Deck has no session again and B is unchanged.
+      expect(result.current).toBeUndefined();
+      expect(getStudySession(deckId)).toBeUndefined();
+      expect(getStudySession("deck-b")).toEqual(sessionB);
+    }
+  );
+
   // @case UNIT-STORE-STUDY-09 study-session 9 state-change normal
   it("UNIT-STORE-STUDY-09 waits for a restarted session before replacing the prior run", async () => {
     // Given: A is in its second Card and B has independent progress.

@@ -183,14 +183,72 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
       act(() => vi.advanceTimersByTime(1000));
       expect(subscriptions.slice(-2).every((sub) => sub.period.start === start && sub.period.end === end)).toBe(true);
       emit();
-      // When: Exercise `fireEvent.click` with the prepared inputs.
-      fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
+      // When: The dates are open, as they already are for a custom period.
+      if (search.startsWith("days=")) fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
       // Then: Verify the expected result in the assertions below.
       expect(screen.getByLabelText("End date")).toHaveAttribute("max", "2026-09-22");
       expect(screen.getByLabelText("Start date")).toHaveValue(startDate);
       expect(screen.getByLabelText("End date")).toHaveValue(endDate);
     }
   );
+
+  it.each([
+    ["the window gets focus", window, "focus"],
+    ["the page becomes visible", document, "visibilitychange"],
+  ])("moves a relative period to the current date when %s on a later day", (_, target, event) => {
+    // Given: Seven days end on September 21 and the midnight timer has not run by 8:00 the next day.
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date(2026, 8, 21, 22));
+    renderPage("/study-history?days=7");
+    emit();
+    expect(screen.getByText("Sep 15, 2026 – Sep 21, 2026")).toBeVisible();
+    vi.setSystemTime(new Date(2026, 8, 22, 8));
+    // When: The user returns to the page.
+    act(() => void target.dispatchEvent(new Event(event)));
+    // Then: The period ends on the current date and its history is read again.
+    expect(screen.getByText("Sep 16, 2026 – Sep 22, 2026")).toBeVisible();
+    expect(subscriptions.at(-1)?.period).toEqual({
+      start: new Date(2026, 8, 16).getTime(),
+      end: new Date(2026, 8, 23).getTime(),
+    });
+  });
+
+  it("keeps the displayed history and unsaved dates when the page is hidden or regains focus on the same day", () => {
+    // Given: History for seven days is displayed and a custom start date is typed but not applied.
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date(2026, 8, 21, 12));
+    renderPage("/study-history?days=7");
+    emit([completedRecord()]);
+    fireEvent.click(screen.getByRole("button", { name: "Custom range" }));
+    fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2026-09-01" } });
+    // When: The user returns to the page later that day.
+    vi.setSystemTime(new Date(2026, 8, 21, 18));
+    act(() => void window.dispatchEvent(new Event("focus")));
+    // Then: Nothing is read again and the typed date stays.
+    expect(subscriptions).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: first.name })).toBeVisible();
+    expect(screen.getByLabelText("Start date")).toHaveValue("2026-09-01");
+    // When: The page is hidden on the next day.
+    vi.setSystemTime(new Date(2026, 8, 22, 8));
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    // Then: The period does not change until the page is seen again.
+    expect(screen.getByText("Sep 15, 2026 – Sep 21, 2026")).toBeVisible();
+    expect(subscriptions).toHaveLength(2);
+  });
+
+  it("links each recent session to the Cards of its Deck", () => {
+    // Given: A completed session of a Deck whose ID needs encoding in a URL.
+    renderPage();
+    // When: The history arrives.
+    emit([completedRecord()]);
+    // Then: The Deck name leads to that Deck's Card list.
+    const sessions = screen.getByRole("region", { name: "Recent sessions" });
+    expect(within(sessions).getByRole("link", { name: "First deck" })).toHaveAttribute(
+      "href",
+      "/deck/first%3Fname%3D1"
+    );
+  });
 
   it("keeps custom-range results and subscriptions at midnight but retries explicitly", () => {
     // Given: Use this case's inputs and any shared test setup.
@@ -360,7 +418,7 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     await user.click(screen.getByRole("button", { name: "Older dates" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("row", { name: "Jun 25, 2026 0 0" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Older dates" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Older dates" })).toHaveAttribute("aria-disabled", "true");
     // When: Exercise `user.click` with the prepared inputs.
     await user.click(screen.getByRole("button", { name: "7 days" }));
     // When: Deliver records for the currently selected period.

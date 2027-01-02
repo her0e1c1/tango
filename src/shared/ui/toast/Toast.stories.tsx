@@ -75,12 +75,17 @@ export const LongCardCreatedJapanese: Story = {
   parameters: { locale: "ja" },
 };
 export const NonInteractive: Story = {
-  args: { dismissible: false, messageKey: "studySession.feedback.swipedRight" },
+  args: {
+    dismissible: false,
+    messageKey: "studySession.feedback.swipedRight",
+    messageParams: { action: "RateGood" },
+  },
 };
 export const DirectionIcon: Story = {
   args: {
     dismissible: false,
     messageKey: "studySession.feedback.swipedRight",
+    messageParams: { action: "RateGood" },
     visualContent: <AiOutlineArrowRight aria-hidden="true" className="text-3xl" />,
   },
 };

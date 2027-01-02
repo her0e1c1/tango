@@ -426,6 +426,36 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     );
   });
 
+  // @case FIRESTORE-STUDY-SESSION-49 study-session 49 write normal
+  it("[FIRESTORE-STUDY-SESSION-49] studies, restores and ends a Deck whose ID is also a built-in object property name", async () => {
+    // Given: The Deck's ID is "constructor", and the subscribed owner has no run of it.
+    deckId = "constructor";
+    stop = subscribeStudySessions("uid", vi.fn());
+    expect(getStudySession(deckId)).toBeUndefined();
+    // When: Start a run, advance to its second Card, and resume the subscription.
+    const started = await startRemote();
+    await setStudySessionIndex(deckId, 1);
+    await waitForPendingWrites(testDb);
+    stop();
+    clearStudySessions();
+    stop = subscribeStudySessions("uid", vi.fn());
+    // Then: The same run, Card order and position return for that Deck.
+    await waitForCloud(() =>
+      expect(getStudySession("constructor")).toMatchObject({
+        sessionId: started.sessionId,
+        deckId: "constructor",
+        cardOrderIds: ["first", "second", "third"],
+        currentIndex: 1,
+      })
+    );
+    // When: Abandon the run.
+    await abandonStudySession(deckId);
+    await waitForPendingWrites(testDb);
+    // Then: The Deck has no run again, and the saved run is marked as abandoned.
+    await waitForCloud(() => expect(getStudySession("constructor")).toBeUndefined());
+    expect((await readSession(started.sessionId)).data()).toMatchObject({ currentIndex: 1, endReason: "abandoned" });
+  });
+
   // @case FIRESTORE-STUDY-SESSION-09 study-session 9 read normal
   // | Session | Deck | Start and creation | Last studied | Position | State |
   // | --- | --- | --- | --- | --- | --- |

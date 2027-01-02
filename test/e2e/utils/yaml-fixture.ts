@@ -142,6 +142,7 @@ const findRepositoryRoot = (start: string): string => {
 const repositoryRoot = findRepositoryRoot(process.cwd());
 const docsRoot = path.join(repositoryRoot, "docs/test/e2e");
 const fixtureRoot = path.join(docsRoot, "fixture");
+const integrationRoot = path.join(repositoryRoot, "test/integration/playwright");
 
 const nonEmptyString = z.string().min(1);
 const nonBlankString = z
@@ -922,6 +923,26 @@ const contractNamespace = (caseId: string): FixtureNamespace => {
   };
 };
 
+const validateFixtureFiles = (documentedNames: ReadonlySet<string>) => {
+  const sources = new Map(
+    readdirSync(fixtureRoot)
+      .filter((file) => file.endsWith(".yaml"))
+      .map((file) => [path.basename(file, ".yaml"), readFileSync(path.join(fixtureRoot, file), "utf8")])
+  );
+  const parents = new Set([...sources.values()].map((source) => /^extends: (.+)\.yaml$/mu.exec(source)?.[1]));
+  // Store integration tests name fixtures in string literals.
+  const integrationTests = readdirSync(integrationRoot)
+    .filter((file) => file.endsWith(".spec.ts"))
+    .map((file) => readFileSync(path.join(integrationRoot, file), "utf8"))
+    .join("\n");
+  for (const name of sources.keys()) {
+    namespaceFixture(loadNamedFixtureSource(name), contractNamespace(name));
+    if (!documentedNames.has(name) && !parents.has(name) && !integrationTests.includes(`"${name}"`)) {
+      throw new Error(`Unused E2E fixture: ${name}.yaml is not named by a case, a test or another fixture`);
+    }
+  }
+};
+
 export const validateE2EFixtures = () => {
   fixtureIndex ??= buildFixtureIndex();
   const documentedCaseIds = [...fixtureIndex.keys()].sort((left, right) => left.localeCompare(right));
@@ -930,4 +951,5 @@ export const validateE2EFixtures = () => {
   for (const caseId of documentedCaseIds) {
     namespaceFixture(loadFixtureSource(caseId), contractNamespace(caseId));
   }
+  validateFixtureFiles(new Set([...fixtureIndex.values()].map((entry) => path.basename(entry.path, ".yaml"))));
 };

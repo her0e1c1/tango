@@ -53,6 +53,10 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-22 | render | 正常系 | [Shows Save changes on a phone without scrolling](#playwright-card-edit-22) |
 | PLAYWRIGHT-CARD-EDIT-23 | interaction | 正常系 | [Types into the added tag name at once](#playwright-card-edit-23) |
 | PLAYWRIGHT-CARD-EDIT-24 | interaction | 異常系 | [Requires an added tag name after leaving it empty](#playwright-card-edit-24) |
+| PLAYWRIGHT-CARD-EDIT-25 | interaction | 正常系 | [Keep editing dialogs open when Escape cancels an IME conversion](#playwright-card-edit-25) |
+| PLAYWRIGHT-CARD-EDIT-46 | interaction | 正常系 | [Shows focus and selected tags in forced colors](#playwright-card-edit-46) |
+| PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
+| PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -588,7 +592,7 @@ When:
 
 Then:
 
-- remove its input
+- remove its input and focus the remaining tag
 
 When:
 
@@ -1740,3 +1744,151 @@ When:
 Then:
 
 - ask for a correction without persistence
+
+<a id="playwright-card-edit-25"></a>
+
+### PLAYWRIGHT-CARD-EDIT-25 Keep editing dialogs open when Escape cancels an IME conversion
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps editing dialogs open for Escape while IME composition is active
+- keeps editing dialogs open for Escape as Safari's IME cancellation with keyCode 229
+- a saved card
+
+When:
+
+- open `{trigger}`, type, and press Escape `{label}`
+
+Then:
+
+- the dialog stays open with the text and its focus
+
+When:
+
+- press Escape without a conversion
+
+Then:
+
+- the dialog closes
+
+<a id="playwright-card-edit-46"></a>
+
+### PLAYWRIGHT-CARD-EDIT-46 Shows focus and selected tags in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the system's high contrast colors and the tag editor without math and raw selected
+
+When:
+
+- the keyboard selects math
+
+Then:
+
+- math shows a focus outline
+
+When:
+
+- focus leaves math
+
+Then:
+
+- math still shows a dot that unselected raw lacks
+
+<a id="playwright-card-edit-76"></a>
+
+### PLAYWRIGHT-CARD-EDIT-76 Confirm browser Back above an open editing dialog
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- confirms browser Back above the dialog opened by Expand Front
+- confirms browser Back above the dialog opened by Edit tags
+- an editor opened from the card list with unsaved text in an editing dialog
+
+When:
+
+- go back in the browser
+
+Then:
+
+- stay on the editor and focus Keep editing in the leave confirmation
+
+When:
+
+- press Tab
+
+Then:
+
+- focus Discard changes instead of the editing dialog
+
+When:
+
+- click Keep editing
+
+Then:
+
+- return to the unsaved text in the editing dialog
+
+When:
+
+- close the editing dialog
+
+Then:
+
+- focus its trigger and release the page scroll
+
+When:
+
+- reopen the editing dialog, go back, and discard changes
+
+Then:
+
+- return to the card list with the page scroll released and nothing saved
+
+<a id="playwright-card-edit-66"></a>
+
+### PLAYWRIGHT-CARD-EDIT-66 Leaving during a save is explained until the save fails
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- a linked account is saving an edited card with a delayed response
+
+When:
+
+- the user tries to leave through the header
+
+Then:
+
+- the confirmation says that the save continues and its result is announced
+
+When:
+
+- the save fails while the confirmation is open
+
+Then:
+
+- the confirmation warns that the unsaved changes will be lost
+
+When:
+
+- the user keeps editing
+
+Then:
+
+- the changed front remains and can be saved again

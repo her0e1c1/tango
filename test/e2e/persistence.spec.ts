@@ -243,7 +243,7 @@ test("PERSISTENCE-06 syncs one offline answer after leaving study and resumes it
         ({ fields }) => fields.sessionId?.stringValue === session.sessionId
       );
       expect(answers).toHaveLength(1);
-      verification.errors.assert();
+      await verification.errors.assert();
     });
   } finally {
     await context.setOffline(false);
@@ -303,7 +303,7 @@ test("PERSISTENCE-03 reflects a remote Card edit in another open client without 
           fields.uniqueKey?.stringValue === card.uniqueKey
       );
       expect(matchingCards.map(documentId)).toEqual([card.id]);
-      secondaryErrors.assert();
+      await secondaryErrors.assert();
     });
   } finally {
     await secondaryContext.close();
@@ -365,7 +365,7 @@ test("PERSISTENCE-19 keeps another client's Card edit when an open editor saves 
           return { frontText: fields.frontText?.stringValue, backText: fields.backText?.stringValue };
         })
         .toEqual({ frontText: otherFront, backText: editorBack });
-      otherErrors.assert();
+      await otherErrors.assert();
     });
   } finally {
     await otherContext.close();
@@ -422,7 +422,7 @@ test("PERSISTENCE-20 keeps another client's display format when an open Deck edi
         name: editorName,
         category: otherFormat,
       });
-      otherErrors.assert();
+      await otherErrors.assert();
     });
   } finally {
     await otherContext.close();
@@ -483,7 +483,7 @@ test("PERSISTENCE-01 keeps remote Decks and Cards isolated by UID across reloads
     ]);
     await expect(page.getByText(cardB.frontText)).toHaveCount(0);
     await expect(pageB.getByText(cardA.frontText)).toHaveCount(0);
-    errorsB.assert();
+    await errorsB.assert();
     await contextB.close();
   });
 });
@@ -582,7 +582,7 @@ test("PERSISTENCE-02 syncs an offline cached Card edit after reconnecting", asyn
       .map(documentId);
     expect(deckIds).toEqual([deck.id]);
     expect(cardIds).toEqual([card.id]);
-    verificationErrors.assert();
+    await verificationErrors.assert();
     await verificationContext.close();
   });
 });

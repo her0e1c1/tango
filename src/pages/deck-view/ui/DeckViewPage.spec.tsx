@@ -8,7 +8,7 @@ import "@testing-library/jest-dom/vitest";
 import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { toggleViewMode, type Preferences } from "@/entities/preference";
-import type { DeckFilterValues } from "@/features/deck-filter";
+import { type DeckFilterValues, updateDeckFilterDraft } from "@/features/deck-filter";
 import { createLocalCard, createLocalDeck, createPreferences } from "@/test/factories";
 
 const data = vi.hoisted(() => ({
@@ -43,6 +43,7 @@ vi.mock("@/entities/preference", () => ({
   toggleShowSwipeButtonList: vi.fn(),
 }));
 vi.mock("@/features/deck-filter", () => ({
+  updateDeckFilterDraft: vi.fn(),
   useDeckFilterDraft: (_uid: string, deck: Deck) => ({
     values: data.pendingFilter ?? deck.cardFilter ?? { selectedTags: [], tagAndFilter: false },
   }),
@@ -62,7 +63,10 @@ const renderPage = () =>
   );
 
 describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-10 PLAYWRIGHT-DECK-VIEW-10 PLAYWRIGHT-DECK-VIEW-06 PLAYWRIGHT-DECK-VIEW-22 PLAYWRIGHT-DECK-VIEW-13 PLAYWRIGHT-DECK-VIEW-14 DeckViewPage PLAYWRIGHT-DECK-VIEW-15 PLAYWRIGHT-DECK-VIEW-11 PLAYWRIGHT-DECK-VIEW-17 PLAYWRIGHT-DECK-VIEW-19 PLAYWRIGHT-DECK-VIEW-20 PLAYWRIGHT-DECK-VIEW-25", () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
@@ -194,11 +198,26 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     expect(screen.getByRole("button", { name: "Card front" })).toHaveTextContent("First prompt");
   });
 
+  it("[PLAYWRIGHT-DECK-VIEW-03] clears the browsing filter that leaves no cards", async () => {
+    // Given: No card has both selected tags.
+    data.pendingFilter = { selectedTags: ["target", "other"], tagAndFilter: true };
+    renderPage();
+    expect(screen.getByRole("heading", { name: "No cards match the current filters." })).toBeVisible();
+    // When: The filters are cleared.
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    // Then: The tags of this Deck's browsing filter are removed.
+    expect(updateDeckFilterDraft).toHaveBeenCalledExactlyOnceWith(
+      { selectedTags: [] },
+      { scope: "card", uid: "viewer", deckId: "deck-1", draft: data.pendingFilter }
+    );
+  });
+
   it("shows recovery for empty and missing decks without active card controls", async () => {
     // Given: Prepare `view` and any shared test state below.
     data.cards = [];
     const view = renderPage();
     expect(screen.getByText("No cards yet")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Next card" })).not.toBeInTheDocument();
     // When: Exercise `fireEvent.keyDown` with the prepared inputs.
     fireEvent.keyDown(window, { key: "ArrowRight" });
@@ -349,6 +368,23 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("region", { name: "Card answer" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Card front" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["scroll code wider than its box", 900, "region", "Card answer"],
+    ["leave code that fits its box", 300, "button", "Card front"],
+  ] as const)("[PLAYWRIGHT-DECK-VIEW-38] arrow keys %s", async (_case, contentWidth, role, name) => {
+    // Given: The first card's code answer has focus, and its box is 300px wide.
+    vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(contentWidth);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(300);
+    data.deck = createLocalDeck({ id: "deck-1", category: "python" });
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Card front" }));
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: screen.getByRole("code") });
+    // When: ArrowRight is pressed.
+    await userEvent.keyboard("{ArrowRight}");
+    // Then: Only code without hidden text gives the key to the Deck.
+    expect(screen.getByRole(role, { name })).toBeVisible();
   });
 
   it("toggles view mode from the toolbar button", () => {

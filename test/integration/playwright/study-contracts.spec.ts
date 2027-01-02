@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { controlContrast } from "./contrast";
 import { test, expect, open, readEvents, callScenario } from "./fixtures";
 
 const domain = "study-contracts";
@@ -279,6 +280,51 @@ test("PLAYWRIGHT-STUDY-SESSION-START-14 autosaves a tag selected from expanded h
       studyFilter: { selectedTags: ["Tag 19"] },
     });
     await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveCount(0);
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-SESSION-START-46 study-session-start 46 interaction normal
+test("PLAYWRIGHT-STUDY-SESSION-START-46 shows focus and the chosen options in forced colors", async ({ page }) => {
+  const any = page.getByRole("radio", { name: "Any", exact: true });
+  const all = page.getByRole("radio", { name: "All", exact: true });
+  const schedule = page.getByRole("checkbox", { name: "Respect review schedule" });
+  // The native inputs are visually hidden, so measure the part that is drawn next to each of them.
+  const drawn = (input: Locator) => controlContrast(input.locator("xpath=following-sibling::span"));
+  const scheduleOff =
+    await test.step("Given: the system's high contrast colors, Any selected and the review schedule off", async () => {
+      await page.emulateMedia({ forcedColors: "active" });
+      await open(page, domain, "start-many-tags");
+      await page.locator("summary").press("Enter");
+      await expect(any).toBeChecked();
+      await expect(schedule).not.toBeChecked();
+      return schedule.locator("..").screenshot({ animations: "disabled" });
+    });
+  await test.step("When: the keyboard selects All", async () => {
+    await any.press("ArrowRight");
+    await expect(all).toBeChecked();
+    await expect(all).toBeFocused();
+  });
+  await test.step("Then: All shows a focus outline", async () => {
+    await expect.poll(async () => (await drawn(all)).outline).toBeGreaterThanOrEqual(3);
+  });
+  await test.step("When: the keyboard turns the review schedule on", async () => {
+    await schedule.press("Space");
+    await expect(schedule).toBeChecked();
+    await expect(schedule).toBeFocused();
+  });
+  await test.step("Then: the switch shows a focus outline and only All keeps a visible edge", async () => {
+    await expect.poll(async () => (await drawn(schedule)).outline).toBeGreaterThanOrEqual(3);
+    await expect.poll(async () => (await drawn(all)).edge).toBeGreaterThanOrEqual(3);
+    await expect.poll(async () => (await drawn(any)).edge).toBe(1);
+  });
+  await test.step("When: focus leaves the switch", async () => {
+    await page.keyboard.press("Tab");
+    await expect(schedule).not.toBeFocused();
+  });
+  await test.step("Then: the switch still looks different from when it was off", async () => {
+    await expect.poll(async () => (await drawn(schedule)).thumb).toBeGreaterThanOrEqual(3);
+    const scheduleOn = await schedule.locator("..").screenshot({ animations: "disabled" });
+    expect(scheduleOn.equals(scheduleOff)).toBe(false);
   });
 });
 
@@ -728,6 +774,40 @@ test("PLAYWRIGHT-STUDY-SESSION-34 retains the direct study URL during loading an
   await test.step("Then: the received ordered position becomes visible", async () => {
     await nextCard(page);
     await expect(page.getByRole("slider")).toHaveValue("1");
+  });
+});
+
+// @case PLAYWRIGHT-STUDY-CONTROLS-27 study-session 96 interaction normal
+test("PLAYWRIGHT-STUDY-CONTROLS-27 pauses autoplay while the page is hidden and resumes a full interval", async ({
+  page,
+}) => {
+  await test.step("Given: playback started on the first card with a one-second interval", async () => {
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
+    await open(page, domain, "session");
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.clock.runFor(600);
+  });
+  await test.step("When: the page is hidden for longer than the interval", async () => {
+    await callScenario(page, domain, "setVisibility", "hidden");
+    await page.clock.runFor(3000);
+  });
+  await test.step("Then: the session stays on the first card", async () => {
+    await nextCard(page, "Hello");
+    expect((await inspect(page)).session?.currentIndex).toBe(0);
+  });
+  await test.step("When: the page is shown again for less than the interval", async () => {
+    await callScenario(page, domain, "setVisibility", "visible");
+    await page.clock.runFor(900);
+  });
+  await test.step("Then: the first card still stays with playback selected", async () => {
+    await nextCard(page, "Hello");
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveAttribute("aria-pressed", "true");
+  });
+  await test.step("When: the rest of the interval passes", () => page.clock.runFor(100));
+  await test.step("Then: the session moves on to the second card only", async () => {
+    await nextCard(page);
+    expect((await inspect(page)).session?.currentIndex).toBe(1);
   });
 });
 

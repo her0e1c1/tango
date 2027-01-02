@@ -51,14 +51,16 @@ export const Switch: React.FC<{
       className={cx(
         "flex shrink-0 items-center rounded-pill border border-control-edge bg-surface-muted p-1",
         "transition-colors duration-normal ease-calm",
-        "peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
+        "peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
         "peer-checked:border-accent-secondary peer-checked:bg-accent-secondary",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         "w-10 h-6",
         "after:w-5 after:h-5",
         "peer-checked:after:translate-x-3",
         "after:rounded-full after:bg-ink-muted after:shadow-surface peer-checked:after:bg-surface-elevated",
-        "after:transition after:duration-normal after:ease-calm"
+        "after:transition after:duration-normal after:ease-calm",
+        // Forced colors remove the thumb's fill, and its position is then the only sign of the state.
+        "forced-colors:after:bg-[CanvasText] forced-colors:peer-checked:after:bg-[CanvasText]"
       )}
     />
   </label>

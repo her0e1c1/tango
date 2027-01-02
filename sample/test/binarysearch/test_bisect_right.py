@@ -8,7 +8,7 @@ from bisect import bisect_right
 
 """
 `bisect_right(sl, a)` returns the smallest index in the sorted list `sl`
-where an element greater than `a` exists
+where an element greater than `a` exists, using only `<` to compare
 """
 
 
@@ -16,7 +16,7 @@ def my_bisect_right(sl, a):
     lo, hi = 0, len(sl)
     while lo < hi:
         mi = (lo + hi) // 2
-        if sl[mi] > a:  # bisect_left uses >= operator here
+        if a < sl[mi]:  # bisect_left uses not (sl[mi] < a) here
             hi = mi
         else:
             lo = mi + 1
@@ -40,3 +40,17 @@ def my_bisect_right(sl, a):
 def test(args, expected):
     assert bisect_right(*args) == expected
     assert my_bisect_right(*args) == expected
+
+
+class Record:  # Only has the < operator
+    def __init__(self, key):
+        self.key = key
+
+    def __lt__(self, other):
+        return self.key < other.key
+
+
+def test_only_less_than():
+    sl = [Record(key) for key in [1, 3, 3, 5]]
+    assert bisect_right(sl, Record(3)) == 3
+    assert my_bisect_right(sl, Record(3)) == 3

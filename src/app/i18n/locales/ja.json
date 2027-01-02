@@ -260,7 +260,11 @@
     },
     "back": "デッキ一覧に戻る",
     "create": {
-      "title": "デッキを作成"
+      "title": "デッキを作成",
+      "leave": {
+        "title": "デッキの作成中にこのページを離れますか？",
+        "description": "ページを離れても、始まった作成は取り消されません。ただし、このページは結果を通知せず、作成したデッキも開きません。"
+      }
     },
     "basic": {
       "name": "デッキ名",
@@ -298,9 +302,10 @@
     "cardCount_one": "このデッキのカード{{count}}枚を完全に削除します。",
     "cardCount_other": "このデッキのカード{{count}}枚を完全に削除します。",
     "activeStudy": "このデッキの進行中の学習セッションも終了します。",
+    "studyHistory": "このデッキの学習の記録は「学習記録」に表示されなくなり、件数にも含まれなくなります。",
     "irreversible": "この操作は元に戻せません。",
     "dangerTitle": "危険な操作",
-    "dangerDescription": "このデッキ、カード、学習セッションを完全に削除します。"
+    "dangerDescription": "このデッキ、カード、学習セッションを完全に削除します。これまでの学習の記録も「学習記録」に表示されなくなります。"
   },
   "cardForm": {
     "toast": {
@@ -500,10 +505,10 @@
     "syncFailure": "データの保存または同期に失敗しました。接続を確認し、再読み込みして保存状態を確認してください。",
     "answerAria": "学習カードの回答",
     "feedback": {
-      "swipedUp": "上へスワイプしました",
-      "swipedDown": "下へスワイプしました",
-      "swipedLeft": "左へスワイプしました",
-      "swipedRight": "右へスワイプしました"
+      "swipedUp": "上へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedDown": "下へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedLeft": "左へスワイプ：$t(studySession.actionLabels.{{action}})",
+      "swipedRight": "右へスワイプ：$t(studySession.actionLabels.{{action}})"
     },
     "swipeActions": {
       "legend": "スワイプ操作",
@@ -727,6 +732,12 @@
   },
   "navigationGuard": {
     "pending": "保存処理が完了するまで、この画面でお待ちください。",
+    "saving": {
+      "title": "変更の保存中にこのページを離れますか？",
+      "description": "ページを離れても、保存は取り消されません。保存できたかどうかは通知でお知らせします。"
+    },
+    "stay": "このページに留まる",
+    "leave": "ページを離れる",
     "title": "未保存の変更を破棄しますか？",
     "description": "このページを離れると変更内容は失われます。",
     "keepEditing": "編集を続ける",

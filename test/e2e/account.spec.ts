@@ -116,7 +116,7 @@ test("ACCOUNT-08 retains anonymous learning results after Google linking and syn
       ).toBeVisible();
       await expect(verification.page.getByRole("img", { name: /Forgetting curve/ })).toBeVisible();
       expect((await requireDocument("card", rated.id)).fields.deckId?.stringValue).toBe(local.deck.id);
-      verification.errors.assert();
+      await verification.errors.assert();
     });
   } finally {
     await verification.context.close();
@@ -435,7 +435,7 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
             .poll(async () => (await requireDocument("card", card.id)).fields.frontText?.stringValue)
             .toBe(changed);
         }
-        client.errors.assert();
+        await client.errors.assert();
       });
     } finally {
       await client.context.close();

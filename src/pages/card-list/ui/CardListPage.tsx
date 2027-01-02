@@ -2,7 +2,7 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-import { BackText } from "@/entities/card";
+import { BackText, FrontText } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import { DeckFilterForm } from "@/features/deck-filter";
 import { DestructiveActionDialog } from "@/shared/ui/destructive-action-dialog";
@@ -80,6 +80,10 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
             preview: {
               cardId: answer.id,
               title: answer.frontText,
+              front:
+                answer.content.category === "math" ? (
+                  <FrontText viewMode text={answer.frontText} category="math" />
+                ) : undefined,
               tags: answer.tags,
               studyState,
               children: <BackText {...answer.content} />,

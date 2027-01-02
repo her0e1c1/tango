@@ -95,6 +95,12 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-69 | interaction | 正常系 | [Types shortcut letters and composed text in the search](#playwright-card-list-69) |
 | PLAYWRIGHT-CARD-LIST-70 | interaction | 正常系 | [Keeps the search through the preview and language and resets it on departure](#playwright-card-list-70) |
 | PLAYWRIGHT-CARD-LIST-71 | interaction | 正常系 | [Names footnotes and backlinks in the language of the screen](#playwright-card-list-71) |
+| PLAYWRIGHT-CARD-LIST-72 | interaction | 正常系 | [Announces the number of cards when the tag filter changes it](#playwright-card-list-72) |
+| PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
+| PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
+| PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
+| PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
+| PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -2445,6 +2451,32 @@ Then:
 
 - only removal of the menu target closes its menu
 
+Given:
+
+- keyboard focus stays on View after add
+- keyboard focus stays on Edit after add
+- keyboard focus stays on View after update-second
+- keyboard focus stays on Edit after update-second
+- keyboard focus stays on View after remove-second
+- keyboard focus stays on Edit after remove-second
+- the newest-first list has keyboard focus on View or on Edit in the menu of Hello
+
+When:
+
+- another card is added, updated or removed
+
+Then:
+
+- the change is shown, focus has not moved and nothing is saved
+
+When:
+
+- Enter is pressed without moving focus
+
+Then:
+
+- the answer or the editor of Hello opens
+
 <a id="playwright-card-list-30"></a>
 
 ### PLAYWRIGHT-CARD-LIST-30 Filter persistence leaves sorting available while row deletion stays guarded
@@ -3547,3 +3579,175 @@ When:
 Then:
 
 - the footnote heading and backlink have Japanese names
+
+<a id="playwright-card-list-72"></a>
+
+### PLAYWRIGHT-CARD-LIST-72 Announces the number of cards when the tag filter changes it
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the count of three cards is a live region and the tag filter is open
+
+When:
+
+- tag A is selected with Space
+
+Then:
+
+- the live region changes to two cards and the selection is still announced
+
+When:
+
+- tag A is cleared with Space
+
+Then:
+
+- the live region changes back to three cards
+
+When:
+
+- the sort order changes
+
+Then:
+
+- the rows move and the count is not announced again
+
+<a id="playwright-deck-filter-18"></a>
+
+### PLAYWRIGHT-DECK-FILTER-18 Separate the focus outline from a selected tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the focus outline is separate from a selected tag dark=false
+- the focus outline is separate from a selected tag dark=true
+- open tag filters in the light or dark theme
+
+When:
+
+- the keyboard selects tag A
+
+Then:
+
+- a gap separates the tag's fill from an outline that stands out from the background
+
+<a id="playwright-card-list-93"></a>
+
+### PLAYWRIGHT-CARD-LIST-93 Outlines filled buttons and notifications in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the browser forces the system's high contrast colors
+
+When:
+
+- the Card List opens
+
+Then:
+
+- Add card has an outline that stands out from the page
+
+When:
+
+- a warning notification arrives
+
+Then:
+
+- the notification has an outline that stands out from the page
+
+When:
+
+- Hello's delete action is requested
+
+Then:
+
+- Delete card has an outline that stands out from the dialog
+
+<a id="playwright-card-list-113"></a>
+
+### PLAYWRIGHT-CARD-LIST-113 Leave browser key combinations alone while page shortcuts open Settings and Decks
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- only s on its own opens Settings
+- only t on its own opens Decks
+- a deck's cards are listed
+
+When:
+
+- the key is pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the card list stays open
+
+When:
+
+- the key is pressed on its own
+
+Then:
+
+- its page opens
+
+<a id="playwright-card-list-103"></a>
+
+### PLAYWRIGHT-CARD-LIST-103 Shows a link of an unsupported type as text that keeps the answer open
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an open math answer has a phone link, a mail link and a web link
+
+When:
+
+- the text of the phone link is pressed
+
+Then:
+
+- the answer stays open, and only the mail and web links are links
+
+<a id="playwright-card-list-83"></a>
+
+### PLAYWRIGHT-CARD-LIST-83 Renders a math front as formulas and scrolls a wide one using ArrowRight
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a card of a math deck with formulas on its front is open on its back
+
+When:
+
+- Front is selected
+
+Then:
+
+- both formulas are drawn without their notation
+
+When:
+
+- the wide formula is focused and ArrowRight is pressed
+
+Then:
+
+- the formula scrolls sideways on the same side of the card

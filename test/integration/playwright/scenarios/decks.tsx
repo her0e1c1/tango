@@ -89,7 +89,7 @@ export function receivePreviousSession(unreadable: boolean) {
     ],
   });
 }
-export function prepareRejectedCreate() {
+export function prepareDelayedCreate() {
   pending = Promise.withResolvers<void>();
   const wait = pending.promise;
   io.createDeck = async (owner, input) => {
@@ -110,6 +110,15 @@ export function prepareRejectedCreate() {
       replaceRemoteDecks(getDecks().filter((item) => item.id !== input.id));
       throw error;
     }
+  };
+}
+export function prepareDelayedEdit() {
+  pending = Promise.withResolvers<void>();
+  const wait = pending.promise;
+  const save = io.editDeck;
+  io.editDeck = async (...args) => {
+    await wait;
+    await save(...args);
   };
 }
 export function prepareDeleteRetry() {

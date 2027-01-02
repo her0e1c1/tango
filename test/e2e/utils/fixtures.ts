@@ -3,6 +3,7 @@ import {
   expect as playwrightExpect,
   test as playwrightTest,
   type BrowserContext,
+  type JSHandle,
   type Page,
   type Request,
   type Route,
@@ -36,7 +37,6 @@ export interface TestNamespace {
 
 export interface BrowserErrorCollector {
   allow: (pattern: RegExp) => void;
-  errors: () => readonly string[];
 }
 
 const expectedFirestoreWritePermissionBrowserError =
@@ -63,9 +63,22 @@ const applicationHosts = (baseURL: string | undefined) => {
   return hosts;
 };
 
+// Firefox shows an error argument only as one of these names, which would hide the message that allowed patterns match.
+const genericArgumentTexts = ["Error", "JSHandle@object"];
+
+const readHiddenMessage = async (argument: JSHandle<{ message?: unknown }>) => {
+  if (!genericArgumentTexts.includes(argument.toString())) return "";
+  try {
+    return await argument.evaluate(({ message }) => (message === undefined ? "" : ` ${String(message)}`));
+  } catch {
+    // The page can navigate first. The generic text alone then still fails the assertion.
+    return "";
+  }
+};
+
 export const collectBrowserErrors = (context: BrowserContext, baseURL?: string) => {
   const hosts = applicationHosts(baseURL);
-  const observed: string[] = [];
+  const observed: Promise<string>[] = [];
   const allowed: RegExp[] = [];
   const isApplicationPage = (page: Page) => {
     try {
@@ -79,12 +92,15 @@ export const collectBrowserErrors = (context: BrowserContext, baseURL?: string) 
       if (message.type() !== "error" || !isApplicationPage(page)) return;
       const location = message.location();
       const locationUrl = location.url === "" ? page.url() : location.url;
+      const source = `[${locationUrl}:${String(location.lineNumber)}:${String(location.columnNumber)}]`;
       observed.push(
-        `console error: ${message.text()} [${locationUrl}:${String(location.lineNumber)}:${String(location.columnNumber)}]`
+        Promise.all(message.args().map(readHiddenMessage)).then(
+          (messages) => `console error: ${message.text()}${messages.join("")} ${source}`
+        )
       );
     });
     page.on("pageerror", (error) => {
-      if (isApplicationPage(page)) observed.push(`page error: ${error.message} [${page.url()}]`);
+      if (isApplicationPage(page)) observed.push(Promise.resolve(`page error: ${error.message} [${page.url()}]`));
     });
   };
 
@@ -94,10 +110,11 @@ export const collectBrowserErrors = (context: BrowserContext, baseURL?: string) 
   return {
     collector: {
       allow: (pattern: RegExp) => allowed.push(pattern),
-      errors: () => observed,
     } satisfies BrowserErrorCollector,
-    assert: () => {
-      const unexpected = observed.filter((error) => !allowed.some((pattern) => pattern.test(error)));
+    assert: async () => {
+      const unexpected = (await Promise.all(observed)).filter(
+        (error) => !allowed.some((pattern) => pattern.test(error))
+      );
       playwrightExpect(unexpected).toEqual([]);
     },
   };
@@ -131,7 +148,7 @@ export const test = playwrightTest.extend<E2EFixtures>({
     async ({ baseURL, context }, use) => {
       const errors = collectBrowserErrors(context, baseURL);
       await use(errors.collector);
-      errors.assert();
+      await errors.assert();
     },
     { auto: true },
   ],

@@ -27,6 +27,8 @@ interface CardStudyState {
 export interface CardAnswerPreviewProps {
   cardId: CardId;
   title: string;
+  /** Rendered front that replaces the plain title. Leave undefined to show the title as it was typed. */
+  front?: React.ReactNode;
   tags: string[];
   /** Leave undefined for a Card that has not been rated yet. */
   studyState?: CardStudyState | undefined;
@@ -170,6 +172,7 @@ const CardNavigation: React.FC<{
 export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   cardId,
   title,
+  front,
   tags,
   studyState,
   children,
@@ -211,10 +214,10 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
 
   React.useLayoutEffect(() => {
     // Rendered code and formulas need explicit keyboard targets across browsers.
-    for (const scroller of answerRef.current?.querySelectorAll<HTMLElement>("pre:has(code), .katex-display") ?? []) {
+    for (const scroller of bodyRef.current?.querySelectorAll<HTMLElement>("pre:has(code), .katex-display") ?? []) {
       scroller.tabIndex = 0;
     }
-  }, [cardId]);
+  }, [cardId, side]);
 
   const selectSide = (next: CardSide) => {
     setSide(next);
@@ -299,9 +302,14 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
         {/* The keys start each Card at the top. The position between them stays mounted, so moving announces it. */}
         <React.Fragment key={cardId}>
           <div {...panel("front")}>
-            <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">
-              {title}
-            </p>
+            {front === undefined ? (
+              <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">
+                {title}
+              </p>
+            ) : (
+              // Both sides can use the same footnote anchors, so a hidden front must not catch the back's links.
+              side === "front" && front
+            )}
           </div>
           <div ref={answerRef} {...panel("back")}>
             {children}

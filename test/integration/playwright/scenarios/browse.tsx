@@ -325,6 +325,8 @@ function playerCards(variant: string) {
       },
       ...cards.slice(1),
     ];
+  if (variant === "wide-code")
+    return [{ ...cards[0]!, backText: `print("${"wide-code-".repeat(100)}")`, tags: ["python"] }, cards[1]!];
   if (["order", "difficulty"].includes(variant))
     return [
       cards[0]!,
@@ -335,6 +337,8 @@ function playerCards(variant: string) {
 }
 function specialCards(variant: string) {
   if (variant === "exclusive") return cards.slice(0, 2);
+  if (variant === "math-front")
+    return [{ ...cards[0]!, frontText: `Simplify $x^2 + x^2$\n\n$$\n\\underbrace{${"x+".repeat(95)}x}_{wide}\n$$` }];
   if (variant === "memory-short" || variant === "memory-long")
     return cards.slice(0, 2).map((card, index) => ({
       ...card,
@@ -356,8 +360,17 @@ function specialCards(variant: string) {
       },
     }));
   if (variant === "single") return [cards[0]!, otherCard];
+  if (variant === "multiline-front")
+    return [{ ...cards[0]!, frontText: "What does this print?\nfor i in range(3):\n    print(i)", tags: ["raw"] }];
   if (variant === "interactive")
     return [{ ...cards[0]!, backText: "[Reference](#reference)\n\n- [ ] Read-only task\n\n" + longAnswer }];
+  if (variant === "unsupported-link")
+    return [
+      {
+        ...cards[0]!,
+        backText: "[the office](tel:+81-3-0000-0000)\n\n[mail](mailto:a@example.test) or [web](https://example.test/)",
+      },
+    ];
   return undefined;
 }
 function cardValues(variant: string) {
@@ -420,7 +433,7 @@ function cardValues(variant: string) {
     case "snapshot":
       return cards.map((card, i) => (i === 0 ? { ...card, backText: "Original answer\n\n".repeat(90) } : card));
     case "lists":
-      return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second" }];
+      return [{ ...cards[0]!, backText: "- apple\n- banana\n\n1. first\n2. second\n\n- [ ] todo\n- [x] done" }];
     case "wide-math":
       return [{ ...cards[0]!, backText: wideMathAnswer }];
     case "preview-rich":

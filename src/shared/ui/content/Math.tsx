@@ -15,9 +15,9 @@ import remarkMath from "remark-math";
 
 import { Style } from "./Style";
 
-const MarkdownLink: NonNullable<Components["a"]> = ({ node: _node, style, ...props }) => (
-  <a {...props} style={{ ...style, textDecoration: "underline" }} />
-);
+// react-markdown empties a URL whose scheme it does not allow, and following an empty href would reload the page.
+const MarkdownLink: NonNullable<Components["a"]> = ({ node: _node, style, ...props }) =>
+  props.href === "" ? props.children : <a {...props} style={{ ...style, textDecoration: "underline" }} />;
 
 const MarkdownInput: NonNullable<Components["input"]> = ({ node: _node, ...props }) => {
   const { t } = useTranslation();
@@ -34,6 +34,9 @@ const markdownComponents = {
   a: MarkdownLink,
   input: MarkdownInput,
 } satisfies Components;
+
+// KaTeX writes this color into style attributes, so a theme variable keeps mistyped math readable in both themes.
+const katexOptions = { errorColor: "var(--calm-color-danger)" };
 
 /**
  * Renders the Math Content user interface.
@@ -57,7 +60,7 @@ export const MathContent: React.FC<{ text: string }> = (props) => {
               reference: [referenceIndex + 1, ...(rereferenceIndex > 1 ? [rereferenceIndex] : [])].join("-"),
             }),
         }}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, katexOptions]]}
       >
         {props.text}
       </Markdown>

@@ -1,5 +1,5 @@
 import { AiOutlineArrowDown, AiOutlineArrowLeft, AiOutlineArrowRight, AiOutlineArrowUp } from "react-icons/ai";
-import type { SwipeDirection } from "@/entities/preference";
+import { getPreferences, type SwipeDirection } from "@/entities/preference";
 import { showToast, type ToastTone } from "@/shared/ui/toast";
 
 const swipeFeedbackPresentation = {
@@ -16,6 +16,7 @@ export function showSwipeFeedback(direction: SwipeDirection): void {
   const { icon: Icon, labelKey } = swipeFeedbackPresentation[direction];
   showToast({
     messageKey: labelKey,
+    messageParams: { action: getPreferences().controls[direction] },
     visualContent: (
       <Icon
         aria-hidden="true"

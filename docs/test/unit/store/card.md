@@ -15,6 +15,7 @@ Check card visibility by owner and deck and the effects of subscription notifica
 | UNIT-STORE-CARD-05 | state-change | 異常系 | [Preserves received Cards after a subscription failure](#unit-store-card-05) |
 | UNIT-STORE-CARD-06 | state-change | 正常系 | [Replaces edited Card content only after its notification](#unit-store-card-06) |
 | UNIT-STORE-CARD-07 | state-change | 正常系 | [Removes a deleted Card after its tombstone notification](#unit-store-card-07) |
+| UNIT-STORE-CARD-08 | visibility | 正常系 | [Lists row-numbered Cards in row order](#unit-store-card-08) |
 
 <a id="unit-store-card-01"></a>
 
@@ -214,3 +215,23 @@ When:
 Then:
 
 - Only B remains and A cannot be individually retrieved.
+
+<a id="unit-store-card-08"></a>
+
+### UNIT-STORE-CARD-08 Lists row-numbered Cards in row order
+
+カテゴリ: `visibility`
+
+区分: 正常系
+
+Given:
+
+- Rows 1, 2, and 10 of an imported file, received in a different order.
+
+When:
+
+- Receive the Cards from the subscription.
+
+Then:
+
+- The Cards follow the row numbers, not the character order of their IDs.

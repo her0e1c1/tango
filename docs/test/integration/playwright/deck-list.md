@@ -64,6 +64,8 @@ Check deck actions, counts, study availability, keyboard navigation and recovery
 | PLAYWRIGHT-DECK-LIST-52 | render | 正常系 | [Keep primary actions beside counts on mobile](#playwright-deck-list-52) |
 | PLAYWRIGHT-DECK-LIST-53 | interaction | 正常系 | [Route shortcuts wait until the deletion dialog closes](#playwright-deck-list-53) |
 | PLAYWRIGHT-DECK-LIST-54 | interaction | 異常系 | [Explain why an empty deck cannot be downloaded](#playwright-deck-list-54) |
+| PLAYWRIGHT-DECK-LIST-75 | render | 正常系 | [Primary actions keep an outline in forced colors](#playwright-deck-list-75) |
+| PLAYWRIGHT-DECK-LIST-95 | interaction | 正常系 | [Continue to the next disclosure when Tab closes an actions menu](#playwright-deck-list-95) |
 
 <a id="playwright-deck-list-01"></a>
 
@@ -1611,7 +1613,15 @@ Then:
 
 When:
 
-- the deletion is canceled and the Settings shortcut is pressed again
+- the deletion is canceled and both keys are pressed with Ctrl, Meta and Alt
+
+Then:
+
+- the deck list stays open
+
+When:
+
+- the Settings shortcut is pressed again
 
 Then:
 
@@ -1638,3 +1648,45 @@ When:
 Then:
 
 - a notification gives the reason and no file or data is written
+
+<a id="playwright-deck-list-75"></a>
+
+### PLAYWRIGHT-DECK-LIST-75 Primary actions keep an outline in forced colors
+
+カテゴリ: `render`
+
+区分: 正常系
+
+Given:
+
+- the browser forces the system's high contrast colors
+
+When:
+
+- a deck being studied and an unstarted deck are listed
+
+Then:
+
+- `{action}` has an outline that stands out from its deck
+
+<a id="playwright-deck-list-95"></a>
+
+### PLAYWRIGHT-DECK-LIST-95 Continue to the next disclosure when Tab closes an actions menu
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Tab from the open Add menu reaches About counts
+- Tab from the open Open actions for Japanese verbs menu reaches No due or new cards
+- Tab from the closed menu button reaches the disclosure
+
+When:
+
+- the menu is opened with Enter and left with Tab
+
+Then:
+
+- the menu closes and the same disclosure receives focus

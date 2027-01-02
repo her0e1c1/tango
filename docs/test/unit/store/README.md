@@ -12,6 +12,7 @@
 | UNIT-STORE-CARD-05 | Card | 異常系 | [Preserves received Cards after a subscription failure](./card.md#unit-store-card-05) |
 | UNIT-STORE-CARD-06 | Card | 正常系 | [Replaces edited Card content only after its notification](./card.md#unit-store-card-06) |
 | UNIT-STORE-CARD-07 | Card | 正常系 | [Removes a deleted Card after its tombstone notification](./card.md#unit-store-card-07) |
+| UNIT-STORE-CARD-08 | Card | 正常系 | [Lists row-numbered Cards in row order](./card.md#unit-store-card-08) |
 | UNIT-STORE-DECK-01 | Deck | 正常系 | [Replaces previous Decks with the latest subscription result](./deck.md#unit-store-deck-01) |
 | UNIT-STORE-DECK-02 | Deck | 正常系 | [Clears an empty or populated Deck list](./deck.md#unit-store-deck-02) |
 | UNIT-STORE-DECK-03 | Deck | 正常系 | [Waits for the creation notification while preserving another Deck](./deck.md#unit-store-deck-03) |
@@ -42,3 +43,4 @@
 | UNIT-STORE-STUDY-14 | Study Session | 正常系 | [Applies complete only after its subscription result](./study-session.md#unit-store-study-14) |
 | UNIT-STORE-STUDY-15 | Study Session | 正常系 | [Applies abandon only after its subscription result](./study-session.md#unit-store-study-15) |
 | UNIT-STORE-STUDY-16 | Study Session | 異常系 | [Reopens a stopped subscription on retry and replaces its error with the next result](./study-session.md#unit-store-study-16) |
+| UNIT-STORE-STUDY-47 | Study Session | 正常系 | [Studies a Deck whose ID is also a built-in object property name](./study-session.md#unit-store-study-47) |

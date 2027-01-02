@@ -33,6 +33,7 @@ Check study eligibility, tag selection, due times, restart and save failures. [A
 | PLAYWRIGHT-STUDY-SESSION-START-23 | render | 正常系 | [Shows a concise Japanese count on one line at desktop width](#playwright-study-session-start-23) |
 | PLAYWRIGHT-STUDY-SESSION-START-24 | interaction | 正常系 | [Shows options below the closed tags and opens tags without starting](#playwright-study-session-start-24) |
 | PLAYWRIGHT-STUDY-SESSION-START-25 | interaction | 正常系 | [Clears the tag filter that leaves no card and starts](#playwright-study-session-start-25) |
+| PLAYWRIGHT-STUDY-SESSION-START-46 | interaction | 正常系 | [Shows focus and the chosen options in forced colors](#playwright-study-session-start-46) |
 
 <a id="playwright-study-session-start-01"></a>
 
@@ -185,6 +186,7 @@ Then:
 
 Given:
 
+- applies review scheduling to the next study session
 - Review scheduling is disabled for a deck with due, future and new cards
 
 When:
@@ -210,6 +212,19 @@ When:
 Then:
 
 - Only due and unscheduled cards enter the session
+
+Given:
+
+- shuffles every candidate before applying the maximum
+- Review scheduling is off, shuffle is on, and the maximum is one of three cards
+
+When:
+
+- Start the study session
+
+Then:
+
+- The session holds a card that the normal order would have cut off
 
 <a id="playwright-study-session-start-07"></a>
 
@@ -747,3 +762,39 @@ When:
 Then:
 
 - The session holds every card of the deck
+
+<a id="playwright-study-session-start-46"></a>
+
+### PLAYWRIGHT-STUDY-SESSION-START-46 Shows focus and the chosen options in forced colors
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the system's high contrast colors, Any selected and the review schedule off
+
+When:
+
+- the keyboard selects All
+
+Then:
+
+- All shows a focus outline
+
+When:
+
+- the keyboard turns the review schedule on
+
+Then:
+
+- the switch shows a focus outline and only All keeps a visible edge
+
+When:
+
+- focus leaves the switch
+
+Then:
+
+- the switch still looks different from when it was off

@@ -35,7 +35,7 @@ const TagFilterChoice: React.FC<TagFilterChoiceProps> = ({ tag, checked, name, o
       checked={checked}
       onChange={onChange}
     />
-    <span className="inline-flex min-h-9 min-w-9 max-w-full cursor-pointer items-center gap-1.5 rounded-control border border-transparent bg-surface-muted px-3 py-1.5 text-sm text-ink transition-colors hover:border-accent-primary peer-checked:bg-accent-primary peer-checked:text-ink-inverse peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
+    <span className="inline-flex min-h-9 min-w-9 max-w-full cursor-pointer items-center gap-1.5 rounded-control border border-transparent bg-surface-muted px-3 py-1.5 text-sm text-ink transition-colors hover:border-accent-primary peer-checked:bg-accent-primary peer-checked:text-ink-inverse peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
       {checked ? <AiOutlineCheck aria-hidden="true" className="size-3.5 shrink-0" /> : null}
       <span className="min-w-0 break-all">{tag}</span>
     </span>
@@ -134,6 +134,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
               <span id={matchHeadingId} className="text-sm text-ink-muted">
                 {t("deckFilter.tagFilter.match")}
               </span>
+              {/* Forced colors draw even a transparent border, so there the unselected choice uses the background color. */}
               <div className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-control bg-surface-muted p-1">
                 <label className="relative inline-flex cursor-pointer">
                   <input
@@ -145,7 +146,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
                     className="peer sr-only"
                     onChange={() => props.setTagAndFilter(false)}
                   />
-                  <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
+                  <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary forced-colors:peer-not-checked:border-[Canvas] peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                     {t("deckFilter.tagFilter.any")}
                   </span>
                 </label>
@@ -158,7 +159,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
                     className="peer sr-only"
                     onChange={() => props.setTagAndFilter(true)}
                   />
-                  <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
+                  <span className="inline-flex min-h-8 items-center justify-center rounded-md border border-transparent px-3 text-sm text-ink-muted peer-checked:border-accent-primary forced-colors:peer-not-checked:border-[Canvas] peer-checked:bg-surface peer-checked:text-accent-primary peer-focus-visible:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-muted peer-disabled:cursor-not-allowed peer-disabled:opacity-50 pointer-coarse:min-h-touch pointer-coarse:min-w-touch">
                     {t("deckFilter.tagFilter.all")}
                   </span>
                 </label>
@@ -173,7 +174,7 @@ export const DeckFilterForm: React.FC<DeckFilterFormProps> = (props) => {
               <fieldset
                 id={tagListId}
                 aria-label={t("deckFilter.tagFilter.choicesAria")}
-                className={visibleTags.length > 30 ? "-m-0.5 max-h-64 overflow-y-auto p-0.5" : "-m-0.5 p-0.5"}
+                className={visibleTags.length > 30 ? "-m-1 max-h-64 overflow-y-auto p-1" : "-m-1 p-1"}
               >
                 {visibleTags.length === 0 ? (
                   <p className="text-caption text-ink-muted">{t("deckFilter.tagFilter.empty")}</p>

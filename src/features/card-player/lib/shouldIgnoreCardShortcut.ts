@@ -5,6 +5,11 @@ const studyShortcutButtonTarget =
 const studyShortcutSliderTarget = "input[type='range'], [role='slider']";
 const studyShortcutAnswerScrollTarget = "[data-study-answer-scroll], [data-study-front-scroll]";
 
+const usesArrowKeys = (target: Element): boolean =>
+  target.closest(studyShortcutSliderTarget) !== null ||
+  // The same keys scroll a focused code block whose lines are wider than its box.
+  (target instanceof HTMLPreElement && target.scrollWidth > target.clientWidth);
+
 // Held keys, browser shortcuts and an open Help stay with their own targets; reading mode keeps move keys inert.
 export const shouldIgnoreCardShortcut = (
   event: KeyboardEvent,
@@ -20,5 +25,5 @@ export const shouldIgnoreCardShortcut = (
     return true;
   }
   if (event.key === " " && event.target.closest(studyShortcutAnswerScrollTarget) !== null) return true;
-  return event.key.startsWith("Arrow") && event.target.closest(studyShortcutSliderTarget) !== null;
+  return event.key.startsWith("Arrow") && usesArrowKeys(event.target);
 };

@@ -177,6 +177,34 @@ test("PLAYWRIGHT-DECK-LIST-06 Review counts and their explanation use all loaded
   });
 });
 
+for (const [menu, firstItem, disclosure] of [
+  ["Add", "Create deck", "About counts"],
+  [`Open actions for ${deckName}`, "View", "No due or new cards"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-LIST-95 deck-list 97 interaction normal
+  // @title Continue to the next disclosure when Tab closes an actions menu
+  test(`PLAYWRIGHT-DECK-LIST-95 Tab from the open ${menu} menu reaches ${disclosure}`, async ({ page }) => {
+    const trigger = page.getByRole("button", { name: menu, exact: true });
+    const next = page.getByText(disclosure, { exact: true });
+    await test.step("Given: Tab from the closed menu button reaches the disclosure", async () => {
+      await launch(page, "future");
+      await trigger.focus();
+      await page.keyboard.press("Tab");
+      await expect(next).toBeFocused();
+    });
+    await test.step("When: the menu is opened with Enter and left with Tab", async () => {
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("menuitem", { name: firstItem, exact: true })).toBeFocused();
+      await page.keyboard.press("Tab");
+    });
+    await test.step("Then: the menu closes and the same disclosure receives focus", async () => {
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(next).toBeFocused();
+    });
+  });
+}
+
 for (const reason of ["no-held", "no-matches", "future"] as const) {
   test(`PLAYWRIGHT-DECK-LIST-15 Explain zero review cards: ${reason}`, async ({ page }) => {
     await test.step("Given: a deck with the corresponding zero-review reason", async () => {
@@ -766,17 +794,26 @@ test("PLAYWRIGHT-DECK-EDIT-01 Saved inputs belong only to the selected deck", as
 
 // @case PLAYWRIGHT-DECK-FORM-04 deck-edit 1 interaction normal
 test("PLAYWRIGHT-DECK-FORM-04 Confirm deletion of 24 cards and retain the other deck", async ({ page }) => {
-  await test.step("Given: the selected deck has twenty-four cards", async () => {
+  await test.step("Given: the selected deck has twenty-four cards and the danger zone mentions its study records", async () => {
     await launch(page, "edit-delete");
+    await expect(
+      page.getByText(
+        "Permanently delete this deck, its cards, and study session. Its study records will no longer appear in Study history.",
+        { exact: true }
+      )
+    ).toBeVisible();
   });
   await test.step("When: deletion is requested", async () => {
     await page.getByRole("button", { name: "Delete deck", exact: true }).click();
   });
-  await test.step("Then: the dialog identifies the target and the number of cards", async () => {
+  await test.step("Then: the dialog identifies the target, the number of cards and the effect on Study history", async () => {
     await expect(
       page.getByRole("alertdialog", { name: "Delete deck?" }).getByText(deckName, { exact: true })
     ).toBeVisible();
     await expect(page.getByText("This permanently deletes 24 cards in this deck.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("This deck's study records will no longer appear or count in Study history.", { exact: true })
+    ).toBeVisible();
   });
   await test.step("When: deletion is confirmed", async () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete deck", exact: true }).click();
@@ -1274,6 +1311,17 @@ test("PLAYWRIGHT-DECK-IMPORT-18 Review import suggests the file name and saves t
     await expect(page).toHaveURL(/\/import$/);
     await expect(name).toHaveValue("Python tests");
   });
+  await test.step("When: both letters are pressed outside the fields with Ctrl, Meta and Alt", async () => {
+    await page.getByRole("button", { name: "Add 1 card", exact: true }).focus();
+    for (const modifier of ["Control", "Meta", "Alt"]) {
+      await page.keyboard.press(`${modifier}+t`);
+      await page.keyboard.press(`${modifier}+s`);
+    }
+  });
+  await test.step("Then: the import page and its input remain", async () => {
+    await expect(page).toHaveURL(/\/import$/);
+    await expect(name).toHaveValue("Python tests");
+  });
   await test.step("When: a code format is chosen and the cards are added", async () => {
     await format.selectOption("python");
     await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
@@ -1724,6 +1772,7 @@ for (const height of [360, 640]) {
       for (const text of [
         "This permanently deletes 5 cards in this deck.",
         "Any in-progress study session for this deck will also end.",
+        "This deck's study records will no longer appear or count in Study history.",
         "This action cannot be undone.",
       ]) {
         const paragraph = dialog.getByText(text, { exact: true });
@@ -2301,6 +2350,19 @@ test("PLAYWRIGHT-DECK-LIST-50 Keyboard Review opens existing settings without sa
   });
 });
 
+// @case PLAYWRIGHT-DECK-LIST-75 deck-list 77 render normal
+test("PLAYWRIGHT-DECK-LIST-75 Primary actions keep an outline in forced colors", async ({ page }) => {
+  await test.step("Given: the browser forces the system's high contrast colors", () =>
+    page.emulateMedia({ forcedColors: "active" }));
+  await test.step("When: a deck being studied and an unstarted deck are listed", () => launch(page, "active"));
+  for (const action of [`Continue ${deckName}`, `Study ${otherName}`])
+    await test.step(`Then: ${action} has an outline that stands out from its deck`, async () => {
+      expect(
+        (await controlContrast(page.getByRole("button", { name: action, exact: true }))).edge
+      ).toBeGreaterThanOrEqual(3);
+    });
+});
+
 for (const [language, addCards, study, emptyCount, createDescription] of [
   ["en", `Add cards to ${otherName}`, `Study ${deckName}`, "0 cards", `Add a card to ${otherName}.`],
   ["ja", `${otherName}にカードを追加`, `${deckName}を学習`, "0枚", `${otherName}にカードを追加します。`],
@@ -2393,10 +2455,18 @@ test("PLAYWRIGHT-DECK-LIST-53 route shortcuts wait until the deletion dialog clo
     await expect(page).toHaveURL(/\/$/);
     expect(await inspect(page)).toEqual(before);
   });
-  await test.step("When: the deletion is canceled and the Settings shortcut is pressed again", async () => {
+  await test.step("When: the deletion is canceled and both keys are pressed with Ctrl, Meta and Alt", async () => {
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await page.keyboard.press("s");
+    for (const modifier of ["Control", "Meta", "Alt"]) {
+      await page.keyboard.press(`${modifier}+s`);
+      await page.keyboard.press(`${modifier}+i`);
+    }
   });
+  await test.step("Then: the deck list stays open", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+  await test.step("When: the Settings shortcut is pressed again", () => page.keyboard.press("s"));
   await test.step("Then: Settings opens", () => expect(page).toHaveURL(/\/settings$/));
 });
