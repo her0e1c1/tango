@@ -17,7 +17,6 @@ const mocks = vi.hoisted(() => ({
   deleteCard: vi.fn(),
   editDeck: vi.fn(),
   getAuthUid: vi.fn<() => string>(),
-  getCards: vi.fn<() => Card[]>(),
   deck: undefined as Deck | undefined,
   cards: [] as Card[],
   preferences: undefined as Preferences | undefined,
@@ -31,7 +30,7 @@ vi.mock("@/entities/auth", () => ({
 vi.mock("@/entities/card", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/card")>()),
   deleteCard: mocks.deleteCard,
-  getCards: mocks.getCards,
+  findCardById: (id: string) => mocks.cards.find((candidate) => candidate.id === id),
   useCards: () => mocks.cards,
   useCardsByDeckId: () => ({
     cards: mocks.cards,
@@ -115,7 +114,6 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     dismissToast();
     vi.clearAllMocks();
     mocks.getAuthUid.mockReturnValue("user-id");
-    mocks.getCards.mockImplementation(() => mocks.cards);
     mocks.deleteCard.mockResolvedValue(undefined);
     mocks.editDeck.mockImplementation((_uid, patch) => {
       if (mocks.deck) mocks.deck = { ...mocks.deck, ...patch };

@@ -23,7 +23,6 @@ export {
   filterCardsByTags,
   getCardContentChanges,
   getCardContentValidationErrors,
-  mustFindCardById,
 } from "./model/rules";
 export { BackText } from "./ui/BackText";
 export { CardView } from "./ui/CardView";
