@@ -780,6 +780,10 @@
         "label": "Show back text swipe overlays",
         "help": "Display left and right study actions while viewing an answer"
       },
+      "hideAnswerOnCardChange": {
+        "label": "Hide answer on the next card",
+        "help": "When off, the answer stays open as the card changes during study"
+      },
       "showPlaybackControls": {
         "label": "Show playback controls",
         "help": "Display autoplay and progress controls"
