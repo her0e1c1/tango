@@ -490,6 +490,7 @@
     "noCards": "この端末に保持中のカードはありません。",
     "nextReview": "次回の復習は{{date}}です。",
     "limitedCards": "最大カード数により、{{matching}}枚中{{max}}枚です。",
+    "savingStart": "開始した学習を保存しています…",
     "options": {
       "title": "学習オプション",
       "sharedNote": "設定画面と同じく、すべてのデッキに適用されます。"

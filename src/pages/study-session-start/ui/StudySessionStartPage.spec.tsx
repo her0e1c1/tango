@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { clearStudySessions, getStudySession, useStudySession } from "@/entities/study-session";
+import { actAsync } from "@/test/act";
 import { createCard, createDeck, createPreferences } from "@/test/factories";
 
 const mocks = vi.hoisted(() => ({
@@ -236,6 +237,30 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
     expect(screen.getByRole("slider", { name: "Maximum cards" })).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Respect review schedule" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Start 1 card" })).toBeDisabled();
+  });
+
+  it("[PLAYWRIGHT-STUDY-SESSION-START-49] keeps Start disabled with the reason while a start of an earlier visit is saved", async () => {
+    // Given: A start is still being saved after its page was left.
+    const write = Promise.withResolvers<string>();
+    mocks.heldStart = write.promise;
+    const view = renderPage();
+    await userEvent.click(screen.getByRole("button", { name: "Start 1 card" }));
+    view.unmount();
+
+    // When: The start page opens again and Enter is pressed.
+    renderPage();
+    fireEvent.keyDown(document.body, { key: "Enter" });
+
+    // Then: The page explains the wait and starts nothing.
+    expect(screen.getByRole("button", { name: "Start 1 card" })).toBeDisabled();
+    expect(screen.getByText("Saving the study session you started…")).toBeVisible();
+
+    // When: The save completes.
+    await actAsync(async () => write.resolve("earlier-session"));
+
+    // Then: Start is available again on the same page.
+    expect(screen.getByRole("button", { name: "Start 1 card" })).toBeEnabled();
+    expect(screen.queryByText("Saving the study session you started…")).not.toBeInTheDocument();
   });
 
   it("uses current Cards and preferences when starting from the displayed filter draft", async () => {

@@ -20,6 +20,8 @@ export interface StudySessionStartProps {
   /** Earliest review time of a tag-matching Card the review schedule holds back. */
   nextDueAt: number | undefined;
   disabled?: boolean;
+  /** Whether a start, of this Deck or another one, is still being saved. */
+  savingStart?: boolean;
   selectedTagCount: number;
   filterSlot?: React.ReactNode;
   optionsSlot?: React.ReactNode;
@@ -142,9 +144,10 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
   const hasCards = props.cardsLength > 0;
   // Held Cards that neither match nor wait for a review can only be left out by the tag filter.
   const filteredOut = !hasCards && props.hasHeldCards && props.nextDueAt === undefined;
-  const matchingCopy = hasCards
+  const selectionCopy = hasCards
     ? getReadyCopy(props, sessionCardsLength, t, i18n.language)
     : getEmptyCopy(props, t, i18n.language);
+  const summaryCopy = props.savingStart ? t("studyStart.savingStart") : selectionCopy;
   const sessionCardCount = t("studyStart.cardCount", { count: sessionCardsLength });
   const clearFilters = () => {
     // Clearing removes the pressed button, so first move focus to the control that shows the tag filter.
@@ -207,7 +210,7 @@ export const StudySessionStart: React.FC<StudySessionStartProps> = (props) => {
                 {sessionCardCount}
               </h2>
               <p className="mt-0.5 wrap-anywhere break-keep text-caption text-ink-muted @max-2xs:text-balance md:mt-2 md:text-body">
-                {matchingCopy}
+                {summaryCopy}
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 @max-2xs:w-full md:mt-5">
