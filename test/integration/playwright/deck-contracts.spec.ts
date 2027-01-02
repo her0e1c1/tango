@@ -197,6 +197,62 @@ test("PLAYWRIGHT-DECK-EDIT-08 saves editable fields while keeping card content a
   });
 });
 
+// @case PLAYWRIGHT-DECK-EDIT-51 deck-edit 20 interaction normal
+test("PLAYWRIGHT-DECK-EDIT-51 a deck saved with a language alias keeps it, and each language is offered once", async ({
+  page,
+}) => {
+  const format = page.getByRole("combobox", { name: "Display format" });
+  await test.step("Given: a deck whose saved display format is golang, another name of go", async () => {
+    await launch(page, "edit-alias");
+  });
+  await test.step("When: the deck editor is displayed", async () => {
+    await expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue("Japanese verbs");
+  });
+  await test.step("Then: golang is selected and takes the place of go, and no other language is listed twice", async () => {
+    await expect(format).toHaveValue("golang");
+    expect(
+      await format.evaluate((select: HTMLSelectElement) => Array.from(select.options, (option) => option.value))
+    ).toEqual([
+      "",
+      "raw",
+      "math",
+      "c",
+      "cpp",
+      "csharp",
+      "css",
+      "golang",
+      "html",
+      "java",
+      "javascript",
+      "jsx",
+      "json",
+      "kotlin",
+      "markdown",
+      "php",
+      "python",
+      "ruby",
+      "rust",
+      "shell",
+      "sql",
+      "swift",
+      "typescript",
+      "tsx",
+      "yaml",
+      "haskell",
+    ]);
+  });
+  await test.step("When: only the name is changed and saved", async () => {
+    await page.getByRole("textbox", { name: "Deck name", exact: true }).fill("Renamed contract");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: the saved deck has the new name and keeps golang", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Updated deck" })).toBeVisible();
+    expect((await inspect(page)) as unknown).toMatchObject({
+      decks: [{ name: "Renamed contract", category: "golang" }, { name: "Other deck" }],
+    });
+  });
+});
+
 for (const change of ["dismiss", "replace"]) {
   // @case PLAYWRIGHT-DECK-EDIT-06 deck-edit 9 interaction normal
   test(`PLAYWRIGHT-DECK-EDIT-06 keeps the navigation dialog focused when notifications ${change}`, async ({ page }) => {

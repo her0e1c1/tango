@@ -150,16 +150,22 @@ export const LongDeckName: Story = {
   globals: { viewport: { value: "iphonex", isRotated: false } },
 };
 
+// An open dialog covers the whole Docs page, so these stories render in their own frames there.
+const dialogParameters = { docs: { story: { inline: false, height: "400px" } } };
+
 export const CardView: Story = {
+  parameters: dialogParameters,
   args: { preview: cardViewPreview(false) },
 };
 
 export const DarkCardView: Story = {
+  parameters: dialogParameters,
   args: { preview: cardViewPreview(true) },
   globals: { theme: "dark" },
 };
 
 export const CardViewInteraction: Story = {
+  parameters: dialogParameters,
   args: { preview: cardViewPreview(false) },
   render: (args) => <ClosableCardViewExample {...args} />,
 };

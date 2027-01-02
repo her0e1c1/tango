@@ -53,7 +53,7 @@
     },
     "persistentCacheUnavailable": {
       "title": "Can't save in this tab",
-      "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."
+      "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If Tango isn't open elsewhere, your browser may be out of storage space. Free up space on this device and reload to continue with your saved data. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."
     }
   },
   "button": {
@@ -471,6 +471,8 @@
     "sessionCardCount_other": "{{count}} cards in this session",
     "matchingCards_one": "{{count}} card matches your filters.",
     "matchingCards_other": "{{count}} cards match your filters.",
+    "waitingCards_one": "{{count}} card is not due yet. Next review: {{date}}.",
+    "waitingCards_other": "{{count}} cards are not due yet. Next review: {{date}}.",
     "noMatchingCards": "No cards match your filters.",
     "noCards": "No cards held on this device.",
     "nextReview": "Next review: {{date}}.",

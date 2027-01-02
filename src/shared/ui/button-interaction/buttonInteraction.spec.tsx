@@ -24,6 +24,16 @@ function NestedTestButton({ onClick }: { onClick?: () => void }) {
   );
 }
 
+function LinkedTestButton({ onClick }: { onClick: () => void }) {
+  const props = useButtonInteraction(onClick);
+  return (
+    <div {...props}>
+      <span>Prompt</span>
+      <a href="#footnote">Footnote</a>
+    </div>
+  );
+}
+
 describe("useButtonInteraction", () => {
   it("activates a custom button once for a direct Enter key press", () => {
     // Given: Prepare `onClick`, `button` and any shared test state below.
@@ -99,6 +109,24 @@ describe("useButtonInteraction", () => {
 
     // Then: Verify the expected result in the assertions below.
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("leaves a nested link's click to the link", () => {
+    // Given: A custom button contains text and an in-page link.
+    const onClick = vi.fn();
+    render(<LinkedTestButton onClick={onClick} />);
+
+    // When: The link is clicked.
+    fireEvent.click(screen.getByRole("link", { name: "Footnote" }));
+
+    // Then: The button's own action does not run.
+    expect(onClick).not.toHaveBeenCalled();
+
+    // When: The text beside the link is clicked.
+    fireEvent.click(screen.getByText("Prompt"));
+
+    // Then: The button's own action runs once.
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it("does not expose non-interactive containers as buttons", () => {

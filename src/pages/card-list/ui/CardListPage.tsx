@@ -88,7 +88,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
               studyState,
               children: <BackText {...answer.content} />,
               editDisabled: list.busy,
-              onEdit: () => list.goToCardEdit(answer.id),
+              onEdit: (side) => list.goToCardEdit(answer.id, side),
               onClose: close,
               position,
               onShowCard: show,

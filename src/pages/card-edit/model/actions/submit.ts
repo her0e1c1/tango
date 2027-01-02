@@ -23,6 +23,8 @@ export async function submit({ cardId, opening, values }: SubmitCardEditInput): 
   // Write only the fields this editor changed, so newer values saved by another client survive.
   // The copy also keeps later draft changes out of the pending save.
   const changes = getCardContentChanges(opening, values);
+  // An unchanged Card needs neither a write nor an "updated" notification; the editor just closes.
+  if (Object.keys(changes).length === 0) return true;
 
   const uid = getAuthUid();
   // Re-entering this Card starts a newer operation; its predecessor must never announce a stale result.

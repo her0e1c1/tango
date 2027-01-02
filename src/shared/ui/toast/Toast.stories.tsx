@@ -44,7 +44,7 @@ const meta = {
     messageKey: "account.toast.signInSuccess",
     tone: "neutral",
   },
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "400px" } } },
 } satisfies Meta<typeof ToastStory>;
 
 export default meta;

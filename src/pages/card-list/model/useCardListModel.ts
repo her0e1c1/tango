@@ -37,6 +37,7 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     changeSearchText: changeCardSearchText,
     requestDeletion: requestCardDeletion,
     goToCardCreate,
-    goToCardEdit: (id: CardId) => void navigate(routes.cardForm.to(id)),
+    goToCardEdit: (id: CardId, shownSide?: "front" | "back") =>
+      void navigate(routes.cardForm.to(id), { state: shownSide }),
   };
 }

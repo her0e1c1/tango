@@ -67,6 +67,12 @@ vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 
 import { CardEditPage } from "./CardEditPage";
 
+// Only a changed Card is saved. Editing the back keeps the front, which names the Card in notifications.
+const editBack = async () => {
+  await userEvent.click(screen.getByRole("tab", { name: "Back" }));
+  await userEvent.type(screen.getByRole("textbox", { name: "Back text" }), " edited");
+};
+
 describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIGHT-CARD-EDIT-03 PLAYWRIGHT-CARD-EDIT-16 PLAYWRIGHT-CARD-EDIT-05 PLAYWRIGHT-CARD-EDIT-15 PLAYWRIGHT-CARD-EDIT-10 PLAYWRIGHT-CARD-FORM-21 CardEditPage", () => {
   const deckId = "card-edit-deck";
   const cardId = "card-id";
@@ -107,6 +113,19 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
       "user-id",
       createLocalCard({ id: cardId, deckId, frontText: "Front text", backText: "Back text" })
     );
+  });
+
+  it.each([
+    ["back", "Back"],
+    ["front", "Front"],
+    [undefined, "Front"],
+  ])("[PLAYWRIGHT-CARD-LIST-116] starts on the side shown before, given %s", async (state, name) => {
+    // Given: The Card was being read on this side, or the page was opened directly.
+    const { router } = renderPage("/");
+    // When: The editor opens.
+    await actAsync(() => router.navigate(`/card/${cardId}/edit`, { state }));
+    // Then: The tab of that side is selected.
+    expect(screen.getByRole("tab", { name, selected: true })).toBeVisible();
   });
 
   it("renders the stored card editor in the application shell", () => {
@@ -287,6 +306,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const view = renderPage();
     const front = screen.getByRole("textbox", { name: "Front text" });
     const save = screen.getByRole("button", { name: "Save changes" });
+    await editBack();
 
     // When: Exercise `userEvent.dblClick` with the prepared inputs.
     await userEvent.dblClick(save);
@@ -306,13 +326,27 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
 
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Updated card “Front text”.")).toBeVisible();
-    // Nothing was edited, so no content field is written.
-    expect(editCard).toHaveBeenCalledExactlyOnceWith("user-id", { id: cardId });
+    expect(editCard).toHaveBeenCalledExactlyOnceWith("user-id", { id: cardId, backText: "Back text edited" });
     expect(await screen.findByRole("heading", { name: "Card list" })).toBeVisible();
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(async () => view.router.navigate(-1));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { name: "Previous page" })).toBeVisible();
+  });
+
+  it("PLAYWRIGHT-CARD-EDIT-77 returns to the Card list without a write or a notification when nothing changed", async () => {
+    // Given: An open editor whose front was changed and then restored.
+    renderPage();
+    const front = screen.getByRole("textbox", { name: "Front text" });
+    await userEvent.type(front, "x{Backspace}");
+
+    // When: The unchanged Card is saved.
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    // Then: The editor closes without claiming an update.
+    expect(await screen.findByRole("heading", { name: "Card list" })).toBeVisible();
+    expect(editCard).not.toHaveBeenCalled();
+    expect(screen.queryByText("Updated card “Front text”.")).not.toBeInTheDocument();
   });
 
   it("keeps edited values after a failed save and allows an explicit retry", async () => {
@@ -366,6 +400,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const write = Promise.withResolvers<void>();
     mocks.beforeCardWrite = () => write.promise;
     const view = renderPage();
+    await editBack();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
@@ -458,6 +493,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const write = Promise.withResolvers<void>();
     mocks.beforeCardWrite = () => write.promise;
     const view = renderPage();
+    await editBack();
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
     await userEvent.click(screen.getByRole("button", { name: "Leave page" }));
@@ -476,6 +512,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const write = Promise.withResolvers<void>();
     mocks.beforeCardWrite = () => write.promise;
     const view = renderPage();
+    await editBack();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/previous"));
@@ -500,6 +537,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     const write = Promise.withResolvers<void>();
     mocks.beforeCardWrite = () => write.promise;
     const view = renderPage();
+    await editBack();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     await actAsync(async () => view.router.navigate("/card/other-card/edit"));
@@ -518,12 +556,14 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
     // Given: Use this case's inputs and any shared test setup.
     mocks.beforeCardWrite = () => Promise.reject(new Error("write failed"));
     renderPage();
+    await editBack();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByText("Unable to save changes. Try again.")).toBeVisible();
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
     // Then: Verify the expected result in the assertions below.
     expect(await screen.findByRole("heading", { name: "Previous page" })).toBeVisible();
     expect(screen.getByText("Unable to save changes. Try again.")).toBeVisible();

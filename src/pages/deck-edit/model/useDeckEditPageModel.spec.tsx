@@ -118,6 +118,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
   it("reads the current authenticated user when submission starts", async () => {
     // Given: Use this case's inputs and any shared test setup.
     renderForm();
+    await userEvent.selectOptions(screen.getByRole("combobox"), "science");
     authControls.uid = "latest-user";
 
     // When: Exercise `userEvent.click` with the prepared inputs.
@@ -136,6 +137,7 @@ describe("DECK-MANAGEMENT-01 PLAYWRIGHT-DECK-EDIT-06 PERSISTENCE-04 useDeckEditP
         finishSave = resolve;
       });
     renderForm();
+    await userEvent.selectOptions(screen.getByRole("combobox"), "science");
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
