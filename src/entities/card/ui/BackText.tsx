@@ -30,6 +30,8 @@ export const BackText: React.FC<BackTextProps> = (props) => (
     onClick={(event) => {
       // Following a link must not also flip the card, which would remove a footnote that the link leads to.
       if (event.target instanceof Element && event.target.closest("a") !== null) return;
+      // Nor must the click that ends a drag over the text, which would remove the text that it selected.
+      if (window.getSelection()?.isCollapsed === false) return;
       props.onClick?.();
     }}
   >

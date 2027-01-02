@@ -41,7 +41,9 @@ export const CardViewPage: React.FC = () => {
         </Link>
       </div>
       {state.showBackText ? (
-        <CardView {...state} onClick={state.toggleSide} />
+        <div className="select-text">
+          <CardView {...state} onClick={state.toggleSide} />
+        </div>
       ) : (
         <FrontText
           text={state.frontText}
