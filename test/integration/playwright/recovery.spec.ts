@@ -87,10 +87,10 @@ for (const locale of ["en-US", "ja-JP"]) {
   });
 }
 
-for (const [rep, locale] of Array.from({ length: 12 }, (_, n) => [n, n % 2 ? "ja-JP" : "en-US"] as const)) {
+for (const locale of ["en-US", "ja-JP"]) {
   // @case PLAYWRIGHT-APPLICATION-11 application 11 interaction error
   // @title Explain how to start when the browser blocks site data
-  test(`PLAYWRIGHT-APPLICATION-11 blocked site data asks to allow saving in ${locale} ${rep}`, async ({
+  test(`PLAYWRIGHT-APPLICATION-11 blocked site data asks to allow saving in ${locale}`, async ({
     page,
     browserErrors,
   }) => {
@@ -134,13 +134,6 @@ for (const [rep, locale] of Array.from({ length: 12 }, (_, n) => [n, n % 2 ? "ja
       ]);
     });
     await test.step("Then: the application starts as usual", async () => {
-      const from = Date.now();
-      await page.getByText(japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress.").waitFor();
-      const timing = await page.evaluate(() => {
-        const r = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
-        return [r.length, Math.round(performance.now()), Math.round(Math.max(...r.map((e) => e.responseEnd)))];
-      });
-      console.log(`DIAG rep=${rep} ${locale} worker=${test.info().parallelIndex} visible=${Date.now() - from}ms requests,now,lastResponse=${timing}`);
       await expect(
         page.getByText(japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress.")
       ).toBeVisible();

@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         shard: [5]
-        variant: [base, warm]
-        run: [1, 2, 3]
+        variant: [old, new]
+        run: [1, 2, 3]  # CPU slowdown
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -31,9 +31,8 @@ jobs:
 
       - name: Run Playwright integration tests
         run: |
-          if [ "${{ matrix.variant }}" = warm ]; then sed -i 's#server: { hmr: false, watch: null }#server: { hmr: false, watch: null, warmup: { clientFiles: ["../../../src/**/!(*.spec|*.stories).{ts,tsx}"] } }#' test/integration/playwright/vite.config.ts; git diff --stat; fi
           mise run //sample:build
-          npx playwright test --config playwright.integration.config.ts --reporter=list --shard=5/6
+          DIAG_RATE=${{ matrix.run }} npx playwright test --config playwright.integration.config.ts --reporter=list --repeat-each=10 recovery-${{ matrix.variant }} -g "APPLICATION-(11|04)"
 
       - name: Upload Playwright integration diagnostics
         if: ${{ failure() }}
