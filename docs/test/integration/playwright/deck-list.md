@@ -1297,11 +1297,19 @@ When:
 
 Then:
 
-- failure restores explicit retry without queued navigation
+- the failure is announced and only the accepted deck resumes at its saved card
 
 When:
 
-- the other deck is explicitly retried
+- the user goes back to the deck list
+
+Then:
+
+- every deck can be continued and no other request was made
+
+When:
+
+- the other deck is continued
 
 Then:
 

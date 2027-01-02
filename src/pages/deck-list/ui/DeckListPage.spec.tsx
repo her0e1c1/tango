@@ -5,7 +5,7 @@ import { getI18n } from "react-i18next";
 import { setStudySessionIndex } from "@/entities/study-session";
 import type { Preferences } from "@/entities/preference";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Link, MemoryRouter, Route, RouterProvider, Routes, useLoaderData } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -328,7 +328,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     }
   );
 
-  it("PLAYWRIGHT-DECK-LIST-39 releases Continue after rejection and accepts an explicit retry", async () => {
+  it("PLAYWRIGHT-DECK-LIST-39 opens the accepted session with a warning when its time cannot be saved", async () => {
     // Given: Two resumable Decks and a delayed failing Continue.
     startStudy(freshDeck.id, [freshCard], mocks.preferences.study, mocks.uid);
     const firstSession = getStudySession(activeDeck.id);
@@ -354,15 +354,21 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     });
     await actAsync(async () => write.reject(new Error("Save rejected")));
 
-    // Then: Rejection leaves the list usable and does not start the later Deck automatically.
-    expect(router.state.location.pathname).toBe("/");
+    // Then: The rejection is announced, and only the accepted Deck opens with its session unchanged.
+    expect(router.state.location.pathname).toBe(`/deck/${activeDeck.id}/study`);
     expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(touch).toHaveBeenCalledOnce();
+    expect(getStudySession(activeDeck.id)).toEqual(firstSession);
+
+    // When: The user returns to the list.
+    await actAsync(() => router.navigate("/"));
+
+    // Then: Both sessions can be continued.
     expect(screen.getByRole("button", { name: "Continue Active deck" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Continue Fresh deck" })).toBeEnabled();
     expect(screen.queryByText("Resuming study…")).not.toBeInTheDocument();
-    expect(getStudySession(activeDeck.id)).toEqual(firstSession);
 
-    // When: The user explicitly retries with the other Deck after recovery.
+    // When: The user continues the other Deck after recovery.
     touch.mockImplementation(originalTouch);
     await userEvent.click(screen.getByRole("button", { name: "Continue Fresh deck" }));
 
@@ -402,6 +408,32 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-LIST-4
     expect(screen.getByRole("button", { name: "Continue Active deck" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Continue Fresh deck" })).toBeEnabled();
   });
+
+  it.each(["fails", "succeeds"])(
+    "[PLAYWRIGHT-DECK-LIST-46] stays on the list when the session ends before its save %s",
+    async (result) => {
+      // Given: Continue waits for its save.
+      const write = Promise.withResolvers<void>();
+      vi.spyOn(studySessionApi, "touchStudySession").mockReturnValueOnce(write.promise);
+      const router = createMemoryRouter([
+        { path: "/", element: <DeckListPage /> },
+        { path: "/deck/:id/study", element: <h1>Study destination</h1> },
+      ]);
+      render(<RouterProvider router={router} />);
+      await userEvent.click(screen.getByRole("button", { name: "Continue Active deck" }));
+
+      // When: The session ends, as on another device, before the save settles.
+      act(() => clearStudySessions());
+      await actAsync(async () => {
+        if (result === "fails") write.reject(new Error("Save rejected"));
+        else write.resolve();
+      });
+
+      // Then: No study screen without a session opens.
+      expect(router.state.location.pathname).toBe("/");
+      expect(screen.getByRole("button", { name: "Study Active deck" })).toBeVisible();
+    }
+  );
 
   it("PLAYWRIGHT-DECK-LIST-38 PLAYWRIGHT-DECK-LIST-46 isolates a new account's pending Continue from an old result", async () => {
     // Given: The original account has a pending Continue and the next account will also wait.

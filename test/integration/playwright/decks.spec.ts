@@ -1887,15 +1887,26 @@ test("PLAYWRIGHT-DECK-LIST-39 Continue accepts only the first activation: reject
   await test.step("When: the original operation settles", async () => {
     await callScenario(page, "decks", "finish");
   });
-  await test.step("Then: failure restores explicit retry without queued navigation", async () => {
-    await expect(page).toHaveURL(/\/$/);
+  await test.step("Then: the failure is announced and only the accepted deck resumes at its saved card", async () => {
+    await expect(page).toHaveURL(/\/deck\/contract-deck\/study$/);
     await expect(page.getByRole("alert")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Hello", exact: true })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue("0");
+  });
+  await test.step("When: the user goes back to the deck list", async () => {
+    await page.goBack();
+  });
+  await test.step("Then: every deck can be continued and no other request was made", async () => {
+    await expect(page).toHaveURL(/\/$/);
     await expect(first).toBeEnabled();
     await expect(other).toBeEnabled();
     await expect(page.getByText("Resuming study…", { exact: true })).toHaveCount(0);
-    expect((await inspect(page)) as unknown).toMatchObject({ touchedDecks: ["contract-deck"], studyRequests: [] });
+    expect((await inspect(page)) as unknown).toMatchObject({
+      touchedDecks: ["contract-deck", "contract-deck"],
+      studyRequests: [],
+    });
   });
-  await test.step("When: the other deck is explicitly retried", async () => {
+  await test.step("When: the other deck is continued", async () => {
     await other.click();
   });
   await test.step("Then: only the accepted deck resumes at its saved card", async () => {
@@ -1903,7 +1914,7 @@ test("PLAYWRIGHT-DECK-LIST-39 Continue accepts only the first activation: reject
     await expect(page.getByRole("button", { name: "Other second prompt", exact: true })).toBeVisible();
     await expect(page.getByRole("slider", { name: "Study progress" })).toHaveValue("1");
     expect((await inspect(page)) as unknown).toMatchObject({
-      touchedDecks: ["contract-deck", "other-deck", "other-deck"],
+      touchedDecks: ["contract-deck", "contract-deck", "other-deck", "other-deck"],
       studyRequests: [],
       deckWrites: [],
     });
