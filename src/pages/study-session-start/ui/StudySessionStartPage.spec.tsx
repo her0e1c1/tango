@@ -4,7 +4,7 @@ import type { Card } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import type { Preferences } from "@/entities/preference";
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -203,6 +203,24 @@ describe("PLAYWRIGHT-STUDY-SESSION-START-04 PLAYWRIGHT-STUDY-SESSION-START-02 PL
       id: deckId,
       studyFilter: { selectedTags: ["tag-12"], tagAndFilter: false },
     });
+  });
+
+  it("PLAYWRIGHT-CARD-LIST-122 offers to save a failed study filter again", async () => {
+    // Given: The chosen study tag failed to save.
+    mocks.editDeck.mockRejectedValueOnce(new Error("Unavailable"));
+    renderPage();
+    await openTags();
+    await userEvent.click(screen.getByRole("checkbox", { name: "tag" }));
+    expect(await screen.findByText("This filter has not been saved.")).toBeVisible();
+
+    // When: The same choice is saved again.
+    await userEvent.click(screen.getByRole("button", { name: "Save again" }));
+
+    // Then: The mark disappears, focus is on the tags, and both saves hold the same choice.
+    await waitFor(() => expect(screen.queryByText("This filter has not been saved.")).not.toBeInTheDocument());
+    expect(screen.getByText("Tags", { selector: ":focus *" })).toBeVisible();
+    const save = ["user-id", { id: deckId, studyFilter: { selectedTags: ["tag"], tagAndFilter: false } }];
+    expect(mocks.editDeck.mock.calls).toEqual([save, save]);
   });
 
   it("creates a study session before navigating to it", async () => {

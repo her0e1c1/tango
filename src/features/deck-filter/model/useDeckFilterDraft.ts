@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "zustand";
 import { type Deck, getCardFilter, getStudyFilter } from "@/entities/deck";
 import { getShownDeckFilter } from "./queries/getShownDeckFilter";
-import { getDeckFilterKey } from "./rules";
+import { areFiltersEqual, getDeckFilterKey } from "./rules";
 import { deckFilterStore } from "./store";
 import type { DeckFilterScope } from "./types";
 
@@ -13,5 +13,8 @@ export const useDeckFilterDraft = (uid: string, deck: Deck, scope: DeckFilterSco
   const [shown, setShown] = useState(() => ({ key, saved, values: edit?.draft ?? saved }));
   const next = getShownDeckFilter(shown, { key, scope, saved, edit });
   if (next !== shown) setShown(next);
-  return { values: next.values, saving: edit?.saving !== undefined };
+  const saving = edit?.saving !== undefined;
+  // Only a failed write leaves an edit behind, and it can match the saved filter again.
+  const unsaved = edit !== undefined && !saving && !areFiltersEqual(edit.draft, saved);
+  return { values: next.values, saving, unsaved };
 };

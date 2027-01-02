@@ -70,6 +70,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         />
       }
       onRemoveTag={filter.removeTag}
+      onRetryFilter={filter.retry}
       deletedCardId={list.deletedCardId}
       card={{
         disabled: list.mutationPending,

@@ -167,6 +167,60 @@ for (const failure of [false, true]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-LIST-122 card-list 200 interaction error
+test("PLAYWRIGHT-CARD-LIST-122 marks a filter that failed to save and saves the same choice again", async ({
+  page,
+}) => {
+  const choice = page.getByRole("checkbox", { name: "A", exact: true });
+  const unsaved = page.getByText("This filter has not been saved.", { exact: true });
+  const saves = async () =>
+    (await readEvents(page))
+      .filter((event) => event.name === "editDeck")
+      .map((event) => (event.args[1] as { cardFilter: unknown }).cardFilter);
+  await test.step("Given: tag A is chosen and its save is rejected", async () => {
+    await page.clock.install({ time: Date.UTC(2026, 6, 1, 12) });
+    await page.clock.pauseAt(Date.UTC(2026, 6, 1, 12));
+    await launch(page);
+    await command(page, "prepareFilterSave", true);
+    await filters(page).click();
+    await choice.locator("..").click();
+    await expect(unsaved).toHaveCount(0);
+    await command(page, "finishDelete");
+    await expect(page.getByRole("alert")).toContainText("Unable to save filters.");
+  });
+  await test.step("When: the notification expires", () => page.clock.runFor(4000));
+  await test.step("Then: A stays chosen and is marked as not saved", async () => {
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(choice).toBeChecked();
+    await expect(unsaved).toBeVisible();
+  });
+  await test.step("When: the list is left and opened again", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+  });
+  await test.step("Then: the same choice is still marked as not saved", async () => {
+    await expect(page.getByRole("button", { name: "Remove A filter", exact: true })).toBeVisible();
+    await expect(unsaved).toBeVisible();
+  });
+  await test.step("When: the choice is saved again with the keyboard", async () => {
+    await page.getByRole("button", { name: "Save again", exact: true }).press("Enter");
+  });
+  await test.step("Then: the same choice is saved, the mark disappears and focus is on Filters", async () => {
+    await expect(unsaved).toHaveCount(0);
+    await expect(filters(page)).toBeFocused();
+    const filter = { selectedTags: ["A"], tagAndFilter: false };
+    expect(await saves()).toEqual([filter, filter]);
+  });
+  await test.step("When: the list is left and opened again after the save", async () => {
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+  });
+  await test.step("Then: the saved choice is shown without the mark", async () => {
+    await expect(page.getByRole("button", { name: "Remove A filter", exact: true })).toBeVisible();
+    await expect(unsaved).toHaveCount(0);
+  });
+});
+
 // @case PLAYWRIGHT-CARD-LIST-30 card-list 51 interaction normal
 test("PLAYWRIGHT-CARD-LIST-30 filter persistence leaves sorting and the cards available", async ({ page }) => {
   await test.step("Given: a filter save is waiting on external persistence", async () => {

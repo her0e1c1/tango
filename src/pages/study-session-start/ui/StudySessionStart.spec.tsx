@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
+vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
+
 import { StudySessionStart } from "./StudySessionStart";
 
 const renderView = (overrides: Partial<React.ComponentProps<typeof StudySessionStart>> = {}) => {

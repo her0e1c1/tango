@@ -107,6 +107,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-118 | interaction | 異常系 | [Reports a failed copy and allows another try](#playwright-card-list-118) |
 | PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
 | PLAYWRIGHT-CARD-LIST-119 | interaction | 正常系 | [Keeps focus next to a deleted card](#playwright-card-list-119) |
+| PLAYWRIGHT-CARD-LIST-122 | interaction | 異常系 | [Marks a filter that failed to save and saves the same choice again](#playwright-card-list-122) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3966,3 +3967,47 @@ When:
 Then:
 
 - the heading of the empty list has focus
+
+<a id="playwright-card-list-122"></a>
+
+### PLAYWRIGHT-CARD-LIST-122 Marks a filter that failed to save and saves the same choice again
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- tag A is chosen and its save is rejected
+
+When:
+
+- the notification expires
+
+Then:
+
+- A stays chosen and is marked as not saved
+
+When:
+
+- the list is left and opened again
+
+Then:
+
+- the same choice is still marked as not saved
+
+When:
+
+- the choice is saved again with the keyboard
+
+Then:
+
+- the same choice is saved, the mark disappears and focus is on Filters
+
+When:
+
+- the list is left and opened again after the save
+
+Then:
+
+- the saved choice is shown without the mark

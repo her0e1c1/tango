@@ -56,6 +56,7 @@ export function useStudySessionStartPageModel(deck: Deck) {
     start,
     setSelectedTags: (selectedTags: string[]) => updateDeckFilterDraft({ selectedTags }, filterUpdate),
     clearFilters: () => updateDeckFilterDraft({ selectedTags: [] }, filterUpdate),
+    retryFilter: filter.unsaved ? () => updateDeckFilterDraft({}, filterUpdate) : undefined,
     setTagAndFilter: (tagAndFilter: boolean) => updateDeckFilterDraft({ tagAndFilter }, filterUpdate),
   };
 }
