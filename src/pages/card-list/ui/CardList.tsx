@@ -102,6 +102,7 @@ const CardListRows: React.FC<
           onToggleMenu={(id) => setOpenMenuCardId((value) => (value === id ? undefined : id))}
           onCloseMenu={() => setOpenMenuCardId(undefined)}
           {...(props.card?.onDelete !== undefined ? { onDelete: props.card.onDelete } : {})}
+          {...(props.card?.onCopyAnswer !== undefined ? { onCopyAnswer: props.card.onCopyAnswer } : {})}
           {...(props.card?.goToEdit !== undefined ? { goToEdit: props.card.goToEdit } : {})}
           goToView={() => {
             setOpenMenuCardId(undefined);

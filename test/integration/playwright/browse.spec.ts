@@ -423,7 +423,7 @@ test("PLAYWRIGHT-CARD-LIST-08 PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-19 so
   });
   await test.step("When: Second's Edit action is chosen", async () => {
     await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
   });
   await test.step("Then: that editor has Second's front and no menu", async () => {
@@ -974,10 +974,10 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   await test.step("Given: the real menu presentation has a Binary search target", () => start(page, "menu-component"));
   await test.step("When: its action menu opens", () =>
     page.getByRole("button", { name: "Open actions for Binary search" }).click());
-  await test.step("Then: the named group exposes Edit then Delete", async () => {
+  await test.step("Then: the named group exposes Edit, Copy answer, then Delete", async () => {
     await expect(page.getByRole("group", { name: "Card actions for Binary search" })).toBeVisible();
     await expect(page.getByRole("menu", { name: "Actions for Binary search" })).toBeVisible();
-    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Delete"]);
+    await expect(page.getByRole("menuitem")).toHaveText(["Edit", "Copy answer", "Delete"]);
   });
   await test.step("When: Edit is selected", () => page.getByRole("menuitem", { name: "Edit", exact: true }).click());
   await test.step("Then: Edit is reported once and the menu closes", async () => {
@@ -990,6 +990,63 @@ test("PLAYWRIGHT-CARD-LIST-09 PLAYWRIGHT-CARD-LIST-21 preserves public menu call
   });
   await test.step("Then: Delete is reported once", async () =>
     expect(await observations(page)).toEqual([{ name: "edit" }, { name: "delete" }]));
+});
+
+// @case PLAYWRIGHT-CARD-LIST-117 card-list 145 interaction normal
+test("PLAYWRIGHT-CARD-LIST-117 copies the answer of a row as it was typed", async ({ page, context }) => {
+  const trigger = page.getByRole("button", { name: "Open actions for Reading card", exact: true });
+  await test.step("Given: a Card with Markdown, code and a formula on its back is listed", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page, "preview-rich");
+  });
+  await test.step("When: Copy answer is chosen in its menu with the keyboard", async () => {
+    await trigger.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+  });
+  await test.step("Then: success is announced, the menu closes and its button has focus", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+  await test.step("Then: the clipboard holds the source of the back with its notation and line breaks", async () => {
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toMatch(
+      /^Selectable answer text\.\n\n\[Reference\]\(#user-content-fn-1\) and a note\[\^1\]\.\n\n```text\n/
+    );
+    expect(copied).toContain("\n$$\n\\underbrace{x+");
+    expect(copied).toMatch(/Reading paragraph 30\.\n\n\[\^1\]: Footnote answer\.$/);
+  });
+});
+
+// @case PLAYWRIGHT-CARD-LIST-118 card-list 146 interaction error
+test("PLAYWRIGHT-CARD-LIST-118 reports a failed copy and allows another try", async ({ page, context }) => {
+  const copy = async () => {
+    await page.getByRole("button", { name: "Open actions for Second", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Copy answer", exact: true }).click();
+  };
+  await test.step("Given: the browser offers no clipboard", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await start(page);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    });
+  });
+  await test.step("When: Copy answer is chosen for Second", copy);
+  await test.step("Then: only the failure is reported on the same list", async () => {
+    await expect(page.getByRole("alert")).toContainText("Unable to copy the answer. Try again.");
+    await expect(page.getByText("Copied the answer.")).toHaveCount(0);
+    await expect(page.getByRole("article")).toHaveCount(5);
+  });
+  await test.step("When: the clipboard is back and Copy answer is chosen again", async () => {
+    await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+    await copy();
+  });
+  await test.step("Then: success is announced and Second's answer is on the clipboard", async () => {
+    await expect(page.getByRole("status").filter({ hasText: "Copied the answer." })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Second answer");
+  });
 });
 
 // @case PLAYWRIGHT-CARD-LIST-22 card-list 26 render normal
