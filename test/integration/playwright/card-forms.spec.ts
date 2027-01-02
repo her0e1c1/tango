@@ -949,7 +949,7 @@ test("PLAYWRIGHT-CARD-EDIT-01 reaches overflowing preview before other controls"
   });
 });
 
-// @case PLAYWRIGHT-CARD-EDIT-85 card-edit 80 interaction normal
+// @case PLAYWRIGHT-CARD-EDIT-85 card-edit 81 interaction normal
 // @title Edit the end of a long answer and save it on a small screen
 test("PLAYWRIGHT-CARD-EDIT-85 edits the end of a long answer and saves it on a 320 by 568 screen", async ({ page }) => {
   const editor = page.getByRole("dialog", { name: "Back text", exact: true });
