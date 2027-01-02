@@ -435,7 +435,7 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
       })
     );
     // Then: Verify the expected result in the assertions below.
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
     // Given: Prepare records for the newly selected period.
     const older = {
       ...completedRecord(),

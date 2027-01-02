@@ -38,6 +38,7 @@ Check study totals, date ranges, time zones, source warnings and history updates
 | PLAYWRIGHT-STUDY-HISTORY-28 | render | 正常系 | [Tell the years apart on a chart that spans several years](#playwright-study-history-28) |
 | PLAYWRIGHT-STUDY-HISTORY-29 | interaction | 正常系 | [A phone at 200% text can read every total and daily count](#playwright-study-history-29) |
 | PLAYWRIGHT-STUDY-HISTORY-30 | interaction | 正常系 | [Keep the reading position in the daily table at midnight](#playwright-study-history-30) |
+| PLAYWRIGHT-STUDY-HISTORY-32 | interaction | 正常系 | [A tap or the arrow keys show the dates and counts of a bar](#playwright-study-history-32) |
 
 <a id="playwright-study-history-01"></a>
 
@@ -895,3 +896,31 @@ When:
 Then:
 
 - Its daily table starts closed
+
+<a id="playwright-study-history-32"></a>
+
+### PLAYWRIGHT-STUDY-HISTORY-32 A tap or the arrow keys show the dates and counts of a bar
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a 90-day chart grouped by week that shows its newest bar
+
+When:
+
+- the bar before it is tapped
+
+Then:
+
+- its date range and both totals replace the newest ones
+
+When:
+
+- the left arrow key is pressed on the chosen bar
+
+Then:
+
+- the week before it is chosen and shown

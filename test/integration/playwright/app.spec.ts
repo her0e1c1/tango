@@ -907,7 +907,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-08 30-day graph describes its period, scale and a
   await test.step("Then: graph, period, scale and ten starts are displayed", async () => {
     await expect(page.getByText("Daily study counts", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "30 days", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("img", { name: /Starts and completions in the selected period/ })).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: /Starts and completions in the selected period/ })).toBeVisible();
     await expect(page.getByText(/Jun 2, 2026 – Jul 1, 2026/)).toBeVisible();
     await expect(page.getByText(/Scale: 0–/)).toBeAttached();
     await expect(historyTotal(page, "Started")).toHaveText("10");
@@ -960,7 +960,7 @@ for (const { dark, forced } of [
   test(`PLAYWRIGHT-STUDY-HISTORY-23 both chart series stand out from the page dark=${dark} forced colors=${forced}`, async ({
     page,
   }) => {
-    const today = page.getByRole("img", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
+    const today = page.getByRole("radiogroup", { name: /Starts and completions/ }).getByTitle(/^Jul 1: /);
     await test.step("Given: today's start and completion in the chosen palette", async () => {
       // The browser picks its light or dark forced palette from the system color scheme, not from the app's theme.
       if (forced) await page.emulateMedia({ forcedColors: "active", colorScheme: dark ? "dark" : "light" });
@@ -989,7 +989,7 @@ test("PLAYWRIGHT-STUDY-HISTORY-22 an anonymous phone shows the numbers and the w
   });
   await test.step("Then: the totals, the chart and the storage warning are all on the first screen", async () => {
     await expect(historyTotal(page, "Completed")).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("img", { name: /Starts and completions/ })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("radiogroup", { name: /Starts and completions/ })).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/Saved only in this browser/)).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/Cloud history may be incomplete/)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Keep it with an account", exact: true })).toHaveAttribute(
@@ -1022,6 +1022,33 @@ test("PLAYWRIGHT-STUDY-HISTORY-24 a phone shows both dates and both totals side 
       expect(total.x).toBeGreaterThanOrEqual(label.x + label.width);
       expect(Math.abs(total.y + total.height / 2 - (label.y + label.height / 2))).toBeLessThanOrEqual(1);
     }
+  });
+});
+test.describe("on a touch phone", () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  // @case PLAYWRIGHT-STUDY-HISTORY-32 study-history 32 interaction normal
+  test("PLAYWRIGHT-STUDY-HISTORY-32 a tap or the arrow keys show the dates and counts of a bar", async ({ page }) => {
+    const chart = page.getByRole("radiogroup", { name: /Starts and completions/ });
+    const readout = (text: string) => page.getByRole("figure").getByText(text, { exact: true });
+    await test.step("Given: a 90-day chart grouped by week that shows its newest bar", async () => {
+      await open(page, "app", "history", { days: "90" });
+      await expect(readout("Jun 26 – Jul 1: Started 6 / Completed 2")).toBeVisible();
+    });
+    await test.step("When: the bar before it is tapped", () =>
+      chart.getByTitle("Jun 19 – Jun 25: Started 4 / Completed 2", { exact: true }).tap());
+    await test.step("Then: its date range and both totals replace the newest ones", async () => {
+      await expect(readout("Jun 19 – Jun 25: Started 4 / Completed 2")).toBeVisible();
+      await expect(readout("Jun 26 – Jul 1: Started 6 / Completed 2")).toHaveCount(0);
+    });
+    await test.step("When: the left arrow key is pressed on the chosen bar", () =>
+      chart.getByRole("radio", { checked: true }).press("ArrowLeft"));
+    await test.step("Then: the week before it is chosen and shown", async () => {
+      await expect(
+        chart.getByRole("radio", { name: "Jun 12 – Jun 18: Started 0 / Completed 0", exact: true })
+      ).toBeChecked();
+      await expect(readout("Jun 12 – Jun 18: Started 0 / Completed 0")).toBeVisible();
+    });
   });
 });
 // @case PLAYWRIGHT-STUDY-HISTORY-03 study-history 3 interaction normal
