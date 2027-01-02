@@ -1,6 +1,6 @@
 import { useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
 import { useDeck } from "@/entities/deck";
@@ -25,6 +25,8 @@ export function useCardEditPageModel(card: Card) {
   const deck = useDeck(snapshot.deckId);
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // The card list passes the side that was shown. A direct visit has no state.
+  const shownSide: unknown = useLocation().state;
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
   const guard = useNavigationGuard(
     isDirty || isSubmitting,
@@ -55,6 +57,7 @@ export function useCardEditPageModel(card: Card) {
   return {
     form,
     preview,
+    initialSide: shownSide === "back" ? ("backText" as const) : ("frontText" as const),
     cardInfo: getCardEditInfo(snapshot),
     availableTags,
     ...tagFields,
