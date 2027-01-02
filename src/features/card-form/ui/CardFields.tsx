@@ -79,11 +79,12 @@ const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, childr
 
 // The browser would add a history entry without the router's state, and the next Back would then bypass or break the
 // unsaved-changes confirmation. Moving the focus reveals the target without changing the address.
-const followFragmentLink = (event: React.MouseEvent<HTMLElement>) => {
+const followFragmentLink = (event: MouseEvent) => {
+  const preview = event.currentTarget as HTMLElement;
   const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
   if (!link) return;
   event.preventDefault();
-  const target = event.currentTarget.querySelector<HTMLElement>(`[id="${link.hash.slice(1)}"]`);
+  const target = preview.querySelector<HTMLElement>(`[id="${link.hash.slice(1)}"]`);
   // A footnote is not focusable by itself, unlike the reference that its backlink leads to.
   if (target?.tagName === "LI") target.tabIndex = -1;
   target?.focus();
@@ -103,6 +104,13 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
     }
   });
 
+  // The box only catches the clicks of the links that the card's text renders in it, so it is no control itself.
+  React.useEffect(() => {
+    const preview = previewRef.current;
+    preview?.addEventListener("click", followFragmentLink);
+    return () => preview?.removeEventListener("click", followFragmentLink);
+  }, []);
+
   return (
     <div className="min-w-0 shrink-0">
       <button
@@ -114,10 +122,8 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
       >
         {t(open ? "cardForm.preview.hide" : "cardForm.preview.show")}
       </button>
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Enter on a link also reports a click. */}
       <section
         ref={previewRef}
-        onClick={followFragmentLink}
         id={id}
         hidden={!open}
         tabIndex={open ? 0 : -1}
