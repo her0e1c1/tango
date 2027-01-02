@@ -19,7 +19,7 @@ import {
   where,
 } from "firebase/firestore";
 import { replaceAuthSession } from "@/entities/auth";
-import { cardStore } from "@/entities/card/model/store";
+import { replaceRemoteCards } from "@/test/utils/entityFixtures";
 import { deckStore } from "@/entities/deck/model/store";
 import { preferencesStore } from "@/entities/preference/model/store";
 import {
@@ -70,15 +70,13 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
   beforeEach(() => {
     // Given: Reset session state and authenticate the owner with one Deck, three Cards and fixed preferences.
     clearStudySessions();
-    cardStore.setState({ cardsById: {} });
+    replaceRemoteCards([]);
     deckStore.setState({ remoteDecks: [] });
     preferencesStore.setState({ preferences: createPreferences({ study: preferences }) });
     replaceAuthSession({ status: "authenticated", uid: "uid", isAnonymous: false, displayName: null });
     deckId = crypto.randomUUID();
     deckStore.setState({ remoteDecks: [createDeck({ id: deckId, uid: "uid" })] });
-    cardStore.setState({
-      cardsById: Object.fromEntries(cards.map(({ id }) => [id, createCard({ id, deckId, uid: "uid" })])),
-    });
+    replaceRemoteCards(cards.map(({ id }) => createCard({ id, deckId, uid: "uid" })));
   });
   afterEach(async () => {
     stop?.();
@@ -87,7 +85,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     await enableNetwork(testDb);
     await waitForPendingWrites(testDb);
     clearStudySessions();
-    cardStore.setState({ cardsById: {} });
+    replaceRemoteCards([]);
     deckStore.setState({ remoteDecks: [] });
     vi.restoreAllMocks();
   });
@@ -277,14 +275,7 @@ describe("StudySession cloud lifecycle [STUDY-SESSION-01] [STUDY-SESSION-03] [ST
     );
     deckStore.setState({ remoteDecks: [deck, otherDeck] });
 
-    cardStore.setState({
-      cardsById: Object.fromEntries(
-        [...cards.map((card) => createCard({ ...card, uid: "uid", deckId })), ...otherCards].map((card) => [
-          card.id,
-          card,
-        ])
-      ),
-    });
+    replaceRemoteCards([...cards.map((card) => createCard({ ...card, uid: "uid", deckId })), ...otherCards]);
 
     expect(await startStudySession(deck.id, getStudyFilter(deck))).toEqual(expect.any(String));
     await waitForCloud(() => expect(getStudySession(deckId)).toBeDefined());
