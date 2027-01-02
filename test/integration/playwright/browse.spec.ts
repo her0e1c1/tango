@@ -194,6 +194,26 @@ test("PLAYWRIGHT-CARD-LIST-58 shows up to two lines of a long front", async ({ p
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-115 card-list 120 interaction normal
+test("PLAYWRIGHT-CARD-LIST-115 shortens a long front in the names of its controls", async ({ page }) => {
+  const label = "Could you walk us through the proposal and explain how it ch…";
+  const full = /^Could you walk us through .* the team we agreed on last month\?$/;
+  const trigger = page.getByRole("button", { name: `Open actions for ${label}`, exact: true });
+  const preview = page.getByRole("dialog", { name: label, exact: true });
+  await test.step("Given: a Card whose front has more than 60 characters is listed", () =>
+    start(page, "row-long-front"));
+  await test.step("When: its actions menu is opened", () => trigger.click());
+  await test.step("Then: the button and the menu are named by the first 60 characters", () =>
+    expect(page.getByRole("menu", { name: `Actions for ${label}`, exact: true })).toBeVisible());
+  await test.step("When: the menu is closed and the Card is opened on its front", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
+    await preview.getByRole("tab", { name: "Front", exact: true }).click();
+  });
+  await test.step("Then: the dialog has the short name and the whole front to read", () =>
+    expect(preview.getByRole("tabpanel", { name: "Front", exact: true })).toHaveText(full));
+});
+
 // @case PLAYWRIGHT-CARD-LIST-04 card-list 8 render normal
 test("PLAYWRIGHT-CARD-LIST-04 retains future review cards for browsing", async ({ page }) => {
   await test.step("Given: all five cards are due tomorrow and review intervals are enabled", () =>

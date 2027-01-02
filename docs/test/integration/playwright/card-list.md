@@ -99,6 +99,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
 | PLAYWRIGHT-CARD-LIST-114 | interaction | 正常系 | [Moves between cards with the arrow keys while the text is focused](#playwright-card-list-114) |
 | PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
+| PLAYWRIGHT-CARD-LIST-115 | interaction | 正常系 | [Shortens a long front in the names of its controls](#playwright-card-list-115) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-116 | interaction | 正常系 | [Opens the editor on the side that was shown](#playwright-card-list-116) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
@@ -3711,6 +3712,34 @@ When:
 Then:
 
 - Delete card has an outline that stands out from the dialog
+
+<a id="playwright-card-list-115"></a>
+
+### PLAYWRIGHT-CARD-LIST-115 Shortens a long front in the names of its controls
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card whose front has more than 60 characters is listed
+
+When:
+
+- its actions menu is opened
+
+Then:
+
+- the button and the menu are named by the first 60 characters
+
+When:
+
+- the menu is closed and the Card is opened on its front
+
+Then:
+
+- the dialog has the short name and the whole front to read
 
 <a id="playwright-card-list-113"></a>
 

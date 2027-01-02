@@ -1850,6 +1850,7 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     );
   const backText = "CARD-MANAGEMENT-06 local back";
   const messageText = `Created card “${frontText}”.`;
+  const label = `${frontText.slice(0, 60)}…`;
   await test.step("Given: an anonymous creation form at 360 by 640 with notification time controlled", async () => {
     const time = Date.UTC(2026, 6, 1, 12);
     await page.clock.install({ time });
@@ -1915,13 +1916,17 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     await expect(page.getByRole("main")).toBeFocused();
   });
   await test.step("When: inspect the created Card", async () => {
-    await expect(page.getByRole("button", { name: `View ${frontText}`, exact: true })).toHaveCount(1);
-    await page.getByRole("button", { name: `View ${frontText}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `View ${label}`, exact: true })).toHaveCount(1);
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
   });
   await test.step("Then: preserve full Card content independently of the toast preview", async () => {
-    await expect(page.getByRole("dialog", { name: frontText, exact: true })).toContainText(backText);
+    await expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(backText);
     expect(await requests(page)).toMatchObject([{ kind: "create", input: { frontText, backText, tags: [] } }]);
   });
+  await test.step("When: show the front of the created Card", () =>
+    page.getByRole("dialog", { name: label, exact: true }).getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: the whole front is readable in the dialog", () =>
+    expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(frontText));
 });
 
 // Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
