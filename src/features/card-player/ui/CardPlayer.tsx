@@ -387,6 +387,8 @@ const StudyToolbar: React.FC<StudyToolbarProps> = (props) => {
     <div
       className={cx(
         "pointer-events-none z-50 min-h-touch",
+        // The touch size grows with the text size, so cap it where five buttons and their gaps would not fit the width.
+        "[--calm-spacing-touch:min(2.75rem,calc((100vw_-_2*var(--spacing-shell-gutter)_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)_-_1rem)/5))]",
         props.viewMode
           ? "relative mt-[var(--study-toolbar-top)] mb-3 shrink-0"
           : "absolute inset-x-0 top-[var(--study-toolbar-top)] h-touch"

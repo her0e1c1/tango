@@ -1801,6 +1801,56 @@ test("PLAYWRIGHT-CARD-PLAYER-05 PLAYWRIGHT-CARD-PLAYER-10 PLAYWRIGHT-CARD-PLAYER
   });
 });
 
+for (const { width, height, size } of [
+  { width: 390, height: 844, size: 175 },
+  { width: 390, height: 844, size: 200 },
+  { width: 320, height: 568, size: 150 },
+  { width: 320, height: 568, size: 200 },
+]) {
+  // @case PLAYWRIGHT-CARD-PLAYER-55 deck-view 83 interaction normal
+  // @title Keep the toolbar controls apart with large text
+  test(`PLAYWRIGHT-CARD-PLAYER-55 keeps the toolbar controls apart at ${size}% text on a ${width}x${height} screen`, async ({
+    page,
+  }) => {
+    const controls = page.getByTestId("toolbar-shortcuts").locator("..").locator("button, a");
+    const expectApart = async () => {
+      const boxes = await controls.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, top, bottom, width } = element.getBoundingClientRect();
+          return { left, right, top, bottom, width };
+        })
+      );
+      for (const [index, a] of boxes.entries()) {
+        expect(a.width).toBeGreaterThanOrEqual(44);
+        expect(a.left).toBeGreaterThanOrEqual(0);
+        expect(a.right).toBeLessThanOrEqual(width);
+        for (const b of boxes.slice(index + 1))
+          expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+      }
+    };
+    await test.step("Given: the front of a card is open in Deck View with every shortcut shown", async () => {
+      await page.setViewportSize({ width, height });
+      await start(page, "list", { page: "deck" });
+      await expect(controls).toHaveCount(5);
+    });
+    await test.step("When: the text size is raised", () =>
+      page.addStyleTag({ content: `html { font-size: ${size}%; }` }));
+    await test.step("Then: the controls stay on screen, at least 44px wide, without overlapping", expectApart);
+    await test.step("When: the card actions are opened", () =>
+      page.getByRole("button", { name: "Open card actions", exact: true }).click());
+    await test.step("Then: the shortcuts and the actions do not overlap either", async () => {
+      await expect(controls).toHaveCount(8);
+      await expectApart();
+    });
+    await test.step("When: the card actions are closed and Back to deck list is pressed", async () => {
+      await page.getByRole("button", { name: "Close card actions", exact: true }).click();
+      await page.getByRole("button", { name: "Back to deck list", exact: true }).click();
+    });
+    await test.step("Then: the Deck list opens", () =>
+      expect(page.getByRole("heading", { name: "Decks", exact: true })).toBeVisible());
+  });
+}
+
 // @case PLAYWRIGHT-CARD-PLAYER-12 deck-view 12 interaction normal
 // @case PLAYWRIGHT-CARD-PLAYER-13 deck-view 13 interaction normal
 test("PLAYWRIGHT-CARD-PLAYER-12 PLAYWRIGHT-CARD-PLAYER-13 preserves reading when its shortcut is hidden", async ({
