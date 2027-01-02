@@ -204,8 +204,6 @@ const CardSideFields = ({ preview, initialSide, form }: CardSideFieldsProps) => 
 
   return (
     <>
-      {/* Both previews of the back can be open with the same footnote anchors, and a link goes to the first match in the
-          document. Only the dialog can be used while it is open, so it comes first. */}
       {expanded ? (
         <CardFieldsDialog title={active.label} expanded onClose={() => setExpanded(false)}>
           <div className="flex h-full min-h-0 flex-col gap-2">
