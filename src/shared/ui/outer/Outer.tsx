@@ -13,16 +13,21 @@ import { useTranslation } from "react-i18next";
  * Provides the application-wide canvas, text colors, minimum height, and optional caller styling
  * around its children.
  */
-export const Outer: React.FC<{ children?: React.ReactNode; className?: string }> = (props) => {
+export const Outer: React.FC<{
+  children?: React.ReactNode;
+  className?: string;
+  /** Takes the focus when nothing else has it, so that the keyboard scrolls the page. */
+  takesFocus?: boolean;
+}> = (props) => {
   const { t } = useTranslation();
   const shellRef = React.useRef<HTMLElement>(null);
 
+  const { takesFocus = false } = props;
+
   React.useLayoutEffect(() => {
-    // A page that the browser just opened leaves the focus on the body, where scrolling keys do nothing because only
-    // this shell scrolls. Once the user has clicked or pressed a key, the focus is theirs and stays where it is.
-    const used = "userActivation" in navigator && navigator.userActivation.hasBeenActive;
-    if (!used && document.activeElement === document.body) shellRef.current?.focus();
-  }, []);
+    // Without a focused control the focus is on the body, where scrolling keys do nothing because only this shell scrolls.
+    if (takesFocus && document.activeElement === document.body) shellRef.current?.focus();
+  }, [takesFocus]);
 
   return (
     <section

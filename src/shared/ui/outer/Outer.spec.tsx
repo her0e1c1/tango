@@ -1,13 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { getI18n } from "react-i18next";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { Outer } from "./Outer";
 
 describe("SETTINGS-04 Outer", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   it("updates its accessible name without remounting its content", async () => {
     // Given: Prepare `shell`, `draft` and any shared test state below.
     render(
@@ -27,20 +25,6 @@ describe("SETTINGS-04 Outer", () => {
     expect(draft).toHaveValue("preserved");
   });
 
-  it.each([
-    { name: "takes the focus on a page just opened, so that keys scroll it", hasBeenActive: false },
-    { name: "leaves the focus alone once the user has used the page", hasBeenActive: true },
-  ])("PLAYWRIGHT-SHARED-66 $name", ({ hasBeenActive }) => {
-    // Given: The browser tells whether the user has clicked or pressed a key since the page was opened.
-    vi.stubGlobal("navigator", { userActivation: { hasBeenActive } });
-
-    // When: The shell opens while nothing is focused.
-    render(<Outer>Content</Outer>);
-
-    // Then: Only a page that was just opened gives the shell the focus.
-    expect(hasBeenActive ? document.body : screen.getByRole("region")).toHaveFocus();
-  });
-
   it("PLAYWRIGHT-SHARED-66 leaves focus where the page placed it", () => {
     // Given: A control outside the shell is focused.
     const { rerender } = render(<button type="button">Dismiss</button>);
@@ -51,7 +35,7 @@ describe("SETTINGS-04 Outer", () => {
     rerender(
       <>
         <button type="button">Dismiss</button>
-        <Outer>Content</Outer>
+        <Outer takesFocus>Content</Outer>
       </>
     );
 
