@@ -205,6 +205,12 @@ function failure(kind: string) {
   if (kind === "authentication" || kind === "account-changed") return new ImportFailure(kind);
   if (kind === "permission") return { code: "permission-denied", message: "private diagnostic" };
   if (kind === "network") return { code: "unavailable", message: "private diagnostic" };
+  // The error Firestore gives the caller when IndexedDB has no room for a write.
+  if (kind === "storage-write")
+    return Object.assign(
+      new Error("private diagnostic: IndexedDB transaction 'Locally write mutations' failed: QuotaExceededError"),
+      { code: "unavailable" }
+    );
   if (kind === "storage") return new DOMException("private diagnostic", "QuotaExceededError");
   return new Error("private diagnostic");
 }

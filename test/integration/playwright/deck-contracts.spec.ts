@@ -1019,7 +1019,14 @@ test("PLAYWRIGHT-DECK-LIST-42 a rejected deletion can be reopened and retried fo
   });
 });
 
-for (const kind of ["authentication", "permission", "network", "storage", "unknown"]) {
+for (const [kind, guidance] of [
+  ["authentication", "アカウントへのインポートには認証済みユーザーが必要です。"],
+  ["permission", "このデータをインポートする権限がありません。"],
+  ["network", "接続できませんでした。接続を確認して再試行してください。"],
+  ["storage", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["storage-write", "データを保存できませんでした。ストレージの空き容量を確保して再試行してください。"],
+  ["unknown", "インポートに失敗しました。インポートを完了できませんでした。"],
+] as const) {
   // @case PLAYWRIGHT-DECK-IMPORT-16 deck-import 28 interaction error
   // @title Preserve retry data and notification deadlines during language changes
   test(`PLAYWRIGHT-DECK-IMPORT-16 System language updates safe ${kind} failure without extending its toast`, async ({
@@ -1038,7 +1045,8 @@ for (const kind of ["authentication", "permission", "network", "storage", "unkno
       await page.clock.runFor(2000);
       await callScenario(page, "decks", "setBrowserLanguage", "ja-JP");
     });
-    await test.step("Then: failure and retry input are translated safely without resetting the timer", async () => {
+    await test.step("Then: cause-specific guidance and retry input are translated safely without resetting the timer", async () => {
+      await expect(page.getByRole("alert")).toContainText(guidance);
       await expect(page.getByRole("alert")).not.toContainText("private diagnostic");
       await expect(page.getByRole("button", { name: "1枚のカードを追加", exact: true })).toBeEnabled();
       await expect(page.getByText("Question, 日本語", { exact: true })).toBeVisible();
