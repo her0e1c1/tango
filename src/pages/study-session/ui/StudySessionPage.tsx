@@ -35,6 +35,7 @@ const StudyCompletionContainer: React.FC<{
 const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
   const { t, i18n } = useTranslation();
   const {
+    surfaceRef,
     goBack,
     toggleViewMode,
     toggleShowViewMode,
@@ -120,6 +121,7 @@ const StudySessionContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
     <AppLayout fullscreen showHeader={false}>
       <CardPlayer
         cardKey={query.card.id}
+        surfaceRef={surfaceRef}
         viewMode={query.viewMode}
         onToggleViewMode={toggleViewMode}
         onBack={goBack}

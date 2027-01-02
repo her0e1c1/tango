@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   type SwipeDirection,
@@ -47,7 +47,9 @@ export function useStudySessionPageModel(deckId: DeckId) {
   const swipe = async (direction: SwipeDirection) => {
     if (await swipeCard(deckId, direction)) await navigate(routes.deckList.to(), { replace: true });
   };
+  const surfaceRef = useRef<HTMLDivElement>(null);
   useStudyShortcuts({
+    surfaceRef,
     onSwipe: (direction) => void swipe(direction),
     onRate: (action) => void submitStudyAction(deckId, action),
     status: query.status,
@@ -56,6 +58,7 @@ export function useStudySessionPageModel(deckId: DeckId) {
   });
 
   return {
+    surfaceRef,
     goBack: () => void navigate(routes.deckList.to()),
     toggleViewMode,
     toggleShowViewMode,

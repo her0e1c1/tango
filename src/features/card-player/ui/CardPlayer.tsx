@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
 import { Overlay } from "@/shared/ui/feedback";
 
+import { isLongFront } from "../lib/longFront";
 import { Controller, type ControllerProps } from "./Controller";
 import { StudyHelpDialog, type StudyHelpDialogProps } from "./StudyHelpDialog";
 import { SwipeButtonList, type SwipeButtonListProps } from "./SwipeButtonList";
@@ -84,6 +85,8 @@ export interface CardPlayerProps {
   allowBackHorizontalSwipe?: boolean;
   answerLabel?: string;
   cardKey?: string;
+  /** Gives the page the element that scrolls the card. */
+  surfaceRef?: React.RefObject<HTMLDivElement | null>;
   showViewMode: boolean;
   onToggleShowViewMode: () => void;
   showBack: boolean;
@@ -726,10 +729,7 @@ const useCardSurfaceGestures = (
   };
 
   const allowVerticalSwipe = !viewMode && !props.showBackText;
-  const promptFits = () => {
-    const surface = surfaceRef.current;
-    return surface === null || surface.scrollHeight <= surface.clientHeight;
-  };
+  const promptFits = () => !isLongFront(surfaceRef.current);
   const allowHorizontalSwipe = !viewMode && (!props.showBackText || props.allowBackHorizontalSwipe);
   const swipeHandlers = useSwipeable({
     onSwiped: ({ absX, absY, dir, event }) => {
@@ -787,6 +787,11 @@ export const CardPlayer: React.FC<CardPlayerProps> = (props) => {
     if (helpTriggerRef.current?.isConnected) helpTriggerRef.current.focus();
   };
   const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+  React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
+    props.surfaceRef,
+    () => surfaceRef.current,
+    []
+  );
   React.useEffect(() => {
     if (surfaceRef.current !== null) surfaceRef.current.scrollTop = 0;
   }, [props.cardKey, props.showBackText, viewMode]);

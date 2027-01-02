@@ -738,6 +738,45 @@ test.describe("study-controls conditions", () => {
       });
     }
 
+    // @case PLAYWRIGHT-STUDY-SESSION-77 study-session 94 interaction normal
+    test("PLAYWRIGHT-STUDY-SESSION-77 scrolls a long front with the up and down arrow keys without rating it", async ({
+      page,
+    }) => {
+      const fixture = createFixture("study-back-text-long", false);
+      const deck = fixture.deck();
+      const card = fixture.card("card-1");
+      const firstTop = async () => (await frontLines(page)).firstTop;
+
+      const { top, before } =
+        await test.step("Given: A front taller than a 390x844 screen was just opened outside view mode", async () => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await fixture.apply(page);
+          await goto(page, `/deck/${deck.id}/study`);
+          await expect(page.locator("#frontText")).toHaveText(card.frontText);
+          await expect(page.getByRole("button", { name: "View mode", exact: true })).toHaveAttribute(
+            "aria-pressed",
+            "false"
+          );
+          await expect.poll(firstTop).toBeGreaterThan(0);
+          return { top: await firstTop(), before: await readProgress(page, card.id) };
+        });
+      await test.step("When: Press ArrowDown without clicking or pressing Tab first", () =>
+        page.keyboard.press("ArrowDown"));
+      await test.step("Then: The front scrolls down and its card stays unrated", async () => {
+        await expect.poll(firstTop).toBeLessThan(top);
+        await expect(page.locator("#frontText")).toHaveText(card.frontText);
+        expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+        expect(await readProgress(page, card.id)).toEqual(before);
+      });
+      await test.step("When: Press ArrowUp", () => page.keyboard.press("ArrowUp"));
+      await test.step("Then: The front scrolls back to its first line and its card stays unrated", async () => {
+        await expect.poll(firstTop).toBe(top);
+        await expect(page.locator("#frontText")).toHaveText(card.frontText);
+        expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+        expect(await readProgress(page, card.id)).toEqual(before);
+      });
+    });
+
     // @case PLAYWRIGHT-STUDY-SESSION-57 study-session 73 interaction normal
     test("PLAYWRIGHT-STUDY-SESSION-57 rates a one-line front with up and down touch swipes at 844x390", async ({
       page,

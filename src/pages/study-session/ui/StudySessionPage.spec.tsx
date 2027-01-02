@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { getI18n } from "react-i18next";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { replaceAuthSession } from "@/entities/auth";
@@ -137,6 +137,8 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
     return screen.getByRole("group", { name: "Card actions" });
   };
 
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(async () => {
     // Given: Establish the shared setup used by the following cases.
     document.documentElement.lang = "en";
@@ -207,6 +209,33 @@ describe("StudySessionPage [PLAYWRIGHT-STUDY-SESSION-13] [PLAYWRIGHT-STUDY-SESSI
       expect(mocks.persistOperation).toHaveBeenCalledTimes(2);
     }
   );
+
+  it("PLAYWRIGHT-STUDY-SESSION-77 scrolls a front taller than the screen with ArrowDown and ArrowUp", () => {
+    // Given: The first front is three times as tall as the area that shows it.
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(900);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(300);
+    let scrollTop = 0;
+    vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(() => scrollTop);
+    vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation((top) => {
+      scrollTop = top;
+    });
+    renderPage();
+    // When: ArrowDown is pressed twice.
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    // Then: The front scrolls by a quarter of its visible height each time, and the Card is not rated.
+    expect(scrollTop).toBe(150);
+    expect(mocks.persistOperation).not.toHaveBeenCalled();
+    // When: ArrowUp is pressed.
+    fireEvent.keyDown(window, { key: "ArrowUp" });
+    // Then: The same front scrolls back.
+    expect(scrollTop).toBe(75);
+    expect(screen.getByText("Front one")).toBeVisible();
+    // When: ArrowRight is pressed.
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    // Then: The sideways keys still rate the Card.
+    expect(mocks.persistOperation).toHaveBeenCalledOnce();
+  });
 
   it("PLAYWRIGHT-STUDY-SESSION-09 keeps playback active during held Space and pauses on a fresh press", () => {
     // Given: Use this case's inputs and any shared test setup.

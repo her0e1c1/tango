@@ -9,6 +9,7 @@ type StudyHelpDialogControl =
   | "cardSwipeDown"
   | "cardSwipeLeft"
   | "cardSwipeRight"
+  | "longFront"
   | "viewMode"
   | "flip"
   | "ratingKeys"
@@ -30,6 +31,7 @@ type StudyHelpDialogAction =
   | "GoBack"
   | "GoToNextCard"
   | `Rate${Capitalize<StudyRating>}`
+  | "longFront"
   | "flip"
   | "ratingKeys"
   | "autoPlay"
@@ -57,6 +59,7 @@ const controlKeys = {
   cardSwipeDown: "studySession.help.controls.cardSwipeDown",
   cardSwipeLeft: "studySession.help.controls.cardSwipeLeft",
   cardSwipeRight: "studySession.help.controls.cardSwipeRight",
+  longFront: "studySession.help.controls.longFront",
   flip: "studySession.help.controls.flip",
   ratingKeys: "studySession.help.controls.ratingKeys",
   autoPlay: "studySession.help.controls.autoPlay",
@@ -81,6 +84,7 @@ const actionKeys = {
   RateAgain: "studySession.help.actions.RateAgain",
   RateHard: "studySession.help.actions.RateHard",
   RateEasy: "studySession.help.actions.RateEasy",
+  longFront: "studySession.help.actions.longFront",
   flip: "studySession.help.actions.flip",
   ratingKeys: "studySession.help.actions.ratingKeys",
   autoPlay: "studySession.help.actions.autoPlay",
