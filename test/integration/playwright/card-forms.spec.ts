@@ -874,6 +874,35 @@ for (const width of [1280, 812]) {
   });
 }
 
+// @case PLAYWRIGHT-CARD-EDIT-80 card-edit 118 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-80 reaches and scrolls a wide formula with the keyboard in the expanded preview", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const formula = dialog.locator(".katex-display");
+  const done = dialog.getByRole("button", { name: "Done", exact: true });
+  await test.step("Given: a formula wider than a 390x844 screen in the focused preview of the expanded Back", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, domain, "wide-formula");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await dialog.getByRole("region", { name: "Answer preview", exact: true }).focus();
+    expect(await formula.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  });
+  await test.step("When: press Tab and ArrowRight", async () => {
+    await page.keyboard.press("Tab");
+    await expect(formula).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the formula scrolls sideways", () =>
+    expect.poll(() => formula.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0));
+  await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+  await test.step("Then: focus continues to Done inside the dialog", () => expect(done).toBeFocused());
+  await test.step("When: press Shift+Tab", () => page.keyboard.press("Shift+Tab"));
+  await test.step("Then: focus returns to the formula", () => expect(formula).toBeFocused());
+});
+
 // @case PLAYWRIGHT-CARD-EDIT-03 card-edit 24 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", async ({ page }) => {
   await test.step("Given: a dirty existing card", async () => {

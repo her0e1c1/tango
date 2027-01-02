@@ -171,6 +171,10 @@ export default function scenario(params: URLSearchParams) {
       ).join("\n\n"),
       tags: ["raw"],
     },
+    "wide-formula": {
+      backText: `$$\n${Array.from({ length: 60 }, (_, index) => `x_{${index}}`).join(" + ")}\n$$`,
+      tags: [],
+    },
   };
   let value: Card = { ...card, ...values[variant] };
   if (variant === "edit-contract") value = { ...value, fsrs: calculateFsrsState(null, "good", now) };
