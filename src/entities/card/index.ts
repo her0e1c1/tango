@@ -9,7 +9,7 @@ export {
 } from "./model/hooks";
 export { subscribeCards, createCard, deleteCard, editCard, waitForCardContent } from "./api/firestore";
 export { cardContentInputSchema } from "./model/schema";
-export { clearRemoteCards, findCardById, getCards, getCardsByDeckId } from "./model/store";
+export { cardStore, clearRemoteCards, findCardById, getCards, getCardsByDeckId } from "./model/store";
 export type {
   Card,
   CardContentInput,

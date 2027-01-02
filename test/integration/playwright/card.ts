@@ -2,6 +2,7 @@ export { holdSubscription as subscribeCards } from "./io";
 import { io, events } from "./io";
 
 export {
+  cardStore,
   useCards,
   useCard,
   useCardsByDeckId,

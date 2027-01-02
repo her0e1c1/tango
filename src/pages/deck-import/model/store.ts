@@ -16,7 +16,6 @@ type DeckImportSourceState =
 export interface DeckImportState {
   status: DeckImportStatus;
   ownerUid: string | undefined;
-  persistenceConfirmed: boolean;
   source: DeckImportSourceState;
 }
 
@@ -24,6 +23,5 @@ export interface DeckImportState {
 export const deckImportStore = createStore<DeckImportState>()(() => ({
   status: "idle",
   ownerUid: undefined,
-  persistenceConfirmed: false,
   source: { kind: "empty" },
 }));

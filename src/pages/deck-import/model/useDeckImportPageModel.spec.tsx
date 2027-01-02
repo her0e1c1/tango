@@ -158,8 +158,8 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
       expect(showToast).not.toHaveBeenCalled();
       expect(controls.navigate).not.toHaveBeenCalled();
 
-      // When: Exercise `act` with the prepared inputs.
-      act(() => {
+      // When: Exercise `actAsync` with the prepared inputs.
+      await actAsync(async () => {
         replaceRemoteDecks([deck]);
         replaceRemoteCards(cards);
       });
@@ -298,8 +298,8 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
     await actAsync(async () => finish());
     // Then: Verify the expected result in the assertions below.
     expect(result.current.view.pending).toBe(true);
-    // When: Exercise `act` with the prepared inputs.
-    act(() => {
+    // When: Exercise `actAsync` with the prepared inputs.
+    await actAsync(async () => {
       const card = vi.mocked(createCard).mock.calls[0]?.[1];
       if (card) {
         replaceRemoteCards([createCardFixture({ ...card, deletedAt: null, uid: controls.uid })]);
@@ -314,6 +314,49 @@ describe("Deck import operations [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01
       messageParams: { count: 1 },
       tone: "success",
     });
+  });
+
+  it("announces an import that completes after leaving and stays silent when the page is opened later", async () => {
+    // Given: The Page is left while the saved Card has not reached the store.
+    vi.mocked(createCard).mockResolvedValueOnce(undefined);
+    const view = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(csv()));
+    await actAsync(() => view.result.current.importPreview());
+    view.unmount();
+    expect(showToast).not.toHaveBeenCalled();
+    // When: The Card arrives while no import Page is open.
+    const card = vi.mocked(createCard).mock.calls[0]![1];
+    await actAsync(async () => replaceRemoteCards([createCardFixture({ ...card, uid: controls.uid })]));
+    // Then: The success is announced at once, without opening the new Deck.
+    expect(showToast).toHaveBeenCalledExactlyOnceWith({
+      messageKey: "deckImport.toast.imported",
+      messageParams: { count: 1 },
+      tone: "success",
+    });
+    expect(controls.navigate).not.toHaveBeenCalled();
+    // When: The import Page is opened again.
+    const { result } = renderHook(useDeckImportPageModel);
+    // Then: It is ready for a new selection and does not repeat the announcement.
+    expect(result.current.view.pending).toBe(false);
+    expect(result.current.view.preview).toBeUndefined();
+    expect(showToast).toHaveBeenCalledOnce();
+  });
+
+  it("stops waiting for a saved import when the account changes", async () => {
+    // Given: The writes have settled, but the saved Card has not reached the store.
+    vi.mocked(createCard).mockResolvedValueOnce(undefined);
+    const { result } = renderHook(useDeckImportPageModel);
+    await actAsync(() => selectDeckImportFile(csv()));
+    await actAsync(() => result.current.importPreview());
+    expect(result.current.view.pending).toBe(true);
+    // When: Another account replaces the stored Decks.
+    controls.uid = "another-uid";
+    await actAsync(async () => replaceRemoteDecks([]));
+    // Then: The selection is released without reporting the other account's import.
+    expect(result.current.view.pending).toBe(false);
+    expect(result.current.view.preview).toBeUndefined();
+    expect(showToast).not.toHaveBeenCalled();
+    expect(controls.navigate).not.toHaveBeenCalled();
   });
 
   it("previews the built-in CSV example without writing it", async () => {

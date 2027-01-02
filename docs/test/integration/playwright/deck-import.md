@@ -51,6 +51,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-29 | interaction | 正常系 | [Changing the import step moves the focus to its heading](#playwright-deck-import-29) |
 | PLAYWRIGHT-DECK-IMPORT-30 | interaction | 正常系 | [The browser confirms closing the tab until a pending import finishes](#playwright-deck-import-30) |
 | PLAYWRIGHT-DECK-IMPORT-31 | interaction | 正常系 | [Show examples in the display language and keep imported ones as added](#playwright-deck-import-31) |
+| PLAYWRIGHT-DECK-IMPORT-32 | interaction | 正常系 | [An import that finishes after leaving is announced there and not again later](#playwright-deck-import-32) |
 | PLAYWRIGHT-DECK-IMPORT-35 | interaction | 正常系 | [A large file's card counts group their digits](#playwright-deck-import-35) |
 
 <a id="playwright-import-01"></a>
@@ -1502,6 +1503,34 @@ When:
 Then:
 
 - the English screen still has the Japanese card
+
+<a id="playwright-deck-import-32"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-32 An import that finishes after leaving is announced there and not again later
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the import screen was left while an accepted CSV import was being saved
+
+When:
+
+- the save succeeds
+
+Then:
+
+- the deck list stays open and announces the imported card
+
+When:
+
+- the notification is dismissed and import is opened again
+
+Then:
+
+- a new file can be selected and the earlier success is not announced again
 
 <a id="playwright-deck-import-35"></a>
 
