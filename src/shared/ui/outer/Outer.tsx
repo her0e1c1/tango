@@ -39,8 +39,8 @@ export const Outer: React.FC<{ children?: React.ReactNode; className?: string }>
       className={cx(
         // Anchor absolutely positioned descendants, such as sr-only inputs, to scroll in the shell, not the document.
         "relative",
-        // The shell fills the window, so a ring around it would be outside the window.
-        "focus-visible:outline-none",
+        // The shell fills the window, so the app-wide focus ring (calm-focus.css) would be outside the window.
+        "focus-visible:outline-none!",
         "bg-canvas",
         "text-ink",
         "cursor-default",
