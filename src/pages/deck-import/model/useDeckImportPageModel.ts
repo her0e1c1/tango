@@ -35,7 +35,7 @@ export function useDeckImportPageModel() {
   useEffect(() => {
     if (uid !== undefined) resetDeckImportForAccount(uid);
   }, [uid]);
-  const view = useDeckImportState(useWatch({ control: form.control, name: "category" }));
+  const view = useDeckImportState(uid, useWatch({ control: form.control, name: "category" }));
   const preferences = usePreferences();
   const { i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;

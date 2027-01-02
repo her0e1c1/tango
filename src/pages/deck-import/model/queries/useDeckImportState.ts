@@ -12,8 +12,14 @@ const selectDeckImportView = (state: DeckImportState) => ({
 });
 
 // The card preview follows the Display format currently chosen for the new Deck.
-export function useDeckImportState(deckCategory: string) {
-  const view = useStore(deckImportStore, useShallow(selectDeckImportView));
+export function useDeckImportState(uid: string | undefined, deckCategory: string) {
+  const view = useStore(
+    deckImportStore,
+    // A running import keeps another account's selection in the store until its writes settle, so hide it here.
+    useShallow((state) =>
+      selectDeckImportView(state.ownerUid === uid ? state : { ...state, source: { kind: "empty" } })
+    )
+  );
   const preview = view.preview
     ? {
         ...view.preview,

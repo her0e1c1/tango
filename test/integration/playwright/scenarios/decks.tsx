@@ -536,6 +536,7 @@ function prepareExternalIO(variant: string, params: URLSearchParams) {
   if (variant === "import-all-diagnostics")
     deckImportStore.setState({
       status: "idle",
+      ownerUid: uid,
       source: {
         kind: "selected",
         preparedImport: undefined,
@@ -619,6 +620,7 @@ function prepareExternalIO(variant: string, params: URLSearchParams) {
   if (variant === "import-unknown-diagnostic")
     deckImportStore.setState({
       status: "idle",
+      ownerUid: uid,
       source: {
         kind: "selected",
         preview: {

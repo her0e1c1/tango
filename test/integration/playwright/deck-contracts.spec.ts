@@ -1229,8 +1229,17 @@ for (const operation of ["Deck", "Card"]) {
       await page.getByRole("button", { name: "Add 1 card", exact: true }).click();
       await expect(page.getByRole("button", { name: "Choose file or example", exact: true })).toBeDisabled();
     });
-    await test.step("When: account B becomes active before the old write rejects", async () => {
+    await test.step("When: account B becomes active while the old write is pending", async () => {
       await callScenario(page, "decks", "accountChanged");
+    });
+    await test.step("Then: account A's file and cards are hidden and no other source can be chosen yet", async () => {
+      await expect(page.getByText("account-a-secret.csv", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Account A secret", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^Add \d+ cards?$/ })).toHaveCount(0);
+      await expect(page.getByText("Importing…", { exact: true })).toBeVisible();
+      await expect(page.getByLabel("Upload a csv file")).toBeDisabled();
+    });
+    await test.step("When: the old write rejects", async () => {
       await callScenario(page, "decks", "reject");
     });
     await test.step("Then: the previous preview disappears and the new account can choose a source without a stale notification", async () => {
