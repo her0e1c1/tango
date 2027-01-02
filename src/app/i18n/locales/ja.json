@@ -271,7 +271,8 @@
       "category": "表示形式",
       "required": "必須",
       "defaultFormat": "標準",
-      "mathFormat": "数式（math）",
+      "mathFormat": "Markdown・数式（math）",
+      "markdownSourceFormat": "Markdownの記法のまま（{{format}}）",
       "rawFormat": "プレーンテキスト（raw）"
     },
     "information": {
