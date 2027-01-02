@@ -210,7 +210,7 @@ describe("ACCOUNT-01 ACCOUNT-02 ACCOUNT-03 SETTINGS-04 AccountPage", () => {
 
     // Then: Verify the expected result in the assertions below.
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
-    expect(screen.getByRole("status")).toHaveTextContent("Signed in.");
+    expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent("Signed in.");
   });
 
   it("lets the user retry a failed sign-out", async () => {

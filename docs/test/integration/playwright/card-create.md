@@ -469,11 +469,11 @@ When:
 
 Then:
 
-- explain how the pending creation completes
+- explain that leaving does not cancel the creation and reports only a failure
 
 When:
 
-- Keep editing
+- stay on the page
 
 Then:
 

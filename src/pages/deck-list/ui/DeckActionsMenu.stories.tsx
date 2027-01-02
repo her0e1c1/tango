@@ -43,6 +43,7 @@ const meta = {
     open: false,
     onToggle: fn(),
     onClose: fn(),
+    onView: fn(),
     onDownload: fn(),
     onHistory: fn(),
     onEdit: fn(),

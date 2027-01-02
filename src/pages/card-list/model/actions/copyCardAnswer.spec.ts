@@ -1,13 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCards } from "@/entities/card";
 import { showToast } from "@/shared/ui/toast";
-import { createCard } from "@/test/factories";
+import { createCard, createDeck } from "@/test/factories";
+import { replaceRemoteCards, replaceRemoteDecks } from "@/test/utils/entityFixtures";
 import { copyCardAnswer } from "./copyCardAnswer";
 
-vi.mock("@/entities/card", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/entities/card")>()),
-  getCards: vi.fn(),
-}));
 vi.mock("@/shared/firebase", () => ({ auth: {}, db: {} }));
 vi.mock("@/shared/ui/toast", () => ({ showToast: vi.fn() }));
 
@@ -17,9 +13,10 @@ describe("Copying an answer [PLAYWRIGHT-CARD-LIST-117 PLAYWRIGHT-CARD-LIST-118]"
   beforeEach(() => {
     // Given: Two Cards with the same front are stored.
     vi.resetAllMocks();
-    vi.mocked(getCards).mockReturnValue([
-      createCard({ id: "other", frontText: "Front", backText: "Other" }),
-      createCard({ id: "chosen", frontText: "Front", backText }),
+    replaceRemoteDecks([createDeck({ id: "deck", uid: "owner" })]);
+    replaceRemoteCards([
+      createCard({ id: "other", deckId: "deck", uid: "owner", frontText: "Front", backText: "Other" }),
+      createCard({ id: "chosen", deckId: "deck", uid: "owner", frontText: "Front", backText }),
     ]);
   });
   afterEach(() => vi.unstubAllGlobals());

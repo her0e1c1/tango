@@ -35,6 +35,7 @@ Check account identity, authentication outcomes and notifications across changes
 | PLAYWRIGHT-ACCOUNT-26 | interaction | 異常系 | [Anonymous data stays usable after auth/internal-error](#playwright-account-26) |
 | PLAYWRIGHT-ACCOUNT-27 | interaction | 異常系 | [Explain each sign-in failure and how to retry](#playwright-account-27) |
 | PLAYWRIGHT-ACCOUNT-28 | interaction | 正常系 | [Keep the profile and authentication actions visible on narrow screens](#playwright-account-28) |
+| PLAYWRIGHT-ACCOUNT-29 | interaction | 正常系 | [Sign-in stays locked until the Google account is shown](#playwright-account-29) |
 | PLAYWRIGHT-ACCOUNT-30 | interaction | 異常系 | [Sign-out waits for a connection](#playwright-account-30) |
 | PLAYWRIGHT-ACCOUNT-31 | interaction | 正常系 / 異常系 | [Announce a deck save that ends during a refused sign-out](#playwright-account-31) |
 
@@ -116,7 +117,15 @@ Then:
 
 When:
 
-- the response arrives
+- the response and the new identity arrive
+
+Then:
+
+- the opposite action is available
+
+When:
+
+- a later identity is of the first kind
 
 Then:
 
@@ -144,7 +153,15 @@ Then:
 
 When:
 
-- the response arrives
+- the response and the new identity arrive
+
+Then:
+
+- the opposite action is available
+
+When:
+
+- a later identity is of the first kind
 
 Then:
 
@@ -394,7 +411,7 @@ Then:
 
 When:
 
-- the original response finishes
+- the original response finishes and, after a success, the new identity is later replaced by one of the first kind
 
 Then:
 
@@ -794,6 +811,34 @@ When:
 Then:
 
 - the busy button still fits below the profile description
+
+<a id="playwright-account-29"></a>
+
+### PLAYWRIGHT-ACCOUNT-29 Sign-in stays locked until the Google account is shown
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- an anonymous account awaits the Google response
+
+When:
+
+- the response succeeds before the account changes
+
+Then:
+
+- success is announced, and the anonymous account cannot start another sign-in
+
+When:
+
+- the Google account arrives
+
+Then:
+
+- Account shows it and offers sign-out
 
 <a id="playwright-account-30"></a>
 

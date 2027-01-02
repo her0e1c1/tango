@@ -37,7 +37,7 @@ export interface DeckListProps {
     totals?: { due: number; new: number } | undefined;
   };
   empty?: DeckListEmptyProps | undefined;
-  deckCard?: DeckListCardActions;
+  deckCard: DeckListCardActions;
   onCreateDeck: () => void;
   onImportDeck: () => void;
   /** The Deck deleted last. Its deletion moves focus to the heading. */

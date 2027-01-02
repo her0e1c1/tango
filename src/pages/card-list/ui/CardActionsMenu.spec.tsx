@@ -34,7 +34,7 @@ describe("CardActionsMenu", () => {
     // Given: Prepare `onEdit`, `onDelete`, `trigger` and any shared test state below.
     const onEdit = vi.fn();
     const onDelete = vi.fn();
-    render(<ControlledMenu cardText="Binary search" onEdit={onEdit} onDelete={onDelete} />);
+    render(<ControlledMenu cardText="Binary search" onEdit={onEdit} onCopyAnswer={vi.fn()} onDelete={onDelete} />);
 
     const trigger = screen.getByRole("button", { name: "Open actions for Binary search" });
     // When: Exercise `fireEvent.click` with the prepared inputs.
@@ -57,7 +57,18 @@ describe("CardActionsMenu", () => {
   it("disables the trigger and hides an open menu", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<CardActionsMenu cardText="Binary search" open disabled onToggle={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <CardActionsMenu
+        cardText="Binary search"
+        open
+        disabled
+        onToggle={vi.fn()}
+        onClose={vi.fn()}
+        onEdit={vi.fn()}
+        onCopyAnswer={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    );
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "Open actions for Binary search" })).toBeDisabled();

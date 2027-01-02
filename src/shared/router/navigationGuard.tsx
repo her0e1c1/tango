@@ -33,7 +33,7 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
       allowedNavigation.current = null;
       return false;
     }
-    return isDirty || Boolean(options?.pending);
+    return isDirty;
   });
 
   const allowNavigation = (intent: AllowedNavigationIntent, navigate: () => void | Promise<void>) => {
@@ -65,7 +65,7 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
     allowNavigation,
     element: (
       <>
-        {isDirty || options?.pending ? <BeforeUnloadGuard /> : null}
+        {isDirty ? <BeforeUnloadGuard /> : null}
         {blocker.state === "blocked" && (
           // React Router resumes the exact destination, including Back/Forward history entries.
           <NavigationGuardDialog {...options} onDiscardChanges={blocker.proceed} onKeepEditing={blocker.reset} />

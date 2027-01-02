@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createCard } from "@/test/factories";
-import {
-  filterCardsByDeckId,
-  filterCardsByTags,
-  getCardContentValidationErrors,
-  listVisibleCards,
-  mustFindCardById,
-} from "./rules";
+import { filterCardsByDeckId, filterCardsByTags, getCardContentValidationErrors, listVisibleCards } from "./rules";
 
 describe("PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 getCardContentValidationErrors", () => {
   it("returns field errors from the Card content schema", () => {
@@ -134,23 +128,5 @@ describe("PLAYWRIGHT-CARD-LIST-03 PLAYWRIGHT-DECK-VIEW-03 PLAYWRIGHT-CARD-LIST-4
     expect(filterCardsByTags(cards, filter)).toEqual([]);
     expect(cards).toEqual(originalCards);
     expect(filter).toEqual(originalFilter);
-  });
-});
-
-describe("mustFindCardById", () => {
-  it("returns the card matching the specified id", () => {
-    // Given: Prepare `target` and any shared test state below.
-    const target = createCard({ id: "target" });
-
-    // When: Evaluate `mustFindCardById` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    expect(mustFindCardById([createCard({ id: "other" }), target], target.id)).toBe(target);
-  });
-
-  it("throws when no card matches the specified id", () => {
-    // Given: Use this case's inputs and any shared test setup.
-    // When: Evaluate `mustFindCardById` as part of the following checks.
-    // Then: Verify the expected result in the assertions below.
-    expect(() => mustFindCardById([], "missing")).toThrow("Card not found: missing");
   });
 });

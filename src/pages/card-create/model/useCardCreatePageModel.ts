@@ -27,14 +27,23 @@ export function useCardCreatePageModel(deckId: string) {
     resolver: zodResolver(cardContentInputSchema),
   });
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
-  const guard = useNavigationGuard(isDirty || isSubmitting || pending !== undefined, {
-    description: isSubmitting ? t("cardForm.create.submittingDescription") : undefined,
-  });
+  const isCreating = isSubmitting || pending !== undefined;
+  const guard = useNavigationGuard(
+    isDirty || isCreating,
+    // Leaving discards nothing once creation has started, so the unsaved-changes wording would be wrong.
+    isCreating
+      ? {
+          title: t("cardForm.create.leave.title"),
+          description: t("cardForm.create.leave.description"),
+          keepEditingLabel: t("navigationGuard.stay"),
+          discardLabel: t("navigationGuard.leave"),
+        }
+      : undefined
+  );
 
   async function onSubmit(values: CardContentInput): Promise<void> {
     if (pending !== undefined) return;
-    const submitted = await submitAction({ deckId, values });
-    if (submitted !== undefined) setPending(submitted);
+    setPending(await submitAction({ deckId, values }));
   }
 
   useEffect(() => {

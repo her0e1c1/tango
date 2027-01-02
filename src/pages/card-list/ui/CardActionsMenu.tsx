@@ -15,9 +15,9 @@ export interface CardActionsMenuProps {
   disabled?: boolean;
   onToggle: () => void;
   onClose: () => void;
-  onEdit?: () => void;
-  onCopyAnswer?: () => void;
-  onDelete?: () => void;
+  onEdit: () => void;
+  onCopyAnswer: () => void;
+  onDelete: () => void;
 }
 
 /**
@@ -32,20 +32,20 @@ export const CardActionsMenu: React.FC<CardActionsMenuProps> = (props) => {
       key: "edit",
       label: t("cardList.actions.edit"),
       icon: <AiOutlineEdit aria-hidden="true" />,
-      ...(props.onEdit !== undefined ? { onSelect: props.onEdit } : {}),
+      onSelect: props.onEdit,
     },
     {
       key: "copyAnswer",
       label: t("cardList.actions.copyAnswer"),
       icon: <AiOutlineCopy aria-hidden="true" />,
-      ...(props.onCopyAnswer !== undefined ? { onSelect: props.onCopyAnswer } : {}),
+      onSelect: props.onCopyAnswer,
     },
     {
       key: "delete",
       label: t("cardList.actions.delete"),
       icon: <AiOutlineDelete aria-hidden="true" />,
       danger: true,
-      ...(props.onDelete !== undefined ? { onSelect: props.onDelete } : {}),
+      onSelect: props.onDelete,
     },
   ];
 

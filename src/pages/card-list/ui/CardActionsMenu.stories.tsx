@@ -44,6 +44,7 @@ const meta = {
     onToggle: fn(),
     onClose: fn(),
     onEdit: fn(),
+    onCopyAnswer: fn(),
     onDelete: fn(),
   },
 } satisfies Meta<typeof CardActionsMenu>;

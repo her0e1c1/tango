@@ -207,7 +207,7 @@ test("PLAYWRIGHT-CARD-CREATE-11 a rejected background creation announces failure
   });
   await test.step("When: the user leaves and the original request is rejected", async () => {
     await page.getByRole("button", { name: "tango", exact: true }).click();
-    await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+    await page.getByRole("button", { name: "Leave page", exact: true }).click();
     await command(page, "fail");
   });
   await test.step("Then: failure is announced without reopening the old editor or retaining a rejected card", async () => {

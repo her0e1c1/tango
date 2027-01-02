@@ -14,24 +14,24 @@ import { getDateTimeFormat } from "@/shared/lib/intlFormat";
 import { DeckActionsMenu } from "./DeckActionsMenu";
 
 export interface DeckListCardActions {
-  onClickName?: (id: DeckId) => void;
-  onClickView?: (id: DeckId) => void;
-  onClickContinue?: (id: DeckId) => void;
-  onClickStudy?: (id: DeckId) => void;
-  onClickAddCards?: (id: DeckId) => void;
-  onClickRestart?: (id: DeckId) => void;
-  onClickHistory?: (id: DeckId) => void;
-  onClickDownload?: (id: DeckId) => void;
-  onClickEdit?: (id: DeckId) => void;
-  onClickDelete?: (id: DeckId) => void;
+  onClickName: (id: DeckId) => void;
+  onClickView: (id: DeckId) => void;
+  onClickContinue: (id: DeckId) => void;
+  onClickStudy: (id: DeckId) => void;
+  onClickAddCards: (id: DeckId) => void;
+  onClickRestart: (id: DeckId) => void;
+  onClickHistory: (id: DeckId) => void;
+  onClickDownload: (id: DeckId) => void;
+  onClickEdit: (id: DeckId) => void;
+  onClickDelete: (id: DeckId) => void;
   isPending?: (id: DeckId) => boolean;
   continuingDeckId?: DeckId | undefined;
 }
 
 interface DeckListCardMenuState {
   openMenuDeckId?: DeckId | undefined;
-  onToggleMenu?: (id: DeckId) => void;
-  onCloseMenu?: () => void;
+  onToggleMenu: (id: DeckId) => void;
+  onCloseMenu: () => void;
 }
 
 export interface DeckListCardProps extends DeckListCardActions, DeckListCardMenuState {
@@ -178,7 +178,7 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
   const pending = props.isPending?.(deck.id) ?? false;
   const continuing = props.continuingDeckId === deck.id;
   const controlsDisabled = pending || continuing;
-  const withId = (action?: (id: DeckId) => void) => () => action?.(deck.id);
+  const withId = (action: (id: DeckId) => void) => () => action(deck.id);
   const statusId = React.useId();
   const progressId = React.useId();
   const layout = active ? activeLayout : inactiveLayout;
@@ -218,7 +218,7 @@ export const DeckListCard: React.FC<DeckListCardProps> = (props) => {
           open={props.openMenuDeckId === deck.id}
           disabled={controlsDisabled}
           onToggle={withId(props.onToggleMenu)}
-          onClose={() => props.onCloseMenu?.()}
+          onClose={props.onCloseMenu}
           onView={withId(props.onClickView)}
           {...(active ? { onRestart: withId(props.onClickRestart) } : {})}
           onHistory={withId(props.onClickHistory)}

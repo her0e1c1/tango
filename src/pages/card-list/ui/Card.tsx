@@ -22,20 +22,20 @@ interface CardItem {
 
 export interface CardActionsProps {
   disabled?: boolean;
-  onDelete?: (id: CardId) => void;
-  onCopyAnswer?: (id: CardId) => void;
-  goToEdit?: (id: CardId) => void;
-  goToView?: (id: CardId) => void;
+  onDelete: (id: CardId) => void;
+  onCopyAnswer: (id: CardId) => void;
+  goToEdit: (id: CardId) => void;
 }
 
 interface CardRowMenuProps {
   menuOpen?: boolean;
-  onToggleMenu?: (id: CardId) => void;
-  onCloseMenu?: () => void;
+  onToggleMenu: (id: CardId) => void;
+  onCloseMenu: () => void;
 }
 
 export interface CardProps extends CardActionsProps, CardRowMenuProps {
   card: CardItem;
+  goToView: (id: CardId) => void;
   viewRef?: React.Ref<HTMLButtonElement>;
 }
 
@@ -45,12 +45,12 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
   const label = getCardLabel(props.card.frontText);
   const disabled = Boolean(props.disabled);
   /**
-   * Wraps an optional action so it receives the current item's identifier when invoked.
+   * Wraps an action so it receives the current item's identifier when invoked.
    * Presentation markup can pass a parameterless callback while domain actions still receive the
    * item they should change.
    */
-  const withId = (action?: (id: CardId) => void) => () => {
-    if (!disabled) action?.(id);
+  const withId = (action: (id: CardId) => void) => () => {
+    if (!disabled) action(id);
   };
   return (
     <article
@@ -72,7 +72,7 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
             if (disabled) return;
             // Pointer activation does not focus buttons in every browser; preserve this exact opener.
             event.currentTarget.focus({ preventScroll: true });
-            props.goToView?.(id);
+            props.goToView(id);
           }}
         />
         <span className="line-clamp-2 w-full break-words px-1 text-body font-semibold text-ink">
@@ -107,7 +107,7 @@ export const Card: React.FC<CardProps> = ({ viewRef, ...props }) => {
           open={Boolean(props.menuOpen)}
           disabled={disabled}
           onToggle={withId(props.onToggleMenu)}
-          onClose={() => props.onCloseMenu?.()}
+          onClose={props.onCloseMenu}
           onEdit={withId(props.goToEdit)}
           onCopyAnswer={withId(props.onCopyAnswer)}
           onDelete={withId(props.onDelete)}

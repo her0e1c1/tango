@@ -6,7 +6,7 @@
  * text".
  */
 
-import { fireEvent, render, waitFor, screen } from "@testing-library/react";
+import { fireEvent, render, waitFor, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom/vitest";
 import { useState } from "react";
@@ -20,12 +20,20 @@ import { CardList } from "./CardList";
 
 const card = createCard({ id: "card-id", frontText: "Front", backText: "Back", tags: [] });
 const otherCard = createCard({ id: "other-id", frontText: "Other", backText: "Other back", tags: ["two"] });
+const handlers = {
+  onSortOrderChange: vi.fn(),
+  onSearchTextChange: vi.fn(),
+  onShowCard: vi.fn(),
+  onRemoveTag: vi.fn(),
+  onAddCard: vi.fn(),
+  card: { goToEdit: vi.fn(), onCopyAnswer: vi.fn(), onDelete: vi.fn() },
+};
 
 describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-CARD-LIST-36] [CARD-LIST-ACTIONS-01] [CARD-MANAGEMENT-08] [PLAYWRIGHT-CARD-LIST-26] PLAYWRIGHT-CARD-LIST-12 PLAYWRIGHT-CARD-LIST-13 PLAYWRIGHT-CARD-LIST-28 PLAYWRIGHT-CARD-LIST-29", () => {
   it("renders the Deck name heading, zero count, and collapsed no-filter summary", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<CardList deckName="Deck" cards={[]} filterSlot={<div>Controls</div>} />);
+    render(<CardList {...handlers} deckName="Deck" cards={[]} filterSlot={<div>Controls</div>} />);
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Deck" })).toBeInTheDocument();
@@ -40,7 +48,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     // Given: Prepare `longTag` and any shared test state below.
     const longTag = `tag-${"unbroken".repeat(30)}`;
     // When: Exercise `render` with the prepared inputs.
-    render(<CardList deckName="Deck" cards={[card]} filter={{ selectedTags: [longTag] }} />);
+    render(<CardList {...handlers} deckName="Deck" cards={[card]} filter={{ selectedTags: [longTag] }} />);
     const chip = screen.getByText(longTag);
 
     // Then: Verify the expected result in the assertions below.
@@ -51,7 +59,13 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     // Given: Prepare `onRemoveTag` and any shared test state below.
     const onRemoveTag = vi.fn();
     render(
-      <CardList deckName="Deck" cards={[card]} filter={{ selectedTags: ["one", "two"] }} onRemoveTag={onRemoveTag} />
+      <CardList
+        {...handlers}
+        deckName="Deck"
+        cards={[card]}
+        filter={{ selectedTags: ["one", "two"] }}
+        onRemoveTag={onRemoveTag}
+      />
     );
 
     // When: Exercise `userEvent.click` with the prepared inputs.
@@ -68,6 +82,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
       const [selectedTags, setSelectedTags] = useState(["one", "two"]);
       return (
         <CardList
+          {...handlers}
           deckName="Deck"
           cards={[card]}
           filter={{ selectedTags }}
@@ -106,6 +121,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
       const [selectedTags, setSelectedTags] = useState(["two"]);
       return (
         <CardList
+          {...handlers}
           deckName="Deck"
           cards={[card]}
           filter={{ selectedTags }}
@@ -134,7 +150,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
   it("maintains focus order through chips without altering filters during tab navigation", async () => {
     // Given: Prepare `user`, `oneChip` and any shared test state below.
     const user = userEvent.setup();
-    render(<CardList deckName="Deck" cards={[card]} filter={{ selectedTags: ["one", "two"] }} />);
+    render(<CardList {...handlers} deckName="Deck" cards={[card]} filter={{ selectedTags: ["one", "two"] }} />);
 
     const oneChip = screen.getByRole("button", { name: "Remove one filter" });
     oneChip.focus();
@@ -153,7 +169,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
 
   it("shows and hides the filter controls from the Filters button", async () => {
     // Given: The filter controls are closed, even while a filter change is being saved.
-    render(<CardList deckName="Deck" cards={[card]} filterDisabled filterSlot={<div>Controls</div>} />);
+    render(<CardList {...handlers} deckName="Deck" cards={[card]} filterDisabled filterSlot={<div>Controls</div>} />);
     const filters = screen.getByRole("button", { name: /^Filters/ });
     expect(filters).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("Controls")).not.toBeVisible();
@@ -170,7 +186,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
 
   it("keeps only one menu open and removes it with a missing row", async () => {
     // Given: Prepare `view` and any shared test state below.
-    const view = render(<CardList deckName="Deck" cards={[card, otherCard]} />);
+    const view = render(<CardList {...handlers} deckName="Deck" cards={[card, otherCard]} />);
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Open actions for Front" }));
     // Then: Verify the expected result in the assertions below.
@@ -183,11 +199,11 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     expect(screen.getByRole("menu", { name: "Actions for Other" })).toBeInTheDocument();
 
     // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<CardList deckName="Deck" cards={[card]} />);
+    view.rerender(<CardList {...handlers} deckName="Deck" cards={[card]} />);
     // Then: Verify the expected result in the assertions below.
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     // When: Exercise `view.rerender` with the prepared inputs.
-    view.rerender(<CardList deckName="Deck" cards={[card, otherCard]} />);
+    view.rerender(<CardList {...handlers} deckName="Deck" cards={[card, otherCard]} />);
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
@@ -198,7 +214,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
       // Given: Prepare `onShowCard`, `goToEdit`, `props` and any shared test state below.
       const onShowCard = vi.fn();
       const goToEdit = vi.fn();
-      const props = { onShowCard, card: { goToEdit } };
+      const props = { ...handlers, onShowCard, card: { ...handlers.card, goToEdit } };
       const view = render(<CardList deckName="Deck" cards={[card, otherCard]} {...props} />);
       // When: Exercise `userEvent.click` with the prepared inputs.
       if (target === "edit") await userEvent.click(screen.getByRole("button", { name: "Open actions for Front" }));
@@ -233,6 +249,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     const onClose = vi.fn();
     render(
       <CardList
+        {...handlers}
         deckName="Deck"
         cards={[card]}
         onShowCard={onShowCard}
@@ -264,6 +281,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     const onAdd = vi.fn();
     render(
       <CardList
+        {...handlers}
         deckName="Deck"
         cards={[]}
         empty={{
@@ -276,7 +294,9 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     expect(screen.getByRole("heading", { level: 2, name: "No cards yet" })).toBeInTheDocument();
     expect(screen.getByText("Add cards to start studying this deck.")).toBeInTheDocument();
     // When: Exercise `userEvent.click` with the prepared inputs.
-    await userEvent.click(screen.getByRole("button", { name: "Add card" }));
+    await userEvent.click(
+      within(screen.getByRole("region", { name: "No cards yet" })).getByRole("button", { name: "Add card" })
+    );
     // Then: Verify the expected result in the assertions below.
     expect(onAdd).toHaveBeenCalledOnce();
   });
@@ -286,6 +306,7 @@ describe("CardList [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-CARD-LIST-35 PLAYWRIGHT-C
     const onClear = vi.fn();
     render(
       <CardList
+        {...handlers}
         deckName="Deck"
         cards={[]}
         empty={{
