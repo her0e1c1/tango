@@ -478,7 +478,7 @@ for (const failSave of [false, true]) {
     await test.step("Then: Account shows both the save result and the refused sign-out", async () => {
       await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
       await expect(
-        page.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.", {
+        page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
           exact: true,
         })
       ).toBeVisible();
