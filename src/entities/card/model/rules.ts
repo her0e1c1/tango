@@ -28,15 +28,6 @@ export const getCardContentValidationErrors = (card: CardRaw): CardContentErrors
 export const filterCardsByDeckId = (cards: Card[], deckId: string): Card[] =>
   cards.filter((card) => card.deckId === deckId);
 
-// Returns the requested Card or throws when a caller's Card reference no longer resolves.
-export const mustFindCardById = (cards: readonly Card[], id: CardId): Card => {
-  const card = cards.find((candidate) => candidate.id === id);
-
-  if (card == null) throw new Error(`Card not found: ${id}`);
-
-  return card;
-};
-
 // Numeric collation keeps row-numbered CardIds such as `deck-card-2` before `deck-card-10`, so imported and
 // Sample Deck Cards follow their source order.
 const cardIdCollator = new Intl.Collator(undefined, { numeric: true });
