@@ -159,6 +159,31 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
     // Then: Verify the expected result in the assertions below.
     expect(front).toHaveFocus();
   });
+
+  it("PLAYWRIGHT-CARD-EDIT-82 follows a footnote and its backlink without changing the address", async () => {
+    // Given: The preview of an answer with a footnote whose name is not in Latin letters.
+    const user = userEvent.setup();
+    const address = window.location.href;
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText: "Start[^注]\n\n[^注]: Note." }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Preview answer" }));
+    const reference = screen.getByRole("link", { name: "1" });
+
+    // When: The reference is clicked.
+    await user.click(reference);
+
+    // Then: The footnote is focused and the address has not changed.
+    expect(screen.getByRole("listitem")).toHaveFocus();
+    expect(window.location.href).toBe(address);
+
+    // When: The keyboard follows the backlink inside the footnote.
+    await user.tab();
+    await user.keyboard("{Enter}");
+
+    // Then: The reference is focused again and the address has not changed.
+    expect(reference).toHaveFocus();
+    expect(window.location.href).toBe(address);
+  });
 });
 
 describe("PLAYWRIGHT-CARD-EDIT-80 CardFields expanded preview", () => {

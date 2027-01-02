@@ -655,6 +655,44 @@ test("PLAYWRIGHT-CARD-EDIT-79 footnote links stay in the expanded preview while 
   await test.step("Then: the ordinary preview shows the footnote", () => expect(note(inline)).toBeInViewport());
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-82 card-edit 108 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-82 browser Back after a footnote jump in the preview confirms once and keeps the draft", async ({
+  page,
+}) => {
+  const draft = `Draft[^proof]\n\n${"Paragraph\n\n".repeat(40)}[^proof]: Proof note.`;
+  const back = page.getByRole("textbox", { name: "Back text", exact: true });
+  const preview = page.getByRole("region", { name: "Answer preview", exact: true });
+  const leave = page.getByRole("alertdialog", { name: "Discard unsaved changes?", exact: true });
+  await test.step("Given: an editor opened from the card list previews an unsaved math answer with a footnote", async () => {
+    await open(page, domain, "footnote");
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+    await page.getByRole("button", { name: "Open actions for Front", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await back.fill(draft);
+    await page.getByRole("button", { name: "Preview answer", exact: true }).click();
+  });
+  await test.step("When: follow the footnote reference", () => preview.locator("a[data-footnote-ref]").click());
+  await test.step("Then: show the footnote without changing the address", async () => {
+    await expect(preview.getByText("Proof note.", { exact: false })).toBeInViewport();
+    await expect(page).toHaveURL(/\/card\/form-card\/edit$/);
+  });
+  await test.step("When: go back in the browser", () => page.goBack());
+  await test.step("Then: ask about the unsaved changes", () => expect(leave).toBeVisible());
+  await test.step("When: keep editing", () => leave.getByRole("button", { name: "Keep editing", exact: true }).click());
+  await test.step("Then: stay at the editor's address with the draft", async () => {
+    await expect(leave).toHaveCount(0);
+    await expect(page).toHaveURL(/\/card\/form-card\/edit$/);
+    await expect(back).toHaveValue(draft);
+  });
+  await test.step("When: go back again and discard the changes", async () => {
+    await page.goBack();
+    await leave.getByRole("button", { name: "Discard changes", exact: true }).click();
+  });
+  await test.step("Then: return to the card list", () => expect(page).toHaveURL(/\/deck\/form-deck$/));
+});
+
 for (const [category, tags, language, dark] of [
   ["python", [], "python", false],
   ["math", ["custom", "typescript", "python"], "typescript", false],

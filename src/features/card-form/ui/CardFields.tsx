@@ -77,6 +77,18 @@ const CardFieldsDialog = ({ title, expanded = false, closeLabel, onClose, childr
   );
 };
 
+// The browser would add a history entry without the router's state, and the next Back would then bypass or break the
+// unsaved-changes confirmation. Moving the focus reveals the target without changing the address.
+const followFragmentLink = (event: React.MouseEvent<HTMLElement>) => {
+  const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (!link) return;
+  event.preventDefault();
+  const target = event.currentTarget.querySelector<HTMLElement>(`[id="${link.hash.slice(1)}"]`);
+  // A footnote is not focusable by itself, unlike the reference that its backlink leads to.
+  if (target?.tagName === "LI") target.tabIndex = -1;
+  target?.focus();
+};
+
 // Preview disclosure never replaces either textarea, preserving its native editing history.
 const BackPreview = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
@@ -102,8 +114,10 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
       >
         {t(open ? "cardForm.preview.hide" : "cardForm.preview.show")}
       </button>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Enter on a link also reports a click. */}
       <section
         ref={previewRef}
+        onClick={followFragmentLink}
         id={id}
         hidden={!open}
         tabIndex={open ? 0 : -1}
