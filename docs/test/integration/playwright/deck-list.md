@@ -472,7 +472,7 @@ Given:
 - Bootstrap failure recovery: Retry
 - Bootstrap failure recovery: Create deck
 - Bootstrap failure recovery: Import decks
-- sample bootstrap has failed
+- sample bootstrap has failed and the list alone reports it
 
 When:
 

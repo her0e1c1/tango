@@ -158,10 +158,12 @@ for (const action of ["Retry", "Create deck", "Import decks"]) {
   // @case PLAYWRIGHT-DECK-LIST-14 deck-list 14 interaction error
   // @title Offer recovery from an initial data failure
   test(`PLAYWRIGHT-DECK-LIST-14 Bootstrap failure recovery: ${action}`, async ({ page }) => {
-    await test.step("Given: sample bootstrap has failed", async () => {
+    await test.step("Given: sample bootstrap has failed and the list alone reports it", async () => {
       await launch(page, "bootstrap-failure");
       await expect(page.getByRole("heading", { name: "Unable to load sample deck" })).toBeVisible();
       await expect(page.getByRole("alert").filter({ hasText: "Unable to load sample deck" })).toBeVisible();
+      // A notification would close by itself, so check at once instead of waiting for the count.
+      expect(await page.getByRole("alert").count()).toBe(1);
     });
     await test.step("When: a recovery action is selected", async () => {
       await page

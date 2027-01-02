@@ -11,7 +11,10 @@ const repository = vi.hoisted(() => ({
   decks: [] as Deck[],
   loadSample: true,
   createDeckError: false,
+  createCardError: false,
 }));
+const toast = vi.hoisted(() => ({ show: vi.fn() }));
+vi.mock("@/shared/ui/toast", () => ({ showToast: toast.show }));
 
 vi.mock("@/shared/firebase", () => ({
   auth: {},
@@ -24,6 +27,7 @@ vi.mock("@/entities/card", async (importOriginal) => {
     ...actual,
     createCard: async (uid: string, card: Parameters<typeof actual.createCard>[1]) => {
       await Promise.resolve();
+      if (repository.createCardError) throw new Error("Storage quota exceeded");
       const saved: Card = {
         ...card,
         uid,
@@ -78,6 +82,8 @@ describe("bootstrapSampleDeck [DECK-IMPORT-07]", () => {
     repository.decks = [];
     repository.loadSample = true;
     repository.createDeckError = false;
+    repository.createCardError = false;
+    toast.show.mockClear();
   });
 
   it("persists the sample locally without a signed-in user", async () => {
@@ -152,6 +158,8 @@ describe("bootstrapSampleDeck [DECK-IMPORT-07]", () => {
     // Then: Verify the expected result in the assertions below.
     expect(deckListStore.getState().bootstrapStatus).toBe("error");
     expect(repository.loadSample).toBe(true);
+    // The empty list shows the failure, so a second notice would only repeat it.
+    expect(toast.show).not.toHaveBeenCalled();
 
     repository.createDeckError = false;
     // When: Exercise `bootstrapSampleDeck` with the prepared inputs.
@@ -161,5 +169,17 @@ describe("bootstrapSampleDeck [DECK-IMPORT-07]", () => {
     expect(deckListStore.getState().bootstrapStatus).toBe("done");
     expect(repository.loadSample).toBe(false);
     expect(repository.decks).toHaveLength(1);
+  });
+
+  it("notifies when only the deck was saved, because the list is no longer empty", async () => {
+    // Given: The sample deck can be saved, but its cards cannot.
+    repository.createCardError = true;
+
+    // When: The sample is created.
+    await bootstrapSampleDeck();
+
+    // Then: The failure is announced once, since the list now shows the deck instead of the failure.
+    expect(repository.decks).toHaveLength(1);
+    expect(toast.show).toHaveBeenCalledExactlyOnceWith({ messageKey: "toast.saveFailure", tone: "error" });
   });
 });
