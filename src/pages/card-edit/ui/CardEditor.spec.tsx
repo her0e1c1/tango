@@ -153,6 +153,7 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
         finishSave = resolve;
       });
     renderForm();
+    await userEvent.type(screen.getByRole("textbox", { name: "Front text" }), " edited");
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));

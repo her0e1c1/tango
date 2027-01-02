@@ -259,6 +259,7 @@ describe("DeckEditPage (DECK-MANAGEMENT-01 DECK-MANAGEMENT-02 PLAYWRIGHT-DECK-LI
       });
     mocks.skipDeckWrite = true;
     const view = renderPage();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Display format" }), "math");
 
     // When: Exercise `userEvent.click` with the prepared inputs.
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
