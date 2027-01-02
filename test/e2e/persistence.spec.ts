@@ -648,9 +648,10 @@ test("PERSISTENCE-18 tells an anonymous second tab that it cannot save", async (
   await test.step("When: Open Tango in a second tab of the same browser", async () => {
     await secondTab.goto("/");
   });
-  await test.step("Then: Only the second tab is blocked with a reload hint", async () => {
+  await test.step("Then: Only the second tab is blocked with a reload hint that also covers a lack of storage space", async () => {
     await expect(secondTab.getByRole("heading", { level: 1, name: "Can't save in this tab" })).toBeVisible();
     await expect(secondTab.getByText("Use that one, or close it and reload this tab.")).toBeVisible();
+    await expect(secondTab.getByText("Free up space on this device and reload")).toBeVisible();
     await expect(secondTab.getByText("If this keeps happening, delete Tango's site data")).toBeVisible();
     await expect(secondTab.getByText("This permanently deletes your anonymous data.")).toBeVisible();
     await expect(secondTab.getByRole("button", { name: "Reload" })).toBeEnabled();
