@@ -112,7 +112,7 @@
       "signInPopupBlocked": "Unable to sign in. Allow popups for Tango in your browser and try again.",
       "signInNetworkFailure": "Unable to sign in. Check your connection and try again.",
       "signOutSuccess": "Signed out.",
-      "signOutFailure": "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+      "signOutFailure": "Unable to sign out. Check your connection, let any changes sync, and try again."
     }
   },
   "studyHistory": {

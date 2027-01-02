@@ -312,7 +312,7 @@ test("ACCOUNT-15 refuses sign-out while an offline answer is pending and advises
   });
   await test.step("Then: The current Google identity remains available with synchronization guidance", async () => {
     await expect(
-      page.getByText("Unable to sign out. If changes are pending, reconnect and let them sync before trying again.", {
+      page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
         exact: true,
       })
     ).toBeVisible();
@@ -429,10 +429,9 @@ test("ACCOUNT-17 recovers interrupted account changes and ignores stale failures
           await expect(client.page.getByText(fixture.user().uid, { exact: true })).toHaveCount(0);
         } else {
           await expect(
-            client.page.getByText(
-              "Unable to sign out. If changes are pending, reconnect and let them sync before trying again.",
-              { exact: true }
-            )
+            client.page.getByText("Unable to sign out. Check your connection, let any changes sync, and try again.", {
+              exact: true,
+            })
           ).toBeVisible();
           expect(await accountUid(client.page)).toBe(fixture.user().uid);
           const card = fixture.card("card-2");

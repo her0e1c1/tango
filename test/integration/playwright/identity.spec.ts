@@ -54,6 +54,32 @@ for (const linked of [false, true]) {
     }
   });
 }
+// @case PLAYWRIGHT-ACCOUNT-30 account 29 interaction error
+test("PLAYWRIGHT-ACCOUNT-30 sign-out waits for a connection", async ({ page }) => {
+  const signOut = page.getByRole("button", { name: "Sign out", exact: true });
+  await test.step("Given: the linked account has no unsynced changes and the browser is offline", async () => {
+    await open(page, "identity", "linked");
+    await expect(page.getByText("playwright-user", { exact: true })).toBeVisible();
+    await deliver(page, "accept");
+    await page.context().setOffline(true);
+  });
+  await test.step("When: the user tries to sign out", () => signOut.click());
+  await test.step("Then: Account keeps the same user and asks to check the connection", async () => {
+    await expect(page.getByRole("alert")).toHaveText(
+      "Unable to sign out. Check your connection, let any changes sync, and try again."
+    );
+    await expect(page.getByText("playwright-user", { exact: true })).toBeVisible();
+    await expect(signOut).toBeEnabled();
+  });
+  await test.step("When: the connection returns and sign-out is tried again", async () => {
+    await page.context().setOffline(false);
+    await signOut.click();
+  });
+  await test.step("Then: sign-out succeeds", async () => {
+    await expect(page.getByText("Signed out.", { exact: true })).toBeVisible();
+    await expect(signOut).toHaveCount(0);
+  });
+});
 for (const outcome of ["same owner", "different owner", "stopped"]) {
   // @case PLAYWRIGHT-ACCOUNT-25 account 24 interaction error
   // @title Restore editing only for the current owner after a failed switch
