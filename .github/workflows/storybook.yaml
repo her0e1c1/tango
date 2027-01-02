@@ -11,11 +11,11 @@ jobs:
   storybook:
     name: Storybook
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
-        part: [a, b]
+        part: [c, d 1/2, d 2/2]
     env:
       STORYBOOK_DISABLE_TELEMETRY: "1"
     steps:
@@ -28,13 +28,13 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - run: bash diag/${{ matrix.part }}.sh
+      - run: set -- ${{ matrix.part }} && bash diag/$1.sh $2
 
       - name: Upload Storybook diagnostics
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: storybook-diagnostics-${{ matrix.part }}
+          name: storybook-diagnostics-${{ strategy.job-index }}
           path: |
             debug-storybook.log
             diag-out/
