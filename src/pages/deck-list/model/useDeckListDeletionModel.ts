@@ -31,7 +31,7 @@ export function useDeckListDeletionModel() {
         setTarget,
         setPending,
         isMounted,
-        onDeleted: () => setDeletedDeckId(target?.deck.id),
+        onDeleted: () => setDeletedDeckId(shown?.deckId),
       }),
   };
 }
