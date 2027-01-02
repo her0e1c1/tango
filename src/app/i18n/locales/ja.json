@@ -35,7 +35,7 @@
     "language": "ja",
     "starting": "Tango を起動しています…",
     "title": "問題が発生しました",
-    "description": "再読み込みしてお試しください。問題が解消しない場合は、ブラウザーのサイト設定から Tango のサイトデータを削除してください。ログアウトされ、端末内のデータと未同期の変更が完全に削除されます。匿名データは復元できません。",
+    "description": "再読み込みしてお試しください。問題が解消しない場合は、ブラウザのサイト設定から Tango のサイトデータを削除してください。ログアウトされ、端末内のデータと未同期の変更が完全に削除されます。匿名データは復元できません。",
     "localDataDescription": "再読み込みしてお試しください。保存データが原因で起動できない場合は、ローカルデータを削除して再読み込みしてください。ログアウトし、設定を初期化して Tango の IndexedDB・localStorage・sessionStorage をすべて削除します。匿名ユーザーのデッキ・カード・学習データと未同期の変更も完全に削除され、匿名データは復元できません。Service Worker とアプリのキャッシュは保持します。",
     "storageBlocked": "このブラウザにデータを保存できません",
     "storageBlockedDescription": "Tango はデッキと学習の進捗をこのブラウザに保存しますが、ブラウザがこのサイトのデータの保存を許可していません。ブラウザのサイト設定でデータの保存を許可してから、再読み込みしてください。",
@@ -109,7 +109,7 @@
     "toast": {
       "signInSuccess": "ログインしました。",
       "signInFailure": "ログインできません。",
-      "signInPopupBlocked": "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+      "signInPopupBlocked": "ログインできません。ブラウザで Tango のポップアップを許可してください。",
       "signInNetworkFailure": "ログインできません。接続を確認して再試行してください。",
       "signOutSuccess": "ログアウトしました。",
       "signOutFailure": "ログアウトできません。未同期の変更がある場合は、再接続して同期後にもう一度お試しください。"
@@ -178,7 +178,7 @@
     "openSettings": "設定を開く"
   },
   "card": {
-    "answerAria": "カードの回答"
+    "answerAria": "カードの裏面"
   },
   "deckList": {
     "toast": {
@@ -251,7 +251,7 @@
     "next": "次のカード",
     "progress": "閲覧位置",
     "empty": "現在の絞り込みに一致するカードはありません。",
-    "answerAria": "カードの回答",
+    "answerAria": "カードの裏面",
     "frontAria": "カードの表面"
   },
   "deckForm": {
@@ -323,9 +323,9 @@
     "expandSide": "{{side}}を拡大",
     "done": "完了",
     "preview": {
-      "show": "解答をプレビュー",
+      "show": "裏面をプレビュー",
       "hide": "プレビューを閉じる",
-      "title": "解答プレビュー"
+      "title": "裏面プレビュー"
     },
     "create": {
       "eyebrow": "カード作成",
@@ -336,7 +336,7 @@
     "edit": {
       "eyebrow": "カード編集",
       "title": "カードを編集",
-      "description": "このカードの問題、回答、分類を更新します。"
+      "description": "このカードの表面、裏面、分類を更新します。"
     },
     "front": {
       "title": "表面",
@@ -345,7 +345,7 @@
     },
     "backSide": {
       "title": "裏面",
-      "description": "問題の後に表示される回答です。",
+      "description": "問題の後に表示される面です。",
       "label": "裏面のテキスト"
     },
     "tags": {
@@ -499,7 +499,7 @@
     "answerSaveFailure": "学習結果を保存できませんでした。接続を確認して再試行してください。",
     "savingAnswer": "保存中…",
     "skip": "スキップ",
-    "showAnswer": "答えを表示",
+    "showAnswer": "裏面を表示",
     "actionLabels": {
       "RateAgain": "Again",
       "RateHard": "Hard",
@@ -512,7 +512,7 @@
     "unavailable": "学習セッションを利用できません。",
     "loading": "読み込み中…",
     "syncFailure": "データの保存または同期に失敗しました。接続を確認し、再読み込みして保存状態を確認してください。",
-    "answerAria": "学習カードの回答",
+    "answerAria": "学習カードの裏面",
     "feedback": {
       "swipedUp": "上へスワイプ：$t(studySession.actionLabels.{{action}})",
       "swipedDown": "下へスワイプ：$t(studySession.actionLabels.{{action}})",
@@ -631,7 +631,7 @@
         "RateAgain": "Again（もう一度）で回答して次へ",
         "RateHard": "Hard（難しい）で回答して次へ",
         "RateEasy": "Easy（簡単）で回答して次へ",
-        "flip": "現在のカードを裏返す、または答えを表示する",
+        "flip": "現在のカードを裏返す、または裏面を表示する",
         "autoPlay": "自動再生を開始または一時停止する",
         "autoPlayUnavailable": "カード間隔が0のため自動再生は利用できません",
         "swipeButtonsVisible": "表示中のスワイプ操作ボタンを隠す",
@@ -785,7 +785,7 @@
       },
       "showBackTextSwipeOverlays": {
         "label": "裏面のスワイプ操作を表示",
-        "help": "回答の表示中に左右の学習操作を表示します"
+        "help": "裏面の表示中に左右の学習操作を表示します"
       },
       "hideAnswerOnCardChange": {
         "label": "次のカードで裏面を隠す",

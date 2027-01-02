@@ -794,6 +794,6 @@ describe("PLAYWRIGHT-CARD-CREATE-05 PLAYWRIGHT-CARD-EDIT-04 unsaved answer previ
     await actAsync(() => getI18n().changeLanguage("ja"));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "プレビューを閉じる" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("region", { name: "解答プレビュー" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "裏面プレビュー" })).toBeInTheDocument();
   });
 });

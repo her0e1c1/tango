@@ -730,7 +730,7 @@ for (const width of [1280, 375]) {
     });
     await test.step("When: change to Japanese", () => command(page, "setLanguage", "ja"));
     await test.step("Then: translate the open region and expanded trigger", async () => {
-      await expect(page.getByRole("region", { name: "解答プレビュー" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "裏面プレビュー" })).toBeVisible();
       await expect(page.getByRole("button", { name: "プレビューを閉じる", exact: true })).toHaveAttribute(
         "aria-expanded",
         "true"
