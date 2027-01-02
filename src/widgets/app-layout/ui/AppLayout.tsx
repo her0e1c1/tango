@@ -11,7 +11,7 @@ type AppLayoutProps = Omit<React.ComponentProps<typeof Layout>, "headerProps">;
 
 export const AppLayout: React.FC<AppLayoutProps> = (props) => {
   const navigate = useNavigate();
-  // The browser opened, reloaded or returned to this page, and no link in the app led here.
+  // The browser opened, reloaded or returned to this page, or a finished form stepped back to it.
   const openedByBrowser = useNavigationType() === NavigationType.Pop;
   const { t } = useTranslation();
   const preferences = usePreferences();

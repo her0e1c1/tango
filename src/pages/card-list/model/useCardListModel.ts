@@ -3,7 +3,7 @@ import { useStore } from "zustand";
 import type { CardId } from "@/entities/card";
 import type { Deck } from "@/entities/deck";
 import type { DeckFilterValues } from "@/features/deck-filter";
-import { routes } from "@/shared/router";
+import { openedFromList, routes } from "@/shared/router";
 import { changeCardSearchText } from "./actions/changeCardSearchText";
 import { changeCardSortOrder } from "./actions/changeCardSortOrder";
 import { copyCardAnswer } from "./actions/copyCardAnswer";
@@ -25,7 +25,7 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
   const deletedCardId = useStore(cardListStore, (state) => state.deletedCardId);
   const mutationPending = useStore(cardListStore, (state) => state.mutationId !== undefined);
   const { cards, tags, emptyReason } = useCardListQuery({ deck, filter: filter.values, sortOrder, searchText });
-  const goToCardCreate = () => void navigate(routes.cardCreate.to(deck.id));
+  const goToCardCreate = () => void navigate(routes.cardCreate.to(deck.id), { state: openedFromList });
 
   return {
     cards,
@@ -42,6 +42,6 @@ export function useCardListModel(deck: Deck, filter: CardListFilter) {
     copyAnswer: (id: CardId) => void copyCardAnswer(id),
     goToCardCreate,
     goToCardEdit: (id: CardId, shownSide?: "front" | "back") =>
-      void navigate(routes.cardForm.to(id), { state: shownSide }),
+      void navigate(routes.cardForm.to(id), { state: { ...openedFromList, shownSide } }),
   };
 }

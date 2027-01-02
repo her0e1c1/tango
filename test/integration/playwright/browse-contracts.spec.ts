@@ -246,6 +246,42 @@ test("PLAYWRIGHT-CARD-LIST-119 keeps focus next to a deleted card", async ({ pag
   });
 });
 
+// @case PLAYWRIGHT-CARD-LIST-120 card-list 180 interaction normal
+test("PLAYWRIGHT-CARD-LIST-120 goes back to the decks at once after cards were added and edited", async ({ page }) => {
+  await test.step("Given: the card list was opened from the deck list", async () => {
+    await launch(page);
+    await page.getByRole("button", { name: "tango", exact: true }).click();
+    await page.getByRole("button", { name: "Open cards in Japanese verbs", exact: true }).click();
+  });
+  for (const front of ["Added 1", "Added 2"]) {
+    await test.step("When: a card is added from the list", async () => {
+      await page.getByRole("button", { name: "Add card", exact: true }).click();
+      await page.getByRole("textbox", { name: "Front text", exact: true }).fill(front);
+      await page.getByRole("tab", { name: "Back", exact: true }).click();
+      await page.getByRole("textbox", { name: "Back text", exact: true }).fill("Answer");
+      await page.getByRole("button", { name: "Create card", exact: true }).click();
+    });
+    await test.step("Then: the list shows the new card", async () => {
+      await expect(page.getByRole("button", { name: `View ${front}`, exact: true })).toBeVisible();
+    });
+  }
+  await test.step("When: a card is edited from the list", async () => {
+    await page.getByRole("button", { name: "Open actions for Hello", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
+    await page.getByRole("textbox", { name: "Front text", exact: true }).fill("Edited");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  });
+  await test.step("Then: the list shows the edited card", async () => {
+    await expect(page.getByRole("button", { name: "View Edited", exact: true })).toBeVisible();
+  });
+  await test.step("When: the browser goes back once", async () => {
+    await page.goBack();
+  });
+  await test.step("Then: the deck list is shown", async () => {
+    await expect(page.getByRole("heading", { level: 1, name: "Decks", exact: true })).toBeVisible();
+  });
+});
+
 // @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
 test("PLAYWRIGHT-CARD-LIST-46 deleting the last card recovers from rejection", async ({ page }) => {
   await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {
