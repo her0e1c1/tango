@@ -353,6 +353,32 @@ for (const [variant, cardCount, total, position] of [
   });
 }
 
+for (const [language, cardCount, studyPosition, continueName, spokenPosition] of [
+  ["en", "1,500 cards", "Studying · Card 2 of 1,500", `Continue ${deckName}`, "2 of 1,500"],
+  ["ja", "1,500枚", "学習中 2 / 1,500枚目", `${deckName}の学習を続ける`, "1,500枚中2枚目"],
+] as const) {
+  // @case PLAYWRIGHT-DECK-LIST-102 deck-list 101 interaction normal
+  // @title Group the digits of a large deck's card count and study position
+  test(`PLAYWRIGHT-DECK-LIST-102 A deck of 1,500 cards groups its digits while it is listed and studied: ${language}`, async ({
+    page,
+  }) => {
+    await test.step("Given: a study of 1,500 cards that stopped at the second card", () =>
+      launch(page, "large-deck", { language }));
+    const active = page.getByRole("article", { name: deckName });
+    await test.step("When: the deck list is displayed", () => expect(active).toBeVisible());
+    await test.step("Then: the card count and the study position read 1,500", async () => {
+      await expect(active.getByText(cardCount, { exact: true })).toBeVisible();
+      await expect(active.getByText(studyPosition, { exact: true })).toBeVisible();
+    });
+    await test.step("When: the study is continued", () =>
+      active.getByRole("button", { name: continueName, exact: true }).click());
+    await test.step("Then: the visible and the spoken position read 1,500 too", async () => {
+      await expect(page.getByText("2 / 1,500", { exact: true })).toBeVisible();
+      await expect(page.getByRole("slider")).toHaveAttribute("aria-valuetext", spokenPosition);
+    });
+  });
+}
+
 for (const operation of ["View", "Edit", "Study history", "Open cards", "Continue", "Restart", "Delete"] as const) {
   test(`PLAYWRIGHT-DECK-LIST-04 PLAYWRIGHT-DECK-LIST-08 PLAYWRIGHT-DECK-LIST-19 Targeted operation: ${operation}`, async ({
     page,
@@ -1549,6 +1575,21 @@ for (const [name, text, counts] of [
     });
   });
 }
+
+// @case PLAYWRIGHT-DECK-IMPORT-35 deck-import 50 interaction normal
+test("PLAYWRIGHT-DECK-IMPORT-35 A large file's card counts group their digits", async ({ page }) => {
+  await test.step("Given: the import screen", () => launch(page, "import"));
+  await test.step("When: a CSV with 1,500 cards is selected", () =>
+    page
+      .getByLabel("Upload a csv file")
+      .setInputFiles(csvFile(Array.from({ length: 1500 }, (_, index) => `front,back,,key-${index}\n`).join(""))));
+  await test.step("Then: every count in the preview and on the Add button reads 1,500", async () => {
+    const preview = page.getByRole("region", { name: "Review import" });
+    for (const text of ["1,500 cards are ready to add", "1,500 valid", /^Showing \d+ of 1,500 cards$/])
+      await expect(preview.getByText(text, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add 1,500 cards", exact: true })).toBeEnabled();
+  });
+});
 
 for (const [language, upload, chooseAgain] of [
   ["en", "Upload a csv file", "Choose file or example"],

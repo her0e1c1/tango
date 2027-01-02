@@ -2,6 +2,7 @@ import cx from "classnames";
 import type * as React from "react";
 import { AiOutlinePause, AiOutlineCaretRight } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
+import { getNumberFormat } from "@/shared/lib/intlFormat";
 import { Slider } from "@/shared/ui/forms";
 
 export interface ControllerProps {
@@ -17,7 +18,8 @@ export interface ControllerProps {
 }
 
 export const Controller: React.FC<ControllerProps> = (props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const numbers = getNumberFormat(i18n.language);
   const numberOfCards = props.numberOfCards ?? 0;
   const index = props.index ?? 0;
   const autoPlay = props.autoPlay ?? false;
@@ -60,7 +62,7 @@ export const Controller: React.FC<ControllerProps> = (props) => {
       </div>
       {index < numberOfCards ? (
         <span className="min-w-16 text-right short-screen:min-w-0 short-screen:whitespace-nowrap text-caption font-bold tabular-nums text-ink">
-          {`${String(index + 1)} / ${String(numberOfCards)}`}
+          {`${numbers.format(index + 1)} / ${numbers.format(numberOfCards)}`}
         </span>
       ) : null}
     </div>

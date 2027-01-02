@@ -28,6 +28,32 @@ describe("resolveEffectiveLanguage", () => {
   });
 });
 
+describe("PLAYWRIGHT-DECK-LIST-102 numbers in messages", () => {
+  it.each([
+    ["en", 1, "1 card"],
+    ["en", 999, "999 cards"],
+    ["en", 1500, "1,500 cards"],
+    ["ja", 999, "999枚"],
+    ["ja", 1500, "1,500枚"],
+  ])("shows %s %i as %s", async (language, count, expected) => {
+    // Given: The language of the messages.
+    await appI18n.changeLanguage(language);
+    // When: A message receives the number of cards.
+    const message = appI18n.t("deckList.cardCount", { count });
+    // Then: Its digits are grouped and its plural form still follows the number.
+    expect(message).toBe(expected);
+  });
+
+  it("keeps digits that are part of a text", () => {
+    // Given: A deck whose name is a number.
+    const deckName = "1500";
+    // When: A message receives the name.
+    const message = appI18n.t("deckList.studyDeck", { deckName });
+    // Then: The name stays as the user typed it.
+    expect(message).toBe("Study 1500");
+  });
+});
+
 const StatefulCopy = () => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState("");

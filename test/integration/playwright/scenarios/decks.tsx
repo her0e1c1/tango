@@ -327,9 +327,9 @@ function prepareReviewState(configuration: AppParameters, variant: string): AppP
 }
 
 function prepareStudyPosition(configuration: AppParameters, variant: string): AppParameters {
-  if (["active", "position", "unknown-time"].includes(variant)) {
-    const count = variant === "active" ? 5 : variant === "position" ? 8 : 2;
-    const total = variant === "active" ? 5 : variant === "position" ? 3 : 2;
+  const counts = { active: [5, 5], position: [8, 3], "unknown-time": [2, 2], "large-deck": [1500, 1500] }[variant];
+  if (counts !== undefined) {
+    const [count = 0, total = 0] = counts;
     const deckCards = Array.from({ length: count }, (_, index) =>
       index < cards.length ? cards[index]! : { ...cards[0]!, id: `position-${index}`, uniqueKey: `position-${index}` }
     );
