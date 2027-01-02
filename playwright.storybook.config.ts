@@ -5,6 +5,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 
 export default defineConfig({
   testDir: "./test/storybook",
+  testMatch: "stories.spec.ts",
   outputDir: "test-results/storybook",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
