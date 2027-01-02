@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Deck, DeckId } from "@/entities/deck";
 import type { StudySession } from "@/entities/study-session";
+import { useFocusAfterRemoval } from "@/shared/ui/focus-after-removal";
 import { ActionsMenu } from "@/shared/ui/actions-menu";
 import { Button } from "@/shared/ui/button";
 
@@ -109,6 +110,8 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
   const { t } = useTranslation();
   const [openMenuDeckId, setOpenMenuDeckId] = React.useState<DeckId>();
   const [actionsOpen, setActionsOpen] = React.useState(false);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const handleDeckFocus = useFocusAfterRemoval(headingRef);
   const total = props.sections.studying.length + props.sections.other.length + (props.sections.reviewNow?.length ?? 0);
   const toggleMenu = (id: DeckId) => {
     setActionsOpen(false);
@@ -120,7 +123,9 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="break-words text-title font-bold text-ink">{t("deckList.title")}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="break-words text-title font-bold text-ink">
+            {t("deckList.title")}
+          </h1>
           <span className="shrink-0 text-caption text-ink-muted">{t("deckList.count", { count: total })}</span>
         </div>
         <ActionsMenu
@@ -172,7 +177,7 @@ export const DeckList: React.FC<DeckListProps> = (props) => {
         <DeckListEmpty empty={props.empty} onCreateDeck={props.onCreateDeck} onImportDeck={props.onImportDeck} />
       ) : null}
       {total > 0 && (
-        <section aria-label={t("deckList.title")} className="space-y-6">
+        <section aria-label={t("deckList.title")} className="space-y-6" onFocus={handleDeckFocus}>
           {(
             [
               ["studying", props.sections.studying],

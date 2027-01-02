@@ -221,6 +221,31 @@ test("PLAYWRIGHT-CARD-LIST-45 deleting the last card shows the empty list", asyn
     expectOnlyOtherDeckCard(page));
 });
 
+// @case PLAYWRIGHT-CARD-LIST-119 card-list 170 interaction normal
+test("PLAYWRIGHT-CARD-LIST-119 keeps focus next to a deleted card", async ({ page }) => {
+  const remove = async (name: string) => {
+    await page.getByRole("button", { name: `Open actions for ${name}`, exact: true }).press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Edit", exact: true })).toBeFocused();
+    await page.getByRole("menuitem", { name: "Delete", exact: true }).press("Enter");
+    await page.getByRole("button", { name: "Delete card", exact: true }).press("Enter");
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  };
+  await test.step("Given: five cards are listed", () => launch(page));
+  await test.step("When: Second is deleted with the keyboard", () => remove("Second"));
+  await test.step("Then: the next card has focus", () =>
+    expect(page.getByRole("button", { name: "View Third", exact: true })).toBeFocused());
+  await test.step("When: Fifth, the last card, is deleted", () => remove("Fifth"));
+  await test.step("Then: the card before it has focus", () =>
+    expect(page.getByRole("button", { name: "Open actions for Fourth", exact: true })).toBeFocused());
+  await test.step("When: every card that is left is deleted", async () => {
+    for (const name of ["Hello", "Third", "Fourth"]) await remove(name);
+  });
+  await test.step("Then: the heading of the empty list has focus", async () => {
+    await expect(page.getByRole("heading", { name: "No cards yet", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Japanese verbs", exact: true })).toBeFocused();
+  });
+});
+
 // @case PLAYWRIGHT-CARD-LIST-46 card-list 76 interaction error
 test("PLAYWRIGHT-CARD-LIST-46 deleting the last card recovers from rejection", async ({ page }) => {
   await test.step("Given: one card in the current deck and an unrelated card in another deck", async () => {

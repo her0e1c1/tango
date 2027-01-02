@@ -101,6 +101,7 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
 | PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
+| PLAYWRIGHT-CARD-LIST-119 | interaction | 正常系 | [Keeps focus next to a deleted card](#playwright-card-list-119) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -3751,3 +3752,39 @@ When:
 Then:
 
 - the formula scrolls sideways on the same side of the card
+
+<a id="playwright-card-list-119"></a>
+
+### PLAYWRIGHT-CARD-LIST-119 Keeps focus next to a deleted card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- five cards are listed
+
+When:
+
+- Second is deleted with the keyboard
+
+Then:
+
+- the next card has focus
+
+When:
+
+- Fifth, the last card, is deleted
+
+Then:
+
+- the card before it has focus
+
+When:
+
+- every card that is left is deleted
+
+Then:
+
+- the heading of the empty list has focus

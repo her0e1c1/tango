@@ -10,6 +10,7 @@ import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 import type { CardId } from "@/entities/card";
+import { useFocusAfterRemoval } from "@/shared/ui/focus-after-removal";
 import { Button } from "@/shared/ui/button";
 import { RemovableTag } from "@/shared/ui/content";
 import { Input, Select } from "@/shared/ui/forms";
@@ -79,6 +80,7 @@ const emptyFilter: CardListFilterState = { selectedTags: [] };
 const CardListRows: React.FC<
   Pick<CardListProps, "cards" | "card" | "disabled" | "onShowCard"> & {
     viewRefs: React.RefObject<Map<CardId, HTMLButtonElement>>;
+    onFocus: React.FocusEventHandler;
   }
 > = (props) => {
   const [openMenuCardId, setOpenMenuCardId] = React.useState<CardId>();
@@ -88,7 +90,11 @@ const CardListRows: React.FC<
   }
 
   return (
-    <div className="overflow-visible rounded-surface border border-border bg-surface shadow-surface">
+    // biome-ignore lint/a11y/noStaticElementInteractions: It only observes which control of its rows has focus.
+    <div
+      className="overflow-visible rounded-surface border border-border bg-surface shadow-surface"
+      onFocus={props.onFocus}
+    >
       {props.cards.map((card) => (
         <Card
           key={card.id}
@@ -207,6 +213,8 @@ export const CardList: React.FC<CardListProps> = (props) => {
   const viewRefs = React.useRef<Map<CardId, HTMLButtonElement>>(new Map());
   const previewTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const sortRef = React.useRef<HTMLSelectElement>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const handleRowFocus = useFocusAfterRemoval(headingRef);
   const restorePreviewFocus = () => {
     const sort = sortRef.current;
     // A route change unmounts this list; do not move focus back into the departing Page.
@@ -256,7 +264,9 @@ export const CardList: React.FC<CardListProps> = (props) => {
 
       <div>
         {/* Three lines keep a long name from pushing the list down. */}
-        <h1 className="line-clamp-3 break-words text-title font-bold text-ink">{props.deckName}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="line-clamp-3 break-words text-title font-bold text-ink">
+          {props.deckName}
+        </h1>
         <p aria-live="polite" className="mt-1 text-caption text-ink-muted">
           {t("cardList.count", { count: props.cards.length })}
         </p>
@@ -336,6 +346,7 @@ export const CardList: React.FC<CardListProps> = (props) => {
       {props.cards.length > 0 ? (
         <CardListRows
           viewRefs={viewRefs}
+          onFocus={handleRowFocus}
           cards={props.cards}
           disabled={Boolean(props.disabled)}
           {...(props.card !== undefined ? { card: props.card } : {})}
