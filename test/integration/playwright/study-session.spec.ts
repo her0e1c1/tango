@@ -250,6 +250,43 @@ test("PLAYWRIGHT-STUDY-SESSION-59 offers Show answer only outside view mode and 
   });
 });
 
+for (const [viewport, skip] of [
+  [{ width: 375, height: 812 }, "on"],
+  [{ width: 375, height: 812 }, "off"],
+  [{ width: 844, height: 390 }, "on"],
+] as const) {
+  // @case PLAYWRIGHT-STUDY-SESSION-73 study-session 89 interaction normal
+  // @title Keep the same card after pressing Show answer twice
+  test(`PLAYWRIGHT-STUDY-SESSION-73 keeps the card after pressing Show answer twice at ${viewport.width}x${viewport.height} with Skip ${skip}`, async ({
+    page,
+  }) => {
+    const answer = page.getByRole("region", { name: "Study answer", exact: true });
+    for (const ratio of [0.25, 0.5, 0.75]) {
+      const point =
+        await test.step(`Given: the first card front and a point at ${ratio} of Show answer's width`, async () => {
+          await page.setViewportSize(viewport);
+          await open(page, "study", "pilot", { controls: "on", skip });
+          const box = (await page.getByRole("button", { name: "Show answer", exact: true }).boundingBox())!;
+          return { x: box.x + box.width * ratio, y: box.y + box.height / 2 };
+        });
+      await test.step("When: press that point twice", async () => {
+        await page.mouse.click(point.x, point.y);
+        await expect(answer).toContainText("Hola");
+        await page.mouse.click(point.x, point.y);
+      });
+      await test.step("Then: the first card's answer stays open and no movement is requested", async () => {
+        const requests = (await readEvents(page)).filter(({ name }) =>
+          ["writeStudySessionPosition", "setStudySessionIndex", "writeStudyAnswer"].includes(name)
+        );
+        expect(requests).toHaveLength(0);
+        await expect(answer).toContainText("Hola");
+        await expect(page.getByRole("slider")).toHaveValue("0");
+        await expect(page.getByRole("button", { name: "Show answer", exact: true })).toHaveCount(0);
+      });
+    }
+  });
+}
+
 // @case PLAYWRIGHT-STUDY-SESSION-03 study-session 13 interaction error
 test("PLAYWRIGHT-STUDY-SESSION-03 reports an unsuccessful answer without completing", async ({ page }) => {
   await test.step("Given: answer saving fails", async () => {
