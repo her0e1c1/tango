@@ -178,7 +178,7 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     await userEvent.click(screen.getByRole("checkbox", { name: "typescript" }));
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByText("0 cards")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Add card" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Add card" })).toBeEnabled();
     const sort = screen.getByRole("combobox", { name: "Sort order" });
     expect(sort).toBeEnabled();
     // When: Exercise `userEvent.selectOptions` with the prepared inputs.
@@ -211,8 +211,9 @@ describe("PLAYWRIGHT-CARD-LIST-35 CARD-MANAGEMENT-02 CARD-MANAGEMENT-08 PLAYWRIG
     expect(screen.getByRole("heading", { name: "No cards match your search" })).toBeVisible();
     // When: The last letter is removed.
     await userEvent.type(search, "{Backspace}");
-    // Then: The Card with that answer is shown and counted.
-    expect(screen.getByRole("button", { name: "View Other" })).toBeVisible();
+    // Then: The Card with that answer is shown, usable and counted.
+    expect(screen.getByRole("button", { name: "View Other" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Open actions for Other" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "View Front" })).not.toBeInTheDocument();
     expect(screen.getByText("1 card")).toBeVisible();
     // When: Another client gives the first Card a matching answer.
