@@ -7,9 +7,34 @@ import { parseCsv } from "../../lib/cardCsv";
 
 describe("Example downloads [PLAYWRIGHT-DECK-IMPORT-03]", () => {
   it.each([
-    { id: "basic", count: 3, front: "apple", back: "りんご", tags: ["果物"] },
-    { id: "math", count: 2, front: "半径 $r$ の円の面積は？", back: "$\\pi r^2$", tags: ["math"] },
+    { language: "ja", id: "basic", count: 3, front: "apple", back: "りんご", tags: ["果物"] },
     {
+      language: "en",
+      id: "basic",
+      count: 3,
+      front: "apple",
+      back: "A round fruit with red, green, or yellow skin",
+      tags: ["fruit"],
+    },
+    { language: "ja", id: "math", count: 2, front: "半径 $r$ の円の面積は？", back: "$\\pi r^2$", tags: ["math"] },
+    {
+      language: "en",
+      id: "math",
+      count: 2,
+      front: "What is the area of a circle with radius $r$?",
+      back: "$\\pi r^2$",
+      tags: ["math"],
+    },
+    {
+      language: "en",
+      id: "markdown",
+      count: 2,
+      front: "What makes studying effective?",
+      back: "**A little every day**\n\n- Say it out loud\n- Review it the next day",
+      tags: ["math"],
+    },
+    {
+      language: "ja",
       id: "markdown",
       count: 2,
       front: "学習のコツは？",
@@ -17,17 +42,18 @@ describe("Example downloads [PLAYWRIGHT-DECK-IMPORT-03]", () => {
       tags: ["math"],
     },
     {
+      language: "en",
       id: "deck",
       count: 11,
       front: "What is bisect_left?",
       back: "def my_bisect_left(sl, a):",
       tags: ["py", "binarysearch"],
     },
-  ] as const)("downloads all $count $id cards in valid CSV", async ({ id, count, front, back, tags }) => {
+  ] as const)("downloads the $language $id cards in valid CSV", async ({ language, id, count, front, back, tags }) => {
     // Given: Use this case's inputs and any shared test setup.
     mocks.download.mockClear();
     // When: Exercise `downloadDeckImportExample` with the prepared inputs.
-    downloadDeckImportExample(id);
+    downloadDeckImportExample(id, language);
     const [csv, name, mime] = mocks.download.mock.calls[0] as [string, string, string];
     // Then: Verify the expected result in the assertions below.
     expect(name).toBe(`${id}-sample.csv`);
@@ -40,5 +66,6 @@ describe("Example downloads [PLAYWRIGHT-DECK-IMPORT-03]", () => {
     const card = analysis.rows.find((row) => row.card.frontText === front)?.card;
     expect(card?.backText).toContain(back);
     expect(card?.tags).toEqual(tags);
+    expect(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(csv)).toBe(language === "ja");
   });
 });

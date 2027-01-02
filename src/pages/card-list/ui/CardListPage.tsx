@@ -70,9 +70,11 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
         />
       }
       onRemoveTag={filter.removeTag}
+      deletedCardId={list.deletedCardId}
       card={{
         disabled: list.busy,
         goToEdit: list.goToCardEdit,
+        onCopyAnswer: list.copyAnswer,
         onDelete: list.requestDeletion,
       }}
       {...(answer != null
@@ -88,7 +90,7 @@ const CardListSection: React.FC<{ deck: Deck }> = ({ deck }) => {
               studyState,
               children: <BackText {...answer.content} />,
               editDisabled: list.busy,
-              onEdit: () => list.goToCardEdit(answer.id),
+              onEdit: (side) => list.goToCardEdit(answer.id, side),
               onClose: close,
               position,
               onShowCard: show,
@@ -116,6 +118,7 @@ const CardListContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const CardListPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const { deckId, deck } = useCardListRouteModel(params.id);
   if (deck == null) {
     return (

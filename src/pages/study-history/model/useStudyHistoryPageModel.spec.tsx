@@ -118,6 +118,16 @@ describe("PLAYWRIGHT-STUDY-HISTORY-11 PLAYWRIGHT-STUDY-HISTORY-18 PLAYWRIGHT-STU
     // Then: Verify the expected result in the assertions below.
     expect(subscriptions).toHaveLength(1);
   });
+  it("lists Deck choices by the size of the numbers in their names", () => {
+    // Given: The user's Decks have numbered names.
+    replaceRemoteDecks(
+      ["Lesson 10", "Lesson 1", "Lesson 2"].map((name) => createDeck({ id: `deck ${name}`, name, uid: "uid" }))
+    );
+    // When: Study history is opened.
+    const { result } = renderHook(useStudyHistoryModels, { wrapper });
+    // Then: The choices follow the lesson numbers.
+    expect(result.current.decks.map((deck) => deck.name)).toEqual(["Lesson 1", "Lesson 2", "Lesson 10"]);
+  });
   it("updates the visible summary from successive snapshots and ignores notifications after unmount", () => {
     // Given: Prepare `subscription`, `history` and any shared test state below.
     const { result, unmount } = renderHook(useStudyHistoryModels, { wrapper });

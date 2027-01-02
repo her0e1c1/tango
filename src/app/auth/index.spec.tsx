@@ -40,6 +40,10 @@ describe("Authentication feedback [ACCOUNT-04 SETTINGS-04]", () => {
     // Then: The tab explains that it cannot save and offers only a reload.
     expect(screen.getByRole("heading", { level: 1, name: "Can't save in this tab" })).toBeVisible();
     expect(screen.getByText(/Use that one, or close it and reload this tab\./)).toBeVisible();
+    // Firestore reports a full disk the same way, so the explanation covers it before suggesting deletion.
+    expect(
+      screen.getByText(/Free up space on this device and reload .* If this keeps happening, delete/)
+    ).toBeVisible();
     expect(screen.getByText(/If this keeps happening, delete Tango's site data/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
     expect(screen.queryByText("Ready")).not.toBeInTheDocument();

@@ -26,6 +26,7 @@ Check card details, memory estimates and unavailable cards. [AGENTS](./AGENTS.md
 | PLAYWRIGHT-CARD-VIEW-16 | render | 正常系 | [Draw task list checkboxes in the app's theme](#playwright-card-view-16) |
 | PLAYWRIGHT-CARD-VIEW-27 | render | 正常系 | [Keeps the line breaks and indentation of a plain front](#playwright-card-view-27) |
 | PLAYWRIGHT-CARD-VIEW-47 | render | 正常系 | [Enlarges every part of a math answer with the text size](#playwright-card-view-47) |
+| PLAYWRIGHT-CARD-VIEW-48 | interaction | 正常系 | [Follows a footnote and its backlink to text below the fixed header](#playwright-card-view-48) |
 
 <a id="playwright-card-view-01"></a>
 
@@ -525,3 +526,39 @@ When:
 Then:
 
 - the text, the code block, the formula and the footnote are all twice as large
+
+<a id="playwright-card-view-48"></a>
+
+### PLAYWRIGHT-CARD-VIEW-48 Follows a footnote and its backlink to text below the fixed header
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a 360x640 card view shows a long math answer that ends with a footnote
+
+When:
+
+- the footnote reference is clicked
+
+Then:
+
+- the whole footnote shows below the header
+
+When:
+
+- the link back to the reference is clicked
+
+Then:
+
+- the reference shows below the header
+
+When:
+
+- ordinary answer text is clicked
+
+Then:
+
+- the card flips to its front

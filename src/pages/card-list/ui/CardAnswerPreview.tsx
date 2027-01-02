@@ -11,6 +11,8 @@ import { Button } from "@/shared/ui/button";
 import { TagLabel } from "@/shared/ui/content";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
+import { getCardLabel } from "./getCardLabel";
+
 interface CardPosition {
   current: number;
   total: number;
@@ -24,6 +26,8 @@ interface CardStudyState {
   isDue: boolean;
 }
 
+type CardSide = "front" | "back";
+
 export interface CardAnswerPreviewProps {
   cardId: CardId;
   title: string;
@@ -34,15 +38,13 @@ export interface CardAnswerPreviewProps {
   studyState?: CardStudyState | undefined;
   children: React.ReactNode;
   editDisabled?: boolean | undefined;
-  onEdit: () => void;
+  onEdit: (side: CardSide) => void;
   onClose: () => void;
   /** Leave undefined for a Card that is no longer in the list. */
   position?: CardPosition | undefined;
   onShowCard: (id: CardId) => void;
   restoreTriggerFocus: () => void;
 }
-
-type CardSide = "front" | "back";
 
 const SideTabs: React.FC<{ id: string; side: CardSide; onSelect: (side: CardSide) => void }> = ({
   id,
@@ -187,6 +189,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
+  const frontRef = React.useRef<HTMLDivElement>(null);
   const answerRef = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
   // The row that opens the preview already shows the front.
@@ -219,6 +222,11 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     }
   }, [cardId, side]);
 
+  React.useLayoutEffect(() => {
+    // An arrow key replaces the focused text, so the next Card's text takes the focus and the next key.
+    if (document.activeElement === document.body) frontRef.current?.focus();
+  }, [cardId]);
+
   const selectSide = (next: CardSide) => {
     setSide(next);
     // Both sides share one scroll position on a short screen.
@@ -229,6 +237,16 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
     // The reader has not seen the next question yet, so the answer must not come first.
     selectSide("front");
     onShowCard(next);
+  };
+
+  const handleArrow = (event: React.KeyboardEvent<HTMLDialogElement>) => {
+    // The tabs, and wide code and formulas inside the text, have their own use for these keys.
+    if (event.target !== frontRef.current && event.target !== answerRef.current) return;
+    // Shift extends a text selection.
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const target = event.key === "ArrowLeft" ? position?.previousId : position?.nextId;
+    if (target !== undefined) showCard(target);
   };
 
   const handleTab = (event: React.KeyboardEvent<HTMLDialogElement>) => {
@@ -267,9 +285,12 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={title}
+      aria-label={getCardLabel(title)}
       className="fixed inset-0 m-auto h-[calc(100dvh_-_2rem)] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-content flex-col overflow-hidden overscroll-contain rounded-surface border border-border bg-surface-elevated p-0 text-ink shadow-elevated backdrop:bg-canvas/70 open:flex"
-      onKeyDown={handleTab}
+      onKeyDown={(event) => {
+        handleTab(event);
+        handleArrow(event);
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -279,7 +300,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-study-inline py-1">
         <SideTabs id={id} side={side} onSelect={selectSide} />
         <div className="ml-auto flex gap-2">
-          <Button variant="quiet" size="sm" disabled={Boolean(editDisabled)} onClick={onEdit}>
+          <Button variant="quiet" size="sm" disabled={Boolean(editDisabled)} onClick={() => onEdit(side)}>
             {t("cardList.actions.edit")}
           </Button>
           <button
@@ -301,7 +322,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
       >
         {/* The keys start each Card at the top. The position between them stays mounted, so moving announces it. */}
         <React.Fragment key={cardId}>
-          <div {...panel("front")}>
+          <div ref={frontRef} {...panel("front")}>
             {front === undefined ? (
               <p className="whitespace-pre-wrap break-words px-study-inline py-section-gap text-title font-bold">
                 {title}

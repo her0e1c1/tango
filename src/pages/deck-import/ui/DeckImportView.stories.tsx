@@ -41,7 +41,7 @@ const meta = {
     layout: "fullscreen",
   },
   args: {
-    examples: getDeckImportExamples(),
+    examples: getDeckImportExamples("en"),
   },
 } satisfies Meta<typeof DeckImportView>;
 

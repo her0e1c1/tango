@@ -4,8 +4,7 @@ import { isDeckTagSelectionMatching } from "@/entities/deck/@x/study-session";
 import type { StudySession, StudyHistoryPeriod, StudyHistoryRecord, StudySessionSnapshot } from "./types";
 
 type ResolvedStudySession<Card> =
-  | { status: "preparing" | "invalid" }
-  | { status: "studying"; session: StudySession; card: Card };
+  { status: "preparing" | "invalid" } | { status: "studying"; session: StudySession; card: Card };
 
 /** Card fields needed to decide whether the Card belongs in a study session. */
 interface StudyCardSelectionCard {
@@ -25,17 +24,19 @@ export function selectStudyCardsWithDeadline<TCard extends StudyCardSelectionCar
   deck: StudyCardSelectionDeck,
   useCardInterval: boolean,
   now: number
-): { cards: TCard[]; nextDueAt: number | undefined } {
+): { cards: TCard[]; waitingCardCount: number; nextDueAt: number | undefined } {
   const selected: TCard[] = [];
+  let waitingCardCount = 0;
   let nextDueAt: number | undefined;
   for (const card of cards) {
     if (!isDeckTagSelectionMatching(card.tags, deck.selectedTags, deck.tagAndFilter)) continue;
     const timing = classifyFsrsState(card.fsrs, now);
     if (useCardInterval && timing.status === "future") {
       nextDueAt = nextDueAt === undefined ? timing.dueAt : Math.min(nextDueAt, timing.dueAt);
+      waitingCardCount += 1;
     } else selected.push(card);
   }
-  return { cards: selected, nextDueAt };
+  return { cards: selected, waitingCardCount, nextDueAt };
 }
 
 // Counts what a review-schedule session would select now; nextDueAt is when the counts next change.
@@ -61,11 +62,9 @@ export function countReviewCards(
 
 export function selectStudyCards<TCard extends StudyCardSelectionCard>(
   cards: readonly TCard[],
-  deck: StudyCardSelectionDeck,
-  useCardInterval: boolean,
-  now = Date.now()
+  deck: StudyCardSelectionDeck
 ): TCard[] {
-  return selectStudyCardsWithDeadline(cards, deck, useCardInterval, now).cards;
+  return cards.filter((card) => isDeckTagSelectionMatching(card.tags, deck.selectedTags, deck.tagAndFilter));
 }
 
 // Resolves whether an active session can study now, is waiting for Cards, or is invalid.
@@ -89,9 +88,23 @@ export const resolveStudySession = <Card extends { id: string }>(
 export const canMoveStudySession = (session: StudySession): boolean =>
   session.currentIndex + 1 >= 0 && session.currentIndex + 1 < session.cardOrderIds.length;
 
-// Server creation time orders runs across devices without confusing it with domain or recent-study time.
+// Creation time orders runs across devices without confusing it with domain or recent-study time.
 export function compareStudySessionCreation(left: StudySession, right: StudySession): number {
   return (left.remote.createdAt ?? 0) - (right.remote.createdAt ?? 0) || left.sessionId.localeCompare(right.sessionId);
+}
+
+// A new run must be the latest of its Deck even when this device's clock is behind the one that created an earlier
+// run, so it is created after every run of the Deck that this device has received.
+export function nextStudySessionCreation(
+  history: readonly StudySessionSnapshot[],
+  deckId: string,
+  now: number
+): number {
+  return history.reduce(
+    (latest, { session }) =>
+      session.deckId === deckId ? Math.max(latest, (session.remote.createdAt ?? 0) + 1) : latest,
+    now
+  );
 }
 
 export function getStudyHistory(

@@ -35,8 +35,10 @@
     "language": "ja",
     "starting": "Tango を起動しています…",
     "title": "問題が発生しました",
-    "description": "再読み込みしてお試しください。問題が解消しない場合は、ブラウザーのサイト設定から Tango のサイトデータを削除してください。ログアウトされ、端末内のデータと未同期の変更が完全に削除されます。匿名データは復元できません。",
+    "description": "再読み込みしてお試しください。問題が解消しない場合は、ブラウザのサイト設定から Tango のサイトデータを削除してください。ログアウトされ、端末内のデータと未同期の変更が完全に削除されます。匿名データは復元できません。",
     "localDataDescription": "再読み込みしてお試しください。保存データが原因で起動できない場合は、ローカルデータを削除して再読み込みしてください。ログアウトし、設定を初期化して Tango の IndexedDB・localStorage・sessionStorage をすべて削除します。匿名ユーザーのデッキ・カード・学習データと未同期の変更も完全に削除され、匿名データは復元できません。Service Worker とアプリのキャッシュは保持します。",
+    "storageBlocked": "このブラウザにデータを保存できません",
+    "storageBlockedDescription": "Tango はデッキと学習の進捗をこのブラウザに保存しますが、ブラウザがこのサイトのデータの保存を許可していません。ブラウザのサイト設定でデータの保存を許可してから、再読み込みしてください。",
     "reload": "再読み込み",
     "clearLocalData": "ローカルデータを削除して再読み込み",
     "clearing": "ローカルデータを削除しています…",
@@ -53,7 +55,7 @@
     },
     "persistentCacheUnavailable": {
       "title": "このタブでは保存できません",
-      "description": "Tango が別のタブやウィンドウで開いている可能性があります。そちらを使うか、閉じてからこのタブを再読み込みしてください。繰り返し表示される場合は、ブラウザーのサイト設定から Tango のサイトデータを削除してください。匿名データは完全に削除され、復元できません。"
+      "description": "Tango が別のタブやウィンドウで開いている可能性があります。そちらを使うか、閉じてからこのタブを再読み込みしてください。ほかに開いていない場合は、ブラウザの保存領域が足りない可能性があります。端末の空き容量を増やして再読み込みすると、保存済みのデータで再開できます。繰り返し表示される場合は、ブラウザのサイト設定から Tango のサイトデータを削除してください。匿名データは完全に削除され、復元できません。"
     }
   },
   "button": {
@@ -107,10 +109,10 @@
     "toast": {
       "signInSuccess": "ログインしました。",
       "signInFailure": "ログインできません。",
-      "signInPopupBlocked": "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+      "signInPopupBlocked": "ログインできません。ブラウザで Tango のポップアップを許可してください。",
       "signInNetworkFailure": "ログインできません。接続を確認して再試行してください。",
       "signOutSuccess": "ログアウトしました。",
-      "signOutFailure": "ログアウトできません。未同期の変更がある場合は、再接続して同期後にもう一度お試しください。"
+      "signOutFailure": "ログアウトできません。接続を確認し、未同期の変更があれば同期が終わってから、もう一度お試しください。"
     }
   },
   "studyHistory": {
@@ -176,7 +178,7 @@
     "openSettings": "設定を開く"
   },
   "card": {
-    "answerAria": "カードの回答"
+    "answerAria": "カードの裏面"
   },
   "deckList": {
     "toast": {
@@ -249,7 +251,7 @@
     "next": "次のカード",
     "progress": "閲覧位置",
     "empty": "現在の絞り込みに一致するカードはありません。",
-    "answerAria": "カードの回答",
+    "answerAria": "カードの裏面",
     "frontAria": "カードの表面"
   },
   "deckForm": {
@@ -271,7 +273,8 @@
       "category": "表示形式",
       "required": "必須",
       "defaultFormat": "標準",
-      "mathFormat": "数式（math）",
+      "mathFormat": "Markdown・数式（math）",
+      "markdownSourceFormat": "Markdownの記法のまま（{{format}}）",
       "rawFormat": "プレーンテキスト（raw）"
     },
     "information": {
@@ -294,6 +297,7 @@
     "toast": {
       "deleted": "デッキ「{{name}}」を削除しました。",
       "failure": "デッキを削除できませんでした。接続を確認して再試行してください。",
+      "unavailable": "このデッキはこの端末で利用できなくなったため、削除できません。",
       "cleanupFailure": "デッキは削除されましたが、学習セッションを終了できませんでした。"
     },
     "title": "デッキを削除しますか？",
@@ -319,9 +323,9 @@
     "expandSide": "{{side}}を拡大",
     "done": "完了",
     "preview": {
-      "show": "解答をプレビュー",
+      "show": "裏面をプレビュー",
       "hide": "プレビューを閉じる",
-      "title": "解答プレビュー"
+      "title": "裏面プレビュー"
     },
     "create": {
       "eyebrow": "カード作成",
@@ -332,7 +336,7 @@
     "edit": {
       "eyebrow": "カード編集",
       "title": "カードを編集",
-      "description": "このカードの問題、回答、分類を更新します。"
+      "description": "このカードの表面、裏面、分類を更新します。"
     },
     "front": {
       "title": "表面",
@@ -341,7 +345,7 @@
     },
     "backSide": {
       "title": "裏面",
-      "description": "問題の後に表示される回答です。",
+      "description": "問題の後に表示される面です。",
       "label": "裏面のテキスト"
     },
     "tags": {
@@ -384,7 +388,9 @@
   "cardList": {
     "toast": {
       "deleted": "カード「{{name}}」を削除しました。",
-      "deleteFailure": "カードを削除できませんでした。接続を確認して再試行してください。"
+      "deleteFailure": "カードを削除できませんでした。接続を確認して再試行してください。",
+      "copied": "裏面をコピーしました。",
+      "copyFailure": "裏面をコピーできませんでした。もう一度お試しください。"
     },
     "count_one": "{{count}}枚",
     "count_other": "{{count}}枚",
@@ -428,6 +434,7 @@
       "trigger": "{{cardText}}の操作を開く",
       "menu": "{{cardText}}の操作",
       "edit": "編集",
+      "copyAnswer": "裏面をコピー",
       "delete": "削除"
     },
     "deletion": {
@@ -471,6 +478,8 @@
     "sessionCardCount_other": "{{count}}枚をこのセッションで学習",
     "matchingCards_one": "フィルターに一致するカードは{{count}}枚です。",
     "matchingCards_other": "フィルターに一致するカードは{{count}}枚です。",
+    "waitingCards_one": "{{count}}枚は復習時刻の前です。次回の復習は{{date}}です。",
+    "waitingCards_other": "{{count}}枚は復習時刻の前です。次回の復習は{{date}}です。",
     "noMatchingCards": "フィルターに一致するカードはありません。",
     "noCards": "この端末に保持中のカードはありません。",
     "nextReview": "次回の復習は{{date}}です。",
@@ -490,7 +499,7 @@
     "answerSaveFailure": "学習結果を保存できませんでした。接続を確認して再試行してください。",
     "savingAnswer": "保存中…",
     "skip": "スキップ",
-    "showAnswer": "答えを表示",
+    "showAnswer": "裏面を表示",
     "actionLabels": {
       "RateAgain": "Again",
       "RateHard": "Hard",
@@ -503,7 +512,7 @@
     "unavailable": "学習セッションを利用できません。",
     "loading": "読み込み中…",
     "syncFailure": "データの保存または同期に失敗しました。接続を確認し、再読み込みして保存状態を確認してください。",
-    "answerAria": "学習カードの回答",
+    "answerAria": "学習カードの裏面",
     "feedback": {
       "swipedUp": "上へスワイプ：$t(studySession.actionLabels.{{action}})",
       "swipedDown": "下へスワイプ：$t(studySession.actionLabels.{{action}})",
@@ -622,7 +631,7 @@
         "RateAgain": "Again（もう一度）で回答して次へ",
         "RateHard": "Hard（難しい）で回答して次へ",
         "RateEasy": "Easy（簡単）で回答して次へ",
-        "flip": "現在のカードを裏返す、または答えを表示する",
+        "flip": "現在のカードを裏返す、または裏面を表示する",
         "autoPlay": "自動再生を開始または一時停止する",
         "autoPlayUnavailable": "カード間隔が0のため自動再生は利用できません",
         "swipeButtonsVisible": "表示中のスワイプ操作ボタンを隠す",
@@ -776,7 +785,11 @@
       },
       "showBackTextSwipeOverlays": {
         "label": "裏面のスワイプ操作を表示",
-        "help": "回答の表示中に左右の学習操作を表示します"
+        "help": "裏面の表示中に左右の学習操作を表示します"
+      },
+      "hideAnswerOnCardChange": {
+        "label": "次のカードで裏面を隠す",
+        "help": "オフにすると、学習中はカードが変わっても裏面を表示したままにします"
       },
       "showPlaybackControls": {
         "label": "再生コントロールを表示",

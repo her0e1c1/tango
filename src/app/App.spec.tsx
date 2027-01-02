@@ -74,6 +74,27 @@ describe("App [ACCOUNT-02] [PLAYWRIGHT-STUDY-HISTORY-10]", () => {
     expect(document.documentElement).toHaveClass("dark");
   });
 
+  it("gives every system theme the browser color of the selected theme [SETTINGS-08]", () => {
+    // Given: Tango is light, and the document suggests one browser color per system theme.
+    const styles = document.createElement("style");
+    styles.textContent = ":root { --calm-color-canvas: white } .dark { --calm-color-canvas: black }";
+    const tags = ["light", "dark"].map((systemTheme) => {
+      const tag = document.createElement("meta");
+      tag.name = "theme-color";
+      tag.media = `(prefers-color-scheme: ${systemTheme})`;
+      return tag;
+    });
+    document.head.append(styles, ...tags);
+    renderApp();
+    expect(tags.map(({ content }) => content)).toEqual(["white", "white"]);
+
+    // When: The user selects the dark theme.
+    act(() => setDarkMode(true));
+
+    // Then: The browser color is dark whatever the system theme is.
+    expect(tags.map(({ content }) => content)).toEqual(["black", "black"]);
+  });
+
   it("renders the home route", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `renderApp` with the prepared inputs.

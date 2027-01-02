@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { useNavigate } from "react-router-dom";
+import { NavigationType, useNavigate, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { setDarkMode, usePreferences } from "@/entities/preference";
@@ -11,6 +11,8 @@ type AppLayoutProps = Omit<React.ComponentProps<typeof Layout>, "headerProps">;
 
 export const AppLayout: React.FC<AppLayoutProps> = (props) => {
   const navigate = useNavigate();
+  // The browser opened, reloaded or returned to this page, and no link in the app led here.
+  const openedByBrowser = useNavigationType() === NavigationType.Pop;
   const { t } = useTranslation();
   const preferences = usePreferences();
   const invalidCardIds = useInvalidCardIds();
@@ -21,6 +23,7 @@ export const AppLayout: React.FC<AppLayoutProps> = (props) => {
     <Layout
       {...layoutProps}
       fixedHeader={fixedHeader}
+      takesFocus={openedByBrowser}
       headerProps={{
         dark: preferences.appearance.darkMode,
         labels: {

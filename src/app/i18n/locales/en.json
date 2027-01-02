@@ -37,6 +37,8 @@
     "title": "Something went wrong",
     "description": "Reload to try again. If the problem persists, delete Tango's site data in your browser's site settings. This signs you out and permanently deletes local data and unsynced changes. Anonymous data cannot be recovered.",
     "localDataDescription": "Reload to try again. If saved data prevents startup, clear local data and reload. This signs you out, resets settings and permanently deletes all Tango IndexedDB data, localStorage and sessionStorage, including anonymous decks, cards, study data and unsynced changes. Anonymous data cannot be recovered. The Service Worker and app cache are kept.",
+    "storageBlocked": "Tango can't save data in this browser",
+    "storageBlockedDescription": "Tango keeps your decks and study progress in this browser, but the browser is not allowing this site to save data. Allow this site to save data in your browser's site settings, then reload.",
     "reload": "Reload",
     "clearLocalData": "Clear local data and reload",
     "clearing": "Clearing local data…",
@@ -53,7 +55,7 @@
     },
     "persistentCacheUnavailable": {
       "title": "Can't save in this tab",
-      "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."
+      "description": "Tango may be open in another tab or window. Use that one, or close it and reload this tab. If Tango isn't open elsewhere, your browser may be out of storage space. Free up space on this device and reload to continue with your saved data. If this keeps happening, delete Tango's site data in your browser's site settings. This permanently deletes your anonymous data."
     }
   },
   "button": {
@@ -110,7 +112,7 @@
       "signInPopupBlocked": "Unable to sign in. Allow popups for Tango in your browser and try again.",
       "signInNetworkFailure": "Unable to sign in. Check your connection and try again.",
       "signOutSuccess": "Signed out.",
-      "signOutFailure": "Unable to sign out. If changes are pending, reconnect and let them sync before trying again."
+      "signOutFailure": "Unable to sign out. Check your connection, let any changes sync, and try again."
     }
   },
   "studyHistory": {
@@ -271,7 +273,8 @@
       "category": "Display format",
       "required": "Required",
       "defaultFormat": "Default",
-      "mathFormat": "Math (math)",
+      "mathFormat": "Markdown and math (math)",
+      "markdownSourceFormat": "Markdown source ({{format}})",
       "rawFormat": "Plain text (raw)"
     },
     "information": {
@@ -294,6 +297,7 @@
     "toast": {
       "deleted": "Deleted deck “{{name}}”.",
       "failure": "Unable to delete this deck. Check your connection and try again.",
+      "unavailable": "This deck is no longer available on this device, so it cannot be deleted.",
       "cleanupFailure": "The deck was deleted, but its study session could not be closed."
     },
     "title": "Delete deck?",
@@ -384,7 +388,9 @@
   "cardList": {
     "toast": {
       "deleted": "Deleted card “{{name}}”.",
-      "deleteFailure": "Unable to delete this card. Check your connection and try again."
+      "deleteFailure": "Unable to delete this card. Check your connection and try again.",
+      "copied": "Copied the answer.",
+      "copyFailure": "Unable to copy the answer. Try again."
     },
     "count_one": "{{count}} card",
     "count_other": "{{count}} cards",
@@ -428,6 +434,7 @@
       "trigger": "Open actions for {{cardText}}",
       "menu": "Actions for {{cardText}}",
       "edit": "Edit",
+      "copyAnswer": "Copy answer",
       "delete": "Delete"
     },
     "deletion": {
@@ -471,6 +478,8 @@
     "sessionCardCount_other": "{{count}} cards in this session",
     "matchingCards_one": "{{count}} card matches your filters.",
     "matchingCards_other": "{{count}} cards match your filters.",
+    "waitingCards_one": "{{count}} card is not due yet. Next review: {{date}}.",
+    "waitingCards_other": "{{count}} cards are not due yet. Next review: {{date}}.",
     "noMatchingCards": "No cards match your filters.",
     "noCards": "No cards held on this device.",
     "nextReview": "Next review: {{date}}.",
@@ -777,6 +786,10 @@
       "showBackTextSwipeOverlays": {
         "label": "Show back text swipe overlays",
         "help": "Display left and right study actions while viewing an answer"
+      },
+      "hideAnswerOnCardChange": {
+        "label": "Hide answer on the next card",
+        "help": "When off, the answer stays open as the card changes during study"
       },
       "showPlaybackControls": {
         "label": "Show playback controls",

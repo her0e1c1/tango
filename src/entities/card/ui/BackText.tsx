@@ -27,7 +27,11 @@ export const BackText: React.FC<BackTextProps> = (props) => (
   <Style
     div
     className="mx-auto min-h-full w-full overflow-x-hidden"
-    {...(props.onClick !== undefined ? { onClick: props.onClick } : {})}
+    onClick={(event) => {
+      // Following a link must not also flip the card, which would remove a footnote that the link leads to.
+      if (event.target instanceof Element && event.target.closest("a") !== null) return;
+      props.onClick?.();
+    }}
   >
     <div className="mx-auto min-h-full w-full max-w-content py-section-gap pl-[calc(var(--spacing-study-inline)+env(safe-area-inset-left))] pr-[calc(var(--spacing-study-inline)+env(safe-area-inset-right))]">
       {props.category === "math" ? (

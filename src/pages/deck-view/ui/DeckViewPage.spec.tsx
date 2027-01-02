@@ -235,6 +235,18 @@ describe("PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-09 PLAYWRIGHT-DECK-VIEW-1
     expect(screen.getByRole("heading", { name: "Decks" })).toBeVisible();
   });
 
+  it("rejects a route without a deck id", () => {
+    // Given: A route that matches the Page without its required Deck parameter.
+    const page = (
+      <MemoryRouter>
+        <DeckViewPage />
+      </MemoryRouter>
+    );
+    // When: Render the Page.
+    // Then: It reports the invalid route instead of showing a Deck.
+    expect(() => render(page)).toThrowError("invalid deck id");
+  });
+
   it("starts stopped even with default autoplay and advances without flipping until exiting after the last card", () => {
     // Given: Use this case's inputs and any shared test setup.
     vi.useFakeTimers();
