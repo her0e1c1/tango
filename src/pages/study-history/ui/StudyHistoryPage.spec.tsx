@@ -237,6 +237,43 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
     expect(subscriptions).toHaveLength(2);
   });
 
+  it("PLAYWRIGHT-STUDY-HISTORY-30 keeps the open daily table, its page and focus when midnight moves the period", () => {
+    // Given: The second page of a 90-day table is open, with focus on Older dates, just before midnight.
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date(2026, 6, 1, 23, 59, 59));
+    renderPage("/study-history?days=90");
+    emit([completedRecord()]);
+    fireEvent.click(screen.getByText("Show daily counts · 90 days"));
+    const older = screen.getByRole("button", { name: "Older dates" });
+    fireEvent.click(older);
+    older.focus();
+    expect(screen.getByRole("row", { name: "Jun 1, 2026 0 0" })).toBeVisible();
+    // When: Midnight passes and the history of the moved period has not arrived yet.
+    act(() => vi.advanceTimersByTime(1000));
+    // Then: The dates move by one day while the same page stays open with the focus.
+    const expectSamePage = () => {
+      expect(screen.getByText("Apr 4, 2026 – Jul 2, 2026")).toBeVisible();
+      expect(screen.getByText("31–60 of 90 days")).toBeVisible();
+      expect(screen.getByRole("row", { name: "Jun 2, 2026 0 0" })).toBeVisible();
+      expect(screen.queryByRole("row", { name: /^Jul/u })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Older dates" })).toHaveFocus();
+    };
+    expectSamePage();
+    // When: The history of the moved period arrives with a session studied after midnight.
+    emit([completedRecord()]);
+    // Then: The page still stays, and the newest page counts that session.
+    expectSamePage();
+    fireEvent.click(screen.getByRole("button", { name: "Newer dates" }));
+    expect(screen.getByRole("row", { name: "Jul 2, 2026 1 1" })).toBeVisible();
+    // When: The user selects another range.
+    fireEvent.click(screen.getByRole("button", { name: "Older dates" }));
+    fireEvent.click(screen.getByRole("button", { name: "30 days" }));
+    // Then: The previous records are gone until the new range is read, and its table starts closed.
+    expect(screen.getByRole("status")).toHaveTextContent("Loading");
+    emit();
+    expect(screen.getByRole("table", { hidden: true })).not.toBeVisible();
+  });
+
   it("links each recent session to the Cards of its Deck", () => {
     // Given: A completed session of a Deck whose ID needs encoding in a URL.
     renderPage();

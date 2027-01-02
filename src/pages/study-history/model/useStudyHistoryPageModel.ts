@@ -15,9 +15,10 @@ export function useStudyHistoryPageModel() {
   const deckId = params.get("deckId");
   const { uid, isAnonymous } = useAuth();
   const decks = useDecks();
-  const { today, setToday } = useStudyHistoryClock(uid, params.toString());
+  const search = params.toString();
+  const { today, setToday } = useStudyHistoryClock(uid, search);
   const range = getStudyHistoryRange(params, today);
-  const history = useStudyHistoryState(uid || null, deckId, range.period);
+  const history = useStudyHistoryState(uid || null, search, deckId, range.period);
   const answers = useStudyAnswerHistoryState(uid || null, deckId, range.period, isAnonymous);
   const answerHistory = getStudyAnswerHistoryView(answers, decks);
   const view = getStudyHistoryView(uid, decks, deckId, history);
@@ -26,6 +27,7 @@ export function useStudyHistoryPageModel() {
     answerHistory,
     isAnonymous,
     deckId,
+    search,
     period: history.period,
     range,
     retry: () => retryStudyHistory(setToday, history.setRetryVersion, answers.setRetryVersion),

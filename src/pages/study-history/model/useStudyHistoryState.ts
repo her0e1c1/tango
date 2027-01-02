@@ -4,9 +4,14 @@ import { subscribeStudyHistory, type StudyHistoryPeriod, type StudyHistoryRecord
 
 type HistoryRead = { records: StudyHistoryRecord[]; fromCache: boolean };
 
-export function useStudyHistoryState(uid: string | null, deckId: string | null, period: StudyHistoryPeriod | null) {
+export function useStudyHistoryState(
+  uid: string | null,
+  search: string,
+  deckId: string | null,
+  period: StudyHistoryPeriod | null
+) {
   const [retryVersion, setRetryVersion] = useState(0);
-  const request = useStudyHistoryRequest({ uid, deckId, period, retryVersion });
+  const request = useStudyHistoryRequest({ uid, search, deckId, period, retryVersion });
   const [result, setResult] = useState<{
     request: typeof request;
     started?: HistoryRead;
@@ -48,9 +53,16 @@ export function useStudyHistoryState(uid: string | null, deckId: string | null, 
     };
   }, [request]);
 
+  // Midnight moves a relative period without a new selection. The records it still covers stay until the moved period is
+  // read, because removing the daily table in between would close it and drop keyboard focus.
+  const isSameSelection =
+    result.request.uid === request.uid &&
+    result.request.search === request.search &&
+    result.request.retryVersion === request.retryVersion;
+
   return {
     setRetryVersion,
     period: request.period,
-    result: result.request === request ? result : null,
+    result: isSameSelection ? result : null,
   };
 }
