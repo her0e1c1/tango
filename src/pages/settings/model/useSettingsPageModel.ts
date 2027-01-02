@@ -16,20 +16,18 @@ export const useSettingsPageModel = () => {
     () => void navigate(routes.deckList.to())
   );
   const preferences = usePreferences();
-  const form = useForm<SettingsFormValues>({ defaultValues: getSettingsFormValues(preferences) });
+  // The header and other tabs can change preferences while Settings is open, so the form follows the saved values.
+  const form = useForm<SettingsFormValues>({ values: getSettingsFormValues(preferences) });
 
-  const { setValue, subscribe } = form;
-  const darkMode = preferences.appearance.darkMode;
-  useEffect(() => {
-    // The header can change the theme while Settings is open; preserve the other form values.
-    setValue("appearance.darkMode", darkMode);
-  }, [setValue, darkMode]);
-
+  const { subscribe } = form;
   useEffect(
     () =>
       subscribe({
         formState: { values: true },
-        callback: ({ values }) => updatePreferences(values),
+        callback: ({ type, values }) => {
+          // While the form adopts saved values field by field, the fields not updated yet must not be saved back.
+          if (type === "change") updatePreferences(values);
+        },
       }),
     [subscribe]
   );

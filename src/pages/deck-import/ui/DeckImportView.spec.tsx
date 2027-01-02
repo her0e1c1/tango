@@ -20,7 +20,7 @@ const preview = {
   },
 } satisfies NonNullable<DeckImportViewProps["preview"]>;
 
-describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-DECK-IMPORT-14 PLAYWRIGHT-DECK-IMPORT-16 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04]", () => {
+describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-DECK-IMPORT-14 PLAYWRIGHT-DECK-IMPORT-16 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-29]", () => {
   it.each([
     [new ImportFailure("authentication"), "アカウントへのインポートには認証済みユーザーが必要です。"],
     [new ImportFailure("account-changed"), "アカウントが変わりました。CSVファイルや例をもう一度選んでください。"],
@@ -165,6 +165,21 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     fireEvent.change(screen.getByLabelText("Upload a csv file"), { target: { files: [file] } });
     // Then: The corrected file is forwarded.
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves the focus to the step that replaces the used control", () => {
+    // Given: The page opens with a preview kept from an earlier visit.
+    const view = render(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    // Then: Opening the page does not move the focus.
+    expect(document.body).toHaveFocus();
+    // When: Choosing again returns to the file step.
+    view.rerender(<DeckImportView examples={deckImportExamples} />);
+    // Then: The file step has the focus.
+    expect(screen.getByRole("heading", { name: "Choose what to import" })).toHaveFocus();
+    // When: A new selection shows its preview.
+    view.rerender(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    // Then: The review step has the focus.
+    expect(screen.getByRole("heading", { name: "Review import" })).toHaveFocus();
   });
 
   it("names the unique key in Japanese without the internal field name", async () => {

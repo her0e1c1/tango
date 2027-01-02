@@ -337,7 +337,7 @@ test("PLAYWRIGHT-ACCOUNT-26 anonymous data stays usable after auth/internal-erro
 });
 const blockedPopup = {
   en: "Unable to sign in. Allow popups for Tango in your browser and try again.",
-  ja: "ログインできません。ブラウザーで Tango のポップアップを許可してください。",
+  ja: "ログインできません。ブラウザで Tango のポップアップを許可してください。",
 };
 const connectionFailure = {
   en: "Unable to sign in. Check your connection and try again.",
@@ -689,7 +689,7 @@ test("PLAYWRIGHT-SETTINGS-05 edited values update the actual Page", async ({ pag
   await test.step("Then: overlay explanation and localized value are available", async () => {
     await expect(page.getByRole("checkbox", { name: "裏面のスワイプ操作を表示" })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "裏面のスワイプ操作を表示" })).toHaveAccessibleDescription(
-      "回答の表示中に左右の学習操作を表示します"
+      "裏面の表示中に左右の学習操作を表示します"
     );
     await expect(page.getByRole("slider", { name: "最大カード数" })).toHaveValue("31");
     await expect(page.getByRole("slider", { name: "最大カード数" })).toHaveAttribute("aria-valuetext", "31枚");

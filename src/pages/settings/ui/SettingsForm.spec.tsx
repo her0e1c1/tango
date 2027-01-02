@@ -51,12 +51,15 @@ describe("SETTINGS-01 PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-S
     render(<SettingsFormHarness />);
     const playback = screen.getByRole("checkbox", { name: "Show playback controls" });
     const backTextSwipeOverlays = screen.getByRole("checkbox", { name: "Show back text swipe overlays" });
+    const hideAnswer = screen.getByRole("checkbox", { name: "Hide answer on the next card" });
     const cardDetails = screen.getByRole("checkbox", { name: "Show card details" });
     const skip = screen.getByRole("checkbox", { name: "Show skip control" });
     const language = screen.getByRole("combobox", { name: "Language" });
     const maximumCards = screen.getByRole("slider", { name: "Maximum cards" });
     expect(playback).toBeChecked();
     expect(backTextSwipeOverlays).not.toBeChecked();
+    expect(hideAnswer).toBeChecked();
+    expect(hideAnswer).toHaveAccessibleDescription("When off, the answer stays open as the card changes during study");
     expect(cardDetails).toBeChecked();
     expect(skip).toBeChecked();
     expect(language).toHaveValue("system");
@@ -68,6 +71,7 @@ describe("SETTINGS-01 PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-S
     await userEvent.selectOptions(language, "ja");
     await userEvent.click(playback);
     await userEvent.click(backTextSwipeOverlays);
+    await userEvent.click(hideAnswer);
     await userEvent.click(cardDetails);
     await userEvent.click(skip);
     fireEvent.change(maximumCards, { target: { value: "31" } });
@@ -75,6 +79,7 @@ describe("SETTINGS-01 PLAYWRIGHT-SETTINGS-09 PLAYWRIGHT-SETTINGS-15 PLAYWRIGHT-S
     // Then: Verify the expected result in the assertions below.
     expect(playback).not.toBeChecked();
     expect(backTextSwipeOverlays).toBeChecked();
+    expect(hideAnswer).not.toBeChecked();
     expect(cardDetails).not.toBeChecked();
     expect(skip).not.toBeChecked();
     expect(language).toHaveValue("ja");

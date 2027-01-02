@@ -27,6 +27,8 @@ Check preference editing, persistence and application to later study sessions. [
 | PLAYWRIGHT-SETTINGS-17 | interaction | 正常系 | [Migrate only the former default swipe assignments](#playwright-settings-17) |
 | PLAYWRIGHT-SETTINGS-18 | interaction | 正常系 | [Scroll only the application shell](#playwright-settings-18) |
 | PLAYWRIGHT-SETTINGS-19 | render | 正常系 | [Distinguish fields, sliders and switches from their surroundings](#playwright-settings-19) |
+| PLAYWRIGHT-SETTINGS-20 | interaction | 正常系 | [Hides or keeps the answer on the next card as last chosen](#playwright-settings-20) |
+| PLAYWRIGHT-SETTINGS-21 | interaction | 正常系 | [Settings changed in two open tabs are all kept](#playwright-settings-21) |
 
 <a id="playwright-settings-01"></a>
 
@@ -540,3 +542,83 @@ When:
 Then:
 
 - each edge and the thumb reach 3:1 against what is behind them
+
+<a id="playwright-settings-20"></a>
+
+### PLAYWRIGHT-SETTINGS-20 Hides or keeps the answer on the next card as last chosen
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- standard preferences and a study session on its first card
+
+When:
+
+- the setting is turned off and Settings reloads
+
+Then:
+
+- the setting is still off
+
+When:
+
+- the first card is rated with its answer open
+
+Then:
+
+- the second card opens with its answer
+
+When:
+
+- the setting is turned on again and Settings reloads
+
+Then:
+
+- the setting is still on
+
+When:
+
+- the first card is rated with its answer open again
+
+Then:
+
+- the second card opens on its question
+
+<a id="playwright-settings-21"></a>
+
+### PLAYWRIGHT-SETTINGS-21 Settings changed in two open tabs are all kept
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- Settings is open in two tabs
+
+When:
+
+- the first tab limits new sessions to 20 cards
+
+Then:
+
+- the second tab shows the new limit
+
+When:
+
+- the second tab selects Dark mode
+
+Then:
+
+- the first tab becomes dark
+
+When:
+
+- the first tab reloads
+
+Then:
+
+- both changes are still set

@@ -5,7 +5,7 @@
  */
 
 import type * as React from "react";
-import { AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
+import { AiOutlineCopy, AiOutlineDelete, AiOutlineEdit } from "react-icons/ai";
 import { useTranslation } from "react-i18next";
 import { ActionsMenu, type ActionsMenuItem } from "@/shared/ui/actions-menu";
 
@@ -16,12 +16,13 @@ export interface CardActionsMenuProps {
   onToggle: () => void;
   onClose: () => void;
   onEdit?: () => void;
+  onCopyAnswer?: () => void;
   onDelete?: () => void;
 }
 
 /**
  * Renders the Card Actions Menu user interface.
- * Offers edit and delete actions for a card and reports closing, selection, and pending state to
+ * Offers edit, copy, and delete actions for a card and reports closing, selection, and pending state to
  * its owner.
  */
 export const CardActionsMenu: React.FC<CardActionsMenuProps> = (props) => {
@@ -32,6 +33,12 @@ export const CardActionsMenu: React.FC<CardActionsMenuProps> = (props) => {
       label: t("cardList.actions.edit"),
       icon: <AiOutlineEdit aria-hidden="true" />,
       ...(props.onEdit !== undefined ? { onSelect: props.onEdit } : {}),
+    },
+    {
+      key: "copyAnswer",
+      label: t("cardList.actions.copyAnswer"),
+      icon: <AiOutlineCopy aria-hidden="true" />,
+      ...(props.onCopyAnswer !== undefined ? { onSelect: props.onCopyAnswer } : {}),
     },
     {
       key: "delete",

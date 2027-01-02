@@ -54,6 +54,9 @@ export function inspect() {
   };
 }
 
+export function removeOpenedDeck() {
+  replaceRemoteDecks(getDecks().filter((item) => item.id !== deck.id));
+}
 export function accountChanged() {
   replaceAuthSession({ status: "authenticated", uid: "another-user", isAnonymous: false, displayName: "Another user" });
   replaceRemoteDecks([]);

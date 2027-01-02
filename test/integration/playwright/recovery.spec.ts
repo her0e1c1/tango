@@ -87,6 +87,61 @@ for (const locale of ["en-US", "ja-JP"]) {
   });
 }
 
+for (const locale of ["en-US", "ja-JP"]) {
+  // @case PLAYWRIGHT-APPLICATION-11 application 11 interaction error
+  // @title Explain how to start when the browser blocks site data
+  test(`PLAYWRIGHT-APPLICATION-11 blocked site data asks to allow saving in ${locale}`, async ({
+    page,
+    browserErrors,
+  }) => {
+    const japanese = locale === "ja-JP";
+    await test.step("Given: the browser does not allow this site to save data", () =>
+      page.addInitScript((language) => {
+        Object.defineProperty(navigator, "language", { value: language });
+        // The window name survives a reload without storage, so the test can lift the block later.
+        if (window.name === "site data allowed") return;
+        for (const storage of ["localStorage", "sessionStorage"]) {
+          Object.defineProperty(window, storage, {
+            get: () => {
+              throw new DOMException("Access is denied for this document.", "SecurityError");
+            },
+          });
+        }
+      }, locale));
+    await test.step("When: the application starts", () => page.goto("/?startup"));
+    await test.step("Then: recovery asks to allow saving and reload in the browser's language, without suggesting deletion or showing the browser's message", async () => {
+      const alert = page.getByRole("alert");
+      await expect(alert).toContainText(
+        japanese ? "このブラウザにデータを保存できません" : "Tango can't save data in this browser"
+      );
+      await expect(alert).toContainText(
+        japanese
+          ? "ブラウザのサイト設定でデータの保存を許可してから、再読み込みしてください。"
+          : "Allow this site to save data in your browser's site settings, then reload."
+      );
+      await expect(alert).not.toContainText(/delete|削除|Access is denied/);
+      await expect(page.locator("html")).toHaveAttribute("lang", japanese ? "ja" : "en");
+      await expect(page.getByRole("button")).toHaveCount(1);
+      expectStartupError(browserErrors, "The above error occurred");
+    });
+    await test.step("When: saving is allowed and reload is selected", async () => {
+      await page.evaluate(() => {
+        window.name = "site data allowed";
+      });
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.getByRole("button", { name: japanese ? "再読み込み" : "Reload", exact: true }).click(),
+      ]);
+    });
+    await test.step("Then: the application starts as usual", async () => {
+      await expect(
+        page.getByText(japanese ? "デッキと学習の進捗を準備しています。" : "Preparing your decks and study progress.")
+      ).toBeVisible();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+    });
+  });
+}
+
 // @case PLAYWRIGHT-APPLICATION-04 application 4 interaction error
 test("PLAYWRIGHT-APPLICATION-04 local data reset and startup: ready", async ({ page }) => {
   const loading =

@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/entities/card", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/card")>()),
-  getCards: () => mocks.cards,
+  getCardsByDeckId: () => mocks.cards,
   useCards: () => mocks.cards,
   useCardsByDeckId: () => ({ cards: mocks.cards, tags: mocks.tags }),
 }));

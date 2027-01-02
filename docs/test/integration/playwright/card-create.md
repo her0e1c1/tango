@@ -31,6 +31,7 @@ Check new card drafts, validation, tag selection and save outcomes. [AGENTS](./A
 | PLAYWRIGHT-CARD-CREATE-17 | interaction | 異常系 | [Locks the Card inputs while saving and unlocks them after a failure](#playwright-card-create-17) |
 | PLAYWRIGHT-CARD-CREATE-40 | interaction | 正常系 | [Enter on a tag candidate neither validates nor creates the card](#playwright-card-create-40) |
 | PLAYWRIGHT-CARD-CREATE-38 | interaction | 正常系 | [Tell that both sides are required before saving](#playwright-card-create-38) |
+| PLAYWRIGHT-CARD-CREATE-39 | interaction | 正常系 | [Keeps focus in the tag editor after deselecting a draft tag](#playwright-card-create-39) |
 
 <a id="playwright-card-form-05"></a>
 
@@ -442,6 +443,14 @@ Then:
 
 - preserve full Card content independently of the toast preview
 
+When:
+
+- show the front of the created Card
+
+Then:
+
+- the whole front is readable in the dialog
+
 <a id="playwright-card-create-08"></a>
 
 ### PLAYWRIGHT-CARD-CREATE-08 Completes a pending creation over an unanswered leave confirmation
@@ -816,3 +825,33 @@ When:
 Then:
 
 - the expanded field exposes that it is required without an error
+
+<a id="playwright-card-create-39"></a>
+
+### PLAYWRIGHT-CARD-CREATE-39 Keeps focus in the tag editor after deselecting a draft tag
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- keeps focus in the tag editor after deselecting a draft tag with click
+- keeps focus in the tag editor after deselecting a draft tag with Space
+- a draft tag typed in the tag editor of the `{scenario}` form
+
+When:
+
+- deselect the draft among the tag candidates with `{action}`
+
+Then:
+
+- remove the draft and focus Add tag
+
+When:
+
+- press Escape
+
+Then:
+
+- close the tag editor and focus Edit tags

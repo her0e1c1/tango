@@ -21,6 +21,47 @@ test("PLAYWRIGHT-SETTINGS-13 switching the palette preserves all study settings"
     });
   });
 });
+// @case PLAYWRIGHT-SETTINGS-20 settings 20 interaction normal
+test("PLAYWRIGHT-SETTINGS-20 hides or keeps the answer on the next card as last chosen", async ({ page }) => {
+  const hideAnswer = page.getByRole("checkbox", { name: "Hide answer on the next card", exact: true });
+  const answer = page.getByRole("region", { name: "Study answer", exact: true });
+  const rateFirstCardWithItsAnswerOpen = async () => {
+    await page.goto("/deck/contract-deck/study");
+    await page.getByRole("button", { name: "Show answer", exact: true }).click();
+    await expect(answer).toContainText("Hola");
+    await page.getByRole("button", { name: "Swipe right: Good", exact: true }).click();
+  };
+  await test.step("Given: standard preferences and a study session on its first card", async () => {
+    await open(page, "settings", "saved-study");
+    await expect(hideAnswer).toBeChecked();
+  });
+  await test.step("When: the setting is turned off and Settings reloads", async () => {
+    await hideAnswer.press("Space");
+    await expect(hideAnswer).not.toBeChecked();
+    await page.reload();
+  });
+  await test.step("Then: the setting is still off", async () => {
+    await expect(hideAnswer).not.toBeChecked();
+  });
+  await test.step("When: the first card is rated with its answer open", rateFirstCardWithItsAnswerOpen);
+  await test.step("Then: the second card opens with its answer", async () => {
+    await expect(answer).toContainText("Second answer");
+  });
+  await test.step("When: the setting is turned on again and Settings reloads", async () => {
+    await page.goto("/settings");
+    await hideAnswer.press("Space");
+    await expect(hideAnswer).toBeChecked();
+    await page.reload();
+  });
+  await test.step("Then: the setting is still on", async () => {
+    await expect(hideAnswer).toBeChecked();
+  });
+  await test.step("When: the first card is rated with its answer open again", rateFirstCardWithItsAnswerOpen);
+  await test.step("Then: the second card opens on its question", async () => {
+    await expect(page.getByRole("button", { name: "Second", exact: true })).toBeVisible();
+    await expect(answer).toHaveCount(0);
+  });
+});
 for (const maximum of [2, 1, 0]) {
   for (const scheduled of [true, false]) {
     const count = maximum || (scheduled ? 3 : 4);
@@ -55,6 +96,33 @@ for (const maximum of [2, 1, 0]) {
     });
   }
 }
+// @case PLAYWRIGHT-SETTINGS-21 settings 21 interaction normal
+test("PLAYWRIGHT-SETTINGS-21 settings changed in two open tabs are all kept", async ({ page, context }) => {
+  const other = await test.step("Given: Settings is open in two tabs", async () => {
+    await open(page, "settings", "legacy");
+    const tab = await context.newPage();
+    await open(tab, "settings", "legacy");
+    await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("10");
+    await expect(tab.getByRole("slider", { name: "Maximum cards" })).toHaveValue("10");
+    return tab;
+  });
+  await test.step("When: the first tab limits new sessions to 20 cards", () =>
+    page.getByRole("slider", { name: "Maximum cards" }).fill("20"));
+  await test.step("Then: the second tab shows the new limit", async () => {
+    await expect(other.getByRole("slider", { name: "Maximum cards" })).toHaveValue("20");
+  });
+  await test.step("When: the second tab selects Dark mode", () =>
+    other.getByRole("checkbox", { name: "Dark mode" }).press("Space"));
+  await test.step("Then: the first tab becomes dark", async () => {
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  });
+  await test.step("When: the first tab reloads", () => page.reload());
+  await test.step("Then: both changes are still set", async () => {
+    await expect(page.getByRole("slider", { name: "Maximum cards" })).toHaveValue("20");
+    await expect(page.getByRole("checkbox", { name: "Dark mode" })).toBeChecked();
+  });
+});
 for (const custom of [false, true]) {
   // @case PLAYWRIGHT-SETTINGS-17 settings 17 interaction normal
   // @title Migrate only the former default swipe assignments

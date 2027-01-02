@@ -99,10 +99,14 @@ Check card ordering, tags, filters, preview navigation and deletion. [AGENTS](./
 | PLAYWRIGHT-DECK-FILTER-18 | interaction | 正常系 | [Separate the focus outline from a selected tag](#playwright-deck-filter-18) |
 | PLAYWRIGHT-CARD-LIST-114 | interaction | 正常系 | [Moves between cards with the arrow keys while the text is focused](#playwright-card-list-114) |
 | PLAYWRIGHT-CARD-LIST-93 | interaction | 正常系 | [Outlines filled buttons and notifications in forced colors](#playwright-card-list-93) |
+| PLAYWRIGHT-CARD-LIST-115 | interaction | 正常系 | [Shortens a long front in the names of its controls](#playwright-card-list-115) |
 | PLAYWRIGHT-CARD-LIST-113 | interaction | 正常系 | [Leave browser key combinations alone while page shortcuts open Settings and Decks](#playwright-card-list-113) |
 | PLAYWRIGHT-CARD-LIST-116 | interaction | 正常系 | [Opens the editor on the side that was shown](#playwright-card-list-116) |
 | PLAYWRIGHT-CARD-LIST-103 | interaction | 正常系 | [Shows a link of an unsupported type as text that keeps the answer open](#playwright-card-list-103) |
+| PLAYWRIGHT-CARD-LIST-117 | interaction | 正常系 | [Copies the answer of a row as it was typed](#playwright-card-list-117) |
+| PLAYWRIGHT-CARD-LIST-118 | interaction | 異常系 | [Reports a failed copy and allows another try](#playwright-card-list-118) |
 | PLAYWRIGHT-CARD-LIST-83 | interaction | 正常系 | [Renders a math front as formulas and scrolls a wide one using ArrowRight](#playwright-card-list-83) |
+| PLAYWRIGHT-CARD-LIST-119 | interaction | 正常系 | [Keeps focus next to a deleted card](#playwright-card-list-119) |
 
 <a id="playwright-card-list-01"></a>
 
@@ -600,7 +604,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -1248,7 +1252,7 @@ When:
 
 Then:
 
-- the named group exposes Edit then Delete
+- the named group exposes Edit, Copy answer, then Delete
 
 When:
 
@@ -3712,6 +3716,34 @@ Then:
 
 - Delete card has an outline that stands out from the dialog
 
+<a id="playwright-card-list-115"></a>
+
+### PLAYWRIGHT-CARD-LIST-115 Shortens a long front in the names of its controls
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card whose front has more than 60 characters is listed
+
+When:
+
+- its actions menu is opened
+
+Then:
+
+- the button and the menu are named by the first 60 characters
+
+When:
+
+- the menu is closed and the Card is opened on its front
+
+Then:
+
+- the dialog has the short name and the whole front to read
+
 <a id="playwright-card-list-113"></a>
 
 ### PLAYWRIGHT-CARD-LIST-113 Leave browser key combinations alone while page shortcuts open Settings and Decks
@@ -3798,6 +3830,55 @@ Then:
 
 - the answer stays open, and only the mail and web links are links
 
+<a id="playwright-card-list-117"></a>
+
+### PLAYWRIGHT-CARD-LIST-117 Copies the answer of a row as it was typed
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a Card with Markdown, code and a formula on its back is listed
+
+When:
+
+- Copy answer is chosen in its menu with the keyboard
+
+Then:
+
+- success is announced, the menu closes and its button has focus
+- the clipboard holds the source of the back with its notation and line breaks
+
+<a id="playwright-card-list-118"></a>
+
+### PLAYWRIGHT-CARD-LIST-118 Reports a failed copy and allows another try
+
+カテゴリ: `interaction`
+
+区分: 異常系
+
+Given:
+
+- the browser offers no clipboard
+
+When:
+
+- Copy answer is chosen for Second
+
+Then:
+
+- only the failure is reported on the same list
+
+When:
+
+- the clipboard is back and Copy answer is chosen again
+
+Then:
+
+- success is announced and Second's answer is on the clipboard
+
 <a id="playwright-card-list-83"></a>
 
 ### PLAYWRIGHT-CARD-LIST-83 Renders a math front as formulas and scrolls a wide one using ArrowRight
@@ -3825,3 +3906,39 @@ When:
 Then:
 
 - the formula scrolls sideways on the same side of the card
+
+<a id="playwright-card-list-119"></a>
+
+### PLAYWRIGHT-CARD-LIST-119 Keeps focus next to a deleted card
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- five cards are listed
+
+When:
+
+- Second is deleted with the keyboard
+
+Then:
+
+- the next card has focus
+
+When:
+
+- Fifth, the last card, is deleted
+
+Then:
+
+- the card before it has focus
+
+When:
+
+- every card that is left is deleted
+
+Then:
+
+- the heading of the empty list has focus

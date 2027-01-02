@@ -11,6 +11,8 @@ import { Button } from "@/shared/ui/button";
 import { TagLabel } from "@/shared/ui/content";
 import { useToastModalFocusTarget } from "@/shared/ui/toast";
 
+import { getCardLabel } from "./getCardLabel";
+
 interface CardPosition {
   current: number;
   total: number;
@@ -283,7 +285,7 @@ export const CardAnswerPreview: React.FC<CardAnswerPreviewProps> = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label={title}
+      aria-label={getCardLabel(title)}
       className="fixed inset-0 m-auto h-[calc(100dvh_-_2rem)] max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-content flex-col overflow-hidden overscroll-contain rounded-surface border border-border bg-surface-elevated p-0 text-ink shadow-elevated backdrop:bg-canvas/70 open:flex"
       onKeyDown={(event) => {
         handleTab(event);

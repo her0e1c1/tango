@@ -622,6 +622,39 @@ test("PLAYWRIGHT-CARD-FORM-13 updates expanded math preview and retains the fron
   });
 });
 
+// @case PLAYWRIGHT-CARD-EDIT-79 card-edit 47 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-79 footnote links stay in the expanded preview while both previews are open", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const expanded = dialog.getByRole("region", { name: "Answer preview", exact: true });
+  const reference = (preview: Locator) => preview.locator("a[data-footnote-ref]");
+  const note = (preview: Locator) => preview.getByText("Proof note.", { exact: false });
+  await test.step("Given: a long math answer with a footnote is open in the ordinary and the expanded preview", async () => {
+    await open(page, domain, "footnote");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await expect(note(expanded)).not.toBeInViewport();
+  });
+  await test.step("When: follow the footnote reference in the expanded preview", () => reference(expanded).click());
+  await test.step("Then: the expanded preview shows the footnote", () => expect(note(expanded)).toBeInViewport());
+  await test.step("When: follow its backlink", () =>
+    dialog.getByRole("link", { name: "Back to reference 1", exact: true }).click());
+  await test.step("Then: the expanded preview shows the reference again", () =>
+    expect(reference(expanded)).toBeInViewport());
+  await test.step("When: close the expanded editor", () =>
+    dialog.getByRole("button", { name: "Done", exact: true }).click());
+  const inline = page.getByRole("region", { name: "Answer preview", exact: true });
+  await test.step("Then: the ordinary preview has not moved", async () => {
+    await expect(dialog).toHaveCount(0);
+    expect(await inline.evaluate((element) => element.scrollTop)).toBe(0);
+  });
+  await test.step("When: follow the footnote reference in the ordinary preview", () => reference(inline).click());
+  await test.step("Then: the ordinary preview shows the footnote", () => expect(note(inline)).toBeInViewport());
+});
+
 for (const [category, tags, language, dark] of [
   ["python", [], "python", false],
   ["math", ["custom", "typescript", "python"], "typescript", false],
@@ -697,7 +730,7 @@ for (const width of [1280, 375]) {
     });
     await test.step("When: change to Japanese", () => command(page, "setLanguage", "ja"));
     await test.step("Then: translate the open region and expanded trigger", async () => {
-      await expect(page.getByRole("region", { name: "解答プレビュー" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "裏面プレビュー" })).toBeVisible();
       await expect(page.getByRole("button", { name: "プレビューを閉じる", exact: true })).toHaveAttribute(
         "aria-expanded",
         "true"
@@ -941,6 +974,35 @@ for (const width of [1280, 812]) {
     });
   });
 }
+
+// @case PLAYWRIGHT-CARD-EDIT-80 card-edit 118 interaction normal
+test("PLAYWRIGHT-CARD-EDIT-80 reaches and scrolls a wide formula with the keyboard in the expanded preview", async ({
+  page,
+}) => {
+  const dialog = page.getByRole("dialog", { name: "Back text", exact: true });
+  const formula = dialog.locator(".katex-display");
+  const done = dialog.getByRole("button", { name: "Done", exact: true });
+  await test.step("Given: a formula wider than a 390x844 screen in the focused preview of the expanded Back", async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, domain, "wide-formula");
+    await page.getByRole("tab", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "Expand Back", exact: true }).click();
+    await dialog.getByRole("button", { name: "Preview answer", exact: true }).click();
+    await dialog.getByRole("region", { name: "Answer preview", exact: true }).focus();
+    expect(await formula.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  });
+  await test.step("When: press Tab and ArrowRight", async () => {
+    await page.keyboard.press("Tab");
+    await expect(formula).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+  });
+  await test.step("Then: the formula scrolls sideways", () =>
+    expect.poll(() => formula.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0));
+  await test.step("When: press Tab", () => page.keyboard.press("Tab"));
+  await test.step("Then: focus continues to Done inside the dialog", () => expect(done).toBeFocused());
+  await test.step("When: press Shift+Tab", () => page.keyboard.press("Shift+Tab"));
+  await test.step("Then: focus returns to the formula", () => expect(formula).toBeFocused());
+});
 
 // @case PLAYWRIGHT-CARD-EDIT-03 card-edit 24 interaction normal
 test("PLAYWRIGHT-CARD-EDIT-03 protects the draft and traps leave-dialog focus", async ({ page }) => {
@@ -1788,6 +1850,7 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     );
   const backText = "CARD-MANAGEMENT-06 local back";
   const messageText = `Created card “${frontText}”.`;
+  const label = `${frontText.slice(0, 60)}…`;
   await test.step("Given: an anonymous creation form at 360 by 640 with notification time controlled", async () => {
     const time = Date.UTC(2026, 6, 1, 12);
     await page.clock.install({ time });
@@ -1853,13 +1916,17 @@ test("PLAYWRIGHT-CARD-CREATE-07 keeps long creation feedback readable and return
     await expect(page.getByRole("main")).toBeFocused();
   });
   await test.step("When: inspect the created Card", async () => {
-    await expect(page.getByRole("button", { name: `View ${frontText}`, exact: true })).toHaveCount(1);
-    await page.getByRole("button", { name: `View ${frontText}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: `View ${label}`, exact: true })).toHaveCount(1);
+    await page.getByRole("button", { name: `View ${label}`, exact: true }).click();
   });
   await test.step("Then: preserve full Card content independently of the toast preview", async () => {
-    await expect(page.getByRole("dialog", { name: frontText, exact: true })).toContainText(backText);
+    await expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(backText);
     expect(await requests(page)).toMatchObject([{ kind: "create", input: { frontText, backText, tags: [] } }]);
   });
+  await test.step("When: show the front of the created Card", () =>
+    page.getByRole("dialog", { name: label, exact: true }).getByRole("tab", { name: "Front", exact: true }).click());
+  await test.step("Then: the whole front is readable in the dialog", () =>
+    expect(page.getByRole("dialog", { name: label, exact: true })).toContainText(frontText));
 });
 
 // Keydowns that confirm an IME conversion: during composition, and Safari's commit after compositionend.
@@ -2031,6 +2098,38 @@ for (const { id, scenario, name } of [
       await test.step("When: type without selecting the input", () => page.keyboard.type("verb"));
       await test.step("Then: enter the text as the tag name", () =>
         expect(page.getByRole("textbox", { name, exact: true })).toHaveValue("verb"));
+    });
+
+// @case PLAYWRIGHT-CARD-CREATE-39 card-create 43 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+// @case PLAYWRIGHT-CARD-EDIT-78 card-edit 68 interaction normal
+// @title Keeps focus in the tag editor after deselecting a draft tag
+for (const { id, scenario, name } of [
+  { id: "PLAYWRIGHT-CARD-CREATE-39", scenario: "create", name: "Tag name 1" },
+  { id: "PLAYWRIGHT-CARD-EDIT-78", scenario: "edit", name: "Tag name 3" },
+])
+  for (const action of ["click", "Space"])
+    test(`${id} keeps focus in the tag editor after deselecting a draft tag with ${action}`, async ({ page }) => {
+      await test.step(`Given: a draft tag typed in the tag editor of the ${scenario} form`, async () => {
+        await open(page, domain, scenario);
+        await page.getByRole("button", { name: "Edit tags", exact: true }).click();
+        await page.getByRole("button", { name: "Add tag", exact: true }).click();
+        await page.getByRole("textbox", { name, exact: true }).fill("draft");
+      });
+      await test.step(`When: deselect the draft among the tag candidates with ${action}`, async () => {
+        if (action === "click") await page.getByRole("dialog").getByText("draft", { exact: true }).click();
+        else await page.getByRole("checkbox", { name: "draft", exact: true }).press("Space");
+      });
+      await test.step("Then: remove the draft and focus Add tag", async () => {
+        await expect(page.getByRole("textbox", { name, exact: true })).toHaveCount(0);
+        await expect(page.getByRole("checkbox", { name: "draft", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Add tag", exact: true })).toBeFocused();
+      });
+      await test.step("When: press Escape", () => page.keyboard.press("Escape"));
+      await test.step("Then: close the tag editor and focus Edit tags", async () => {
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Edit tags", exact: true })).toBeFocused();
+      });
     });
 
 // @case PLAYWRIGHT-CARD-EDIT-24 card-edit 45 interaction error

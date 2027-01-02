@@ -48,6 +48,7 @@ Check file and example previews, validation, accessible controls, saving and ret
 | PLAYWRIGHT-DECK-IMPORT-26 | render | 正常系 | [Confirm import from anywhere in a long preview](#playwright-deck-import-26) |
 | PLAYWRIGHT-DECK-IMPORT-27 | interaction | 異常系 | [Reject a row that cannot fit in one Card document before saving](#playwright-deck-import-27) |
 | PLAYWRIGHT-DECK-IMPORT-28 | interaction | 正常系 | [Leaving before importing keeps the edited name and format](#playwright-deck-import-28) |
+| PLAYWRIGHT-DECK-IMPORT-29 | interaction | 正常系 | [Changing the import step moves the focus to its heading](#playwright-deck-import-29) |
 
 <a id="playwright-import-01"></a>
 
@@ -1395,3 +1396,39 @@ When:
 Then:
 
 - the form starts from the new file's name and the Default format
+
+<a id="playwright-deck-import-29"></a>
+
+### PLAYWRIGHT-DECK-IMPORT-29 Changing the import step moves the focus to its heading
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- the import page before anything is chosen
+
+When:
+
+- Try this example is activated with Enter
+
+Then:
+
+- the review heading has the focus and Tab continues to the deck name
+
+When:
+
+- Choose file or example is activated with Enter
+
+Then:
+
+- the file step's heading has the focus and Tab continues to the upload
+
+When:
+
+- a CSV is selected
+
+Then:
+
+- the review heading has the focus again

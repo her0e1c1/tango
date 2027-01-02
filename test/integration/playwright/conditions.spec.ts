@@ -1659,6 +1659,86 @@ test.describe("study-back-text conditions", () => {
     });
   });
 
+  test("PLAYWRIGHT-STUDY-SESSION-21 keeps the answer open when one letter is selected", async ({ page }) => {
+    const fixture = createFixture("study-session-start", false);
+    const currentCard = fixture.card("card-1");
+    const backText = page.getByText(currentCard.backText, { exact: true });
+
+    await test.step("Given: The current answer is open", async () => {
+      await fixture.apply(page);
+      await goto(page, `/deck/${fixture.deck().id}/study`);
+      await revealAnswer(page, currentCard.frontText);
+    });
+    await test.step("When: Select one letter of the answer with a mouse drag shorter than a swipe", async () => {
+      const letter = await backText.evaluate((element) => {
+        const range = document.createRange();
+        const text = element.firstChild!;
+        const index = text.textContent!.indexOf("n");
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        const { left, right, top, height } = range.getBoundingClientRect();
+        return { left, right, y: top + height / 2 };
+      });
+      await page.mouse.move(letter.left + 1, letter.y);
+      await page.mouse.down();
+      await page.mouse.move(letter.right - 1, letter.y, { steps: 3 });
+      await page.mouse.up();
+    });
+    await test.step("Then: The letter stays selected on the open answer without a rating", async () => {
+      expect(await page.evaluate(() => window.getSelection()!.toString())).toBe("n");
+      await expect(backText).toBeVisible();
+      expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+    });
+  });
+
+  // @case PLAYWRIGHT-STUDY-SESSION-75 study-session 91 interaction normal
+  // @title Follow links in the Study answer without returning to the front
+  test("PLAYWRIGHT-STUDY-SESSION-75 keeps the Study answer open when its links are followed", async ({ page }) => {
+    const fixture = createFixture("study-session-start", false);
+    const first = fixture.card("card-1");
+    const answer = page.getByRole("region", { name: "Study answer" });
+    const reference = answer.locator("a[data-footnote-ref]");
+    const footnote = answer.getByText("This is proof text at the end.");
+    const backLink = answer.getByRole("link", { name: "Back to reference 1", exact: true });
+    await test.step("Given: A math answer with a footnote is open in Study", async () => {
+      fixture.state.remote.cards = fixture.state.remote.cards.map((card) =>
+        card.id === first.id
+          ? {
+              ...card,
+              backText: "Read this proof.[^proof]\n\nA short detail.\n\n[^proof]: This is proof text at the end.",
+              tags: ["math"],
+            }
+          : card
+      );
+      await fixture.apply(page);
+      await goto(page, `/deck/${fixture.deck().id}/study`);
+      await revealAnswer(page, first.frontText);
+      await expect(footnote).toBeVisible();
+    });
+    for (const [input, follow] of [
+      ["a click", (link: Locator) => link.click()],
+      ["Enter", (link: Locator) => link.press("Enter")],
+    ] as const) {
+      await test.step(`When: Follow the footnote reference with ${input}`, () => follow(reference));
+      await test.step("Then: The address points to the footnote, which is readable on the open answer", async () => {
+        await expect(page).toHaveURL(/#user-content-fn-proof$/);
+        await expect(footnote).toBeInViewport();
+      });
+      await test.step(`When: Follow the link back to the reference with ${input}`, () => follow(backLink));
+      await test.step("Then: The address points to the reference, which is readable on the open answer", async () => {
+        await expect(page).toHaveURL(/#user-content-fnref-proof$/);
+        await expect(reference).toBeInViewport();
+      });
+    }
+    await test.step("When: Click the ordinary text of the answer", () =>
+      answer.getByText("A short detail.", { exact: true }).click());
+    await test.step("Then: The front of the same card returns without a rating", async () => {
+      await expect(page.getByRole("button", { name: first.frontText, exact: true })).toBeVisible();
+      await expect(answer).toHaveCount(0);
+      expect(await readAnswers(page, fixture.session().sessionId)).toEqual([]);
+    });
+  });
+
   test("PLAYWRIGHT-STUDY-SESSION-21 returns to the same Card front when answer overlays are disabled", async ({
     page,
   }) => {
@@ -3307,9 +3387,10 @@ test.describe("study-session conditions", () => {
         await test.step(`Given: No study filter and ${reason} leaves no card to study`, async () => {
           const future = fixture.state.remote.cards.find((card) => card.id === fixture.card("card-future").id);
           if (future?.fsrs == null) throw new Error("Expected a scheduled future card");
-          // The fixed clock is 2026-07-01 12:00 UTC, so this card is due the next morning.
-          future.fsrs.dueAt = Date.UTC(2026, 6, 2, 9, 30);
-          fixture.state.remote.cards = reason === "no cards" ? [] : [future];
+          // The fixed clock is 2026-07-01 12:00 UTC, so this card is due the next morning. Later tests in the same
+          // worker read the same loaded fixture, so change only a copy.
+          const waiting = { ...future, fsrs: { ...future.fsrs, dueAt: Date.UTC(2026, 6, 2, 9, 30) } };
+          fixture.state.remote.cards = reason === "no cards" ? [] : [waiting];
           await fixture.apply(page, { preferences: { language, study: { useCardInterval: true } } });
           await page.setViewportSize({ width: 320, height: 568 });
         });

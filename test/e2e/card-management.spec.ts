@@ -96,18 +96,20 @@ test("CARD-MANAGEMENT-05 creates one remote Card and keeps it across reload", as
 
 // @case CARD-MANAGEMENT-06 card-management 2 write normal local-deck-with-cards
 test("CARD-MANAGEMENT-06 creates one local Card and keeps it across reload", async ({ fixture, page, namespace }) => {
-  const { frontText, backText, deck } =
+  const { frontText, label, backText, deck } =
     await test.step("Given: An anonymous deck ready for card creation", async () => {
       const frontText =
         `${namespace.caseId} local front. ${"This paragraph explains a useful idea with enough detail to study later. ".repeat(26)}`.slice(
           0,
           1748
         );
+      // Controls in the Card list are named with the start of a long front.
+      const label = `${frontText.slice(0, 60)}…`;
       const backText = `${namespace.caseId} local back`;
       await fixture.apply(page);
       const { deck } = await createAnonymousDeck(page);
       await page.goto(`/deck/${deck.id}`);
-      return { frontText, backText, deck };
+      return { frontText, label, backText, deck };
     });
   await test.step("When: Open card creation and enter both sides", async () => {
     await page.getByRole("button", { name: "Add card", exact: true }).click();
@@ -124,10 +126,10 @@ test("CARD-MANAGEMENT-06 creates one local Card and keeps it across reload", asy
     await page.reload();
   });
   await test.step("Then: The local card survives reload", async () => {
-    await expect(page.getByRole("button", { name: `View ${frontText}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `View ${label}`, exact: true })).toBeVisible();
   });
   const { cardId, downloaded } = await test.step("When: Open the card editor and export the deck", async () => {
-    await page.getByRole("button", { name: `Open actions for ${frontText}`, exact: true }).click();
+    await page.getByRole("button", { name: `Open actions for ${label}`, exact: true }).click();
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
     const cardId = new URL(page.url()).pathname.split("/").at(-2);
     const downloaded = await downloadDeckCards(page, deck.name);

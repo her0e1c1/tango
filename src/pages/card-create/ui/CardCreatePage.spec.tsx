@@ -1,7 +1,7 @@
 import "@/test/mockFirestorePersistence";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider, useNavigate } from "react-router-dom";
+import { createMemoryRouter, MemoryRouter, RouterProvider, useNavigate } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
@@ -158,6 +158,18 @@ describe("CARD-MANAGEMENT-05 CARD-MANAGEMENT-06 CARD-MANAGEMENT-07 PLAYWRIGHT-CA
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("heading", { level: 1, name: "Deck not found" })).toBeVisible();
+  });
+
+  it("rejects a route without a deck id", () => {
+    // Given: A route that matches the Page without its required Deck parameter.
+    const page = (
+      <MemoryRouter>
+        <CardCreatePage />
+      </MemoryRouter>
+    );
+    // When: Render the Page.
+    // Then: It reports the invalid route instead of showing a Deck.
+    expect(() => render(page)).toThrowError("invalid deck id");
   });
 
   it("stays on the creation Page with both inputs when saving fails", async () => {

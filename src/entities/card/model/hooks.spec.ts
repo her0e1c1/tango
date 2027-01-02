@@ -16,7 +16,7 @@ import {
   useInvalidCardIds,
   useSnapshotTime,
 } from "./hooks";
-import { applyCardChanges, clearRemoteCards } from "./store";
+import { applyCardChanges, clearRemoteCards, getCards, getCardsByDeckId } from "./store";
 import { parseLocalCardDocuments } from "../api/document";
 
 describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04]", () => {
@@ -164,6 +164,37 @@ describe("Card visibility hooks [PLAYWRIGHT-CARD-LIST-42 PLAYWRIGHT-DECK-VIEW-04
     expect(siblingResult.current).toEqual(sibling);
     expect(deckBValues).toHaveLength(deckBRenderCount);
     expect(siblingValues).toHaveLength(siblingRenderCount);
+  });
+
+  it("PLAYWRIGHT-STUDY-SESSION-START-09 reads one Deck's Cards exactly as the complete list shows them", () => {
+    // Given: Out-of-order Cards of one Deck among another Deck's, another owner's, orphaned and deleted Cards.
+    const own = ["card-10", "card-2", "card-1"].map((id) => createCard({ id, deckId: "deck-a", uid: "owner" }));
+    const removed = createCard({ id: "card-3", deckId: "deck-a", uid: "owner" });
+    replaceRemoteDecks([createDeck({ id: "deck-a", uid: "owner" }), createDeck({ id: "deck-b", uid: "owner" })]);
+    applyCardChanges([
+      ...own,
+      removed,
+      createCard({ id: "card-4", deckId: "deck-b", uid: "owner" }),
+      createCard({ id: "card-5", deckId: "deck-a", uid: "other-owner" }),
+      createCard({ id: "card-6", deckId: "missing-deck", uid: "owner" }),
+    ]);
+    applyCardChanges([{ ...removed, deletedAt: 1 }]);
+
+    // When: Read the Deck's Cards on their own.
+    const cards = getCardsByDeckId("deck-a");
+
+    // Then: They are the Deck's own Cards in row order, as in the complete list, and a missing Deck has none.
+    expect(cards.map(({ id }) => id)).toEqual(["card-1", "card-2", "card-10"]);
+    expect(cards).toEqual(getCards().filter(({ deckId }) => deckId === "deck-a"));
+    expect(getCardsByDeckId("missing-deck")).toEqual([]);
+
+    // When: Edit a Card and move another one into the Deck.
+    const edited = { ...own[0]!, frontText: "edited" };
+    const moved = createCard({ id: "card-4", deckId: "deck-a", uid: "owner" });
+    act(() => applyCardChanges([edited, moved]));
+
+    // Then: The current content and set are read.
+    expect(getCardsByDeckId("deck-a")).toEqual([own[2], own[1], moved, edited]);
   });
 
   it("adds each Card once in deterministic order and collects only its Deck's tags", () => {
