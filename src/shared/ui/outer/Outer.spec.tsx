@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { getI18n } from "react-i18next";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Outer } from "./Outer";
 
 describe("SETTINGS-04 Outer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("updates its accessible name without remounting its content", async () => {
     // Given: Prepare `shell`, `draft` and any shared test state below.
     render(
@@ -25,15 +27,18 @@ describe("SETTINGS-04 Outer", () => {
     expect(draft).toHaveValue("preserved");
   });
 
-  it("PLAYWRIGHT-SHARED-66 takes the focus on opening so that keys scroll it", () => {
-    // Given: Nothing on the page is focused.
-    expect(document.body).toHaveFocus();
+  it.each([
+    { name: "takes the focus on a page just opened, so that keys scroll it", hasBeenActive: false },
+    { name: "leaves the focus alone once the user has used the page", hasBeenActive: true },
+  ])("PLAYWRIGHT-SHARED-66 $name", ({ hasBeenActive }) => {
+    // Given: The browser tells whether the user has clicked or pressed a key since the page was opened.
+    vi.stubGlobal("navigator", { userActivation: { hasBeenActive } });
 
-    // When: The shell opens.
+    // When: The shell opens while nothing is focused.
     render(<Outer>Content</Outer>);
 
-    // Then: The scrolling shell is focused.
-    expect(screen.getByRole("region")).toHaveFocus();
+    // Then: Only a page that was just opened gives the shell the focus.
+    expect(hasBeenActive ? document.body : screen.getByRole("region")).toHaveFocus();
   });
 
   it("PLAYWRIGHT-SHARED-66 leaves focus where the page placed it", () => {
@@ -52,21 +57,5 @@ describe("SETTINGS-04 Outer", () => {
 
     // Then: The control keeps the focus.
     expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus();
-  });
-
-  it("PLAYWRIGHT-SHARED-66 leaves focus alone on screens reached inside the app", () => {
-    // Given: The app has moved from the opened page to another one.
-    const openedUrl = window.location.href;
-    window.history.pushState(null, "", "/settings");
-
-    // When: The shell of that screen opens, and then the one of the first page again.
-    const { unmount } = render(<Outer>Settings</Outer>);
-    expect(document.body).toHaveFocus();
-    unmount();
-    window.history.pushState(null, "", openedUrl);
-    render(<Outer>Content</Outer>);
-
-    // Then: No shell takes the focus.
-    expect(document.body).toHaveFocus();
   });
 });
