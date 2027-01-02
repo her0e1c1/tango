@@ -148,6 +148,35 @@ describe("PLAYWRIGHT-DECK-LIST-40 DECK-MANAGEMENT-04 CARD-MANAGEMENT-08 Destruct
     expect(trigger).toHaveFocus();
   });
 
+  it("PLAYWRIGHT-CARD-LIST-44 restores focus in Strict Mode to a trigger that is unavailable while the dialog is open", async () => {
+    // Given: A page in Strict Mode disables its focused trigger for as long as the dialog is open.
+    const Example = () => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" disabled={open} onClick={() => setOpen(true)}>
+            Open delete
+          </button>
+          {open ? <DestructiveActionDialog {...defaultProps} onCancel={() => setOpen(false)} /> : null}
+        </>
+      );
+    };
+    render(
+      <React.StrictMode>
+        <Example />
+      </React.StrictMode>
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open delete" }));
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+    // When: Escape closes the dialog.
+    await userEvent.keyboard("{Escape}");
+
+    // Then: The focus is back on the trigger.
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open delete" })).toHaveFocus();
+  });
+
   it("announces pending work and prevents confirmation, Cancel, and Escape", async () => {
     // Given: Prepare `onConfirm`, `onCancel`, `dialog` and any shared test state below.
     const onConfirm = vi.fn();

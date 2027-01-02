@@ -34,7 +34,8 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
   React.useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (dialog === null) return;
-    previouslyFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Strict Mode runs this again on a closed dialog that can still hold the focus, so the first element stays.
+    previouslyFocusedRef.current ??= document.activeElement instanceof HTMLElement ? document.activeElement : null;
     // A modal dialog blocks interaction with the page but not its scrolling.
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
