@@ -46,12 +46,16 @@ describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
     expect(screen.getByRole("status", { name: "Toast notifications" })).toHaveTextContent("Signed in.");
   });
 
-  it("stays pending after success until the Google account is shown [PLAYWRIGHT-ACCOUNT-29]", async () => {
+  it.each<[string, Parameters<typeof replaceAuthSession>[0]]>([
+    ["the Google account", { ...session, isAnonymous: false }],
+    ["an error", { status: "error", source: "firestore", error: new Error("No access") }],
+    ["another anonymous account", { ...session, uid: "other", isAnonymous: true }],
+  ])("stays pending after success until %s is shown [PLAYWRIGHT-ACCOUNT-29]", async (_, next) => {
     // Given: An anonymous account is shown.
     replaceAuthSession({ ...session, isAnonymous: true });
     mocks.signInWithGoogle.mockResolvedValue(undefined);
 
-    // When: Google sign-in succeeds, and the user selects it again before the account changes.
+    // When: Google sign-in succeeds, and the user selects it again before the session changes.
     render(<ToastViewport />);
     const operation = signIn();
     expect(await screen.findByText("Signed in.")).toBeVisible();
@@ -61,11 +65,11 @@ describe("ACCOUNT-01 ACCOUNT-02 signIn", () => {
     expect(accountPageStore.getState().signIn.pending).toBe(true);
     expect(mocks.signInWithGoogle).toHaveBeenCalledOnce();
 
-    // When: The Google account arrives.
-    showGoogleAccount();
+    // When: The session changes.
+    replaceAuthSession(next);
     await operation;
 
-    // Then: Sign-in is available for a later anonymous account.
+    // Then: Sign-in is released.
     expect(accountPageStore.getState().signIn.pending).toBe(false);
   });
 

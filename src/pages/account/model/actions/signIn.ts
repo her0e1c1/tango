@@ -1,6 +1,7 @@
 import {
   authSessionStore,
   getAuthSession,
+  getAuthUid,
   getGoogleSignInFailure,
   signInWithGoogle,
   type GoogleSignInFailure,
@@ -17,13 +18,13 @@ const failureMessageKeys: Readonly<Record<GoogleSignInFailure, string | null>> =
   unknown: "account.toast.signInFailure",
 };
 
-// The session changes only after the linked account's data is ready. Until then Account still offers sign-in, and
-// Firebase refuses a second one because its user is no longer anonymous.
-function waitForGoogleAccount(): Promise<void> {
+// The linked account is shown only after its data is ready. Until then Account still offers sign-in, and Firebase
+// refuses a second one because its user is no longer anonymous. Any other session, such as an error, ends the wait.
+function waitWhileAnonymousIsShown(uid: string): Promise<void> {
   const { promise, resolve } = Promise.withResolvers<void>();
   const check = () => {
     const session = getAuthSession();
-    if (session.status === "authenticated" && !session.isAnonymous) resolve();
+    if (session.status !== "authenticated" || !session.isAnonymous || session.uid !== uid) resolve();
   };
   const stop = authSessionStore.subscribe(check);
   check();
@@ -35,11 +36,12 @@ export async function signIn(): Promise<void> {
   if (store.getState().signIn.pending) return;
   // Change only this operation so an auth transition can expose the opposite action without sharing its lock.
   store.setState({ signIn: { pending: true } });
+  const uid = getAuthUid();
   try {
     await signInWithGoogle();
     // Auth transitions can temporarily unmount the Account route, but a completed user action still owns its result.
     showToast({ messageKey: "account.toast.signInSuccess", tone: "success" });
-    await waitForGoogleAccount();
+    await waitWhileAnonymousIsShown(uid);
   } catch (error) {
     // Auth transitions can temporarily unmount the Account route, but a failed user action still owns its result notification.
     const messageKey = failureMessageKeys[getGoogleSignInFailure(error)];
