@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import Papa from "papaparse";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -668,6 +668,62 @@ test("PLAYWRIGHT-APP-LAYOUT-01 PLAYWRIGHT-APP-LAYOUT-02 Fixed header stays above
     expect(button!.y).toBeGreaterThanOrEqual(after!.y + after!.height);
   });
 });
+
+for (const input of ["mouse", "keyboard"] as const) {
+  // @case PLAYWRIGHT-DECK-LIST-105 deck-list 85 interaction normal
+  // @title Edit a deck near the end of a long list on a short screen
+  test(`PLAYWRIGHT-DECK-LIST-105 A deck near the end of a long list is edited from its menu at 568 by 320: ${input}`, async ({
+    page,
+  }) => {
+    const name = "Deck 39";
+    const openCards = page.getByRole("button", { name: `Open cards in ${name}`, exact: true });
+    const trigger = page.getByRole("button", { name: `Open actions for ${name}`, exact: true });
+    const edit = page.getByRole("menuitem", { name: "Edit", exact: true });
+    // Names what the browser draws over the middle of the control, so a failure shows the element in the way.
+    const coveredBy = (control: Locator) =>
+      control.evaluate((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        const drawn = document.elementFromPoint(left + width / 2, top + height / 2);
+        if (drawn === null) return "outside the screen";
+        return element.contains(drawn) ? "nothing" : (drawn.cloneNode(false) as Element).outerHTML;
+      });
+    await test.step("Given: forty decks on a 568 by 320 screen with the chosen deck below the visible part", async () => {
+      await page.setViewportSize({ width: 568, height: 320 });
+      await launch(page, "layout");
+      await expect(trigger).not.toBeInViewport();
+    });
+    await test.step(`When: the deck's menu button is reached with the ${input}`, async () => {
+      if (input === "mouse") await trigger.hover();
+      else {
+        await openCards.focus();
+        await page.keyboard.press("Tab");
+        await expect(trigger).toBeFocused();
+      }
+    });
+    await test.step("Then: nothing covers the button", () =>
+      expect.poll(() => coveredBy(trigger), `cover of "Open actions for ${name}"`).toBe("nothing"));
+    await test.step("When: the menu is opened", () =>
+      input === "mouse" ? trigger.click() : page.keyboard.press("Enter"));
+    await test.step("Then: its sheet covers the list and the first action has focus", async () => {
+      await expect(page.getByRole("menu", { name: `Actions for ${name}`, exact: true })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "View", exact: true })).toBeFocused();
+      expect(await coveredBy(trigger)).not.toBe("nothing");
+    });
+    await test.step(`When: Edit is reached with the ${input}`, async () => {
+      if (input === "mouse") await edit.hover();
+      else {
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowDown");
+        await expect(edit).toBeFocused();
+      }
+    });
+    await test.step("Then: nothing covers Edit", () =>
+      expect.poll(() => coveredBy(edit), 'cover of "Edit"').toBe("nothing"));
+    await test.step("When: Edit is chosen", () => (input === "mouse" ? edit.click() : page.keyboard.press("Enter")));
+    await test.step("Then: the chosen deck opens for editing", () =>
+      expect(page.getByRole("textbox", { name: "Deck name", exact: true })).toHaveValue(name));
+  });
+}
 
 // @case PLAYWRIGHT-DECK-FORM-01 deck-create 1 interaction normal
 // @case PLAYWRIGHT-DECK-FORM-02 deck-create 2 render normal
