@@ -161,6 +161,33 @@ describe("CARD-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-01 PLAYWRIGHT-CARD-FORM-06 PLA
   });
 });
 
+describe("PLAYWRIGHT-CARD-EDIT-80 CardFields expanded preview", () => {
+  it("includes the formula in the dialog's Tab cycle, also after the answer changes", async () => {
+    // Given: A display formula in the preview of the expanded editor.
+    const user = userEvent.setup();
+    render(<FormHarness deckCategory="math" values={{ ...initialValues, backText: "$$\nx\n$$" }} />);
+    await user.click(screen.getByRole("tab", { name: "Back" }));
+    await user.click(screen.getByRole("button", { name: "Expand Back" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Back text" }));
+    await user.click(dialog.getByRole("button", { name: "Preview answer" }));
+    const preview = dialog.getByRole("region", { name: "Answer preview" });
+
+    for (const answer of ["$$\nx\n$$", "Text\n\n$$\ny\n$$"]) {
+      // When: Tab from the preview of this answer.
+      fireEvent.change(dialog.getByRole("textbox", { name: "Back text" }), { target: { value: answer } });
+      preview.focus();
+      const onFormulaFocus = vi.fn();
+      preview.addEventListener("focusin", onFormulaFocus, { once: true });
+      await user.tab();
+
+      // Then: Focus stops inside the preview, and the next Tab wraps to the first control of the dialog.
+      expect(onFormulaFocus).toHaveBeenCalledOnce();
+      await user.tab();
+      expect(dialog.getByRole("button", { name: "Done" })).toHaveFocus();
+    }
+  });
+});
+
 describe("CARD-TAG-MANAGEMENT-01 PLAYWRIGHT-CARD-FORM-25 PLAYWRIGHT-CARD-EDIT-06 PLAYWRIGHT-CARD-EDIT-08 PLAYWRIGHT-CARD-EDIT-07 PLAYWRIGHT-CARD-FORM-25 CardFields tag input", () => {
   it("asks keyboards to keep a tag name exactly as typed", async () => {
     // Given: A Card form with an open tag editor.

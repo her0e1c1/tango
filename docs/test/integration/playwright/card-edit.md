@@ -60,6 +60,7 @@ Check editing, preview, keyboard use and delayed save results when leaving the e
 | PLAYWRIGHT-CARD-EDIT-76 | interaction | 正常系 | [Confirm browser Back above an open editing dialog](#playwright-card-edit-76) |
 | PLAYWRIGHT-CARD-EDIT-77 | interaction | 正常系 | [Closes without saving or announcing an update when nothing changed](#playwright-card-edit-77) |
 | PLAYWRIGHT-CARD-EDIT-66 | interaction | 異常系 | [Leaving during a save is explained until the save fails](#playwright-card-edit-66) |
+| PLAYWRIGHT-CARD-EDIT-80 | interaction | 正常系 | [Reaches and scrolls a wide formula with the keyboard in the expanded preview](#playwright-card-edit-80) |
 
 <a id="playwright-card-form-01"></a>
 
@@ -1989,3 +1990,39 @@ When:
 Then:
 
 - the changed front remains and can be saved again
+
+<a id="playwright-card-edit-80"></a>
+
+### PLAYWRIGHT-CARD-EDIT-80 Reaches and scrolls a wide formula with the keyboard in the expanded preview
+
+カテゴリ: `interaction`
+
+区分: 正常系
+
+Given:
+
+- a formula wider than a 390x844 screen in the focused preview of the expanded Back
+
+When:
+
+- press Tab and ArrowRight
+
+Then:
+
+- the formula scrolls sideways
+
+When:
+
+- press Tab
+
+Then:
+
+- focus continues to Done inside the dialog
+
+When:
+
+- press Shift+Tab
+
+Then:
+
+- focus returns to the formula

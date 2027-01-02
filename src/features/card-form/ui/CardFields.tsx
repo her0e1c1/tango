@@ -82,6 +82,15 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
+  const previewRef = React.useRef<HTMLElement>(null);
+
+  // Every edit can render new formulas. The dialog's Tab cycle skips a formula that only the browser makes focusable.
+  React.useLayoutEffect(() => {
+    for (const formula of previewRef.current?.querySelectorAll<HTMLElement>(".katex-display") ?? []) {
+      formula.tabIndex = 0;
+    }
+  });
+
   return (
     <div className="min-w-0 shrink-0">
       <button
@@ -94,6 +103,7 @@ const BackPreview = ({ children }: { children: React.ReactNode }) => {
         {t(open ? "cardForm.preview.hide" : "cardForm.preview.show")}
       </button>
       <section
+        ref={previewRef}
         id={id}
         hidden={!open}
         tabIndex={open ? 0 : -1}
