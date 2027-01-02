@@ -39,7 +39,7 @@ export function useCardEditPageModel(card: Card) {
   const onSubmit = form.handleSubmit(async (values) => {
     if (!isMounted()) return;
     const submitted = await submit({ cardId: snapshot.id, opening: snapshot, values });
-    if (!submitted || !isMounted()) return;
+    if (!(submitted && isMounted())) return;
     void guard.allowNavigation(intent, returnToList);
   });
   const { tags: availableTags } = useCardsByDeckId(snapshot.deckId);

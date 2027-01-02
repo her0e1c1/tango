@@ -5,6 +5,8 @@ import { createBrowserRouter, RouterProvider, useNavigate } from "react-router-d
 import { afterEach, describe, expect, it } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
+import { actAsync } from "@/test/act";
+
 import { useNavigationGuard } from "./navigationGuard";
 import { openedFromList, useReturnToList } from "./returnToList";
 
@@ -87,6 +89,18 @@ describe("useReturnToList [PLAYWRIGHT-CARD-LIST-120]", () => {
     expect(await screen.findByRole("heading", { name: "List" })).toBeVisible();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(router.state.location.search).toBe("?from=link");
+  });
+
+  it("asks about unsaved changes when the step back would leave for another page than the list", async () => {
+    // Given: A changed form claims to come from the list, but another page precedes it.
+    router = await renderAt("/before");
+    await actAsync(() => router.navigate("/form", { state: openedFromList }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    // When: It is saved.
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    // Then: The step back is held until the changes are discarded.
+    expect(await screen.findByRole("alertdialog")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/form");
   });
 
   it("asks about unsaved changes before a cancelled form steps back to its list", async () => {

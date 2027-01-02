@@ -25,12 +25,11 @@ export const useNavigationGuard = (isDirty: boolean, options?: NavigationGuardOp
   const blocker = useBlocker(({ historyAction, nextLocation }) => {
     const historyActions = { PUSH: NavigationType.Push, REPLACE: NavigationType.Replace, POP: NavigationType.Pop };
     const pending = allowedNavigation.current;
+    const { pathname, search, hash } = nextLocation;
+    // The entry that a step back returns to can carry a search or hash that `to` does not name.
+    const target = historyAction === NavigationType.Pop ? pathname : `${pathname}${search}${hash}`;
     const matchesIntent =
-      pending != null &&
-      historyActions[pending.historyAction] === historyAction &&
-      // A step back has one possible target, and its address can carry a search or hash that `to` does not name.
-      (historyAction === NavigationType.Pop ||
-        pending.to === `${nextLocation.pathname}${nextLocation.search}${nextLocation.hash}`);
+      pending != null && historyActions[pending.historyAction] === historyAction && pending.to === target;
     if (matchesIntent) {
       allowedNavigation.current = null;
       return false;

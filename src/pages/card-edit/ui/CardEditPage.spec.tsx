@@ -116,14 +116,15 @@ describe("CARD-MANAGEMENT-01 CARD-MANAGEMENT-04 PLAYWRIGHT-CARD-VIEW-10 PLAYWRIG
   });
 
   it.each([
-    ["back", "Back"],
-    ["front", "Front"],
+    [{ shownSide: "back" }, "Back"],
+    [{ shownSide: "front" }, "Front"],
+    [{ shownSide: undefined }, "Front"],
     [undefined, "Front"],
-  ])("[PLAYWRIGHT-CARD-LIST-116] starts on the side shown before, given %s", async (shownSide, name) => {
+  ])("[PLAYWRIGHT-CARD-LIST-116] starts on the side shown before, given %j", async (state, name) => {
     // Given: The Card was being read on this side, or the page was opened directly.
     const { router } = renderPage("/");
     // When: The editor opens.
-    await actAsync(() => router.navigate(`/card/${cardId}/edit`, { state: { shownSide } }));
+    await actAsync(() => router.navigate(`/card/${cardId}/edit`, { state }));
     // Then: The tab of that side is selected.
     expect(screen.getByRole("tab", { name, selected: true })).toBeVisible();
   });
