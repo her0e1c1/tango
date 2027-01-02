@@ -11,26 +11,29 @@ export function useStudyHistoryState(
   period: StudyHistoryPeriod | null
 ) {
   const [retryVersion, setRetryVersion] = useState(0);
-  const request = useStudyHistoryRequest({ uid, search, deckId, period, retryVersion });
+  // Midnight moves a relative period without a new selection, so results belong to the selection. The reads that arrived
+  // before stay until the moved period replaces each, because removing the daily table would close it and drop focus.
+  const selection = useStudyHistoryRequest({ uid, search, retryVersion });
+  const request = useStudyHistoryRequest({ uid, deckId, period, retryVersion });
   const [result, setResult] = useState<{
-    request: typeof request;
+    selection: typeof selection;
     started?: HistoryRead;
     completed?: HistoryRead;
     error?: Error;
-  }>(() => ({ request }));
+  }>(() => ({ selection }));
 
   useEffect(() => {
     if (request.uid === null || request.period === null) return;
     let active = true;
     const stops: (() => void)[] = [];
     const onError = (error: Error) => {
-      if (active) setResult({ request, error });
+      if (active) setResult({ selection, error });
     };
     const onRead = (metric: "started" | "completed") => (records: StudyHistoryRecord[], fromCache: boolean) => {
       if (!active) return;
       // A later result means the Session read recovered, so the earlier error no longer describes it.
       setResult((previous) => ({
-        ...(previous.request === request && !previous.error ? previous : { request }),
+        ...(previous.selection === selection && !previous.error ? previous : { selection }),
         [metric]: { records, fromCache },
       }));
     };
@@ -51,18 +54,11 @@ export function useStudyHistoryState(
       active = false;
       for (const stop of stops) stop();
     };
-  }, [request]);
-
-  // Midnight moves a relative period without a new selection. The records it still covers stay until the moved period is
-  // read, because removing the daily table in between would close it and drop keyboard focus.
-  const isSameSelection =
-    result.request.uid === request.uid &&
-    result.request.search === request.search &&
-    result.request.retryVersion === request.retryVersion;
+  }, [request, selection]);
 
   return {
     setRetryVersion,
     period: request.period,
-    result: isSameSelection ? result : null,
+    result: result.selection === selection ? result : null,
   };
 }

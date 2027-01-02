@@ -259,8 +259,12 @@ describe("STUDY-SESSION-09 PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-STUDY-HISTORY-
       expect(screen.getByRole("button", { name: "Older dates" })).toHaveFocus();
     };
     expectSamePage();
-    // When: The history of the moved period arrives with a session studied after midnight.
-    emit([completedRecord()]);
+    // When: The started Sessions of the moved period arrive before the completed ones.
+    act(() => subscriptions.at(-2)?.emit([completedRecord()], false));
+    // Then: The page stays while the other read is pending.
+    expectSamePage();
+    // When: The completed Sessions of the moved period arrive too.
+    act(() => subscriptions.at(-1)?.emit([completedRecord()], false));
     // Then: The page still stays, and the newest page counts that session.
     expectSamePage();
     fireEvent.click(screen.getByRole("button", { name: "Newer dates" }));
