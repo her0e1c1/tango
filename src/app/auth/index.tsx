@@ -1,3 +1,4 @@
+import { FirebaseError } from "firebase/app";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -28,6 +29,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }
 
   if (authState.status === "error") {
+    // Nothing is wrong with the saved data, so do not suggest deleting it as the general recovery screen does.
+    if (authState.error instanceof FirebaseError && authState.error.code === "auth/network-request-failed") {
+      return (
+        <RouteFeedback
+          title={t("auth.failure.title")}
+          description={t("auth.failure.networkDescription")}
+          tone="error"
+          primaryAction={{ label: t("errorBoundary.reload"), onClick: () => window.location.reload() }}
+        />
+      );
+    }
     return (
       <AppErrorFallback
         title={t("auth.failure.title")}
