@@ -121,6 +121,7 @@ function DeckViewContainer({ deck }: { deck: Deck }) {
 export function DeckViewPage() {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const model = useDeckViewRouteModel(params.id);
   if (model.deck === undefined) {
     return (

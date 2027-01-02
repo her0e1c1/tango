@@ -116,6 +116,7 @@ const CardListContainer: React.FC<{ deck: Deck }> = ({ deck }) => {
 export const CardListPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid deck id");
   const { deckId, deck } = useCardListRouteModel(params.id);
   if (deck == null) {
     return (

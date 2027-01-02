@@ -6,7 +6,8 @@ import { BackText, type Card } from "@/entities/card";
 import { AppLayout } from "@/widgets/app-layout";
 import { RouteNotFound } from "@/widgets/route-not-found";
 
-import { useCardEditPageModel, useCardEditRouteModel } from "../model/useCardEditPageModel";
+import { useCardEditPageModel } from "../model/useCardEditPageModel";
+import { useCardEditRouteModel } from "../model/useCardEditRouteModel";
 import { CardEditor } from "./CardEditor";
 
 const CardEditContainer: React.FC<{ card: Card }> = ({ card }) => {
@@ -38,6 +39,7 @@ const CardEditContainer: React.FC<{ card: Card }> = ({ card }) => {
 export const CardEditPage: React.FC = () => {
   const { t } = useTranslation();
   const params = useParams();
+  if (params.id === undefined) throw new Error("invalid card id");
   const { cardId, card } = useCardEditRouteModel(params.id);
 
   if (card == null) {

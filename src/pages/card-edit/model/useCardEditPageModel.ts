@@ -2,7 +2,7 @@ import { useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { type Card, useCard, useCardsByDeckId } from "@/entities/card";
+import { type Card, useCardsByDeckId } from "@/entities/card";
 import { useDeck } from "@/entities/deck";
 import { usePreferences } from "@/entities/preference";
 import { useCardPreviewContent, useCardTagFields } from "@/features/card-form";
@@ -12,12 +12,6 @@ import { routes, useNavigationGuard } from "@/shared/router";
 import { submit } from "./actions/submit";
 import { getCardEditInfo } from "./queries/getCardEditInfo";
 import { useCardEditFormState } from "./useCardEditFormState";
-
-export function useCardEditRouteModel(cardId: string | undefined) {
-  if (cardId == null) throw new Error("invalid card id");
-  const card = useCard(cardId);
-  return { cardId, card };
-}
 
 export function useCardEditPageModel(card: Card) {
   const { snapshot, form } = useCardEditFormState(card);
