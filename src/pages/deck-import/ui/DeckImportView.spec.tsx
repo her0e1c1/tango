@@ -21,6 +21,14 @@ const preview = {
   },
 } satisfies NonNullable<DeckImportViewProps["preview"]>;
 
+const handlers = {
+  onChange: vi.fn(),
+  onChooseAgain: vi.fn(),
+  onSelectExample: vi.fn(),
+  onDownloadExample: vi.fn(),
+  onImport: vi.fn(),
+};
+
 describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRIGHT-IMPORT-03 PLAYWRIGHT-IMPORT-11 PLAYWRIGHT-DECK-IMPORT-13 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-IMPORT-10 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-05 PLAYWRIGHT-DECK-IMPORT-17 PLAYWRIGHT-DECK-IMPORT-14 PLAYWRIGHT-DECK-IMPORT-16 PLAYWRIGHT-IMPORT-08 PLAYWRIGHT-DECK-IMPORT-04 PLAYWRIGHT-DECK-IMPORT-29]", () => {
   it.each([
     [new ImportFailure("authentication"), "アカウントへのインポートには認証済みユーザーが必要です。"],
@@ -41,7 +49,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     [new Error("private server details"), "インポートのプレビューを準備できませんでした。"],
   ])("localizes preview failure %s and updates it in place", async (error, message) => {
     // Given: Prepare `alert` and any shared test state below.
-    render(<DeckImportView examples={deckImportExamples} previewError={error} />);
+    render(<DeckImportView {...handlers} examples={deckImportExamples} previewError={error} />);
     const alert = screen.getByRole("alert");
     // When: Exercise `actAsync` with the prepared inputs.
     await actAsync(() => getI18n().changeLanguage("ja"));
@@ -55,6 +63,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     // Given: Use this case's inputs and any shared test setup.
     render(
       <DeckImportView
+        {...handlers}
         examples={deckImportExamples}
         preview={{
           ...preview,
@@ -86,7 +95,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
 
   it("shows file selection first and keeps format details optional", async () => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<DeckImportView examples={deckImportExamples} />);
+    render(<DeckImportView {...handlers} examples={deckImportExamples} />);
     expect(screen.getByRole("heading", { level: 1, name: "Add a deck" })).toBeVisible();
     expect(screen.getByLabelText("Upload a csv file")).toBeEnabled();
     expect(screen.queryByRole("heading", { name: "Review import" })).not.toBeInTheDocument();
@@ -100,7 +109,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
   it("locks file selection while importing and has no storage selector", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<DeckImportView examples={deckImportExamples} pending />);
+    render(<DeckImportView {...handlers} examples={deckImportExamples} pending />);
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByRole("group", { name: "Save to" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try this example" })).toBeDisabled();
@@ -118,6 +127,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     const onDownloadExample = vi.fn();
     render(
       <DeckImportView
+        {...handlers}
         examples={deckImportExamples}
         onSelectExample={onSelectExample}
         onDownloadExample={onDownloadExample}
@@ -142,7 +152,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     // Given: Prepare `onChange`, `file`, `view` and any shared test state below.
     const onChange = vi.fn();
     const file = new File(["front,back,,key"], "deck.csv");
-    const view = render(<DeckImportView examples={deckImportExamples} onChange={onChange} />);
+    const view = render(<DeckImportView {...handlers} examples={deckImportExamples} onChange={onChange} />);
     // When: Exercise `fireEvent.change` with the prepared inputs.
     fireEvent.change(screen.getByLabelText("Upload a csv file"), { target: { files: [file] } });
     // Then: Verify the expected result in the assertions below.
@@ -151,6 +161,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     const onChooseAgain = vi.fn();
     view.rerender(
       <DeckImportView
+        {...handlers}
         examples={deckImportExamples}
         preview={preview}
         onChange={onChange}
@@ -162,7 +173,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     fireEvent.click(screen.getByRole("button", { name: "Choose file or example" }));
     expect(onChooseAgain).toHaveBeenCalledOnce();
     // When: The cleared selection offers the upload again and a corrected file is chosen.
-    view.rerender(<DeckImportView examples={deckImportExamples} onChange={onChange} />);
+    view.rerender(<DeckImportView {...handlers} examples={deckImportExamples} onChange={onChange} />);
     fireEvent.change(screen.getByLabelText("Upload a csv file"), { target: { files: [file] } });
     // Then: The corrected file is forwarded.
     expect(onChange).toHaveBeenCalledTimes(2);
@@ -170,15 +181,15 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
 
   it("moves the focus to the step that replaces the used control", () => {
     // Given: The page opens with a preview kept from an earlier visit.
-    const view = render(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    const view = render(<DeckImportView {...handlers} examples={deckImportExamples} preview={preview} />);
     // Then: Opening the page does not move the focus.
     expect(document.body).toHaveFocus();
     // When: Choosing again returns to the file step.
-    view.rerender(<DeckImportView examples={deckImportExamples} />);
+    view.rerender(<DeckImportView {...handlers} examples={deckImportExamples} />);
     // Then: The file step has the focus.
     expect(screen.getByRole("heading", { name: "Choose what to import" })).toHaveFocus();
     // When: A new selection shows its preview.
-    view.rerender(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    view.rerender(<DeckImportView {...handlers} examples={deckImportExamples} preview={preview} />);
     // Then: The review step has the focus.
     expect(screen.getByRole("heading", { name: "Review import" })).toHaveFocus();
   });
@@ -187,12 +198,12 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     // Given: The app is shown in Japanese.
     await getI18n().changeLanguage("ja");
     // When: The import screen shows a preview and the CSV guidance.
-    const view = render(<DeckImportView examples={deckImportExamples} preview={preview} />);
+    const view = render(<DeckImportView {...handlers} examples={deckImportExamples} preview={preview} />);
     // Then: The key uses its Japanese name.
     expect(screen.getByText("一意キー: key-1")).toBeVisible();
     expect(view.container).not.toHaveTextContent("uniqueKey");
     // When: The screen for choosing a file is shown.
-    view.rerender(<DeckImportView examples={deckImportExamples} />);
+    view.rerender(<DeckImportView {...handlers} examples={deckImportExamples} />);
     // Then: The CSV guidance uses the same name.
     expect(view.container).toHaveTextContent("一意キーは必須で");
     expect(view.container).not.toHaveTextContent("uniqueKey");
@@ -204,6 +215,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     const onChooseAgain = vi.fn();
     render(
       <DeckImportView
+        {...handlers}
         examples={deckImportExamples}
         preview={preview}
         onImport={onImport}
@@ -231,6 +243,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckImportView
+        {...handlers}
         examples={deckImportExamples}
         preview={{
           ...preview,
@@ -257,7 +270,7 @@ describe("DeckImportView [PLAYWRIGHT-IMPORT-02 PLAYWRIGHT-DECK-IMPORT-01 PLAYWRI
   it("explains preparation failures and leaves selection available", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<DeckImportView examples={deckImportExamples} previewError={new Error("file read failed")} />);
+    render(<DeckImportView {...handlers} examples={deckImportExamples} previewError={new Error("file read failed")} />);
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("alert")).toHaveTextContent("The import preview could not be prepared.");
     expect(screen.getByRole("alert")).not.toHaveTextContent("file read failed");

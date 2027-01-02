@@ -15,6 +15,18 @@ const meta = {
   args: {
     deck: fixture.deck.default,
     cardCount: 24,
+    onClickName: fn(),
+    onClickView: fn(),
+    onClickContinue: fn(),
+    onClickStudy: fn(),
+    onClickAddCards: fn(),
+    onClickRestart: fn(),
+    onClickHistory: fn(),
+    onClickDownload: fn(),
+    onClickEdit: fn(),
+    onClickDelete: fn(),
+    onToggleMenu: fn(),
+    onCloseMenu: fn(),
   },
 } satisfies Meta<typeof DeckListCard>;
 
@@ -90,13 +102,13 @@ export const NoMatchingCards = zeroReviewStory(3);
 export const FutureReview = zeroReviewStory(3, fixture.timestamp + 86_400_000);
 
 const primaryReviewStory = (due: number): Story => ({
-  args: { deck: namedDeck, review: { due, new: 2, nextDueAt: undefined }, onClickStudy: fn() },
+  args: { deck: namedDeck, review: { due, new: 2, nextDueAt: undefined } },
 });
 export const ReviewRequest = primaryReviewStory(1);
 export const NewStudyRequest = primaryReviewStory(0);
 
 export const StudyWithoutOpening: Story = {
-  args: { deck: namedDeck, onClickStudy: fn(), onClickName: fn() },
+  args: { deck: namedDeck },
 };
 
 const InteractiveDeckCard = (args: DeckListCardProps) => {
@@ -114,14 +126,6 @@ export const TargetedOperations: Story = {
   args: {
     deck: namedDeck,
     ...WithStudyProgress.args,
-    onClickName: fn(),
-    onClickView: fn(),
-    onClickContinue: fn(),
-    onClickRestart: fn(),
-    onClickDownload: fn(),
-    onClickEdit: fn(),
-    onClickDelete: fn(),
-    onClickStudy: fn(),
   },
   render: (args) => <InteractiveDeckCard {...args} />,
 };

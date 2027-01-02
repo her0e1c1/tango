@@ -43,6 +43,7 @@ const DisableableMenu: React.FC = () => {
         Toggle disabled
       </button>
       <DeckActionsMenu
+        {...handlers}
         deckName="Physics"
         open={open}
         disabled={disabled}
@@ -51,6 +52,14 @@ const DisableableMenu: React.FC = () => {
       />
     </>
   );
+};
+
+const handlers = {
+  onView: vi.fn(),
+  onHistory: vi.fn(),
+  onDownload: vi.fn(),
+  onEdit: vi.fn(),
+  onDelete: vi.fn(),
 };
 
 describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VIEW-09 DeckActionsMenu", () => {
@@ -63,7 +72,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
       onEdit: vi.fn(),
       onDelete: vi.fn(),
     };
-    render(<ControlledMenu deckName="Algebra" {...actions} />);
+    render(<ControlledMenu {...handlers} deckName="Algebra" {...actions} />);
 
     const trigger = screen.getByRole("button", { name: "Open actions for Algebra" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -105,7 +114,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
 
   it("omits Restart for inactive decks", () => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<ControlledMenu deckName="History" />);
+    render(<ControlledMenu {...handlers} deckName="History" />);
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Open actions for History" }));
@@ -124,7 +133,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
 
   it("supports arrow navigation and returns focus to the trigger on Escape", async () => {
     // Given: Prepare `trigger` and any shared test state below.
-    render(<ControlledMenu deckName="Design" onRestart={vi.fn()} />);
+    render(<ControlledMenu {...handlers} deckName="Design" onRestart={vi.fn()} />);
     const trigger = screen.getByRole("button", { name: "Open actions for Design" });
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
@@ -153,7 +162,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
       onEdit: vi.fn(),
       onDelete: vi.fn(),
     };
-    render(<ControlledMenu deckName="Biology" {...actions} />);
+    render(<ControlledMenu {...handlers} deckName="Biology" {...actions} />);
     const trigger = screen.getByRole("button", { name: "Open actions for Biology" });
 
     for (const [label, action] of [
@@ -187,7 +196,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
     render(
       <>
         <button type="button">External focus target</button>
-        <ControlledMenu deckName="Chemistry" />
+        <ControlledMenu {...handlers} deckName="Chemistry" />
       </>
     );
     const trigger = screen.getByRole("button", { name: "Open actions for Chemistry" });
@@ -213,7 +222,7 @@ describe("PLAYWRIGHT-STUDY-HISTORY-10 PLAYWRIGHT-DECK-LIST-27 PLAYWRIGHT-DECK-VI
   it("disables its trigger and hides a controlled open menu", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<DeckActionsMenu deckName="Physics" open disabled onToggle={vi.fn()} onClose={vi.fn()} />);
+    render(<DeckActionsMenu {...handlers} deckName="Physics" open disabled onToggle={vi.fn()} onClose={vi.fn()} />);
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.getByRole("button", { name: "Open actions for Physics" })).toBeDisabled();

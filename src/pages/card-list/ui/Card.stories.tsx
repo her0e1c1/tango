@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 
 import { withPageLayout } from "@/storybook/PageLayoutDecorator";
 import { Card } from "./Card";
@@ -20,6 +21,12 @@ const meta = {
   ),
   args: {
     card: fixture.card.default,
+    goToView: fn(),
+    goToEdit: fn(),
+    onCopyAnswer: fn(),
+    onDelete: fn(),
+    onToggleMenu: fn(),
+    onCloseMenu: fn(),
   },
 } satisfies Meta<typeof Card>;
 

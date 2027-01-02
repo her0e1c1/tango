@@ -38,6 +38,21 @@ const deck = createDeck({
   category: "math",
 });
 
+const handlers = {
+  onClickName: vi.fn(),
+  onClickView: vi.fn(),
+  onClickContinue: vi.fn(),
+  onClickStudy: vi.fn(),
+  onClickAddCards: vi.fn(),
+  onClickRestart: vi.fn(),
+  onClickHistory: vi.fn(),
+  onClickDownload: vi.fn(),
+  onClickEdit: vi.fn(),
+  onClickDelete: vi.fn(),
+  onToggleMenu: vi.fn(),
+  onCloseMenu: vi.fn(),
+};
+
 describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-09 DeckListCard [STUDY-SESSION-03] PLAYWRIGHT-DECK-LIST-09 PLAYWRIGHT-DECK-LIST-17 PLAYWRIGHT-DECK-LIST-31 PLAYWRIGHT-DECK-LIST-16 PLAYWRIGHT-DECK-LIST-18 PLAYWRIGHT-DECK-LIST-50 DECK-LIST-13", () => {
   beforeEach(() => {
     // Given: Establish the shared setup used by the following cases.
@@ -60,7 +75,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     ],
   ])("distinguishes zero-count decks (%s cards)", (cardCount, nextDueAt, note, action) => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<DeckListCard deck={deck} cardCount={cardCount} review={{ due: 0, new: 0, nextDueAt }} />);
+    render(<DeckListCard {...handlers} deck={deck} cardCount={cardCount} review={{ due: 0, new: 0, nextDueAt }} />);
     expect(screen.getByText(note)).not.toBeVisible();
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByText("No due or new cards"));
@@ -77,6 +92,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     const onClickStudy = vi.fn();
     render(
       <DeckListCard
+        {...handlers}
         deck={deck}
         cardCount={3}
         review={{ due, new: newCount, nextDueAt: undefined }}
@@ -94,6 +110,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckListCard
+        {...handlers}
         deck={deck}
         cardCount={8}
         studySession={{
@@ -121,7 +138,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
   it("does not show the remote mode icon for a local deck", () => {
     // Given: Use this case's inputs and any shared test setup.
     // When: Exercise `render` with the prepared inputs.
-    render(<DeckListCard deck={createLocalDeck()} cardCount={0} />);
+    render(<DeckListCard {...handlers} deck={createLocalDeck()} cardCount={0} />);
 
     // Then: Verify the expected result in the assertions below.
     expect(screen.queryByLabelText("Remote deck")).not.toBeInTheDocument();
@@ -132,6 +149,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     // When: Exercise `render` with the prepared inputs.
     render(
       <DeckListCard
+        {...handlers}
         deck={deck}
         cardCount={2}
         studySession={{
@@ -153,7 +171,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
 
   it("renders the card count and Study action for an inactive deck", () => {
     // Given: Use this case's inputs and any shared test setup.
-    render(<ControlledDeckListCard deck={deck} cardCount={8} />);
+    render(<ControlledDeckListCard {...handlers} deck={deck} cardCount={8} />);
 
     expect(screen.getByText("8 cards")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
@@ -179,6 +197,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     };
     render(
       <ControlledDeckListCard
+        {...handlers}
         deck={deck}
         cardCount={8}
         studySession={{
@@ -225,7 +244,9 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     // Given: Prepare `onClickName`, `onClickStudy` and any shared test state below.
     const onClickName = vi.fn();
     const onClickStudy = vi.fn();
-    render(<DeckListCard deck={deck} cardCount={1} onClickName={onClickName} onClickStudy={onClickStudy} />);
+    render(
+      <DeckListCard {...handlers} deck={deck} cardCount={1} onClickName={onClickName} onClickStudy={onClickStudy} />
+    );
 
     // When: Exercise `fireEvent.click` with the prepared inputs.
     fireEvent.click(screen.getByRole("button", { name: "Study Deck name" }));
@@ -241,8 +262,8 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
     // When: Exercise `render` with the prepared inputs.
     render(
       <>
-        <ControlledDeckListCard deck={deck} cardCount={8} isPending={(id) => id === deck.id} />
-        <ControlledDeckListCard deck={otherDeck} cardCount={2} isPending={(id) => id === deck.id} />
+        <ControlledDeckListCard {...handlers} deck={deck} cardCount={8} isPending={(id) => id === deck.id} />
+        <ControlledDeckListCard {...handlers} deck={otherDeck} cardCount={2} isPending={(id) => id === deck.id} />
       </>
     );
 
@@ -259,7 +280,7 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
   it("PLAYWRIGHT-DECK-LIST-38 keeps selected Study disabled when its session disappears during Continue", () => {
     // Given: A selected Deck whose Continue is pending.
     const onClickStudy = vi.fn();
-    const props = { deck, cardCount: 2, continuingDeckId: deck.id, onClickStudy };
+    const props = { ...handlers, deck, cardCount: 2, continuingDeckId: deck.id, onClickStudy };
     const { rerender } = render(
       <DeckListCard
         {...props}
@@ -288,17 +309,17 @@ describe("PLAYWRIGHT-DECK-LIST-06 PLAYWRIGHT-DECK-LIST-28 PLAYWRIGHT-DECK-VIEW-0
 
   it("PLAYWRIGHT-DECK-LIST-38 updates the existing live region when Continue starts and settles", () => {
     // Given: A mounted card with an empty status region.
-    const { rerender } = render(<DeckListCard deck={deck} cardCount={2} />);
+    const { rerender } = render(<DeckListCard {...handlers} deck={deck} cardCount={2} />);
     const status = screen.getByRole("status");
     expect(status).toBeEmptyDOMElement();
     // When: Continue starts.
-    rerender(<DeckListCard deck={deck} cardCount={2} continuingDeckId={deck.id} />);
+    rerender(<DeckListCard {...handlers} deck={deck} cardCount={2} continuingDeckId={deck.id} />);
     // Then: The existing live region announces pending feedback.
     expect(screen.getByRole("status")).toBe(status);
     expect(status).toHaveTextContent("Resuming study…");
     expect(status).toBeVisible();
     // When: Continue settles.
-    rerender(<DeckListCard deck={deck} cardCount={2} />);
+    rerender(<DeckListCard {...handlers} deck={deck} cardCount={2} />);
     // Then: The same region remains ready for subsequent feedback.
     expect(screen.getByRole("status")).toBe(status);
     expect(status).toBeEmptyDOMElement();
